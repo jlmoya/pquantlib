@@ -5,7 +5,6 @@ description = "PQuantLib community contributions and extras"
 authors = [{ name = "Jose Moya", email = "jlmoya@gmail.com" }]
 license = { text = "BSD" }
 requires-python = ">=3.14"
-readme = "../README.md"
 dependencies = ["pquantlib"]
 
 [build-system]
