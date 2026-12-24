@@ -2,11 +2,11 @@
 
 ## What this repo is
 
-PQuantLib is a Python port of the C++ [QuantLib](https://github.com/lballabio/QuantLib) quantitative finance library — a sister project to **JQuantLib** (Java port at `/Users/josemoya/eclipse-workspace/jquantlib`, tagged `jquantlib-final`).
+PQuantLib is a Python port of the C++ [QuantLib](https://github.com/lballabio/QuantLib) quantitative finance library — a sister project to **JQuantLib** (Java port at `/Users/josemoya/Projects/IdeaProjects/jquantlib`).
 
-This port is brand-new (started 2026-05-23). It uses the **same migration patterns** that JQuantLib refined over its multi-session migration:
+The port started on 2026-05-23. It uses the **same migration patterns** that JQuantLib refined over its multi-session migration:
 
-- C++ v1.42.1 is source of truth (pinned commit `099987f0`)
+- C++ v1.44.1 is source of truth (commit `3d3fd3ba`)
 - Tier-stratified tolerances (EXACT / TIGHT / LOOSE) with per-test inline justification
 - Cross-validation against C++ probe values (no inline hand-derived expected values)
 - Subagent-driven development with two-stage review (spec compliance + code quality)
@@ -16,22 +16,30 @@ This port is brand-new (started 2026-05-23). It uses the **same migration patter
 
 ## Read this first, every session
 
-**`docs/migration/phase0-design.md`** is the binding design spec for the bootstrap phase. Read it before doing anything.
-
-Once Phase 0 is closed (project skeleton green + lint+typecheck+test pass on `hello world`), Phase 1 starts on the math-primitives layer. The phase-1 design will mirror jquantlib's Phase 2 L1 (math/utilities/time/patterns).
+**`docs/migration/v1.44-plan.md` in the Java repo** (`/Users/josemoya/Projects/IdeaProjects/jquantlib`) is the current plan for
+both ports: goal, phases, open decisions and a status section. The per-area findings are beside it in `v1.44-analysis/`.
+The `phase*` documents in this repo are finished history.
 
 ## Ground-truth principle
 
-**C++ QuantLib v1.42.1 is source of truth.** Where Python idioms force divergence (no inheritance from generics, dataclass-vs-Pydantic, async vs threads), the divergence is documented inline with a `# C++ parity:` comment citing the C++ source line.
+**C++ QuantLib v1.44.1 is source of truth.** Where Python idioms force divergence (no inheritance from generics, dataclass-vs-Pydantic, async vs threads), the divergence is documented inline with a `# C++ parity:` comment citing the C++ source line.
 
-Pin: `v1.42.1` @ `099987f0ca2c11c505dc4348cdb9ce01a598e1e5` (2026-04-16).
+Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The harness submodule stays at `v1.43` until phase 1 of the plan moves it; check with `git submodule status`.
 
 ## Current state
 
-- **Phase:** **Phase 12 COMPLETE — `pquantlib-siblings-complete`.** The three JQuantLib sibling Maven modules are ported into the workspace members `pquantlib-contrib` / `pquantlib-helpers` / `pquantlib-samples` (5 sequenced waves W-S1…W-S5). API-era reconciliation: the siblings targeted ~QL-1.0; PQuantLib **core stays pure v1.42.1**, so period-specific retired-API classes (dividend-option compat + the pre-1.0 FD framework) are hosted in `pquantlib-helpers`, while the ConvertibleBond subsystem (genuine v1.42.1) closed its carve-out in **core** (W-S4). Sibling test state **4237 passed / 0 failed / 3 skipped** (the 3 PENDING samples). Predecessor Phase 11 (`pquantlib-100-complete` / `pquantlib-final` @ `1fdb1db`, 4048/0/0) remains functional 1:1 with C++ v1.42.1. See [`docs/migration/phase12-completion.md`](docs/migration/phase12-completion.md) + [`docs/migration/phase11-completion.md`](docs/migration/phase11-completion.md) + [`docs/carve-outs.md`](docs/carve-outs.md) Statistics.
-- **Branch:** `main` (Phase 12 closed). No active feature branches.
-- **Workspace:** uv-managed 4-package monorepo (all 4 members now populated: `pquantlib` core + `pquantlib-contrib` + `pquantlib-helpers` + `pquantlib-samples`). Dependencies: numpy, scipy, pytest, pyright, ruff (+ matplotlib opt-in for the SobolChart sample, env-guarded). No new core deps in Phase 12.
-- **Python:** 3.14. **Type checker:** pyright strict. **Lint+format:** ruff. **Test framework:** pytest 9+, **main currently 4237 passed / 0 failed / 3 skipped**.
+- **Work:** moving from v1.43 to v1.44.1, together with the Java port. **Branch:** `migration/v1.44` in both repos.
+- **Published:** `pquantlib 1.42.1` on PyPI. v1.43 was never released.
+- **Goal:** release 1.44.1 to PyPI and Maven Central, only when everything in the plan's "What green means" holds.
+- **CI:** `.github/workflows/ci.yml` runs on every push; `release.yml` cannot publish unless it passes.
+- **Workspace:** uv-managed monorepo: `pquantlib` (the only published package), `-contrib`, `-helpers`, `-samples`, `-showcase`.
+- **Python:** 3.14. **Type checker:** pyright strict. **Lint+format:** ruff. **Test framework:** pytest 9+.
+
+## History: how the port was built (Phases 1 to 12, against v1.42.1)
+
+These notes describe what each phase did at the time. "Deferred" and "carve-out" remarks below are often out of date: check
+the code before relying on one.
+
 - **L1 layer (Phase 1):** foundations, time core, day counters, 8 first-math modules, copulas + distributions + statistics, currencies, Solver1D + integrals, deterministic RNGs, optimization scaffolding, interpolations + matrix utils.
 - **L2 layer (Phase 2):** quotes, termstructures core + 4 cross-cluster Protocols, Index + IndexManager, Compounding + InterestRate, YieldTermStructure + concrete curves, InterestRateIndex hierarchy + 8 ibor concretes + 2 swap indexes + 7 rate helpers, cashflows + CashFlows aggregator + Duration, volatility termstructures (Black/Local Constant/Curve/Surface).
 - **L3 layer (Phase 3):** Settings.evaluation_date observable; Payoff + Exercise + Option + Instrument + PricingEngine + GenericEngine + BlackFormula + 3 cross-cluster Protocols; Bond + 4 concretes + DiscountingBondEngine + BondForward; Swap + VanillaSwap + OIS + ZeroCoupon + make_vanilla_swap + make_ois + DiscountingSwapEngine; StochasticProcess + GBSM family + VanillaOption + EuropeanOption + AnalyticEuropeanEngine + BinomialVanillaEngine + BlackCalculator; Forward + Position + FxForward + ForwardRateAgreement + DiscountingFwdEngine.
@@ -50,7 +58,7 @@ Pin: `v1.42.1` @ `099987f0ca2c11c505dc4348cdb9ce01a598e1e5` (2026-04-16).
 
 ## Sibling repo (read-only reference)
 
-`/Users/josemoya/eclipse-workspace/jquantlib` (tag `jquantlib-final`) is the Java port that this project mirrors. When in doubt about migration discipline, look at how jquantlib handled the equivalent C++ class. Don't blindly translate Java → Python — adapt to Python idioms — but match the layer sequencing (L1 math → L2 termstructures+indexes → L3 instruments+pricingengines → L4 models → L5 experimental → L6 test-suite parity).
+`/Users/josemoya/Projects/IdeaProjects/jquantlib` is the Java port, migrated in step with this one. When in doubt about migration discipline, look at how jquantlib handled the equivalent C++ class. Don't blindly translate Java → Python — adapt to Python idioms — but match the layer sequencing (L1 math → L2 termstructures+indexes → L3 instruments+pricingengines → L4 models → L5 experimental → L6 test-suite parity).
 
 ## Operational rules (binding)
 
@@ -66,7 +74,7 @@ Same as JQuantLib's:
   - `loose(actual, expected)` — `math.isclose(abs_tol=1e-8, rel_tol=1e-8)`.
   - Per-test exceptions require inline written justification.
 - **Divergence found mid-stub** → separate preceding `align(<module>): ...` commit, not folded into the implementation commit.
-- **API changes to match v1.42.1 are automatic.** No per-change approval needed.
+- **API changes to match v1.44.1 are automatic.** No per-change approval needed.
 
 ## Python-specific translation cheatsheet (Java → Python)
 
