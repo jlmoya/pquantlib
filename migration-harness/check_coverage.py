@@ -17,6 +17,7 @@ from __future__ import annotations
 import collections
 import pathlib
 import re
+import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 CPP = REPO / "migration-harness" / "cpp" / "quantlib" / "ql"
@@ -558,15 +559,6 @@ ALLOWLIST: dict[str, str] = {
     "DataTable":
         "recursive template holding one nesting level of the n-d coefficient table "
         "(multicubicspline.hpp:48); Python uses a single n-d numpy array in MultiCubicSpline",
-    "Data":
-        "recursive head/tail template pair for the n-d value grid (multicubicspline.hpp:89), "
-        "plus three unrelated PROTECTED nested POD holders in experimental/commodities "
-        "(paymentterm.hpp:57, unitofmeasureconversion.hpp:85, commoditytype.hpp:65). Those three "
-        "are ported as the module-private _Data dataclasses in commodity_type.py:26, "
-        "payment_term.py:29 and unit_of_measure_conversion.py:31 - same shared-body role, "
-        "including the interned registry - and are exercised by "
-        "tests/experimental/commodities/test_commodity_type.py, test_unit_of_measure_conversion.py "
-        "and test_commodity_base_and_periods.py",
     "Point":
         "recursive head/tail template pair for an n-d evaluation point "
         "(multicubicspline.hpp:122); Python passes a length-n sequence of coordinates to "
@@ -686,12 +678,6 @@ ALLOWLIST: dict[str, str] = {
         "Flattened to instruments/bond.py:71 BondPrice with instruments/bond.py:64 "
         "BondPriceType, since a module-scope `Price` would collide with the unrelated free "
         "`enum PriceType` of ql/prices.hpp",
-    "Impl":
-        "the pimpl base nested in ~50 unrelated C++ types (ql/time/calendar.hpp:64, "
-        "ql/time/daycounter.hpp:47, ql/models/parameter.hpp:41, ...), so one name cannot map to "
-        "one Python class. Calendar/DayCounter drop the pimpl and are subclassed directly "
-        "(time/calendar.py:34, daycounters/day_counter.py:25); Parameter keeps the strategy and "
-        "names it models/parameter.py:58 ParameterImpl",
     "NumericalImpl":
         "nested `TermStructureFittingParameter::NumericalImpl` (ql/models/parameter.hpp:147); "
         "flattening it to module scope needs the owner in the name, so it is "
@@ -712,7 +698,7 @@ ALLOWLIST: dict[str, str] = {
 }
 
 
-def main() -> None:
+def main() -> int:
     cpp: dict[str, str] = {}
     cpp_files = 0
     for hpp in CPP.rglob("*.hpp"):
@@ -766,11 +752,19 @@ def main() -> None:
             f.write(f"{sub},{n},UNFLAGGED,\n")
     print()
     print(f"full gap list (allowlisted + unflagged) → {out.relative_to(REPO)}")
-    if not unflagged:
-        print()
+    # An allowlist entry whose class is now declared in Python, or no longer in
+    # C++, excuses nothing. Failing on it keeps the allowlist honest.
+    stale = sorted(k for k in ALLOWLIST if k not in missing)
+    if stale:
+        print(f"stale allowlist entries: {', '.join(stale)}")
+    print()
+    if not unflagged and not stale:
         print("DONE: 0 unflagged gaps. "
               "Every C++ class is ported or allowlisted-with-rationale.")
+        return 0
+    print(f"FAIL: {len(unflagged)} unflagged gap(s), {len(stale)} stale allowlist entr(ies).")
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
