@@ -17,10 +17,6 @@ matrices and ``_perform_calculations``.
 PQuantLib divergences (pre-existing; see the module-level notes in
 ``optionlet_stripper.py`` and the ``align()`` list in the wave report):
 
-- ``_build_cap`` hand-rolls the leg instead of delegating to the ported
-  :class:`~pquantlib.instruments.make_cap_floor.MakeCapFloor`, and it does
-  NOT drop the first caplet the way ``MakeCapFloor`` does for a
-  ``0*Days`` forward start (makecapfloor.cpp:51-53).
 - ``bachelier_black_formula_implied_vol`` returns 0 where C++'s
   ``bachelierBlackFormulaImpliedVol`` recovers the input vol for the
   shortest Normal optionlet at the far strike — see the probe key
@@ -33,12 +29,10 @@ import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
-from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.cap_floor import Cap, CapFloorType, Floor
-from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.instruments.cap_floor import CapFloorType
+from pquantlib.instruments.make_cap_floor import MakeCapFloor
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula_implied_vol,
@@ -56,10 +50,7 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
     OptionletStripper,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
-from pquantlib.time.date import Date
-from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.period import Period
-from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -68,73 +59,6 @@ if TYPE_CHECKING:
 
 # C++ initial guess for the implied-std-dev Newton solve.
 _FIRST_GUESS_STD_DEV: float = 0.14
-
-
-def _build_cap(
-    *,
-    length: Period,
-    index: IborIndex,
-    strike: float,
-    evaluation_date: Date,
-) -> Cap:
-    """Build a vanilla cap on ``index`` with ``length`` maturity at ``strike``.
-
-    Mirrors C++ ``MakeCapFloor(CapFloor::Cap, length, index, strike, 0*Days)``
-    with default settings: forward-start = ``today + 0 days``, paymentTenor
-    = index.tenor, ModifiedFollowing payment adjustment, fixingDays =
-    index.fixingDays, Backward date generation, Actual360 day count
-    (inherited from the index).
-    """
-    cal = index.fixing_calendar()
-    bdc = index.business_day_convention()
-    # # C++ parity: MakeCapFloor delegates to MakeVanillaSwap, whose start
-    # date is (makevanillaswap.cpp:67-77):
-    #
-    #     Date refDate = Settings::instance().evaluationDate();
-    #     refDate  = iborIndex_->fixingCalendar().adjust(refDate);
-    #     spotDate = iborIndex_->valueDate(refDate);
-    #
-    # Two details matter and both used to be wrong here:
-    #  * "today" is the EVALUATION date, not the term-vol surface's
-    #    reference date. They coincide only for a fixed-reference surface
-    #    pinned to the evaluation date.
-    #  * the evaluation date is rolled onto the index's fixing calendar
-    #    FIRST. Without that, an evaluation date on a holiday advances two
-    #    business days from the holiday itself and the whole schedule lands
-    #    two business days early. Pinned by the probe's
-    #    ``euribor6m_holiday_evaldate`` scenario (eval date = 1 May 2024,
-    #    a TARGET holiday).
-    #
-    # The termination date is ``start + tenor`` un-adjusted: passing a
-    # BDC-adjusted end would let stub periods appear (e.g. 24M caps where
-    # the BDC bump creates a 2-day stub). Schedule does the adjustment.
-    start = index.value_date(cal.adjust(evaluation_date))
-    end = start + length  # no BDC; let Schedule.from_rule adjust
-    schedule = Schedule.from_rule(
-        start,
-        end,
-        index.tenor(),
-        cal,
-        bdc,
-        bdc,
-        DateGeneration.Backward,
-        index.end_of_month(),
-    )
-    leg = ibor_leg(
-        schedule,
-        index,
-        nominals=[1.0],
-        payment_adjustment=bdc,
-        payment_calendar=cal,
-        fixing_days=index.fixing_days(),
-    )
-    # Attach a trivial IborCouponPricer so ``adjusted_fixing`` (called
-    # by ``CapFloor.setup_arguments``) resolves to ``index_fixing``.
-    # The Black/Bachelier engines don't read this pricer's caplet
-    # prices — they redo the per-optionlet Black evaluation
-    # themselves — so the trivial choice is correct.
-    set_coupon_pricer(leg, IborCouponPricer())
-    return Cap(leg, [strike])
 
 
 class OptionletStripper1(OptionletStripper):
@@ -193,7 +117,7 @@ class OptionletStripper1(OptionletStripper):
 
     # --- internal -------------------------------------------------------
 
-    def _perform_calculations(self) -> None:  # noqa: PLR0915 (faithful port of C++ loop)
+    def _perform_calculations(self) -> None:
         # # C++ parity: OptionletStripper1::performCalculations
         # (optionletstripper1.cpp:61-178).
         # # C++ parity: optionletstripper1.cpp:64-65 — the fixing TIMES are
@@ -201,7 +125,6 @@ class OptionletStripper1(OptionletStripper):
         # SCHEDULES start from Settings::evaluationDate() (via MakeCapFloor →
         # MakeVanillaSwap). The two are distinct inputs; do not conflate them.
         ref_date = self._term_vol_surface.reference_date()
-        eval_date = ObservableSettings().evaluation_date
         dc: DayCounter = self._term_vol_surface.day_counter()
 
         # First pass: build a dummy cap per tenor to extract its last
@@ -213,13 +136,11 @@ class OptionletStripper1(OptionletStripper):
             dc,
         )
         for i in range(self._n_option_tenors):
-            temp = _build_cap(
-                length=self._cap_lengths[i],
-                index=self._ibor_index,
-                strike=0.04,
-                evaluation_date=eval_date,
+            temp = (
+                MakeCapFloor(CapFloorType.Cap, self._cap_lengths[i], self._ibor_index, 0.04)
+                .with_pricing_engine(dummy_engine)
+                .build()
             )
-            temp.set_pricing_engine(dummy_engine)
             last = temp.last_floating_rate_coupon()
             assert last is not None
             assert isinstance(last, FloatingRateCoupon)
@@ -280,27 +201,13 @@ class OptionletStripper1(OptionletStripper):
                     self._cap_lengths[i], strikes[j], True
                 )
                 vol_quote.set_value(self._cap_floor_vols[i][j])
-                # Build cap/floor at this (length, strike).
-                length = self._cap_lengths[i]
-                if cap_floor_type == CapFloorType.Cap:
-                    capfloor = _build_cap(
-                        length=length,
-                        index=self._ibor_index,
-                        strike=strikes[j],
-                        evaluation_date=eval_date,
+                capfloor = (
+                    MakeCapFloor(
+                        cap_floor_type, self._cap_lengths[i], self._ibor_index, strikes[j]
                     )
-                else:
-                    # Floor — re-use the cap's floating leg with the
-                    # Floor wrapper (same schedule/index, different
-                    # payoff shape).
-                    leg_helper = _build_cap(
-                        length=length,
-                        index=self._ibor_index,
-                        strike=strikes[j],
-                        evaluation_date=eval_date,
-                    ).floating_leg()
-                    capfloor = Floor(leg_helper, [strikes[j]])
-                capfloor.set_pricing_engine(engine)
+                    .with_pricing_engine(engine)
+                    .build()
+                )
                 self._cap_floor_prices[i][j] = capfloor.npv()
                 self._optionlet_prices[i][j] = (
                     self._cap_floor_prices[i][j] - previous_price

@@ -246,7 +246,6 @@ def test_round_trip_prices_at_curve_atm() -> None:
     s2 = OptionletStripper2(
         optionlet_stripper_1=s1,
         atm_cap_floor_term_vol_curve=curve,
-        accuracy=1.0e-7,
     )
     # The construction itself performed the Brent solves; verify each
     # spread when re-applied through the adapter reproduces the target

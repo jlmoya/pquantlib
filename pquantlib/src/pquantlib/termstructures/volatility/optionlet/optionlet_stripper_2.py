@@ -22,49 +22,22 @@ tenor grid is independently recomputed rather than delegated. Only
 ``_perform_calculations`` — which copies stripper1's date grid and then
 augments the strike/vol rows — lives here.
 
-PQuantLib divergences (pre-existing; each is a real behavioural gap against
-v1.43, flagged for a separate ``align()`` commit, NOT fixed by the base-class
-refactor because fixing them moves numbers):
-
-* **Cap repricing is hand-rolled, not engine-driven.** C++ prices the trial
-  cap with ``BlackCapFloorEngine(forwardingTermStructure,
-  Handle<OptionletVolatilityStructure>(SpreadedOptionletVolatility(adapter,
-  spreadQuote)))`` (optionletstripper2.cpp:170-179). Both
-  :class:`SpreadedOptionletVolatility` and :class:`MakeCapFloor` ARE ported
-  now, so the "not available" premise this code was written under no longer
-  holds.
-* **The root-find is ``scipy.optimize.brentq``, not QuantLib's Brent.**
-  ``pquantlib.math.solvers1d.brent.Brent`` is ported and is what
-  optionletstripper2.cpp:125-133 uses, with a *guess* and QuantLib's own
-  ``xAccuracy`` termination — scipy's ``brentq`` ignores the guess and
-  terminates differently, so the two roots agree only to ``accuracy``.
-* **The ATM strike is a discount-weighted-forward proxy**
-  (:meth:`_cap_atm_strike`), where C++ uses
-  ``caps_[j]->atmRate(**iborIndex_->forwardingTermStructure())``
-  (optionletstripper2.cpp:87-88); ``CashFlows.atm_rate`` is ported.
-* **The augmentation row bound is ``i < legSize``**, where C++ is
-  ``i <= caps_[j]->floatingLeg().size()`` (optionletstripper2.cpp:100) — an
-  inclusive bound that gives one MORE augmented row per expiry. The probe
-  pins C++'s row widths at
-  ``v143/ts/optionletstripper.json → stripper2_euribor3m_flat18.row_widths``.
+As in C++ the caps are always priced with ``BlackCapFloorEngine``, without the
+displacement of stripper1 on the at-the-money side. Normal volatilities are
+refused by that engine, and on shifted ones the spread also absorbs the shift.
 """
 
 from __future__ import annotations
 
-import math
-from typing import TYPE_CHECKING
-
-from scipy.optimize import brentq  # type: ignore[import-untyped]
+from bisect import bisect_left
 
 from pquantlib import qassert
-from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
-from pquantlib.instruments.cap_floor import Cap
-from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import OptionType
-from pquantlib.pricingengines.black_formula import (
-    bachelier_black_formula,
-    black_formula,
-)
+from pquantlib.cashflows.cash_flows import CashFlows
+from pquantlib.instruments.cap_floor import CapFloor, CapFloorType
+from pquantlib.instruments.make_cap_floor import MakeCapFloor
+from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.pricingengines.capfloor.black_capfloor_engine import BlackCapFloorEngine
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (
     CapFloorTermVolCurve,
 )
@@ -73,25 +46,20 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
 )
 from pquantlib.termstructures.volatility.optionlet.optionlet_stripper_1 import (
     OptionletStripper1,
-    _build_cap,  # pyright: ignore[reportPrivateUsage]
+)
+from pquantlib.termstructures.volatility.optionlet.spreaded_optionlet_vol import (
+    SpreadedOptionletVolatility,
 )
 from pquantlib.termstructures.volatility.optionlet.stripped_optionlet_adapter import (
     StrippedOptionletAdapter,
 )
-from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
-if TYPE_CHECKING:
-    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-
-
-# # C++ parity: ``Volatility guess = 0.0001, minSpread = -0.1, maxSpread = 0.1;``
-# (optionletstripper2.cpp:127). The bracket is honoured; ``_INIT_GUESS`` is
-# NOT — ``scipy.optimize.brentq`` takes no starting guess. Recorded rather
-# than deleted, because it is the concrete evidence for the "use the ported
-# ``pquantlib.math.solvers1d.brent.Brent``" item in the module docstring.
+# # C++ parity: optionletstripper2.hpp:75-76, optionletstripper2.cpp:127.
+_MAX_EVALUATIONS: int = 10000
+_ACCURACY: float = 1.0e-6
+_INIT_GUESS: float = 0.0001
 _MIN_SPREAD: float = -0.1
 _MAX_SPREAD: float = 0.1
-_INIT_GUESS: float = 0.0001
 
 
 class OptionletStripper2(OptionletStripper):
@@ -102,8 +70,6 @@ class OptionletStripper2(OptionletStripper):
         *,
         optionlet_stripper_1: OptionletStripper1,
         atm_cap_floor_term_vol_curve: CapFloorTermVolCurve,
-        accuracy: float = 1.0e-5,
-        max_iterations: int = 100,
     ) -> None:
         # # C++ parity: OptionletStripper2::OptionletStripper2
         # (optionletstripper2.cpp:36-55) — the base is re-built from
@@ -119,8 +85,6 @@ class OptionletStripper2(OptionletStripper):
         )
         self._s1: OptionletStripper1 = optionlet_stripper_1
         self._curve: CapFloorTermVolCurve = atm_cap_floor_term_vol_curve
-        self._accuracy: float = accuracy
-        self._max_iterations: int = max_iterations
         # # C++ parity: ``dc_(stripper1_->termVolSurface()->dayCounter())``
         # (optionletstripper2.cpp:46).
         self._dc = optionlet_stripper_1.term_vol_surface().day_counter()
@@ -163,16 +127,9 @@ class OptionletStripper2(OptionletStripper):
     # stripper1's grid into the base's own vectors below.
 
     def _perform_calculations(self) -> None:
-        """Compute spreads + augment per-row strike grids.
+        """Imply one spread per expiry and add an at-the-money column to the rows it covers.
 
-        Stages:
-          1. For each curve expiry j, build an ATM cap at the curve's
-             ATM vol; compute the cap NPV (target).
-          2. Brent-solve for the additive spread that, when overlaid
-             on stripper1's per-caplet vols at the ATM strike,
-             reproduces the cap NPV.
-          3. Insert (atm_strike, atm_caplet_vol) into stripper1's
-             per-row strike grid (sorted).
+        # C++ parity: OptionletStripper2::performCalculations (optionletstripper2.cpp:58-121).
         """
         # # C++ parity: optionletstripper2.cpp:60-68 — copy stripper1's date
         # grid into THIS object's base vectors. Reading any of stripper1's
@@ -186,256 +143,63 @@ class OptionletStripper2(OptionletStripper):
             self._optionlet_strikes[i] = self._s1.optionlet_strikes(i)
             self._optionlet_volatilities[i] = self._s1.optionlet_volatilities(i)
 
-        # # C++ parity: ``iborIndex_`` / ``termVolSurface_`` are the base's
-        # own members (identical objects to stripper1's, per the ctor).
         ibor_index = self.ibor_index()
-        # # C++ parity: MakeCapFloor works off Settings::evaluationDate()
-        # (makevanillaswap.cpp:67), not the surface's reference date.
-        eval_date = ObservableSettings().evaluation_date
-        discount = self._discount_handle()
-        # # C++ parity: optionletstripper2.cpp:94-95.
+        curve = self._discount_handle()
+        caps: list[CapFloor] = []
+        for j, (tenor, time) in enumerate(
+            zip(self._curve.option_tenors(), self._curve.option_times(), strict=True)
+        ):
+            atm_vol = self._curve.volatility(time, 33.3333)  # dummy strike
+            cap = (
+                MakeCapFloor(CapFloorType.Cap, tenor, ibor_index)
+                .with_pricing_engine(BlackCapFloorEngine(curve, atm_vol, self._dc))
+                .build()
+            )
+            caps.append(cap)
+            self._atm_strikes[j] = CashFlows.atm_rate(
+                cap.floating_leg(), curve, False, curve.reference_date()
+            )
+            self._atm_prices[j] = cap.npv()
+
         adapter = StrippedOptionletAdapter(self._s1)
         adapter.enable_extrapolation(True)
+        self._spreads_vol = [
+            self._implied_spread(cap, price, adapter)
+            for cap, price in zip(caps, self._atm_prices, strict=True)
+        ]
 
-        # ---- 1) ATM cap prices.
-        for j, tenor in enumerate(self._curve.option_tenors()):
-            atm_vol = self._curve.volatility(tenor, 33.3333, True)
-            # Build a "1*tenor" cap on the index (parity with C++
-            # MakeCapFloor(Cap, tenor, index, Null<Rate>(), 0*Days)).
-            # The ATM strike comes from the cap's parRate — we
-            # approximate it as the discount-weighted average of the
-            # cap's coupon forwards.
-            #
-            # NOTE: ``Null<Rate>()`` in C++ triggers MakeCapFloor to
-            # back out the ATM strike from ``cap_->atmRate(...)``;
-            # PQuantLib doesn't port ``atmRate`` so we use a coupon-
-            # weighted ATM proxy here. The proxy matches the C++ atm
-            # rate to floating-point precision when the curve is flat.
-            cap = _build_cap(
-                length=tenor,
-                index=ibor_index,
-                strike=0.04,  # dummy; overwritten after we compute ATM.
-                evaluation_date=eval_date,
-            )
-            atm_strike = self._cap_atm_strike(cap, discount)
-            self._atm_strikes[j] = atm_strike
+        for cap, atm_strike, spread in zip(
+            caps, self._atm_strikes, self._spreads_vol, strict=True
+        ):
+            # C++ stops at ``i <= size``, one row past the last optionlet of the cap.
+            n_rows = min(len(cap.floating_leg()) + 1, len(self._optionlet_volatilities))
+            for i in range(n_rows):
+                unadjusted = adapter.volatility(self._optionlet_times[i], atm_strike)
+                at = bisect_left(self._optionlet_strikes[i], atm_strike)
+                self._optionlet_strikes[i].insert(at, atm_strike)
+                self._optionlet_volatilities[i].insert(at, unadjusted + spread)
 
-            # Rebuild the cap at the ATM strike and compute its NPV
-            # at the curve's ATM vol.
-            cap_atm = _build_cap(
-                length=tenor,
-                index=ibor_index,
-                strike=atm_strike,
-                evaluation_date=eval_date,
-            )
-            self._atm_prices[j] = self._price_cap_with_flat_vol(
-                cap_atm, discount, atm_vol,
-            )
-
-        # ---- 2) Per-expiry Brent solve for the implied spread.
-        for j, tenor in enumerate(self._curve.option_tenors()):
-            cap_atm = _build_cap(
-                length=tenor,
-                index=ibor_index,
-                strike=self._atm_strikes[j],
-                evaluation_date=eval_date,
-            )
-            target_price = self._atm_prices[j]
-            atm_strike_j = self._atm_strikes[j]
-
-            def objective(
-                spread: float,
-                cap_ref: Cap = cap_atm,
-                target: float = target_price,
-                atm_k: float = atm_strike_j,
-            ) -> float:
-                return (
-                    self._price_cap_with_adapter_plus_spread(
-                        cap_ref, discount, adapter, atm_k, spread,
-                    )
-                    - target
-                )
-
-            try:
-                root_raw: object = brentq(  # pyright: ignore[reportUnknownVariableType]
-                    objective,
-                    _MIN_SPREAD,
-                    _MAX_SPREAD,
-                    xtol=self._accuracy,
-                    maxiter=self._max_iterations,
-                )
-                root = float(root_raw)  # pyright: ignore[reportArgumentType]
-            except Exception as e:
-                # Re-raise as LibraryException for caller visibility.
-                from pquantlib.exceptions import LibraryException  # noqa: PLC0415
-
-                raise LibraryException(
-                    f"OptionletStripper2 Brent solve failed at expiry "
-                    f"{tenor}: {e}",
-                ) from e
-            self._spreads_vol[j] = root
-
-        # ---- 3) Augment per-row strike grids with (atm_strike, atm_vol).
-        # The rows were seeded from stripper1 above; C++ augments the base's
-        # own ``optionletStrikes_`` / ``optionletVolatilities_`` in place
-        # (optionletstripper2.cpp:98-120).
-        n_rows = self.optionlet_maturities()
-        cap_floor_length: list[int] = []
-        for j in range(self._n_expiries):
-            cap = _build_cap(
-                length=self._curve.option_tenors()[j],
-                index=ibor_index,
-                strike=self._atm_strikes[j],
-                evaluation_date=eval_date,
-            )
-            cap_floor_length.append(len(cap.floating_leg()))
-
-        for j in range(self._n_expiries):
-            length_j = cap_floor_length[j]
-            atm_strike_j = self._atm_strikes[j]
-            # DIVERGENCE (pre-existing): C++ is
-            # ``if (i <= caps_[j]->floatingLeg().size())``
-            # (optionletstripper2.cpp:100) — an INCLUSIVE bound, so C++
-            # augments one more row per expiry than this ``i < length_j``.
-            # C++'s row widths are pinned at
-            # ``v143/ts/optionletstripper.json →
-            # stripper2_euribor3m_flat18.row_widths``. Not fixed here: this
-            # commit is a pure re-seating that must move no numbers.
-            for i in range(min(length_j, n_rows)):
-                # Read stripper1's vol-at-ATM via the strike-axis
-                # interpolation in the adapter.
-                opt_time = self._optionlet_times[i]
-                unadjusted = adapter.volatility(opt_time, atm_strike_j, True)
-                adjusted = unadjusted + self._spreads_vol[j]
-                # Insert sorted into row i.
-                # # C++ parity: ``std::lower_bound`` + ``insert``
-                # (optionletstripper2.cpp:106-117).
-                strikes_i = self._optionlet_strikes[i]
-                vols_i = self._optionlet_volatilities[i]
-                insert_at = 0
-                while insert_at < len(strikes_i) and strikes_i[insert_at] < atm_strike_j:
-                    insert_at += 1
-                strikes_i.insert(insert_at, atm_strike_j)
-                vols_i.insert(insert_at, adjusted)
-
-    # --- pricing helpers ------------------------------------------------
-
-    def _cap_atm_strike(self, cap: Cap, discount: YieldTermStructureProtocol) -> float:
-        """Compute the par-coupon ATM strike of a Cap.
-
-        The ATM strike is the discount-weighted forward — equivalently,
-        the fixed leg rate that zeroes the cap's intrinsic.
-
-        DIVERGENCE (pre-existing): C++ calls
-        ``caps_[j]->atmRate(**iborIndex_->forwardingTermStructure())``
-        (optionletstripper2.cpp:87-88), which routes to
-        ``CashFlows::atmRate`` — ported at
-        ``pquantlib/src/pquantlib/cashflows/cash_flows.py:980``. This proxy
-        only coincides with it on a flat curve. C++'s values are pinned at
-        ``v143/ts/optionletstripper.json →
-        stripper2_euribor3m_flat18.atm_cap_floor_strikes``.
-        """
-        legs = cap.floating_leg()
-        num = 0.0
-        den = 0.0
-        for cf in legs:
-            if not isinstance(cf, FloatingRateCoupon):
-                continue
-            df = discount.discount(cf.date())
-            accrual = cf.accrual_period()
-            fwd = cf.adjusted_fixing()
-            num += df * accrual * fwd
-            den += df * accrual
-        return num / den if den > 0.0 else 0.0
-
-    def _price_cap_with_flat_vol(
-        self, cap: Cap, discount: YieldTermStructureProtocol, vol: float,
+    def _implied_spread(
+        self, cap: CapFloor, target: float, adapter: StrippedOptionletAdapter
     ) -> float:
-        """Price a cap by repricing each caplet via a flat Black vol.
+        """Spread over the stripped volatilities at which ``cap`` is worth ``target``.
 
-        Mirrors the per-caplet loop in :class:`BlackCapFloorEngine` for
-        ShiftedLognormal with displacement=0 / Normal vol type from
-        stripper1.
+        # C++ parity: optionletstripper2.cpp:123-136 and ObjectiveFunction (…2.cpp:157-188).
         """
-        ref = discount.reference_date()
-        dc = self._dc
-        vol_type = self.volatility_type()
-        displacement = self.displacement()
-        strike = cap.cap_rates()[0]
-        cap_npv = 0.0
-        for cf in cap.floating_leg():
-            if not isinstance(cf, FloatingRateCoupon):
-                continue
-            payment_date = cf.date()
-            if payment_date <= ref:
-                continue
-            df = discount.discount(payment_date)
-            accrual = cf.accrual_period()
-            fwd = cf.adjusted_fixing()
-            fix_date = cf.fixing_date()
-            t_fix = dc.year_fraction(ref, fix_date)
-            sqrt_t = math.sqrt(max(t_fix, 0.0))
-            std_dev = vol * sqrt_t
-            discounted_accrual = df * accrual
-            if vol_type == VolatilityType.ShiftedLognormal:
-                value = black_formula(
-                    OptionType.Call, strike, fwd, std_dev,
-                    discounted_accrual, displacement,
-                )
-            else:
-                value = bachelier_black_formula(
-                    OptionType.Call, strike, fwd, std_dev, discounted_accrual,
-                )
-            cap_npv += value
-        return cap_npv
+        spread_quote = SimpleQuote(-1.0)
+        cap.set_pricing_engine(
+            BlackCapFloorEngine(
+                self._discount_handle(), SpreadedOptionletVolatility(adapter, spread_quote)
+            )
+        )
 
-    def _price_cap_with_adapter_plus_spread(
-        self,
-        cap: Cap,
-        discount: YieldTermStructureProtocol,
-        adapter: StrippedOptionletAdapter,
-        atm_strike: float,
-        spread: float,
-    ) -> float:
-        """Price a cap by repricing each caplet with the adapter vol + spread.
+        def objective(spread: float) -> float:
+            spread_quote.set_value(spread)
+            return cap.npv() - target
 
-        Per-caplet vol = ``adapter.volatility(t_fix, atm_strike) + spread``.
-        """
-        ref = discount.reference_date()
-        dc = self._dc
-        vol_type = self.volatility_type()
-        displacement = self.displacement()
-        strike = cap.cap_rates()[0]
-        cap_npv = 0.0
-        for cf in cap.floating_leg():
-            if not isinstance(cf, FloatingRateCoupon):
-                continue
-            payment_date = cf.date()
-            if payment_date <= ref:
-                continue
-            df = discount.discount(payment_date)
-            accrual = cf.accrual_period()
-            fwd = cf.adjusted_fixing()
-            fix_date = cf.fixing_date()
-            t_fix = dc.year_fraction(ref, fix_date)
-            sqrt_t = math.sqrt(max(t_fix, 0.0))
-            # Look up the stripper1 vol at the ATM strike for this
-            # fixing time and add the spread.
-            base_vol = adapter.volatility(t_fix, atm_strike, True)
-            vol = base_vol + spread
-            std_dev = vol * sqrt_t
-            discounted_accrual = df * accrual
-            if vol_type == VolatilityType.ShiftedLognormal:
-                value = black_formula(
-                    OptionType.Call, strike, fwd, std_dev,
-                    discounted_accrual, displacement,
-                )
-            else:
-                value = bachelier_black_formula(
-                    OptionType.Call, strike, fwd, std_dev, discounted_accrual,
-                )
-            cap_npv += value
-        return cap_npv
+        solver = Brent()
+        solver.set_max_evaluations(_MAX_EVALUATIONS)
+        return solver.solve(objective, _ACCURACY, _INIT_GUESS, _MIN_SPREAD, _MAX_SPREAD)
 
 
 __all__ = ["OptionletStripper2"]
