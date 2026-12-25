@@ -11,23 +11,28 @@ Implied quote (forward FX point) is calculated from two discount curves:
 
 where ``ratio = d_ts(earliest) / d_ts(latest)`` and
 ``collRatio = d_coll(earliest) / d_coll(latest)``.
+
+The dates follow the evaluation date, unless they are given
+(:meth:`FxSwapRateHelper.from_dates`).
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar, JointCalendarRule
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 
-class FxSwapRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
+class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     """Bootstrap from FX swap forward-point quote."""
 
     def __init__(
@@ -43,8 +48,13 @@ class FxSwapRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
         collateral_curve: YieldTermStructureProtocol,
         trading_calendar: Calendar | None = None,
         evaluation_date: Date | None = None,
+        *,
+        start_date: Date | None = None,
+        end_date: Date | None = None,
     ) -> None:
-        super().__init__(fwd_point)
+        super().__init__(fwd_point, start_date is None, evaluation_date)
+        self._start_date: Date | None = start_date
+        self._end_date: Date | None = end_date
         self._spot: Quote = spot_fx
         self._tenor: Period = tenor
         self._fixing_days: int = fixing_days
@@ -60,8 +70,37 @@ class FxSwapRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
             )
         else:
             self._joint_calendar = calendar
-        if evaluation_date is not None:
-            self.initialize_dates(evaluation_date)
+        observe(self, spot_fx)
+        observe(self, collateral_curve)
+        self._initialize_dates_at_construction()
+
+    @classmethod
+    def from_dates(
+        cls,
+        fwd_point: Quote | float,
+        spot_fx: Quote,
+        start_date: Date,
+        end_date: Date,
+        is_fx_base_currency_collateral_currency: bool,
+        collateral_curve: YieldTermStructureProtocol,
+    ) -> FxSwapRateHelper:
+        """Helper for a swap between two given dates, which do not move with the evaluation date.
+
+        # C++ parity: the constructor taking ``startDate`` and ``endDate`` (ratehelpers.cpp:797-810).
+        """
+        return cls(
+            fwd_point,
+            spot_fx,
+            Period(0, TimeUnit.Days),
+            0,
+            NullCalendar(),
+            BusinessDayConvention.Following,
+            False,
+            is_fx_base_currency_collateral_currency,
+            collateral_curve,
+            start_date=start_date,
+            end_date=end_date,
+        )
 
     def implied_quote(self) -> float:
         qassert.require(self._term_structure is not None, "term structure not set")
@@ -81,24 +120,18 @@ class FxSwapRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
             return (ratio / coll_ratio - 1) * spot
         return (coll_ratio / ratio - 1) * spot
 
-    def initialize_dates(self, evaluation_date: Date) -> None:
-        ref_date = self._calendar.adjust(
-            evaluation_date, BusinessDayConvention.Following,
-        )
-        earliest = self._calendar.advance(
-            ref_date, self._fixing_days, TimeUnit.Days,
-        )
-        if self._trading_calendar is not None:
-            # joint-calendar adjustment for cross pairs without USD
-            earliest = self._joint_calendar.adjust(
-                earliest, BusinessDayConvention.Following,
-            )
-            latest = self._joint_calendar.advance(
-                earliest, self._tenor.length, self._tenor.units,
-                self._convention, self._eom,
-            )
+    def _initialize_dates(self) -> None:
+        """# C++ parity: ``FxSwapRateHelper::initializeDates`` (ratehelpers.cpp:812-828)."""
+        if self._start_date is not None and self._end_date is not None:
+            earliest, latest = self._start_date, self._end_date
         else:
-            latest = self._calendar.advance(
+            earliest = self._calendar.advance(
+                self._calendar.adjust(self._today()), self._fixing_days, TimeUnit.Days,
+            )
+            if self._trading_calendar is not None:
+                # check if fx trade can be settled in US, if not, adjust it
+                earliest = self._joint_calendar.adjust(earliest)
+            latest = self._joint_calendar.advance(
                 earliest, self._tenor.length, self._tenor.units,
                 self._convention, self._eom,
             )

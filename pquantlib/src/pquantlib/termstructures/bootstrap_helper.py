@@ -25,6 +25,7 @@ from abc import ABC, abstractmethod
 from enum import IntEnum
 
 from pquantlib import qassert
+from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.quotes.quote import Quote
@@ -139,17 +140,24 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
     given to the helper and ``update_dates`` is off.
 
     With ``update_dates=False`` the dates are fixed and the evaluation date is
-    not observed.
+    not observed. The same goes for a helper that is given its own
+    ``evaluation_date``, which C++ does not have.
 
     Note: ``update()`` here both invalidates the helper's date cache
     (by re-running ``_initialize_dates``) AND forwards the notification
     to the helper's own observers — same dual responsibility as C++.
     """
 
-    def __init__(self, quote: Quote | float, update_dates: bool = True) -> None:
+    def __init__(
+        self,
+        quote: Quote | float,
+        update_dates: bool = True,
+        evaluation_date: Date | None = None,
+    ) -> None:
         super().__init__(quote)
-        self._update_dates: bool = update_dates
-        if update_dates:
+        self._evaluation_date: Date | None = evaluation_date
+        self._update_dates: bool = update_dates and evaluation_date is None
+        if self._update_dates:
             # Register with global Settings so we get notified on eval-date moves.
             ObservableSettings().register_with(self)
         # Track the eval date we last initialized against; lazy re-init.
@@ -161,6 +169,49 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
         ``_pillar_date`` / ``_maturity_date`` from the current global
         evaluation date.
         """
+
+    def _today(self) -> Date:
+        """The evaluation date the dates follow."""
+        if self._evaluation_date is not None:
+            return self._evaluation_date
+        return ObservableSettings().evaluation_date_or_today()
+
+    def _initialize_dates_at_construction(self) -> None:
+        try:
+            self._initialize_dates()
+        except LibraryException:
+            # A traceback can keep the failed helper alive; it must not go on
+            # to answer changes of the evaluation date.
+            self._update_dates = False
+            raise
+        self._eval_date_at_last_init = self._today()
+
+    def _apply_pillar_choice(self, choice: PillarChoice) -> None:
+        """Set the pillar date from the earliest, maturity and latest relevant dates."""
+        if choice == PillarChoice.MaturityDate:
+            self._pillar_date = self._maturity_date
+        elif choice == PillarChoice.LastRelevantDate:
+            self._pillar_date = self._latest_relevant_date
+        elif choice == PillarChoice.CustomDate:
+            # The pillar date was assigned at construction.
+            pillar, earliest, latest = self._pillar_date, self._earliest_date, self._latest_relevant_date
+            qassert.require(pillar is not None, "a custom pillar date is needed for this pillar choice")
+            assert pillar is not None
+            assert earliest is not None
+            assert latest is not None
+            qassert.require(
+                pillar >= earliest,
+                f"pillar date ({pillar}) must be later than or equal to the instrument's "
+                f"earliest date ({earliest})",
+            )
+            qassert.require(
+                pillar <= latest,
+                f"pillar date ({pillar}) must be before or equal to the instrument's "
+                f"latest relevant date ({latest})",
+            )
+        else:
+            qassert.fail(f"unknown Pillar::Choice({int(choice)})")
+        self._latest_date = self._pillar_date
 
     def update(self) -> None:
         """Observer.update — re-initialize dates if eval date moved."""
