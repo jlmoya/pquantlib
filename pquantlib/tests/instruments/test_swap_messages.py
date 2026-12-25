@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from functools import partial
+from math import isnan
 from typing import Any, cast
 
 import pytest
@@ -494,6 +495,10 @@ def test_rendistato_basket() -> None:
     _raise("btp/outstandings", lambda: RendistatoBasket([btp], [1.0, 2.0], [quote]))
     _raise("btp/quotes", lambda: RendistatoBasket([btp], [1.0], [quote, quote]))
     _raise("btp/negative outstanding", lambda: RendistatoBasket([btp, btp], [1.0, -1.0], [quote, quote]))
+    some, nothing = _CASES["btp/weights"]
+    assert RendistatoBasket([btp, btp], [1.0, 3.0], [quote, quote]).weights() == some
+    assert nothing == [None, None]  # NaN
+    assert all(isnan(w) for w in RendistatoBasket([btp, btp], [0.0, 0.0], [quote, quote]).weights())
 
 
 def test_callability() -> None:

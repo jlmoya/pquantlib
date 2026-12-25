@@ -734,6 +734,20 @@
    "name": "btp/negative outstanding"
   },
   {
+   "expected": [
+    [
+     0.25,
+     0.75
+    ],
+    [
+     null,
+     null
+    ]
+   ],
+   "inputs": {},
+   "name": "btp/weights"
+  },
+  {
    "expected": {
     "error": "no amount given"
    },

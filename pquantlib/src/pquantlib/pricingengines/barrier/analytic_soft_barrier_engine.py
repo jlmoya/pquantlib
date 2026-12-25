@@ -329,7 +329,8 @@ class AnalyticSoftBarrierEngine(
         assert args.barrier_type is not None
         assert args.exercise is not None
         qassert.require(
-            isinstance(args.payoff, StrikedTypePayoff), "non-striked payoff"
+            isinstance(args.payoff, StrikedTypePayoff),
+            "Payoff could not be cast to StrikedTypePayoff",
         )
         assert isinstance(args.payoff, StrikedTypePayoff)
 

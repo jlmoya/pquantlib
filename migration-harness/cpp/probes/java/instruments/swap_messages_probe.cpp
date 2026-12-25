@@ -364,6 +364,10 @@ int main() {
         refused("btp/quotes", [&] { RendistatoBasket(B{btp}, {1.0}, Q{quote, quote}); });
         refused("btp/negative outstanding",
                 [&] { RendistatoBasket(B{btp, btp}, {1.0, -1.0}, Q{quote, quote}); });
+        given("btp/weights", [&]() -> json {
+            return {RendistatoBasket(B{btp, btp}, {1.0, 3.0}, Q{quote, quote}).weights(),
+                    RendistatoBasket(B{btp, btp}, {0.0, 0.0}, Q{quote, quote}).weights()};
+        });
         refused("call/price", [&] { Callability(Bond::Price(), Callability::Call, today).price().amount(); });
         json occurred = json::array();
         for (int days : {-1, 0, 1})
