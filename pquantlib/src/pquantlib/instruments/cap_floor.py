@@ -21,9 +21,6 @@ Divergences from C++:
   PQuantLib mirrors it via a ``deep_update`` alias for ``update``.
 - C++ ``optionlet(i)`` returns a single-cashflow ``CapFloor`` — a
   useful helper for per-period decomposition. Ported here.
-- C++ ``atmRate(discountCurve)`` + ``impliedVolatility`` are deferred.
-  They require a YieldTermStructure-based ATM calculation and a
-  NewtonSafe solver path that's not exercised by any L4-E test.
 """
 
 from __future__ import annotations
@@ -33,10 +30,15 @@ from enum import IntEnum
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -44,6 +46,7 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.protocols import (
         IborIndexProtocol,
         OvernightIndexProtocol,
+        YieldTermStructureProtocol,
     )
 
 
@@ -352,6 +355,85 @@ class CapFloor(Instrument):
         if self._type in (CapFloorType.Floor, CapFloorType.Collar):
             floor = [self._floor_rates[n]]
         return CapFloor(self._type, single, cap_rates=cap, floor_rates=floor)
+
+    # --- rate and volatility of the market --------------------------------
+
+    def atm_rate(self, discount_curve: YieldTermStructureProtocol) -> float:
+        """The strike at which the leg is worth the same as a fixed one.
+
+        # C++ parity: CapFloor::atmRate (capfloor.cpp:315-321).
+        """
+        return CashFlows.atm_rate(
+            self._floating_leg, discount_curve, False, discount_curve.reference_date()
+        )
+
+    def implied_volatility(
+        self,
+        target_value: float,
+        discount_curve: YieldTermStructureProtocol,
+        guess: float,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-7,
+        max_vol: float = 4.0,
+        volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
+        displacement: float = 0.0,
+    ) -> float:
+        """The flat volatility at which the instrument is worth ``target_value``.
+
+        # C++ parity: CapFloor::impliedVolatility (capfloor.cpp:323-343).
+        """
+        qassert.require(not self.is_expired(), "instrument expired")
+        f = _ImpliedCapVolHelper(self, discount_curve, target_value, displacement, volatility_type)
+        solver = NewtonSafe()
+        solver.set_max_evaluations(max_evaluations)
+        return solver.solve(f, accuracy, guess, min_vol, max_vol)
+
+
+class _ImpliedCapVolHelper:
+    """The difference to the target price by volatility.
+
+    # C++ parity: ``ImpliedCapVolHelper`` (capfloor.cpp:37-107).
+    """
+
+    def __init__(
+        self,
+        cap: CapFloor,
+        discount_curve: YieldTermStructureProtocol,
+        target_value: float,
+        displacement: float,
+        volatility_type: VolatilityType,
+    ) -> None:
+        # The engines import this module
+        from pquantlib.pricingengines.capfloor.black_capfloor_engine import (  # noqa: PLC0415
+            BlackStyleCapFloorEngine,
+        )
+
+        self._target_value: float = target_value
+        # An implausible value, so that the first call calculates
+        self._vol: SimpleQuote = SimpleQuote(-1.0)
+        self._engine: BlackStyleCapFloorEngine = BlackStyleCapFloorEngine(
+            discount_curve,
+            self._vol,
+            volatility_type,
+            Actual365Fixed(),
+            displacement if volatility_type == VolatilityType.ShiftedLognormal else None,
+        )
+        cap.setup_arguments(self._engine.get_arguments())
+
+    def _calculate(self, x: float) -> CapFloorResults:
+        if x != self._vol.value():
+            self._vol.set_value(x)
+            self._engine.calculate()
+        return self._engine.get_results()
+
+    def __call__(self, x: float, /) -> float:
+        value = self._calculate(x).value
+        assert value is not None
+        return value - self._target_value
+
+    def derivative(self, x: float) -> float:
+        return self._calculate(x).additional_results["vega"]
 
 
 class Cap(CapFloor):
