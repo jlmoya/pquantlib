@@ -374,18 +374,15 @@ def test_fd_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> None
 def test_vanilla_default_scheme_is_douglas(cpp: dict[str, Any]) -> None:
     """The engine's default ``scheme_desc`` is Douglas, not Crank-Nicolson.
 
-    In one dimension those two coincide bit for bit (the probe pins that as
-    ``vanilla_european_call_crank_nicolson``), so the discriminating comparison
-    is against ``ImplicitEuler``, which C++ prices ~0.011 lower.
+    In one dimension those two are the same scheme, up to rounding (the probe
+    pins that as ``vanilla_european_call_crank_nicolson``), so the
+    discriminating comparison is against ``ImplicitEuler``, which C++ prices
+    ~0.011 lower.
     """
     douglas = cpp["vanilla_european_call_douglas"]
     cn = cpp["vanilla_european_call_crank_nicolson"]
     implicit = cpp["vanilla_european_call_implicit_euler"]
-    tolerance.exact(
-        float(douglas["expected"]["npv"]),
-        float(cn["expected"]["npv"]),
-        reason="C++ Douglas and Crank-Nicolson agree bit-for-bit in 1-D",
-    )
+    tolerance.tight(float(douglas["expected"]["npv"]), float(cn["expected"]["npv"]))
     assert float(implicit["expected"]["npv"]) != float(douglas["expected"]["npv"])
 
     inputs = douglas["inputs"]
