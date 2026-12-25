@@ -40,9 +40,7 @@ Two behaviours worth flagging because they look like bugs and are not:
   vector. That is correct: ``solve_for`` depends only on the mesher and the
   sigmas, never on which side the cost function was built from.
 
-The optimiser is injectable (C++ defaults to ``LevenbergMarquardt``); see
-``pquantlib/tests/.../test_andreasen_huge.py`` for what that costs in
-reproducibility.
+The optimiser is injectable and defaults to ``LevenbergMarquardt``, as in C++.
 """
 
 from __future__ import annotations

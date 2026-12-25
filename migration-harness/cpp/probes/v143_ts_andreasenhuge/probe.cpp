@@ -18,9 +18,9 @@
 //     the interpolators.  No optimiser is involved: this is the TIGHT layer.
 //
 //   LAYER B ("lm_*") — the same quantities after a real LevenbergMarquardt
-//     calibration.  MINPACK's iterates are not reproducible by a different
-//     LM implementation, so these are emitted for the record and for a
-//     calibration-QUALITY comparison, not for a tight parameter match.
+//     calibration.  A difference here but not in layer A points at the
+//     optimiser, or at the flat minimum of a CallPut calibration, which has
+//     more residuals than sigmas.
 //
 // Also emitted: the mesher grid itself (so a port can be debugged one layer
 // down), the standalone blackFormulaImpliedStdDevLiRS values that

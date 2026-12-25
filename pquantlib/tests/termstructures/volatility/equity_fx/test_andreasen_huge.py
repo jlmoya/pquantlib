@@ -17,17 +17,12 @@ PiecewiseConstant, Linear and CubicSpline agree and leave the interpolation
 branch untested (probe.cpp:76-90).
 
 **LM layer** (``lm`` / ``lm_adapters``) — the same quantities after a real
-Levenberg-Marquardt calibration. C++ runs MINPACK ``lmdif``; this port
-delegates to ``scipy.optimize.least_squares(method='lm')``, whose iterates are
-not reproducible term by term (see
-``pquantlib/tests/math/optimization/test_levenberg_marquardt_cpp_parity.py``).
-Tested at LOOSE. In practice it does far better than that — the observed worst
-relative gap over the whole LM block is 7e-12 — because for the exactly
-determined slices (5 sigmas, 5 residuals) the least-squares problem has a
-unique root that both implementations reach; but the tier reflects what is
-*guaranteed*, not what today's SciPy happens to do.
+Levenberg-Marquardt calibration. ``CalibrationType.Call`` has 5 sigmas for 5
+residuals, so the residuals vanish at the solution and the prices are TIGHT.
+``CalibrationType.CallPut`` has 10 residuals that do not vanish: there the
+minimum is flat, and the last-digit noise of the residuals moves it.
 
-Tolerance exceptions, both tighter than LOOSE, with their arithmetic:
+Tolerance exceptions, with their arithmetic:
 
 * ``put_price`` under ``CalibrationType.Call``/``CallPut`` is reconstructed by
   put-call parity, ``price + strike/fwd - 1`` (interpl cpp:520-522). At
@@ -40,6 +35,15 @@ Tolerance exceptions, both tighter than LOOSE, with their arithmetic:
   applied to a solve output; on the 150-point grid the numerator and
   denominator are each ~1e-5, so the quotient carries ~1e-12 relative noise.
   Observed worst 3.5e-12 relative.
+* prices after a ``CallPut`` calibration: observed worst 2.6e-12 relative. The
+  reference itself moves by 3.9e-12 when C++ is compiled with or without fused
+  multiply-add.
+* the implied volatility at ``t=0.10, K=135`` after a calibration: the price is
+  tiny, so its last digits weigh more. Observed worst 2.0e-12 relative; the
+  reference itself moves by 1.8e-12 between those two builds.
+* the calibration error under ``CallPut`` is the small difference between model
+  and market price, divided by vega, and carries the noise above. Observed worst
+  2.2e-10 relative, on an error of 1.1e-4; 1e-8 relative is used.
 
 The probe pins ``Settings::instance().evaluationDate()`` (probe.cpp:227); the
 fixture below does the same and restores the previous value.
@@ -114,6 +118,8 @@ _CANCELLATION_REASON = (
     "put-call parity cancellation (interpl cpp:520-522) / Dupire operator ratio; "
     "see module docstring for the arithmetic"
 )
+_FLAT_MINIMUM_REASON = "flat minimum of the CallPut calibration; see module docstring"
+_IMPLIED_VOL_REASON = "volatility implied by a tiny price; see module docstring"
 
 
 @pytest.fixture(autouse=True)
@@ -608,24 +614,25 @@ def test_local_vol_adapter_clamps_the_strike() -> None:
 
 
 # --------------------------------------------------------------------------
-# 4. the Levenberg-Marquardt layer — LOOSE
+# 4. the Levenberg-Marquardt layer
 # --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("case", sorted(_LM_CASES))
 def test_lm_calibration_error(case: str) -> None:
-    """Calibration quality after a real LM run.
-
-    For the exactly determined slices C++ drives the residual to ~1e-15 and so
-    does SciPy; the LOOSE absolute tolerance is what makes comparing two
-    machine-noise numbers meaningful.
-    """
+    """Calibration quality after a real LM run."""
     expected = _REF["lm"][case]
     ah = _interpl(frozen=False, **_LM_CASES[case])
     min_error, max_error, avg_error = ah.calibration_error()
-    tolerance.loose(min_error, expected["calibration_min_error"])
-    tolerance.loose(max_error, expected["calibration_max_error"])
-    tolerance.loose(avg_error, expected["calibration_avg_error"])
+    rel_tol = 1e-8 if case == "cubic_callput" else 1e-12
+    for got, name in ((min_error, "min"), (max_error, "max"), (avg_error, "avg")):
+        tolerance.custom(
+            got,
+            expected[f"calibration_{name}_error"],
+            abs_tol=1e-14,
+            rel_tol=rel_tol,
+            reason=_FLAT_MINIMUM_REASON,
+        )
 
 
 @pytest.mark.parametrize("case", sorted(_LM_CASES))
@@ -636,9 +643,20 @@ def test_lm_prices_and_local_vol(case: str) -> None:
     for j, t in enumerate(_QUERY_TIMES):
         tolerance.tight(ah.fwd(t), expected["fwd"][j])
         for k in _QUERY_STRIKES:
-            tolerance.loose(ah.option_price(t, k, OptionType.Call), expected["call_price"][i])
-            tolerance.loose(ah.option_price(t, k, OptionType.Put), expected["put_price"][i])
-            tolerance.loose(ah.local_vol(t, k), expected["local_vol"][i])
+            call, put = ah.option_price(t, k, OptionType.Call), ah.option_price(t, k, OptionType.Put)
+            if case == "cubic_callput":
+                for got, want in ((call, expected["call_price"][i]), (put, expected["put_price"][i])):
+                    tolerance.custom(got, want, abs_tol=1e-14, rel_tol=1e-11, reason=_FLAT_MINIMUM_REASON)
+            else:
+                tolerance.tight(call, expected["call_price"][i])
+                tolerance.tight(put, expected["put_price"][i])
+            tolerance.custom(
+                ah.local_vol(t, k),
+                expected["local_vol"][i],
+                abs_tol=_CANCELLATION_ABS,
+                rel_tol=_CANCELLATION_REL,
+                reason=_CANCELLATION_REASON,
+            )
             i += 1
 
 
@@ -649,19 +667,25 @@ def test_lm_adapters() -> None:
     lv_adapter = AndreasenHugeLocalVolAdapter(ah)
     i = 0
     for j, t in enumerate(_QUERY_TIMES):
-        tolerance.loose(vol_adapter.atm_level(t), expected["vol_adapter_atm_level"][j])
+        tolerance.tight(vol_adapter.atm_level(t), expected["vol_adapter_atm_level"][j])
         for k in _QUERY_STRIKES:
-            tolerance.loose(
-                vol_adapter.black_variance_at_time(t, k, True),
-                expected["vol_adapter_black_variance"][i],
-            )
-            tolerance.loose(
-                vol_adapter.black_vol_at_time(t, k, True),
-                expected["vol_adapter_black_vol"][i],
-            )
-            tolerance.loose(
+            for got, name in (
+                (vol_adapter.black_variance_at_time(t, k, True), "variance"),
+                (vol_adapter.black_vol_at_time(t, k, True), "vol"),
+            ):
+                tolerance.custom(
+                    got,
+                    expected[f"vol_adapter_black_{name}"][i],
+                    abs_tol=1e-14,
+                    rel_tol=1e-11,
+                    reason=_IMPLIED_VOL_REASON,
+                )
+            tolerance.custom(
                 lv_adapter.local_vol_at_time(t, k, True),
                 expected["local_vol_adapter_local_vol"][i],
+                abs_tol=_CANCELLATION_ABS,
+                rel_tol=_CANCELLATION_REL,
+                reason=_CANCELLATION_REASON,
             )
             i += 1
 
@@ -678,7 +702,7 @@ def test_lm_is_the_default_optimizer() -> None:
         CalibrationType.Call,
         _N_GRID,
     )
-    tolerance.loose(
+    tolerance.tight(
         ah.option_price(_QUERY_TIMES[4], _QUERY_STRIKES[2], OptionType.Call),
         expected["call_price"][4 * len(_QUERY_STRIKES) + 2],
     )
