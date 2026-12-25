@@ -1,0 +1,51 @@
+{
+ "cases": [
+  {
+   "expected": 10224.89369595909,
+   "inputs": {},
+   "name": "payer, 5 years"
+  },
+  {
+   "expected": 15046.744861424882,
+   "inputs": {},
+   "name": "receiver, 5 years"
+  },
+  {
+   "expected": 16922.16356554888,
+   "inputs": {},
+   "name": "payer, 5 years, spread"
+  },
+  {
+   "expected": 7730.024419524131,
+   "inputs": {},
+   "name": "receiver, 30 months"
+  },
+  {
+   "expected": 3151.876122222067,
+   "inputs": {},
+   "name": "payer, 30 months, spread"
+  },
+  {
+   "expected": "swap tenor (4) is past max tenor (3)",
+   "inputs": {},
+   "name": "swap longer than the volatilities"
+  },
+  {
+   "expected": "swaptionEngine: only normal volatility implemented.",
+   "inputs": {},
+   "name": "lognormal volatility"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "no curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "no volatility"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/swaption/hagan_irregular_swaption"
+}

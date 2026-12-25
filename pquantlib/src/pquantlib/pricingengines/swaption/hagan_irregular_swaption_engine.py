@@ -1,7 +1,7 @@
 """HaganIrregularSwaptionEngine — Hagan linear-TSR engine for irregular swaptions.
 
 # C++ parity: ql/experimental/swaptions/haganirregularswaptionengine.hpp + .cpp
-# (v1.42.1, 099987f0).
+# (v1.43).
 
 Prices an irregular (e.g. step-down notional) European swaption by
 super-replication: the irregular swap is decomposed into a basket of standard
@@ -13,18 +13,6 @@ References:
      Swaptions'".
   2. P.J. Hunt, J.E. Kennedy, "Implied interest rate pricing models",
      Finance Stochast. 2, 275-293 (1998).
-
-# C++ parity divergence (SVD): the C++ Basket solves the replication linear
-# system with ``SVD::solveFor`` (a least-squares solve via singular-value
-# decomposition). PQuantLib delegates to ``numpy.linalg.lstsq`` (also an
-# SVD-based least-squares solver), per the project delegation philosophy. See
-# docs/carve-outs.md (Category 3 — ecosystem tooling).
-
-# C++ parity divergence (vol structure): the C++ HKPrice passes the whole
-# SwaptionVolatilityStructure to BachelierSwaptionEngine; PQuantLib's
-# BachelierSwaptionEngine takes a flat normal vol, so each member swaption's
-# vol is looked up from the structure at its (exercise, tenor, ATM-strike)
-# point and passed as a flat Quote.
 """
 
 from __future__ import annotations
@@ -44,6 +32,8 @@ from pquantlib.instruments.irregular_swaption import (
 from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
 from pquantlib.instruments.swaption import Swaption, SwaptionResults
 from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.math.matrixutilities.svd import SVD
+from pquantlib.math.solvers1d.bisection import Bisection
 from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
@@ -71,11 +61,9 @@ class _Basket:
         self,
         swap: IrregularSwap,
         term_structure: YieldTermStructureProtocol,
-        volatility_structure: SwaptionVolatilityStructure,
     ) -> None:
         self._swap: IrregularSwap = swap
         self._term_structure: YieldTermStructureProtocol = term_structure
-        self._volatility_structure: SwaptionVolatilityStructure = volatility_structure
         self._lambda: float = 0.0
 
         engine = DiscountingSwapEngine(term_structure)
@@ -181,9 +169,7 @@ class _Basket:
             else:
                 rhs[r] = n_r * cpn_r.rate() * cpn_r.accrual_period() + n_r
 
-        # # C++ uses SVD::solveFor — least-squares solve via SVD.
-        solution, *_ = np.linalg.lstsq(arr, rhs, rcond=None)
-        return solution
+        return SVD(arr).solve_for(rhs)
 
     def __call__(self, lambda_: float) -> float:
         """Defect of the replication at a given lambda (root => calibrated).
@@ -194,7 +180,7 @@ class _Basket:
         defect = -self._target_npv
         type_sign = int(self._swap.type())
         for i in range(len(weights)):
-            defect -= type_sign * lambda_ * weights[i] * self._annuities[i]
+            defect -= type_sign * lambda_ * float(weights[i]) * self._annuities[i]
         return defect
 
     def weights(self) -> np.ndarray:
@@ -256,12 +242,12 @@ class HaganIrregularSwaptionEngine(
 
     def __init__(
         self,
-        volatility_structure: SwaptionVolatilityStructure,
-        term_structure: YieldTermStructureProtocol,
+        volatility_structure: SwaptionVolatilityStructure | None,
+        term_structure: YieldTermStructureProtocol | None,
     ) -> None:
         super().__init__(IrregularSwaptionArguments(), SwaptionResults())
-        self._term_structure: YieldTermStructureProtocol = term_structure
-        self._volatility_structure: SwaptionVolatilityStructure = volatility_structure
+        self._term_structure: YieldTermStructureProtocol | None = term_structure
+        self._volatility_structure: SwaptionVolatilityStructure | None = volatility_structure
         observe(self, term_structure)
         observe(self, volatility_structure)
 
@@ -275,21 +261,18 @@ class HaganIrregularSwaptionEngine(
 
         swap = self._arguments.swap
         assert swap is not None
+        curve = self._term_structure
+        qassert.require(curve is not None, "empty Handle cannot be dereferenced")
+        assert curve is not None
 
         # Reshuffle spread from float to fixed (remove spread from float side by
         # adjusting the fixed coupon so the swap NPV is unchanged).
         fixed_leg = swap.fixed_leg()
-        fxd_lg_bps = CashFlows.bps(
-            fixed_leg, self._term_structure, include_settlement_date_flows=True
-        )
+        fxd_lg_bps = CashFlows.bps(fixed_leg, curve, include_settlement_date_flows=True)
 
         float_leg = swap.floating_leg()
-        flt_lg_npv = CashFlows.npv_curve(
-            float_leg, self._term_structure, include_settlement_date_flows=True
-        )
-        flt_lg_bps = CashFlows.bps(
-            float_leg, self._term_structure, include_settlement_date_flows=True
-        )
+        flt_lg_npv = CashFlows.npv_curve(float_leg, curve, include_settlement_date_flows=True)
+        flt_lg_bps = CashFlows.bps(float_leg, curve, include_settlement_date_flows=True)
 
         float_cfs: list[IborCoupon] = []
         for cf in float_leg:
@@ -316,7 +299,7 @@ class HaganIrregularSwaptionEngine(
             float_cfs.append(new_cpn)
 
         sprd_lg_npv = flt_lg_npv - CashFlows.npv_curve(
-            float_cfs, self._term_structure, include_settlement_date_flows=True
+            float_cfs, curve, include_settlement_date_flows=True
         )
         avg_spread = sprd_lg_npv / flt_lg_bps / 10000.0
         cpn_adjustment = avg_spread * flt_lg_bps / fxd_lg_bps
@@ -342,11 +325,9 @@ class HaganIrregularSwaptionEngine(
         # the irregular swap with spread removed
         spread_free_swap = IrregularSwap(swap.type(), fixed_cfs, float_cfs)
 
-        basket = _Basket(spread_free_swap, self._term_structure, self._volatility_structure)
+        basket = _Basket(spread_free_swap, curve)
 
-        # find lambda by root-finding (C++ uses Bisection over [-0.5, 0.5]).
-        from pquantlib.math.solvers1d.bisection import Bisection  # noqa: PLC0415
-
+        # find lambda
         s1d = Bisection()
         min_lambda = -0.5
         max_lambda = 0.5
@@ -355,51 +336,31 @@ class HaganIrregularSwaptionEngine(
         s1d.set_upper_bound(max_lambda)
         s1d.solve(basket, 1.0e-8, 0.01, min_lambda, max_lambda)
 
-        self._results.value = self._hk_price(basket, exercise)
+        self._results.value = self._hk_price(basket, exercise, curve)
 
-    def _hk_price(self, basket: _Basket, exercise: Exercise) -> float:
+    def _hk_price(
+        self, basket: _Basket, exercise: Exercise, curve: YieldTermStructureProtocol
+    ) -> float:
         """Hunt-Kennedy price = sum of weighted vanilla-swaption prices.
 
         # C++ parity: ``HKPrice`` (haganirregular...cpp:334-359).
         """
+        volatility = self._volatility_structure
+        qassert.require(volatility is not None, "empty Handle cannot be dereferenced")
+        assert volatility is not None
         qassert.require(
-            self._volatility_structure.volatility_type() == VolatilityType.Normal,
+            volatility.volatility_type() == VolatilityType.Normal,
             "swaptionEngine: only normal volatility implemented.",
         )
+        engine = BachelierSwaptionEngine(curve, volatility)
 
         weights = basket.weights()
         npv = 0.0
         for i in range(len(weights)):
-            pv_swap = basket.component(i)
-            swaption = Swaption(pv_swap, exercise)
-
-            # Look up the flat normal vol for this member swaption from the
-            # structure at (exercise, swap tenor, ATM strike).
-            exercise_date = exercise.dates()[-1]
-            swap_tenor = self._member_tenor(pv_swap)
-            atm_strike = pv_swap.fair_rate()
-            flat_vol = self._volatility_structure.volatility(
-                exercise_date, swap_tenor, atm_strike, True
-            )
-
-            swaption.set_pricing_engine(
-                BachelierSwaptionEngine(self._term_structure, flat_vol)
-            )
-            npv += weights[i] * swaption.npv()
+            swaption = Swaption(basket.component(i), exercise)
+            swaption.set_pricing_engine(engine)
+            npv += float(weights[i]) * swaption.npv()
         return npv
-
-    @staticmethod
-    def _member_tenor(swap: VanillaSwap) -> Period:
-        """Approximate swap tenor (years) from the fixed leg span."""
-        fixed = swap.fixed_leg()
-        first = fixed[0]
-        last = fixed[-1]
-        assert isinstance(first, FixedRateCoupon)
-        assert isinstance(last, FixedRateCoupon)
-        start = first.accrual_start_date()
-        end = last.accrual_end_date()
-        years = max(1, round((end.serial_number() - start.serial_number()) / 365.25))
-        return Period(years, TimeUnit.Years)
 
 
 __all__ = [
