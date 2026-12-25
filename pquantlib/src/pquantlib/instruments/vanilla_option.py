@@ -19,13 +19,19 @@ behaviour, delegating the process clone and the Brent solve to
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from pquantlib import qassert
+from pquantlib.cashflows.dividend import Dividend
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.implied_volatility import ImpliedVolatilityHelper
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngine
+from pquantlib.pricingengines.vanilla.analytic_dividend_european_engine import (
+    AnalyticDividendEuropeanEngine,
+)
 from pquantlib.pricingengines.vanilla.analytic_european_engine import (
     AnalyticEuropeanEngine,
 )
@@ -48,17 +54,6 @@ class VanillaOption(OneAssetOption):
     def __init__(self, payoff: StrikedTypePayoff, exercise: Exercise) -> None:
         super().__init__(payoff, exercise)
 
-    def is_expired(self) -> bool:
-        """Return ``False`` by default.
-
-        # C++ parity: ``Instrument::isExpired`` for VanillaOption defers
-        # to the ``Settings::evaluationDate``. Until evaluation_date is
-        # wired into pquantlib (deferred per L1 carve-out), this method
-        # returns ``False`` so the engine always runs. Tests that need
-        # an expired option can subclass and override.
-        """
-        return False
-
     def implied_volatility(
         self,
         target_value: float,
@@ -67,6 +62,8 @@ class VanillaOption(OneAssetOption):
         max_evaluations: int = 100,
         min_vol: float = 1.0e-7,
         max_vol: float = 4.0,
+        *,
+        dividends: Sequence[Dividend] = (),
     ) -> float:
         """Solve for the constant Black vol that prices the option at ``target_value``.
 
@@ -77,6 +74,7 @@ class VanillaOption(OneAssetOption):
         1. Clone ``process`` with a fresh ``BlackConstantVol`` backed
            by a mutable ``SimpleQuote`` (the *vol quote*).
         2. Build the appropriate engine: ``AnalyticEuropeanEngine``
+           (``AnalyticDividendEuropeanEngine`` with ``dividends``)
            for European exercises; ``FdBlackScholesVanillaEngine``
            for American / Bermudan.
         3. Brent-solve ``f(x) = engine_value(x) - target_value``
@@ -97,12 +95,16 @@ class VanillaOption(OneAssetOption):
         # Select the engine matching the exercise type.
         engine: PricingEngine
         if self._exercise.type() == Exercise.Type.European:
-            engine = AnalyticEuropeanEngine(new_process)
+            engine = (
+                AnalyticDividendEuropeanEngine(new_process, dividends)
+                if dividends
+                else AnalyticEuropeanEngine(new_process)
+            )
         elif self._exercise.type() in (
             Exercise.Type.American,
             Exercise.Type.Bermudan,
         ):
-            engine = FdBlackScholesVanillaEngine(new_process)
+            engine = FdBlackScholesVanillaEngine(new_process, dividends=dividends)
         else:
             raise LibraryException(
                 f"VanillaOption.implied_volatility: unknown exercise type {self._exercise.type()}"

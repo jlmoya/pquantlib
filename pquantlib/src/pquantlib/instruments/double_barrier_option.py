@@ -23,10 +23,13 @@ from enum import IntEnum
 
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
+from pquantlib.instruments.implied_volatility import ImpliedVolatilityHelper
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
+from pquantlib.quotes.simple_quote import SimpleQuote
 
 
 class DoubleBarrierType(IntEnum):
@@ -78,8 +81,7 @@ class DoubleBarrierOption(OneAssetOption):
     """Double-barrier option (one asset) with optional rebate.
 
     # C++ parity: ``DoubleBarrierOption(barrierType, barrier_lo,
-    # barrier_hi, rebate, payoff, exercise)``. The ``impliedVolatility``
-    # helper is deferred (same Phase 3 carve-out as VanillaOption).
+    # barrier_hi, rebate, payoff, exercise)``.
     """
 
     def __init__(
@@ -109,11 +111,6 @@ class DoubleBarrierOption(OneAssetOption):
     def rebate(self) -> float:
         return self._rebate
 
-    def is_expired(self) -> bool:
-        # See VanillaOption.is_expired — Settings.evaluation_date is a
-        # Phase 1 carve-out, so engines always run.
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)
         qassert.require(
@@ -125,6 +122,41 @@ class DoubleBarrierOption(OneAssetOption):
         args.barrier_lo = self._barrier_lo
         args.barrier_hi = self._barrier_hi
         args.rebate = self._rebate
+
+    def implied_volatility(
+        self,
+        target_value: float,
+        process: GeneralizedBlackScholesProcess,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-7,
+        max_vol: float = 4.0,
+    ) -> float:
+        """The constant volatility at which the option is worth ``target_value``.
+
+        # C++ parity: ``DoubleBarrierOption::impliedVolatility``.
+        """
+        # the engines import this module
+        from pquantlib.pricingengines.barrier.analytic_double_barrier_engine import (  # noqa: PLC0415
+            AnalyticDoubleBarrierEngine,
+        )
+
+        qassert.require(not self.is_expired(), "option expired")
+
+        vol_quote = SimpleQuote(0.0)
+        new_process = ImpliedVolatilityHelper.clone(process, vol_quote)
+
+        exercise_type = self._exercise.type()
+        qassert.require(
+            exercise_type not in (Exercise.Type.American, Exercise.Type.Bermudan),
+            "engine not available for non-European barrier option",
+        )
+        qassert.require(exercise_type == Exercise.Type.European, "unknown exercise type")
+        engine = AnalyticDoubleBarrierEngine(new_process)
+
+        return ImpliedVolatilityHelper.calculate(
+            self, engine, vol_quote, target_value, accuracy, max_evaluations, min_vol, max_vol
+        )
 
 
 __all__ = [

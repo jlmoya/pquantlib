@@ -6,11 +6,6 @@ A soft-barrier option gets knocked in/out *proportionally* over a
 barrier range, instead of being knocked in/out in full at a hard
 barrier. Equivalent to a continuum of standard barriers averaged over
 the band ``[barrier_lo, barrier_hi]``.
-
-C++ also exposes an ``impliedVolatility`` helper that does an inverse
-solve via the analytic engine; we don't port that yet because the
-companion ``ImpliedVolatilityHelper`` plumbing was carved out for
-``VanillaOption`` in Phase 3.
 """
 
 from __future__ import annotations
@@ -18,10 +13,13 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.barrier_option import BarrierType
+from pquantlib.instruments.implied_volatility import ImpliedVolatilityHelper
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
+from pquantlib.quotes.simple_quote import SimpleQuote
 
 
 class SoftBarrierOptionArguments(OptionArguments):
@@ -87,9 +85,6 @@ class SoftBarrierOption(OneAssetOption):
     def barrier_hi(self) -> float:
         return self._barrier_hi
 
-    def is_expired(self) -> bool:
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)
         qassert.require(
@@ -100,6 +95,41 @@ class SoftBarrierOption(OneAssetOption):
         args.barrier_type = self._barrier_type
         args.barrier_lo = self._barrier_lo
         args.barrier_hi = self._barrier_hi
+
+    def implied_volatility(
+        self,
+        target_value: float,
+        process: GeneralizedBlackScholesProcess,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-6,
+        max_vol: float = 4.0,
+    ) -> float:
+        """The constant volatility at which the option is worth ``target_value``.
+
+        # C++ parity: ``SoftBarrierOption::impliedVolatility``.
+        """
+        # the engines import this module
+        from pquantlib.pricingengines.barrier.analytic_soft_barrier_engine import (  # noqa: PLC0415
+            AnalyticSoftBarrierEngine,
+        )
+
+        qassert.require(not self.is_expired(), "option expired")
+
+        vol_quote = SimpleQuote(0.0)
+        new_process = ImpliedVolatilityHelper.clone(process, vol_quote)
+
+        exercise_type = self._exercise.type()
+        qassert.require(
+            exercise_type not in (Exercise.Type.American, Exercise.Type.Bermudan),
+            "engine not available for non-European soft barrier option",
+        )
+        qassert.require(exercise_type == Exercise.Type.European, "unknown exercise type")
+        engine = AnalyticSoftBarrierEngine(new_process)
+
+        return ImpliedVolatilityHelper.calculate(
+            self, engine, vol_quote, target_value, accuracy, max_evaluations, min_vol, max_vol
+        )
 
 
 __all__ = ["SoftBarrierOption", "SoftBarrierOptionArguments"]

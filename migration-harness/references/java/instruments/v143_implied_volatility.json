@@ -1,0 +1,1359 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "volatility": 0.28679970041816727
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.2867996999181671
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.28679970029948904
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.394959e+01,7.296508e+01]"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.2569579852959401
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.25695835222011953
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.25695834209255236
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.315163e+01,7.152190e+01]"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.33358120039983846
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.33359746152918057
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.3335974614659396
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.28679970041816727
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/european/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.21551103802910576
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.21549952893345
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.21549952873201064
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.2569579852959401
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/european/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.4988614813659369
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.4988705841554142
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.4988707353076263
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [4.245275e+01,6.122729e+01]"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.5229700533506796
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.5229758884610396
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.5229759095216818
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.4988614813659369
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/european/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.2157792765758135
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.21577042625199636
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.21577042586316555
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [9.492174e+00,9.735399e+00]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.2559332833554963
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.255930652802882
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.25593087712521123
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.2157792765758135
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/european/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.21050029663201372
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.21049845206912893
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.21049845288488261
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.630373e+01,7.529609e+01]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.24654566702076644
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.24654566602325734
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.24654566889217747
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.21050029663201372
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/european/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.34335743662714446
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.34335738130903687
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.34335738064943977
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [4.316661e-01,4.568652e-01]"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.4126551381557257
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.41265650672240617
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.41265651986760393
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/european/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.34335743662714446
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/european/none"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-07,4] -> [-4.000000e-01,-3.976132e-01]"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/european"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-07,4] -> [-4.000000e-01,-3.976132e-01]"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.3591657286182696
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-07,4] -> [-4.000000e-01,-3.976132e-01]"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [-3.971051e-01,-3.947614e-01]"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.2648251791682805
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/european"
+    },
+    {
+      "expected": {
+        "volatility": 0.2648009733304886
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.2648009004538639
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.575737e+01,7.478800e+01]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/european/outside"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/european"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.3898038975191825
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [4.524968e+01,6.405535e+01]"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/european/outside"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/european"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/european/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.25110025708916456
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/european/limits"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/european/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [7.510581e+00,7.737889e+00]"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/european/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801496521361075
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/american"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801497079791205
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/american/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.288014969562119
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/american/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/american/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.391444e+01,7.279473e+01]"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/american/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.2537372964441359
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/american"
+    },
+    {
+      "expected": {
+        "volatility": 0.25373752941586575
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/american/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.25373752123569976
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/american/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/american/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.349051e+01,7.216898e+01]"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/american/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.32409339561723693
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/american"
+    },
+    {
+      "expected": {
+        "volatility": 0.3241062919271812
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/american/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.3241062919153272
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/american/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801496521361075
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/american/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.20870453447638201
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/american"
+    },
+    {
+      "expected": {
+        "volatility": 0.20870502994237242
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/american/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.20870502986536837
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/american/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.2537372964441359
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/american/none"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European soft barrier option"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/american"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European soft barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/american"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801639020182096
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/bermudan"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801639514716215
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/bermudan/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.2880163939783778
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/bermudan/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/bermudan/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.386234e+01,7.268110e+01]"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/bermudan/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.25636662797960563
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/bermudan"
+    },
+    {
+      "expected": {
+        "volatility": 0.2563668609526372
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/bermudan/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.2563668552303595
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/bermudan/limits"
+    },
+    {
+      "expected": {
+        "refused": "maximum number of function evaluations (4) exceeded"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/bermudan/evaluations"
+    },
+    {
+      "expected": {
+        "refused": "root not bracketed: f[2,3] -> [5.315075e+01,7.171740e+01]"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/bermudan/outside"
+    },
+    {
+      "expected": {
+        "volatility": 0.32871534485333237
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/bermudan"
+    },
+    {
+      "expected": {
+        "volatility": 0.32873558415123644
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/bermudan/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.32873558407758346
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/bermudan/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.28801639020182096
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/bermudan/none"
+    },
+    {
+      "expected": {
+        "volatility": 0.2120056132205623
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/bermudan"
+    },
+    {
+      "expected": {
+        "volatility": 0.21201931786093794
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/bermudan/accuracy"
+    },
+    {
+      "expected": {
+        "volatility": 0.212019320597797
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/bermudan/limits"
+    },
+    {
+      "expected": {
+        "volatility": 0.25636662797960563
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/bermudan/none"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European soft barrier option"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "engine not available for non-European soft barrier option"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/bermudan"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla/call/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla/put/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 9.0
+      },
+      "name": "vanilla_dividends/call/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.5
+      },
+      "name": "vanilla_dividends/put/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier/down_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 6.0
+      },
+      "name": "barrier_dividends/down_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/down_out/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/down_out/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier/up_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "barrier_dividends/up_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier/up_out/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 1.2
+      },
+      "name": "barrier_dividends/up_out/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 0.4
+      },
+      "name": "double_barrier/knock_out/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "double_barrier/knock_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 3.0
+      },
+      "name": "soft_barrier/down_in/expired"
+    },
+    {
+      "expected": {
+        "refused": "option expired"
+      },
+      "inputs": {
+        "target": 7.0
+      },
+      "name": "soft_barrier/down_out/expired"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T11:12:20Z",
+  "generated_by": "v143_implied_volatility_probe",
+  "test_group": "instruments/v143_implied_volatility"
+}
