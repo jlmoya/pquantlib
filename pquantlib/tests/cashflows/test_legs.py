@@ -685,6 +685,16 @@ def _on_explicit_pricer() -> list[CashFlow]:
     )
 
 
+def _on_explicit_pricer_convexity() -> list[CashFlow]:
+    return (
+        OvernightLeg(_main_schedule(), _eonia())
+        .with_notionals(_NOMINAL)
+        .with_averaging_method(RateAveraging.Simple)
+        .with_coupon_pricer(ArithmeticAveragedOvernightIndexedCouponPricer(0.05, 0.20, True))
+        .build()
+    )
+
+
 def _on_zero_gearing() -> list[CashFlow]:
     return (
         OvernightLeg(_main_schedule(), _eonia())
@@ -1043,6 +1053,7 @@ _BUILDERS: dict[str, Callable[[], list[CashFlow]]] = {
     "on_payment_dates": _on_payment_dates,
     "on_capped": _on_capped,
     "on_explicit_pricer": _on_explicit_pricer,
+    "on_explicit_pricer_convexity": _on_explicit_pricer_convexity,
     "on_zero_gearing": _on_zero_gearing,
     "on_adj_following": lambda: _on_adj(_FOLLOWING),
     "on_adj_unadjusted": lambda: _on_adj(_UNADJUSTED),
@@ -1086,16 +1097,6 @@ _CPI_BUILDERS: dict[str, Callable[[EUHICP], list[CashFlow]]] = {
 # skipped test that names the missing piece.
 _STRUCTURE_ONLY = {"digital_ibor_in_arrears"}
 
-# Reference keys with no Python counterpart at all, each with its reason.
-_UNREACHABLE: dict[str, str] = {
-    "on_explicit_pricer_convexity": (
-        "ArithmeticAveragedOvernightIndexedCouponPricer's Hull-White convexity "
-        "correction (mean reversion / volatility / Takada approximation) is a "
-        "documented carve-out in overnight_indexed_coupon_pricer.py, so a "
-        "non-zero volatility changes nothing in Python"
-    ),
-}
-
 
 @pytest.mark.parametrize("key", sorted(_BUILDERS))
 def test_leg_matches_cpp(key: str, cpp: dict[str, Any]) -> None:
@@ -1109,7 +1110,7 @@ def test_cpi_leg_matches_cpp(key: str, cpp: dict[str, Any], seeded_eu_hicp: EUHI
 
 def test_reference_covers_every_builder(cpp: dict[str, Any]) -> None:
     """No reference key may go unasserted, and no builder unreferenced."""
-    assert set(cpp) == set(_BUILDERS) | set(_CPI_BUILDERS) | set(_UNREACHABLE)
+    assert set(cpp) == set(_BUILDERS) | set(_CPI_BUILDERS)
 
 
 @pytest.mark.skip(
@@ -1123,20 +1124,6 @@ def test_digital_ibor_in_arrears_rate_needs_convexity_adjustment(
     cpp: dict[str, Any],
 ) -> None:
     _assert_leg(_digital_ibor_in_arrears(), cpp["digital_ibor_in_arrears"])
-
-
-@pytest.mark.skip(reason=_UNREACHABLE["on_explicit_pricer_convexity"])
-def test_on_explicit_pricer_with_convexity_adjustment(cpp: dict[str, Any]) -> None:
-    leg = (
-        OvernightLeg(_main_schedule(), _eonia())
-        .with_notionals(_NOMINAL)
-        .with_averaging_method(RateAveraging.Simple)
-        .with_coupon_pricer(
-            ArithmeticAveragedOvernightIndexedCouponPricer(0.05, 0.20, True)
-        )
-        .build()
-    )
-    _assert_leg(leg, cpp["on_explicit_pricer_convexity"])
 
 
 # ===========================================================================
@@ -1233,12 +1220,9 @@ def test_averaging_method_changes_the_rate() -> None:
 def test_explicit_coupon_pricer_is_the_one_attached() -> None:
     """OvernightLeg.with_coupon_pricer.
 
-    The observable consequence is instance identity: every coupon must hold
-    the supplied pricer rather than the one its own constructor attached. A
-    *numeric* consequence is not available — the only arithmetic-pricer
-    parameters that move the rate drive the Hull-White convexity correction,
-    which is a documented carve-out (see the skipped
-    ``test_on_explicit_pricer_with_convexity_adjustment``).
+    Every coupon must hold the supplied pricer rather than the one its own
+    constructor attached. What the pricer does to the rate is checked by the
+    ``on_explicit_pricer_convexity`` leg.
     """
     pricer = ArithmeticAveragedOvernightIndexedCouponPricer()
     leg = (

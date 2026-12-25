@@ -86,6 +86,12 @@ class _FlatOvernightIndex:
     def name(self) -> str:
         return "MOCKOIS"
 
+    def fixing_days(self) -> int:
+        return 0
+
+    def value_date(self, fixing_date: Date) -> Date:
+        return fixing_date
+
     def currency(self) -> object:
         return None
 

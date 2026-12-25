@@ -1,54 +1,28 @@
 """Overnight-indexed coupon pricers — compounding + arithmetic average.
 
-# C++ parity: ql/cashflows/overnightindexedcouponpricer.{hpp,cpp}
-# (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/overnightindexedcouponpricer.{hpp,cpp} (v1.43).
 
-This is the full-fidelity home of the overnight-coupon pricer family that
-prices an :class:`~pquantlib.cashflows.overnight_indexed_coupon.OvernightIndexedCoupon`:
+- :class:`OvernightIndexedCouponPricer` — abstract base: the coupon being
+  priced and the optionlet volatility the Black pricers use.
+- :class:`CompoundingOvernightIndexedCouponPricer` — daily **compounded** rate::
 
-- :class:`OvernightIndexedCouponPricer` — abstract base (the common
-  ``initialize`` + interface; C++ also carries an optionlet-vol handle for
-  capped/floored variants, see *divergences* below).
-- :class:`CompoundingOvernightIndexedCouponPricer` — daily-**compounded**
-  overnight rate (C++ ``compute()``):
-
-      compound = prod_i (1 + fixing_i * dt_i)
-      rate     = (compound - 1) / accrued_period
-      swapletRate = gearing * rate + spread
+      rate = (prod_i (1 + fixing_i * dt_i) - 1) / tau
 
 - :class:`ArithmeticAveragedOvernightIndexedCouponPricer` — arithmetically
-  **averaged** overnight rate (Katsumi Takada 2011):
+  **averaged** rate (Katsumi Takada 2011)::
 
-      accumulated = sum_i fixing_i * dt_i
-      rate        = accumulated / accrued_period
-      swapletRate = gearing * rate + spread
+      rate = sum_i fixing_i * dt_i / accrued_period
 
-Both split each fixing into a *past* part (fixing date strictly before the
-global evaluation date — read from the index's stored history) and a
-*forecast* part (fixing date on/after the evaluation date — projected via the
-index's ``fixing()``). When the index carries no stored history at all (e.g.
-a flat-forecast mock with no ``has_historical_fixing``), every fixing flows
-through the forecast branch, so the result reduces to the pure-forecast
-compounding/averaging used by the L2-D coupon test surface.
-
-Past/forecast split uses :class:`~pquantlib.Settings`'s evaluation date when
-available; if ``Settings`` is not initialised, the split degenerates to
-"forecast everything" (identical to the prior L2-D behaviour).
+Fixings before the evaluation date are read from the index's history and must
+be there; today's is used if it has been published; the rest is forecast. A run
+of forecast fixings is worth a ratio of two discount factors on the index's
+curve, and C++ evaluates that ratio where the coupon allows it, so the port does
+too: the product of the single fixings differs in the last digits.
 
 Python divergences from C++:
 
-- **Lockout (rate cutoff) + observation shift + compound-spread-daily.** The
-  ported
-  :class:`~pquantlib.cashflows.overnight_indexed_coupon.OvernightIndexedCoupon`
-  fixes ``lockoutDays`` at 0, ``applyObservationShift`` at False and
-  ``compoundSpreadDaily`` at False, so those branches of the C++
-  ``compute()`` are deferred carve-outs. The **telescopic** forward-discount
-  path *is* ported (see
-  :meth:`CompoundingOvernightIndexedCouponPricer._forward_compound`) — it is
-  not merely a speed-up, it is what v1.42.1 actually evaluates, and the
-  per-fixing product it replaces differs from it in the last few ULPs.
-- ``effectiveSpread`` / ``effectiveIndexFixing`` (only meaningful with
-  compound-spread-daily) collapse to ``spread`` / ``rate`` respectively.
+- An index that only satisfies ``OvernightIndexProtocol`` may have no history
+  and no curve to look at. Its ``fixing`` is then asked for every date.
 - C++ *privatises* the one-argument ``capletRate(Rate)`` /
   ``floorletRate(Rate)`` it inherits from ``FloatingRateCouponPricer``
   (overnightindexedcouponpricer.hpp:52-53) so that only the two-argument
@@ -60,40 +34,44 @@ Python divergences from C++:
 
 from __future__ import annotations
 
+import math
 from abc import abstractmethod
+from bisect import bisect_left
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import CouponPricer
 from pquantlib.exceptions import LibraryException
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.termstructures.extrapolator import Extrapolator
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
     from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
+    from pquantlib.termstructures.protocols import OvernightIndexProtocol, YieldTermStructureProtocol
     from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
         OptionletVolatilityStructure,
     )
 
 
-def _evaluation_date() -> Date | None:
-    """Global evaluation date, or ``None`` when it has never been pinned.
+def _divide(x: float, y: float) -> float:
+    """``x / y`` as C++ evaluates it: infinite or NaN over zero, not an exception."""
+    if y != 0.0:
+        return x / y
+    if x == 0.0 or math.isnan(x):
+        return math.nan
+    return math.copysign(math.inf, x) * math.copysign(1.0, y)
 
-    # C++ parity: ``Settings::instance().evaluationDate()`` in
-    # overnightindexedcouponpricer.cpp:109 / :283. PQuantLib's
-    # :class:`~pquantlib.patterns.observable_settings.ObservableSettings`
-    # singleton returns ``None`` from ``evaluation_date`` until pinned; an
-    # unpinned date means "forecast everything" here, which reproduces the
-    # L2-D coupon's pure-forecast behaviour for the flat-forecast mock.
-    """
-    from pquantlib.patterns.observable_settings import (  # noqa: PLC0415 (lazy)
-        ObservableSettings,
-    )
 
-    d = ObservableSettings().evaluation_date
-    if d is None or d == Date():
+def _forwarding_curve(index: OvernightIndexProtocol) -> YieldTermStructureProtocol | None:
+    """The curve the index forecasts on; ``None`` if this kind of index has no such thing."""
+    accessor = getattr(index, "forecast_term_structure", None)
+    if accessor is None:
         return None
-    return d
+    curve: YieldTermStructureProtocol | None = accessor()
+    qassert.require(curve is not None, f"null term structure set to this instance of {index.name()}")
+    return curve
 
 
 class OvernightIndexedCouponPricer(CouponPricer):
@@ -212,84 +190,45 @@ class OvernightIndexedCouponPricer(CouponPricer):
         assert self._coupon is not None
         return self._coupon
 
-    def _span(self, i: int, date: Date, full: bool) -> float:
-        """Day-count fraction contributed by overnight interval ``i``.
-
-        With ``full`` (the whole-coupon swaplet case) every interval
-        contributes its full ``dt[i]``. Otherwise the interval *containing*
-        ``date`` is truncated at ``date`` (C++ ``date >= interestDates[i+1] ?
-        dt[i] : dc.yearFraction(interestDates[i], date)``).
-        """
-        coupon = self._coupon_required()
-        dt = coupon.dt()
-        if full:
-            return dt[i]
-        interest_dates = coupon.interest_dates()
-        if date >= interest_dates[i + 1]:
-            return dt[i]
-        return coupon.overnight_index().day_counter().year_fraction(
-            interest_dates[i], date
-        )
-
     def _number_of_fixings(self, date: Date) -> int:
-        """``lower_bound(interestDates.begin(), interestDates.end()-1, date)``.
+        """How many fixings have started to earn interest before ``date``.
 
-        # C++ parity: anonymous ``determineNumberOfFixings``
-        (overnightindexedcouponpricer.cpp:32-37).
+        # C++ parity: anonymous ``determineNumberOfFixings`` (cpp:32-37).
         """
         interest_dates = self._coupon_required().interest_dates()
-        last = len(interest_dates) - 1  # end() - 1
-        for i in range(last):
-            if interest_dates[i] >= date:
-                return i
-        return last
+        return bisect_left(interest_dates, date, 0, len(interest_dates) - 1)
 
-    def _denominator(self, date: Date, full: bool) -> float:
-        """Rate-accrual denominator ``tau``.
+    def _stored_fixings(self, n: int) -> list[float]:
+        """The first of ``n`` fixings, as far as they are already known.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:206-210 —
-        # ``tau = index.dayCounter().yearFraction(interestDates.front(),
-        #                                         min(date, interestDates[n]))``.
-        #
-        # This is the **rate-computation** window measured with the **index's**
-        # day counter, not the coupon's own accrual period. The two coincide
-        # for a plain in-arrears coupon whose payment day counter is the
-        # index's, which is why the previous ``accrualPeriod()`` spelling
-        # passed; they part company as soon as the rate-computation dates are
-        # decoupled from the accrual dates (``OvernightLeg.in_arrears(False)``,
-        # ``with_last_recent_period``) or a different payment day counter is
-        # set.
+        # C++ parity: cpp:131-162 and :285-322 — a fixing before today must be
+        # in the index's history, today's may be missing. Lockout can repeat
+        # today's date; as in C++ only the first of them is taken here, and the
+        # others count as forecast.
         """
         coupon = self._coupon_required()
-        interest_dates = coupon.interest_dates()
-        n = coupon.n() if full else self._number_of_fixings(date)
-        end = min(date, interest_dates[n])
-        return coupon.overnight_index().day_counter().year_fraction(
-            interest_dates[0], end
-        )
+        index = coupon.overnight_index()
+        stored = getattr(index, "has_historical_fixing", None)
+        past_fixing = getattr(index, "past_fixing", None)
+        if stored is None or past_fixing is None:
+            return []
+        today = ObservableSettings().evaluation_date_or_today()
+        fixings: list[float] = []
+        for d in coupon.fixing_dates()[:n]:
+            if d < today:
+                qassert.require(stored(d), f"Missing {index.name()} fixing for {d}")
+                fixings.append(past_fixing(d))
+                continue
+            if d == today and stored(d):
+                fixings.append(past_fixing(d))
+            break
+        return fixings
 
-    @staticmethod
-    def _fixing_value(index: object, fixing_date: Date, today: Date | None) -> float:
-        """One overnight fixing, reading history before ``today`` else forecasting.
-
-        Mirrors the per-fixing logic of C++ ``compute`` / ``averageRate``:
-        a fixing strictly before ``today`` must come from stored history; a
-        fixing on/after ``today`` (or when ``today`` is None) is forecast.
-        ``today``-dated fixings prefer history when present, else forecast
-        (the C++ "today is a border case" branch).
-        """
-        has_hist = getattr(index, "has_historical_fixing", None)
-        if today is not None and has_hist is not None:
-            if fixing_date < today:
-                qassert.require(
-                    has_hist(fixing_date),
-                    f"Missing fixing for {fixing_date}",
-                )
-                return index.past_fixing(fixing_date)  # type: ignore[attr-defined]
-            if fixing_date == today and has_hist(fixing_date):
-                return index.past_fixing(fixing_date)  # type: ignore[attr-defined]
-        # forecast
-        return index.fixing(fixing_date, False)  # type: ignore[attr-defined]
+    def _forecast_fixing(self, i: int) -> float:
+        coupon = self._coupon_required()
+        d = coupon.fixing_dates()[i]
+        # A later fixing is forecast even if one has been stored for it.
+        return coupon.overnight_index().fixing(d, d > ObservableSettings().evaluation_date_or_today())
 
 
 class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
@@ -309,111 +248,86 @@ class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
         self._effective_spread: float = 0.0
         self._effective_index_fixing: float = 0.0
 
-    def _forward_compound(self, first: int, n: int, date: Date, *, full: bool) -> float | None:
-        """Compound factor for the not-yet-fixed fixings ``[first, n)``.
+    def _compute(self, date: Date) -> tuple[float, float, float]:
+        """``(swaplet rate, effective spread, effective index fixing)`` up to ``date``.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:158-199 — the telescopic
-        # fast path. Because every projected fixing comes off the same curve,
-        # ``prod_k (1 + f_k * dt_k) == D(v_first) / D(v_end)``; C++ evaluates
-        # the ratio, not the product. The identity is exact in real arithmetic
-        # but *not* in floating point (the product drifts ~1e-13 relative,
-        # which is enough to move a far-out-of-the-money caplet by ~2e-12), so
-        # the port has to telescope too in order to reproduce v1.42.1.
-
-        Returns ``None`` when the telescopic path does not apply — no
-        forwarding curve (e.g. a flat-forecast mock index), an index whose
-        fixing delay differs from the coupon's (C++
-        ``canApplyTelescopicFormula``), or a partial-accrual evaluation where
-        the last span is truncated. The caller then falls back to the
-        per-fixing product, which is the same number in exact arithmetic.
+        # C++ parity: overnightindexedcouponpricer.cpp:109-259.
         """
-        if not full or first >= n:
-            return None
         coupon = self._coupon_required()
         index = coupon.overnight_index()
-        # ``canApplyTelescopicFormula()``: the coupon fixes with zero delay, so
-        # the index must too, otherwise value dates and fixing dates decouple.
-        fixing_days = getattr(index, "fixing_days", None)
-        if fixing_days is None or fixing_days() != coupon.fixing_days():
-            return None
-        get_ts = getattr(index, "forecast_term_structure", None)
-        curve = get_ts() if get_ts is not None else None
-        if curve is None:
-            return None
-
         value_dates = coupon.value_dates()
         interest_dates = coupon.interest_dates()
-        fixing_dates = coupon.fixing_dates()
-        today = _evaluation_date()
+        dt = coupon.dt()
+        day_counter = index.day_counter()
+        daily_spread = coupon.spread() if coupon.compound_spread_daily() else 0.0
+        shifted = coupon.apply_observation_shift() and coupon.fixing_days() > 0
 
-        # C++ cpp:174-181: a first interest date that lands before the first
-        # value date (start on a fixing holiday) accrues partially and cannot
-        # be telescoped; likewise a final value date past ``date``.
-        start = 1 if (first == 0 and value_dates[0] < interest_dates[0]) else first
-        end = n if value_dates[n] <= date else n - 1
-        if start >= end:
-            return None
-
+        n = self._number_of_fixings(date)
+        # The second factor leaves out a spread that compounds.
         factor = 1.0
-        for k in range(first, start):
-            factor *= 1.0 + self._fixing_value(index, fixing_dates[k], today) * self._span(k, date, full)
-        factor *= curve.discount(value_dates[start]) / curve.discount(value_dates[end])
-        for k in range(end, n):
-            factor *= 1.0 + self._fixing_value(index, fixing_dates[k], today) * self._span(k, date, full)
-        return factor
+        factor_without_spread = 1.0
 
-    def _compute(self, date: Date, full: bool) -> tuple[float, float, float]:
-        """Return ``(swapletRate, effectiveSpread, effectiveIndexFixing)`` at ``date``.
+        def compound(i: int, fixing: float) -> None:
+            nonlocal factor, factor_without_spread
+            whole = shifted or date >= interest_dates[i + 1]
+            span = dt[i] if whole else day_counter.year_fraction(interest_dates[i], date)
+            growth = 1.0 + fixing * span
+            factor_without_spread *= growth
+            factor *= growth + daily_spread * span
 
-        # C++ parity: overnightindexedcouponpricer.cpp:108-259, restricted to
-        # the no-lockout / no-observation-shift / spread-not-daily case
-        # (the only configuration the ported coupon exposes). ``full`` selects
-        # the whole-coupon swaplet (all spans = dt[i], denom = accrualPeriod).
-        """
-        coupon = self._coupon_required()
-        index = coupon.overnight_index()
-        today = _evaluation_date()
+        stored = self._stored_fixings(n)
+        for i, fixing in enumerate(stored):
+            compound(i, fixing)
+        i = len(stored)
 
-        fixing_dates = coupon.fixing_dates()
-        n = coupon.n()
+        curve = _forwarding_curve(index) if i < n else None
+        if curve is not None:
+            self._check_curve_range(curve, value_dates[i], value_dates[n])
+            if coupon.can_apply_telescopic_formula():
+                # A period that starts on a fixing holiday earns only part of
+                # its first fixing, which the discount ratio would count whole.
+                holiday_start = i == 0 and not shifted and value_dates[0] < interest_dates[0]
+                start = 1 if holiday_start else i
+                # The same goes for the fixing that is running at ``date``, and
+                # the ones after the lockout date are not the curve's.
+                end = min(n, len(value_dates) - 1 - coupon.lockout_days())
+                if not shifted and value_dates[end] > date:
+                    end -= 1
+                if start < end:
+                    for k in range(i, start):
+                        compound(k, self._forecast_fixing(k))
+                    ratio = curve.discount(value_dates[start]) / curve.discount(value_dates[end])
+                    factor *= ratio
+                    factor_without_spread *= ratio
+                    i = end
+        for k in range(i, n):
+            compound(k, self._forecast_fixing(k))
 
-        compound = 1.0
-        i = 0
-        # Already-fixed part, day by day (C++ cpp:126-155).
-        has_hist = getattr(index, "has_historical_fixing", None)
-        while i < n and today is not None and fixing_dates[i] < today:
-            compound *= 1.0 + self._fixing_value(index, fixing_dates[i], today) * self._span(i, date, full)
-            i += 1
-        # Today is a border case: consume it only if it has actually been published.
-        if (
-            i < n
-            and today is not None
-            and fixing_dates[i] == today
-            and has_hist is not None
-            and has_hist(today)
-        ):
-            compound *= 1.0 + self._fixing_value(index, fixing_dates[i], today) * self._span(i, date, full)
-            i += 1
-
-        telescopic = self._forward_compound(i, n, date, full=full)
-        if telescopic is not None:
-            compound *= telescopic
+        if shifted:
+            tau = day_counter.year_fraction(value_dates[0], value_dates[n])
         else:
-            while i < n:
-                compound *= 1.0 + self._fixing_value(index, fixing_dates[i], today) * self._span(
-                    i, date, full
-                )
-                i += 1
+            tau = day_counter.year_fraction(interest_dates[0], min(date, interest_dates[n]))
+        rate = _divide(factor - 1.0, tau)
+        if not coupon.compound_spread_daily():
+            return coupon.gearing() * rate + coupon.spread(), coupon.spread(), rate
+        effective_spread = rate - _divide(factor_without_spread - 1.0, tau)
+        return coupon.gearing() * rate, effective_spread, rate - effective_spread
 
-        rate = (compound - 1.0) / self._denominator(date, full)
-        swaplet_rate = coupon.gearing() * rate + coupon.spread()
-        # spread not compounded daily ⇒ effectiveSpread == spread,
-        # effectiveIndexFixing == rate (C++ cpp:249-252).
-        return swaplet_rate, coupon.spread(), rate
+    def _check_curve_range(self, curve: YieldTermStructureProtocol, start: Date, end: Date) -> None:
+        """# C++ parity: overnightindexedcouponpricer.cpp:171-177."""
+        extrapolates = isinstance(curve, Extrapolator) and curve.allows_extrapolation()
+        if curve.reference_date() <= start and (extrapolates or end <= curve.max_date()):
+            return
+        curve_end = Date.max_date() if extrapolates else curve.max_date()
+        qassert.fail(
+            f"coupon requires a range [{start}, {end}] wider than is supported by the term "
+            f"structure for instance of {self._coupon_required().overnight_index().name()} "
+            f"[{curve.reference_date()}, {curve_end}]"
+        )
 
     def swaplet_rate(self) -> float:
         coupon = self._coupon_required()
-        sr, es, ef = self._compute(coupon.accrual_end_date(), full=True)
+        sr, es, ef = self._compute(coupon.accrual_end_date())
         self._swaplet_rate = sr
         self._effective_spread = es
         self._effective_index_fixing = ef
@@ -421,22 +335,17 @@ class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
 
     def average_rate(self, date: Date) -> float:
         """Compounded rate up to ``date``. C++ parity: cpp:91-94."""
-        sr, _es, _ef = self._compute(date, full=False)
-        return sr
+        return self._compute(date)[0]
 
     def effective_spread(self) -> float:
         """C++ parity: cpp:96-100."""
-        coupon = self._coupon_required()
-        _sr, es, _ef = self._compute(coupon.accrual_end_date(), full=True)
-        self._effective_spread = es
-        return es
+        self._effective_spread = self._compute(self._coupon_required().accrual_end_date())[1]
+        return self._effective_spread
 
     def effective_index_fixing(self) -> float:
         """C++ parity: cpp:102-106."""
-        coupon = self._coupon_required()
-        _sr, _es, ef = self._compute(coupon.accrual_end_date(), full=True)
-        self._effective_index_fixing = ef
-        return ef
+        self._effective_index_fixing = self._compute(self._coupon_required().accrual_end_date())[2]
+        return self._effective_index_fixing
 
     # cap/floor not available on the compounding pricer (C++ QL_FAIL).
     def swaplet_price(self) -> float:
@@ -480,13 +389,11 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
     # "Valuation of Arithmetically Average of Fed Funds Rates and Construction
     # of the US Dollar Swap Yield Curve".
 
-    The Hull-White convexity correction (``byApprox`` / ``convAdj1`` /
-    ``convAdj2``) applies only to the *forward* part with a non-zero
-    volatility. With the default ``volatility = 0`` there is no convexity
-    adjustment (C++ default), so it is omitted from the forward loop; the
-    convexity-adjusted forward path is a deferred carve-out (it requires a
-    forwarding term structure not exercised by the deterministic test
-    surface).
+    A fixing of the average is paid later than a deposit of that day would be.
+    With a non-zero ``volatility`` each forecast fixing is adjusted for that
+    delay in a Hull-White model with the given ``mean_reversion``. ``by_approx``
+    replaces the sum of the forecast fixings by Takada's approximation, the
+    logarithm of one discount ratio.
     """
 
     def __init__(
@@ -502,34 +409,91 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         self._vol: float = volatility
         self._by_approx: bool = by_approx
 
-    def _average_rate(self, date: Date, full: bool) -> float:
-        coupon = self._coupon_required()
-        index = coupon.overnight_index()
-        today = _evaluation_date()
-
-        fixing_dates = coupon.fixing_dates()
-        n = coupon.n()
-
-        accumulated = 0.0
-        for i in range(n):
-            span = self._span(i, date, full)
-            fixing = self._fixing_value(index, fixing_dates[i], today)
-            accumulated += fixing * span
-
-        rate = accumulated / self._denominator(date, full)
-        return coupon.gearing() * rate + coupon.spread()
-
     def average_rate(self, date: Date) -> float:
         """Arithmetic-average rate up to ``date``.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:265-357, restricted to
-        # the no-convexity-adjustment forward path (vol == 0 default).
+        # C++ parity: overnightindexedcouponpricer.cpp:265-367.
         """
-        return self._average_rate(date, full=False)
+        coupon = self._coupon_required()
+        index = coupon.overnight_index()
+        value_dates = coupon.value_dates()
+        interest_dates = coupon.interest_dates()
+        dt = coupon.dt()
+        day_counter = index.day_counter()
+        n = self._number_of_fixings(date)
+
+        accumulated = 0.0
+        stored = self._stored_fixings(n)
+        for i, fixing in enumerate(stored):
+            whole = date >= interest_dates[i + 1]
+            accumulated += fixing * (dt[i] if whole else day_counter.year_fraction(interest_dates[i], date))
+        first = len(stored)
+
+        curve = _forwarding_curve(index) if first < n else None
+        if curve is None:
+            for i in range(first, n):
+                accumulated += self._forecast_fixing(i) * dt[i]
+        else:
+            curve_day_counter = curve.day_counter()
+            times = [
+                curve_day_counter.year_fraction(curve.reference_date(), d) for d in value_dates[: n + 1]
+            ]
+            if self._by_approx:
+                ratio = curve.discount(value_dates[first]) / curve.discount(value_dates[n])
+                accumulated += (
+                    math.log(ratio)
+                    - self._conv_adj1(times[first], times[n])
+                    - self._conv_adj2(times[first], times[n])
+                )
+            else:
+                # Forecast fixings count for their whole period, also the one
+                # that is running at ``date``.
+                for i in range(first, n):
+                    adjustment = self._payment_delay_adjustment(times[i], times[i + 1], times[n])
+                    accumulated += adjustment * (1.0 + self._forecast_fixing(i) * dt[i]) - 1.0
+
+        rate = _divide(accumulated, coupon.accrued_period(date))
+        return coupon.gearing() * rate + coupon.spread()
+
+    def _payment_delay_adjustment(self, start: float, end: float, payment: float) -> float:
+        """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:356-360)."""
+        mrs = self._mrs
+        return math.exp(
+            0.5
+            * self._vol**2.0
+            / mrs**3.0
+            * (math.exp(2 * mrs * start) - 1)
+            * (math.exp(-mrs * end) - math.exp(-mrs * payment))
+            * (math.exp(-mrs * end) - math.exp(-mrs * start))
+        )
+
+    def _conv_adj1(self, ts: float, te: float) -> float:
+        """# C++ parity: ``convAdj1`` (overnightindexedcouponpricer.cpp:369-372)."""
+        mrs = self._mrs
+        return (
+            self._vol
+            * self._vol
+            / (4.0 * mrs**3.0)
+            * (1.0 - math.exp(-2.0 * mrs * ts))
+            * (1.0 - math.exp(-mrs * (te - ts))) ** 2.0
+        )
+
+    def _conv_adj2(self, ts: float, te: float) -> float:
+        """# C++ parity: ``convAdj2`` (overnightindexedcouponpricer.cpp:374-378)."""
+        mrs = self._mrs
+        return (
+            self._vol
+            * self._vol
+            / (2.0 * mrs**2.0)
+            * (
+                (te - ts)
+                - (1.0 - math.exp(-mrs * (te - ts))) ** 2.0 / mrs
+                - (1.0 - math.exp(-2.0 * mrs * (te - ts))) / (2.0 * mrs)
+            )
+        )
 
     def swaplet_rate(self) -> float:
-        coupon = self._coupon_required()
-        return self._average_rate(coupon.accrual_end_date(), full=True)
+        return self.average_rate(self._coupon_required().accrual_end_date())
 
     def swaplet_price(self) -> float:
         msg = "swapletPrice not available"

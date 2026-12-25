@@ -435,9 +435,7 @@ class BlackCompoundingOvernightIndexedCouponPricer(CompoundingOvernightIndexedCo
         super().initialize(coupon)
         c = self._coupon_required()
         self._gearing = c.gearing()
-        swaplet_rate, effective_spread, effective_index_fixing = self._compute(
-            c.accrual_end_date(), full=True
-        )
+        swaplet_rate, effective_spread, effective_index_fixing = self._compute(c.accrual_end_date())
         self._swaplet_rate = swaplet_rate
         self._effective_spread = effective_spread
         self._effective_index_fixing = effective_index_fixing

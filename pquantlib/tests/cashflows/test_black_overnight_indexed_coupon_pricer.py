@@ -484,13 +484,8 @@ def test_base_pricers_carry_the_vol_arguments(ln_vol: ConstantOptionletVolatilit
     assert CompoundingOvernightIndexedCouponPricer().effective_volatility_input() is False
 
 
-def test_coupon_carve_out_inspectors(fwd_index: Sofr) -> None:
-    """Lockout / daily-spread are fixed at the C++ defaults, not settable.
-
-    ``_optionlet_rate_local`` branches on both, so the values have to be
-    readable; they are deliberately *not* constructor arguments, so there is
-    nothing that could be accepted and dropped.
-    """
+def test_coupon_defaults(fwd_index: Sofr) -> None:
+    """No lockout and no daily compounding of the spread unless asked for."""
     coupon = _fwd_coupon(fwd_index, RateAveraging.Compound)
     assert coupon.lockout_days() == 0
     assert coupon.compound_spread_daily() is False
