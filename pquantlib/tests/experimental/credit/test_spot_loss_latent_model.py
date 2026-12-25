@@ -1,10 +1,9 @@
 """Tests for SpotLossLatentModel.
 
-The C++ class implements the Bennani-Maetz / Li (2009) spot recovery
-model; the Python port simplifies to the single-factor reduction. Tests
-exercise structural invariants because there is no closed-form C++
-probe path that exposes the raw arithmetic (the C++ helper is a
-template-bound private impl that requires a Basket).
+The class is the one-factor case of the C++ SpotRecoveryLatentModel (the
+Bennani-Maetz / Li 2009 spot-recovery model). Its recoveries are compared with
+that class, its expected losses with the same C++ recoveries integrated over the
+grid of the C++ one-factor copula (reference v143/experimental/onefactormodels).
 
 # C++ parity: ql/experimental/credit/spotlosslatentmodel.hpp.
 """
@@ -21,6 +20,8 @@ from pquantlib.experimental.credit.spot_loss_latent_model import (
     SpotLossLatentModel,
 )
 from pquantlib.testing import tolerance
+
+from . import _onefactor_fixture as fixture
 
 
 def test_spot_loss_latent_model_round_trips() -> None:
@@ -73,12 +74,17 @@ def test_spot_loss_latent_model_conditional_default_matches_copula() -> None:
     )
 
 
-def test_spot_loss_latent_model_zero_prob_returns_rr_mean() -> None:
+def test_spot_loss_latent_model_zero_prob() -> None:
+    """As in C++ the recovery of an almost impossible default is not the mean one."""
     cop = OneFactorGaussianCopula(0.20)
     m = SpotLossLatentModel(
         cop, rr_mean=[0.40], rr_loading=[0.30], model_a=0.10
     )
-    tolerance.tight(m.exp_conditional_recovery(0, 1e-15, 0.5), 0.40)
+    in_reference = (fixture.PROBS.index(1e-12) * len(fixture.FACTORS)) + fixture.FACTORS.index(0.5)
+    tolerance.tight(
+        m.exp_conditional_recovery(0, 1e-12, 0.5),
+        fixture.REF["gauss20_a0_exp_cond_recovery"][in_reference],
+    )
 
 
 def test_spot_loss_latent_model_conditional_recovery_in_range() -> None:
@@ -117,3 +123,48 @@ def test_spot_loss_latent_model_rejects_out_of_range_name() -> None:
     )
     with pytest.raises(LibraryException, match="i_name"):
         m.exp_conditional_recovery(5, 0.10, 0.5)
+
+
+# -----------------------------------------------------------------------------
+# Every value against C++
+# -----------------------------------------------------------------------------
+
+
+def _model(tag: str, k: int) -> SpotLossLatentModel:
+    return SpotLossLatentModel(
+        fixture.copula(tag), fixture.RR_MEAN, fixture.RR_LOADING, fixture.MODEL_A[k]
+    )
+
+
+@pytest.mark.parametrize("k", [0, 1])
+@pytest.mark.parametrize("tag", fixture.GAUSSIAN)
+def test_conditional_recovery_matches_cpp(tag: str, k: int) -> None:
+    model = _model(tag, k)
+    actual = [
+        model.exp_conditional_recovery(i, p, m)
+        for i in range(model.pool_size())
+        for p in fixture.PROBS
+        for m in fixture.FACTORS
+    ]
+    fixture.check(actual, f"{tag}_a{k}_exp_cond_recovery")
+
+
+@pytest.mark.parametrize("k", [0, 1])
+@pytest.mark.parametrize("tag", fixture.GAUSSIAN)
+def test_expected_loss_matches_cpp(tag: str, k: int) -> None:
+    model = _model(tag, k)
+    actual = [
+        model.expected_loss(i, p) for i in range(model.pool_size()) for p in fixture.PROBS
+    ]
+    fixture.check(actual, f"{tag}_a{k}_spot_expected_loss")
+
+
+@pytest.mark.parametrize("tag", fixture.GAUSSIAN)
+def test_conditional_default_probability_matches_cpp(tag: str) -> None:
+    model = _model(tag, 0)
+    actual = [
+        model.conditional_default_probability(p, m)
+        for m in fixture.FACTORS
+        for p in fixture.POOL
+    ]
+    fixture.check(actual, f"{tag}_conditional")

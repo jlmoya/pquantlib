@@ -442,8 +442,6 @@ class SpotLossLatentModel:
         # one-factor reduction.
         """
         qassert.require(0 <= i_name < self._n, f"i_name {i_name} out of range")
-        if prob < 1e-10:
-            return self._rr_mean[i_name]
         rho = self._copula.correlation()
         # Inverse Phi of the unconditional default prob and mean RR
         inv_p = self._inv_norm(prob)
