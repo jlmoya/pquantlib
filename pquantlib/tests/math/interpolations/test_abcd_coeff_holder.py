@@ -88,11 +88,11 @@ def test_validation_sees_the_original_arguments() -> None:
     asymmetry is the reason the check is worth pinning at all.
     """
     _ = AbcdCoeffHolder(-0.06, 0.17, NULL_REAL, 0.17, False, False, False, False)
-    with pytest.raises(Exception, match=r"c \(-1.0\) must be positive"):
+    with pytest.raises(Exception, match=r"c \(-1\) must be positive"):
         AbcdCoeffHolder(-0.06, 0.17, -1.0, 0.17, False, False, False, False)
-    with pytest.raises(Exception, match=r"d \(-1.0\) must be non negative"):
+    with pytest.raises(Exception, match=r"d \(-1\) must be non negative"):
         AbcdCoeffHolder(-0.06, 0.17, 0.54, -1.0, False, False, False, False)
-    with pytest.raises(Exception, match=r"a\+d \(-1.0\+0.17\) must be non negative"):
+    with pytest.raises(Exception, match=r"a\+d \(-1\+0.17\) must be non negative"):
         AbcdCoeffHolder(-1.0, 0.17, 0.54, 0.17, False, False, False, False)
 
 

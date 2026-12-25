@@ -104,11 +104,11 @@ def _validate_zabr_parameters(
 ) -> None:
     """Validate ZABR inputs per C++ ``ZabrModel`` constructor (zabr.cpp:43-56)."""
     validate_sabr_parameters(alpha, beta, nu, rho)
-    qassert.require(gamma >= 0.0, f"gamma must be non-negative: {gamma} not allowed")
-    qassert.require(forward >= 0.0, f"forward must be non-negative: {forward} not allowed")
+    qassert.require(gamma >= 0.0, f"gamma must be non-negative: {gamma:g} not allowed")
+    qassert.require(forward >= 0.0, f"forward must be non-negative: {forward:g} not allowed")
     qassert.require(
         expiry_time > 0.0,
-        f"expiry time must be positive: {expiry_time} not allowed",
+        f"expiry time must be positive: {expiry_time:g} not allowed",
     )
 
 

@@ -29,14 +29,14 @@ class MarshallOlkinCopula:
     _a2: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        qassert.require(self.alpha1 >= 0.0, f"1st parameter ({self.alpha1}) must be non-negative")
-        qassert.require(self.alpha2 >= 0.0, f"2nd parameter ({self.alpha2}) must be non-negative")
+        qassert.require(self.alpha1 >= 0.0, f"1st parameter ({self.alpha1:g}) must be non-negative")
+        qassert.require(self.alpha2 >= 0.0, f"2nd parameter ({self.alpha2:g}) must be non-negative")
         # Bypass frozen to cache derived fields, matching the C++ ctor's
         # ``a1_(1.0-a1), a2_(1.0-a2)`` initializer list semantics.
         object.__setattr__(self, "_a1", 1.0 - self.alpha1)
         object.__setattr__(self, "_a2", 1.0 - self.alpha2)
 
     def __call__(self, x: float, y: float) -> float:
-        qassert.require(0.0 <= x <= 1.0, f"1st argument ({x}) must be in [0,1]")
-        qassert.require(0.0 <= y <= 1.0, f"2nd argument ({y}) must be in [0,1]")
+        qassert.require(0.0 <= x <= 1.0, f"1st argument ({x:g}) must be in [0,1]")
+        qassert.require(0.0 <= y <= 1.0, f"2nd argument ({y:g}) must be in [0,1]")
         return min(y * (x**self._a1), x * (y**self._a2))

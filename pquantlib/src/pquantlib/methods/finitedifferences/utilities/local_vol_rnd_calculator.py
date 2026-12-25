@@ -133,7 +133,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
         """# C++ parity: ``LocalVolRNDCalculator::mesher``."""
         self.calculate()
         idx = self._time_grid.index(t)
-        qassert.require(idx <= len(self._xm), f"inconsistent time {t} given")
+        qassert.require(idx <= len(self._xm), f"inconsistent time {t:g} given")
         if idx > 0:
             return self._xm[idx - 1]
         return Predefined1dMesher([math.log(self._spot.value())] * self._x_grid)

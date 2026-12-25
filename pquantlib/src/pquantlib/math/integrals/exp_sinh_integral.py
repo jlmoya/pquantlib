@@ -91,7 +91,7 @@ class ExpSinhIntegral(Integrator):
         self._set_number_of_evaluations(0)
         qassert.require(
             abs(self._rel_tolerance) <= 1.0,
-            f"The tolerance provided ({self._rel_tolerance}) is unusually large",
+            f"The tolerance provided ({self._rel_tolerance:g}) is unusually large",
         )
         return self._half_line(f)
 
@@ -181,7 +181,7 @@ class ExpSinhIntegral(Integrator):
             error = abs(i0 - i1)
             qassert.require(
                 math.isfinite(l1_i1),
-                f"The exp_sinh quadrature evaluated your function at a singular point and returned {l1_i1}",
+                f"The exp_sinh quadrature evaluated your function at a singular point and returned {l1_i1:g}",
             )
             if error <= self._rel_tolerance * l1_i1:
                 break

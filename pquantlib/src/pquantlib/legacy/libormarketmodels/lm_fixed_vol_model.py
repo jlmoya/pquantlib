@@ -43,7 +43,7 @@ class LmFixedVolatilityModel(LmVolatilityModel):
         for i in range(1, len(self._start_times)):
             qassert.require(
                 self._start_times[i] > self._start_times[i - 1],
-                f"invalid time ({self._start_times[i]}, vs {self._start_times[i - 1]})",
+                f"invalid time ({self._start_times[i]:g}, vs {self._start_times[i - 1]:g})",
             )
 
     # --- inspectors -------------------------------------------------------
@@ -101,7 +101,7 @@ class LmFixedVolatilityModel(LmVolatilityModel):
         ti = self._bucket(t)
         qassert.require(
             i >= ti,
-            f"forward {i} has already fixed at time {t} (bucket {ti})",
+            f"forward {i} has already fixed at time {t:g} (bucket {ti})",
         )
         return float(self._volatilities[i - ti])
 

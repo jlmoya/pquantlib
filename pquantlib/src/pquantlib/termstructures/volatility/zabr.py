@@ -117,10 +117,10 @@ class ZabrModel:
         self._gamma: float = gamma
 
         validate_sabr_parameters(alpha, beta, nu, rho)
-        qassert.require(gamma >= 0.0, f"gamma must be non negative: {gamma} not allowed")
-        qassert.require(forward >= 0.0, f"forward must be non negative: {forward} not allowed")
+        qassert.require(gamma >= 0.0, f"gamma must be non negative: {gamma:g} not allowed")
+        qassert.require(forward >= 0.0, f"forward must be non negative: {forward:g} not allowed")
         qassert.require(
-            expiry_time > 0.0, f"expiry time must be positive: {expiry_time} not allowed"
+            expiry_time > 0.0, f"expiry time must be positive: {expiry_time:g} not allowed"
         )
 
     # --- inspectors -------------------------------------------------------
@@ -241,12 +241,12 @@ class ZabrModel:
         n = len(strikes)
         qassert.require(
             strikes[0] > 0.0 or self._beta < 1.0,
-            f"strikes must be positive ({strikes[0]}) if beta = 1",
+            f"strikes must be positive ({strikes[0]:g}) if beta = 1",
         )
         for i in range(1, n):
             qassert.require(
                 strikes[i] > strikes[i - 1],
-                f"strikes must be strictly ascending ({strikes[i - 1]},{strikes[i]})",
+                f"strikes must be strictly ascending ({strikes[i - 1]:g},{strikes[i]:g})",
             )
 
         rk = AdaptiveRungeKutta(1.0e-8, 1.0e-5, 0.0)
@@ -374,7 +374,7 @@ class ZabrModel:
 
         qassert.require(
             f0 <= strike <= f1,
-            f"strike ({strike}) must be inside pde grid [{f0};{f1}]",
+            f"strike ({strike:g}) must be inside pde grid [{f0:g};{f1:g}]",
         )
 
         # Two concentrating meshers glued at the midpoint, each with a

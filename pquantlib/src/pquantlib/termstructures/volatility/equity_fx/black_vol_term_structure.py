@@ -209,7 +209,7 @@ class BlackVolTermStructure(VolatilityTermStructure):
         ``time1 == time2``, falls back to a central / forward finite-
         difference of variance (epsilon = 1e-5).
         """
-        qassert.require(time1 <= time2, f"{time1} later than {time2}")
+        qassert.require(time1 <= time2, f"{time1:g} later than {time2:g}")
         self.check_time_range(time2, extrapolate)
         self.check_strike(strike, extrapolate)
         if time2 == time1:
@@ -239,7 +239,7 @@ class BlackVolTermStructure(VolatilityTermStructure):
     def black_forward_variance_at_time(
         self, time1: float, time2: float, strike: float, extrapolate: bool = False
     ) -> float:
-        qassert.require(time1 <= time2, f"{time1} later than {time2}")
+        qassert.require(time1 <= time2, f"{time1:g} later than {time2:g}")
         self.check_time_range(time2, extrapolate)
         self.check_strike(strike, extrapolate)
         v1 = self._black_variance_impl(time1, strike)

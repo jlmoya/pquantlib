@@ -380,14 +380,14 @@ class SpotLossLatentModel:
             len(rr_mean) > 0,
             "rr_mean must be non-empty",
         )
-        qassert.require(model_a > 0.0, f"model_a must be > 0, got {model_a}")
+        qassert.require(model_a > 0.0, f"model_a must be > 0, got {model_a:g}")
         for i, r in enumerate(rr_mean):
             qassert.require(
-                0.0 <= r <= 1.0, f"rr_mean[{i}] = {r} not in [0, 1]"
+                0.0 <= r <= 1.0, f"rr_mean[{i}] = {r:g} not in [0, 1]"
             )
         for i, rl in enumerate(rr_loading):
             qassert.require(
-                0.0 <= rl <= 1.0, f"rr_loading[{i}] = {rl} not in [0, 1]"
+                0.0 <= rl <= 1.0, f"rr_loading[{i}] = {rl:g} not in [0, 1]"
             )
         self._copula = copula
         self._rr_mean = list(rr_mean)

@@ -130,7 +130,7 @@ class AdaptiveRungeKutta:
                 return y
 
             if math.fabs(hnext) <= self._hmin:
-                qassert.fail(f"Step size ({hnext}) too small ({self._hmin} min) in AdaptiveRungeKutta")
+                qassert.fail(f"Step size ({hnext:g}) too small ({self._hmin:g} min) in AdaptiveRungeKutta")
             h = hnext
         return qassert.fail(f"Too many steps ({_MAXSTP}) in AdaptiveRungeKutta")
 
@@ -176,7 +176,7 @@ class AdaptiveRungeKutta:
                 h = max_positive if h >= 0.0 else max_negative
                 xnew = x + h
                 if xnew == x:
-                    qassert.fail(f"Stepsize underflow ({h} at x = {x}) in AdaptiveRungeKutta::rkqs")
+                    qassert.fail(f"Stepsize underflow ({h:g} at x = {x:g}) in AdaptiveRungeKutta::rkqs")
                 continue
             hnext = _SAFETY * h * math.pow(errmax, _PGROW) if errmax > _ERRCON else 5.0 * h
             hdid = h

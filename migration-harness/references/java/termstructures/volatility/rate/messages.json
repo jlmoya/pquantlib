@@ -1,0 +1,51 @@
+{
+ "cases": [
+  {
+   "expected": "strike must be positive: -1.234568 % not allowed",
+   "inputs": {},
+   "name": "sabr strike"
+  },
+  {
+   "expected": "at the money forward rate must be positive: 0.000000 % not allowed",
+   "inputs": {},
+   "name": "sabr forward"
+  },
+  {
+   "expected": "expiry time must be non-negative: -0.123457 not allowed",
+   "inputs": {},
+   "name": "sabr expiry"
+  },
+  {
+   "expected": "strike+shift must be positive: -2.000000 %+1.000000 % not allowed",
+   "inputs": {},
+   "name": "shifted sabr strike"
+  },
+  {
+   "expected": "at the money forward rate + shift must be positive: -2.000000 % 1.000000 % not allowed",
+   "inputs": {},
+   "name": "shifted sabr forward"
+  },
+  {
+   "expected": "at the money forward rate + shift must be positive: -2.000000 % with shift 1.000000 % not allowed",
+   "inputs": {},
+   "name": "sabr section by time"
+  },
+  {
+   "expected": "at the money forward rate + shift must be positive: -2.000000 % with shift 1.000000 % not allowed",
+   "inputs": {},
+   "name": "sabr section by date"
+  },
+  {
+   "expected": "non increasing strikes: 2nd is 3.500000 %, 3rd is 3.000000 %",
+   "inputs": {},
+   "name": "cap surface strikes"
+  },
+  {
+   "expected": "non increasing strikes at date 1: 2nd is 3.500000 %, 3rd is 4.000000 %",
+   "inputs": {},
+   "name": "optionlet strikes"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/volatility/rate_messages"
+}

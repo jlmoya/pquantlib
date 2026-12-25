@@ -564,10 +564,10 @@ class GFunctionWithShifts(GFunction):
                 )
             except Exception as exc:
                 qassert.fail(
-                    f"meanReversion: {self._mean_reversion.value()}, "
-                    f"swapRateValue: {self._swap_rate_value}, "
-                    f"swapStartTime: {self._swap_start_time}, "
-                    f"shapedPaymentTime: {self._shaped_payment_time}\n"
+                    f"meanReversion: {self._mean_reversion.value():g}, "
+                    f"swapRateValue: {self._swap_rate_value:g}, "
+                    f"swapStartTime: {self._swap_start_time:g}, "
+                    f"shapedPaymentTime: {self._shaped_payment_time:g}\n"
                     f" error message: {exc}"
                 )
             self._tmp_rs = rs

@@ -132,7 +132,7 @@ class YieldTermStructure(TermStructure):
             if jt > 0 and jt < t:
                 qassert.require(self._jumps[i].is_valid(), f"invalid {i + 1}-th jump quote")
                 this_jump = self._jumps[i].value()
-                qassert.require(this_jump > 0.0, f"invalid {i + 1}-th jump value: {this_jump}")
+                qassert.require(this_jump > 0.0, f"invalid {i + 1}-th jump value: {this_jump:g}")
                 jump_effect *= this_jump
         return jump_effect * self._discount_impl(t)
 
@@ -227,7 +227,7 @@ class YieldTermStructure(TermStructure):
             # ``_DT`` — C++ passes ``dt`` there (yieldtermstructure.cpp:144).
             t_for_rate = t2_adj - t1_adj
         else:
-            qassert.require(t2 > t1, f"t2 ({t2}) < t1 ({t1})")
+            qassert.require(t2 > t1, f"t2 ({t2:g}) < t1 ({t1:g})")
             compound = self.discount(t1, extrapolate) / self.discount(t2, extrapolate)
             t_for_rate = t2 - t1
         return InterestRate.implied_rate(

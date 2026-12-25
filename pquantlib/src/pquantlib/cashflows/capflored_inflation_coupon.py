@@ -288,7 +288,7 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
             assert floor is not None
             qassert.require(
                 cap >= floor,
-                f"cap level ({cap}) less than floor level ({floor})",
+                f"cap level ({cap:g}) less than floor level ({floor:g})",
             )
 
 

@@ -503,8 +503,8 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         result = lower_price - upper_price
         qassert.require(
             result >= 0.0,
-            f"RangeAccrualPricerByBgm::digitalRangePrice:\n digitalPrice({upper_trigger}): "
-            f"{upper_price} >  digitalPrice({lower_trigger}): {lower_price}",
+            f"RangeAccrualPricerByBgm::digitalRangePrice:\n digitalPrice({upper_trigger:g}): "
+            f"{upper_price:g} >  digitalPrice({lower_trigger:g}): {lower_price:g}",
         )
         return result
 
@@ -553,12 +553,12 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
 
         qassert.require(
             result > 0.0,
-            f"RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:{result}",
+            f"RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:{result:g}",
         )
         qassert.require(
             result / deflator <= 1.0,
             "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result/deflator > 1. "
-            f"Ratio: {result / deflator} result: {result} deflator: {deflator}",
+            f"Ratio: {result / deflator:g} result: {result:g} deflator: {deflator:g}",
         )
         return result
 
@@ -622,12 +622,12 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
 
         qassert.require(
             result > -math.pow(self._EPS, 0.5),
-            f"RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:{result}",
+            f"RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:{result:g}",
         )
         qassert.require(
             result / deflator <= 1.0 + math.pow(self._EPS, 0.2),
             "RangeAccrualPricerByBgm::digitalPriceWithSmile: result/deflator > 1. "
-            f"Ratio: {result / deflator} result: {result} deflator: {deflator}",
+            f"Ratio: {result / deflator:g} result: {result:g} deflator: {deflator:g}",
         )
         return result
 
@@ -691,7 +691,7 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         qassert.require(
             abs(result / deflator) <= 1.0 + math.pow(self._EPS, 0.2),
             "RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. "
-            f"Ratio: {result / deflator} result: {result} deflator: {deflator}",
+            f"Ratio: {result / deflator:g} result: {result:g} deflator: {deflator:g}",
         )
         return result
 
@@ -722,10 +722,10 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         qassert.require(
             next_call < previous_call,
             "RangeAccrualPricerByBgm::callSpreadPrice: nextCall > previousCall"
-            f"\n nextCall: strike :{next_strike}; variance: {next_variance} "
-            f"adjusted initial value {next_forward}"
-            f"\n previousCall: strike :{previous_strike}; variance: {previous_variance} "
-            f"adjusted initial value {previous_forward}",
+            f"\n nextCall: strike :{next_strike:g}; variance: {next_variance:g} "
+            f"adjusted initial value {next_forward:g}"
+            f"\n previousCall: strike :{previous_strike:g}; variance: {previous_variance:g} "
+            f"adjusted initial value {previous_forward:g}",
         )
         return (previous_call - next_call) / (next_strike - previous_strike)
 

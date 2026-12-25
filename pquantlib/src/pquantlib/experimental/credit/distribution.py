@@ -179,7 +179,7 @@ class Distribution:
         eps_high = 1e-15 * max(1.0, abs(x_last + dx_last))
         qassert.require(
             (x >= x_first - eps_low) and (x <= x_last + dx_last + eps_high),
-            f"coordinate {x} out of range [{x_first}; {x_last + dx_last}]",
+            f"coordinate {x:g} out of range [{x_first:g}; {x_last + dx_last:g}]",
         )
         for i in range(len(self._x)):
             if self._x[i] > x:
@@ -312,11 +312,11 @@ class Distribution:
         self.normalize()
         qassert.require(
             b <= self._xmax,
-            f"end of interval {b} out of range [{self._xmin}, {self._xmax}]",
+            f"end of interval {b:g} out of range [{self._xmin:g}, {self._xmax:g}]",
         )
         qassert.require(
             a >= self._xmin,
-            f"start of interval {a} out of range [{self._xmin}, {self._xmax}]",
+            f"start of interval {a:g} out of range [{self._xmin:g}, {self._xmax:g}]",
         )
         i = self.locate(a)
         j = self.locate(b)
@@ -339,7 +339,7 @@ class Distribution:
                     + (self._x[i] + self._dx[i] - x) * self._cum_density_before(i)
                 ) / self._dx[i]
         qassert.fail(
-            f"x = {x} beyond distribution cutoff {self._x[-1] + self._dx[-1]}"
+            f"x = {x:g} beyond distribution cutoff {self._x[-1] + self._dx[-1]:g}"
         )
 
     def tranche(self, attachment_point: float, detachment_point: float) -> None:

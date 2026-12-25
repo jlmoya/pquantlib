@@ -357,7 +357,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
         last_model_time = time_grid.back()
         qassert.require(
             t <= last_model_time,
-            f"maturity ({t}) is too large, time grid is bounded by {last_model_time}",
+            f"maturity ({t:g}) is too large, time grid is bounded by {last_model_time:g}",
         )
 
         # C++ parity: .cpp:170-171 — std::lower_bound over the grid times.
@@ -449,7 +449,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
         # C++ parity: .cpp:272-275 — close_enough, not an ad-hoc tolerance.
         qassert.require(
             term < time_grid.back() or close_enough(term, time_grid.back()),
-            f"maturity ({term}) is too large, time grid is bounded by {time_grid.back()}",
+            f"maturity ({term:g}) is too large, time grid is bounded by {time_grid.back():g}",
         )
 
         risk_free_discount = risk_free.discount(args.exercise.last_date())
@@ -509,7 +509,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
         # C++ parity: .cpp:329-400.
         qassert.require(
             term <= time_grid.back(),
-            f"maturity ({term}) is too large, time grid is bounded by {time_grid.back()}",
+            f"maturity ({term:g}) is too large, time grid is bounded by {time_grid.back():g}",
         )
 
         t05 = 0.5 * time_grid.at(1)

@@ -10,7 +10,6 @@ dates or given date by date.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from itertools import pairwise
 from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
@@ -26,6 +25,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal, rate
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -92,8 +92,11 @@ class StrippedOptionlet(StrippedOptionletBase):
             f"({len(self._quotes)})",
         )
         qassert.require(dates[0] > evaluation_date, f"first option date ({dates[0]}) is in the past")
-        for previous, date in pairwise(dates):
-            qassert.require(date > previous, f"non increasing option dates: {previous}, {date}")
+        for i in range(1, n):
+            qassert.require(
+                dates[i] > dates[i - 1],
+                f"non increasing option dates: {ordinal(i)} is {dates[i - 1]}, {ordinal(i + 1)} is {dates[i]}",
+            )
         qassert.require(
             n == len(self._strikes),
             f"mismatch between number of option tenors ({n}) and number of strikes ({len(self._strikes)})",
@@ -104,8 +107,13 @@ class StrippedOptionlet(StrippedOptionletBase):
                 f"mismatch between number of strikes ({len(strikes)}) and number of vol columns "
                 f"at date {i} ({len(quotes)})",
             )
-            for low, high in pairwise(strikes):
-                qassert.require(low < high, f"non increasing strikes at date {i}: {low}, {high}")
+            for j in range(1, len(strikes)):
+                # C++ prints the strikes for the first date whatever the date is
+                qassert.require(
+                    strikes[j - 1] < strikes[j],
+                    f"non increasing strikes at date {i}: {ordinal(j)} is {rate(self._strikes[0][j - 1])}, "
+                    f"{ordinal(j + 1)} is {rate(self._strikes[0][j])}",
+                )
 
     # --- LazyObject ------------------------------------------------------
 

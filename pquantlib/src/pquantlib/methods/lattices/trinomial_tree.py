@@ -300,8 +300,8 @@ class TrinomialTree(Tree[float]):
                     qassert.require(
                         p1 >= 0.0 and p2 >= 0.0 and p3 >= 0.0,
                         f"negative probability in trinomial tree (unfloored regime) "
-                        f"at step {i}, node {j}: p1={p1}, p2={p2}, p3={p3} "
-                        f"(v={v}, dx={dx_next}, e={e})",
+                        f"at step {i}, node {j}: p1={p1:g}, p2={p2:g}, p3={p3:g} "
+                        f"(v={v:g}, dx={dx_next:g}, e={e:g})",
                     )
 
                 branching.add(temp, p1, p2, p3)

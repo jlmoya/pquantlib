@@ -235,14 +235,14 @@ class BetaRisk(CatRisk):
         # C++ parity: catrisk.cpp:118-130 (method-of-moments mapping).
         qassert.require(
             mean < max_loss,
-            f"Mean {mean} of the loss distribution must be less than the maximum loss {max_loss}",
+            f"Mean {mean:g} of the loss distribution must be less than the maximum loss {max_loss:g}",
         )
         normalized_mean = mean / max_loss
         normalized_var = std_dev * std_dev / (max_loss * max_loss)
         qassert.require(
             normalized_var < normalized_mean * (1.0 - normalized_mean),
-            f"Standard deviation of {std_dev} is impossible to achieve in gamma "
-            f"distribution with mean {mean}",
+            f"Standard deviation of {std_dev:g} is impossible to achieve in gamma "
+            f"distribution with mean {mean:g}",
         )
         nu = normalized_mean * (1.0 - normalized_mean) / normalized_var - 1.0
         self._alpha: float = normalized_mean * nu

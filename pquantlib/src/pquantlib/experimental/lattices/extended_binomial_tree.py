@@ -268,7 +268,7 @@ class ExtendedLeisenReimer(ExtendedBinomialTree):
     ) -> None:
         odd_steps = steps if steps % 2 != 0 else steps + 1
         super().__init__(process, end, odd_steps)
-        qassert.require(strike > 0.0, f"strike {strike}must be positive")
+        qassert.require(strike > 0.0, f"strike {strike:g}must be positive")
         self._end: float = end
         self._odd_steps: int = odd_steps
         self._strike: float = strike
@@ -319,7 +319,7 @@ class ExtendedJoshi4(ExtendedBinomialTree):
     ) -> None:
         odd_steps = steps if steps % 2 != 0 else steps + 1
         super().__init__(process, end, odd_steps)
-        qassert.require(strike > 0.0, f"strike {strike}must be positive")
+        qassert.require(strike > 0.0, f"strike {strike:g}must be positive")
         self._end: float = end
         self._odd_steps: int = odd_steps
         self._strike: float = strike

@@ -156,8 +156,8 @@ class InflationTermStructure(TermStructure):
     def check_time_range(self, t: float, extrapolate: bool) -> None:
         """C++ parity: ``InflationTermStructure::checkRange(Time, bool)``."""
         base_t = self.day_counter().year_fraction(self.reference_date(), self.base_date())
-        qassert.require(t >= base_t, f"time ({t}) is before base date")
+        qassert.require(t >= base_t, f"time ({t:g}) is before base date")
         qassert.require(
             extrapolate or self.allows_extrapolation() or t <= self.max_time(),
-            f"time ({t}) is past max curve time ({self.max_time()})",
+            f"time ({t:g}) is past max curve time ({self.max_time():g})",
         )

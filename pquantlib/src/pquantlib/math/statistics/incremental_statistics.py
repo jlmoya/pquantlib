@@ -116,7 +116,7 @@ class IncrementalStatistics:
         # order: count, sum_of_weights, weighted_sum, immediate mean, raw
         # moments, then the variance recurrence).
         """
-        qassert.require(weight >= 0.0, f"negative weight ({weight}) not allowed")
+        qassert.require(weight >= 0.0, f"negative weight ({weight:g}) not allowed")
 
         self._count += 1
         w_sum_prev = self._weight_sum

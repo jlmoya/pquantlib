@@ -119,7 +119,7 @@ class CPICapFloorTermPriceSurface(TermStructure):
             for i in range(f_rows):
                 qassert.require(
                     self._f_price[i, j] > 0.0,
-                    f"non-positive floor price: {self._f_price[i, j]}",
+                    f"non-positive floor price: {self._f_price[i, j]:g}",
                 )
                 if i > 0:
                     qassert.require(
@@ -129,7 +129,7 @@ class CPICapFloorTermPriceSurface(TermStructure):
             for i in range(c_rows):
                 qassert.require(
                     self._c_price[i, j] > 0.0,
-                    f"non-positive cap price: {self._c_price[i, j]}",
+                    f"non-positive cap price: {self._c_price[i, j]:g}",
                 )
                 if i > 0:
                     qassert.require(

@@ -109,7 +109,7 @@ class Gaussian1dCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         for spread in args.spreads:
             qassert.require(
                 spread == 0.0,
-                f"Non zero spreads ({spread}) are not allowed.",
+                f"Non zero spreads ({spread:g}) are not allowed.",
             )
 
         optionlets = len(args.start_dates)

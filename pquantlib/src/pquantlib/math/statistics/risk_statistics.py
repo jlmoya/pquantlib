@@ -117,7 +117,7 @@ class GenericRiskStatistics:
         """
         qassert.require(
             centile >= 0.9 and centile < 1.0,
-            f"percentile ({centile}) out of range [0.9, 1.0)",
+            f"percentile ({centile:g}) out of range [0.9, 1.0)",
         )
         # potential upside must be a gain, i.e., floored at 0.0
         return max(self.percentile(centile), 0.0)
@@ -129,7 +129,7 @@ class GenericRiskStatistics:
         """
         qassert.require(
             centile >= 0.9 and centile < 1.0,
-            f"percentile ({centile}) out of range [0.9, 1.0)",
+            f"percentile ({centile:g}) out of range [0.9, 1.0)",
         )
         # must be a loss, i.e., capped at 0.0 and negated
         return -min(self.percentile(1.0 - centile), 0.0)
@@ -143,7 +143,7 @@ class GenericRiskStatistics:
         """
         qassert.require(
             centile >= 0.9 and centile < 1.0,
-            f"percentile ({centile}) out of range [0.9, 1.0)",
+            f"percentile ({centile:g}) out of range [0.9, 1.0)",
         )
         qassert.require(self.samples() != 0, "empty sample set")
         target = -self.value_at_risk(centile)

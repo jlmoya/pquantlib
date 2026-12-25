@@ -256,8 +256,8 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         qassert.require(
             i < self._max_iterations,
             f"{i} iterations have been not enough to reach the required "
-            f"{self._relative_accuracy} accuracy. The {i} addendum was "
-            f"{last_contribution} while the running sum was {results.value}",
+            f"{self._relative_accuracy:g} accuracy. The {i} addendum was "
+            f"{last_contribution:g} while the running sum was {results.value:g}",
         )
 
 

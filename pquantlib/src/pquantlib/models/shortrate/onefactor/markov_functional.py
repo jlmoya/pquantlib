@@ -172,26 +172,26 @@ class MarkovFunctionalSettings:
         )
         qassert.require(
             self.y_std_devs > 0.0,
-            f"Multiple of standard deviations covered by state process discretization ({self.y_std_devs}) "
+            f"Multiple of standard deviations covered by state process discretization ({self.y_std_devs:g}) "
             "must be positive",
         )
         qassert.require(
             self.gauss_hermite_points > 0,
             f"Number of gauss hermite integration points ({self.gauss_hermite_points}) must be positive",
         )
-        qassert.require(self.digital_gap > 0.0, f"Digital gap ({self.digital_gap}) must be positive")
+        qassert.require(self.digital_gap > 0.0, f"Digital gap ({self.digital_gap:g}) must be positive")
         qassert.require(
             self.market_rate_accuracy > 0.0,
-            f"Market rate accuracy ({self.market_rate_accuracy}) must be positive",
+            f"Market rate accuracy ({self.market_rate_accuracy:g}) must be positive",
         )
         qassert.require(
             not self.has(Adjustments.KahaleSmile) or self.lower_rate_bound == 0.0,
-            f"If Kahale extrapolation is used, the lower rate bound ({self.lower_rate_bound}) must be zero.",
+            f"If Kahale extrapolation is used, the lower rate bound ({self.lower_rate_bound:g}) must be zero.",
         )
         qassert.require(
             self.lower_rate_bound < self.upper_rate_bound,
-            f"Lower rate bound ({self.lower_rate_bound}) must be strictly less than upper rate bound "
-            f"({self.upper_rate_bound})",
+            f"Lower rate bound ({self.lower_rate_bound:g}) must be strictly less than upper rate bound "
+            f"({self.upper_rate_bound:g})",
         )
         qassert.require(
             not self.has(Adjustments.CustomSmile) or self.custom_smile_factory is not None,
@@ -450,12 +450,12 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         self._volsteptimes = [ts.time_from_reference(d) for d in self._volstepdates]
         for j, t in enumerate(self._volsteptimes):
             if j == 0:
-                qassert.require(t > 0.0, f"volsteptimes must be positive ({t})")
+                qassert.require(t > 0.0, f"volsteptimes must be positive ({t:g})")
             else:
                 previous = self._volsteptimes[j - 1]
                 qassert.require(
                     t > previous,
-                    f"volsteptimes must be strictly increasing ({previous}@{j - 1}, {t}@{j})",
+                    f"volsteptimes must be strictly increasing ({previous:g}@{j - 1}, {t:g}@{j})",
                 )
         if self._state_process is not None:
             self._mf_process()._set_times(self._volsteptimes)  # pyright: ignore[reportPrivateUsage]
@@ -724,7 +724,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         for j, integral in enumerate(result):
             if integral < 0:
                 self._model_outputs.messages.append(
-                    f"WARNING: integral for digitalPrice is negative for j={j} ({integral}) "
+                    f"WARNING: integral for digitalPrice is negative for j={j} ({integral:g}) "
                     "--- reset it to zero."
                 )
                 result[j] = 0.0
@@ -763,9 +763,9 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
             swap_rate, check = self._market_rate(expiry, p, digital, swap_rate0)
             if check and j < last and swap_rate > swap_rate0:
                 self._model_outputs.messages.append(
-                    f"WARNING: swap rate is decreasing in y for t={self._times[idx]}, j={j} (y, swap rate) "
-                    f"is ({self._y[j]},{swap_rate}) but for j={j + 1} it is ({self._y[j + 1]},{swap_rate0}) "
-                    f"--- reset rate to {swap_rate0} in node j={j}"
+                    f"WARNING: swap rate is decreasing in y for t={self._times[idx]:g}, j={j} (y, swap rate) "
+                    f"is ({self._y[j]},{swap_rate:g}) but for j={j + 1} it is ({self._y[j + 1]},{swap_rate0:g}) "
+                    f"--- reset rate to {swap_rate0:g} in node j={j}"
                 )
                 swap_rate = swap_rate0
             swap_rate0 = swap_rate

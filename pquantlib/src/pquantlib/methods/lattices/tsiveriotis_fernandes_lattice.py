@@ -52,8 +52,8 @@ class TsiveriotisFernandesLattice(BlackScholesLattice):
         # C++ parity: tflattice.hpp:69-84.
         super().__init__(tree, risk_free_rate, end, steps)
         self._credit_spread: float = credit_spread
-        qassert.require(self._pu <= 1.0, f"probability ({self._pu}) higher than one")
-        qassert.require(self._pu >= 0.0, f"negative ({self._pu}) probability")
+        qassert.require(self._pu <= 1.0, f"probability ({self._pu:g}) higher than one")
+        qassert.require(self._pu >= 0.0, f"negative ({self._pu:g}) probability")
 
     def credit_spread(self) -> float:
         """C++ parity: ``creditSpread()`` (tflattice.hpp:49)."""
@@ -112,7 +112,7 @@ class TsiveriotisFernandesLattice(BlackScholesLattice):
             return
         qassert.require(
             from_t > to_t,
-            f"cannot roll the asset back to {to_t} (it is already at t = {from_t})",
+            f"cannot roll the asset back to {to_t:g} (it is already at t = {from_t:g})",
         )
 
         i_from = self._time_grid.index(from_t)

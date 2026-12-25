@@ -117,7 +117,7 @@ class InterestRate:
 
         # C++ parity: InterestRate::compoundFactor(Time t).
         """
-        qassert.require(t >= 0.0, f"negative time ({t}) not allowed")
+        qassert.require(t >= 0.0, f"negative time ({t:g}) not allowed")
         qassert.require(not self.is_null(), "null interest rate")
         r = self._rate
         comp = self._compounding
@@ -183,10 +183,10 @@ class InterestRate:
         """
         qassert.require(compound > 0.0, "positive compound factor required")
         if compound == 1.0:
-            qassert.require(t >= 0.0, f"non negative time ({t}) required")
+            qassert.require(t >= 0.0, f"non negative time ({t:g}) required")
             r = 0.0
         else:
-            qassert.require(t > 0.0, f"positive time ({t}) required")
+            qassert.require(t > 0.0, f"positive time ({t:g}) required")
             freq_f = float(int(frequency))
             if compounding == Compounding.Simple:
                 r = (compound - 1.0) / t

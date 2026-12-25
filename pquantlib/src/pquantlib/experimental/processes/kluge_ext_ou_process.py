@@ -66,7 +66,7 @@ class KlugeExtOUProcess:
         ext_ou: ExtendedOrnsteinUhlenbeckProcess,
     ) -> None:
         qassert.require(
-            -1.0 <= rho <= 1.0, f"correlation rho must be in [-1, 1]: {rho}"
+            -1.0 <= rho <= 1.0, f"correlation rho must be in [-1, 1]: {rho:g}"
         )
         self._rho: float = float(rho)
         self._kluge: ExtOUWithJumpsProcess = kluge

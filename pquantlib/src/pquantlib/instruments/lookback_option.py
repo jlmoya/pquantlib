@@ -58,7 +58,7 @@ class ContinuousFloatingLookbackOptionArguments(OptionArguments):
         assert self.minmax is not None
         qassert.require(
             self.minmax >= 0.0,
-            f"nonnegative prior extremum required: {self.minmax} not allowed",
+            f"nonnegative prior extremum required: {self.minmax:g} not allowed",
         )
 
 
@@ -79,7 +79,7 @@ class ContinuousFixedLookbackOptionArguments(OptionArguments):
         assert self.minmax is not None
         qassert.require(
             self.minmax >= 0.0,
-            f"nonnegative prior extremum required: {self.minmax} not allowed",
+            f"nonnegative prior extremum required: {self.minmax:g} not allowed",
         )
 
 

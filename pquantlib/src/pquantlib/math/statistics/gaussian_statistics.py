@@ -94,8 +94,8 @@ class GenericGaussianStatistics:
         # C++ parity: gaussianstatistics.hpp:147-159. Both extremes are
         # excluded.
         """
-        qassert.require(percentile > 0.0, f"percentile ({percentile}) must be > 0.0")
-        qassert.require(percentile < 1.0, f"percentile ({percentile}) must be < 1.0")
+        qassert.require(percentile > 0.0, f"percentile ({percentile:g}) must be > 0.0")
+        qassert.require(percentile < 1.0, f"percentile ({percentile:g}) must be < 1.0")
         g_inverse = InverseCumulativeNormal(self.mean(), self.standard_deviation())
         return g_inverse(percentile)
 
@@ -114,7 +114,7 @@ class GenericGaussianStatistics:
         """
         qassert.require(
             percentile < 1.0 and percentile >= 0.9,
-            f"percentile ({percentile}) out of range [0.9, 1)",
+            f"percentile ({percentile:g}) out of range [0.9, 1)",
         )
         result = self.gaussian_percentile(percentile)
         # potential upside must be a gain, i.e., floored at 0.0
@@ -127,7 +127,7 @@ class GenericGaussianStatistics:
         """
         qassert.require(
             percentile < 1.0 and percentile >= 0.9,
-            f"percentile ({percentile}) out of range [0.9, 1)",
+            f"percentile ({percentile:g}) out of range [0.9, 1)",
         )
         result = self.gaussian_percentile(1.0 - percentile)
         # VAR must be a loss: MIN(dist(1-percentile), 0.0), negated so it is
@@ -141,7 +141,7 @@ class GenericGaussianStatistics:
         """
         qassert.require(
             percentile < 1.0 and percentile >= 0.9,
-            f"percentile ({percentile}) out of range [0.9, 1)",
+            f"percentile ({percentile:g}) out of range [0.9, 1)",
         )
         m = self.mean()
         std = self.standard_deviation()

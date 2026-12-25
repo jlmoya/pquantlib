@@ -217,8 +217,8 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
         self._gearing2 = index.gearing2()
         qassert.require(
             self._gearing1 > 0.0 and self._gearing2 < 0.0,
-            f"gearing1 ({self._gearing1}) should be positive while gearing2 "
-            f"({self._gearing2}) should be negative",
+            f"gearing1 ({self._gearing1:g}) should be positive while gearing2 "
+            f"({self._gearing2:g}) should be negative",
         )
 
         self._c1 = CmsCoupon(

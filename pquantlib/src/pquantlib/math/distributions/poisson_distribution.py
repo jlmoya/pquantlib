@@ -37,7 +37,7 @@ class PoissonDistribution:
 
     def __init__(self, mu: float) -> None:
         self._mu: float = float(mu)
-        qassert.require(self._mu >= 0.0, f"mu must be non negative ({self._mu} not allowed)")
+        qassert.require(self._mu >= 0.0, f"mu must be non negative ({self._mu:g} not allowed)")
         # C++ leaves logMu_ uninitialised when mu == 0; operator() never reads
         # it on that path, so a NaN-free 0.0 placeholder is equivalent.
         self._log_mu: float = math.log(self._mu) if self._mu != 0.0 else 0.0

@@ -245,7 +245,7 @@ class IborCoupon(FloatingRateCoupon):
         qassert.require(
             spanning_time > 0.0,
             f"cannot calculate forward rate between {value_date} and {end_date}: "
-            f"non positive time ({spanning_time}) using "
+            f"non positive time ({spanning_time:g}) using "
             f"{idx.day_counter().name()} daycounter",
         )
         # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.

@@ -107,7 +107,7 @@ class StrikedTypePayoff(TypePayoff, ABC):
         return self._strike
 
     def description(self) -> str:
-        return f"{super().description()}, {self._strike} strike"
+        return f"{super().description()}, {self._strike:g} strike"
 
 
 @final
@@ -192,7 +192,7 @@ class CashOrNothingPayoff(StrikedTypePayoff):
         return "CashOrNothing"
 
     def description(self) -> str:
-        return f"{super().description()}, {self._cash_payoff} cash payoff"
+        return f"{super().description()}, {self._cash_payoff:g} cash payoff"
 
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
@@ -237,7 +237,7 @@ class GapPayoff(StrikedTypePayoff):
         return "Gap"
 
     def description(self) -> str:
-        return f"{super().description()}, {self._second_strike} strike payoff"
+        return f"{super().description()}, {self._second_strike:g} strike payoff"
 
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
@@ -255,10 +255,10 @@ class SuperFundPayoff(StrikedTypePayoff):
     """
 
     def __init__(self, strike: float, second_strike: float) -> None:
-        qassert.require(strike > 0.0, f"strike ({strike}) must be positive")
+        qassert.require(strike > 0.0, f"strike ({strike:g}) must be positive")
         qassert.require(
             second_strike > strike,
-            f"second strike ({second_strike}) must be higher than first strike ({strike})",
+            f"second strike ({second_strike:g}) must be higher than first strike ({strike:g})",
         )
         super().__init__(OptionType.Call, strike)
         self._second_strike: float = second_strike
@@ -287,7 +287,7 @@ class SuperSharePayoff(StrikedTypePayoff):
     def __init__(self, strike: float, second_strike: float, cash_payoff: float) -> None:
         qassert.require(
             second_strike > strike,
-            f"second strike ({second_strike}) must be higher than first strike ({strike})",
+            f"second strike ({second_strike:g}) must be higher than first strike ({strike:g})",
         )
         super().__init__(OptionType.Call, strike)
         self._second_strike: float = second_strike
@@ -304,8 +304,8 @@ class SuperSharePayoff(StrikedTypePayoff):
 
     def description(self) -> str:
         return (
-            f"{super().description()}, {self._second_strike} second strike, "
-            f"{self._cash_payoff} amount"
+            f"{super().description()}, {self._second_strike:g} second strike, "
+            f"{self._cash_payoff:g} amount"
         )
 
     def __call__(self, price: float) -> float:

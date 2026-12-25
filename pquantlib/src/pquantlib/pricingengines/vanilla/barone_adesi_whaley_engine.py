@@ -84,7 +84,7 @@ class BaroneAdesiWhaleyApproximationEngine(
             risk_free_discount <= 1.0,
             "the Barone-Adesi-Whaley approximation is not applicable "
             "with negative interest rates "
-            f"(risk-free discount factor: {risk_free_discount})",
+            f"(risk-free discount factor: {risk_free_discount:g})",
         )
 
         strike = payoff.strike()

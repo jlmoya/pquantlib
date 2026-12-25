@@ -172,7 +172,7 @@ class ChebyshevInterpolation(Interpolation):
         qassert.require(
             x_max > x_min,
             f"ChebyshevInterpolation requires x_max > x_min: "
-            f"got x_min={x_min}, x_max={x_max}",
+            f"got x_min={x_min:g}, x_max={x_max:g}",
         )
         if values is not None:
             qassert.require(

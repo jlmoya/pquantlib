@@ -24,6 +24,7 @@ from pquantlib.math.interpolations.sabr_formula import (
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import rate
 
 
 class SabrSmileSection(SmileSection):
@@ -70,8 +71,8 @@ class SabrSmileSection(SmileSection):
             from pquantlib.exceptions import LibraryException  # noqa: PLC0415
 
             raise LibraryException(
-                f"at-the-money forward + shift must be positive: "
-                f"{forward} with shift {shift} not allowed"
+                f"at the money forward rate + shift must be positive: "
+                f"{rate(forward)} with shift {rate(shift)} not allowed"
             )
         validate_sabr_parameters(alpha, beta, nu, rho)
         self._forward: float = forward

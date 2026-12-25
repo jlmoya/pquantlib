@@ -285,7 +285,7 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         qassert.require(
             later_interpolation is not None,
             f"time slice {idx} has a collapsed strike grid "
-            f"({self._strikes[idx][0]}); C++ returns NaN here "
+            f"({self._strikes[idx][0]:g}); C++ returns NaN here "
             "(fixedlocalvolsurface.cpp:158 evaluates the slice's Linear "
             "interpolation unguarded, and its slopes are 0/0)",
         )

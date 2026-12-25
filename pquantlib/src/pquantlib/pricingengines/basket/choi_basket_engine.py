@@ -377,7 +377,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
 
 def _lround(x: float) -> int:
     """``std::lround`` — half away from zero, unlike Python's banker's rounding."""
-    qassert.require(math.isfinite(x), f"the order of the integration is {x}")  # C++: std::bad_alloc
+    qassert.require(math.isfinite(x), f"the order of the integration is {x:g}")  # C++: std::bad_alloc
     return math.floor(x + 0.5) if x >= 0.0 else -math.floor(-x + 0.5)
 
 

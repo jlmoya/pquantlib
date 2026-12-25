@@ -83,9 +83,9 @@ class CreditRiskPlus:
         self._el2: float = 0.0
         for i in range(self._m):
             qassert.require(
-                self._exposure[i] >= 0.0, f"exposure #{i} is negative ({self._exposure[i]})"
+                self._exposure[i] >= 0.0, f"exposure #{i} is negative ({self._exposure[i]:g})"
             )
-            qassert.require(self._pd[i] > 0.0, f"pd #{i} is negative ({self._pd[i]})")
+            qassert.require(self._pd[i] > 0.0, f"pd #{i} is negative ({self._pd[i]:g})")
             qassert.require(
                 self._sector[i] < self._n,
                 f"sector #{i} ({self._sector[i]}) is out of range 0...{self._n - 1}",
@@ -94,7 +94,7 @@ class CreditRiskPlus:
             self._el += self._pd[i] * self._exposure[i]
             self._el2 += self._pd[i] * self._exposure[i] * self._exposure[i]
 
-        qassert.require(self._unit > 0.0, f"loss unit ({self._unit}) must be positive")
+        qassert.require(self._unit > 0.0, f"loss unit ({self._unit:g}) must be positive")
 
         # Populated by _compute.
         self._sector_exposure: list[float] = []

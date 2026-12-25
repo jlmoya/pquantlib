@@ -55,7 +55,7 @@ jobs:
               pquantlib/tests/math pquantlib/tests/methods pquantlib/tests/processes
               pquantlib/tests/patterns pquantlib/tests/time pquantlib/tests/quotes
               pquantlib/tests/currencies pquantlib/tests/daycounters pquantlib/tests/legacy
-              pquantlib/tests/testing pquantlib/tests/test_*.py
+              pquantlib/tests/testing pquantlib/tests/utilities pquantlib/tests/test_*.py
           - name: models-siblings
             paths: >-
               pquantlib/tests/experimental pquantlib/tests/models

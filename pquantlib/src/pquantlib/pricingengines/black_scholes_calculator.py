@@ -32,8 +32,8 @@ class BlackScholesCalculator(BlackCalculator):
         std_dev: float,
         discount: float = 1.0,
     ) -> None:
-        qassert.require(spot > 0.0, f"spot ({spot}) must be positive")
-        qassert.require(growth > 0.0, f"growth ({growth}) must be positive")
+        qassert.require(spot > 0.0, f"spot ({spot:g}) must be positive")
+        qassert.require(growth > 0.0, f"growth ({growth:g}) must be positive")
         forward = spot * growth / discount
         super().__init__(payoff, forward, std_dev, discount)
         self._spot: float = spot

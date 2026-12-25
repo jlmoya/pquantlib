@@ -192,8 +192,8 @@ class CPIVolatilitySurface(VolatilityTermStructure):
             extrapolate
             or self.allows_extrapolation()
             or (self.min_strike() <= strike <= self.max_strike()),
-            f"strike ({strike}) is outside the curve domain "
-            f"[{self.min_strike()},{self.max_strike()}] at date = {date}",
+            f"strike ({strike:g}) is outside the curve domain "
+            f"[{self.min_strike():g},{self.max_strike():g}] at date = {date}",
         )
 
     # ---- subclass hook ------------------------------------------------

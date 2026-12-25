@@ -115,7 +115,7 @@ class Gaussian1dJamshidianSwaptionEngine(
         assert swap is not None
         qassert.require(
             swap.spread() == 0.0,
-            f"non zero spread ({swap.spread()}) not allowed",
+            f"non zero spread ({swap.spread():g}) not allowed",
         )
         qassert.require(
             args.nominal is not None, "non-constant nominals are not supported yet"

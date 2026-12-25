@@ -29,7 +29,7 @@ class NormalDistribution:
     _der_normalization_factor: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
         # M_SQRT_2 is 1/sqrt(2), not sqrt(2), so this is 1/(sigma * sqrt(2*pi)).
         norm = M_SQRT_2 * M_1_SQRTPI / self.sigma
         der_norm = self.sigma * self.sigma

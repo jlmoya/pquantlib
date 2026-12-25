@@ -212,7 +212,7 @@ class TridiagonalOperator:
         bet = float(self._diagonal[0])
         if close(bet, 0.0):
             raise LibraryException(
-                f"diagonal's first element ({bet}) cannot be close to zero"
+                f"diagonal's first element ({bet:g}) cannot be close to zero"
             )
         result[0] = rhs_local[0] / bet
         for j in range(1, n):
@@ -251,8 +251,8 @@ class TridiagonalOperator:
         while err > tol:
             if sor_iteration >= 100000:
                 raise LibraryException(
-                    f"tolerance ({tol}) not reached in {sor_iteration} iterations. "
-                    f"The error still is {err}"
+                    f"tolerance ({tol:g}) not reached in {sor_iteration} iterations. "
+                    f"The error still is {err:g}"
                 )
             temp = (
                 omega

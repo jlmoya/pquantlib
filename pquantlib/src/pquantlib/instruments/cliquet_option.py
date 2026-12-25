@@ -53,7 +53,7 @@ class CliquetOptionArguments(OptionArguments):
         assert isinstance(self.payoff, PercentageStrikePayoff)
         qassert.require(
             self.payoff.strike() > 0.0,
-            f"negative or zero moneyness given ({self.payoff.strike()})",
+            f"negative or zero moneyness given ({self.payoff.strike():g})",
         )
         qassert.require(
             self.accrued_coupon is None or self.accrued_coupon >= 0.0,

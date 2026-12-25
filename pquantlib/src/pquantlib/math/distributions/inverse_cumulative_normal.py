@@ -105,7 +105,7 @@ class InverseCumulativeNormal:
     sigma: float = 1.0
 
     def __post_init__(self) -> None:
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
 
     def __call__(self, x: float) -> float:
         return self.average + self.sigma * _standard_value(x)
@@ -159,11 +159,11 @@ class MoroInverseCumulativeNormal:
     sigma: float = 1.0
 
     def __post_init__(self) -> None:
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
 
     def __call__(self, x: float) -> float:
         # C++ parity: normaldistribution.cpp:162-189.
-        qassert.require(x > 0.0 and x < 1.0, f"MoroInverseCumulativeNormal({x}) undefined: must be 0<x<1")
+        qassert.require(x > 0.0 and x < 1.0, f"MoroInverseCumulativeNormal({x:g}) undefined: must be 0<x<1")
 
         temp = x - 0.5
 
@@ -218,5 +218,5 @@ class MaddockInverseCumulativeNormal:
 
     def __call__(self, x: float) -> float:
         # Boost checks sigma on every call, the constructor accepts anything
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
         return -erfc_inv(2.0 * x) * (self.sigma * M_SQRT2) + self.average

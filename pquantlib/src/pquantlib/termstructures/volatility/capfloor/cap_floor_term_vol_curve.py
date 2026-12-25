@@ -35,6 +35,7 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal
 
 
 class CapFloorTermVolCurve(CapFloorTermVolatilityStructure, LazyObject):
@@ -88,7 +89,7 @@ class CapFloorTermVolCurve(CapFloorTermVolatilityStructure, LazyObject):
         for i in range(1, len(tenors)):
             qassert.require(
                 tenors[i] > tenors[i - 1],
-                f"non increasing option tenor: {tenors[i - 1]} is followed by {tenors[i]}",
+                f"non increasing option tenor: {ordinal(i)} is {tenors[i - 1]}, {ordinal(i + 1)} is {tenors[i]}",
             )
 
     def _initialize_option_dates_and_times(self) -> None:

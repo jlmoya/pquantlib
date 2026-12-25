@@ -165,12 +165,12 @@ class TimeGrid:
         if t < self._times[0]:
             qassert.fail(
                 f"using inadequate time grid: all nodes are later than the required "
-                f"time t = {t} (earliest node is t1 = {self._times[0]})"
+                f"time t = {t:.12g} (earliest node is t1 = {self._times[0]:.12g})"
             )
         if t > self._times[-1]:
             qassert.fail(
                 f"using inadequate time grid: all nodes are earlier than the required "
-                f"time t = {t} (latest node is t1 = {self._times[-1]})"
+                f"time t = {t:.12g} (latest node is t1 = {self._times[-1]:.12g})"
             )
         if t > self._times[i]:
             j, k = i, i + 1
@@ -178,5 +178,5 @@ class TimeGrid:
             j, k = i - 1, i
         qassert.fail(
             f"using inadequate time grid: the nodes closest to the required time "
-            f"t = {t} are t1 = {self._times[j]} and t2 = {self._times[k]}"
+            f"t = {t:.12g} are t1 = {self._times[j]:.12g} and t2 = {self._times[k]:.12g}"
         )

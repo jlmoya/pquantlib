@@ -47,8 +47,8 @@ class CotSwapToFwdAdapter(MarketModel):
         for i in range(1, len(displacements)):
             qassert.require(
                 displacements[i] == displacements[0],
-                f"{i + 1}th displacement ({displacements[i]}) not equal to the "
-                f"previous ones ({displacements[0]})",
+                f"{i + 1}th displacement ({displacements[i]:g}) not equal to the "
+                f"previous ones ({displacements[0]:g})",
             )
 
         rate_times = coterminal_model.evolution().rate_times()

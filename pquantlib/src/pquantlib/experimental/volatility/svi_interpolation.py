@@ -49,17 +49,17 @@ def check_svi_parameters(
 
     # C++ parity: ``detail::checkSviParameters`` (sviinterpolation.hpp:35-47).
     """
-    qassert.require(b >= 0.0, f"b ({b}) must be non negative")
-    qassert.require(abs(rho) < 1.0, f"rho ({rho}) must be in (-1,1)")
-    qassert.require(sigma > 0.0, f"sigma ({sigma}) must be positive")
+    qassert.require(b >= 0.0, f"b ({b:g}) must be non negative")
+    qassert.require(abs(rho) < 1.0, f"rho ({rho:g}) must be in (-1,1)")
+    qassert.require(sigma > 0.0, f"sigma ({sigma:g}) must be positive")
     qassert.require(
         a + b * sigma * math.sqrt(1.0 - rho * rho) >= 0.0,
-        f"a + b sigma sqrt(1-rho^2) (a={a}, b={b}, sigma={sigma}, "
-        f"rho={rho}) must be non negative",
+        f"a + b sigma sqrt(1-rho^2) (a={a:g}, b={b:g}, sigma={sigma:g}, "
+        f"rho={rho:g}) must be non negative",
     )
     qassert.require(
         b * (1.0 + abs(rho)) <= 4.0,
-        f"b(1+|rho|) must be less than or equal to 4, (b={b}, rho={rho})",
+        f"b(1+|rho|) must be less than or equal to 4, (b={b:g}, rho={rho:g})",
     )
 
 

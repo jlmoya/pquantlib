@@ -110,7 +110,7 @@ class InverseCumulativeStudent:
         qassert.require(
             count < self._max_iterations,
             f"maximum number of iterations {self._max_iterations} reached in "
-            f"InverseCumulativeStudent, y={y}, x={x}",
+            f"InverseCumulativeStudent, y={y:g}, x={x:g}",
         )
 
         return x

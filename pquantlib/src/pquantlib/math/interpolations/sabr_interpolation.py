@@ -96,8 +96,8 @@ class SABRWrapper:
         self._shift: float = 0.0 if len(add_params) == 0 else float(add_params[0])
         qassert.require(
             self._forward + self._shift > 0.0,
-            f"forward+shift must be positive: {self._forward} with shift "
-            f"{self._shift} not allowed",
+            f"forward+shift must be positive: {self._forward:g} with shift "
+            f"{self._shift:g} not allowed",
         )
         validate_sabr_parameters(
             self._params[0], self._params[1], self._params[2], self._params[3]

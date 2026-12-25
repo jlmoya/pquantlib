@@ -65,7 +65,7 @@ class ForwardTypePayoff(Payoff):
         return "Forward"
 
     def description(self) -> str:
-        return f"{self.name()}, {self._strike} strike"
+        return f"{self.name()}, {self._strike:g} strike"
 
     def __call__(self, price: float) -> float:
         if self._position_type == PositionType.Long:

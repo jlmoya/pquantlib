@@ -396,7 +396,7 @@ class Gaussian1dNonstandardSwaptionEngine(
         nominal_avg = nominal_sum / ind
         qassert.require(
             nominal_sum > 0.0,
-            f"sum of nominals on fixed leg must be positive ({nominal_sum})",
+            f"sum of nominals on fixed leg must be positive ({nominal_sum:g})",
         )
         weighted_rate /= nominal_sum
 

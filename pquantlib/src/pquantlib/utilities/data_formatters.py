@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -30,6 +31,14 @@ def rate(x: float) -> str:
     return f"{100.0 * x:.6f} %"
 
 
+def sequence(values: Iterable[float]) -> str:
+    """( 1 0.25 )
+
+    # C++ parity: ``io::sequence``.
+    """
+    return "".join(["( ", *(f"{x:g} " for x in values), ")"])
+
+
 def iso_date(d: Date) -> str:
     """2026-07-16
 
@@ -40,4 +49,4 @@ def iso_date(d: Date) -> str:
     return f"{d.year()}-{int(d.month()):02d}-{d.day_of_month():02d}"
 
 
-__all__ = ["iso_date", "ordinal", "rate"]
+__all__ = ["iso_date", "ordinal", "rate", "sequence"]

@@ -198,7 +198,7 @@ class MultiplicativePriceSeasonality(Seasonality):
             qassert.require(
                 abs(factor_at - factor_base) < eps,
                 f"seasonality is inconsistent with inflation term structure, factors "
-                f"{factor_base} and later factor {factor_at}, {i} years later from "
+                f"{factor_base:g} and later factor {factor_at:g}, {i} years later from "
                 f"inflation curve with base date at {curve_base_date}",
             )
         return True

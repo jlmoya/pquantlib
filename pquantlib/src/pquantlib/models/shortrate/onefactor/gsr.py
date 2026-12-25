@@ -258,14 +258,14 @@ class Gsr(Gaussian1dModel, CalibratedModel):
             if j == 0:
                 qassert.require(
                     self._volsteptimes[0] > 0.0,
-                    f"volsteptimes must be positive ({self._volsteptimes[0]})",
+                    f"volsteptimes must be positive ({self._volsteptimes[0]:g})",
                 )
             else:
                 qassert.require(
                     self._volsteptimes[j] > self._volsteptimes[j - 1],
                     f"volsteptimes must be strictly increasing "
-                    f"({self._volsteptimes[j - 1]}@{j - 1}, "
-                    f"{self._volsteptimes[j]}@{j})",
+                    f"({self._volsteptimes[j - 1]:g}@{j - 1}, "
+                    f"{self._volsteptimes[j]:g}@{j})",
                 )
         if self._state_process is not None:
             # Cast through assert for pyright narrowing.

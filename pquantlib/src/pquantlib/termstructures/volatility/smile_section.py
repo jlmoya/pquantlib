@@ -124,7 +124,7 @@ class SmileSection(Observable, ABC):
             assert exercise_time is not None
             qassert.require(
                 exercise_time >= 0.0,
-                f"expiry time must be non-negative: {exercise_time} not allowed",
+                f"expiry time must be non-negative: {exercise_time:g} not allowed",
             )
             self._exercise_date = None
             self._reference_date = None

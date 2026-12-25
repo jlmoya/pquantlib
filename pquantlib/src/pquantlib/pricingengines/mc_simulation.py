@@ -180,7 +180,7 @@ class McSimulation[PathT](ABC):
             if max_samples is not None and sample_number >= max_samples:
                 raise LibraryException(
                     f"max number of samples ({max_samples}) reached, "
-                    f"while error ({error}) is still above tolerance ({tolerance})"
+                    f"while error ({error:g}) is still above tolerance ({tolerance:g})"
                 )
             # Conservative estimate of how many samples are needed (C++ formula).
             order = (error * error) / (tolerance * tolerance)

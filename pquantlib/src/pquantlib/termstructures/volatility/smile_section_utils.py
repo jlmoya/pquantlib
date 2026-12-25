@@ -85,13 +85,13 @@ class SmileSectionUtils:
         if moneyness_grid:
             qassert.require(
                 is_normal or moneyness_grid[0] >= 0.0,
-                f"moneyness grid should only contain non negative values ({moneyness_grid[0]})",
+                f"moneyness grid should only contain non negative values ({moneyness_grid[0]:g})",
             )
             for i in range(len(moneyness_grid) - 1):
                 qassert.require(
                     moneyness_grid[i] < moneyness_grid[i + 1],
                     "moneyness grid should contain strictly increasing values "
-                    f"({moneyness_grid[i]},{moneyness_grid[i + 1]} at indices {i}, {i + 1})",
+                    f"({moneyness_grid[i]:g},{moneyness_grid[i + 1]:g} at indices {i}, {i + 1})",
                 )
 
         if atm is None:

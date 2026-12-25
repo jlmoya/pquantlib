@@ -150,7 +150,7 @@ class DefaultProbabilityTermStructure(TermStructure):
             this_jump = self._jumps[i].value()
             qassert.require(
                 this_jump > 0.0 and this_jump <= 1.0,
-                f"invalid {i + 1}-th jump value: {this_jump}",
+                f"invalid {i + 1}-th jump value: {this_jump:g}",
             )
             jump_effect *= this_jump
         return jump_effect * self._survival_probability_impl(t)
@@ -197,7 +197,7 @@ class DefaultProbabilityTermStructure(TermStructure):
             assert not isinstance(t2_val, Date)
             qassert.require(
                 t1 <= t2_val,
-                f"initial time ({t1}) later than final time ({t2_val})",
+                f"initial time ({t1:g}) later than final time ({t2_val:g})",
             )
             p1 = 0.0 if t1 < 0.0 else self.default_probability(t1, extrapolate=extrapolate)
             p2 = self.default_probability(t2_val, extrapolate=extrapolate)

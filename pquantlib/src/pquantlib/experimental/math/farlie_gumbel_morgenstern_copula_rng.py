@@ -26,7 +26,7 @@ class FarlieGumbelMorgensternCopulaRng:
 
     def __init__(self, uniform_generator: RandomNumberGenerator, theta: float) -> None:
         qassert.require(
-            -1.0 <= theta <= 1.0, f"theta ({theta}) must be in [-1,1]"
+            -1.0 <= theta <= 1.0, f"theta ({theta:g}) must be in [-1,1]"
         )
         self._uniform_generator = uniform_generator
         self._theta = theta

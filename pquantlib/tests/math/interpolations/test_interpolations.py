@@ -123,7 +123,7 @@ def test_log_linear_rejects_non_positive_y() -> None:
     """
     xs = np.array([0.0, 1.0, 2.0])
     ys = np.array([1.0, 0.0, 1.0])
-    with pytest.raises(LibraryException, match=r"invalid value \(0.0\) at index 1"):
+    with pytest.raises(LibraryException, match=r"invalid value \(0\) at index 1"):
         LogLinearInterpolation(xs, ys)
 
 

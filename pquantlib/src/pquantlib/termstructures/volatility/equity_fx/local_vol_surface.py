@@ -143,8 +143,8 @@ class LocalVolSurface(LocalVolTermStructure):
             wpt = bts.black_variance_at_time(t + dt, strikept, extrapolate=True)
             qassert.require(
                 wpt >= w,
-                f"decreasing variance at strike {strike} "
-                f"between time {t} and time {t + dt}",
+                f"decreasing variance at strike {strike:g} "
+                f"between time {t:g} and time {t + dt:g}",
             )
             dwdt = (wpt - w) / dt
         else:
@@ -161,13 +161,13 @@ class LocalVolSurface(LocalVolTermStructure):
             wmt = bts.black_variance_at_time(t - dt, strikemt, extrapolate=True)
             qassert.require(
                 wpt >= w,
-                f"decreasing variance at strike {strike} "
-                f"between time {t} and time {t + dt}",
+                f"decreasing variance at strike {strike:g} "
+                f"between time {t:g} and time {t + dt:g}",
             )
             qassert.require(
                 w >= wmt,
-                f"decreasing variance at strike {strike} "
-                f"between time {t - dt} and time {t}",
+                f"decreasing variance at strike {strike:g} "
+                f"between time {t - dt:g} and time {t:g}",
             )
             dwdt = (wpt - wmt) / (2.0 * dt)
 
@@ -182,7 +182,7 @@ class LocalVolSurface(LocalVolTermStructure):
 
         qassert.require(
             result >= 0.0,
-            f"negative local vol^2 at strike {strike} and time {t}; "
+            f"negative local vol^2 at strike {strike:g} and time {t:g}; "
             "the black vol surface is not smooth enough",
         )
         return math.sqrt(result)

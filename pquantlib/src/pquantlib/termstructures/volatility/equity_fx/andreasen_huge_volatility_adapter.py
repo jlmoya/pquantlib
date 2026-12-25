@@ -77,14 +77,14 @@ def _af(x: float) -> float:
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
     """# C++ parity: ``checkParameters`` (blackformula.cpp)."""
-    qassert.require(displacement >= 0.0, f"displacement ({displacement}) must be non-negative")
+    qassert.require(displacement >= 0.0, f"displacement ({displacement:g}) must be non-negative")
     qassert.require(
         strike + displacement >= 0.0,
-        f"strike + displacement ({strike} + {displacement}) must be non-negative",
+        f"strike + displacement ({strike:g} + {displacement:g}) must be non-negative",
     )
     qassert.require(
         forward + displacement > 0.0,
-        f"forward + displacement ({forward} + {displacement}) must be positive",
+        f"forward + displacement ({forward:g} + {displacement:g}) must be positive",
     )
 
 
@@ -108,8 +108,8 @@ def black_formula_implied_std_dev_approximation_rs(
     same failure mode and it is pinned as such in the probe.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(market_value >= 0.0, f"blackPrice ({market_value}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
+    qassert.require(market_value >= 0.0, f"blackPrice ({market_value:g}) must be non-negative")
+    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
 
     f = forward + displacement
     k = strike + displacement
@@ -201,8 +201,8 @@ def black_formula_implied_std_dev_li_rs(
 
     ``guess=None`` is C++'s ``Null<Real>()`` and selects the RS seed above.
     """
-    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
-    qassert.require(black_price >= 0.0, f"option price ({black_price}) must be non-negative")
+    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    qassert.require(black_price >= 0.0, f"option price ({black_price:g}) must be non-negative")
 
     strike = strike + displacement
     forward = forward + displacement
@@ -216,7 +216,7 @@ def black_formula_implied_std_dev_li_rs(
             option_type, strike, forward, black_price, discount, displacement
         )
     else:
-        qassert.require(guess >= 0.0, f"stdDev guess ({guess}) must be non-negative")
+        qassert.require(guess >= 0.0, f"stdDev guess ({guess:g}) must be non-negative")
 
     x = _ieee.log(forward / strike)
     cs = (
@@ -224,7 +224,7 @@ def black_formula_implied_std_dev_li_rs(
         if option_type == OptionType.Call
         else black_price / (forward * discount) + 1.0 - strike / forward
     )
-    qassert.require(cs >= 0.0, f"normalized call price ({cs}) must be positive")
+    qassert.require(cs >= 0.0, f"normalized call price ({cs:g}) must be positive")
 
     if x > 0:
         # in-out duality: reflect onto the other side so the iteration always
@@ -248,7 +248,7 @@ def black_formula_implied_std_dev_li_rs(
             break
 
     qassert.require(dv <= accuracy, "max iterations exceeded")
-    qassert.require(vk >= 0.0, f"stdDev ({vk}) must be non-negative")
+    qassert.require(vk >= 0.0, f"stdDev ({vk:g}) must be non-negative")
     return vk
 
 

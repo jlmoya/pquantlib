@@ -57,8 +57,8 @@ def get_covariance(std_devs: Sequence[float], corr: Matrix, tolerance: float = 1
         for j in range(i):
             qassert.require(
                 abs(float(c[i, j]) - float(c[j, i])) <= tolerance,
-                f"correlation matrix not symmetric:\nc[{i},{j}] = {float(c[i, j])}"
-                f"\nc[{j},{i}] = {float(c[j, i])}",
+                f"correlation matrix not symmetric:\nc[{i},{j}] = {float(c[i, j]):g}"
+                f"\nc[{j},{i}] = {float(c[j, i]):g}",
             )
             covariance[i, i] = std_devs[i] * std_devs[i]
             covariance[i, j] = std_devs[i] * std_devs[j] * 0.5 * (float(c[i, j]) + float(c[j, i]))
@@ -66,7 +66,7 @@ def get_covariance(std_devs: Sequence[float], corr: Matrix, tolerance: float = 1
         qassert.require(
             abs(float(c[i, i]) - 1.0) <= tolerance,
             f"invalid correlation matrix, diagonal element of row {i + 1} "
-            f"is {float(c[i, i])} instead of 1.0",
+            f"is {float(c[i, i]):g} instead of 1.0",
         )
         covariance[i, i] = std_devs[i] * std_devs[i]
     return covariance
@@ -105,8 +105,8 @@ class CovarianceDecomposition:
             for j in range(i):
                 qassert.require(
                     abs(float(cov[i, j]) - float(cov[j, i])) <= tolerance,
-                    f"invalid covariance matrix:\nc[{i}, {j}] = {float(cov[i, j])}"
-                    f"\nc[{j}, {i}] = {float(cov[j, i])}",
+                    f"invalid covariance matrix:\nc[{i}, {j}] = {float(cov[i, j]):g}"
+                    f"\nc[{j}, {i}] = {float(cov[j, i]):g}",
                 )
                 value = float(cov[i, j]) / (float(std_devs[i]) * float(std_devs[j]))
                 correlation[i, j] = value

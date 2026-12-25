@@ -72,7 +72,7 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
         qassert.require(
             math.isclose(displacement, 0.0, abs_tol=1e-12)
             or math.isclose(displacement, 1.0, abs_tol=1e-12),
-            f"YoYOptionletVolatilitySurface: displacement ({displacement}) must be 0 or 1",
+            f"YoYOptionletVolatilitySurface: displacement ({displacement:g}) must be 0 or 1",
         )
         self._observation_lag: Period = observation_lag
         self._frequency: Frequency = frequency
@@ -199,8 +199,8 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
             extrapolate
             or self.allows_extrapolation()
             or (self.min_strike() <= strike <= self.max_strike()),
-            f"strike ({strike}) is outside the curve domain "
-            f"[{self.min_strike()},{self.max_strike()}] at date = {date}",
+            f"strike ({strike:g}) is outside the curve domain "
+            f"[{self.min_strike():g},{self.max_strike():g}] at date = {date}",
         )
 
     # ---- subclass hook ------------------------------------------------

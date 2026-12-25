@@ -68,11 +68,11 @@ class ExtOUWithJumpsProcess:
         jump_intensity: float,
         eta: float,
     ) -> None:
-        qassert.require(beta >= 0.0, f"non-positive beta given: {beta}")
+        qassert.require(beta >= 0.0, f"non-positive beta given: {beta:g}")
         qassert.require(
-            jump_intensity >= 0.0, f"non-positive jump intensity: {jump_intensity}"
+            jump_intensity >= 0.0, f"non-positive jump intensity: {jump_intensity:g}"
         )
-        qassert.require(eta > 0.0, f"non-positive eta: {eta}")
+        qassert.require(eta > 0.0, f"non-positive eta: {eta:g}")
         self._ou_process: ExtendedOrnsteinUhlenbeckProcess = process
         self._y0: float = float(y0)
         self._beta: float = float(beta)

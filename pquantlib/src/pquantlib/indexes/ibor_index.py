@@ -67,7 +67,7 @@ class IborIndex(InterestRateIndex):
         qassert.require(
             t > 0.0,
             f"cannot calculate forward rate between {d1} and {d2}: "
-            f"non positive time ({t}) using {self._day_counter.name()} daycounter",
+            f"non positive time ({t:g}) using {self._day_counter.name()} daycounter",
         )
         return self._forecast_fixing_from_dates(d1, d2, t)
 

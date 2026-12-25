@@ -149,8 +149,8 @@ class SabrVolSurface(InterestRateVolSurface):
             qassert.require(
                 self._atm_rate_spreads[i - 1] < self._atm_rate_spreads[i],
                 f"non increasing strike spreads: {i} is "
-                f"{self._atm_rate_spreads[i - 1]}, {i + 1} is "
-                f"{self._atm_rate_spreads[i]}",
+                f"{self._atm_rate_spreads[i - 1]:g}, {i + 1} is "
+                f"{self._atm_rate_spreads[i]:g}",
             )
         for i, row in enumerate(self._vol_spreads):
             qassert.require(

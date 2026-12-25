@@ -60,6 +60,7 @@ from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.volatility.zabr import ZabrModel
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import rate
 
 # C++ ``defaultMoney`` in zabrsmilesection.hpp — the same 21-entry table
 # SmileSectionUtils uses; the comment there reads "this is shared with
@@ -130,8 +131,8 @@ class ZabrSmileSection(SmileSection):
         alpha, beta, nu, rho, gamma = zabr_params
         if forward + shift <= 0.0:
             raise LibraryException(
-                f"at-the-money forward + shift must be positive: "
-                f"{forward} with shift {shift} not allowed"
+                f"at the money forward rate + shift must be positive: "
+                f"{rate(forward)} with shift {rate(shift)} not allowed"
             )
         if evaluation == ZabrEvaluation.ProjectedHedge:
             raise LibraryException(

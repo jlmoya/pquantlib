@@ -408,15 +408,15 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         """
         qassert.require(
             futures_price >= 0.0,
-            f"negative futures price ({futures_price}) not allowed",
+            f"negative futures price ({futures_price:g}) not allowed",
         )
-        qassert.require(t >= 0.0, f"negative t ({t}) not allowed")
+        qassert.require(t >= 0.0, f"negative t ({t:g}) not allowed")
         qassert.require(
             t_horizon >= t,
-            f"T ({t_horizon}) must not be less than t ({t})",
+            f"T ({t_horizon:g}) must not be less than t ({t:g})",
         )
-        qassert.require(sigma >= 0.0, f"negative sigma ({sigma}) not allowed")
-        qassert.require(a >= 0.0, f"negative a ({a}) not allowed")
+        qassert.require(sigma >= 0.0, f"negative sigma ({sigma:g}) not allowed")
+        qassert.require(a >= 0.0, f"negative a ({a:g}) not allowed")
 
         def temp(x: float) -> float:
             return x if a < QL_EPSILON else (1.0 - math.exp(-a * x)) / a

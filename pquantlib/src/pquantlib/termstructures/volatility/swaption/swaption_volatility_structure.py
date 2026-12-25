@@ -151,14 +151,14 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         else:
             qassert.require(
                 swap_tenor > 0.0,
-                f"non-positive swap length ({swap_tenor}) given",
+                f"non-positive swap length ({swap_tenor:g}) given",
             )
             qassert.require(
                 extrapolate
                 or self.allows_extrapolation()
                 or swap_tenor <= self.max_swap_length(),
-                f"swap tenor ({swap_tenor}) is past max tenor "
-                f"({self.max_swap_length()})",
+                f"swap tenor ({swap_tenor:g}) is past max tenor "
+                f"({self.max_swap_length():g})",
             )
 
     # --- public API ------------------------------------------------------

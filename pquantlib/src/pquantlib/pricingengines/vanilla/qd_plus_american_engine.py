@@ -722,7 +722,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
         add_on = TanhSinhIntegral(self._eps)(aov, 0.0, math.sqrt(t))
 
         qassert.require(
-            add_on > -10.0 * self._eps, f"negative early exercise value {add_on}"
+            add_on > -10.0 * self._eps, f"negative early exercise value {add_on:g}"
         )
 
         european_value = max(

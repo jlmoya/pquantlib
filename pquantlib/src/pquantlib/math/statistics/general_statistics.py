@@ -221,7 +221,7 @@ class GeneralStatistics:
         # cumulative weight reaches ``percent * weightSum()``; the walk is
         # additionally clamped at the last sample.
         """
-        qassert.require(percent > 0.0 and percent <= 1.0, f"percentile ({percent}) must be in (0.0, 1.0]")
+        qassert.require(percent > 0.0 and percent <= 1.0, f"percentile ({percent:g}) must be in (0.0, 1.0]")
         sample_weight = self.weight_sum()
         qassert.require(sample_weight > 0.0, "empty sample set")
 
@@ -244,7 +244,7 @@ class GeneralStatistics:
         # C++ parity: generalstatistics.cpp:112-134 — the same walk run over
         # a reverse iterator, clamped at the first sample.
         """
-        qassert.require(percent > 0.0 and percent <= 1.0, f"percentile ({percent}) must be in (0.0, 1.0]")
+        qassert.require(percent > 0.0 and percent <= 1.0, f"percentile ({percent:g}) must be in (0.0, 1.0]")
         sample_weight = self.weight_sum()
         qassert.require(sample_weight > 0.0, "empty sample set")
 

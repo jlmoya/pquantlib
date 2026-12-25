@@ -107,16 +107,16 @@ class BlackCalculator:
         # helper methods without obscuring the parity.
         """
         qassert.require(
-            self._strike >= 0.0, f"strike ({self._strike}) must be non-negative"
+            self._strike >= 0.0, f"strike ({self._strike:g}) must be non-negative"
         )
         qassert.require(
-            self._forward > 0.0, f"forward ({self._forward}) must be positive"
+            self._forward > 0.0, f"forward ({self._forward:g}) must be positive"
         )
         qassert.require(
-            self._std_dev >= 0.0, f"stdDev ({self._std_dev}) must be non-negative"
+            self._std_dev >= 0.0, f"stdDev ({self._std_dev:g}) must be non-negative"
         )
         qassert.require(
-            self._discount > 0.0, f"discount ({self._discount}) must be positive"
+            self._discount > 0.0, f"discount ({self._discount:g}) must be positive"
         )
 
         if self._std_dev >= QL_EPSILON:
@@ -237,7 +237,7 @@ class BlackCalculator:
 
         # C++ parity: ``BlackCalculator::delta(Real spot)``.
         """
-        qassert.require(spot > 0.0, f"positive spot value required: {spot} not allowed")
+        qassert.require(spot > 0.0, f"positive spot value required: {spot:g} not allowed")
 
         if self._std_dev <= QL_EPSILON:
             dforward_ds = self._forward / spot
@@ -322,7 +322,7 @@ class BlackCalculator:
 
         # C++ parity: ``BlackCalculator::gamma(Real spot)``.
         """
-        qassert.require(spot > 0.0, f"positive spot value required: {spot} not allowed")
+        qassert.require(spot > 0.0, f"positive spot value required: {spot:g} not allowed")
 
         if self._std_dev <= QL_EPSILON:
             return 0.0
@@ -360,7 +360,7 @@ class BlackCalculator:
 
         # C++ parity: ``BlackCalculator::theta``.
         """
-        qassert.require(maturity >= 0.0, f"maturity ({maturity}) must be non-negative")
+        qassert.require(maturity >= 0.0, f"maturity ({maturity:g}) must be non-negative")
         if close(maturity, 0.0):
             return 0.0
         return -(
@@ -478,7 +478,7 @@ class BlackCalculator:
 
         # C++ parity: ``BlackCalculator::vanna``.
         """
-        qassert.require(spot > 0.0, f"positive spot value required: {spot} not allowed")
+        qassert.require(spot > 0.0, f"positive spot value required: {spot:g} not allowed")
         qassert.require(maturity >= 0.0, "negative maturity not allowed")
         if self._std_dev <= QL_EPSILON:
             return 0.0

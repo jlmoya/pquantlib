@@ -81,8 +81,8 @@ class InterpolatedSurvivalProbabilityCurve(SurvivalProbabilityStructure):
             qassert.require(
                 self._data[i] <= self._data[i - 1],
                 f"negative hazard rate implied by the survival probability "
-                f"{self._data[i]} at {self._dates[i]} (t={self._times[i] if i < len(self._times) else 'NA'}) "
-                f"after the survival probability {self._data[i - 1]} at "
+                f"{self._data[i]:g} at {self._dates[i]} (t={self._times[i] if i < len(self._times) else 'NA'}) "
+                f"after the survival probability {self._data[i - 1]:g} at "
                 f"{self._dates[i - 1]}",
             )
         ref = self._dates[0]

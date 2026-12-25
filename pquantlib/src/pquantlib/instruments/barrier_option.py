@@ -61,8 +61,8 @@ class BarrierOptionArguments(OptionArguments):
         qassert.require(self.rebate is not None, "no rebate given")
         assert self.barrier is not None
         assert self.rebate is not None
-        qassert.require(self.barrier > 0.0, f"barrier ({self.barrier}) must be positive")
-        qassert.require(self.rebate >= 0.0, f"negative rebate ({self.rebate}) not allowed")
+        qassert.require(self.barrier > 0.0, f"barrier ({self.barrier:g}) must be positive")
+        qassert.require(self.rebate >= 0.0, f"negative rebate ({self.rebate:g}) not allowed")
 
 
 class BarrierOption(OneAssetOption):

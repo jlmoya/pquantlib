@@ -108,7 +108,7 @@ class CappedFlooredCoupon(FloatingRateCoupon):
             assert floor is not None
             qassert.require(
                 cap >= floor,
-                f"cap level ({cap}) less than floor level ({floor})",
+                f"cap level ({cap:g}) less than floor level ({floor:g})",
             )
 
     # --- inspectors ----------------------------------------------------
@@ -357,7 +357,7 @@ class CappedFlooredOvernightIndexedCoupon(FloatingRateCoupon):
         # C++ compares with the level it was given, not with the stored one, so
         # nothing is checked when the two have been swapped.
         if not swapped and cap is not None and floor is not None:
-            qassert.require(cap >= floor, f"cap level ({cap}) less than floor level ({floor})")
+            qassert.require(cap >= floor, f"cap level ({cap:g}) less than floor level ({floor:g})")
 
     # --- inspectors ----------------------------------------------------
 

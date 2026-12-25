@@ -144,7 +144,7 @@ class Configuration:
     def with_crossover_probability(self, p: float) -> Configuration:
         """Set the crossover probability; must lie in [0, 1]."""
         qassert.require(
-            0.0 <= p <= 1.0, f"Crossover probability ({p}) must be in [0,1] range"
+            0.0 <= p <= 1.0, f"Crossover probability ({p:g}) must be in [0,1] range"
         )
         self.crossover_probability = p
         return self
@@ -186,7 +186,7 @@ class Configuration:
 
     def with_stepsize_weight(self, w: float) -> Configuration:
         """Set the differential weight F; must lie in [0, 2]."""
-        qassert.require(0.0 <= w <= 2.0, f"Step size weight ({w}) must be in [0,2] range")
+        qassert.require(0.0 <= w <= 2.0, f"Step size weight ({w:g}) must be in [0,2] range")
         self.stepsize_weight = w
         return self
 

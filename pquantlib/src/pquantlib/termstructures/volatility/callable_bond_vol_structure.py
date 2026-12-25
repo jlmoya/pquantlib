@@ -247,17 +247,17 @@ class CallableBondVolatilityStructure(TermStructure):
     ) -> None:
         # C++ parity: callablebondvolstructure.hpp:239-252 (inline).
         self.check_time_range(option_time, extrapolate)
-        qassert.require(bond_length >= 0.0, f"negative bondLength ({bond_length}) given")
+        qassert.require(bond_length >= 0.0, f"negative bondLength ({bond_length:g}) given")
         qassert.require(
             extrapolate or self.allows_extrapolation() or bond_length <= self.max_bond_length(),
-            f"bondLength ({bond_length}) is past max curve bondLength ({self.max_bond_length()})",
+            f"bondLength ({bond_length:g}) is past max curve bondLength ({self.max_bond_length():g})",
         )
         qassert.require(
             extrapolate
             or self.allows_extrapolation()
             or (self.min_strike() <= strike <= self.max_strike()),
-            f"strike ({strike}) is outside the curve domain "
-            f"[{self.min_strike()},{self.max_strike()}]",
+            f"strike ({strike:g}) is outside the curve domain "
+            f"[{self.min_strike():g},{self.max_strike():g}]",
         )
 
     def _check_range_date(

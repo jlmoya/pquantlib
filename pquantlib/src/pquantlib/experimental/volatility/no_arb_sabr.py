@@ -322,20 +322,20 @@ class NoArbSabrModel:
     ) -> None:
         qassert.require(
             0.0 < expiry_time <= EXPIRY_TIME_MAX,
-            f"expiryTime ({expiry_time}) out of bounds",
+            f"expiryTime ({expiry_time:g}) out of bounds",
         )
-        qassert.require(forward > 0.0, f"forward ({forward}) must be positive")
+        qassert.require(forward > 0.0, f"forward ({forward:g}) must be positive")
         qassert.require(
-            BETA_MIN <= beta <= BETA_MAX, f"beta ({beta}) out of bounds"
+            BETA_MIN <= beta <= BETA_MAX, f"beta ({beta:g}) out of bounds"
         )
         sigma_i = alpha * forward ** (beta - 1.0)
         qassert.require(
             SIGMA_I_MIN <= sigma_i <= SIGMA_I_MAX,
-            f"sigmaI = alpha*forward^(beta-1.0) ({sigma_i}) out of bounds, "
-            f"alpha={alpha} beta={beta} forward={forward}",
+            f"sigmaI = alpha*forward^(beta-1.0) ({sigma_i:g}) out of bounds, "
+            f"alpha={alpha:g} beta={beta:g} forward={forward:g}",
         )
-        qassert.require(NU_MIN <= nu <= NU_MAX, f"nu ({nu}) out of bounds")
-        qassert.require(RHO_MIN <= rho <= RHO_MAX, f"rho ({rho}) out of bounds")
+        qassert.require(NU_MIN <= nu <= NU_MAX, f"nu ({nu:g}) out of bounds")
+        qassert.require(RHO_MIN <= rho <= RHO_MAX, f"rho ({rho:g}) out of bounds")
 
         self._expiry_time = expiry_time
         self._external_forward = forward

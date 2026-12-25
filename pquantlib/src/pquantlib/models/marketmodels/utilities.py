@@ -38,11 +38,11 @@ def check_increasing_times(times: list[float]) -> None:
     """
     n = len(times)
     qassert.require(n > 0, "at least one time is required")
-    qassert.require(times[0] > 0.0, f"first time ({times[0]}) must be greater than zero")
+    qassert.require(times[0] > 0.0, f"first time ({times[0]:g}) must be greater than zero")
     for i in range(n - 1):
         qassert.require(
             times[i + 1] - times[i] > 0,
-            f"non increasing rate times: times[{i}]={times[i]}, times[{i + 1}]={times[i + 1]}",
+            f"non increasing rate times: times[{i}]={times[i]:g}, times[{i + 1}]={times[i + 1]:g}",
         )
 
 
@@ -56,13 +56,13 @@ def check_increasing_times_and_calculate_taus(times: list[float]) -> list[float]
     """
     n = len(times)
     qassert.require(n > 1, f"at least two times are required, {n} provided")
-    qassert.require(times[0] > 0.0, f"first time ({times[0]}) must be greater than zero")
+    qassert.require(times[0] > 0.0, f"first time ({times[0]:g}) must be greater than zero")
     taus = [0.0] * (n - 1)
     for i in range(n - 1):
         taus[i] = times[i + 1] - times[i]
         qassert.require(
             taus[i] > 0,
-            f"non increasing rate times: times[{i}]={times[i]}, times[{i + 1}]={times[i + 1]}",
+            f"non increasing rate times: times[{i}]={times[i]:g}, times[{i + 1}]={times[i + 1]:g}",
         )
     return taus
 

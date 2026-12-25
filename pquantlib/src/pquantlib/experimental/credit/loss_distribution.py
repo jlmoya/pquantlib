@@ -416,7 +416,7 @@ class LossDistBucketing(LossDist):
 
     def _locate_target_bucket(self, loss: float, i0: int = 0) -> int:
         # # C++ parity: lossdistribution.cpp:292-298.
-        qassert.require(loss >= 0.0, f"loss {loss} must be >= 0")
+        qassert.require(loss >= 0.0, f"loss {loss:g} must be >= 0")
         dx = self._maximum / self._n_buckets
         for i in range(i0, self._n_buckets):
             if dx * i > loss + self._epsilon:

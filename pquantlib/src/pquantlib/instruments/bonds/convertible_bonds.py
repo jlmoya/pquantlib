@@ -91,13 +91,13 @@ class ConvertibleBondArguments(BondArguments):
         assert self.conversion_ratio is not None
         qassert.require(
             self.conversion_ratio > 0.0,
-            f"positive conversion ratio required: {self.conversion_ratio} not allowed",
+            f"positive conversion ratio required: {self.conversion_ratio:g} not allowed",
         )
         qassert.require(self.redemption is not None, "null redemption")
         assert self.redemption is not None
         qassert.require(
             self.redemption >= 0.0,
-            f"positive redemption required: {self.redemption} not allowed",
+            f"positive redemption required: {self.redemption:g} not allowed",
         )
         qassert.require(self.settlement_date != _NULL_DATE, "null settlement date")
         qassert.require(self.settlement_days is not None, "null settlement days")

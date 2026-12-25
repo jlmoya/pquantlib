@@ -43,6 +43,7 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import rate
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -239,8 +240,8 @@ class OptionletStripper1(OptionletStripper):
                         qassert.fail(
                             "could not bootstrap optionlet:"
                             f"\n type:    {option_type.name}"
-                            f"\n strike:  {strikes[j] * 100.0:.6f} %"
-                            f"\n atm:     {self._atm_optionlet_rate[i] * 100.0:.6f} %"
+                            f"\n strike:  {rate(strikes[j])}"
+                            f"\n atm:     {rate(self._atm_optionlet_rate[i])}"
                             f"\n price:   {self._optionlet_prices[i][j]:g}"
                             f"\n annuity: {optionlet_annuity:g}"
                             f"\n expiry:  {self._optionlet_dates[i]}"

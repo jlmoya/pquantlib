@@ -175,7 +175,7 @@ def _ivop_one_dim(
     s = 2.0 * chi * theta / (eps * eps) - 1.0
     if s <= 0:
         raise LibraryException(
-            f"this parameter must be greater than zero-> {s}"
+            f"this parameter must be greater than zero-> {s:g}"
         )
     ss = s + 1
 
@@ -278,7 +278,7 @@ def _ivop_two_dim(
     s = 2.0 * chi * theta / (eps * eps) - 1.0
     if s <= 0:
         raise LibraryException(
-            f"this parameter must be greater than zero-> {s}"
+            f"this parameter must be greater than zero-> {s:g}"
         )
     ss = s + 1
 

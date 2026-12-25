@@ -92,7 +92,7 @@ def _rollback_with_scheme(
 
     # C++ parity: ``FiniteDifferenceModel::rollback``.
     """
-    qassert.require(from_t >= to_t, f"trying to roll back from {from_t} to {to_t}")
+    qassert.require(from_t >= to_t, f"trying to roll back from {from_t:g} to {to_t:g}")
     dt = (from_t - to_t) / steps
     t = from_t
     scheme.set_step(dt)

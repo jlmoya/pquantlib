@@ -131,7 +131,7 @@ class TreeLattice(Lattice):
             return
         qassert.require(
             from_t > to_t,
-            f"cannot roll the asset back to {to_t} (it is already at t = {from_t})",
+            f"cannot roll the asset back to {to_t:g} (it is already at t = {from_t:g})",
         )
 
         i_from = self._time_grid.index(from_t)

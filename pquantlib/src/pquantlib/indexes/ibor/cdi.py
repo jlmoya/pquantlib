@@ -32,7 +32,7 @@ class Cdi(OvernightIndex):
         start_date = self.value_date(fixing_date)
         end_date = self.maturity_date(start_date)
         yf = self._day_counter.year_fraction(start_date, end_date)
-        qassert.require(yf > 0.0, f"year fraction ({yf}) must be positive")
+        qassert.require(yf > 0.0, f"year fraction ({yf:g}) must be positive")
         qassert.require(
             self._term_structure is not None,
             f"null term structure set to this instance of {self.name()}",

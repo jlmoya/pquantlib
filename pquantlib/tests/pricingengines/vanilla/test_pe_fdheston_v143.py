@@ -770,23 +770,13 @@ def test_sabr_throws_on_negative_alpha(cpp: dict[str, Any]) -> None:
 
 
 def test_sabr_throws_on_unit_rho(cpp: dict[str, Any]) -> None:
-    """``validateSabrParameters`` rejects ``rho*rho >= 1``.
-
-    ALIGN NEEDED (reported to the controller): C++ streams ``Real(1.0)`` with
-    the default ``std::ostream`` precision, producing ``"1"``; pquantlib's
-    ``validate_sabr_parameters``
-    (``math/interpolations/sabr_formula.py``) f-strings it, producing
-    ``"1.0"``. Both spellings are asserted below so the divergence is pinned,
-    not hidden — the day the formatter is fixed this test fails and can be
-    collapsed to the C++ string.
-    """
+    """``validateSabrParameters`` rejects ``rho*rho >= 1``."""
     exp = cpp["sabr_throw_rho_one"]["expected"]
     assert exp["throws"] is True
-    assert exp["what"] == "rho square must be less than one: 1 not allowed"
     r_ts = FlatForward.from_rate(TODAY, 0.05, _day_counter())
     with pytest.raises(LibraryException) as excinfo:
         FdSabrVanillaEngine(100.0, 0.35, 0.8, 0.5, 1.0, r_ts)
-    assert str(excinfo.value) == "rho square must be less than one: 1.0 not allowed"
+    assert str(excinfo.value) == exp["what"]
 
 
 def test_sabr_beta_is_not_range_checked_by_validate(cpp: dict[str, Any]) -> None:

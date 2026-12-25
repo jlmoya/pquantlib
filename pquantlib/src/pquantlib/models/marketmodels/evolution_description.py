@@ -63,8 +63,8 @@ class EvolutionDescription:
 
         qassert.require(
             self._evolution_times[-1] <= rate_times[len(rate_times) - 2],
-            f"The last evolution time ({self._evolution_times[-1]}) is past the last "
-            f"fixing time ({rate_times[self._number_of_rates - 2]})",
+            f"The last evolution time ({self._evolution_times[-1]:g}) is past the last "
+            f"fixing time ({rate_times[self._number_of_rates - 2]:g})",
         )
 
         if not self._relevance_rates:
@@ -131,9 +131,9 @@ def check_compatibility(evolution: EvolutionDescription, numeraires: list[int]) 
     for i in range(n - 1):
         qassert.require(
             rate_times[numeraires[i]] >= evolution_times[i],
-            f"step {i + 1}, evolution time {evolution_times[i]}: the numeraire "
+            f"step {i + 1}, evolution time {evolution_times[i]:g}: the numeraire "
             f"({numeraires[i]}), corresponding to rate time "
-            f"{rate_times[numeraires[i]]}, is expired",
+            f"{rate_times[numeraires[i]]:g}, is expired",
         )
 
 

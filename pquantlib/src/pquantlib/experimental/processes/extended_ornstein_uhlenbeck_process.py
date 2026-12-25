@@ -104,8 +104,8 @@ class ExtendedOrnsteinUhlenbeckProcess(StochasticProcess1D):
         # No generic 1-D discretisation: every moment is overridden below,
         # exactly as C++ overrides expectation/stdDeviation/variance.
         super().__init__(discretization=None)
-        qassert.require(speed >= 0.0, f"negative a given: {speed}")
-        qassert.require(sigma >= 0.0, f"negative volatility given: {sigma}")
+        qassert.require(speed >= 0.0, f"negative a given: {speed:g}")
+        qassert.require(sigma >= 0.0, f"negative volatility given: {sigma:g}")
         self._speed: float = float(speed)
         self._volatility: float = float(sigma)
         self._x0: float = float(x0)

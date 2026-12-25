@@ -63,7 +63,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         Raises if ``vol`` is negative.
         """
         super().__init__(discretization=None)
-        qassert.require(vol >= 0.0, f"negative volatility given: {vol}")
+        qassert.require(vol >= 0.0, f"negative volatility given: {vol:g}")
         self._x0: float = float(x0)
         self._speed: float = float(speed)
         self._level: float = float(level)

@@ -155,8 +155,8 @@ class GsrProcessCore:
         for i in range(int(self._times.size) - 1):
             qassert.require(
                 self._times[i] < self._times[i + 1],
-                f"times must be increasing ({self._times[i]}@{i}, "
-                f"{self._times[i + 1]}@{i + 1})",
+                f"times must be increasing ({self._times[i]:g}@{i}, "
+                f"{self._times[i + 1]:g}@{i + 1})",
             )
 
     # --- piecewise accessors --------------------------------------------
@@ -590,8 +590,8 @@ class GsrProcess(ForwardMeasureProcess1D):
         # C++ parity: gsrprocess.cpp:37-42.
         qassert.require(
             t <= self.get_forward_measure_time() and t >= 0.0,
-            f"t ({t}) must not be greater than forward measure time "
-            f"({self.get_forward_measure_time()}) and non-negative",
+            f"t ({t:g}) must not be greater than forward measure time "
+            f"({self.get_forward_measure_time():g}) and non-negative",
         )
 
     # --- StochasticProcess1D surface -----------------------------------
@@ -660,12 +660,12 @@ class GsrProcess(ForwardMeasureProcess1D):
         """
         _ = x
         qassert.require(
-            w >= t, f"G(t,w) should be called with w ({w}) not lesser than t ({t})"
+            w >= t, f"G(t,w) should be called with w ({w:g}) not lesser than t ({t:g})"
         )
         qassert.require(
             t >= 0.0 and w <= self.get_forward_measure_time(),
-            f"G(t,w) should be called with (t,w)=({t},{w}) in Range "
-            f"[0,{self.get_forward_measure_time()}].",
+            f"G(t,w) should be called with (t,w)=({t:g},{w:g}) in Range "
+            f"[0,{self.get_forward_measure_time():g}].",
         )
         return self._core.G(t, w)
 

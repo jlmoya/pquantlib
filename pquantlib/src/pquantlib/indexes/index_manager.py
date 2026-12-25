@@ -117,11 +117,11 @@ class IndexManager(Singleton):
         if invalid is not None:
             qassert.fail(
                 f"At least one invalid fixing provided: "
-                f"{invalid[0].weekday().name} {invalid[0]}, {invalid[1]}",
+                f"{invalid[0].weekday().name} {invalid[0]}, {invalid[1]:g}",
             )
         if duplicated is not None:
             qassert.fail(
                 f"At least one duplicated fixing provided: "
-                f"{duplicated[0]}, {duplicated[1]} while {history[duplicated[0]]} "
+                f"{duplicated[0]}, {duplicated[1]:g} while {history[duplicated[0]]} "
                 f"value is already present",
             )

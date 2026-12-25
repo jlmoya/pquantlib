@@ -1247,7 +1247,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         model = self._model
         process = model.process()
         spot = process.s0().value()
-        qassert.require(spot > 0.0, f"negative or null underlying given: {spot}")
+        qassert.require(spot > 0.0, f"negative or null underlying given: {spot:g}")
 
         dr = process.risk_free_rate().discount(maturity)
         if fwd is None:

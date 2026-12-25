@@ -208,11 +208,11 @@ class BaseCorrelationTermStructure(CorrelationTermStructure):
         # and never called by the constructor; see the class note.
         qassert.require(
             self._loss_levels[0] > 0.0,
-            f"first loss level is non-positive ({self._loss_levels[0]})",
+            f"first loss level is non-positive ({self._loss_levels[0]:g})",
         )
         qassert.require(
             self._loss_levels[0] <= 1.0,
-            f"first loss level > 100%: {self._loss_levels[0]}",
+            f"first loss level > 100%: {self._loss_levels[0]:g}",
         )
         for i in range(1, self._n_losses):
             qassert.require(
@@ -221,7 +221,7 @@ class BaseCorrelationTermStructure(CorrelationTermStructure):
             )
             qassert.require(
                 self._loss_levels[i] <= 1.0,
-                f"loss level {i} > 100%: {self._loss_levels[i]}",
+                f"loss level {i} > 100%: {self._loss_levels[i]:g}",
             )
 
     def update_matrix(self) -> None:

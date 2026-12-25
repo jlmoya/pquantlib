@@ -139,7 +139,7 @@ class AbcdInterpolation(Interpolation):
         coeffs.abcd_end_criteria = calibrator.end_criteria()
 
     def _value(self, x: float) -> float:
-        qassert.require(x >= 0.0, f"time must be non negative: {x} not allowed")
+        qassert.require(x >= 0.0, f"time must be non negative: {x:g} not allowed")
         if self._calibrator is None:
             # C++ dereferences a null pointer here
             qassert.fail("the abcd interpolation has not been updated yet")

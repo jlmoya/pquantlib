@@ -23,9 +23,9 @@ class ClaytonCopulaRng:
 
     def __init__(self, uniform_generator: RandomNumberGenerator, theta: float) -> None:
         qassert.require(
-            theta >= -1.0, f"theta ({theta}) must be greater or equal to -1"
+            theta >= -1.0, f"theta ({theta:g}) must be greater or equal to -1"
         )
-        qassert.require(theta != 0.0, f"theta ({theta}) must be different from 0")
+        qassert.require(theta != 0.0, f"theta ({theta:g}) must be different from 0")
         self._uniform_generator = uniform_generator
         self._theta = theta
 

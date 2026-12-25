@@ -112,8 +112,8 @@ class BachelierCalculator:
 
     def _initialize(self, payoff: StrikedTypePayoff) -> None:
         """C++ parity: ``BachelierCalculator::initialize`` (cpp:60-122)."""
-        qassert.require(self._std_dev >= 0.0, f"stdDev ({self._std_dev}) must be non-negative")
-        qassert.require(self._discount > 0.0, f"discount ({self._discount}) must be positive")
+        qassert.require(self._std_dev >= 0.0, f"stdDev ({self._std_dev:g}) must be non-negative")
+        qassert.require(self._discount > 0.0, f"discount ({self._discount:g}) must be positive")
 
         if self._std_dev >= QL_EPSILON:
             self._d: float = (self._forward - self._strike) / self._std_dev
@@ -279,7 +279,7 @@ class BachelierCalculator:
         ``log(forward / spot)`` is NaN when forward and spot have opposite
         signs; C++ does not guard it and neither does this.
         """
-        qassert.require(maturity >= 0.0, f"maturity ({maturity}) must be non-negative")
+        qassert.require(maturity >= 0.0, f"maturity ({maturity:g}) must be non-negative")
         if close(maturity, 0.0):
             return 0.0
         return (

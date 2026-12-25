@@ -94,7 +94,7 @@ class SmileSectionRNDCalculator:
         # skipped here — pyright would flag it as ``reportUnnecessaryComparison``,
         # and the repo drops such guards elsewhere for the same reason.
         qassert.require(n_strikes >= 4, f"at least 4 strikes required, got {n_strikes}")
-        qassert.require(n_std > 0.0, f"nStd must be positive, got {n_std}")
+        qassert.require(n_std > 0.0, f"nStd must be positive, got {n_std:g}")
         self._smile: SmileSection = smile
         self._n_strikes: int = n_strikes
         self._n_std: float = n_std
@@ -111,8 +111,8 @@ class SmileSectionRNDCalculator:
         t_ref = self._smile.exercise_time()
         qassert.require(
             close_enough(t, t_ref),
-            f"SmileSectionRNDCalculator: requested t={t} does not match "
-            f"smile exercise time {t_ref}",
+            f"SmileSectionRNDCalculator: requested t={t:g} does not match "
+            f"smile exercise time {t_ref:g}",
         )
 
     def _initialize(self) -> None:
@@ -208,7 +208,7 @@ class SmileSectionRNDCalculator:
         t = self._smile.exercise_time() if t is None else t
         self._check_time(t)
         self._initialize()
-        qassert.require(0.0 < p < 1.0, f"p must be in (0, 1), got {p}")
+        qassert.require(0.0 < p < 1.0, f"p must be in (0, 1), got {p:g}")
         assert self._quantile_fn is not None
         p_clamped = min(max(p, float(self._cdf[0])), float(self._cdf[-1]))
         return math.log(self._quantile_fn(p_clamped))

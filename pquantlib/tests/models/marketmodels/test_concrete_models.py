@@ -211,7 +211,7 @@ def test_abcd_function_variance_matches_piecewise(ref: dict[str, Any]) -> None:
 def test_abcd_function_c_zero_branch() -> None:
     # C++ refuses c == 0. A c close to it has a polynomial primitive; compare the
     # covariance with the trapezoidal integral of f(T-t)f(S-t).
-    with pytest.raises(LibraryException, match=r"c \(0.0\) must be positive"):
+    with pytest.raises(LibraryException, match=r"c \(0\) must be positive"):
         AbcdFunction(0.1, 0.2, 0.0, 0.15)
     abcd = AbcdFunction(0.1, 0.2, 1.0e-30, 0.15)
     t_fix, s = 2.0, 3.0

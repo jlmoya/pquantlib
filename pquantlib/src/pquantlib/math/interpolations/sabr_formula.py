@@ -47,17 +47,13 @@ from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.cubic_roots import cubic_roots
 from pquantlib.math.ieee import divide, log, power, sqrt
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.utilities.data_formatters import rate
 
 # the (z / x(z)) form is precise enough once z^2 is a little more than epsilon
 _TAYLOR_BRANCH_THRESHOLD: Final = QL_EPSILON * 10
 
 
 # --- bounds ------------------------------------------------------------
-
-
-def _rate(value: float) -> str:
-    """C++ ``io::rate``."""
-    return f"{100.0 * value:.6f} %"
 
 
 def validate_sabr_parameters(
@@ -75,13 +71,13 @@ def validate_sabr_parameters(
     - ``nu >= 0``
     - ``rho * rho < 1``
     """
-    qassert.require(alpha > 0.0, f"alpha must be positive: {alpha} not allowed")
+    qassert.require(alpha > 0.0, f"alpha must be positive: {alpha:g} not allowed")
     qassert.require(
         0.0 <= beta <= 1.0,
-        f"beta must be in (0.0, 1.0): {beta} not allowed",
+        f"beta must be in (0.0, 1.0): {beta:g} not allowed",
     )
-    qassert.require(nu >= 0.0, f"nu must be non negative: {nu} not allowed")
-    qassert.require(rho * rho < 1.0, f"rho square must be less than one: {rho} not allowed")
+    qassert.require(nu >= 0.0, f"nu must be non negative: {nu:g} not allowed")
+    qassert.require(rho * rho < 1.0, f"rho square must be less than one: {rho:g} not allowed")
 
 
 # --- lognormal (shifted) -----------------------------------------------
@@ -256,14 +252,14 @@ def sabr_volatility(
         SABR volatility (lognormal or absolute, depending on
         ``volatility_type``).
     """
-    qassert.require(strike > 0.0, f"strike must be positive: {_rate(strike)} not allowed")
+    qassert.require(strike > 0.0, f"strike must be positive: {rate(strike)} not allowed")
     qassert.require(
         forward > 0.0,
-        f"at the money forward rate must be positive: {_rate(forward)} not allowed",
+        f"at the money forward rate must be positive: {rate(forward)} not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,
-        f"expiry time must be non-negative: {expiry_time} not allowed",
+        f"expiry time must be non-negative: {expiry_time:g} not allowed",
     )
     validate_sabr_parameters(alpha, beta, nu, rho)
     return unsafe_sabr_volatility(
@@ -318,16 +314,16 @@ def shifted_sabr_volatility(
     """
     qassert.require(
         strike + shift > 0.0,
-        f"strike+shift must be positive: {_rate(strike)}+{_rate(shift)} not allowed",
+        f"strike+shift must be positive: {rate(strike)}+{rate(shift)} not allowed",
     )
     qassert.require(
         forward + shift > 0.0,
-        f"at the money forward rate + shift must be positive: {_rate(forward)} {_rate(shift)} "
+        f"at the money forward rate + shift must be positive: {rate(forward)} {rate(shift)} "
         f"not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,
-        f"expiry time must be non-negative: {expiry_time} not allowed",
+        f"expiry time must be non-negative: {expiry_time:g} not allowed",
     )
     validate_sabr_parameters(alpha, beta, nu, rho)
     return unsafe_shifted_sabr_volatility(

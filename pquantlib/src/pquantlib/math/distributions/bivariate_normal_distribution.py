@@ -69,8 +69,8 @@ class BivariateCumulativeNormalDistributionDr78:
     __slots__ = ("_rho", "_rho2")
 
     def __init__(self, rho: float) -> None:
-        qassert.require(rho >= -1.0, f"rho must be >= -1.0 ({rho} not allowed)")
-        qassert.require(rho <= 1.0, f"rho must be <= 1.0 ({rho} not allowed)")
+        qassert.require(rho >= -1.0, f"rho must be >= -1.0 ({rho:g} not allowed)")
+        qassert.require(rho <= 1.0, f"rho must be <= 1.0 ({rho:g} not allowed)")
         self._rho: float = float(rho)
         self._rho2: float = float(rho) * float(rho)
 
@@ -190,8 +190,8 @@ class BivariateCumulativeNormalDistributionWe04DP:
     __slots__ = ("_correlation", "_cumnorm")
 
     def __init__(self, rho: float) -> None:
-        qassert.require(rho >= -1.0, f"rho must be >= -1.0 ({rho} not allowed)")
-        qassert.require(rho <= 1.0, f"rho must be <= 1.0 ({rho} not allowed)")
+        qassert.require(rho >= -1.0, f"rho must be >= -1.0 ({rho:g} not allowed)")
+        qassert.require(rho <= 1.0, f"rho must be <= 1.0 ({rho:g} not allowed)")
         self._correlation: float = float(rho)
         self._cumnorm: CumulativeNormalDistribution = CumulativeNormalDistribution()
 

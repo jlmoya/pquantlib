@@ -26,6 +26,7 @@ from pquantlib.models.marketmodels.models.cot_swap_to_fwd_adapter import (
     CotSwapToFwdAdapter,
 )
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
+from pquantlib.utilities.data_formatters import sequence
 
 if TYPE_CHECKING:
     from pquantlib.math.matrix import Matrix
@@ -118,8 +119,8 @@ class CTSMMCapletCalibration(ABC):
         evolution_times = evolution.evolution_times()
         qassert.require(
             evolution_times == corr.times(),
-            f"evolutionTimes {evolution_times} not equal to correlation times "
-            f"{corr.times()}",
+            f"evolutionTimes {sequence(evolution_times)} not equal to correlation times "
+            f"{sequence(corr.times())}",
         )
         rate_times = evolution.rate_times()
         qassert.require(
@@ -160,9 +161,9 @@ class CTSMMCapletCalibration(ABC):
         )
         qassert.require(
             close(last_swaption_vol, mkt_caplet_vols[number_of_rates - 1]),
-            f"last caplet vol ({mkt_caplet_vols[number_of_rates - 1]!r}) must be "
-            f"equal to last swaption vol ({last_swaption_vol!r}); discrepancy is "
-            f"{last_swaption_vol - mkt_caplet_vols[number_of_rates - 1]}",
+            f"last caplet vol ({mkt_caplet_vols[number_of_rates - 1]:.16g}) must be "
+            f"equal to last swaption vol ({last_swaption_vol:.16g}); discrepancy is "
+            f"{last_swaption_vol - mkt_caplet_vols[number_of_rates - 1]:.16g}",
         )
 
     # --- calibration loop --------------------------------------------------

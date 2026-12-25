@@ -59,7 +59,7 @@ def _bracket_and_solve_root(f: _Function, guess: float) -> tuple[float, float]:
     while _sign(fb) == _sign(fa):
         if not upwards and abs(a) < _MIN_NORMAL:
             return 0.0, a
-        qassert.require(count > 0, f"Unable to bracket root, last nearest value was {b if upwards else a}")
+        qassert.require(count > 0, f"Unable to bracket root, last nearest value was {b if upwards else a:g}")
         # a bad guess needs growing steps
         if (_MAX_ITERATIONS - count) % step == 0:
             factor *= 2.0
@@ -256,7 +256,7 @@ def halley_iterate(f: _WithDerivatives, guess: float, low: float, high: float, d
         else:
             bracket.low = guess
             at_low = f0
-        qassert.require(at_high * at_low <= 0.0, f"There appears to be no root to be found near {guess}")
+        qassert.require(at_high * at_low <= 0.0, f"There appears to be no root to be found near {guess:g}")
         if bracket.count <= 0 or abs(result * factor) >= abs(delta):
             break
     return result

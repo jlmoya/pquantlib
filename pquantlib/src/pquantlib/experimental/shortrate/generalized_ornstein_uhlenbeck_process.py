@@ -70,8 +70,8 @@ class GeneralizedOrnsteinUhlenbeckProcess(StochasticProcess1D):
         # No 1-D discretization: closed-form drift/diffusion/expectation/
         # variance are all provided directly.
         super().__init__(discretization=None)
-        qassert.require(x0 >= 0.0, f"negative initial data given: {x0}")
-        qassert.require(level >= 0.0, f"negative level given: {level}")
+        qassert.require(x0 >= 0.0, f"negative initial data given: {x0:g}")
+        qassert.require(level >= 0.0, f"negative level given: {level:g}")
         self._x0: float = float(x0)
         self._level: float = float(level)
         self._speed: Callable[[float], float] = speed

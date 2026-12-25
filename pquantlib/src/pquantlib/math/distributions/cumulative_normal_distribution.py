@@ -37,7 +37,7 @@ class CumulativeNormalDistribution:
     )
 
     def __post_init__(self) -> None:
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
 
     def __call__(self, x: float) -> float:
         z = (x - self.average) / self.sigma
@@ -91,7 +91,7 @@ class MaddockCumulativeNormal:
 
     def __call__(self, x: float) -> float:
         # Boost checks sigma on every call, the constructor accepts anything
-        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
         if math.isinf(x):
             return 0.0 if x < 0.0 else 1.0
         return erfc(-((x - self.average) / (self.sigma * M_SQRT2))) / 2.0

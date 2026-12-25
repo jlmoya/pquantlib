@@ -28,7 +28,7 @@ class GaussianCopula:
     __slots__ = ("_bivariate_normal_cdf", "_inv_cum_normal", "_rho")
 
     def __init__(self, rho: float) -> None:
-        qassert.require(rho >= -1.0 and rho <= 1.00, f"rho ({rho}) must be in [-1,1]")
+        qassert.require(rho >= -1.0 and rho <= 1.00, f"rho ({rho:g}) must be in [-1,1]")
         self._rho: float = float(rho)
         self._bivariate_normal_cdf: BivariateCumulativeNormalDistributionWe04DP = (
             BivariateCumulativeNormalDistributionWe04DP(rho)
@@ -36,8 +36,8 @@ class GaussianCopula:
         self._inv_cum_normal: InverseCumulativeNormal = InverseCumulativeNormal()
 
     def __call__(self, x: float, y: float) -> float:
-        qassert.require(x >= 0.0 and x <= 1.0, f"1st argument ({x}) must be in [0,1]")
-        qassert.require(y >= 0.0 and y <= 1.0, f"2nd argument ({y}) must be in [0,1]")
+        qassert.require(x >= 0.0 and x <= 1.0, f"1st argument ({x:g}) must be in [0,1]")
+        qassert.require(y >= 0.0 and y <= 1.0, f"2nd argument ({y:g}) must be in [0,1]")
         return self._bivariate_normal_cdf(self._inv_cum_normal(x), self._inv_cum_normal(y))
 
 

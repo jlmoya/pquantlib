@@ -365,7 +365,7 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
             except Exception as e:
                 qassert.fail(
                     "BlackVolatilitySurfaceDelta: Error during calculating put strike at "
-                    f"delta {delta}: {e}"
+                    f"delta {delta:g}: {e}"
                 )
             i += 1
 
@@ -393,7 +393,7 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
             except Exception as e:
                 qassert.fail(
                     "BlackVolatilitySurfaceDelta: Error during calculating call strike at "
-                    f"delta {delta}: {e}"
+                    f"delta {delta:g}: {e}"
                 )
             i += 1
 
@@ -407,7 +407,7 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
 
         qassert.require(
             len(std_devs) > 0,
-            f"BlackVolatilitySurfaceDelta::blackVolSmile({t}): no strikes given, "
+            f"BlackVolatilitySurfaceDelta::blackVolSmile({t:g}): no strikes given, "
             "this is unexpected.",
         )
 

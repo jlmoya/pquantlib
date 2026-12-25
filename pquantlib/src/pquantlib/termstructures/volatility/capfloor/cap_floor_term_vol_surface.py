@@ -34,6 +34,7 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal, rate
 
 # Structural type for a 2-D interpolator: ``(xs, ys, z) -> callable
 # accepting (x, y[, *, allow_extrapolation])`` returning a float.
@@ -99,7 +100,7 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure, LazyObject):
         for i in range(1, len(tenors)):
             qassert.require(
                 tenors[i] > tenors[i - 1],
-                f"non increasing option tenor: {tenors[i - 1]} is followed by {tenors[i]}",
+                f"non increasing option tenor: {ordinal(i)} is {tenors[i - 1]}, {ordinal(i + 1)} is {tenors[i]}",
             )
         for row in self._vol_quotes:
             qassert.require(
@@ -109,7 +110,8 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure, LazyObject):
         for j in range(1, len(strikes)):
             qassert.require(
                 strikes[j - 1] < strikes[j],
-                f"non increasing strikes: {strikes[j - 1]} is followed by {strikes[j]}",
+                f"non increasing strikes: {ordinal(j)} is {rate(strikes[j - 1])}, "
+                f"{ordinal(j + 1)} is {rate(strikes[j])}",
             )
 
     def _initialize_option_dates_and_times(self) -> None:

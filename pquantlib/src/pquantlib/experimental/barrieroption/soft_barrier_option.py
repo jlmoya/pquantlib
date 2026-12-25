@@ -43,11 +43,11 @@ class SoftBarrierOptionArguments(OptionArguments):
         assert self.barrier_hi is not None
         qassert.require(
             self.barrier_lo > 0.0,
-            f"low barrier ({self.barrier_lo}) must be positive",
+            f"low barrier ({self.barrier_lo:g}) must be positive",
         )
         qassert.require(
             self.barrier_hi > 0.0,
-            f"high barrier ({self.barrier_hi}) must be positive",
+            f"high barrier ({self.barrier_hi:g}) must be positive",
         )
         qassert.require(
             self.barrier_hi >= self.barrier_lo,

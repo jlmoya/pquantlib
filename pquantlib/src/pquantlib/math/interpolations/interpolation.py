@@ -184,5 +184,5 @@ class Interpolation(ABC):
             return
         qassert.require(
             self.is_in_range(x),
-            f"interpolation range is [{self.x_min}, {self.x_max}]: extrapolation at {x} not allowed",
+            f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed",
         )

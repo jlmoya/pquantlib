@@ -150,7 +150,7 @@ def test_non_positive_y_is_rejected_naming_the_index() -> None:
     """C++ ``QL_REQUIRE(y > 0, "invalid value (" << y << ") at index " << i)``."""
     xs = np.array([0.0, 1.0, 2.0], dtype=np.float64)
     ys = np.array([1.0, 0.0, 1.0], dtype=np.float64)
-    with pytest.raises(LibraryException, match=r"invalid value \(0.0\) at index 1"):
+    with pytest.raises(LibraryException, match=r"invalid value \(0\) at index 1"):
         LogLinearInterpolation(xs, ys)
 
 

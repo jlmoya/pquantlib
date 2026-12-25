@@ -97,8 +97,8 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
             qassert.require(
                 times[i] > times[i - 1],
                 f"dates must be sorted and unique, but date {dates[i]} "
-                f"(t={times[i]}) is not after date {dates[i - 1]} "
-                f"(t={times[i - 1]})",
+                f"(t={times[i]:g}) is not after date {dates[i - 1]} "
+                f"(t={times[i - 1]:g})",
             )
 
         self._times: list[float] = times
@@ -157,8 +157,8 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
         qassert.require(
             self.allows_extrapolation()
             or (s.min_strike() <= strike <= s.max_strike()),
-            f"strike ({strike}) is outside the range of smile section {i} "
-            f"[{s.min_strike()}, {s.max_strike()}]",
+            f"strike ({strike:g}) is outside the range of smile section {i} "
+            f"[{s.min_strike():g}, {s.max_strike():g}]",
         )
         return s.variance(strike)
 

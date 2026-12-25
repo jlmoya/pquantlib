@@ -253,7 +253,7 @@ class CTSMMCapletMaxHomogeneityCalibration(CTSMMCapletCalibration):
         )
         qassert.require(
             0.0 <= caplet0_swaption1_priority <= 1.0,
-            f"caplet0Swaption1Priority ({caplet0_swaption1_priority}) must be in "
+            f"caplet0Swaption1Priority ({caplet0_swaption1_priority:g}) must be in "
             f"[0.0, 1.0]",
         )
         self._caplet0_swaption1_priority = caplet0_swaption1_priority

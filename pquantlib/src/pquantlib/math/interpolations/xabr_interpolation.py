@@ -130,7 +130,7 @@ class XabrInterpolation(Interpolation):
     ) -> None:
         super().__init__(np.asarray(strikes), np.asarray(volatilities), required_points=1)
         dimension = specs.dimension()
-        qassert.require(t > 0.0, f"expiry time must be positive: {t} not allowed")
+        qassert.require(t > 0.0, f"expiry time must be positive: {t:g} not allowed")
         qassert.require(
             len(params) == dimension,
             f"wrong number of parameters ({len(params)}), should be {dimension}",

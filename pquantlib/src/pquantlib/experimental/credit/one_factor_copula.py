@@ -114,7 +114,7 @@ class OneFactorCopula(LazyObject):
         super().__init__()
         qassert.require(
             -1.0 <= correlation <= 1.0,
-            f"correlation out of range [-1, +1]: {correlation}",
+            f"correlation out of range [-1, +1]: {correlation:g}",
         )
         self._correlation = correlation
         self._max = maximum
@@ -137,7 +137,7 @@ class OneFactorCopula(LazyObject):
         """
         qassert.require(
             -1.0 <= correlation <= 1.0,
-            f"correlation out of range [-1, +1]: {correlation}",
+            f"correlation out of range [-1, +1]: {correlation:g}",
         )
         self._correlation = correlation
         self.update()
@@ -239,7 +239,7 @@ class OneFactorCopula(LazyObject):
         )
         qassert.require(
             0.0 <= res <= 1.0,
-            f"conditional probability {res} out of range",
+            f"conditional probability {res:g} out of range",
         )
         return res
 
@@ -259,7 +259,7 @@ class OneFactorCopula(LazyObject):
         # C++ parity: onefactorcopula.hpp:169 — Euler integration over M.
         """
         qassert.require(
-            0.0 <= p <= 1.0, f"probability p={p} out of range [0,1]"
+            0.0 <= p <= 1.0, f"probability p={p:g} out of range [0,1]"
         )
         self.calculate()
         avg = 0.0
@@ -302,10 +302,10 @@ class OneFactorCopula(LazyObject):
             norm += self.density_dm(i)
             mean += self.m(i) * self.density_dm(i)
             var += self.m(i) ** 2 * self.density_dm(i)
-        qassert.require(abs(norm - 1.0) < tolerance, f"M norm {norm} out of tolerance")
-        qassert.require(abs(mean) < tolerance, f"M mean {mean} out of tolerance")
+        qassert.require(abs(norm - 1.0) < tolerance, f"M norm {norm:g} out of tolerance")
+        qassert.require(abs(mean) < tolerance, f"M mean {mean:g} out of tolerance")
         qassert.require(
-            abs(var - 1.0) < tolerance, f"M variance {var} out of tolerance"
+            abs(var - 1.0) < tolerance, f"M variance {var:g} out of tolerance"
         )
         return 0
 
@@ -444,7 +444,7 @@ class _TabulatedYCopula(OneFactorCopula):
 
         qassert.require(
             bool(np.all(bounds < _INNER_CAP)),
-            f"inner Euler grid too short for y={y}, c={c}",
+            f"inner Euler grid too short for y={y:g}, c={c:g}",
         )
         counts: npt.NDArray[np.int64] = np.asarray(
             np.searchsorted(inner, bounds, side="left"), dtype=np.int64

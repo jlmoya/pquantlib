@@ -36,7 +36,7 @@ class Glued1dMesher(Fdm1dMesher):
 
         qassert.require(
             float(left_loc[-1]) <= float(right_loc[0]),
-            f"left mesher rightmost ({left_loc[-1]}) > right mesher leftmost ({right_loc[0]})",
+            f"left mesher rightmost ({left_loc[-1]:g}) > right mesher leftmost ({right_loc[0]:g})",
         )
 
         super().__init__(size)

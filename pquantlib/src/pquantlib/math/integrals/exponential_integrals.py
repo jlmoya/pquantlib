@@ -367,7 +367,7 @@ def _ei_acc(z: complex, acc: complex) -> complex:
     if z.real == 0.0 and z.imag == 0.0:
         return complex(-math.inf, 0.0)
 
-    qassert.require(z.real < _Z_INF, f"argument error {z}")
+    qassert.require(z.real < _Z_INF, f"argument error ({z.real:g},{z.imag:g})")
 
     # NOTE: the C++ ``if (z.real() > z_inf) return exp(z)/z + acc;`` right after
     # the QL_REQUIRE above is dead code — the require already rejects
@@ -385,7 +385,7 @@ def _ei_acc(z: complex, acc: complex) -> complex:
                 return value + s
             value += s
             s *= i / z
-        qassert.fail(f"series conversion issue for Ei({z})")
+        qassert.fail(f"series conversion issue for Ei(({z.real:g},{z.imag:g}))")
 
     if abs_z > _DIST and (z.real < 0 or abs(z.imag) > _DIST):
         # 47-level backward continued fraction.
@@ -410,7 +410,7 @@ def _ei_acc(z: complex, acc: complex) -> complex:
         sn *= -z / float(2 * n)
         n += 1
 
-    qassert.require(n < 1000, f"series conversion issue for Ei({z})")
+    qassert.require(n < 1000, f"series conversion issue for Ei(({z.real:g},{z.imag:g}))")
 
     r = (M_EULER_MASCHERONI + acc) + cmath.log(z) + cmath.exp(0.5 * z) * s
 
@@ -456,7 +456,7 @@ def _si_complex(z: complex) -> complex:
             s += nn
             nn *= -z * z / ((2.0 * k - 2) * (2 * k - 1) * (2 * k - 1)) * (2.0 * k - 3)
             k += 1
-        qassert.require(k < 100, f"series conversion issue for Si({z})")
+        qassert.require(k < 100, f"series conversion issue for Si(({z.real:g},{z.imag:g}))")
 
         return s
 

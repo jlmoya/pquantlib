@@ -68,12 +68,12 @@ class DiscreteAveragingAsianOptionArguments(OptionArguments):
         if self.average_type == AverageType.Arithmetic:
             qassert.require(
                 self.running_accumulator >= 0.0,
-                f"non negative running sum required: {self.running_accumulator} not allowed",
+                f"non negative running sum required: {self.running_accumulator:g} not allowed",
             )
         elif self.average_type == AverageType.Geometric:
             qassert.require(
                 self.running_accumulator > 0.0,
-                f"positive running product required: {self.running_accumulator} not allowed",
+                f"positive running product required: {self.running_accumulator:g} not allowed",
             )
         else:
             qassert.fail("invalid average type")

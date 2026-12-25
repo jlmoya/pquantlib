@@ -226,7 +226,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
             assert args.running_accumulator is not None
             qassert.require(
                 args.running_accumulator > 0.0,
-                f"positive running product required: {args.running_accumulator} not allowed",
+                f"positive running product required: {args.running_accumulator:g} not allowed",
             )
             running_log = math.log(args.running_accumulator)
             assert args.past_fixings is not None

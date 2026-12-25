@@ -83,7 +83,7 @@ class GaussianCopulaSpreadEngine(GenericEngine[OptionArguments, BasketOptionResu
         super().__init__(OptionArguments(), BasketOptionResults())
         qassert.require(
             -1.0 <= correlation <= 1.0,
-            f"correlation must be in [-1, 1], got {correlation}",
+            f"correlation must be in [-1, 1], got {correlation:g}",
         )
         # Identity, not equality: C++ compares the two handles' current links
         # by pointer, so two curves that merely hold the same numbers are

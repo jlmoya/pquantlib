@@ -235,7 +235,7 @@ class ConstantParameter(Parameter):
             # C++ parity: parameter.hpp:92-93 — validate against constraint.
             qassert.require(
                 self.test_params(self._params),
-                f"{initial_value}: invalid value",
+                f"{initial_value:g}: invalid value",
             )
 
 

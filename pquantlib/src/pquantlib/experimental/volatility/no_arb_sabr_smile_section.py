@@ -68,10 +68,10 @@ class NoArbSabrSmileSection(SmileSection):
             shift=shift,
         )
         # C++ init(): 4 params, forward > 0, shift == 0, build model.
-        qassert.require(forward > 0.0, f"forward ({forward}) must be positive")
+        qassert.require(forward > 0.0, f"forward ({forward:g}) must be positive")
         qassert.require(
             shift == 0.0,
-            f"shift ({shift}) must be zero, other shifts are not implemented yet",
+            f"shift ({shift:g}) must be zero, other shifts are not implemented yet",
         )
         alpha, beta, nu, rho = sabr_params
         self._forward: float = forward

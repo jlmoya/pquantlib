@@ -201,8 +201,8 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                 if k_i <= tmp_min:
                     if t > max_extrapolation_maturity:
                         qassert.fail(
-                            f"cap/floor intersection finding failed at t = {t}: "
-                            f"intersection below arbitrage-free lower bound {tmp_min}"
+                            f"cap/floor intersection finding failed at t = {t:g}: "
+                            f"intersection below arbitrage-free lower bound {tmp_min:g}"
                         )
                 else:
                     tmp_swap_maturities.append(t)
@@ -210,7 +210,7 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                     valid_maturity[i] = True
             elif t > max_extrapolation_maturity:
                 qassert.fail(
-                    f"cap/floor intersection finding failed at t = {t}: "
+                    f"cap/floor intersection finding failed at t = {t:g}: "
                     f"no intersection found inside the admissible range"
                 )
 

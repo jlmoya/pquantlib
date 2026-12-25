@@ -70,18 +70,18 @@ class BlackDeltaCalculator:
         f_discount: float,
         std_dev: float,
     ) -> None:
-        qassert.require(spot > 0.0, f"positive spot value required: {spot} not allowed")
+        qassert.require(spot > 0.0, f"positive spot value required: {spot:g} not allowed")
         qassert.require(
             d_discount > 0.0,
-            f"positive domestic discount factor required: {d_discount} not allowed",
+            f"positive domestic discount factor required: {d_discount:g} not allowed",
         )
         qassert.require(
             f_discount > 0.0,
-            f"positive foreign discount factor required: {f_discount} not allowed",
+            f"positive foreign discount factor required: {f_discount:g} not allowed",
         )
         qassert.require(
             std_dev >= 0.0,
-            f"non-negative standard deviation required: {std_dev} not allowed",
+            f"non-negative standard deviation required: {std_dev:g} not allowed",
         )
 
         self._delta_type: DeltaType = delta_type
@@ -100,7 +100,7 @@ class BlackDeltaCalculator:
 
     def delta_from_strike(self, strike: float) -> float:
         """Option delta for ``strike`` under the configured convention."""
-        qassert.require(strike >= 0.0, f"positive strike value required: {strike} not allowed")
+        qassert.require(strike >= 0.0, f"positive strike value required: {strike:g} not allowed")
 
         if self._delta_type == DeltaType.Spot:
             return self._phi * self._f_discount * self._cum_d1(strike)

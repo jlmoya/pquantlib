@@ -70,9 +70,9 @@ class AbcdMathFunction:
     @staticmethod
     def validate(a: float, b: float, c: float, d: float) -> None:
         """C++ parity: ``AbcdMathFunction::validate`` — abcdmathfunction.cpp:28-52."""
-        qassert.require(c > 0, f"c ({c}) must be positive")
-        qassert.require(d >= 0, f"d ({d}) must be non negative")
-        qassert.require(a + d >= 0, f"a+d ({a}+{d}) must be non negative")
+        qassert.require(c > 0, f"c ({c:g}) must be positive")
+        qassert.require(d >= 0, f"d ({d:g}) must be non negative")
+        qassert.require(a + d >= 0, f"a+d ({a:g}+{d:g}) must be non negative")
 
         if b >= 0.0:
             return
@@ -84,8 +84,8 @@ class AbcdMathFunction:
             bound = divide(-(d * c), exp(c * a / b - 1.0))
             qassert.require(
                 b >= bound,
-                f"b ({b}) less than {bound}: negative function value at "
-                f"stationary point {zero_first_derivative}",
+                f"b ({b:g}) less than {bound:g}: negative function value at "
+                f"stationary point {zero_first_derivative:g}",
             )
 
     def __call__(self, t: float) -> float:

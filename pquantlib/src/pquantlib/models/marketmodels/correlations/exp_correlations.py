@@ -41,6 +41,7 @@ from pquantlib.models.marketmodels.piecewise_constant_correlation import (
     PiecewiseConstantCorrelation,
 )
 from pquantlib.models.marketmodels.utilities import check_increasing_times
+from pquantlib.utilities.data_formatters import sequence
 
 
 def exponential_forward_correlation(
@@ -61,12 +62,12 @@ def exponential_forward_correlation(
     check_increasing_times(rate_times)
     qassert.require(
         long_term_corr <= 1.0 and long_term_corr >= 0.0,
-        f"Long term correlation ({long_term_corr}) outside [0;1] interval",
+        f"Long term correlation ({long_term_corr:g}) outside [0;1] interval",
     )
-    qassert.require(beta >= 0.0, f"beta ({beta}) must be greater than zero")
+    qassert.require(beta >= 0.0, f"beta ({beta:g}) must be greater than zero")
     qassert.require(
         gamma <= 1.0 and gamma >= 0.0,
-        f"gamma ({gamma}) outside [0;1] interval",
+        f"gamma ({gamma:g}) outside [0;1] interval",
     )
 
     time = times
@@ -133,8 +134,8 @@ class ExponentialForwardCorrelation(PiecewiseConstantCorrelation):
             temp = list(self._rate_times[:-1])
             qassert.require(
                 self._times == temp,
-                f"corr times {self._times} must be equal to (all) rate times "
-                f"(but the last) {temp}",
+                f"corr times {sequence(self._times)} must be equal to (all) rate times "
+                f"(but the last) {sequence(temp)}",
             )
             c = exponential_forward_correlation(
                 self._rate_times, self._long_term_corr, self._beta, 1.0, 0.0
@@ -145,8 +146,8 @@ class ExponentialForwardCorrelation(PiecewiseConstantCorrelation):
             # are included in rateTimes
             qassert.require(
                 self._times[-1] <= self._rate_times[self._number_of_rates],
-                f"last corr time {self._times[-1]} is after next-to-last rate "
-                f"time {self._rate_times[self._number_of_rates]}",
+                f"last corr time {self._times[-1]:g} is after next-to-last rate "
+                f"time {self._rate_times[self._number_of_rates]:g}",
             )
             self._correlations = []
             time = self._times[0] / 2.0

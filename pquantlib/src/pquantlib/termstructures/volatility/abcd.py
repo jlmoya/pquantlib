@@ -58,7 +58,7 @@ class AbcdFunction(AbcdMathFunction):
         """
         qassert.require(
             t1 <= t2,
-            f"integrations bounds ({t1},{t2}) are in reverse order",
+            f"integrations bounds ({t1:g},{t2:g}) are in reverse order",
         )
         cut_off = min(s, t)
         if t1 >= cut_off:

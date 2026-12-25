@@ -178,7 +178,7 @@ class ConstantLossLatentModel(DefaultProbabilityLatentModel):
         for i, r in enumerate(recoveries):
             qassert.require(
                 0.0 <= r <= 1.0,
-                f"recoveries[{i}] = {r} not in [0, 1]",
+                f"recoveries[{i}] = {r:g} not in [0, 1]",
             )
         self._recoveries = list(recoveries)
 
