@@ -16,6 +16,7 @@ from collections.abc import Iterator
 
 import pytest
 
+from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -23,6 +24,7 @@ from pquantlib.time.time_series import TimeSeries
 
 
 def _reset_settings() -> None:
+    IborCoupon.Settings().create_at_par_coupons()
     settings = ObservableSettings()
     settings.include_reference_date_events = False
     settings.include_todays_cash_flows = None
@@ -49,8 +51,13 @@ def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
         name: TimeSeries[float].from_pairs(series._values.keys(), series._values.values())
         for name, series in IndexManager()._data.items()
     }
+    par_coupons = IborCoupon.Settings().using_at_par_coupons()
     rates = {key: list(entries) for key, entries in ExchangeRateManager()._data.items()}
     yield
+    if par_coupons:
+        IborCoupon.Settings().create_at_par_coupons()
+    else:
+        IborCoupon.Settings().create_indexed_coupons()
     IndexManager()._data = histories
     ExchangeRateManager()._data = rates
     settings.include_reference_date_events = reference_date_events
