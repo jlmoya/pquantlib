@@ -1073,6 +1073,8 @@ target_link_libraries(v143_math_arraymatrix_probe PRIVATE ${QUANTLIB_LIBRARY})
 # --- merged from wave 10 ---
 add_executable(v143_root_tail_probe v143_root_tail/probe.cpp)
 target_link_libraries(v143_root_tail_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_root_savedsettings_probe v143_root_savedsettings/probe.cpp)
+target_link_libraries(v143_root_savedsettings_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_models_calibration_probe v143_models_calibration/probe.cpp)
 target_link_libraries(v143_models_calibration_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_models_volatility_probe v143_models_volatility/probe.cpp)
