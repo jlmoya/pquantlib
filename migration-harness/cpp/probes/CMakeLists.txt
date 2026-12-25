@@ -1178,3 +1178,5 @@ add_executable(v143_experimental_xabrfit_probe v143_experimental_xabrfit/probe.c
 target_link_libraries(v143_experimental_xabrfit_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_experimental_lossmodels_probe v143_experimental_lossmodels/probe.cpp)
 target_link_libraries(v143_experimental_lossmodels_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_experimental_onefactormodels_probe v143_experimental_onefactormodels/probe.cpp)
+target_link_libraries(v143_experimental_onefactormodels_probe PRIVATE ${QUANTLIB_LIBRARY})

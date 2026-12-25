@@ -51,6 +51,7 @@ from pquantlib.math.distributions.student_t_distribution import (
     StudentDistribution,
 )
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.pricingengines._ieee_arithmetic import div, sqrt
 
 # --- the C++ cumulativeYintegral quadrature constants -----------------------
 # All three Student-flavoured copulas hard-code the same numbers inside
@@ -234,7 +235,7 @@ class OneFactorCopula(LazyObject):
 
         c = self._correlation
         res = self.cumulative_z(
-            (self.inverse_cumulative_y(prob) - np.sqrt(c) * m) / np.sqrt(1.0 - c)
+            div(self.inverse_cumulative_y(prob) - sqrt(c) * m, sqrt(1.0 - c))
         )
         qassert.require(
             0.0 <= res <= 1.0,

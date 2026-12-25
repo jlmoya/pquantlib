@@ -1,6 +1,8 @@
 """Tests for DefaultProbabilityLatentModel + ConstantLossLatentModel.
 
-Cross-validated against:
+Neither class exists in C++. Every number they give is compared with the C++
+one-factor copula and loss-distribution functions they are made of (reference
+v143/experimental/onefactormodels). The older checks compare with:
   * the Vasicek closed-form for single-name conditional default prob
     (matches scipy.stats.norm-CDF up to TIGHT).
   * the C++ ``LossDist::probabilityOfAtLeastNEvents`` (from cluster_w3a)
@@ -30,6 +32,8 @@ from pquantlib.experimental.credit.one_factor_copula import (
     OneFactorGaussianCopula,
 )
 from pquantlib.testing import tolerance
+
+from . import _onefactor_fixture as fixture
 
 # -----------------------------------------------------------------------------
 # DefaultProbabilityLatentModel
@@ -175,3 +179,69 @@ def test_constant_loss_latent_model_expected_loss_matches_independence_limit() -
         rel_tol=1e-6,
         reason="50-step Euler midpoint integration noise",
     )
+
+
+# -----------------------------------------------------------------------------
+# Every value against the C++ one-factor copulas
+# -----------------------------------------------------------------------------
+
+
+def _pool_model(tag: str) -> ConstantLossLatentModel:
+    return ConstantLossLatentModel(fixture.copula(tag), fixture.RECOVERIES)
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_conditional_default_probabilities_match_cpp(tag: str) -> None:
+    model = _pool_model(tag)
+    actual = [
+        p
+        for m in fixture.FACTORS
+        for p in model.conditional_default_probability_vec(fixture.POOL, m)
+    ]
+    fixture.check(actual, f"{tag}_conditional")
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_prob_of_default_matches_cpp(tag: str) -> None:
+    model = _pool_model(tag)
+    fixture.check(
+        [model.prob_of_default(0, p) for p in fixture.PROBS], f"{tag}_prob_of_default"
+    )
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_prob_at_least_n_events_matches_cpp(tag: str) -> None:
+    model = _pool_model(tag)
+    fixture.check(
+        [model.prob_at_least_n_events(n, fixture.POOL) for n in range(len(fixture.POOL) + 2)],
+        f"{tag}_prob_at_least_n",
+    )
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_default_correlation_matches_cpp(tag: str) -> None:
+    model = _pool_model(tag)
+    pool = fixture.POOL
+    actual = [
+        model.default_correlation(pool[i], pool[j])
+        for i in range(len(pool))
+        for j in range(i + 1, len(pool))
+    ]
+    fixture.check(actual, f"{tag}_default_correlation")
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_constant_loss_expected_loss_matches_cpp(tag: str) -> None:
+    model = _pool_model(tag)
+    fixture.check(
+        [model.expected_loss(i, p) for i, p in enumerate(fixture.POOL)],
+        f"{tag}_constant_expected_loss",
+    )
+
+
+def test_negative_correlation_has_no_conditional_probability() -> None:
+    """C++ and the port accept the correlation and fail on its square root."""
+    assert "condition" in fixture.REF["negative_correlation_error"]
+    model = DefaultProbabilityLatentModel(OneFactorGaussianCopula(-0.2), 1)
+    with pytest.raises(LibraryException, match="conditional probability nan"):
+        model.conditional_default_probability(0.1, 0.0)

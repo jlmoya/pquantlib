@@ -135,37 +135,13 @@ def test_student_copula_conditional_probability_matches_cpp(
 ) -> None:
     cop = OneFactorStudentCopula(0.25, nz=10, nm=10)
     ref = cpp_ref["stud_copula_df10"]
-    # # CUSTOM 1e-3: scipy.stats.t uses a more accurate cumulative CDF
-    # than the C++ ``CumulativeStudentDistribution`` (which approximates
-    # the incomplete-beta tail via a recursive series). The Euler-grid
-    # F_Y table is built by quadrature using the more-accurate scipy CDF,
-    # so the Python F_Y differs from the C++ F_Y at ~1e-3.
-    tolerance.custom(
-        cop.conditional_probability(0.2, 0.0),
-        ref["condProb_p02_m0"],
-        abs_tol=1e-3,
-        rel_tol=1e-3,
-        reason="scipy.stats.t vs C++ recursive Student CDF differ at ~1e-3",
-    )
-    tolerance.custom(
-        cop.conditional_probability(0.2, 1.0),
-        ref["condProb_p02_m1"],
-        abs_tol=1e-3,
-        rel_tol=1e-3,
-        reason="scipy.stats.t vs C++ recursive Student CDF differ at ~1e-3",
-    )
+    tolerance.tight(cop.conditional_probability(0.2, 0.0), ref["condProb_p02_m0"])
+    tolerance.tight(cop.conditional_probability(0.2, 1.0), ref["condProb_p02_m1"])
 
 
 def test_student_copula_integral_matches_cpp(cpp_ref: dict[str, Any]) -> None:
     cop = OneFactorStudentCopula(0.25, nz=10, nm=10)
-    # # CUSTOM 1e-3: see test_student_copula_conditional_probability_matches_cpp.
-    tolerance.custom(
-        cop.integral(0.2),
-        cpp_ref["stud_copula_df10"]["integral_p02"],
-        abs_tol=1e-3,
-        rel_tol=1e-3,
-        reason="scipy.stats.t vs C++ recursive Student CDF differ at ~1e-3",
-    )
+    tolerance.tight(cop.integral(0.2), cpp_ref["stud_copula_df10"]["integral_p02"])
 
 
 # -----------------------------------------------------------------------------
