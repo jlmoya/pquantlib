@@ -13,15 +13,17 @@ stores the simulated default times back on the pool via ``pool.set_time``.
 
 from __future__ import annotations
 
-import math
+import sys
 from abc import ABC, abstractmethod
 
 from pquantlib import qassert
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.one_factor_copula_protocol import (
     OneFactorCopulaProtocol,
 )
 from pquantlib.experimental.credit.pool import Pool
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -31,10 +33,11 @@ from pquantlib.math.distributions.inverse_cumulative_normal import (
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
+from pquantlib.math.solvers1d.bisection import Bisection
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observer import Observable, Observer
 
-_QL_MAX_REAL: float = 1.0e308
+_QL_MAX_REAL: float = sys.float_info.max
 
 
 class RandomDefaultModel(Observable, Observer, ABC):
@@ -142,8 +145,8 @@ class GaussianRandomDefaultModel(RandomDefaultModel):
         values = [self._inv_cnd(self._rng.next_real()) for _ in range(self._dim)]
 
         rho = self._copula.correlation()
-        a = math.sqrt(rho)
-        sqrt_one_minus_a2 = math.sqrt(max(0.0, 1.0 - a * a))
+        a = ieee.sqrt(rho)
+        sqrt_one_minus_a2 = ieee.sqrt(1.0 - a * a)
 
         for j in range(self._pool.size()):
             self._draw_one(j, values, a, sqrt_one_minus_a2, tmax)
@@ -171,21 +174,22 @@ class GaussianRandomDefaultModel(RandomDefaultModel):
             self._pool.set_time(name, tmax + 1.0)
             return
 
-        # Solve dts.default_probability(t) - p == 0 in [0, tmax].
-        # C++ uses Brent (fall-back Bisection); Python ports Brent only.
-        def target(t: float) -> float:
-            return dts.default_probability(t) - p
+        def root(t: float) -> float:
+            qassert.require(
+                t >= 0.0,
+                f"GaussianRandomDefaultModel: internal error, t < 0 ({t:g}) during root searching.",
+            )
+            return dts.default_probability(t, True) - p
 
+        # there is a root in [0, tmax]
         try:
             solver = Brent()
             solver.set_lower_bound(0.0)
             solver.set_upper_bound(tmax)
-            t_default = solver.solve(target, self._accuracy, tmax / 2.0, 1.0)
-            self._pool.set_time(name, t_default)
-        except Exception:
-            # Conservative guard: write tmax + 1 if Brent fails to
-            # bracket. Rare in practice — bracket-protected upstream.
-            self._pool.set_time(name, tmax + 1.0)
+            t_default = solver.solve(root, self._accuracy, tmax / 2.0, 1.0)
+        except LibraryException:
+            t_default = Bisection().solve(root, self._accuracy, tmax / 2.0, 0.0, tmax)
+        self._pool.set_time(name, t_default)
 
 
 __all__ = [

@@ -31,14 +31,17 @@ override; ``OneFactorStudentCopula`` rebuilds the table on
 from __future__ import annotations
 
 import bisect
+import math
 from abc import abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import Final
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.experimental.credit.distribution import Distribution
+from pquantlib.experimental.credit.loss_distribution import LossDist
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -52,6 +55,8 @@ from pquantlib.math.distributions.student_t_distribution import (
 )
 from pquantlib.math.ieee import divide, sqrt
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 
 # --- the C++ cumulativeYintegral quadrature constants -----------------------
 # All three Student-flavoured copulas hard-code the same numbers inside
@@ -99,6 +104,9 @@ class OneFactorCopula(LazyObject):
     closed form is available; otherwise the base class uses the
     Euler-integration table built by ``_perform_calculations``.
 
+    The correlation is a quote, or a number that does not change. It is checked
+    here only: a quote may move out of [-1, 1] later.
+
     # C++ parity: onefactorcopula.hpp:102.
     """
 
@@ -106,40 +114,36 @@ class OneFactorCopula(LazyObject):
 
     def __init__(
         self,
-        correlation: float,
+        correlation: Quote | float,
         maximum: float = 5.0,
         integration_steps: int = 50,
         minimum: float = -5.0,
     ) -> None:
         super().__init__()
-        qassert.require(
-            -1.0 <= correlation <= 1.0,
-            f"correlation out of range [-1, +1]: {correlation:g}",
-        )
-        self._correlation = correlation
+        self._correlation = self._checked(correlation)
+        self._correlation.register_with(self)
         self._max = maximum
         self._steps = integration_steps
         self._min = minimum
         self._y_tab: list[float] = []
         self._cumulative_y_tab: list[float] = []
 
+    @staticmethod
+    def _checked(correlation: Quote | float) -> Quote:
+        quote = correlation if isinstance(correlation, Quote) else SimpleQuote(correlation)
+        qassert.require(-1.0 <= quote.value() <= 1.0, "correlation out of range [-1, +1]")
+        return quote
+
     def correlation(self) -> float:
         """Single correlation parameter."""
         self.calculate()
-        return self._correlation
+        return self._correlation.value()
 
     def set_correlation(self, correlation: float) -> None:
-        """Mutate the correlation (Quote-equivalent path).
-
-        # C++ parity divergence: the C++ class stores a ``Handle<Quote>``
-        # for the correlation. Python uses a direct setter; rho mutation
-        # invalidates the cache so the Student-copula table is rebuilt.
-        """
-        qassert.require(
-            -1.0 <= correlation <= 1.0,
-            f"correlation out of range [-1, +1]: {correlation:g}",
-        )
-        self._correlation = correlation
+        """Go on with another number, for a copula that was made with a number."""
+        self._correlation.unregister_with(self)
+        self._correlation = self._checked(correlation)
+        self._correlation.register_with(self)
         self.update()
 
     @abstractmethod
@@ -213,12 +217,12 @@ class OneFactorCopula(LazyObject):
 
     def m(self, i: int) -> float:
         # # C++ parity: onefactorcopula.hpp:276.
-        qassert.require(i < self._steps, f"index out of range: {i}")
+        qassert.require(i < self._steps, "index out of range")
         return self._min + self.dm() * i + self.dm() / 2.0
 
     def density_dm(self, i: int) -> float:
         # # C++ parity: onefactorcopula.hpp:281.
-        qassert.require(i < self._steps, f"index out of range: {i}")
+        qassert.require(i < self._steps, "index out of range")
         return self.density(self.m(i)) * self.dm()
 
     # --- Conditional default probability ---
@@ -233,13 +237,13 @@ class OneFactorCopula(LazyObject):
         if prob < 1e-10:
             return 0.0
 
-        c = self._correlation
+        c = self._correlation.value()
         res = self.cumulative_z(
             divide(self.inverse_cumulative_y(prob) - sqrt(c) * m, sqrt(1.0 - c))
         )
         qassert.require(
             0.0 <= res <= 1.0,
-            f"conditional probability {res:g} out of range",
+            f"conditional probability {res:g}out of range",
         )
         return res
 
@@ -286,28 +290,56 @@ class OneFactorCopula(LazyObject):
             avg += f(conditional) * self.density_dm(i)
         return avg
 
-    def check_moments(self, tolerance: float = 1e-2) -> int:
-        """Check (norm=1, mean=0, var=1) for M, Z, Y up to ``tolerance``.
+    def integral_distribution(
+        self,
+        f: LossDist,
+        nominals: Sequence[float],
+        probabilities: list[float],
+    ) -> Distribution:
+        """Loss distribution of ``f``, averaged over the values of M.
 
-        # C++ parity: onefactorcopula.cpp:99-157. Returns 0 on success;
-        # raises on tolerance violation. The default tolerance is loosened
-        # from the C++ default because Euler integration over 50 steps
-        # only achieves ~1e-2 accuracy.
+        # C++ parity: the third overload of ``OneFactorCopula::integral``
+        # (onefactorcopula.hpp:214-230).
         """
         self.calculate()
-        norm = 0.0
-        mean = 0.0
-        var = 0.0
+        dist = Distribution(f.n_buckets(), 0.0, f.maximum())
         for i in range(self.steps()):
-            norm += self.density_dm(i)
-            mean += self.m(i) * self.density_dm(i)
-            var += self.m(i) ** 2 * self.density_dm(i)
-        qassert.require(abs(norm - 1.0) < tolerance, f"M norm {norm:g} out of tolerance")
-        qassert.require(abs(mean) < tolerance, f"M mean {mean:g} out of tolerance")
-        qassert.require(
-            abs(var - 1.0) < tolerance, f"M variance {var:g} out of tolerance"
-        )
+            conditional = self.conditional_probability_vec(probabilities, self.m(i))
+            d = f(list(nominals), conditional)
+            for j in range(dist.size()):
+                dist.add_density(j, d.density(j) * self.density_dm(i))
+        return dist
+
+    def check_moments(self, tolerance: float) -> int:
+        """Check norm, mean and variance of M, Z and Y up to ``tolerance``.
+
+        # C++ parity: ``OneFactorCopula::checkMoments`` (onefactorcopula.cpp:99-157).
+        # The last of the 200 intervals of Z and Y is left out there as well.
+        """
+        self.calculate()
+        self._check_moments(((self.m(i), self.density_dm(i)) for i in range(self.steps())), tolerance)
+        for cumulative in (self.cumulative_z, self.cumulative_y):
+            self._check_moments(self._intervals(cumulative), tolerance)
         return 0
+
+    @staticmethod
+    def _intervals(cumulative: Callable[[float], float]) -> Iterator[tuple[float, float]]:
+        minimum, maximum, n = -10.0, 10.0, 200
+        for i in range(1, n):
+            x1 = minimum + (maximum - minimum) / n * (i - 1)
+            x2 = minimum + (maximum - minimum) / n * i
+            yield (x1 + x2) / 2, cumulative(x2) - cumulative(x1)
+
+    @staticmethod
+    def _check_moments(density: Iterable[tuple[float, float]], tolerance: float) -> None:
+        norm = mean = var = 0.0
+        for x, d in density:
+            norm += d
+            mean += x * d
+            var += x * x * d
+        qassert.require(abs(norm - 1.0) < tolerance, "norm out of tolerance range")
+        qassert.require(abs(mean) < tolerance, "mean out of tolerance range")
+        qassert.require(abs(var - 1.0) < tolerance, "variance out of tolerance range")
 
 
 class OneFactorGaussianCopula(OneFactorCopula):
@@ -323,7 +355,7 @@ class OneFactorGaussianCopula(OneFactorCopula):
 
     def __init__(
         self,
-        correlation: float,
+        correlation: Quote | float,
         maximum: float = 5.0,
         integration_steps: int = 50,
     ) -> None:
@@ -423,7 +455,7 @@ class _TabulatedYCopula(OneFactorCopula):
         # C++ parity: onefactorstudentcopula.cpp:63-106 (and the two
         # verbatim copies at :145-188 and :227-271).
         """
-        c = self._correlation
+        c = self._correlation.value()
         if c == 0.0:
             return self._cumulative_y_at_zero_correlation(y)
         if c == 1.0:
@@ -435,13 +467,15 @@ class _TabulatedYCopula(OneFactorCopula):
 
         if c < 0.5:
             # outer over m, inner over z bounded by (y - sqrt(c) m)/sqrt(1-c)
-            bounds = (y - np.sqrt(c) * outer) / np.sqrt(1.0 - c)
+            bounds = (y - sqrt(c) * outer) / sqrt(1.0 - c)
             outer_is_m = True
         else:
             # outer over z, inner over m bounded by (y - sqrt(1-c) z)/sqrt(c)
-            bounds = (y - np.sqrt(1.0 - c) * outer) / np.sqrt(c)
+            bounds = (y - sqrt(1.0 - c) * outer) / sqrt(c)
             outer_is_m = False
 
+        # a quote outside of [0, 1] gives a bound that is not a number, which ends the C++ loop at once
+        bounds = np.where(np.isnan(bounds), -math.inf, bounds)
         qassert.require(
             bool(np.all(bounds < _INNER_CAP)),
             f"inner Euler grid too short for y={y:g}, c={c:g}",
@@ -501,14 +535,13 @@ class OneFactorStudentCopula(_TabulatedYCopula):
 
     def __init__(
         self,
-        correlation: float,
+        correlation: Quote | float,
         nz: int,
         nm: int,
         maximum: float = 10.0,
         integration_steps: int = 200,
     ) -> None:
-        qassert.require(nz > 2, f"nz must be > 2 for finite variance: {nz}")
-        qassert.require(nm > 2, f"nm must be > 2 for finite variance: {nm}")
+        qassert.require(nz > 2 and nm > 2, "degrees of freedom must be > 2")
         super().__init__(correlation, maximum, integration_steps)
         self._nz = nz
         self._nm = nm
@@ -569,12 +602,12 @@ class OneFactorGaussianStudentCopula(_TabulatedYCopula):
 
     def __init__(
         self,
-        correlation: float,
+        correlation: Quote | float,
         nz: int,
         maximum: float = 10.0,
         integration_steps: int = 200,
     ) -> None:
-        qassert.require(nz > 2, f"degrees of freedom must be > 2: {nz}")
+        qassert.require(nz > 2, "degrees of freedom must be > 2")
         super().__init__(correlation, maximum, integration_steps)
         self._nz = nz
         self._density = NormalDistribution()
@@ -627,12 +660,12 @@ class OneFactorStudentGaussianCopula(_TabulatedYCopula):
 
     def __init__(
         self,
-        correlation: float,
+        correlation: Quote | float,
         nm: int,
         maximum: float = 10.0,
         integration_steps: int = 200,
     ) -> None:
-        qassert.require(nm > 2, f"degrees of freedom must be > 2: {nm}")
+        qassert.require(nm > 2, "degrees of freedom must be > 2")
         super().__init__(correlation, maximum, integration_steps)
         self._nm = nm
         self._density = StudentDistribution(nm)

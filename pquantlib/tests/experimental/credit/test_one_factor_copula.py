@@ -157,9 +157,9 @@ def test_gauss_copula_rejects_out_of_range_correlation() -> None:
 
 
 def test_student_copula_rejects_low_df() -> None:
-    with pytest.raises(LibraryException, match="nz must be > 2"):
+    with pytest.raises(LibraryException, match="degrees of freedom must be > 2"):
         OneFactorStudentCopula(0.25, nz=2, nm=10)
-    with pytest.raises(LibraryException, match="nm must be > 2"):
+    with pytest.raises(LibraryException, match="degrees of freedom must be > 2"):
         OneFactorStudentCopula(0.25, nz=10, nm=2)
 
 
