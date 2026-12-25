@@ -17,9 +17,10 @@ C++ structure:
   L7-B once curves land.
 * ``YoYInflationIndex`` extends ``InflationIndex`` with two construction
   modes: a *ratio* mode (built on an underlying ``ZeroInflationIndex``) and
-  a *quoted* mode (own family/region/etc.). The ratio mode computes
-  ``fixing(d) = underlying.fixing(d) / underlying.fixing(d - 12m) - 1.0``;
-  the quoted mode stores YoY fixings directly.
+  a *quoted* mode (own family/region/etc.). The ratio mode computes past
+  fixings as ``underlying.fixing(d) / underlying.fixing(d - 12m) - 1.0``;
+  the quoted mode stores YoY fixings directly. Both forecast on their own
+  YoY curve.
 
 Python divergences from C++:
 
@@ -49,6 +50,7 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.index import Index
 from pquantlib.indexes.inflation.region import Region
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
@@ -241,6 +243,19 @@ class InflationIndex(Index):
     def currency(self) -> Currency:
         return self._currency
 
+    def _is_unpublished(self, latest_needed_date: Date) -> bool:
+        """The part that ``needsForecast`` of both C++ index classes has in common."""
+        today = ObservableSettings().evaluation_date_or_today()
+        start, end = inflation_period(today - self._availability_lag, self._frequency)
+        if latest_needed_date < start:
+            # well before the availability lag: the fixing must be provided
+            return False
+        if latest_needed_date > end:
+            # it cannot be available yet, even if a value is stored
+            return True
+        # it might be there
+        return self.time_series()[latest_needed_date] is None
+
 
 class ZeroInflationIndex(InflationIndex):
     """Base class for zero-inflation (CPI-style) indexes.
@@ -306,6 +321,15 @@ class ZeroInflationIndex(InflationIndex):
         """
         _, end = inflation_period(fixing_date, self.frequency())
         return end
+
+    def needs_forecast(self, fixing_date: Date) -> bool:
+        """Whether the fixing cannot be known yet, or is not known although it could be.
+
+        # C++ parity: ``ZeroInflationIndex::needsForecast`` (inflationindex.cpp:197-220).
+        """
+        # Zero-index fixings are never interpolated.
+        latest_needed_date, _ = inflation_period(fixing_date, self.frequency())
+        return self._is_unpublished(latest_needed_date)
 
     def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
         """Look up a past fixing or forecast via the zero-inflation curve.
@@ -446,45 +470,91 @@ class YoYInflationIndex(InflationIndex):
         self._yoy_inflation_ts = ts
         self.update()
 
-    def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
-        """Look up a past YoY fixing or forecast via the YoY-inflation curve.
+    def clone(self, ts: object | None) -> YoYInflationIndex:
+        """The same index, with the same history, on another curve.
 
-        # C++ parity: ``YoYInflationIndex::fixing`` (inflationindex.cpp:278-285)
-        # → ``pastFixing`` / ``forecastFixing``. Ratio mode delegates to the
-        # underlying zero index's fixings; quoted mode reads local history and
-        # falls back to the attached ``YoYInflationTermStructure``.
-        #
-        # Divergence from C++: C++ chooses between the two branches with
-        # ``needsForecast(fixingDate)``, which compares against the
-        # availability lag and so *insists* on a stored fixing for a date well
-        # in the past. PQuantLib uses the history-first-then-forecast shape
-        # already established by ``ZeroInflationIndex.fixing`` above; the two
-        # differ only for a deep-past date with no stored fixing, where C++
-        # errors and this forecasts.
+        # C++ parity: ``YoYInflationIndex::clone`` (inflationindex.cpp:389-398).
+        # Like there, the clone of an interpolated index is not interpolated.
+        """
+        if self._ratio:
+            return YoYInflationIndex.from_underlying(self._underlying_required(), ts=ts)
+        return YoYInflationIndex(
+            family_name=self._family_name,
+            region=self._region,
+            revised=self._revised,
+            interpolated=False,
+            frequency=self._frequency,
+            availability_lag=self._availability_lag,
+            currency=self._currency,
+            ts=ts,
+        )
+
+    def needs_forecast(self, fixing_date: Date) -> bool:
+        """Whether the fixing cannot be known yet, or is not known although it could be.
+
+        # C++ parity: ``YoYInflationIndex::needsForecast`` (inflationindex.cpp:298-329).
+        """
+        start, end = inflation_period(fixing_date, self._frequency)
+        latest_needed_date = (
+            start if not self._interpolated or fixing_date == start else end + 1
+        )
+        if self._ratio:
+            return self._underlying_required().needs_forecast(latest_needed_date)
+        return self._is_unpublished(latest_needed_date)
+
+    def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
+        """A past fixing, or a forecast if the date is too recent for one.
+
+        # C++ parity: ``YoYInflationIndex::fixing`` (inflationindex.cpp:278-285),
+        # which ignores ``forecastTodaysFixing`` as well.
         """
         del forecast_todays_fixing
-        if self._ratio:
-            qassert.require(
-                self._underlying is not None,
-                f"ratio-mode {self.name()} has no underlying index",
-            )
-            assert self._underlying is not None
-            one_year = Period(1, TimeUnit.Years)
-            cur = self._underlying.fixing(fixing_date)
-            prev = self._underlying.fixing(fixing_date - one_year)
-            return cur / prev - 1.0
+        if self.needs_forecast(fixing_date):
+            return self._forecast_fixing(fixing_date)
+        return self.past_fixing(fixing_date)
 
-        start, _ = inflation_period(fixing_date, self.frequency())
-        history = self.time_series()
-        value = history[start]
-        if value is not None:
-            return value
+    def past_fixing(self, fixing_date: Date) -> float:
+        """The stored rate, or the ratio of the stored fixings of the underlying index.
+
+        # C++ parity: ``YoYInflationIndex::pastFixing`` (inflationindex.cpp:331-370).
+        """
+        if self._ratio:
+            # cpi.py imports this module
+            from pquantlib.indexes.inflation.cpi import (  # noqa: PLC0415
+                InterpolationType,
+                lagged_fixing,
+            )
+
+            underlying = self._underlying_required()
+            interpolation = (
+                InterpolationType.Linear if self._interpolated else InterpolationType.Flat
+            )
+            no_lag = Period(0, TimeUnit.Months)
+            previous_date = fixing_date - Period(1, TimeUnit.Years)
+            past = lagged_fixing(underlying, fixing_date, no_lag, interpolation)
+            previous = lagged_fixing(underlying, previous_date, no_lag, interpolation)
+            return past / previous - 1.0
+
+        start, end = inflation_period(fixing_date, self._frequency)
+        y0 = self._stored_rate(start)
+        if not self._interpolated or fixing_date == start:
+            return y0
+        y1 = self._stored_rate(end + 1)
+        return y0 + (y1 - y0) * float(fixing_date - start) / float(end + 1 - start)
+
+    def _stored_rate(self, d: Date) -> float:
+        value = self.time_series()[d]
+        qassert.require(value is not None, f"Missing {self.name()} fixing for {d}")
+        assert value is not None
+        return value
+
+    def _underlying_required(self) -> ZeroInflationIndex:
         qassert.require(
-            self._yoy_inflation_ts is not None,
-            f"Missing {self.name()} YoY fixing for {start} and no YoY-inflation "
-            "term structure to forecast from.",
+            self._underlying is not None,
+            f"ratio-mode {self.name()} has no underlying index",
         )
-        return self._forecast_fixing(fixing_date)
+        assert self._underlying is not None
+        return self._underlying
 
     def _forecast_fixing(self, fixing_date: Date) -> float:
         """Forecast the YoY rate off the attached curve.
@@ -494,7 +564,9 @@ class YoYInflationIndex(InflationIndex):
         # rate at the *start* of the fixing's inflation period, an interpolated
         # one reads it at the fixing date itself.
         """
-        qassert.require(self._yoy_inflation_ts is not None, "no YoY TS")
+        qassert.require(
+            self._yoy_inflation_ts is not None, "empty Handle cannot be dereferenced"
+        )
         ts = cast(_YoYInflationTSLike, self._yoy_inflation_ts)
         # C++ wraps the same read in QL_DEPRECATED_DISABLE_WARNING — the flag
         # is deprecated but still drives the branch.

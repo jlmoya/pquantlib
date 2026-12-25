@@ -874,6 +874,8 @@ target_link_libraries(v143_indexes_swap_probe PRIVATE ${QUANTLIB_LIBRARY})
 # Emits references/v143/indexes/inflation.json.
 add_executable(v143_indexes_inflation_probe v143_indexes_inflation/probe.cpp)
 target_link_libraries(v143_indexes_inflation_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_indexes_yoyfixing_probe v143_indexes_yoyfixing/probe.cpp)
+target_link_libraries(v143_indexes_yoyfixing_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # v1.43 index coverage: EquityIndex (the one index in the batch with a real
 # forecast rather than pure wiring) plus the Index::addFixings ordering

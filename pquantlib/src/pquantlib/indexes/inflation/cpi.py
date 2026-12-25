@@ -129,9 +129,7 @@ def lagged_yoy_rate(
 ) -> float:
     """YoY inflation rate on ``d - observation_lag``, interpolated if requested.
 
-    # C++ parity: ``CPI::laggedYoYRate`` in ql/indexes/inflationindex.cpp:65-116.
-    # The ratio-mode-Linear branch interpolates underlying-index fixings
-    # first then takes the ratio; we mirror that.
+    # C++ parity: ``CPI::laggedYoYRate`` in ql/indexes/inflationindex.cpp:67-120.
     """
     if interpolation_type == InterpolationType.AsIndex:
         return index.fixing(d - observation_lag)
@@ -139,12 +137,10 @@ def lagged_yoy_rate(
         fixing_start, _ = inflation_period(d - observation_lag, index.frequency())
         return index.fixing(fixing_start)
     if interpolation_type == InterpolationType.Linear:
-        if index.ratio():
-            # Underlying-index interpolation then ratio — only valid when no
-            # forecast curve is needed (all fixings are historical). We
-            # approximate the C++ ``needsForecast(date)`` predicate as
-            # ``always-historical`` here since our port does not yet wire
-            # forecasting paths through the YoYInflationTermStructure.
+        if index.ratio() and not index.needs_forecast(d):
+            # The convention is to interpolate the underlying fixings first and
+            # take the ratio afterwards. A forecast comes from the YoY curve and
+            # not from the underlying index, so there it is the other way round.
             underlying = index.underlying_index()
             qassert.require(
                 underlying is not None,
