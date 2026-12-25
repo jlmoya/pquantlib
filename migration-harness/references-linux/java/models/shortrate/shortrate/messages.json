@@ -1,0 +1,564 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "fixed reversions": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "fixed volatilities": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "move reversion": [
+     false,
+     true,
+     true,
+     true
+    ],
+    "move volatility": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "no reversion": "reversion with index 3 does not exist (0...0)",
+    "no volatility": "volatility with index 3 does not exist (0...2)"
+   },
+   "inputs": {
+    "reversions": [
+     0.02
+    ]
+   },
+   "name": "gsr, fixed parameters, 1"
+  },
+  {
+   "expected": {
+    "fixed reversions": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ],
+    "fixed volatilities": [
+     false,
+     false,
+     false,
+     true,
+     true,
+     true
+    ],
+    "move reversion": [
+     false,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "move volatility": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     true
+    ],
+    "no reversion": "reversion with index 3 does not exist (0...2)",
+    "no volatility": "volatility with index 3 does not exist (0...2)"
+   },
+   "inputs": {
+    "reversions": [
+     0.02,
+     0.03,
+     0.04
+    ]
+   },
+   "name": "gsr, fixed parameters, 3"
+  },
+  {
+   "expected": [
+    "there must be n+1 volatilities (2) for n volatility step times (2)",
+    "there must be 1 or n+1 reversions (2) for n volatility step times (2)",
+    "volsteptimes must be positive (0)",
+    "volsteptimes must be strictly increasing (1.00274@0, 1.00274@1)"
+   ],
+   "inputs": {},
+   "name": "gsr, messages"
+  },
+  {
+   "expected": [
+    {
+     "reversion": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "volatility": [
+      0.011305290893034649,
+      0.009862866584829957,
+      0.008671846579117317
+     ]
+    },
+    {
+     "reversion": [
+      0.04494410395019915,
+      -0.010472156604605922,
+      0.02
+     ],
+     "volatility": [
+      0.011305290893034649,
+      0.009862866584829957,
+      0.008671846579117317
+     ]
+    }
+   ],
+   "inputs": {},
+   "name": "gsr, one parameter after the other"
+  },
+  {
+   "expected": [
+    [
+     0.026824348531029787,
+     2.8828707821874113
+    ],
+    [
+     0.03662185899236108,
+     2.827830800309296
+    ],
+    [
+     0.026824348531029725,
+     2.8828707821874113
+    ],
+    [
+     0.03662185899236108,
+     2.827830800309296
+    ],
+    [
+     0.016743579200015485,
+     2.8828707821874113
+    ],
+    [
+     0.02644360280341231,
+     2.827830800309296
+    ]
+   ],
+   "inputs": {},
+   "name": "swap rate of an overnight index"
+  },
+  {
+   "expected": [
+    "number of swaption expiries (2) is differnt from number of swaption tenors (1)",
+    "need at least one swaption expiry to calibrate numeraire",
+    "need at least one caplet expiry to calibrate numeraire",
+    "swaption expiry (September 16th, 2016) occurs more than once in calibration set",
+    "caplet expiry (September 16th, 2016) occurs more than once in calibration set",
+    "Only one of KahaleSmile, SabrSmile and CustomSmilecan be specified at the same time",
+    "At least one grid point (0) for the state process discretization must be given",
+    "Multiple of standard deviations covered by state process discretization (-1.5) must be positive",
+    "Number of gauss hermite integration points (0) must be positive",
+    "Digital gap (0) must be positive",
+    "Market rate accuracy (-1e-07) must be positive",
+    "If Kahale extrapolation is used, the lower rate bound (0.01) must be zero.",
+    "Lower rate bound (3) must be strictly less than upper rate bound (2)",
+    "missing CustomSmileFactoy"
+   ],
+   "inputs": {},
+   "name": "markov functional, messages"
+  },
+  {
+   "expected": {
+    "trace": "Markov functional model trace output \nModel settings\nGrid points y        : 8\nStd devs y           : 7\nLower rate bound     : 0\nUpper rate bound     : 2\nGauss Hermite points : 8\nDigital gap          : 1e-05\nAdjustments          : Kahale SmileExp \nSmile moneyness checkpoints: 0.5;0.8;1;1.25;1.75\n\nMessages:\ninitializing\nupdating times\nupdating smiles\nupdating numeraire tabulation\n\nYield termstructure fit:\nexpiry;tenor;atm;annuity;digitalAdj;ytsAdj;marketzerorate;modelzerorate;diff(bp)\nSeptember 16th, 2016;2Y;0.03045476183401149;1.865393011818663;1;1;0.02999999999999991;0.03000014900369976;-0.00149003699843886\nSeptember 18th, 2017;1Y;0.03045474463736802;0.91863098357952;1;1;0.03000000000000003;0.02999997699098529;0.0002300901474558414\n\nVolatility smile fit:\nstrike(September 16th, 2016/2Y);marketCallRaw(September 16th, 2016/2Y;marketCall(September 16th, 2016/2Y);modelCall(September 16th, 2016/2Y);marketPutRaw(September 16th, 2016/2Y);marketPut(September 16th, 2016/2Y);modelPut(September 16th, 2016/2Y);marketVega(September 16th, 2016/2Y);strike(September 18th, 2017/1Y);marketCallRaw(September 18th, 2017/1Y;marketCall(September 18th, 2017/1Y);modelCall(September 18th, 2017/1Y);marketPutRaw(September 18th, 2017/1Y);marketPut(September 18th, 2017/1Y);modelPut(September 18th, 2017/1Y);marketVega(September 18th, 2017/1Y)\n0;0.05681009990176678;0.05681009990176636;0.05681005843639673;0;0;0;0;0;0.02797667202088849;0.02797667202088829;0.02797656321798228;0;0;0;0\n0.01522738091700574;0.02840559658136671;0.02840559658136671;0.02840530725130597;5.466304833259109e-07;5.466304833259109e-07;7.366218808838116e-07;4.00071349637478e-07;0.01522737231868401;0.0140015081236993;0.0140015081236993;0.01400286660864817;1.317211325504846e-05;1.317211325504846e-05;1.821855315428094e-05;5.564936799736671e-06\n0.02436380946720919;0.01203871374904794;0.01203871374904794;0.01197145704276136;0.0006766937686945845;0.0006766937686945845;0.0006542230060276167;0.0001085738651842861;0.02436379570989441;0.006461964116789665;0.006461964116789665;0.006485114804710472;0.0008666297126119665;0.0008666297126119665;0.000908083865558257;0.0001027291642393702\n0.03045476183401149;0.004531420893501872;0.004531420893501872;0.004432555429419535;0.004531420893501872;0.004531420893501872;0.004426328571429276;0.0002258147507414505;0.03045474463736802;0.003152753492283601;0.003152753492283601;0.003123182607271941;0.003152753492283601;0.003152753492283601;0.003117369916911259;0.0001565852607660673\n0.03806845229251436;0.0008458672108682325;0.0008458672108682325;0.0009295682658091105;0.01504839218630993;0.01504839218630993;0.01508831810001321;0.0001357173314803576;0.03806843079671002;0.001083287140764958;0.001083287140764958;0.001004919390057544;0.008077455145987083;0.008077455145987083;0.007929234501079001;0.0001284114552992127\n0.0532958332095201;1.162832821775135e-05;1.162832821775135e-05;1.405965664008562e-05;0.04261920325454283;0.04261920325454283;0.04261804974609697;6.023061499245915e-06;0.05329580311539403;9.459099443341228e-05;9.459099443341226e-05;0.0001147028506775305;0.02107709501009978;0.02107709501009978;0.02108065407155905;2.949167261034242e-05\n"
+   },
+   "inputs": {
+    "adjustments": 48,
+    "checkpoints": [
+     0.5,
+     0.8,
+     1.0,
+     1.25,
+     1.75
+    ],
+    "gap": 1e-05,
+    "grid": 8,
+    "std devs": 7.0,
+    "upper": 2.0
+   },
+   "name": "markov functional, trace, kahale"
+  },
+  {
+   "expected": {
+    "trace": "Markov functional model trace output \nModel settings\nGrid points y        : 8\nStd devs y           : 7\nLower rate bound     : 0\nUpper rate bound     : 2\nGauss Hermite points : 8\nDigital gap          : 1e-05\nAdjustments          : Digitals Yts FlatPayoffExt NoPayoffExt SmileExp \nSmile moneyness checkpoints: 0.7;0.9;1;1.2;1.5\n\nMessages:\ninitializing\nupdating times\nupdating smiles\nupdating numeraire tabulation\n\nYield termstructure fit:\nexpiry;tenor;atm;annuity;digitalAdj;ytsAdj;marketzerorate;modelzerorate;diff(bp)\nSeptember 16th, 2016;2Y;0.03045476183401149;1.865393011818663;1.000000776502836;1.000001955488839;0.02999999999999991;0.02999999999700873;2.991183689626808e-08\nSeptember 18th, 2017;1Y;0.03045474463736802;0.91863098357952;1.000000000002514;1.000001443736196;0.03000000000000003;0.02999999999847483;1.525200105101376e-08\n\nVolatility smile fit:\nstrike(September 16th, 2016/2Y);marketCallRaw(September 16th, 2016/2Y;marketCall(September 16th, 2016/2Y);modelCall(September 16th, 2016/2Y);marketPutRaw(September 16th, 2016/2Y);marketPut(September 16th, 2016/2Y);modelPut(September 16th, 2016/2Y);marketVega(September 16th, 2016/2Y);strike(September 18th, 2017/1Y);marketCallRaw(September 18th, 2017/1Y;marketCall(September 18th, 2017/1Y);modelCall(September 18th, 2017/1Y);marketPutRaw(September 18th, 2017/1Y);marketPut(September 18th, 2017/1Y);modelPut(September 18th, 2017/1Y);marketVega(September 18th, 2017/1Y)\n0;0.05681009990176678;0.05681009990176678;0.05680822405302473;0;0;0;0;0;0.02797667202088849;0.02797667202088849;0.02797520123358031;0;0;0;0\n0.02131833328380804;0.0171850369162867;0.0171850369162867;0.01714449283110922;0.0001420069457566634;0.0001420069457566634;0.0001357932423230634;3.868723312507456e-05;0.02131832124615761;0.008720460631918338;0.008720460631918338;0.00871666613616264;0.0003274590256517915;0.0003274590256517915;0.000342266088259049;5.934756106694865e-05\n0.02740928565061034;0.007725085211965702;0.007725085211965702;0.007836051055110468;0.002044075221789025;0.002044075221789025;0.002175419015970007;0.000186541431471772;0.02740927017363122;0.004596949689812516;0.004596949689812516;0.004616017485289644;0.001799282487723667;0.001799282487723667;0.0018260715032045;0.000138632163432243\n0.03045476183401149;0.004531420893501872;0.004531420893501872;0.004431680171746607;0.004531420893501872;0.004531420893501872;0.004427583046680311;0.0002258147507414505;0.03045474463736802;0.003152753492283601;0.003152753492283601;0.003122618025712645;0.003152753492283601;0.003152753492283601;0.003118281167884541;0.0001565852607660673\n0.03654571420081378;0.001224348950877648;0.001224348950877648;0.001203571580893995;0.012586368931231;0.012586368931231;0.01250091325087211;0.0001634482887969937;0.03654569356484162;0.001357162774319553;0.001357162774319553;0.001317993018230887;0.006952497178497252;0.006952497178497252;0.006854424038738206;0.000139470701146331\n0.04568214275101723;0.0001103167195801795;0.0001103167195801795;0.0001281360481123761;0.02851536667046356;0.02851536667046356;0.02852224139009792;3.562465403985464e-05;0.04568211695605202;0.0003303970275538566;0.0003303970275538566;0.0003472562214434943;0.0143187330379981;0.0143187330379981;0.01431024598472009;6.892551106366033e-05\n"
+   },
+   "inputs": {
+    "adjustments": 47,
+    "checkpoints": [
+     0.7,
+     0.9,
+     1.0,
+     1.2,
+     1.5
+    ],
+    "gap": 1e-05,
+    "grid": 8,
+    "std devs": 7.0,
+    "upper": 2.0
+   },
+   "name": "markov functional, trace, adjusted"
+  },
+  {
+   "expected": {
+    "trace": "Markov functional model trace output \nModel settings\nGrid points y        : 8\nStd devs y           : 3\nLower rate bound     : 0\nUpper rate bound     : 0.1\nGauss Hermite points : 8\nDigital gap          : 0.001\nAdjustments          : \nSmile moneyness checkpoints: 0.7;0.9;1.1;1.3\n\nMessages:\ninitializing\nupdating times\nupdating smiles\nupdating numeraire tabulation\n\nYield termstructure fit:\nexpiry;tenor;atm;annuity;digitalAdj;ytsAdj;marketzerorate;modelzerorate;diff(bp)\nSeptember 16th, 2016;2Y;0.03045476183401149;1.865393011818663;1;1;0.02999999999999991;0.03000242916954244;-0.0242916954252409\nSeptember 18th, 2017;1Y;0.03045474463736802;0.91863098357952;1;1;0.03000000000000003;0.03000124814503431;-0.01248145034275089\n\nVolatility smile fit:\nstrike(September 16th, 2016/2Y);marketCallRaw(September 16th, 2016/2Y;marketCall(September 16th, 2016/2Y);modelCall(September 16th, 2016/2Y);marketPutRaw(September 16th, 2016/2Y);marketPut(September 16th, 2016/2Y);modelPut(September 16th, 2016/2Y);marketVega(September 16th, 2016/2Y);strike(September 18th, 2017/1Y);marketCallRaw(September 18th, 2017/1Y;marketCall(September 18th, 2017/1Y);modelCall(September 18th, 2017/1Y);marketPutRaw(September 18th, 2017/1Y);marketPut(September 18th, 2017/1Y);modelPut(September 18th, 2017/1Y);marketVega(September 18th, 2017/1Y)\n0;0.05681009990176678;0.05681009990176678;0.05677139616771377;0;0;0;0;0;0.02797667202088849;0.02797667202088849;0.02796235621662039;0;0;0;0\n0.02131833328380804;0.0171850369162867;0.0171850369162867;0.01719047098362102;0.0001420069457566634;0.0001420069457566634;0.0001485667952917265;3.868723312507456e-05;0.02131832124615761;0.008720460631918338;0.008720460631918338;0.008708341656495422;0.0003274590256517915;0.0003274590256517915;0.0003187505700786364;5.934756106694865e-05\n0.02740928565061034;0.007725085211965702;0.007725085211965702;0.007713486050743845;0.002044075221789025;0.002044075221789025;0.002035002386499483;0.000186541431471772;0.02740927017363122;0.004596949689812516;0.004596949689812516;0.004612722131661034;0.001799282487723667;0.001799282487723667;0.001815727302921579;0.000138632163432243\n0.03350023801741264;0.002444076938398355;0.002444076938398355;0.0024738151444555;0.008125086928575031;0.008125086928575031;0.008152200097454727;0.0002114798946735232;0.03350021910110482;0.002095580304758439;0.002095580304758439;0.002104580346248508;0.004893247506847288;0.004893247506847288;0.004900715842463758;0.0001551997390988956\n0.03959119038421494;0.0005761220312425333;0.0005761220312425333;0.0005820380943218582;0.01761915200177256;0.01761915200177256;0.01762166014454518;0.0001091595354230065;0.03959116802857843;0.0008606346021897919;0.0008606346021897919;0.0008582093260858652;0.009253636208456347;0.009253636208456347;0.009247485981286673;0.0001163176466622066\n"
+   },
+   "inputs": {
+    "adjustments": 0,
+    "checkpoints": [
+     0.7,
+     0.9,
+     1.1,
+     1.3
+    ],
+    "gap": 0.001,
+    "grid": 8,
+    "std devs": 3.0,
+    "upper": 0.1
+   },
+   "name": "markov functional, trace, rough"
+  },
+  {
+   "expected": {
+    "trace": "Markov functional model trace output \nModel settings\nGrid points y        : 3\nStd devs y           : 1\nLower rate bound     : 0\nUpper rate bound     : 2\nGauss Hermite points : 8\nDigital gap          : 1e-05\nAdjustments          : Digitals \nSmile moneyness checkpoints: 0.7;0.9;1.1;1.3\n\nMessages:\ninitializing\nupdating times\nupdating smiles\nupdating numeraire tabulation\n\nYield termstructure fit:\nexpiry;tenor;atm;annuity;digitalAdj;ytsAdj;marketzerorate;modelzerorate;diff(bp)\nSeptember 16th, 2016;2Y;0.03045476183401149;1.865393011818663;1.192133510009476;1;0.02999999999999991;0.03729814895501814;-72.98148955018225\nSeptember 18th, 2017;1Y;0.03045474463736802;0.91863098357952;1.188573417345006;1;0.03000000000000003;0.03227561928351044;-22.75619283510409\n\nVolatility smile fit:\nstrike(September 16th, 2016/2Y);marketCallRaw(September 16th, 2016/2Y;marketCall(September 16th, 2016/2Y);modelCall(September 16th, 2016/2Y);marketPutRaw(September 16th, 2016/2Y);marketPut(September 16th, 2016/2Y);modelPut(September 16th, 2016/2Y);marketVega(September 16th, 2016/2Y);strike(September 18th, 2017/1Y);marketCallRaw(September 18th, 2017/1Y;marketCall(September 18th, 2017/1Y);modelCall(September 18th, 2017/1Y);marketPutRaw(September 18th, 2017/1Y);marketPut(September 18th, 2017/1Y);modelPut(September 18th, 2017/1Y);marketVega(September 18th, 2017/1Y)\n0;0.05681009990176678;0.05681009990176678;0.04715601944951585;0;0;0;0;0;0.02797667202088849;0.02797667202088849;0.02328244279283838;0;0;0;0\n0.02131833328380804;0.0171850369162867;0.0171850369162867;0.01452151972572273;0.0001420069457566634;0.0001420069457566634;0.01971490876740583;3.868723312507456e-05;0.02131832124615761;0.008720460631918338;0.008720460631918338;0.007346824603547015;0.0003274590256517915;0.0003274590256517915;0.01429712262899691;5.934756106694865e-05\n0.02740928565061034;0.007725085211965702;0.007725085211965702;0.006375851830081272;0.002044075221789025;0.002044075221789025;0.04865751848487752;0.000186541431471772;0.02740927017363122;0.004596949689812516;0.004596949689812516;0.003521597950683603;0.001799282487723667;0.001799282487723667;0.02584165107463901;0.000138632163432243\n0.03350023801741264;0.002444076938398355;0.002444076938398355;0.002746115660628666;0.008125086928575031;0.008125086928575031;0.05705986031176348;0.0002114798946735232;0.03350021910110482;0.002095580304758439;0.002095580304758439;0.004320339508587023;0.004893247506847288;0.004893247506847288;0.02964463988011617;0.0001551997390988956\n0.03959119038421494;0.0005761220312425333;0.0005761220312425333;0;0.01761915200177256;0.01761915200177256;0.06646482619128355;0.0001091595354230065;0.03959116802857843;0.0008606346021897919;0.0008606346021897919;0;0.009253636208456347;0.009253636208456347;0.03417770608751707;0.0001163176466622066\n"
+   },
+   "inputs": {
+    "adjustments": 1,
+    "checkpoints": [
+     0.7,
+     0.9,
+     1.1,
+     1.3
+    ],
+    "gap": 1e-05,
+    "grid": 3,
+    "std devs": 1.0,
+    "upper": 2.0
+   },
+   "name": "markov functional, trace, narrow"
+  },
+  {
+   "expected": {
+    "message": "arbitrage free region must at least contain two points (only index is 3)"
+   },
+   "inputs": {
+    "adjustments": 512,
+    "checkpoints": [
+     0.7,
+     0.9,
+     1.1,
+     1.3
+    ],
+    "gap": 1e-05,
+    "grid": 5,
+    "std devs": 7.0,
+    "upper": 2.0
+   },
+   "name": "markov functional, trace, custom"
+  },
+  {
+   "expected": "model outputs are dirty",
+   "inputs": {},
+   "name": "markov functional, trace of old outputs"
+  },
+  {
+   "expected": {
+    "black price": 1.010570056115606,
+    "coupons": 6,
+    "error": 3.3790381409312156,
+    "error at 0": null,
+    "fair rate": 0.02996188282956734,
+    "fixed rate": 0.029961882829567233,
+    "market value": 0.6751191951168259,
+    "market value at 0": 0.0,
+    "maturity": 43728,
+    "model value": 2.956372705091364,
+    "no engine": "null pricing engine",
+    "start": 42633,
+    "swaption": "null pricing engine",
+    "times": [
+     19,
+     1.0027397260273974,
+     1.0027397260273974,
+     46.2027397260274
+    ],
+    "type": -1
+   },
+   "inputs": {
+    "dates": 0,
+    "overnight": false,
+    "settlement": null,
+    "simple": false,
+    "strike": null
+   },
+   "name": "swaption helper, ibor"
+  },
+  {
+   "expected": {
+    "black price": 0.43528202882485356,
+    "coupons": 6,
+    "error": 0.632168436242496,
+    "error at 0": null,
+    "fair rate": 0.029989041126698153,
+    "fixed rate": 0.04,
+    "market value": 0.1389107433704728,
+    "market value at 0": 0.0,
+    "maturity": 43910,
+    "model value": 0.05109575595667834,
+    "no engine": "null pricing engine",
+    "start": 42814,
+    "swaption": "null pricing engine",
+    "times": [
+     19,
+     1.4986301369863013,
+     1.4986301369863013,
+     55.67945205479452
+    ],
+    "type": 1
+   },
+   "inputs": {
+    "dates": 1,
+    "overnight": false,
+    "settlement": 5,
+    "simple": false,
+    "strike": 0.04
+   },
+   "name": "swaption helper, ibor, settlement"
+  },
+  {
+   "expected": {
+    "black price": 0.08572449487761648,
+    "coupons": 6,
+    "error": 89.287241930408,
+    "error at 0": null,
+    "fair rate": 0.029961816791205888,
+    "fixed rate": 0.02,
+    "market value": 0.011271362098393852,
+    "market value at 0": 0.0,
+    "maturity": 43731,
+    "model value": 1.0176601966629168,
+    "no engine": "null pricing engine",
+    "start": 42634,
+    "swaption": "null pricing engine",
+    "times": [
+     19,
+     1.0054794520547945,
+     1.0054794520547945,
+     46.26575342465753
+    ],
+    "type": -1
+   },
+   "inputs": {
+    "dates": 3,
+    "overnight": false,
+    "settlement": null,
+    "simple": false,
+    "strike": 0.02
+   },
+   "name": "swaption helper, ibor on a holiday"
+  },
+  {
+   "expected": {
+    "black price": 0.08557569502208488,
+    "coupons": 6,
+    "error": 89.31205659883142,
+    "error at 0": null,
+    "fair rate": 0.02996188282956722,
+    "fixed rate": 0.02,
+    "market value": 0.011251642557765663,
+    "market value at 0": 0.0,
+    "maturity": 43728,
+    "model value": 1.0161589795067527,
+    "no engine": "null pricing engine",
+    "start": 42633,
+    "swaption": "null pricing engine",
+    "times": [
+     19,
+     1.0054794520547945,
+     1.0054794520547945,
+     46.21095890410959
+    ],
+    "type": -1
+   },
+   "inputs": {
+    "dates": 3,
+    "overnight": false,
+    "settlement": 0,
+    "simple": false,
+    "strike": 0.02
+   },
+   "name": "swaption helper, ibor on a holiday, settlement"
+  },
+  {
+   "expected": {
+    "black price": 1.0222932314042177,
+    "coupons": 765,
+    "error": 3.451291887694874,
+    "error at 0": null,
+    "fair rate": 0.030302813146766652,
+    "fixed rate": 0.030302813146766645,
+    "market value": 0.6829509536546639,
+    "market value at 0": 0.0,
+    "maturity": 43724,
+    "model value": 3.040014039696483,
+    "no engine": "null pricing engine",
+    "start": 42629,
+    "swaption": "null pricing engine",
+    "times": [
+     1537,
+     1.0027397260273974,
+     1.0027397260273974,
+     3842.5863013698636
+    ],
+    "type": -1
+   },
+   "inputs": {
+    "dates": 0,
+    "overnight": true,
+    "settlement": null,
+    "simple": false,
+    "strike": null
+   },
+   "name": "swaption helper, overnight"
+  },
+  {
+   "expected": {
+    "black price": 0.36671674656412284,
+    "coupons": 765,
+    "error": 12.34290240242949,
+    "error at 0": null,
+    "fair rate": 0.030300398646494135,
+    "fixed rate": 0.025,
+    "market value": 0.13948200073237796,
+    "market value at 0": 0.0,
+    "maturity": 43724,
+    "model value": 1.8610947226677177,
+    "no engine": "null pricing engine",
+    "start": 42629,
+    "swaption": "null pricing engine",
+    "times": [
+     1537,
+     1.0027397260273974,
+     1.0027397260273974,
+     3842.5863013698636
+    ],
+    "type": -1
+   },
+   "inputs": {
+    "dates": 0,
+    "overnight": true,
+    "settlement": null,
+    "simple": true,
+    "strike": 0.025
+   },
+   "name": "swaption helper, overnight, simple"
+  },
+  {
+   "expected": {
+    "black price": 0.5376373835485503,
+    "coupons": 893,
+    "error": 0.6881716199553614,
+    "error at 0": null,
+    "fair rate": 0.030339975750050003,
+    "fixed rate": 0.04,
+    "market value": 0.17868302133621095,
+    "market value at 0": 0.0,
+    "maturity": 44090,
+    "model value": 0.05571843708475226,
+    "no engine": "null pricing engine",
+    "start": 42810,
+    "swaption": "null pricing engine",
+    "times": [
+     1795,
+     1.4986301369863013,
+     1.4986301369863013,
+     5841.356164383564
+    ],
+    "type": 1
+   },
+   "inputs": {
+    "dates": 2,
+    "overnight": true,
+    "settlement": 2,
+    "simple": false,
+    "strike": 0.04
+   },
+   "name": "swaption helper, overnight, dates"
+  },
+  {
+   "expected": {
+    "message": "strike must be positive",
+    "values": [
+     0.0430323640734257,
+     0.0,
+     null,
+     null,
+     0.0,
+     0.09999999999999998,
+     0.7432855067032508,
+     0.0,
+     0.00019783248497051709,
+     0.0030595657859249226,
+     null,
+     null,
+     0.09490065584729113,
+     0.0,
+     -5.574964318313946e-13,
+     1.153778603683541
+    ]
+   },
+   "inputs": {},
+   "name": "CIR, options"
+  },
+  {
+   "expected": {
+    "message": "strike must be positive",
+    "values": [
+     0.048842675032805705,
+     0.004837418035959495,
+     null,
+     null,
+     0.0,
+     0.09999999999999998,
+     0.7778495536462601,
+     0.0,
+     0.00011173904748873476,
+     0.0,
+     null,
+     null,
+     0.09512294245007158,
+     0.0,
+     -6.440922014488981e-13,
+     1.123658065930023
+    ]
+   },
+   "inputs": {},
+   "name": "extended CIR, options"
+  },
+  {
+   "expected": {
+    "Hull-White": 2,
+    "after": 0.039599998853049656,
+    "before": 0.048842675032805705,
+    "extended CIR": 0
+   },
+   "inputs": {},
+   "name": "models and their curve"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/shortrate/shortrate_messages"
+}

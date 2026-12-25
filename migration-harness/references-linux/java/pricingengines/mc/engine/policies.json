@@ -1,0 +1,262 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error estimate": 0.6510079572705793,
+    "exercise probability": {
+     "error": "exerciseProbability not provided"
+    },
+    "value": 6.737784080598147
+   },
+   "inputs": {},
+   "name": "european basket/pseudo"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "error estimate not provided"
+    },
+    "exercise probability": {
+     "error": "exerciseProbability not provided"
+    },
+    "value": 6.583818395958377
+   },
+   "inputs": {},
+   "name": "european basket/low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "exercise probability": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "value": {
+     "error": "sample number <=1, unsufficient"
+    }
+   },
+   "inputs": {},
+   "name": "european basket/one sample"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "exercise probability": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "value": {
+     "error": "chosen random generator policy does not allow an error estimate"
+    }
+   },
+   "inputs": {},
+   "name": "european basket/tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.5562698496605453,
+    "exercise probability": 0.49019607843137253,
+    "value": 7.530800191354901
+   },
+   "inputs": {},
+   "name": "american basket/pseudo"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "error estimate not provided"
+    },
+    "exercise probability": 0.5333333333333333,
+    "value": 8.308429557214426
+   },
+   "inputs": {},
+   "name": "american basket/low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "exercise probability": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "value": {
+     "error": "sample number <=1, unsufficient"
+    }
+   },
+   "inputs": {},
+   "name": "american basket/one sample"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "exercise probability": {
+     "error": "sample number <=1, unsufficient"
+    },
+    "value": {
+     "error": "chosen random generator policy does not allow an error estimate"
+    }
+   },
+   "inputs": {},
+   "name": "american basket/tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.09184049139900972,
+    "exercise probability": {
+     "error": "exerciseProbability not provided"
+    },
+    "value": 1.089225886155358
+   },
+   "inputs": {},
+   "name": "cap/pseudo"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "error estimate not provided"
+    },
+    "exercise probability": {
+     "error": "exerciseProbability not provided"
+    },
+    "value": 1.0105651927368526
+   },
+   "inputs": {},
+   "name": "cap/low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "error estimate not provided"
+    },
+    "exercise probability": {
+     "error": "exerciseProbability not provided"
+    },
+    "value": {
+     "error": "chosen random generator policy does not allow an error estimate"
+    }
+   },
+   "inputs": {},
+   "name": "cap/tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.7733572932954471,
+    "exercise probability": 0.6,
+    "value": 11.415489162248798
+   },
+   "inputs": {},
+   "name": "american/pseudo"
+  },
+  {
+   "expected": {
+    "error estimate": {
+     "error": "error estimate not provided"
+    },
+    "exercise probability": 0.6,
+    "value": 11.164965931573763
+   },
+   "inputs": {},
+   "name": "american/low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": 0.7902088739430239,
+    "exercise probability": 0.8392156862745098,
+    "value": 2.7156575355001227
+   },
+   "inputs": {},
+   "name": "american/digital with control variate"
+  },
+  {
+   "expected": {
+    "adjustedStrike": 15.88146310873761,
+    "dcf": 0.9512294245007139,
+    "expiryTime": 1.0,
+    "fixingTimes": [
+     -1.0,
+     -1.0,
+     0.1643835616438356,
+     0.547945205479452,
+     1.0
+    ],
+    "kStar": 2,
+    "names": [
+     "adjustedStrike",
+     "dcf",
+     "expiryTime",
+     "fixingTimes",
+     "kStar",
+     "prefactor",
+     "s0",
+     "strike",
+     "tauK",
+     "term1",
+     "term2",
+     "xiRightLimit"
+    ],
+    "prefactor": 6.296649075423179,
+    "s0": 100.0,
+    "strike": 100.0,
+    "tauK": [
+     -1.0,
+     -1.0,
+     0.0,
+     0.1643835616438356,
+     0.547945205479452,
+     1.0,
+     1.0
+    ],
+    "term1": 0.01129025090154645,
+    "term2": 0.6440336935288137,
+    "xiRightLimit": 90.0
+   },
+   "inputs": {},
+   "name": "heston/discrete"
+  },
+  {
+   "expected": {
+    "a1": 1.1834319526627217,
+    "a2": 0.5262327416173569,
+    "a3": 4.800699417057322,
+    "a4": 4.827436959317452,
+    "a5": 0.9830571992110452,
+    "dcf": 0.9512294245007139,
+    "exercise": 42628,
+    "expiryTime": 1.0,
+    "names": [
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5",
+     "dcf",
+     "exercise",
+     "expiryTime",
+     "qf",
+     "s0",
+     "strike",
+     "summationCutoff",
+     "term1",
+     "term2",
+     "xiRightLimit"
+    ],
+    "qf": 0.9801986733067554,
+    "s0": 100.0,
+    "strike": 100.0,
+    "summationCutoff": 40,
+    "term1": 0.49274045500775543,
+    "term2": 6.353984464878714,
+    "xiRightLimit": 90.0
+   },
+   "inputs": {},
+   "name": "heston/continuous"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "java/pricingengines/mc/engine/policies"
+}

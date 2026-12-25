@@ -1,0 +1,2610 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "annuity": 0.9405880633643421,
+    "atm": 0.03096989004878085
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "expiry_serial": 46524,
+    "tenor_years": 1
+   },
+   "name": "atm_00"
+  },
+  {
+   "expected": {
+    "annuity": 1.8579133385461812,
+    "atm": 0.030927595672491943
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "expiry_serial": 46524,
+    "tenor_years": 2
+   },
+   "name": "atm_01"
+  },
+  {
+   "expected": {
+    "annuity": 4.429398022779409,
+    "atm": 0.030918381194586304
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "expiry_serial": 46524,
+    "tenor_years": 5
+   },
+   "name": "atm_02"
+  },
+  {
+   "expected": {
+    "annuity": 0.9125613161520112,
+    "atm": 0.030883979470934027
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "expiry_serial": 46888,
+    "tenor_years": 1
+   },
+   "name": "atm_03"
+  },
+  {
+   "expected": {
+    "annuity": 1.7977834500921972,
+    "atm": 0.030883979470934003
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "expiry_serial": 46888,
+    "tenor_years": 2
+   },
+   "name": "atm_04"
+  },
+  {
+   "expected": {
+    "annuity": 4.2973459402132415,
+    "atm": 0.030900634837992613
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "expiry_serial": 46888,
+    "tenor_years": 5
+   },
+   "name": "atm_05"
+  },
+  {
+   "expected": {
+    "annuity": 0.8852221339401861,
+    "atm": 0.030883979470933985
+   },
+   "inputs": {
+    "expiry_period_years": 3,
+    "expiry_serial": 47253,
+    "tenor_years": 1
+   },
+   "name": "atm_06"
+  },
+  {
+   "expected": {
+    "annuity": 1.748550799529672,
+    "atm": 0.030884102543742
+   },
+   "inputs": {
+    "expiry_period_years": 3,
+    "expiry_serial": 47253,
+    "tenor_years": 2
+   },
+   "name": "atm_07"
+  },
+  {
+   "expected": {
+    "annuity": 4.168533464400776,
+    "atm": 0.03090114950798015
+   },
+   "inputs": {
+    "expiry_period_years": 3,
+    "expiry_serial": 47253,
+    "tenor_years": 5
+   },
+   "name": "atm_08"
+  },
+  {
+   "expected": {
+    "option_call": 0.026235132937850503,
+    "option_put": 0.0003497880342654251,
+    "vol": 0.8375563357356484
+   },
+   "inputs": {
+    "strike": 0.005
+   },
+   "name": "smile_00"
+  },
+  {
+   "expected": {
+    "option_call": 0.021600737035079184,
+    "option_put": 0.0007154037944703948,
+    "vol": 0.629360252202428
+   },
+   "inputs": {
+    "strike": 0.01
+   },
+   "name": "smile_01"
+  },
+  {
+   "expected": {
+    "option_call": 0.017237299471089405,
+    "option_put": 0.0013519825987566997,
+    "vol": 0.5259395362546831
+   },
+   "inputs": {
+    "strike": 0.015
+   },
+   "name": "smile_02"
+  },
+  {
+   "expected": {
+    "option_call": 0.013262020063781025,
+    "option_put": 0.0023766331301083425,
+    "vol": 0.46053055573827395
+   },
+   "inputs": {
+    "strike": 0.02
+   },
+   "name": "smile_03"
+  },
+  {
+   "expected": {
+    "option_call": 0.009787095585689177,
+    "option_put": 0.0039016591881996248,
+    "vol": 0.4142798961893055
+   },
+   "inputs": {
+    "strike": 0.025
+   },
+   "name": "smile_04"
+  },
+  {
+   "expected": {
+    "option_call": 0.006890478871238687,
+    "option_put": 0.006004993288797898,
+    "vol": 0.3790735036385086
+   },
+   "inputs": {
+    "strike": 0.03
+   },
+   "name": "smile_05"
+  },
+  {
+   "expected": {
+    "option_call": 0.004604752737116764,
+    "option_put": 0.008719218516275657,
+    "vol": 0.3511078431518118
+   },
+   "inputs": {
+    "strike": 0.035
+   },
+   "name": "smile_06"
+  },
+  {
+   "expected": {
+    "option_call": 0.0029069007477169856,
+    "option_put": 0.01202133557891913,
+    "vol": 0.32799773235815943
+   },
+   "inputs": {
+    "strike": 0.04
+   },
+   "name": "smile_07"
+  },
+  {
+   "expected": {
+    "option_call": 0.0009638696558807358,
+    "option_put": 0.020078236283677803,
+    "vol": 0.29209655387122063
+   },
+   "inputs": {
+    "strike": 0.05
+   },
+   "name": "smile_08"
+  },
+  {
+   "expected": {
+    "option_call": 0.0002469650062365006,
+    "option_put": 0.029361492159094404,
+    "vol": 0.26546687112053735
+   },
+   "inputs": {
+    "strike": 0.06
+   },
+   "name": "smile_09"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.030901941817690962,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.03080194181769105,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.010902031491000953,
+    "option_put_09": 8.08545642536457e-08,
+    "time": 0.08493150684931507,
+    "vol": 0.407779449395842
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.0011461504682072849,
+    "option_put_09": 0.0011197859915974264,
+    "time": 0.08493150684931507,
+    "vol": 0.33212325936036513
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 8.545805311591726e-10,
+    "option_put_09": 0.012688253128219518,
+    "time": 0.08493150684931507,
+    "vol": 0.27565951368084335
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.0,
+    "option_put_09": 0.062188252363979596,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080077,
+    "option_call": 0.0,
+    "option_put_09": 0.42218825236331664,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.03327979806819469,
+    "option_put_09": 0.002123813125251695,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.03319532338632844,
+    "option_put_09": 0.0021377856497096083,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.01833199653487209,
+    "option_put_09": 0.006670699279986166,
+    "time": 5.002739726027397,
+    "vol": 0.5787428181996342
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.012110545766380765,
+    "option_put_09": 0.010971219771363151,
+    "time": 5.002739726027397,
+    "vol": 0.459285813468975
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.006466761612763211,
+    "option_put_09": 0.018491657457604144,
+    "time": 5.002739726027397,
+    "vol": 0.3764362633347653
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.00015723654693028296,
+    "option_put_09": 0.06231322412482057,
+    "time": 5.002739726027397,
+    "vol": 0.24224894170597933
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655415,
+    "option_call": 0.0,
+    "option_put_09": 0.4221718639198338,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_model_EuriborSwapIsdaFixA_60M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.03066733369754804,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.03056733369754803,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.010667435142345048,
+    "option_put_09": 9.152013825711873e-08,
+    "time": 0.08493150684931507,
+    "vol": 0.40429945597996275
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0010176452065315767,
+    "option_put_09": 0.0012152764754117156,
+    "time": 0.08493150684931507,
+    "vol": 0.32835050590668446
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 3.6676713843116444e-10,
+    "option_put_09": 0.012899400001228982,
+    "time": 0.08493150684931507,
+    "vol": 0.27187733278850496
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0,
+    "option_put_09": 0.062399399672105005,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0,
+    "option_put_09": 0.4223993996714321,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.03302837927388409,
+    "option_put_09": 0.0021077034264166566,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.03294373000310384,
+    "option_put_09": 0.002121518819593236,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.018041695274897667,
+    "option_put_09": 0.006619595027778569,
+    "time": 5.002739726027397,
+    "vol": 0.5731568076874746
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.011810118085508458,
+    "option_put_09": 0.01091098360981789,
+    "time": 5.002739726027397,
+    "vol": 0.4535636150222647
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.006198395646527751,
+    "option_put_09": 0.018460419919634524,
+    "time": 5.002739726027397,
+    "vol": 0.370797955979598
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.0001236623164086453,
+    "option_put_09": 0.062493276407354977,
+    "time": 5.002739726027397,
+    "vol": 0.23576680438418604
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066554,
+    "option_call": 0.0,
+    "option_put_09": 0.42238203209895336,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_model_UsdLiborSwapIsdaFixAm_60M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.030901941817690962,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.03080194181769105,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.010902031491000953,
+    "option_put_09": 8.08545642536457e-08,
+    "time": 0.08493150684931507,
+    "vol": 0.40777944939584304
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.0011461504682072849,
+    "option_put_09": 0.0011197859915974264,
+    "time": 0.08493150684931507,
+    "vol": 0.3321232593603637
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 8.545805311591726e-10,
+    "option_put_09": 0.012688253128219518,
+    "time": 0.08493150684931507,
+    "vol": 0.2756595136612458
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.0,
+    "option_put_09": 0.062188252363979596,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030901682070080087,
+    "option_call": 0.0,
+    "option_put_09": 0.42218825236331664,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.03327979806819469,
+    "option_put_09": 0.002123813125251695,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.03319532338632844,
+    "option_put_09": 0.0021377856497096083,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.01833199653487209,
+    "option_put_09": 0.006670699279986166,
+    "time": 5.002739726027397,
+    "vol": 0.5787428181996342
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.012110545766380765,
+    "option_put_09": 0.010971219771363151,
+    "time": 5.002739726027397,
+    "vol": 0.4592858134689749
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.006466761612763211,
+    "option_put_09": 0.018491657457604144,
+    "time": 5.002739726027397,
+    "vol": 0.3764362633347651
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.00015723654693028296,
+    "option_put_09": 0.06231322412482057,
+    "time": 5.002739726027397,
+    "vol": 0.24224894170597983
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030918378817655422,
+    "option_call": 0.0,
+    "option_put_09": 0.4221718639198338,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_none_EuriborSwapIsdaFixA_60M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.03066733369754804,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.03056733369754803,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.010667435142345048,
+    "option_put_09": 9.152013825711873e-08,
+    "time": 0.08493150684931507,
+    "vol": 0.40429945597996275
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0010176452065315767,
+    "option_put_09": 0.0012152764754117156,
+    "time": 0.08493150684931507,
+    "vol": 0.32835050590668446
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 3.6676713843116444e-10,
+    "option_put_09": 0.012899400001228982,
+    "time": 0.08493150684931507,
+    "vol": 0.27187733278850496
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0,
+    "option_put_09": 0.062399399672105005,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.03066707702449338,
+    "option_call": 0.0,
+    "option_put_09": 0.4223993996714321,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.03302837927388409,
+    "option_put_09": 0.0021077034264166566,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.03294373000310384,
+    "option_put_09": 0.002121518819593236,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.018041695274897667,
+    "option_put_09": 0.006619595027778569,
+    "time": 5.002739726027397,
+    "vol": 0.5731568076874747
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.011810118085508458,
+    "option_put_09": 0.01091098360981789,
+    "time": 5.002739726027397,
+    "vol": 0.4535636150222627
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.006198395646527751,
+    "option_put_09": 0.018460419919634524,
+    "time": 5.002739726027397,
+    "vol": 0.37079795597959697
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.0001236623164086453,
+    "option_put_09": 0.062493276407354977,
+    "time": 5.002739726027397,
+    "vol": 0.2357668043841856
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.030684691431066616,
+    "option_call": 0.0,
+    "option_put_09": 0.42238203209895336,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_none_UsdLiborSwapIsdaFixAm_60M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.04653035078242896,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.04643035078242909,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.026530350782453912,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.015530350844018988,
+    "option_put_09": 5.5939810443635454e-11,
+    "time": 0.08493150684931507,
+    "vol": 0.2693852374947934
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.0021233836732048833,
+    "option_put_09": 0.000533740955455877,
+    "time": 0.08493150684931507,
+    "vol": 0.22687765123422302
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.0,
+    "option_put_09": 0.048122684295724236,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.046529769173842245,
+    "option_call": 0.0,
+    "option_put_09": 0.40812268429506177,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.04735032616801817,
+    "option_put_09": 0.0007135694429497237,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.04725624318425131,
+    "option_put_09": 0.0007189070963769679,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.0001
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.02975978200595122,
+    "option_put_09": 0.002882238904205261,
+    "time": 5.002739726027397,
+    "vol": 0.4506230433713982
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.02
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.021527298473626572,
+    "option_put_09": 0.005372809167638663,
+    "time": 5.002739726027397,
+    "vol": 0.36758936246415447
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.031
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.013087872546648735,
+    "option_put_09": 0.010377208162585175,
+    "time": 5.002739726027397,
+    "vol": 0.3068734981743947
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.045
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.000595374927455968,
+    "option_put_09": 0.04863387364814304,
+    "time": 5.002739726027397,
+    "vol": 0.2041976668957086
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.1
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.04655502882224618,
+    "option_call": 0.0,
+    "option_put_09": 0.40809816707573765,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "EuriborSwapIsdaFixA",
+    "strike": 0.5
+   },
+   "name": "default_other_EuriborSwapIsdaFixA_60M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.046088919296569796,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.045988919296569786,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.026088919296595108,
+    "option_put_09": 0.0,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.015088919384446276,
+    "option_put_09": 7.9348402141672e-11,
+    "time": 0.08493150684931507,
+    "vol": 0.26648650973620913
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.0018049726830594935,
+    "option_put_09": 0.0006444671482217302,
+    "time": 0.08493150684931507,
+    "vol": 0.22314860959508367
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.0,
+    "option_put_09": 0.0485199726329941,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.04608834744980592,
+    "option_call": 0.0,
+    "option_put_09": 0.40851997263232104,
+    "time": 0.08493150684931507,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46188,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_1M_6"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.046902743368353664,
+    "option_put_09": 0.0007067921599567212,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_0"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.04680857478447267,
+    "option_put_09": 0.000712052390881154,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.0001
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_1"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.029285052089343278,
+    "option_put_09": 0.002851045110265101,
+    "time": 5.002739726027397,
+    "vol": 0.4462120511872997
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.02
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_2"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.02104288049837527,
+    "option_put_09": 0.0053328785951127135,
+    "time": 5.002739726027397,
+    "vol": 0.36304233187159207
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.031
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_3"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.012613680680818633,
+    "option_put_09": 0.010346481143541617,
+    "time": 5.002739726027397,
+    "vol": 0.30196668674801336
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.045
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_4"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.00048176523750058896,
+    "option_put_09": 0.04892750700819526,
+    "time": 5.002739726027397,
+    "vol": 0.19813108844286953
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.1
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_5"
+  },
+  {
+   "expected": {
+    "atm": 0.046114897247081,
+    "option_call": 0.0,
+    "option_put_09": 0.40849421531539926,
+    "time": 5.002739726027397,
+    "vol": 0.0
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47983,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "strike": 0.5
+   },
+   "name": "default_other_UsdLiborSwapIsdaFixAm_60M_6"
+  },
+  {
+   "expected": {
+    "vol": 0.5625360520634282
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.01,
+    "tenor_years": 2
+   },
+   "name": "swvol_00"
+  },
+  {
+   "expected": {
+    "vol": 0.41552668816015614
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.02,
+    "tenor_years": 2
+   },
+   "name": "swvol_01"
+  },
+  {
+   "expected": {
+    "vol": 0.3426892240665358
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.03,
+    "tenor_years": 2
+   },
+   "name": "swvol_02"
+  },
+  {
+   "expected": {
+    "vol": 0.29691095307339227
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.04,
+    "tenor_years": 2
+   },
+   "name": "swvol_03"
+  },
+  {
+   "expected": {
+    "vol": 0.2651141586198557
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.05,
+    "tenor_years": 2
+   },
+   "name": "swvol_04"
+  },
+  {
+   "expected": {
+    "vol": 0.553172074701864
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.01,
+    "tenor_years": 5
+   },
+   "name": "swvol_05"
+  },
+  {
+   "expected": {
+    "vol": 0.4088844918880013
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.02,
+    "tenor_years": 5
+   },
+   "name": "swvol_06"
+  },
+  {
+   "expected": {
+    "vol": 0.33736142065178804
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.03,
+    "tenor_years": 5
+   },
+   "name": "swvol_07"
+  },
+  {
+   "expected": {
+    "vol": 0.29256071648774845
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.04,
+    "tenor_years": 5
+   },
+   "name": "swvol_08"
+  },
+  {
+   "expected": {
+    "vol": 0.26121299958434574
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.05,
+    "tenor_years": 5
+   },
+   "name": "swvol_09"
+  },
+  {
+   "expected": {
+    "vol": 0.5399044684684412
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.01,
+    "tenor_years": 10
+   },
+   "name": "swvol_10"
+  },
+  {
+   "expected": {
+    "vol": 0.3992983014909462
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.02,
+    "tenor_years": 10
+   },
+   "name": "swvol_11"
+  },
+  {
+   "expected": {
+    "vol": 0.32958015783211125
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.03,
+    "tenor_years": 10
+   },
+   "name": "swvol_12"
+  },
+  {
+   "expected": {
+    "vol": 0.2858771475975751
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.04,
+    "tenor_years": 10
+   },
+   "name": "swvol_13"
+  },
+  {
+   "expected": {
+    "vol": 0.2552284036150202
+   },
+   "inputs": {
+    "expiry_period_years": 1,
+    "strike": 0.05,
+    "tenor_years": 10
+   },
+   "name": "swvol_14"
+  },
+  {
+   "expected": {
+    "vol": 0.629360252202428
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.01,
+    "tenor_years": 2
+   },
+   "name": "swvol_15"
+  },
+  {
+   "expected": {
+    "vol": 0.46053055573827395
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.02,
+    "tenor_years": 2
+   },
+   "name": "swvol_16"
+  },
+  {
+   "expected": {
+    "vol": 0.3790735036385086
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.03,
+    "tenor_years": 2
+   },
+   "name": "swvol_17"
+  },
+  {
+   "expected": {
+    "vol": 0.32799773235815943
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.04,
+    "tenor_years": 2
+   },
+   "name": "swvol_18"
+  },
+  {
+   "expected": {
+    "vol": 0.29209655387122063
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.05,
+    "tenor_years": 2
+   },
+   "name": "swvol_19"
+  },
+  {
+   "expected": {
+    "vol": 0.6194715757819983
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.01,
+    "tenor_years": 5
+   },
+   "name": "swvol_20"
+  },
+  {
+   "expected": {
+    "vol": 0.45402985424255266
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.02,
+    "tenor_years": 5
+   },
+   "name": "swvol_21"
+  },
+  {
+   "expected": {
+    "vol": 0.3734917132005909
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.03,
+    "tenor_years": 5
+   },
+   "name": "swvol_22"
+  },
+  {
+   "expected": {
+    "vol": 0.3230606438107721
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.04,
+    "tenor_years": 5
+   },
+   "name": "swvol_23"
+  },
+  {
+   "expected": {
+    "vol": 0.2879707320399121
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.05,
+    "tenor_years": 5
+   },
+   "name": "swvol_24"
+  },
+  {
+   "expected": {
+    "vol": 0.6030462936263626
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.01,
+    "tenor_years": 10
+   },
+   "name": "swvol_25"
+  },
+  {
+   "expected": {
+    "vol": 0.4424223597652551
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.02,
+    "tenor_years": 10
+   },
+   "name": "swvol_26"
+  },
+  {
+   "expected": {
+    "vol": 0.3641300073392193
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.03,
+    "tenor_years": 10
+   },
+   "name": "swvol_27"
+  },
+  {
+   "expected": {
+    "vol": 0.3153769636535379
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.04,
+    "tenor_years": 10
+   },
+   "name": "swvol_28"
+  },
+  {
+   "expected": {
+    "vol": 0.2814808611497234
+   },
+   "inputs": {
+    "expiry_period_years": 2,
+    "strike": 0.05,
+    "tenor_years": 10
+   },
+   "name": "swvol_29"
+  },
+  {
+   "expected": {
+    "vol": 0.8496327289512998
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.01,
+    "tenor_years": 2
+   },
+   "name": "swvol_30"
+  },
+  {
+   "expected": {
+    "vol": 0.5884761895104983
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.02,
+    "tenor_years": 2
+   },
+   "name": "swvol_31"
+  },
+  {
+   "expected": {
+    "vol": 0.4751270454994894
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.03,
+    "tenor_years": 2
+   },
+   "name": "swvol_32"
+  },
+  {
+   "expected": {
+    "vol": 0.40758447923445357
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.04,
+    "tenor_years": 2
+   },
+   "name": "swvol_33"
+  },
+  {
+   "expected": {
+    "vol": 0.3613325611962054
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.05,
+    "tenor_years": 2
+   },
+   "name": "swvol_34"
+  },
+  {
+   "expected": {
+    "vol": 0.8331268011803638
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.01,
+    "tenor_years": 5
+   },
+   "name": "swvol_35"
+  },
+  {
+   "expected": {
+    "vol": 0.578762568988001
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.02,
+    "tenor_years": 5
+   },
+   "name": "swvol_36"
+  },
+  {
+   "expected": {
+    "vol": 0.467803270665273
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.03,
+    "tenor_years": 5
+   },
+   "name": "swvol_37"
+  },
+  {
+   "expected": {
+    "vol": 0.4014271718489381
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.04,
+    "tenor_years": 5
+   },
+   "name": "swvol_38"
+  },
+  {
+   "expected": {
+    "vol": 0.355877398305514
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.05,
+    "tenor_years": 5
+   },
+   "name": "swvol_39"
+  },
+  {
+   "expected": {
+    "vol": 0.8033043819572889
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.01,
+    "tenor_years": 10
+   },
+   "name": "swvol_40"
+  },
+  {
+   "expected": {
+    "vol": 0.5608881330464622
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.02,
+    "tenor_years": 10
+   },
+   "name": "swvol_41"
+  },
+  {
+   "expected": {
+    "vol": 0.4540974904959318
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.03,
+    "tenor_years": 10
+   },
+   "name": "swvol_42"
+  },
+  {
+   "expected": {
+    "vol": 0.3903559460473403
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.04,
+    "tenor_years": 10
+   },
+   "name": "swvol_43"
+  },
+  {
+   "expected": {
+    "vol": 0.34647319449709285
+   },
+   "inputs": {
+    "expiry_period_years": 5,
+    "strike": 0.05,
+    "tenor_years": 10
+   },
+   "name": "swvol_44"
+  },
+  {
+   "expected": {
+    "atm": 0.030883979470933794,
+    "fixing": 46266,
+    "months": 12,
+    "vol": 0.4159823329786071
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_00"
+  },
+  {
+   "expected": {
+    "atm": 0.030883979470933794,
+    "fixing": 46266,
+    "months": 12,
+    "vol": 0.29823890836908
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_01"
+  },
+  {
+   "expected": {
+    "atm": 0.030774453408294666,
+    "fixing": 46266,
+    "months": 18,
+    "vol": 0.41358986118074337
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_02"
+  },
+  {
+   "expected": {
+    "atm": 0.030774453408294666,
+    "fixing": 46266,
+    "months": 18,
+    "vol": 0.29611733032656257
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_03"
+  },
+  {
+   "expected": {
+    "atm": 0.030908541597703204,
+    "fixing": 46266,
+    "months": 84,
+    "vol": 0.40426035329344023
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_04"
+  },
+  {
+   "expected": {
+    "atm": 0.030908541597703204,
+    "fixing": 46266,
+    "months": 84,
+    "vol": 0.2900708238479896
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_EuriborSwapIsdaFixA_05"
+  },
+  {
+   "expected": {
+    "atm": 0.03096989004878075,
+    "fixing": 46524,
+    "months": 12,
+    "vol": 0.4179490769317462
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_06"
+  },
+  {
+   "expected": {
+    "atm": 0.03096989004878075,
+    "fixing": 46524,
+    "months": 12,
+    "vol": 0.2984960430451245
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_07"
+  },
+  {
+   "expected": {
+    "atm": 0.030947100415174743,
+    "fixing": 46524,
+    "months": 18,
+    "vol": 0.4160359740450936
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_08"
+  },
+  {
+   "expected": {
+    "atm": 0.030947100415174743,
+    "fixing": 46524,
+    "months": 18,
+    "vol": 0.29668907016809787
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_09"
+  },
+  {
+   "expected": {
+    "atm": 0.03090928807154854,
+    "fixing": 46524,
+    "months": 84,
+    "vol": 0.40466824415765723
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_10"
+  },
+  {
+   "expected": {
+    "atm": 0.03090928807154854,
+    "fixing": 46524,
+    "months": 84,
+    "vol": 0.2897225899866214
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_EuriborSwapIsdaFixA_11"
+  },
+  {
+   "expected": {
+    "atm": 0.03088397947093416,
+    "fixing": 47507,
+    "months": 12,
+    "vol": 0.5584966596485792
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_12"
+  },
+  {
+   "expected": {
+    "atm": 0.03088397947093416,
+    "fixing": 47507,
+    "months": 12,
+    "vol": 0.3914732176245333
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_13"
+  },
+  {
+   "expected": {
+    "atm": 0.03071691060091547,
+    "fixing": 47507,
+    "months": 18,
+    "vol": 0.554345229842846
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_14"
+  },
+  {
+   "expected": {
+    "atm": 0.03071691060091547,
+    "fixing": 47507,
+    "months": 18,
+    "vol": 0.3878846880944555
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_15"
+  },
+  {
+   "expected": {
+    "atm": 0.030907793207617693,
+    "fixing": 47507,
+    "months": 84,
+    "vol": 0.5401784956282432
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_16"
+  },
+  {
+   "expected": {
+    "atm": 0.030907793207617693,
+    "fixing": 47507,
+    "months": 84,
+    "vol": 0.37906680845319285
+   },
+   "inputs": {
+    "index": "EuriborSwapIsdaFixA",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_EuriborSwapIsdaFixA_17"
+  },
+  {
+   "expected": {
+    "atm": 0.030647206933959593,
+    "fixing": 46266,
+    "months": 12,
+    "vol": 0.41265694890583093
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_00"
+  },
+  {
+   "expected": {
+    "atm": 0.030647206933959593,
+    "fixing": 46266,
+    "months": 12,
+    "vol": 0.2941545677696199
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_01"
+  },
+  {
+   "expected": {
+    "atm": 0.030620065884025417,
+    "fixing": 46266,
+    "months": 18,
+    "vol": 0.4114345492602315
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_02"
+  },
+  {
+   "expected": {
+    "atm": 0.030620065884025417,
+    "fixing": 46266,
+    "months": 18,
+    "vol": 0.2931988490754518
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_03"
+  },
+  {
+   "expected": {
+    "atm": 0.03066058797596815,
+    "fixing": 46266,
+    "months": 84,
+    "vol": 0.4007221475247849
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_04"
+  },
+  {
+   "expected": {
+    "atm": 0.03066058797596815,
+    "fixing": 46266,
+    "months": 84,
+    "vol": 0.28579947634315617
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 0.3
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_05"
+  },
+  {
+   "expected": {
+    "atm": 0.030735039551071847,
+    "fixing": 46524,
+    "months": 12,
+    "vol": 0.414354244548498
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_06"
+  },
+  {
+   "expected": {
+    "atm": 0.030735039551071847,
+    "fixing": 46524,
+    "months": 12,
+    "vol": 0.29483707448821533
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_07"
+  },
+  {
+   "expected": {
+    "atm": 0.030789572719920714,
+    "fixing": 46524,
+    "months": 18,
+    "vol": 0.41365901885947826
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_08"
+  },
+  {
+   "expected": {
+    "atm": 0.030789572719920714,
+    "fixing": 46524,
+    "months": 18,
+    "vol": 0.2943060260317041
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_09"
+  },
+  {
+   "expected": {
+    "atm": 0.030675801585352526,
+    "fixing": 46524,
+    "months": 84,
+    "vol": 0.4014365424900186
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_10"
+  },
+  {
+   "expected": {
+    "atm": 0.030675801585352526,
+    "fixing": 46524,
+    "months": 84,
+    "vol": 0.28615155607371084
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 1.0
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_11"
+  },
+  {
+   "expected": {
+    "atm": 0.030647195467121146,
+    "fixing": 47507,
+    "months": 12,
+    "vol": 0.5533200775572411
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_12"
+  },
+  {
+   "expected": {
+    "atm": 0.030647195467121146,
+    "fixing": 47507,
+    "months": 12,
+    "vol": 0.38579437837966996
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.0,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_13"
+  },
+  {
+   "expected": {
+    "atm": 0.030564507725373807,
+    "fixing": 47507,
+    "months": 18,
+    "vol": 0.5510351707698365
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_14"
+  },
+  {
+   "expected": {
+    "atm": 0.030564507725373807,
+    "fixing": 47507,
+    "months": 18,
+    "vol": 0.38425018250477405
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 1.49,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_15"
+  },
+  {
+   "expected": {
+    "atm": 0.030670834758739225,
+    "fixing": 47507,
+    "months": 84,
+    "vol": 0.5351430771257168
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.02,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_16"
+  },
+  {
+   "expected": {
+    "atm": 0.030670834758739225,
+    "fixing": 47507,
+    "months": 84,
+    "vol": 0.3738136036514751
+   },
+   "inputs": {
+    "index": "UsdLiborSwapIsdaFixAm",
+    "length": 7.0,
+    "strike": 0.04,
+    "time": 3.7
+   },
+   "name": "surface_UsdLiborSwapIsdaFixAm_17"
+  },
+  {
+   "expected": {
+    "error": "cannot calculate ATM without a BlackCapFloorEngine or BachelierCapFloorEngine"
+   },
+   "inputs": {},
+   "name": "ibor_constructor"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/volatility/gaussian1d_vol"
+}

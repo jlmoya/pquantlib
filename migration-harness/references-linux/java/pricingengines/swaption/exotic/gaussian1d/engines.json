@@ -1,0 +1,1386 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "npv": 0.07170084363520389,
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7475780958424855,
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/plain/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.33392801237484815,
+    "underlying": 0.24226488391299225
+   },
+   "inputs": {},
+   "name": "float/cms/payer/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03713138950439559,
+    "underlying": -1.5979861180636183
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4088742102357352
+   },
+   "inputs": {},
+   "name": "step/payer/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.0224738440354373
+   },
+   "inputs": {},
+   "name": "step/payer/plain/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.07170225989653786,
+    "underlying": -0.44833141040372615
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7475794014626564,
+    "underlying": -0.44833141040372615
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/flat/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.3339287976425206,
+    "underlying": 0.24226617269758205
+   },
+   "inputs": {},
+   "name": "float/cms/payer/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.037131470316065576,
+    "underlying": -1.597983089919788
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4088607657432528
+   },
+   "inputs": {},
+   "name": "step/payer/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.022459759460443
+   },
+   "inputs": {},
+   "name": "step/payer/flat/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.07173749072223463,
+    "underlying": -0.4482359261479225
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7476195083952112,
+    "underlying": -0.4482359261479225
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/cut/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.333932441678978,
+    "underlying": 0.24227231758649442
+   },
+   "inputs": {},
+   "name": "float/cms/payer/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03713166543449305,
+    "underlying": -1.5979686979521173
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4088407510584702
+   },
+   "inputs": {},
+   "name": "step/payer/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.0224380748152795
+   },
+   "inputs": {},
+   "name": "step/payer/cut/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.058491641514559344,
+    "underlying": -0.4595252411881225
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.6956079177190791,
+    "underlying": -0.4595252411881225
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/spread/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.2901616500684986,
+    "underlying": 0.18945367492510093
+   },
+   "inputs": {},
+   "name": "float/cms/payer/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.031019863681546647,
+    "underlying": -1.5423797075577994
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.3598472958363872
+   },
+   "inputs": {},
+   "name": "step/payer/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.957852895376509
+   },
+   "inputs": {},
+   "name": "step/payer/spread/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.07526292980836767,
+    "underlying": -0.44516231670438566
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.761240930635489,
+    "underlying": -0.44516231670438566
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/curve/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.3461135502209323,
+    "underlying": 0.25629580797600215
+   },
+   "inputs": {},
+   "name": "float/cms/payer/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03877541482624623,
+    "underlying": -1.6121889707483885
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4213976093759042
+   },
+   "inputs": {},
+   "name": "step/payer/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.0389694302845993
+   },
+   "inputs": {},
+   "name": "step/payer/curve/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.07170084363520389,
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7475780958424855,
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/today/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.33392801237484815,
+    "underlying": 0.24226488391299225
+   },
+   "inputs": {},
+   "name": "float/cms/payer/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03713138950439559,
+    "underlying": -1.5979861180636183
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.07170084363520389,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.6210290064514594,
+     0.37896927364034155
+    ],
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7475780958424855,
+    "probabilities": [
+     0.06087721270057894,
+     0.0,
+     0.9391211546439109,
+     0.0
+    ],
+    "underlying": -0.4483356201526392
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/naive/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.33392801237484815,
+    "probabilities": [
+     0.8234127276483729,
+     0.0,
+     0.088114453861729,
+     0.08532624780758104
+    ],
+    "underlying": 0.24226488391299225
+   },
+   "inputs": {},
+   "name": "float/cms/payer/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03713138950439559,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.11608638849118276,
+     0.8839118916006168
+    ],
+    "underlying": -1.5979861180636183
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4088742102357352,
+    "probabilities": [
+     0.3784781029063522,
+     0.032713851431597066,
+     0.024670245697769187,
+     0.5683312101958677
+    ]
+   },
+   "inputs": {},
+   "name": "step/payer/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.0224738440354373,
+    "probabilities": [
+     0.3784781029063522,
+     0.0046576914656490925,
+     0.1338632340622082,
+     0.4845884898918372
+    ]
+   },
+   "inputs": {},
+   "name": "step/payer/naive/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.06164479846262645,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.0,
+     0.7811783370657064,
+     0.1594481327250588
+    ],
+    "underlying": -0.45694165975131246
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.7081714215268076,
+    "probabilities": [
+     0.02319348373410171,
+     0.0,
+     0.9184822303080422,
+     0.0
+    ],
+    "underlying": -0.45694165975131246
+   },
+   "inputs": {},
+   "name": "float/ibor/payer/digital/rebated"
+  },
+  {
+   "expected": {
+    "npv": 0.2992739336389734,
+    "probabilities": [
+     0.0,
+     0.44838481978997774,
+     0.0,
+     0.21308946138751617,
+     0.28675663187778055
+    ],
+    "underlying": 0.20217454723846406
+   },
+   "inputs": {},
+   "name": "float/cms/payer/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 0.03248055404218921,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.0,
+     0.19728190012840122,
+     0.7477245313873774
+    ],
+    "underlying": -1.5562023500663775
+   },
+   "inputs": {},
+   "name": "float/cms spread/payer/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.3719325339103703,
+    "probabilities": [
+     0.5302525453295381,
+     0.053014927965668264,
+     0.038900491982789685,
+     0.35308206843150575
+    ]
+   },
+   "inputs": {},
+   "name": "step/payer/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.9737922398056647,
+    "probabilities": [
+     0.5302525453295381,
+     0.009979461559444397,
+     0.17216495703905063,
+     0.2583937119793328
+    ]
+   },
+   "inputs": {},
+   "name": "step/payer/digital/rebated"
+  },
+  {
+   "expected": {
+    "npv": 19.355378183233338,
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.884704108373,
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/plain/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.203610007576556,
+    "underlying": -0.2422720638222163
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.5101111108659624,
+    "underlying": 1.5979716515938824
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.1151501779976616
+   },
+   "inputs": {},
+   "name": "step/receiver/plain/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.5367959342362283
+   },
+   "inputs": {},
+   "name": "step/receiver/plain/rebated"
+  },
+  {
+   "expected": {
+    "npv": 19.355506340453562,
+    "underlying": 0.44833141040372615
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.88483048402195,
+    "underlying": 0.44833141040372615
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/flat/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.203618753040277,
+    "underlying": -0.24226617269758205
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.5101239514727696,
+    "underlying": 1.597983089919788
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.1151502049164062
+   },
+   "inputs": {},
+   "name": "step/receiver/flat/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.5367959647746063
+   },
+   "inputs": {},
+   "name": "step/receiver/flat/rebated"
+  },
+  {
+   "expected": {
+    "npv": 19.35536359901615,
+    "underlying": 0.4482359261479225
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.884689718656283,
+    "underlying": 0.4482359261479225
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/cut/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.2036095721559377,
+    "underlying": -0.24227231758649442
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.510108399688352,
+    "underlying": 1.5979686979521173
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.1151494213648991
+   },
+   "inputs": {},
+   "name": "step/receiver/cut/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.5367952096026098
+   },
+   "inputs": {},
+   "name": "step/receiver/cut/rebated"
+  },
+  {
+   "expected": {
+    "npv": 18.234191285814624,
+    "underlying": 0.4594433234261268
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 17.782146025885616,
+    "underlying": 0.4594433234261268
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/spread/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.14703821878884,
+    "underlying": -0.18946062476565614
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.3768728446883887,
+    "underlying": 1.5423658904437962
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.038532065380947
+   },
+   "inputs": {},
+   "name": "step/receiver/spread/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4484367656722912
+   },
+   "inputs": {},
+   "name": "step/receiver/spread/rebated"
+  },
+  {
+   "expected": {
+    "npv": 19.646241019004062,
+    "underlying": 0.4450741320809724
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 19.17083659104921,
+    "underlying": 0.4450741320809724
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/curve/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.2180896028474646,
+    "underlying": -0.2563030455811029
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.544590713642516,
+    "underlying": 1.612174423837209
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.1351955811681713
+   },
+   "inputs": {},
+   "name": "step/receiver/curve/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.5598458938247521
+   },
+   "inputs": {},
+   "name": "step/receiver/curve/rebated"
+  },
+  {
+   "expected": {
+    "npv": 19.355378183233338,
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.884704108373,
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/today/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.203610007576556,
+    "underlying": -0.2422720638222163
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.5101111108659624,
+    "underlying": 1.5979716515938824
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/today/simple"
+  },
+  {
+   "expected": {
+    "npv": 19.355378183233338,
+    "probabilities": [
+     0.0,
+     0.9999988533942055,
+     0.0,
+     0.0
+    ],
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.884704108373,
+    "probabilities": [
+     0.0,
+     0.9999988533942055,
+     0.0,
+     0.0
+    ],
+    "underlying": 0.4482487297228921
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/naive/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.203610007576556,
+    "probabilities": [
+     0.0,
+     0.9999988533942055,
+     0.0,
+     0.0
+    ],
+    "underlying": -0.2422720638222163
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.5101111108659624,
+    "probabilities": [
+     0.3784781029063522,
+     0.6215210759617884,
+     0.0,
+     0.0
+    ],
+    "underlying": 1.5979716515938824
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.1151501779976616,
+    "probabilities": [
+     0.3784781029063522,
+     0.28145216781654475,
+     0.17928580299868316,
+     0.15963202871932639
+    ]
+   },
+   "inputs": {},
+   "name": "step/receiver/naive/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.5367959342362283,
+    "probabilities": [
+     0.6215218970936478,
+     0.03791143383535094,
+     0.2871078369001517,
+     0.05282078190352214
+    ]
+   },
+   "inputs": {},
+   "name": "step/receiver/naive/rebated"
+  },
+  {
+   "expected": {
+    "npv": 18.50839430741835,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.9607459920500566,
+     0.0,
+     0.0
+    ],
+    "underlying": 0.45694165975131246
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 18.0518041888426,
+    "probabilities": [
+     0.0,
+     0.9607459920500566,
+     0.0,
+     0.0
+    ],
+    "underlying": 0.45694165975131246
+   },
+   "inputs": {},
+   "name": "float/ibor/receiver/digital/rebated"
+  },
+  {
+   "expected": {
+    "npv": 1.160988282988313,
+    "probabilities": [
+     0.0,
+     0.0,
+     0.9607459920500566,
+     0.0,
+     0.0
+    ],
+    "underlying": -0.20217454723846406
+   },
+   "inputs": {},
+   "name": "float/cms/receiver/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 2.4095685980237573,
+    "probabilities": [
+     0.0,
+     0.22677155593879278,
+     0.7334236554601036,
+     0.0,
+     0.0
+    ],
+    "underlying": 1.5562023500663775
+   },
+   "inputs": {},
+   "name": "float/cms spread/receiver/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.0571650632304173,
+    "probabilities": [
+     0.22677155593879278,
+     0.1956287383594428,
+     0.18274638747243313,
+     0.33274424139740805
+    ]
+   },
+   "inputs": {},
+   "name": "step/receiver/digital/simple"
+  },
+  {
+   "expected": {
+    "npv": 1.4699643933559048,
+    "probabilities": [
+     0.44838481978997774,
+     0.019677088558917456,
+     0.3344585694154745,
+     0.1488112439659416
+    ]
+   },
+   "inputs": {},
+   "name": "step/receiver/digital/rebated"
+  },
+  {
+   "expected": {
+    "error": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dFloatFloatSwaptionEngine"
+   },
+   "inputs": {},
+   "name": "refused/float/par yield"
+  },
+  {
+   "expected": {
+    "error": "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dNonstandardSwaptionEngine"
+   },
+   "inputs": {},
+   "name": "refused/step/par yield"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/naive/payer/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/naive/payer/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/naive/payer/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/naive/payer/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/naive/receiver/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/naive/receiver/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/naive/receiver/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454503045622392,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.030454486860692884,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43726,
+     "nominal": 1.0,
+     "rate": 0.03045214003108034,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/naive/receiver/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43759,
+     "nominal": 88.32952014487246,
+     "rate": 0.03154190678916543,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43970,
+     "nominal": 51.2823651314624,
+     "rate": 0.020921747451961646,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 44517,
+     "nominal": 29.37103740364524,
+     "rate": 0.032057422023241924,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/delta gamma/payer/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43635,
+     "nominal": 87.69102168471295,
+     "rate": 0.02827136751843096,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43696,
+     "nominal": 70.534962793679,
+     "rate": 0.03156493329346279,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43725,
+     "nominal": 65.33039541105114,
+     "rate": 0.030884648130912646,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/delta gamma/payer/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43727,
+     "nominal": 87.06401460752757,
+     "rate": 0.02734594572278249,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43970,
+     "nominal": 49.416982219463826,
+     "rate": 0.02465571405232234,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 44456,
+     "nominal": 30.93266233389168,
+     "rate": 0.02324418465163731,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/delta gamma/payer/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43605,
+     "nominal": 86.68096740781006,
+     "rate": 0.02355948344161763,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43696,
+     "nominal": 68.77294616273922,
+     "rate": 0.03530376201990668,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43725,
+     "nominal": 65.30751514945295,
+     "rate": 0.018981002751553733,
+     "type": -1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/delta gamma/payer/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43759,
+     "nominal": 88.32923763919155,
+     "rate": 0.03154202929350704,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43970,
+     "nominal": 51.28237605135993,
+     "rate": 0.02092180647614809,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 44517,
+     "nominal": 29.370811297633292,
+     "rate": 0.032057457521360334,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/delta gamma/receiver/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43635,
+     "nominal": 87.69102168471295,
+     "rate": 0.02827136751843096,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43696,
+     "nominal": 70.534962793679,
+     "rate": 0.03156493329346279,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43725,
+     "nominal": 65.33039541105114,
+     "rate": 0.030884648130912646,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/delta gamma/receiver/simple"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43727,
+     "nominal": 85.39125576029424,
+     "rate": 0.035497391410644404,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43970,
+     "nominal": 50.23829364980831,
+     "rate": 0.016825211948407897,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 44456,
+     "nominal": 29.70893494809284,
+     "rate": 0.04079937502661419,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/float/delta gamma/receiver/rebated"
+  },
+  {
+   "expected": [
+    {
+     "expiry": 42628,
+     "maturity": 43605,
+     "nominal": 85.07713507899759,
+     "rate": 0.032643149438781674,
+     "type": 1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 42993,
+     "maturity": 43696,
+     "nominal": 69.61691432143732,
+     "rate": 0.027544771791315665,
+     "type": -1,
+     "volatility": 0.2
+    },
+    {
+     "expiry": 43356,
+     "maturity": 43725,
+     "nominal": 63.85618217021674,
+     "rate": 0.04274398019270439,
+     "type": 1,
+     "volatility": 0.2
+    }
+   ],
+   "inputs": {},
+   "name": "basket/step/delta gamma/receiver/rebated"
+  },
+  {
+   "expected": {
+    "error": "standard swap base forwarding term structure must not be empty."
+   },
+   "inputs": {},
+   "name": "basket/no forward curve"
+  },
+  {
+   "expected": {
+    "error": "standard swap base discounting term structure must not be empty."
+   },
+   "inputs": {},
+   "name": "basket/no discount curve"
+  },
+  {
+   "expected": {
+    "error": "sum of nominals on fixed leg must be positive (0)"
+   },
+   "inputs": {},
+   "name": "basket/step/exercised on 2018-12-01"
+  },
+  {
+   "expected": {
+    "error": "(npv,delta,gamma) must have a positive norm"
+   },
+   "inputs": {},
+   "name": "basket/step/exercised on 2019-05-01"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/swaption/exotic_gaussian1d_engines"
+}
