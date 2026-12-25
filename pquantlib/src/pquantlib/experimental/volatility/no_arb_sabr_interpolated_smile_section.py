@@ -1,18 +1,10 @@
-"""NoArbSabrInterpolatedSmileSection — fit no-arb SABR + wrap.
+"""NoArbSabrInterpolatedSmileSection — fit no-arb SABR to a strike-vol slice.
 
-# C++ parity: ql/experimental/volatility/noarbsabrinterpolatedsmilesection.hpp (v1.42.1).
+# C++ parity: ql/experimental/volatility/noarbsabrinterpolatedsmilesection.{hpp,cpp} (v1.43).
 
-Composition class: fits a :class:`NoArbSabrInterpolation` to a market
-strike-vol slice and exposes the fitted ``(alpha, beta, nu, rho)``
-through a :class:`NoArbSabrSmileSection`. Mirrors the L9-C
-:class:`SabrInterpolatedSmileSection` port.
-
-Divergences match :class:`SviInterpolatedSmileSection`: raw-float
-constructor (no Quote handles), eager fit (no LazyObject), the
-``hasFloatingStrikes`` mode supported via ``has_floating_strikes``,
-and ``EndCriteria`` / ``OptimizationMethod`` replaced by forwarded
-``max_nfev`` / ``max_guesses``. Because each no-arb model evaluation is
-expensive, ``max_guesses`` defaults to 1.
+Fits a :class:`NoArbSabrInterpolation` to a market strike-vol slice and reads
+the smile from it. Divergences match :class:`SviInterpolatedSmileSection`:
+raw-float constructor (no Quote handles) and an eager fit (no LazyObject).
 """
 
 from __future__ import annotations
@@ -27,6 +19,8 @@ from pquantlib.experimental.volatility.no_arb_sabr_interpolation import (
 from pquantlib.experimental.volatility.no_arb_sabr_smile_section import (
     NoArbSabrSmileSection,
 )
+from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.time.date import Date
 
@@ -47,10 +41,10 @@ class NoArbSabrInterpolatedSmileSection(SmileSection):
         alpha, beta, nu, rho: initial values (None → defaultValues).
         alpha_is_fixed .. rho_is_fixed: pin a parameter during the fit.
         vega_weighted: vega-weight residuals during the fit.
+        end_criteria / method: the optimizer; default as in
+            :class:`NoArbSabrInterpolation`.
         day_counter: day counter (default :class:`Actual365Fixed`).
         reference_date: reference date (None → floating mode).
-        max_nfev / max_guesses / multi_start_seed: forwarded to
-            :class:`NoArbSabrInterpolation`.
     """
 
     def __init__(
@@ -70,12 +64,11 @@ class NoArbSabrInterpolatedSmileSection(SmileSection):
         beta_is_fixed: bool = False,
         nu_is_fixed: bool = False,
         rho_is_fixed: bool = False,
-        vega_weighted: bool = False,
+        vega_weighted: bool = True,
+        end_criteria: EndCriteria | None = None,
+        method: OptimizationMethod | None = None,
         day_counter: DayCounter | None = None,
         reference_date: Date | None = None,
-        max_nfev: int = 1000,
-        max_guesses: int = 1,
-        multi_start_seed: int = 42,
     ) -> None:
         dc = day_counter if day_counter is not None else Actual365Fixed()
         super().__init__(
@@ -114,9 +107,8 @@ class NoArbSabrInterpolatedSmileSection(SmileSection):
             nu_is_fixed=nu_is_fixed,
             rho_is_fixed=rho_is_fixed,
             vega_weighted=vega_weighted,
-            max_nfev=max_nfev,
-            max_guesses=max_guesses,
-            multi_start_seed=multi_start_seed,
+            end_criteria=end_criteria,
+            optimization_method=method,
         )
         self._wrapper: NoArbSabrSmileSection = NoArbSabrSmileSection(
             forward=forward,
@@ -150,10 +142,14 @@ class NoArbSabrInterpolatedSmileSection(SmileSection):
     def max_error(self) -> float:
         return self._interp.max_error()
 
+    def end_criteria(self) -> Type:
+        return self._interp.end_criteria()
+
     def converged(self) -> bool:
         return self._interp.converged()
 
     def model(self) -> NoArbSabrSmileSection:
+        """The section of the fitted parameters; a Python convenience."""
         return self._wrapper
 
     # --- SmileSection ---------------------------------------------------
@@ -171,10 +167,11 @@ class NoArbSabrInterpolatedSmileSection(SmileSection):
         return self._forward
 
     def _volatility_impl(self, strike: float) -> float:
-        return self._wrapper.volatility(strike)
+        return self._interp.value(strike)
 
     def _variance_impl(self, strike: float) -> float:
-        return self._wrapper.variance(strike)
+        v = self._interp.value(strike)
+        return v * v * self.exercise_time()
 
 
 __all__ = ["NoArbSabrInterpolatedSmileSection"]

@@ -1,26 +1,18 @@
-"""SviInterpolatedSmileSection — fit SVI to a strike-vol slice + wrap.
+"""SviInterpolatedSmileSection — fit SVI to a strike-vol slice.
 
-# C++ parity: ql/experimental/volatility/sviinterpolatedsmilesection.hpp (v1.42.1).
+# C++ parity: ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp} (v1.43).
 
-Composition class: fits a :class:`SviInterpolation` to a market
-strike-vol slice and exposes the fitted ``(a, b, sigma, rho, m)``
-through a :class:`SviSmileSection` so all SmileSection methods route
-through the raw-SVI closed form. Mirrors the L9-C
-:class:`SabrInterpolatedSmileSection` / L10-C
-:class:`ZabrInterpolatedSmileSection` ports.
+Fits a :class:`SviInterpolation` to a market strike-vol slice and reads the
+smile from it.
 
-PQuantLib divergences (identical in spirit to
-:class:`ZabrInterpolatedSmileSection`):
+PQuantLib divergences:
 
 * **Constructor surface.** C++ exposes parallel "all quotes" and "no
   quotes" constructors. We collapse onto the raw-float / no-Quote
   signature; the ``hasFloatingStrikes`` flag (ATM-relative strikes) is
   supported via the ``has_floating_strikes`` kwarg.
 * **LazyObject.** C++ defers the fit to first ``calculate()``. We fit
-  eagerly in ``__init__`` (the SVI multi-start fit is sub-second).
-* **Optimization knobs.** ``EndCriteria`` / ``OptimizationMethod``
-  overrides are replaced by the forwarded ``max_nfev`` / ``max_guesses``
-  (the optimizer is fixed at ``scipy.optimize.least_squares(trf)``).
+  eagerly in ``__init__``.
 """
 
 from __future__ import annotations
@@ -30,7 +22,8 @@ from collections.abc import Sequence
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.volatility.svi_interpolation import SviInterpolation
-from pquantlib.experimental.volatility.svi_smile_section import SviSmileSection
+from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.time.date import Date
 
@@ -55,11 +48,11 @@ class SviInterpolatedSmileSection(SmileSection):
         a, b, sigma, rho, m: SVI initial values (None → defaultValues).
         a_is_fixed .. m_is_fixed: pin a parameter during the fit.
         vega_weighted: vega-weight residuals during the fit.
+        end_criteria / method: the optimizer; default as in
+            :class:`SviInterpolation`.
         day_counter: day counter for ``option_date`` → exercise time;
             default :class:`Actual365Fixed` (matches C++).
         reference_date: reference date; ``None`` → floating mode.
-        max_nfev / max_guesses: forwarded to :class:`SviInterpolation`.
-        multi_start_seed: forwarded to :class:`SviInterpolation`.
     """
 
     def __init__(
@@ -81,12 +74,11 @@ class SviInterpolatedSmileSection(SmileSection):
         sigma_is_fixed: bool = False,
         rho_is_fixed: bool = False,
         m_is_fixed: bool = False,
-        vega_weighted: bool = False,
+        vega_weighted: bool = True,
+        end_criteria: EndCriteria | None = None,
+        method: OptimizationMethod | None = None,
         day_counter: DayCounter | None = None,
         reference_date: Date | None = None,
-        max_nfev: int = 1000,
-        max_guesses: int = 50,
-        multi_start_seed: int = 42,
     ) -> None:
         dc = day_counter if day_counter is not None else Actual365Fixed()
         super().__init__(
@@ -128,21 +120,8 @@ class SviInterpolatedSmileSection(SmileSection):
             rho_is_fixed=rho_is_fixed,
             m_is_fixed=m_is_fixed,
             vega_weighted=vega_weighted,
-            max_nfev=max_nfev,
-            max_guesses=max_guesses,
-            multi_start_seed=multi_start_seed,
-        )
-        self._wrapper: SviSmileSection = SviSmileSection(
-            forward=forward,
-            svi_params=(
-                self._interp.a(),
-                self._interp.b(),
-                self._interp.sigma(),
-                self._interp.rho(),
-                self._interp.m(),
-            ),
-            exercise_time=self.exercise_time(),
-            day_counter=dc,
+            end_criteria=end_criteria,
+            optimization_method=method,
         )
 
     # --- inspectors -----------------------------------------------------
@@ -168,6 +147,9 @@ class SviInterpolatedSmileSection(SmileSection):
     def max_error(self) -> float:
         return self._interp.max_error()
 
+    def end_criteria(self) -> Type:
+        return self._interp.end_criteria()
+
     def converged(self) -> bool:
         return self._interp.converged()
 
@@ -186,10 +168,11 @@ class SviInterpolatedSmileSection(SmileSection):
         return self._forward
 
     def _volatility_impl(self, strike: float) -> float:
-        return self._wrapper.volatility(strike)
+        return self._interp.value(strike)
 
     def _variance_impl(self, strike: float) -> float:
-        return self._wrapper.variance(strike)
+        v = self._interp.value(strike)
+        return v * v * self.exercise_time()
 
 
 __all__ = ["SviInterpolatedSmileSection"]

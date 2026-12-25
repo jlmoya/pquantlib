@@ -125,9 +125,8 @@ def test_smile_date_constructor(svi: dict[str, Any]) -> None:
 def test_interpolation_recovers_synthetic_params(svi: dict[str, Any]) -> None:
     """SVI fit recovers synthetic (a, b, sigma, rho, m) via multi-start.
 
-    The raw-SVI slice is multi-modal; the Halton multi-start (default 50
-    guesses, mirroring C++ ``maxGuesses``) recovers the generating slice
-    essentially exactly. We assert recovery in *vol* space at LOOSE and
+    The raw-SVI slice is multi-modal, but the default start leads to the
+    generating slice. We assert recovery in *vol* space at LOOSE and
     the params at LOOSE since the slice is identifiable here.
     """
     a, b, sigma, rho, m = (
@@ -136,7 +135,7 @@ def test_interpolation_recovers_synthetic_params(svi: dict[str, Any]) -> None:
     f, tte = svi["forward"], svi["tte"]
     strikes = [60.0, 80.0, 100.0, f, 150.0, 180.0, 200.0]
     vols = [svi_volatility(k, f, tte, a, b, sigma, rho, m) for k in strikes]
-    fit = SviInterpolation(strikes, vols, tte, f, multi_start_seed=7)
+    fit = SviInterpolation(strikes, vols, tte, f)
     assert fit.converged()
     assert fit.rms_error() < 1e-6
     tolerance.loose(fit.a(), a)
@@ -179,7 +178,6 @@ def test_interpolated_smile_section_recovers_slice(svi: dict[str, Any]) -> None:
         strikes=strikes,
         vols=vols,
         reference_date=reference,
-        multi_start_seed=7,
     )
     assert sec.converged()
     tolerance.exact(sec.min_strike(), strikes[0])

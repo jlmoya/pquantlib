@@ -4,9 +4,8 @@ The no-arb SABR fit evaluates the Doust terminal-density model per
 strike, so it is materially more expensive than the SABR/SVI fits. We
 exercise the well-determined sub-problem (fix beta + rho, free alpha +
 nu — the standard market convention for no-arb SABR fitting) and
-confirm synthetic-parameter recovery. This is a self-consistency probe
-(no separate C++ reference values — the C++ fit uses a different
-optimiser, so only the recovered model is comparable).
+confirm synthetic-parameter recovery. The C++ values of the same fit,
+and of harder ones, are in ``test_xabr_fits_cpp.py``.
 """
 
 from __future__ import annotations
@@ -38,15 +37,14 @@ def _synthetic_slice() -> tuple[list[float], list[float]]:
 def test_fit_recovers_alpha_nu_beta_rho_fixed() -> None:
     """Fix beta + rho, recover alpha + nu from a synthetic slice (TIGHT).
 
-    The alpha/nu sub-problem is well-determined, so the trust-region
-    solver recovers the generating params to ~1e-6.
+    The alpha/nu sub-problem is well-determined, so the first start
+    recovers the generating params.
     """
     strikes, vols = _synthetic_slice()
     fit = NoArbSabrInterpolation(
         strikes, vols, _TAU, _FWD,
         alpha=0.03, beta=_BETA, nu=0.5, rho=_RHO,
         beta_is_fixed=True, rho_is_fixed=True,
-        max_nfev=80,
     )
     assert fit.converged()
     assert fit.rms_error() < 1e-6
@@ -64,7 +62,6 @@ def test_fit_recovers_vols() -> None:
         strikes, vols, _TAU, _FWD,
         alpha=0.03, beta=_BETA, nu=0.5, rho=_RHO,
         beta_is_fixed=True, rho_is_fixed=True,
-        max_nfev=80,
     )
     for k, v in zip(strikes, vols, strict=True):
         tolerance.loose(fit.value(k), v)

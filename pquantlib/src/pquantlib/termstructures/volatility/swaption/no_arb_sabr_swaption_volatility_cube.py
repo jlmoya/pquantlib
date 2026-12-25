@@ -23,7 +23,7 @@ keep the per-cell fit well-determined and fast.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, Final
+from typing import Final
 
 from pquantlib.experimental.volatility.no_arb_sabr_interpolation import (
     NoArbSabrInterpolation,
@@ -32,6 +32,8 @@ from pquantlib.experimental.volatility.no_arb_sabr_smile_section import (
     NoArbSabrSmileSection,
 )
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.math.optimization.end_criteria import EndCriteria
+from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import (
     AtmSwapIndexProtocol,
@@ -91,8 +93,8 @@ class SwaptionVolCubeNoArbSabrModel:
         params: Sequence[float],
         param_is_fixed: Sequence[bool],
         vega_weighted: bool,
-        end_criteria: Any = None,
-        optimization_method: Any = None,
+        end_criteria: EndCriteria | None = None,
+        optimization_method: OptimizationMethod | None = None,
         error_accept: float = 0.0020,
         use_max_error: bool = False,
         max_guesses: int = 50,
@@ -109,12 +111,7 @@ class SwaptionVolCubeNoArbSabrModel:
         # precisely because ``NoArbSabrInterpolation`` has no such argument.
         # ``shift`` IS forwarded, and a non-zero shift is rejected.
         """
-        del end_criteria, optimization_method, error_accept, use_max_error
         del volatility_type
-        if shift != 0.0:
-            raise ValueError(
-                "NoArbSabrInterpolation for non zero shift not implemented"
-            )
         return NoArbSabrInterpolation(
             strikes,
             volatilities,
@@ -129,7 +126,12 @@ class SwaptionVolCubeNoArbSabrModel:
             nu_is_fixed=param_is_fixed[2],
             rho_is_fixed=param_is_fixed[3],
             vega_weighted=vega_weighted,
+            end_criteria=end_criteria,
+            optimization_method=optimization_method,
+            error_accept=error_accept,
+            use_max_error=use_max_error,
             max_guesses=max_guesses,
+            shift=shift,
         )
 
     @classmethod

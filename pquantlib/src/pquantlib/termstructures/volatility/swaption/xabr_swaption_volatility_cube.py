@@ -57,12 +57,13 @@ Documented divergences vs C++:
   threshold.
 * The C++ optimiser knobs ``endCriteria`` / ``optMethod`` /
   ``maxGuesses`` are not constructor arguments here and are not
-  forwarded to the fitters. All three fitters are SciPy
+  forwarded to the fitters. The no-arb SABR fitter would take them and
+  runs with its defaults. The SABR and ZABR fitters are SciPy
   ``least_squares(method="trf")`` delegations whose ``ftol`` / ``xtol``
-  / ``gtol`` are hard-coded internally (1e-12 for SABR and ZABR, 1e-10
-  for no-arb SABR) and are NOT exposed; ``max_nfev`` / ``max_guesses`` /
-  ``multi_start_seed`` are their own knobs, likewise not plumbed
-  through the cube. The one place this is provably immaterial is the
+  / ``gtol`` are hard-coded internally (1e-12) and are NOT exposed;
+  ``max_nfev`` / ``max_guesses`` / ``multi_start_seed`` are their own
+  knobs, likewise not plumbed through the cube. The one place this is
+  provably immaterial is the
   all-parameters-fixed path, where both C++ and this port skip the
   optimiser entirely (xabrinterpolation.hpp:162-169) — which is why the
   cross-validation reference is built that way.

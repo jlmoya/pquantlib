@@ -130,7 +130,6 @@ def test_interpolated_smile_recovers_slice(na: dict[str, Any]) -> None:
         beta_is_fixed=True, rho_is_fixed=True,
         reference_date=reference,
         day_counter=Actual365Fixed(),
-        max_nfev=80,
     )
     assert sec.converged()
     tolerance.exact(sec.min_strike(), strikes[0])
