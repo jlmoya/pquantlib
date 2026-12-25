@@ -2,10 +2,8 @@
 
 Probe (cluster/w1b.json) describes a 5y-into-5y synthetic float-float
 swap (Euribor6M payer vs Euribor3M + (-50bp) receiver, 1M notional)
-priced under Gsr(sigma=0.01, reversion=0.05, T=60y). LOOSE — the
-engine's per-event payoff replication has different cubic boundary
-treatment between PQuantLib (natural BC) and C++ (Lagrange BC); the
-divergence is amplified by the backward-induction event count.
+priced under Gsr(sigma=0.01, reversion=0.05, T=60y). More swaps, exercises and
+grids are in v143/pe/floatfloatswaption.json (probe v143_pe_floatfloatswaption).
 """
 
 from __future__ import annotations
@@ -16,7 +14,7 @@ import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.exercise import EuropeanExercise
+from pquantlib.exercise import BermudanExercise, EuropeanExercise
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.instruments.float_float_swap import FloatFloatSwap
 from pquantlib.instruments.float_float_swaption import FloatFloatSwaption
@@ -28,7 +26,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_floatfloat_swaption_engine imp
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -98,12 +96,7 @@ def _build_swaption(
 def test_gaussian1d_floatfloat_swaption_matches_cpp_probe(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """5y-into-5y FloatFloat swaption — Gsr(0.01, 0.05), 32 grid pts, 5 stddevs.
-
-    The engine's NPV must match the C++ probe within ~1% of the option
-    value (the engine's payoff is a thin spread; absolute NPV is small
-    so even small per-event divergences compound).
-    """
+    """5y-into-5y FloatFloat swaption — Gsr(0.01, 0.05), 32 grid pts, 5 stddevs."""
     expected: dict[str, Any] = cluster_refs["gaussian1d_floatfloat_swaption"]
     expiry_serial = int(expected["exercise_serial"])
     expiry = Date(expiry_serial)
@@ -122,22 +115,57 @@ def test_gaussian1d_floatfloat_swaption_matches_cpp_probe(
     )
     swaption.set_pricing_engine(engine)
     npv = swaption.npv()
-    # Empirical delta ~0.024 / 10.04 = 0.24%. Source: per-event
-    # natural-BC vs Lagrange-BC cubic interpolation divergence in the
-    # backward-induction roll-back, compounded over ~30 event dates.
-    custom(
-        npv,
-        float(expected["ff_npv"]),
-        abs_tol=1.0,
-        rel_tol=1e-2,
-        reason=(
-            "Backward-induction state-grid engine; per-event cubic-spline "
-            "boundary divergence (natural BC vs Lagrange BC) compounds "
-            "over multiple event dates (~30 events for a 5y-into-5y "
-            "swap with Q+S coupon frequencies). Empirical delta 0.24% "
-            "on an option NPV ~10 / notional 1M (~1bp of notional)."
-        ),
+    tight(npv, float(expected["ff_npv"]))
+
+
+_CASES: dict[str, Any] = load_reference("v143/pe/floatfloatswaption")
+
+
+@pytest.mark.parametrize("case", _CASES["cases"], ids=lambda c: c["name"])
+def test_gaussian1d_floatfloat_swaption_matches_cpp(case: dict[str, Any]) -> None:
+    today = Date(_CASES["evaluation_date"])
+
+    def flat(rate: float) -> FlatForward:
+        return FlatForward.from_rate(
+            today, rate, Actual365Fixed(), Compounding.Continuous, Frequency.Annual
+        )
+
+    def schedule(months: int) -> Schedule:
+        convention = BusinessDayConvention.ModifiedFollowing
+        return Schedule.from_rule(
+            Date(case["start"]), Date(case["end"]), Period(months, TimeUnit.Months), TARGET(),
+            convention, convention, DateGeneration.Backward, False,
+        )
+
+    curve = flat(_CASES["rate"])
+    swap = FloatFloatSwap(
+        type_=SwapType.Payer if case["payer"] else SwapType.Receiver,
+        nominal1=1.0e6,
+        nominal2=1.0e6,
+        schedule1=schedule(6),
+        index1=Euribor(Period(6, TimeUnit.Months), curve),
+        day_count1=Actual360(),
+        schedule2=schedule(3),
+        index2=Euribor(Period(3, TimeUnit.Months), curve),
+        day_count2=Actual360(),
+        gearing1=case["gearing1"],
+        spread1=case["spread1"],
+        gearing2=case["gearing2"],
+        spread2=case["spread2"],
     )
+    swaption = FloatFloatSwaption(swap, BermudanExercise([Date(d) for d in case["exercises"]]))
+    engine = Gaussian1dFloatFloatSwaptionEngine(
+        Gsr(curve, [], [case["volatility"]], case["reversion"], 60.0),
+        integration_points=case["points"],
+        stddevs=case["stddevs"],
+        extrapolate_payoff=case["extrapolate"],
+        flat_payoff_extrapolation=case["flat"],
+        discount_curve=flat(case["discount_rate"]) if case["discount_rate"] > 0.0 else None,
+        include_todays_exercise=case["include_today"],
+    )
+    swaption.set_pricing_engine(engine)
+    tight(swaption.npv(), case["npv"], reason="npv")
+    tight(swaption.additional_results()["underlyingValue"], case["underlying"], reason="underlying")
 
 
 def test_gaussian1d_floatfloat_swaption_zero_vol() -> None:

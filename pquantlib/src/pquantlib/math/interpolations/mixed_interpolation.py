@@ -140,6 +140,7 @@ class MixedLinearCubicInterpolation(Interpolation):
             else self._xs,
             self._ys[: n + 1] if behavior == MixedInterpolation.Behavior.SplitRanges
             else self._ys,
+            False,
         )
         self._interpolation2: CubicInterpolation = self._factory2.interpolate(
             self._xs[n:] if behavior == MixedInterpolation.Behavior.SplitRanges

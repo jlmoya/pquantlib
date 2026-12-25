@@ -16,7 +16,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, inverse, matrix_product
 from pquantlib.math.pascal_triangle import PascalTriangle
 
 
@@ -112,20 +112,16 @@ class PolynomialFunction:
         # C++ parity: polynomialmathfunction.cpp:92-100.
         """
         k = np.asarray(self._c, dtype=np.float64)
-        coeff = self._equations(t, t2) @ k
+        coeff = matrix_product(self._equations(t, t2), k)
         return [float(v) for v in coeff]
 
     def definite_derivative_coefficients(self, t: float, t2: float) -> list[float]:
         """Coefficients of the derivative over a rolling window ``t2 - t``.
 
-        # C++ parity: polynomialmathfunction.cpp:102-110. C++ forms
-        ``inverse(eqs_) * k`` explicitly; numpy's ``solve`` computes the same
-        vector by LU without materialising the inverse, which is the
-        numerically better-behaved route to the identical answer for a
-        well-conditioned triangular system.
+        # C++ parity: polynomialmathfunction.cpp:102-110.
         """
         k = np.asarray(self._c, dtype=np.float64)
-        coeff = np.linalg.solve(self._equations(t, t2), k)
+        coeff = matrix_product(inverse(self._equations(t, t2)), k)
         return [float(v) for v in coeff]
 
 

@@ -94,13 +94,7 @@ def test_maddock_inverse_shifted_matches_cpp_tight(v143: dict[str, Any]) -> None
 
 
 def test_moro_and_maddock_are_not_interchangeable(v143: dict[str, Any]) -> None:
-    """Sanity check on the delegation premise.
-
-    SciPy's ``ndtri`` and Boost's ``quantile`` are two implementations of the
-    *same* function and agree to TIGHT above — that is what the two tests
-    before this one assert, against C++ values. Moro's is a different, cruder
-    approximation, so it must **not** agree to TIGHT; if it did, one of the two
-    ports would be computing the wrong thing.
+    """Moro's formula is a cruder approximation of the same function, so it must not agree to TIGHT.
 
     Measured across the pinned probability grid the largest relative gap is
     1.43e-8 (at p = 0.50001, where Moro's Beasley-Springer central branch is at

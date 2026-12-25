@@ -32,11 +32,8 @@ from pquantlib.experimental.volatility.no_arb_sabr_interpolation import (
 from pquantlib.experimental.volatility.no_arb_sabr_smile_section import NoArbSabrSmileSection
 from pquantlib.experimental.volatility.svi_interpolation import Svi, SviInterpolation, SviSpecs
 from pquantlib.experimental.volatility.svi_smile_section import SviSmileSection
-from pquantlib.math.interpolations.sabr_interpolation import (
-    NULL_REAL,
-    SABRSpecs,
-    xabr_interpolation_error,
-)
+from pquantlib.math.interpolations.sabr_interpolation import NULL_REAL, SABRSpecs
+from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
 from pquantlib.math.randomnumbers.halton import HaltonRsg
 from pquantlib.termstructures.volatility.swaption.no_arb_sabr_swaption_volatility_cube import (
     SwaptionVolCubeNoArbSabrModel,
@@ -519,6 +516,28 @@ def _guess_stream_values() -> _Values:
     }
 
 
+class _GivenErrors(SABRSpecs):
+    """A model with given volatilities at the strikes 0, 1, ... and given weights."""
+
+    __slots__ = ("_weights",)
+
+    def __init__(self, weights: Sequence[float]) -> None:
+        self._weights: Sequence[float] = weights
+
+    def weight(
+        self, strike: float, forward: float, std_dev: float, add_params: Sequence[float]
+    ) -> float:
+        return self._weights[int(strike)]
+
+    def instance(
+        self, t: float, forward: float, params: Sequence[float], add_params: Sequence[float]
+    ) -> Any:
+        return self
+
+    def volatility(self, strike: float) -> float:
+        return _ERRORS[int(strike)]
+
+
 def _error_measure_values() -> _Values:
     errors = np.array(_ERRORS)
     n = len(_ERRORS)
@@ -527,7 +546,10 @@ def _error_measure_values() -> _Values:
         return float(np.sqrt(sum(e * e for e in _ERRORS) / n))
 
     def measure(weights: Sequence[float]) -> float:
-        return xabr_interpolation_error(errors, np.array(weights))
+        return XabrInterpolation(
+            _GivenErrors(weights), [float(i) for i in range(n)], [0.0] * n, 1.0, 1.0,
+            [0.1, 0.5, 0.4, 0.0], [True] * 4, True, None, None, 0.0020, False, 50,
+        ).rms_error()
 
     flat = [1.0 / n] * n
     return {

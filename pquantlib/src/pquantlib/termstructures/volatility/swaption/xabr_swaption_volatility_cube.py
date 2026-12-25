@@ -45,28 +45,12 @@ Documented divergences vs C++:
   :class:`Cube` itself IS complete — ``expand_layers`` / ``set_point``
   are ported and cross-validated — so the dense branch can be added on
   top without touching it.
-* ``end_criteria`` has no PQuantLib counterpart (the fitters expose
-  ``converged()`` instead), so the last metadata layer of the parameter
-  cube stores ``0.0`` for a converged fit and ``1.0`` otherwise. Those
-  are exactly ``EndCriteria::None`` and ``EndCriteria::MaxIterations``,
-  the only two values C++ ever tests for (hpp:486-497).
-* ``max_error_tolerance`` / ``error_accept`` / ``use_max_error`` are not
-  reproduced as *guards*: C++ raises when the fit residual exceeds them
-  (hpp:486-512). The residuals are still computed and stored in the
-  parameter cube's metadata layers, so a caller can apply its own
-  threshold.
-* The C++ optimiser knobs ``endCriteria`` / ``optMethod`` /
-  ``maxGuesses`` are not constructor arguments here and are not
-  forwarded to the fitters. The no-arb SABR fitter would take them and
-  runs with its defaults. The SABR and ZABR fitters are SciPy
-  ``least_squares(method="trf")`` delegations whose ``ftol`` / ``xtol``
-  / ``gtol`` are hard-coded internally (1e-12) and are NOT exposed;
-  ``max_nfev`` / ``max_guesses`` / ``multi_start_seed`` are their own
-  knobs, likewise not plumbed through the cube. The one place this is
-  provably immaterial is the
-  all-parameters-fixed path, where both C++ and this port skip the
-  optimiser entirely (xabrinterpolation.hpp:162-169) — which is why the
-  cross-validation reference is built that way.
+* ``endCriteria``, ``maxErrorTolerance``, ``optMethod``, ``errorAccept``,
+  ``useMaxError`` and ``maxGuesses`` are not constructor arguments; the fits
+  run with the C++ defaults of all six. C++ raises when a fit runs out of
+  iterations or its error exceeds the tolerance (hpp:486-512). There is no
+  such check here; the reason to stop and the errors are in the metadata
+  layers of the parameter cube.
 * SABR, ZABR and no-arb SABR share one constructor: the only per-mode
   difference is the parameter count (4 / 5 / 4) and the classes
   instantiated for the fit and the smile section.
@@ -94,6 +78,7 @@ from pquantlib.math.interpolations.sabr_interpolation import SabrInterpolation
 from pquantlib.math.interpolations.zabr_formula import ZabrEvaluation
 from pquantlib.math.interpolations.zabr_interpolation import ZabrInterpolation
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
@@ -858,7 +843,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
                     if self._parameters_guess is None
                     else self._parameters_guess(option_times[j], swap_lengths[k])
                 )
-                fitted, rms, max_err, converged = self._fit_one_cell(
+                fitted, rms, max_err, reason = self._fit_one_cell(
                     guess, strikes, volatilities, option_times[j], atm_forward, shift_tmp
                 )
                 for p in range(self._n_params):
@@ -866,9 +851,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
                 forwards[j, k] = atm_forward
                 errors[j, k] = rms
                 max_errors[j, k] = max_err
-                # See the module docstring: 0 == EndCriteria::None,
-                # 1 == EndCriteria::MaxIterations.
-                end_criteria[j, k] = 0.0 if converged else 1.0
+                end_criteria[j, k] = float(reason)
 
         # C++ parity: hpp:517-531.
         cube = Cube(
@@ -896,19 +879,23 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         option_time: float,
         forward: float,
         shift_local: float,
-    ) -> tuple[tuple[float, ...], float, float, bool]:
+    ) -> tuple[tuple[float, ...], float, float, Type]:
         """Dispatch to the model-specific fit kernel.
 
         # C++ parity: ``XabrModelTraits<Model>::createInterpolation``
         # (hpp:82-99) plus the ``->update()`` call at hpp:465.
 
-        Returns ``(params, rms_error, max_error, converged)``.
+        Returns ``(params, rms_error, max_error, end_criteria)``.
         """
         if self._model_kind == XabrModelKind.SABR:
             return self._fit_sabr_cell(guess, strikes, vols, option_time, forward, shift_local)
         if self._model_kind == XabrModelKind.NOARB_SABR:
             return self._fit_noarb_sabr_cell(guess, strikes, vols, option_time, forward)
         return self._fit_zabr_cell(guess, strikes, vols, option_time, forward)
+
+    def _error_accept(self) -> float:
+        """A fifth of the default ``maxErrorTolerance`` (hpp:45-46, 324-334)."""
+        return (15.0e-4 if self._vega_weighted_smile_fit else 100.0e-4) / 5.0
 
     def _fit_sabr_cell(
         self,
@@ -918,7 +905,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         option_time: float,
         forward: float,
         shift_local: float,
-    ) -> tuple[tuple[float, ...], float, float, bool]:
+    ) -> tuple[tuple[float, ...], float, float, Type]:
         a0, b0, n0, r0 = (
             (None, None, None, None)
             if guess is None
@@ -938,6 +925,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             nu_is_fixed=self._is_param_fixed[2],
             rho_is_fixed=self._is_param_fixed[3],
             vega_weighted=self._vega_weighted_smile_fit,
+            error_accept=self._error_accept(),
             shift=shift_local,
             volatility_type=self.volatility_type(),
         )
@@ -945,7 +933,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             (interp.alpha(), interp.beta(), interp.nu(), interp.rho()),
             interp.rms_error(),
             interp.max_error(),
-            interp.converged(),
+            interp.end_criteria(),
         )
 
     def _fit_zabr_cell(
@@ -955,17 +943,17 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         vols: list[float],
         option_time: float,
         forward: float,
-    ) -> tuple[tuple[float, ...], float, float, bool]:
+    ) -> tuple[tuple[float, ...], float, float, Type]:
         a0, b0, n0, r0, g0 = (
             (None, None, None, None, None)
             if guess is None
             else (guess[0], guess[1], guess[2], guess[3], guess[4])
         )
         interp = ZabrInterpolation(
-            strikes=strikes,
-            volatilities=vols,
-            expiry_time=option_time,
-            forward=forward,
+            strikes,
+            vols,
+            option_time,
+            forward,
             alpha=a0,
             beta=b0,
             nu=n0,
@@ -977,13 +965,14 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             rho_is_fixed=self._is_param_fixed[3],
             gamma_is_fixed=self._is_param_fixed[4],
             vega_weighted=self._vega_weighted_smile_fit,
+            error_accept=self._error_accept(),
             evaluation=self._zabr_evaluation,
         )
         return (
             (interp.alpha(), interp.beta(), interp.nu(), interp.rho(), interp.gamma()),
             interp.rms_error(),
             interp.max_error(),
-            interp.converged(),
+            interp.end_criteria(),
         )
 
     def _fit_noarb_sabr_cell(
@@ -993,7 +982,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         vols: list[float],
         option_time: float,
         forward: float,
-    ) -> tuple[tuple[float, ...], float, float, bool]:
+    ) -> tuple[tuple[float, ...], float, float, Type]:
         # Imported lazily so the no-arb model + its absorption-table
         # asset are only pulled in when a NOARB_SABR cube is built.
         from pquantlib.experimental.volatility.no_arb_sabr_interpolation import (  # noqa: PLC0415
@@ -1019,12 +1008,13 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             nu_is_fixed=self._is_param_fixed[2],
             rho_is_fixed=self._is_param_fixed[3],
             vega_weighted=self._vega_weighted_smile_fit,
+            error_accept=self._error_accept(),
         )
         return (
             (interp.alpha(), interp.beta(), interp.nu(), interp.rho()),
             interp.rms_error(),
             interp.max_error(),
-            interp.converged(),
+            interp.end_criteria(),
         )
 
     # --- inspectors --------------------------------------------------------

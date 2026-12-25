@@ -36,10 +36,6 @@ with ``invPrec_`` defaulting to ``1.0e-10`` — three orders tighter than the
 1-D class's ``1e-7``. ``setInverseResultPrecision`` can change it, but since
 the constructor already ran ``calculate()`` the new value only bites on the
 next :meth:`update`. Both behaviours are reproduced.
-
-The linear-solve note on
-:class:`~pquantlib.math.interpolations.kernel_interpolation.KernelInterpolation`
-applies here verbatim.
 """
 
 from __future__ import annotations
@@ -52,7 +48,8 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
+from pquantlib.math.matrixutilities.qr_decomposition import qr_solve
 
 _DEFAULT_INV_PREC: float = 1.0e-10
 
@@ -154,10 +151,10 @@ class KernelInterpolation2D(Interpolation2D):
                 row += 1
 
         self._m = m
-        self._alpha = np.ascontiguousarray(np.linalg.solve(m, z_vec), dtype=np.float64)
+        self._alpha = qr_solve(m, z_vec)
 
         # C++ parity: kernelinterpolation2d.hpp:164-170 — strict ``<``.
-        diff = np.abs(m @ self._alpha - z_vec)
+        diff = np.abs(matrix_product(m, self._alpha) - z_vec)
         for value in diff:
             qassert.require(
                 float(value) < self._inv_prec,

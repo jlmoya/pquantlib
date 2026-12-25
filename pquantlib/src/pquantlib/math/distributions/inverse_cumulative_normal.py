@@ -19,11 +19,10 @@ import sys
 from dataclasses import dataclass
 from typing import Final
 
-from scipy.special import (  # pyright: ignore[reportMissingTypeStubs]
-    ndtri as _ndtri,  # pyright: ignore[reportUnknownVariableType]
-)
-
 from pquantlib import qassert
+from pquantlib.math.closeness import close_enough
+from pquantlib.math.constants import M_SQRT2
+from pquantlib.math.distributions.boost_erf import erfc_inv
 
 # Rational-approximation coefficients (a/b for the central region;
 # c/d for the tails).
@@ -60,20 +59,13 @@ _QL_MAX_REAL: Final[float] = sys.float_info.max
 _QL_MIN_REAL: Final[float] = -sys.float_info.max
 
 
-def _close_enough(a: float, b: float) -> bool:
-    # Mirrors ql/math/comparison.hpp ``close_enough`` (n=42 ULPs default).
-    # We use a generous 1e-12 here; only ``tail_value`` calls it on the
-    # boundary cases (x ~ 1.0), where exact equality covers the common path.
-    return math.isclose(a, b, abs_tol=1e-14, rel_tol=1e-12)
-
-
 def _tail_value(x: float) -> float:
     if x <= 0.0 or x >= 1.0:
-        if _close_enough(x, 1.0):
+        if close_enough(x, 1.0):
             return _QL_MAX_REAL
         if math.fabs(x) < _QL_EPSILON:
             return _QL_MIN_REAL
-        qassert.fail(f"InverseCumulativeNormal({x}) undefined: must be 0 < x < 1")
+        qassert.fail(f"InverseCumulativeNormal({x:g}) undefined: must be 0 < x < 1")
 
     if x < _X_LOW:
         # Lower-tail rational approximation.
@@ -215,24 +207,16 @@ class MoroInverseCumulativeNormal:
 
 @dataclass(frozen=True, slots=True)
 class MaddockInverseCumulativeNormal:
-    """Inverse normal CDF at full double precision.
+    """Inverse normal CDF as Boost computes it.
 
     # C++ parity: ``class MaddockInverseCumulativeNormal`` —
-    # normaldistribution.hpp:214-222, normaldistribution.cpp:192-200. C++
-    # forwards to ``boost::math::quantile(normal_distribution<Real>(mu, sigma), x)``.
-
-    This is the one delegation in the module, and it is a delegation of a
-    *mathematical function*, not of an algorithm: both Boost's ``erfc_inv``
-    rational approximation and SciPy's Cephes ``ndtri`` are documented to
-    return the correctly-rounded normal quantile to within an ulp or two, and
-    the probe confirms they agree to TIGHT across ``1e-15 .. 1 - 1e-12``.
-    That is categorically different from swapping one interpolation scheme for
-    another with the same name: there is only one normal quantile, and both
-    implementations compute it.
+    # normaldistribution.hpp:237-246, normaldistribution.cpp:172-180.
     """
 
     average: float = 0.0
     sigma: float = 1.0
 
     def __call__(self, x: float) -> float:
-        return float(_ndtri(x)) * self.sigma + self.average
+        # Boost checks sigma on every call, the constructor accepts anything
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        return -erfc_inv(2.0 * x) * (self.sigma * M_SQRT2) + self.average

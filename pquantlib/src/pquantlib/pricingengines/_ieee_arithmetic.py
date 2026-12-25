@@ -55,6 +55,21 @@ def log(x: float) -> float:
     return math.log(x)
 
 
+def exp(x: float) -> float:
+    """``std::exp``: infinity rather than an OverflowError."""
+    try:
+        return math.exp(x)
+    except OverflowError:
+        return math.inf
+
+
+def asin(x: float) -> float:
+    """``std::asin``: NaN outside [-1, 1] rather than a ValueError."""
+    if abs(x) > 1.0:
+        return math.nan
+    return math.asin(x)
+
+
 def power(base: float, exponent: float) -> float:
     """``std::pow``: infinities instead of OverflowError / ValueError."""
     try:
@@ -66,7 +81,10 @@ def power(base: float, exponent: float) -> float:
             return -math.inf
         return math.inf
     except ValueError:
+        if base == 0.0 and exponent < 0.0:
+            odd = exponent == int(exponent) and int(exponent) % 2 != 0
+            return math.copysign(math.inf, base) if odd else math.inf
         return math.nan
 
 
-__all__ = ["div", "log", "power", "sqrt"]
+__all__ = ["asin", "div", "exp", "log", "power", "sqrt"]

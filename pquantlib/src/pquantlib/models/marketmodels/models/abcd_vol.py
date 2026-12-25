@@ -17,12 +17,12 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.matrix import Matrix
-from pquantlib.models.marketmodels.market_model import MarketModel
-from pquantlib.models.marketmodels.models.abcd_function import AbcdFunction
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
 )
+from pquantlib.models.marketmodels.market_model import MarketModel
+from pquantlib.termstructures.volatility.abcd import AbcdFunction
 
 if TYPE_CHECKING:
     from pquantlib.models.marketmodels.evolution_description import EvolutionDescription

@@ -1,72 +1,45 @@
-"""AbcdFunction — Rebonato abcd instantaneous-volatility functional.
+"""Rebonato's abcd functional form for the instantaneous volatility.
 
-# C++ parity: ql/termstructures/volatility/abcd.{hpp,cpp} (v1.42.1) —
-#             ``AbcdFunction`` (a thin subclass of ``AbcdMathFunction``).
-
-The Rebonato (2003) functional form for instantaneous volatility:
+# C++ parity: ql/termstructures/volatility/abcd.{hpp,cpp} (v1.43).
 
 .. math::
 
    f(T - t) = [a + b (T - t)] e^{-c (T - t)} + d
 
-This helper provides the covariance / variance integrals used by the
-concrete market models (``AbcdVol`` and ``PiecewiseConstantAbcdVariance``):
-
-- ``covariance(t, T, S)`` — instantaneous covariance ``f(T-t) f(S-t)``.
-- ``covariance(t1, t2, T, S)`` — integral of the instantaneous covariance
-  between ``t1`` and ``t2`` for ``T``- and ``S``-fixing rates, via the
-  closed-form ``primitive``.
-- ``variance(t_min, t_max, T)`` — ``covariance(t_min, t_max, T, T)``.
-
-# C++ parity note: pquantlib already has ``abcd_value`` (the
-# ``AbcdMathFunction::operator()``) in
-# ``math.interpolations.abcd_interpolation`` and a fitting-only
-# ``AbcdCalibration``; neither exposes the covariance/variance integrals, so
-# this module ports the integral surface from ``AbcdFunction`` directly. The
-# overloaded C++ ``covariance`` is split into two distinctly-named Python
-# methods (``instantaneous_covariance`` and ``covariance``) to avoid
-# argument-count overloading.
-
-The ``primitive`` closed form is the indefinite integral
-``int f(T-t) f(S-t) dt`` (with the ``c == 0`` degenerate branch handled
-separately), copied verbatim from the C++ ``AbcdFunction::primitive``.
+C++ overloads have names of their own here: ``instantaneous_covariance`` is
+the ``covariance`` with three arguments, and ``covariance_primitive`` is the
+``primitive`` with three.
 """
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math.abcd_math_function import AbcdMathFunction
 from pquantlib.math.closeness import close
-from pquantlib.math.interpolations.abcd_interpolation import abcd_value, validate_abcd
+from pquantlib.pricingengines._ieee_arithmetic import div, exp, sqrt
 
 
-class AbcdFunction:
-    """Rebonato abcd instantaneous-volatility functional + integrals.
+class AbcdFunction(AbcdMathFunction):
+    """Instantaneous volatility with its covariance integrals.
 
-    # C++ parity: abcd.hpp/.cpp ``AbcdFunction``.
+    # C++ parity: ``class AbcdFunction``.
     """
 
-    def __init__(
-        self,
-        a: float = -0.06,
-        b: float = 0.17,
-        c: float = 0.54,
-        d: float = 0.17,
-    ) -> None:
-        validate_abcd(a, b, c, d)
-        # C++ parity: AbcdMathFunction stores a_, b_, c_, d_.
-        self._a = a
-        self._b = b
-        self._c = c
-        self._d = d
+    __slots__ = ()
 
-    def __call__(self, t: float) -> float:
-        """Evaluate ``f(t) = (a + b t) e^{-c t} + d`` (0 for ``t < 0``).
+    def __init__(self, a: float = -0.06, b: float = 0.17, c: float = 0.54, d: float = 0.17) -> None:
+        super().__init__(a, b, c, d)
 
-        # C++ parity: AbcdMathFunction::operator().
-        """
-        return abcd_value(t, self._a, self._b, self._c, self._d)
+    def maximum_volatility(self) -> float:
+        return self.maximum_value()
+
+    def short_term_volatility(self) -> float:
+        """The volatility at time 0."""
+        return self(0.0)
+
+    def long_term_volatility(self) -> float:
+        """The volatility for time to infinity."""
+        return self.long_term_value()
 
     # --- covariance / variance --------------------------------------------
 
@@ -91,7 +64,7 @@ class AbcdFunction:
         if t1 >= cut_off:
             return 0.0
         cut_off = min(t2, cut_off)
-        return self.primitive(cut_off, t, s) - self.primitive(t1, t, s)
+        return self.covariance_primitive(cut_off, t, s) - self.covariance_primitive(t1, t, s)
 
     def variance(self, t_min: float, t_max: float, t: float) -> float:
         """Variance over ``[t_min, t_max]`` of the ``T``-fixing rate.
@@ -108,18 +81,22 @@ class AbcdFunction:
         if t_max == t_min:
             return self.instantaneous_volatility(t_max, t)
         qassert.require(t_max > t_min, "tMax must be > tMin")
-        return math.sqrt(self.variance(t_min, t_max, t) / (t_max - t_min))
+        return sqrt(self.variance(t_min, t_max, t) / (t_max - t_min))
 
     def instantaneous_volatility(self, u: float, t: float) -> float:
         """Instantaneous volatility ``f(T-u)`` at time ``u``.
 
         # C++ parity: AbcdFunction::instantaneousVolatility.
         """
-        return math.sqrt(self.instantaneous_covariance(u, t, t))
+        return sqrt(self.instantaneous_variance(u, t))
+
+    def instantaneous_variance(self, u: float, t: float) -> float:
+        """Instantaneous variance ``f(T-u)^2`` at time ``u``."""
+        return self.instantaneous_covariance(u, t, t)
 
     # --- primitive (indefinite covariance integral) -----------------------
 
-    def primitive(self, t: float, t_fix: float, s: float) -> float:
+    def covariance_primitive(self, t: float, t_fix: float, s: float) -> float:
         """Indefinite integral ``int f(T-t) f(S-t) dt`` evaluated at ``t``.
 
         # C++ parity: AbcdFunction::primitive. ``t_fix`` is the C++ ``T``.
@@ -145,11 +122,11 @@ class AbcdFunction:
                 + b * b * t * t / 3.0
             )
 
-        k1 = math.exp(c * t)
-        k2 = math.exp(c * s)
-        k3 = math.exp(c * big_t)
+        k1 = exp(c * t)
+        k2 = exp(c * s)
+        k3 = exp(c * big_t)
 
-        return (
+        return div(
             b * b * (
                 -1
                 - 2 * c * c * s * big_t
@@ -169,8 +146,9 @@ class AbcdFunction:
                     - k1 * k3 * (1 + c * (s - t))
                     - k1 * k2 * (1 + c * (big_t - t))
                 )
-            )
-        ) / (4 * c * c * c * k2 * k3)
+            ),
+            4 * c * c * c * k2 * k3,
+        )
 
 
 class AbcdSquared:
@@ -195,7 +173,7 @@ class AbcdSquared:
 
     Its purpose is to be handed to a numerical integrator so that the result
     can be compared against the closed-form
-    :meth:`AbcdFunction.primitive` — which is why it is a callable object with
+    :meth:`AbcdFunction.covariance_primitive` — which is why it is a callable object with
     a single ``Time`` argument rather than a free function.
     """
 
@@ -229,3 +207,12 @@ class AbcdSquared:
         # ``instantaneous_covariance`` (see this module's header note).
         """
         return self._abcd.instantaneous_covariance(t, self._t_fix, self._s)
+
+
+def abcd_black_volatility(u: float, a: float, b: float, c: float, d: float) -> float:
+    """Average (Black) volatility over ``[0, u]`` of the rate that fixes at ``u``.
+
+    # C++ parity: ``abcdBlackVolatility`` (abcd.hpp). This, and not the
+    # instantaneous volatility, is what the abcd fits compare with the market.
+    """
+    return AbcdFunction(a, b, c, d).volatility(0.0, u, u)

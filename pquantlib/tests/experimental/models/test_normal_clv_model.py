@@ -24,7 +24,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -96,8 +96,7 @@ def test_mapping_function_interpolated_maturity(ref: dict[str, Any]) -> None:
     model, bs = _model()
     g = model.g()
     tmid = bs.time(_REF + Period(9, TimeUnit.Months))
-    # linear-in-t interpolation across maturities -> LOOSE
-    loose(g(tmid, 0.05), ref["nclv_g_9m_x0"])
+    tight(g(tmid, 0.05), ref["nclv_g_9m_x0"])
 
 
 def test_sorted_maturity_guard() -> None:

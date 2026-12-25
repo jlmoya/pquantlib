@@ -1,6 +1,6 @@
 """LaplaceInterpolation — Laplace-equation in-filling of missing grid values.
 
-# C++ parity: ql/experimental/math/laplaceinterpolation.{hpp,cpp} @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/laplaceinterpolation.{hpp,cpp} @ v1.43.
 
 Reconstruction of missing values on an arbitrary-dimensional (``n >= 1``),
 possibly non-equidistant grid by solving the discrete Laplace equation
@@ -8,15 +8,10 @@ possibly non-equidistant grid by solving the discrete Laplace equation
 ed., ch. 3.8). For ``n = 1`` this reduces to linear interpolation with flat
 extrapolation.
 
-# C++ parity divergence (delegation): the C++ implementation threads the full
-# QuantLib FD stack — ``Predefined1dMesher`` + ``FdmMesherComposite`` +
-# ``SecondDerivativeOp`` (assembled to a ``SparseMatrix`` via ``toMatrix``) +
-# ``BiCGstab``. The Python port assembles the identical linear system directly
-# with :mod:`scipy.sparse` (the second-derivative stencil weights
-# ``2/zeta`` are inlined exactly as in ``SecondDerivativeOp``; the corner rows
-# use the Numerical-Recipes 3.8.6 weighting) and solves it with
-# :func:`scipy.sparse.linalg.bicgstab` — the same Bi-CG-Stab algorithm C++
-# uses. The numerical result is identical. See ``docs/carve-outs.md`` Cat. 3.
+The solver stops at a relative error of 1e-6 by default, so the result depends
+on the order of the unknowns (that of :class:`FdmLinearOpLayout`, first
+dimension fastest), on the first guess and on the stopping rule. They are
+therefore those of C++, and so is the :class:`BiCGstab` solver.
 
 Missing values are encoded as ``math.nan`` (the pquantlib representation of the
 C++ ``Null<Real>`` sentinel for numeric grids, as used throughout the FD
@@ -25,16 +20,22 @@ meshers), both in the value function and in the matrix-convenience overload.
 
 from __future__ import annotations
 
-import itertools
 import math
 from collections.abc import Callable, Sequence
+from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
 from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-from scipy.sparse.linalg import bicgstab  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib import qassert
+from pquantlib.math.array import Array
+from pquantlib.math.matrixutilities.bicgstab import BiCGstab
+from pquantlib.math.matrixutilities.sparse_matrix import prod
+from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import FdmMesherComposite
+from pquantlib.methods.finitedifferences.meshers.predefined_1d_mesher import Predefined1dMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import FdmLinearOpLayout
+from pquantlib.methods.finitedifferences.operators.second_derivative_op import SecondDerivativeOp
 
 
 def _is_null(v: float) -> bool:
@@ -42,27 +43,25 @@ def _is_null(v: float) -> bool:
     return math.isnan(v)
 
 
+def _laplace_operator(mesher: FdmMesherComposite) -> csr_matrix:
+    """The sum of the second derivatives in all directions."""
+    op = cast("Any", SecondDerivativeOp(0, mesher).to_matrix())
+    for direction in range(1, len(mesher.layout().dim())):
+        op = op + SecondDerivativeOp(direction, mesher).to_matrix()
+    return cast("csr_matrix", op.tocsr())
+
+
 class LaplaceInterpolation:
     """Laplace-equation reconstruction of missing values on an n-D grid.
 
-    :param y: value function ``y(coordinates) -> float``; missing entries
-        return :data:`~pquantlib.types.NULL_REAL`.
+    :param y: value function ``y(coordinates) -> float``; NaN for missing entries.
     :param x: per-dimension coordinate vectors. Dimensions with a single
         coordinate are projected out (treated as degenerate).
     :param rel_tol: relative tolerance for the Bi-CG-Stab solve.
     :param max_iter_multiplier: iteration cap is ``max_iter_multiplier * N``.
     """
 
-    __slots__ = (
-        "_coordinate_included",
-        "_dim",
-        "_included_dims",
-        "_interpolated",
-        "_num_included",
-        "_strides",
-        "_x",
-        "_y",
-    )
+    __slots__ = ("_coordinate_included", "_interpolated", "_layout", "_x", "_y")
 
     def __init__(
         self,
@@ -71,191 +70,120 @@ class LaplaceInterpolation:
         rel_tol: float = 1e-6,
         max_iter_multiplier: int = 10,
     ) -> None:
+        # C++ parity: laplaceinterpolation.cpp:39-196.
         self._y = y
         self._x = [list(xi) for xi in x]
-
         self._coordinate_included = [len(xi) > 1 for xi in self._x]
-        self._included_dims = [i for i, inc in enumerate(self._coordinate_included) if inc]
-        self._dim = [len(self._x[i]) for i in self._included_dims]
-        self._num_included = len(self._dim)
-        self._interpolated: npt.NDArray[np.float64] = np.zeros(0)
-        # row-major strides over the projected (included) grid.
-        self._strides = self._compute_strides(self._dim)
+        self._layout: FdmLinearOpLayout | None = None
+        self._interpolated: Array = np.zeros(0)
 
-        if self._num_included == 0:
+        meshers = [Predefined1dMesher(xi) for xi in self._x if len(xi) > 1]
+        if not meshers:
             return
+        mesher = FdmMesherComposite(*meshers)
+        self._layout = layout = mesher.layout()
 
-        self._solve(rel_tol, max_iter_multiplier)
+        rows, rhs, guess = self._system(mesher)
+        n = layout.size()
+        row_starts = np.cumsum([0, *(len(row) for row in rows)])
+        g = csr_matrix(
+            (
+                [value for row in rows for value in row.values()],
+                [column for row in rows for column in row],
+                row_starts,
+            ),
+            shape=(n, n),
+        )
+        self._interpolated = (
+            BiCGstab(lambda v: prod(g, v), max_iter_multiplier * n, rel_tol).solve(rhs, guess).x
+        )
 
     # ---- coordinate plumbing ----
 
+    def _projected_coordinates(self, coordinates: Sequence[int]) -> list[int]:
+        return [c for c, inc in zip(coordinates, self._coordinate_included, strict=True) if inc]
+
+    def _full_coordinates(self, projected_coordinates: Sequence[int]) -> list[int]:
+        rest = iter(projected_coordinates)
+        return [next(rest) if inc else 0 for inc in self._coordinate_included]
+
+    # ---- system assembly ----
+
+    def _system(self, mesher: FdmMesherComposite) -> tuple[list[dict[int, float]], Array, Array]:
+        """The rows of the matrix, the right-hand side and the first guess."""
+        op = cast("Any", _laplace_operator(mesher))
+        layout = mesher.layout()
+        n = layout.size()
+        rows: list[dict[int, float]] = []
+        rhs = np.zeros(n, dtype=np.float64)
+        guess = np.zeros(n, dtype=np.float64)
+        last_value = 0.0
+        for position in layout.iter():
+            count = position.index
+            value = self._y(self._full_coordinates(position.coordinates))
+            if _is_null(value):
+                row = self._corner_row(mesher, position.coordinates)
+                if row is None:
+                    begin, end = op.indptr[count], op.indptr[count + 1]
+                    row = {
+                        int(j): float(v)
+                        for j, v in zip(op.indices[begin:end], op.data[begin:end], strict=True)
+                    }
+            else:
+                row = {count: 1.0}
+                rhs[count] = last_value = value
+            guess[count] = last_value
+            rows.append(row)
+        return rows, rhs, guess
+
     @staticmethod
-    def _compute_strides(dim: Sequence[int]) -> list[int]:
-        strides = [1] * len(dim)
-        for i in range(len(dim) - 2, -1, -1):
-            strides[i] = strides[i + 1] * dim[i + 1]
-        return strides
+    def _corner_row(mesher: FdmMesherComposite, coordinates: Sequence[int]) -> dict[int, float] | None:
+        """The equation of a corner, where the operator is zero; None elsewhere.
 
-    def _index(self, proj_coord: Sequence[int]) -> int:
-        return int(sum(c * s for c, s in zip(proj_coord, self._strides, strict=True)))
-
-    def _projected(self, coordinates: Sequence[int]) -> list[int]:
-        return [coordinates[i] for i in self._included_dims]
-
-    def _full(self, projected: Sequence[int]) -> list[int]:
-        full = [0] * len(self._coordinate_included)
-        for k, i in enumerate(self._included_dims):
-            full[i] = projected[k]
-        return full
-
-    def _value_at(self, proj_coord: Sequence[int]) -> float:
-        if self._num_included == len(self._x):
-            return self._y(list(proj_coord))
-        return self._y(self._full(proj_coord))
-
-    # ---- system assembly + solve ----
-
-    def _solve(self, rel_tol: float, max_iter_multiplier: int) -> None:
-        dim = self._dim
-        n_total = 1
-        for d in dim:
-            n_total *= d
-        # per-included-dimension grid coordinates and spacings
-        grids = [self._x[i] for i in self._included_dims]
-
-        rows: list[int] = []
-        cols: list[int] = []
-        data: list[float] = []
-        rhs = np.zeros(n_total)
-        guess = np.zeros(n_total)
-        guess_tmp = 0.0
-
-        for coord in itertools.product(*(range(d) for d in dim)):
-            count = self._index(coord)
-            val = self._value_at(coord)
-            if _is_null(val):
-                is_corner, corner_h, corner_neighbour = self._corner_info(coord, grids)
-                if is_corner:
-                    self._add_corner_row(
-                        rows, cols, data, count, coord, corner_h, corner_neighbour
-                    )
-                else:
-                    self._add_laplace_row(rows, cols, data, count, coord, grids)
-                rhs[count] = 0.0
-                guess[count] = guess_tmp
+        # C++ parity: it generalizes eq 3.8.6 of Numerical Recipes, 3rd ed.
+        """
+        layout = mesher.layout()
+        dim = layout.dim()
+        h: list[float] = []
+        neighbour: list[int] = []
+        for d, m in enumerate(mesher.get_fdm_1d_meshers()):
+            if coordinates[d] == 0:
+                h.append(m.dplus(0))
+                neighbour.append(1)
+            elif coordinates[d] == dim[d] - 1:
+                h.append(m.dminus(dim[d] - 1))
+                neighbour.append(dim[d] - 2)
             else:
-                rows.append(count)
-                cols.append(count)
-                data.append(1.0)
-                rhs[count] = val
-                guess[count] = guess_tmp = val
-
-        mat = csr_matrix((data, (rows, cols)), shape=(n_total, n_total))
-        sol, _info = bicgstab(  # pyright: ignore[reportUnknownVariableType]
-            mat, rhs, x0=guess, rtol=rel_tol, maxiter=max_iter_multiplier * n_total
-        )
-        self._interpolated = np.asarray(sol, dtype=np.float64)
-
-    def _corner_info(
-        self, coord: Sequence[int], grids: Sequence[Sequence[float]]
-    ) -> tuple[bool, list[float], list[int]]:
-        """Whether ``coord`` is an all-boundary corner + its NR 3.8.6 data."""
-        dim = self._dim
-        corner_h = [0.0] * len(dim)
-        corner_neighbour = [0] * len(dim)
-        is_corner = True
-        for d in range(len(dim)):
-            g = grids[d]
-            if coord[d] == 0:
-                corner_h[d] = g[1] - g[0]  # dplus(0)
-                corner_neighbour[d] = 1
-            elif coord[d] == dim[d] - 1:
-                corner_h[d] = g[dim[d] - 1] - g[dim[d] - 2]  # dminus(last)
-                corner_neighbour[d] = dim[d] - 2
-            else:
-                is_corner = False
-                break
-        return is_corner, corner_h, corner_neighbour
-
-    def _add_corner_row(
-        self,
-        rows: list[int],
-        cols: list[int],
-        data: list[float],
-        count: int,
-        coord: Sequence[int],
-        corner_h: Sequence[float],
-        corner_neighbour: Sequence[int],
-    ) -> None:
-        dim = self._dim
-        sum_corner_h = sum(corner_h)
-        for jdir in range(len(dim)):
-            coord_j = list(coord)
-            coord_j[jdir] = corner_neighbour[jdir]
-            weight = sum(corner_h[i] for i in range(len(dim)) if i != jdir)
-            weight = 1.0 if len(dim) == 1 else weight / sum_corner_h
-            rows.append(count)
-            cols.append(self._index(coord_j))
-            data.append(-weight)
-        rows.append(count)
-        cols.append(count)
-        data.append(1.0)
-
-    def _add_laplace_row(
-        self,
-        rows: list[int],
-        cols: list[int],
-        data: list[float],
-        count: int,
-        coord: Sequence[int],
-        grids: Sequence[Sequence[float]],
-    ) -> None:
-        # Sum of per-direction second-derivative stencils (only directions with
-        # an interior coordinate contribute; boundary directions are zero).
-        diag = 0.0
-        for d in range(len(self._dim)):
-            c = coord[d]
-            if c == 0 or c == self._dim[d] - 1:
-                continue
-            g = grids[d]
-            hm = g[c] - g[c - 1]
-            hp = g[c + 1] - g[c]
-            lower = 2.0 / (hm * (hm + hp))
-            center = -2.0 / (hm * hp)
-            upper = 2.0 / (hp * (hm + hp))
-
-            lo = list(coord)
-            lo[d] = c - 1
-            up = list(coord)
-            up[d] = c + 1
-            rows.append(count)
-            cols.append(self._index(lo))
-            data.append(lower)
-            rows.append(count)
-            cols.append(self._index(up))
-            data.append(upper)
-            diag += center
-        rows.append(count)
-        cols.append(count)
-        data.append(diag)
+                return None
+        sum_h = 0.0
+        for hi in h:
+            sum_h += hi
+        row: dict[int, float] = {}
+        for j in range(len(dim)):
+            coord_j = list(coordinates)
+            coord_j[j] = neighbour[j]
+            weight = 0.0
+            for i, hi in enumerate(h):
+                if i != j:
+                    weight += hi
+            row[layout.index(coord_j)] = -(1.0 if len(dim) == 1 else weight / sum_h)
+        row[layout.index(tuple(coordinates))] = 1.0
+        return row
 
     # ---- query ----
 
     def __call__(self, coordinates: Sequence[int]) -> float:
         """Interpolated value at ``coordinates`` (full, un-projected)."""
+        # C++ parity: laplaceinterpolation.cpp:219-233.
         qassert.require(
             len(coordinates) == len(self._x),
-            f"expected {len(self._x)} coordinates, got {len(coordinates)}",
+            f"LaplaceInterpolation::operator(): expected {len(self._x)} coordinates, "
+            f"got {len(coordinates)}",
         )
-        if self._num_included == 0:
+        if self._layout is None:
             val = self._y(list(coordinates))
             return 0.0 if _is_null(val) else val
-        proj = (
-            list(coordinates)
-            if self._num_included == len(self._x)
-            else self._projected(coordinates)
-        )
-        return float(self._interpolated[self._index(proj)])
+        return float(self._interpolated[self._layout.index(self._projected_coordinates(coordinates))])
 
 
 def laplace_interpolation(
@@ -265,14 +193,14 @@ def laplace_interpolation(
     rel_tol: float = 1e-6,
     max_iter_multiplier: int = 10,
 ) -> None:
-    """In-fill :data:`~pquantlib.types.NULL_REAL` entries of ``matrix`` in place.
+    """In-fill the NaN entries of ``matrix`` in place.
 
     If the ``x`` (column) or ``y`` (row) grid is omitted an equidistant grid is
     assumed. Mirrors the C++ free function ``laplaceInterpolation(Matrix&, ...)``.
     """
     n_rows, n_cols = matrix.shape
-    y_grid = list(y) if y else list(range(n_rows))
-    x_grid = list(x) if x else list(range(n_cols))
+    y_grid = list(y) if y else [float(i) for i in range(n_rows)]
+    x_grid = list(x) if x else [float(i) for i in range(n_cols)]
 
     interp = LaplaceInterpolation(
         lambda coord: float(matrix[coord[0], coord[1]]),
@@ -284,3 +212,6 @@ def laplace_interpolation(
         for jcol in range(n_cols):
             if _is_null(float(matrix[i, jcol])):
                 matrix[i, jcol] = interp([i, jcol])
+
+
+__all__ = ["LaplaceInterpolation", "laplace_interpolation"]

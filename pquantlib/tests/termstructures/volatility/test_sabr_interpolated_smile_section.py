@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -141,9 +139,9 @@ def test_default_day_counter_is_actual_365_fixed() -> None:
 # --- input checks ----------------------------------------------------
 
 
-def test_fewer_than_two_strikes_raises() -> None:
+def test_fewer_strikes_than_parameters_raise() -> None:
     from pquantlib.exceptions import LibraryException  # noqa: PLC0415
-    with pytest.raises(LibraryException, match="at least 2"):
+    with pytest.raises(LibraryException, match="less functions"):
         SabrInterpolatedSmileSection(
             option_date=_option_date(),
             forward=0.05,
@@ -153,21 +151,14 @@ def test_fewer_than_two_strikes_raises() -> None:
         )
 
 
-# --- Halton multi-start coverage -------------------------------------
-
-
-def test_multi_start_returns_no_worse_fit() -> None:
-    """max_guesses > 1 should never produce a worse RMS than single-start."""
-    sec_single = _fixture()
-    sec_multi = SabrInterpolatedSmileSection(
-        option_date=_option_date(),
-        forward=_SIS["forward"],
-        strikes=_SIS["strikes"],
-        vols=_SIS["input_vols"],
-        day_counter=Actual365Fixed(),
-        reference_date=_reference_date(),
-        max_guesses=5,
-    )
-    # Both should converge to the true SABR params on synthetic input.
-    assert sec_multi.rms_error() <= sec_single.rms_error() + 1.0e-9
-    assert not math.isnan(sec_multi.rms_error())
+def test_floating_strikes_need_the_atm_volatility() -> None:
+    from pquantlib.exceptions import LibraryException  # noqa: PLC0415
+    with pytest.raises(LibraryException, match="requires atm_volatility"):
+        SabrInterpolatedSmileSection(
+            option_date=_option_date(),
+            forward=0.05,
+            strikes=[-0.02, -0.01, 0.0, 0.01],
+            vols=[0.02, 0.01, 0.0, 0.01],
+            has_floating_strikes=True,
+            reference_date=_reference_date(),
+        )

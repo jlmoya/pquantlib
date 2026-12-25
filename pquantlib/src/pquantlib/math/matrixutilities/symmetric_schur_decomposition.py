@@ -149,8 +149,9 @@ class SymmetricSchurDecomposition:
         temp.sort(reverse=True)
         max_ev = temp[0][0]
         for col in range(size):
-            # check for round-off errors
-            diagonal[col] = 0.0 if abs(temp[col][0] / max_ev) < 1e-16 else temp[col][0]
+            # check for round-off errors; in C++ a ratio to zero is not below the limit
+            negligible = max_ev != 0.0 and abs(temp[col][0] / max_ev) < 1e-16
+            diagonal[col] = 0.0 if negligible else temp[col][0]
             sign = -1.0 if temp[col][1][0] < 0.0 else 1.0
             for row in range(size):
                 eigen_vectors[row, col] = sign * temp[col][1][row]

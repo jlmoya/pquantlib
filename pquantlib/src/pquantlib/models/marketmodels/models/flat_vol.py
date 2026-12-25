@@ -23,6 +23,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.models.marketmodels.correlations.exp_correlations import (
     exponential_correlations,
 )
@@ -30,10 +34,6 @@ from pquantlib.models.marketmodels.correlations.time_homogeneous_forward_correla
     TimeHomogeneousForwardCorrelation,
 )
 from pquantlib.models.marketmodels.market_model import MarketModel, MarketModelFactory
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
 from pquantlib.patterns.observer import Observable
 from pquantlib.time.compounding import Compounding
 

@@ -13,8 +13,7 @@ Morandi-Cecchi modified-moment algorithm encoded in
 The first ``_MOMENTS`` (28) non-central chi-squared moments are pre-computed as
 closed-form polynomials in ``(nu, lambda)`` — a direct port of the
 ``boost::preprocessor``-generated moment table ``f_0 .. f_27`` in the C++ source.
-The weight ``w(x)`` is the non-central chi-squared pdf, evaluated here via
-:func:`scipy.stats.ncx2`.
+The weight ``w(x)`` is the non-central chi-squared pdf of Boost.
 
 # C++ parity divergence: the C++ ``MomentBasedGaussianPolynomial`` is a class
 # template ``<mp_real>`` that can run the recurrence in arbitrary precision
@@ -31,10 +30,11 @@ from collections.abc import Callable
 from math import isnan, nan
 from math import pow as _pow
 
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-
 from pquantlib import qassert
 from pquantlib.math.closeness import close_enough
+from pquantlib.math.distributions.boost_non_central_chi_squared import (
+    BoostNonCentralChiSquared,
+)
 
 # Closed-form non-central chi-squared moments f_0 .. f_27 as polynomials in
 # (nu, lambda). Ported verbatim from the C++ moment_(n, ...) macro table.
@@ -5104,7 +5104,7 @@ class GaussNonCentralChiSquaredPolynomial(MomentBasedGaussianPolynomial):
 
     def w(self, x: float) -> float:
         """Weight function: the non-central chi-squared pdf at ``x``."""
-        return float(ncx2.pdf(x, self._nu, self._lambda))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+        return BoostNonCentralChiSquared(self._nu, self._lambda).pdf(x)
 
 
 # The class carries the C++ spelling; this is the Python-ised name it used to

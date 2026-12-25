@@ -3,22 +3,9 @@
 Reference: ``migration-harness/references/cluster/l10c.json`` —
 ``abcd_interpolation`` section.
 
-NOTE ON THE PROBE'S INPUT. ``vols`` there is the INSTANTANEOUS
-``AbcdMathFunction::operator()`` at ``times`` with ``(a,b,c,d) =
-(-0.06, 0.17, 0.54, 0.17)``, but ``AbcdInterpolation::value`` returns
-``abcdCalibrator_->value(x)`` (abcdinterpolation.hpp:126-130), which is
-``abcdBlackVolatility`` — the AVERAGE vol over ``[0, x]`` (abcd.hpp:105-108).
-The input is therefore NOT reproducible by the model, which is why C++'s
-``*_fitted`` sit nowhere near ``*_true`` and its residual floor is ~2.6e-3.
-That is a property of the probe's synthetic data, not of either optimiser.
-
-An earlier revision read that mismatch as "Python TRF finds the global minimum
-where C++ LM stops at a local one" and asserted the Python fit against
-``*_true``. It passed only because ``AbcdInterpolation._value`` returned the
-instantaneous ``abcd_value`` instead of ``abcd_black_volatility`` — the port
-was fitting a different function. With that corrected, Python reproduces the
-C++ fit to under 2e-7 absolute on every parameter, so these tests assert
-against C++.
+Its ``vols`` are the INSTANTANEOUS volatility at ``times`` with the ``*_true``
+parameters, whereas the interpolation fits the average (Black) one, so neither
+the port nor C++ can recover ``*_true``. test_abcd_fits.py has many more fits.
 """
 
 from __future__ import annotations
@@ -29,12 +16,8 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.interpolations.abcd_interpolation import (
-    AbcdInterpolation,
-    abcd_black_volatility,
-    abcd_value,
-    validate_abcd,
-)
+from pquantlib.math.interpolations.abcd_interpolation import AbcdInterpolation
+from pquantlib.termstructures.volatility.abcd import AbcdFunction, abcd_black_volatility
 from pquantlib.testing import reference_reader, tolerance
 
 
@@ -54,19 +37,7 @@ def _make() -> AbcdInterpolation:
 
 
 def test_recovers_the_cpp_fitted_parameters(cpp: dict[str, Any]) -> None:
-    """Python reproduces the C++ ``AbcdInterpolation`` fit on the probe's data.
-
-    Tolerance: 1e-6 ABSOLUTE on the parameters, looser than LOOSE (1e-8 rel).
-    Derivation: the two runs use different optimisers — C++
-    ``LevenbergMarquardt`` (MINPACK ``lmdif``) via ``ProjectedCostFunction``
-    against ``scipy.optimize.least_squares`` ``trf`` with
-    ``xtol = ftol = gtol = 1e-12``. Near a minimum the cost is locally
-    quadratic, so a parameter displacement ``dp`` perturbs the cost by
-    ~``H dp^2``; the two agree on ``rms_error`` to ~4e-11 relative, admitting a
-    parameter displacement of order ``sqrt(4e-11) ~ 6e-6``. The measured
-    worst-case absolute gap is 1.9e-7, well inside that. The bound is stated
-    ABSOLUTELY because ``a`` fits to 0.0108, where 1.9e-7 is 1.7e-5 relative.
-    """
+    """Python reproduces the C++ ``AbcdInterpolation`` fit on the probe's data."""
     block = cpp["abcd_interpolation"]
     interp = _make()
     for got, key in (
@@ -75,34 +46,18 @@ def test_recovers_the_cpp_fitted_parameters(cpp: dict[str, Any]) -> None:
         (interp.c(), "c_fitted"),
         (interp.d(), "d_fitted"),
     ):
-        tolerance.custom(
-            got, float(block[key]), abs_tol=1e-6, rel_tol=0.0,
-            reason="different optimisers at the same minimum; see docstring",
-        )
-    tolerance.custom(
-        interp.rms_error(), float(block["rms_error"]), abs_tol=0.0, rel_tol=1e-9,
-        reason="the minimised quantity itself",
-    )
-    tolerance.custom(
-        interp.max_error(), float(block["max_error"]), abs_tol=0.0, rel_tol=1e-6,
-        reason="max residual, sensitive to the parameter gap above",
-    )
+        tolerance.tight(got, float(block[key]))
+    tolerance.tight(interp.rms_error(), float(block["rms_error"]))
+    tolerance.tight(interp.max_error(), float(block["max_error"]))
 
 
 def test_pillar_recovery_at_lsq_residual_floor(cpp: dict[str, Any]) -> None:
-    """``interp(t)`` at the input times reproduces C++'s ``fitted_at_pillars``.
-
-    Tolerance 1e-6 relative: the fitted curve inherits the ~2e-7 parameter gap
-    derived in :func:`test_recovers_the_cpp_fitted_parameters`.
-    """
+    """``interp(t)`` at the input times reproduces C++'s ``fitted_at_pillars``."""
     block = cpp["abcd_interpolation"]
     times = [float(e) for e in block["times"]]
     interp = _make()
     for t, e in zip(times, block["fitted_at_pillars"], strict=True):
-        tolerance.custom(
-            interp(t), float(e), abs_tol=1e-9, rel_tol=1e-6,
-            reason="inherits the optimiser-gap bound; see the parameter test",
-        )
+        tolerance.tight(interp(t), float(e))
 
 
 def test_probe_input_is_not_reproducible_by_the_model(cpp: dict[str, Any]) -> None:
@@ -110,9 +65,7 @@ def test_probe_input_is_not_reproducible_by_the_model(cpp: dict[str, Any]) -> No
 
     ``vols`` is the instantaneous abcd form; the model fits the average
     (Black) vol. The gap is structural, so BOTH implementations stop at the
-    same ~2.6e-3 pillar residual. An earlier revision asserted the opposite —
-    that C++'s residual proved it had found a worse local minimum — which was
-    only tenable while the port evaluated the wrong function.
+    same ~2.6e-3 pillar residual.
     """
     block = cpp["abcd_interpolation"]
     times = [float(e) for e in block["times"]]
@@ -127,44 +80,42 @@ def test_probe_input_is_not_reproducible_by_the_model(cpp: dict[str, Any]) -> No
         abs(interp(t) - float(v)) for t, v in zip(times, vols, strict=True)
     )
     assert cpp_max_resid > 1.0e-4
-    # Same floor, to the optimiser-gap bound derived in the parameter test.
-    tolerance.custom(
-        py_max_resid, cpp_max_resid, abs_tol=1e-9, rel_tol=1e-6,
-        reason="structural data/model mismatch, identical on both sides",
-    )
+    tolerance.tight(py_max_resid, cpp_max_resid)
 
 
-def test_validate_abcd_rejects_negative_c() -> None:
+def test_abcd_function_rejects_a_c_that_is_not_positive() -> None:
     with pytest.raises(LibraryException):
-        validate_abcd(0.1, 0.1, -0.1, 0.1)
-
-
-def test_validate_abcd_rejects_negative_d() -> None:
+        AbcdFunction(0.1, 0.1, -0.1, 0.1)
     with pytest.raises(LibraryException):
-        validate_abcd(0.1, 0.1, 0.1, -0.1)
+        AbcdFunction(0.1, 0.1, 0.0, 0.1)
 
 
-def test_validate_abcd_rejects_negative_apd() -> None:
+def test_abcd_function_rejects_negative_d() -> None:
     with pytest.raises(LibraryException):
-        validate_abcd(-1.0, 0.1, 0.1, 0.1)
+        AbcdFunction(0.1, 0.1, 0.1, -0.1)
 
 
-def test_abcd_value_at_zero() -> None:
+def test_abcd_function_rejects_negative_apd() -> None:
+    with pytest.raises(LibraryException):
+        AbcdFunction(-1.0, 0.1, 0.1, 0.1)
+
+
+def test_abcd_function_at_zero() -> None:
     """``f(0) = a + d``."""
     a, b, c, d = -0.06, 0.17, 0.54, 0.17
-    tolerance.tight(abcd_value(0.0, a, b, c, d), a + d)
+    tolerance.tight(AbcdFunction(a, b, c, d)(0.0), a + d)
 
 
-def test_abcd_value_at_infinity_long_horizon() -> None:
+def test_abcd_function_at_infinity_long_horizon() -> None:
     """At t -> infinity the function -> d."""
     a, b, c, d = -0.06, 0.17, 0.54, 0.17
     # t = 100 — exp(-c*t) is essentially zero.
-    tolerance.loose(abcd_value(100.0, a, b, c, d), d)
+    tolerance.loose(AbcdFunction(a, b, c, d)(100.0), d)
 
 
-def test_abcd_value_negative_t_returns_zero() -> None:
+def test_abcd_function_negative_t_returns_zero() -> None:
     """``f(t) = 0`` for ``t < 0`` per the C++ guard."""
-    tolerance.exact(abcd_value(-1.0, 0.1, 0.1, 0.1, 0.1), 0.0)
+    tolerance.exact(AbcdFunction(0.1, 0.1, 0.1, 0.1)(-1.0), 0.0)
 
 
 def test_fix_all_parameters() -> None:
@@ -172,7 +123,7 @@ def test_fix_all_parameters() -> None:
     a, b, c, d = -0.06, 0.17, 0.54, 0.17
     times = np.array([0.25, 0.5, 1.0, 2.0, 5.0, 10.0])
     # The data must be generated with the SAME function the model evaluates —
-    # ``abcd_black_volatility``, not the instantaneous ``abcd_value`` — or the
+    # ``abcd_black_volatility``, not the instantaneous one — or the
     # residuals are not zero and this test says nothing about the fixed-param
     # short-circuit it exists to check.
     vols = np.array(
@@ -201,11 +152,24 @@ def test_inspectors_return_python_floats() -> None:
     assert isinstance(interp.d(), float)
     assert isinstance(interp.rms_error(), float)
     assert isinstance(interp.max_error(), float)
-    assert isinstance(interp.converged(), bool)
 
 
 def test_negative_times_raise() -> None:
     times = np.array([-1.0, 1.0, 2.0], dtype=np.float64)
     vols = np.array([0.1, 0.1, 0.1], dtype=np.float64)
-    with pytest.raises(LibraryException):
+    with pytest.raises(LibraryException, match="tMax must be > tMin"):
         AbcdInterpolation(times, vols)
+
+
+def test_what_cpp_does_not_implement_raises() -> None:
+    interp = _make()
+    with pytest.raises(LibraryException, match="time must be non negative"):
+        interp(-1.0, allow_extrapolation=True)
+    with pytest.raises(LibraryException, match="Abcd primitive not implemented"):
+        interp.primitive(1.0)
+    with pytest.raises(LibraryException, match="Abcd derivative not implemented"):
+        interp.derivative(1.0)
+    with pytest.raises(LibraryException, match="Abcd secondDerivative not implemented"):
+        interp.second_derivative(1.0)
+    with pytest.raises(LibraryException, match="extrapolation"):
+        interp.k_at(11.0, interp.x_values)

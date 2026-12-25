@@ -24,7 +24,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -66,18 +66,17 @@ def test_cdf_invcdf(ref: dict[str, Any]) -> None:
 
 
 def test_collocation_points_x(ref: dict[str, Any]) -> None:
-    """Golub-Welsch nodes via scipy eigh_tridiagonal vs C++ TQR -> LOOSE."""
     model, _ = _model()
     cx = model.collocation_points_x(_d1y())
     for i in range(5):
-        loose(float(cx[i]), ref[f"sclv_cx_1y_{i}"])
+        tight(float(cx[i]), ref[f"sclv_cx_1y_{i}"])
 
 
 def test_collocation_points_y(ref: dict[str, Any]) -> None:
     model, _ = _model()
     cy = model.collocation_points_y(_d1y())
     for i in range(5):
-        loose(float(cy[i]), ref[f"sclv_cy_1y_{i}"])
+        tight(float(cy[i]), ref[f"sclv_cy_1y_{i}"])
 
 
 def test_mapping_function(ref: dict[str, Any]) -> None:
@@ -86,7 +85,7 @@ def test_mapping_function(ref: dict[str, Any]) -> None:
     t1 = bs.time(_d1y())
     cx = model.collocation_points_x(_d1y())
     # exact maturity hit -> Lagrange interpolation through the collocation pts
-    loose(g(t1, float(cx[2])), ref["sclv_g_1y_x"])
+    tight(g(t1, float(cx[2])), ref["sclv_g_1y_x"])
 
 
 def test_mapping_function_extrapolation_guard() -> None:

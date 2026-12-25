@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product, norm2
 
 #: ``Array -> Array`` operator; C++ ``GMRES::MatrixMult``.
 type MatrixMult = Callable[[Array], Array]
@@ -48,16 +48,6 @@ class GMRESResult:
 
     errors: list[float]
     x: Array
-
-
-def _dot(v1: Array, v2: Array) -> float:
-    """``DotProduct`` — C++ parity: ql/math/array.hpp:541-546."""
-    return float(np.dot(v1, v2))
-
-
-def _norm2(v: Array) -> float:
-    """``Norm2`` — C++ parity: ql/math/array.hpp:548-550."""
-    return math.sqrt(_dot(v, v))
 
 
 class GMRES:
@@ -127,7 +117,7 @@ class GMRES:
     def _solve_impl(self, b: Array, x0: Array | None) -> GMRESResult:
         # C++ parity: ``GMRES::solveImpl`` (gmres.cpp:66-145).
         b_arr = np.asarray(b, dtype=np.float64)
-        bn = _norm2(b_arr)
+        bn = norm2(b_arr)
         if bn == 0.0:
             return GMRESResult(errors=[0.0], x=b_arr.astype(np.float64, copy=True))
 
@@ -138,7 +128,7 @@ class GMRES:
         )
         r: Array = b_arr - self._a(x)
 
-        g = _norm2(r)
+        g = norm2(r)
         if g / bn < self._rel_tol:
             return GMRESResult(errors=[g / bn], x=x)
 
@@ -159,10 +149,10 @@ class GMRES:
             w: Array = self._a(v[j] if self._m is None else self._m(v[j]))
 
             for i in range(j + 1):
-                h[i][j] = _dot(w, v[i])
+                h[i][j] = dot_product(w, v[i])
                 w = w - float(h[i][j]) * v[i]
 
-            h[j + 1][j] = _norm2(w)
+            h[j + 1][j] = norm2(w)
 
             if float(h[j + 1][j]) < _QL_EPSILON * _QL_EPSILON:
                 break

@@ -19,13 +19,13 @@ import numpy as np
 from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.math.optimization.constraint import (
     BoundaryConstraint,
     PositiveConstraint,
-)
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
 )
 from pquantlib.models.parameter import ConstantParameter
 

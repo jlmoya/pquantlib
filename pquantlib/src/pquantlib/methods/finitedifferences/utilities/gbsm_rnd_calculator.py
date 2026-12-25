@@ -36,6 +36,7 @@ from pquantlib.math.distributions.inverse_cumulative_normal import (
 )
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
+from pquantlib.pricingengines._ieee_arithmetic import div, exp
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 
 if TYPE_CHECKING:
@@ -62,16 +63,17 @@ class GBSMRNDCalculator:
     def pdf(self, k: float, t: float) -> float:
         # C++ parity: gbsmrndcalculator.cpp:37-41 — central difference of cdf.
         dk = 1e-3 * k
-        return (self.cdf(k + dk, t) - self.cdf(k - dk, t)) / (2.0 * dk)
+        return div(self.cdf(k + dk, t) - self.cdf(k - dk, t), 2.0 * dk)
 
     def cdf(self, k: float, t: float) -> float:
         # C++ parity: gbsmrndcalculator.cpp:43-72.
         vol_ts = self._process.black_volatility()
         dk = 1e-3 * k
-        dvol_dk = (
-            vol_ts.black_vol_at_time(t, k + dk, True)
-            - vol_ts.black_vol_at_time(t, k - dk, True)
-        ) / (2.0 * dk)
+        # Unlike the variance below, these volatilities may not be extrapolated.
+        dvol_dk = div(
+            vol_ts.black_vol_at_time(t, k + dk) - vol_ts.black_vol_at_time(t, k - dk),
+            2.0 * dk,
+        )
 
         d_r = self._process.risk_free_rate().discount(t, True)
         d_d = self._process.dividend_yield().discount(t, True)
@@ -101,21 +103,22 @@ class GBSMRNDCalculator:
             self._process.black_volatility().black_variance_at_time(t, fwd, True)
         )
         atm_x = _INV_CUM_NORMAL(q)
-        guess = fwd * math.exp(atm_variance * atm_x)
+        # IEEE arithmetic: for q = 0 or 1 the guess is 0 or infinity.
+        guess = fwd * exp(atm_variance * atm_x)
 
         lower = guess
-        while guess / lower < 65535.0 and self.cdf(lower, t) > q:
+        while div(guess, lower) < 65535.0 and self.cdf(lower, t) > q:
             lower *= 0.5
 
         upper = guess
-        while upper / guess < 65535.0 and self.cdf(upper, t) < q:
+        while div(upper, guess) < 65535.0 and self.cdf(upper, t) < q:
             upper *= 2.0
 
-        qassert.require(
-            guess / lower < 65535.0 and upper / guess < 65535.0,
-            f"Could not find a start interval with ({lower}, {upper}) -> "
-            f"({self.cdf(lower, t)}, {self.cdf(upper, t)})",
-        )
+        if not (div(guess, lower) < 65535.0 and div(upper, guess) < 65535.0):
+            qassert.fail(
+                f"Could not find an start interval with ({lower:g}, {upper:g}) -> "
+                f"({self.cdf(lower, t):g}, {self.cdf(upper, t):g})"
+            )
 
         solver = Brent()
         return solver.solve(

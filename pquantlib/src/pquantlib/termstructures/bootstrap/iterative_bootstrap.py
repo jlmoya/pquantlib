@@ -175,7 +175,7 @@ class IterativeBootstrap[TS, Traits]:
     ) -> None:
         qassert.require(
             len(instruments) > 0,
-            "no helpers provided to IterativeBootstrap",
+            "no bootstrap helpers given",
         )
         self._curve: TS = curve
         # Defensive copy — caller may pass a sequence that mutates.

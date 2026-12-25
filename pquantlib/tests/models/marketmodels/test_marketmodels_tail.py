@@ -39,6 +39,10 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.models.marketmodels.brownian_generator import (
     BrownianGenerator,
     BrownianGeneratorFactory,
@@ -53,10 +57,6 @@ from pquantlib.models.marketmodels.evolvers.lognormal_fwd_rate_euler import (
 from pquantlib.models.marketmodels.market_model import MarketModel, MarketModelFactory
 from pquantlib.models.marketmodels.models.flat_vol import FlatVol, FlatVolFactory
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
 from pquantlib.models.marketmodels.pathwise_accounting_engine import (
     PathwiseVegasAccountingEngine,
     PathwiseVegasOuterAccountingEngine,

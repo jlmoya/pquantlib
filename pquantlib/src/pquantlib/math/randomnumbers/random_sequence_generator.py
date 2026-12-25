@@ -12,6 +12,9 @@ equidistribution the sequence was built for.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import cast
+
 import numpy as np
 
 from pquantlib import qassert
@@ -32,8 +35,8 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     Two constructions mirror the C++ overloads:
 
     * ``RandomSequenceGenerator(dim, rng)`` wraps an existing generator;
-    * ``RandomSequenceGenerator.from_seed(dim, seed)`` builds a
-      ``MersenneTwisterUniformRng`` — the C++ ``explicit`` overload, which is
+    * ``RandomSequenceGenerator.from_seed(dim, seed)`` builds a generator, by
+      default a ``MersenneTwisterUniformRng`` — the C++ ``explicit`` overload, which is
       only well-formed for RNGs constructible from a ``BigNatural`` seed and
       is therefore a named constructor here rather than an overload.
 
@@ -53,25 +56,24 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
         self._int32_sequence: list[int] = [0] * dimensionality
 
     @staticmethod
-    def from_seed(
-        dimensionality: int, seed: int = 0
-    ) -> RandomSequenceGenerator[MersenneTwisterUniformRng]:
-        """Build over a ``MersenneTwisterUniformRng``.
+    def from_seed[R: RandomNumberGenerator](
+        dimensionality: int,
+        seed: int = 0,
+        rng_type: Callable[[int], R] = MersenneTwisterUniformRng,
+    ) -> RandomSequenceGenerator[R]:
+        """Build over an ``rng_type(seed)``.
 
         # C++ parity: ``explicit RandomSequenceGenerator(Size, BigNatural)``
-        # (randomsequencegenerator.hpp:64-68) — the default ``RNG`` of every
-        # QuantLib trait that uses this class is the Mersenne Twister.
+        # (randomsequencegenerator.hpp:64-68).
         Seed 0 defers to the clock-seeded ``SeedGenerator``, as in C++.
 
         Built through ``__new__`` rather than ``__init__`` because the C++
         seed constructor, unlike the RNG one, does *not* check
         ``dimensionality > 0``.
         """
-        gen: RandomSequenceGenerator[MersenneTwisterUniformRng] = (
-            RandomSequenceGenerator.__new__(RandomSequenceGenerator)
-        )
+        gen = cast("RandomSequenceGenerator[R]", RandomSequenceGenerator.__new__(RandomSequenceGenerator))
         gen._dim = dimensionality
-        gen._rng = MersenneTwisterUniformRng(seed)
+        gen._rng = rng_type(seed)
         gen._sequence = np.zeros(dimensionality, dtype=np.float64)
         gen._weight = 1.0
         gen._int32_sequence = [0] * dimensionality

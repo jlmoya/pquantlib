@@ -27,16 +27,16 @@ implemented by mutating the underlying interpolated curve's internal
 ``IterativeBootstrap``-protocol contract used by L7's piecewise
 inflation curves and now by the wired-up :class:`PiecewiseDefaultCurve`.
 
-# C++ parity divergence: the C++ class supports arbitrary
-   ``Bootstrap`` template parameters (``IterativeBootstrap`` vs
-   ``LocalBootstrap``). The Python port hard-codes
-   ``IterativeBootstrap``; ``LocalBootstrap`` is carved out.
+The C++ ``Bootstrap`` template parameter and its settings are the ``bootstrap``
+argument: a callable that makes the bootstrapper from the curve, its helpers and
+its traits. Pass :class:`LocalBootstrap` itself for its defaults, or for example
+``functools.partial(LocalBootstrap, localisation=3)``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -74,6 +74,15 @@ from pquantlib.time.date import Date
 InterpolationFactory = Callable[[Array, Array], Interpolation]
 
 
+class Bootstrapper(Protocol):
+    """What makes the nodes of the curve, e.g. an :class:`IterativeBootstrap`."""
+
+    def calculate(self) -> None: ...
+
+
+BootstrapFactory = Callable[["PiecewiseYieldCurve", Sequence[BootstrapHelper[Any]], Any], Bootstrapper]
+
+
 def _instantiate_traits(traits: Any) -> Any:
     """Accept either a class or an instance for ``traits=``.
 
@@ -96,14 +105,18 @@ class PiecewiseYieldCurve(YieldTermStructure):
     - ``reference_date``: curve reference date (pillar 0).
     - ``instruments``: list of ``BootstrapHelper[YieldTermStructure]``.
     - ``day_counter``: day counter for date → time conversion.
-    - ``interpolator``: factory ``(xs, ys) → Interpolation``. Default
+    - ``interpolator``: factory ``(xs, ys) → Interpolation``, or an object
+      with such a method ``interpolate`` like :class:`ConvexMonotone`. Default
       :class:`LinearInterpolation` for ``ZeroYield`` / ``ForwardRate``
       and :class:`LogLinearInterpolation` for ``Discount``. Pass an
       explicit factory to override (e.g. a CubicNaturalSpline from
       L9-A).
-    - ``accuracy``: Brent inner tolerance. Default ``1e-12``.
+    - ``accuracy``: Brent inner tolerance of the default bootstrap.
+      Default ``1e-12``.
     - ``jumps`` / ``jump_dates``: forwarded to the underlying
       interpolated curve.
+    - ``bootstrap``: makes the bootstrapper from the curve, its helpers
+      and its traits. Default :class:`IterativeBootstrap`.
 
     The bootstrap is lazy: it triggers on the first ``discount`` /
     ``zero_rate`` / ``forward_rate`` evaluation.
@@ -116,10 +129,11 @@ class PiecewiseYieldCurve(YieldTermStructure):
         instruments: Sequence[BootstrapHelper[Any]],
         day_counter: DayCounter,
         calendar: Calendar | None = None,
-        interpolator: InterpolationFactory | None = None,
+        interpolator: Any = None,
         accuracy: float = 1.0e-12,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
+        bootstrap: BootstrapFactory | None = None,
     ) -> None:
         super().__init__(
             reference_date=reference_date,
@@ -127,10 +141,6 @@ class PiecewiseYieldCurve(YieldTermStructure):
             day_counter=day_counter,
             jumps=jumps,
             jump_dates=jump_dates,
-        )
-        qassert.require(
-            len(instruments) >= 1,
-            "PiecewiseYieldCurve: at least one instrument is required",
         )
         self._traits: Any = _instantiate_traits(traits)
         self._traits_class: type = traits if isinstance(traits, type) else type(traits)
@@ -149,7 +159,8 @@ class PiecewiseYieldCurve(YieldTermStructure):
                 if self._traits_class is Discount
                 else LinearInterpolation
             )
-        self._interpolator: InterpolationFactory = interpolator
+        self._interpolator_in: Any = interpolator
+        self._interpolator: InterpolationFactory = getattr(interpolator, "interpolate", interpolator)
         # Lazy underlying — populated on first ``calculate``.
         self._underlying: (
             InterpolatedDiscountCurve
@@ -161,6 +172,11 @@ class PiecewiseYieldCurve(YieldTermStructure):
         # C++ parity: ``InterpolatedCurve::maxDate_`` (interpolatedcurve.hpp:137)
         # — null until the bootstrap fills it in.
         self._max_date: Date | None = None
+        self._bootstrapper: Bootstrapper = (
+            IterativeBootstrap(self, self._instruments, self._traits, self._accuracy)
+            if bootstrap is None
+            else bootstrap(self, self._instruments, self._traits)
+        )
 
     # ---- BootstrapCurveProtocol ------------------------------------------
 
@@ -192,6 +208,20 @@ class PiecewiseYieldCurve(YieldTermStructure):
         u: Any = self._underlying
         assert u is not None
         u._data[i] = level
+
+    def interpolator(self) -> Any:
+        """The interpolator given to the constructor, or the default one."""
+        return self._interpolator_in
+
+    def install_interpolation(self, interpolation: Interpolation) -> None:
+        """Read the curve off ``interpolation`` from now on.
+
+        # C++ parity: the assignment to ``ts_->interpolation_`` in
+        # ``LocalBootstrap::calculate`` (localbootstrap.hpp:218).
+        """
+        u: Any = self._underlying
+        assert u is not None
+        u._interpolation = interpolation
 
     def refresh_interpolation_through(self, up_to: int) -> None:
         """Rebuild the interpolation over the first ``up_to + 1`` nodes.
@@ -294,11 +324,14 @@ class PiecewiseYieldCurve(YieldTermStructure):
         # solves, so a partial-progress query is meaningful.
         if self._bootstrap_done or self._underlying is not None:
             return
-        bootstrapper = IterativeBootstrap(
-            curve=self, instruments=self._instruments,
-            traits=self._traits, accuracy=self._accuracy,
-        )
-        bootstrapper.calculate()
+        try:
+            self._bootstrapper.calculate()
+        except BaseException:
+            # as after a failed ``LazyObject::calculate``, the next call starts
+            # again instead of reading a half-solved curve
+            self._underlying = None
+            self._max_date = None
+            raise
         self._bootstrap_done = True
 
     # ---- YieldTermStructure interface ------------------------------------

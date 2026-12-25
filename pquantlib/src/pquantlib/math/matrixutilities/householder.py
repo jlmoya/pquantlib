@@ -26,20 +26,10 @@ import math
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product, norm2
 from pquantlib.math.matrix import Matrix
 
 _QL_EPSILON: float = float(np.finfo(np.float64).eps)
-
-
-def _dot(v1: Array, v2: Array) -> float:
-    """``DotProduct`` — C++ parity: ql/math/array.hpp:541-546."""
-    return float(np.dot(v1, v2))
-
-
-def _norm2(v: Array) -> float:
-    """``Norm2`` — C++ parity: ql/math/array.hpp:548-550."""
-    return math.sqrt(_dot(v, v))
 
 
 class HouseholderTransformation:
@@ -66,7 +56,7 @@ class HouseholderTransformation:
         # ``x - (2.0*DotProduct(v_, x))*v_``.
         """
         x_arr = np.asarray(x, dtype=np.float64)
-        return x_arr - (2.0 * _dot(self._v, x_arr)) * self._v
+        return x_arr - (2.0 * dot_product(self._v, x_arr)) * self._v
 
     def get_matrix(self) -> Matrix:
         """The dense ``I - 2 y y^T`` matrix with ``y = v / |v|``.
@@ -74,7 +64,7 @@ class HouseholderTransformation:
         # C++ parity: ``getMatrix()`` (householder.cpp:32-42).
         """
         with np.errstate(divide="ignore", invalid="ignore"):  # NaN for a null vector, as in C++
-            y = self._v / _norm2(self._v)
+            y = self._v / norm2(self._v)
         n = int(y.shape[0])
 
         m: Matrix = np.zeros((n, n), dtype=np.float64)
@@ -108,14 +98,14 @@ class HouseholderReflection:
             LibraryException: if ``a`` is the zero vector.
         """
         a_arr = np.asarray(a, dtype=np.float64)
-        na = _norm2(a_arr)
+        na = norm2(a_arr)
         qassert.require(na > 0, "vector of length zero given")
 
-        a_dot_e = _dot(a_arr, self._e)
+        a_dot_e = dot_product(a_arr, self._e)
         a1 = a_dot_e * self._e
         a2 = a_arr - a1
 
-        eps = _dot(a2, a2) / (a_dot_e * a_dot_e)
+        eps = dot_product(a2, a2) / (a_dot_e * a_dot_e)
         if eps < _QL_EPSILON * _QL_EPSILON:
             return np.zeros(int(a_arr.shape[0]), dtype=np.float64)
         if eps < 1e-4:
@@ -126,7 +116,7 @@ class HouseholderReflection:
                 a_dot_e * math.sqrt(eps + eps2 / 4.0 - eps3 / 8.0 + 5 / 64.0 * eps4)
             )
         c = a_arr - na * self._e
-        return c / _norm2(c)
+        return c / norm2(c)
 
     def __call__(self, a: Array) -> Array:
         """Reflect ``a`` onto ``|a| e``.

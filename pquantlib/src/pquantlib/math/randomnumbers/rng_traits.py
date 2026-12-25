@@ -22,19 +22,20 @@ themselves — which is enough for the same job (a caller can do
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import ClassVar
 
+from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.distributions.poisson_distribution import InverseCumulativePoisson
 from pquantlib.math.randomnumbers.inverse_cumulative_rng import InverseCumulativeRng
 from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
+from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import (
     InverseCumulative,
     RandomNumberGenerator,
     UniformSequenceGenerator,
 )
-from pquantlib.math.randomnumbers.random_sequence_generator import (
-    RandomSequenceGenerator,
-)
+from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 
 
@@ -43,10 +44,13 @@ class GenericPseudoRandom[Urng: RandomNumberGenerator, Ic: InverseCumulative]:
 
     # C++ parity: ``GenericPseudoRandom<URNG, IC>`` (rngtraits.hpp:43-63).
 
-    Subclass and set ``urng_factory`` / ``ic_factory`` to instantiate the
-    template; ``PseudoRandom`` and ``PoissonPseudoRandom`` below are the two
-    instantiations C++ ships.
+    Subclass and set ``urng_type`` and ``ic_type`` to instantiate the template.
     """
+
+    #: # C++ parity: ``typedef URNG urng_type``, built from a seed.
+    urng_type: ClassVar[Callable[[int], RandomNumberGenerator]] = MersenneTwisterUniformRng
+    #: The C++ template argument ``IC``, built without arguments.
+    ic_type: ClassVar[type[InverseCumulative]] = InverseCumulativeNormal
 
     #: # C++ parity: ``enum { allowsErrorEstimate = 1 }``. A pseudo-random
     #: sample is i.i.d., so the sample standard error is meaningful.
@@ -60,8 +64,7 @@ class GenericPseudoRandom[Urng: RandomNumberGenerator, Ic: InverseCumulative]:
     rsg_type: ClassVar[type] = InverseCumulativeRsg
 
     #: # C++ parity: ``static ext::shared_ptr<IC> icInstance``. Null by
-    #: default, in which case the factory lets ``rsg_type`` default-construct
-    #: its own inverse cumulative.
+    #: default, in which case the factory uses ``ic_type()``.
     ic_instance: ClassVar[InverseCumulative | None] = None
 
     @classmethod
@@ -74,16 +77,22 @@ class GenericPseudoRandom[Urng: RandomNumberGenerator, Ic: InverseCumulative]:
         Seed 0 reaches ``SeedGenerator`` through the Mersenne Twister and is
         therefore clock-derived, exactly as in C++.
         """
-        g = RandomSequenceGenerator.from_seed(dimension, seed)
-        ic = cls.ic_instance
-        return InverseCumulativeRsg(g, ic) if ic is not None else InverseCumulativeRsg(g)
+        g = RandomSequenceGenerator.from_seed(dimension, seed, cls.urng_type)
+        return InverseCumulativeRsg(g, cls.ic_instance or cls.ic_type())
 
 
 class GenericLowDiscrepancy[Ursg: UniformSequenceGenerator, Ic: InverseCumulative]:
     """Traits for low-discrepancy sequence generation.
 
     # C++ parity: ``GenericLowDiscrepancy<URSG, IC>`` (rngtraits.hpp:83-101).
+
+    Subclass and set ``ursg_type`` and ``ic_type`` to instantiate the template.
     """
+
+    #: # C++ parity: ``typedef URSG ursg_type``, built from dimension and seed.
+    ursg_type: ClassVar[Callable[[int, int], UniformSequenceGenerator]] = SobolRsg
+    #: The C++ template argument ``IC``, built without arguments.
+    ic_type: ClassVar[type[InverseCumulative]] = InverseCumulativeNormal
 
     #: # C++ parity: ``enum { allowsErrorEstimate = 0 }``. A low-discrepancy
     #: point set is not i.i.d., so the sample standard error would lie.
@@ -96,16 +105,6 @@ class GenericLowDiscrepancy[Ursg: UniformSequenceGenerator, Ic: InverseCumulativ
     ic_instance: ClassVar[InverseCumulative | None] = None
 
     @classmethod
-    def ursg_factory(cls, dimension: int, seed: int) -> UniformSequenceGenerator:
-        """Construct the underlying uniform sequence generator.
-
-        # C++ parity: the ``ursg_type g(dimension, seed)`` line of
-        # ``make_sequence_generator`` (rngtraits.hpp:96). Subclasses override
-        # this the way C++ supplies the ``URSG`` template argument.
-        """
-        raise NotImplementedError
-
-    @classmethod
     def make_sequence_generator(
         cls, dimension: int, seed: int
     ) -> InverseCumulativeRsg[UniformSequenceGenerator, InverseCumulative]:
@@ -113,9 +112,7 @@ class GenericLowDiscrepancy[Ursg: UniformSequenceGenerator, Ic: InverseCumulativ
 
         # C++ parity: ``make_sequence_generator`` (rngtraits.hpp:94-99).
         """
-        g = cls.ursg_factory(dimension, seed)
-        ic = cls.ic_instance
-        return InverseCumulativeRsg(g, ic) if ic is not None else InverseCumulativeRsg(g)
+        return InverseCumulativeRsg(cls.ursg_type(dimension, seed), cls.ic_instance or cls.ic_type())
 
 
 class PseudoRandom(GenericPseudoRandom[RandomNumberGenerator, InverseCumulative]):
@@ -127,26 +124,13 @@ class PseudoRandom(GenericPseudoRandom[RandomNumberGenerator, InverseCumulative]
 
 
 class PoissonPseudoRandom(GenericPseudoRandom[RandomNumberGenerator, InverseCumulative]):
-    """Poisson-distributed pseudo-random traits.
+    """Poisson-distributed pseudo-random traits, with ``lambda`` 1 unless ``ic_instance`` is set.
 
     # C++ parity: ``typedef GenericPseudoRandom<MersenneTwisterUniformRng,
     # InverseCumulativePoisson> PoissonPseudoRandom`` (rngtraits.hpp:77-78).
-
-    C++ default-constructs the inverse cumulative, so ``lambda`` is 1 unless
-    ``icInstance`` is set; ``ic_instance`` below reproduces that default
-    rather than leaving it null, because Python cannot default-construct a
-    type parameter inside ``InverseCumulativeRsg``.
     """
 
-    @classmethod
-    def make_sequence_generator(
-        cls, dimension: int, seed: int
-    ) -> InverseCumulativeRsg[UniformSequenceGenerator, InverseCumulative]:
-        """# C++ parity: rngtraits.hpp:53-58 with ``IC =
-        InverseCumulativePoisson``."""
-        g = RandomSequenceGenerator.from_seed(dimension, seed)
-        ic = cls.ic_instance if cls.ic_instance is not None else InverseCumulativePoisson()
-        return InverseCumulativeRsg(g, ic)
+    ic_type = InverseCumulativePoisson
 
 
 class LowDiscrepancy(GenericLowDiscrepancy[UniformSequenceGenerator, InverseCumulative]):
@@ -155,11 +139,6 @@ class LowDiscrepancy(GenericLowDiscrepancy[UniformSequenceGenerator, InverseCumu
     # C++ parity: ``typedef GenericLowDiscrepancy<SobolRsg,
     # InverseCumulativeNormal> LowDiscrepancy`` (rngtraits.hpp:103-104).
     """
-
-    @classmethod
-    def ursg_factory(cls, dimension: int, seed: int) -> UniformSequenceGenerator:
-        """# C++ parity: ``URSG = SobolRsg`` (rngtraits.hpp:103)."""
-        return SobolRsg(dimension, seed)
 
 
 __all__ = [

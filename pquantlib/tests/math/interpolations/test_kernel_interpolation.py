@@ -4,8 +4,7 @@ Reference: ``migration-harness/references/v143/math/interp/kernel.json`` —
 ``kernel_interpolation`` section. The grid and the three y-sets are the ones
 the C++ test-suite itself uses (``testKernelInterpolation``); the Gaussian
 bandwidths span 0.05 (kernel matrix near-diagonal, ``cond ~ 1``) to 2.55
-(near-singular, ``cond ~ 5e9``), which is what makes the tolerance story
-below necessary.
+(near-singular, ``cond ~ 5e9``).
 
 Each case pins the intermediate ``gamma`` vector and the gamma-normalised
 kernel matrix ``M`` alongside the interpolated values, so a failure localises
@@ -22,7 +21,6 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.interpolations.kernel_interpolation import KernelInterpolation
 from pquantlib.math.kernel_functions import GaussianKernel
 from pquantlib.testing import reference_reader, tolerance
@@ -75,40 +73,16 @@ def test_gamma_matches_cpp_tight(cpp: dict[str, Any]) -> None:
             tolerance.tight(gamma, float(expected))
 
 
-def test_values_match_cpp_within_solve_amplification(cpp: dict[str, Any]) -> None:
-    """Interpolated values match C++ within ``cond(M) * eps``.
+def test_values_match_cpp_tight(cpp: dict[str, Any]) -> None:
+    """Interpolated values match C++ to TIGHT, for badly conditioned systems too.
 
-    Not a fixed tier, and deliberately so. C++ solves ``M alpha = y`` with
-    MINPACK's pivoted Householder QR; this port uses ``numpy.linalg.solve``
-    (LAPACK LU with partial pivoting). Both are backward-stable, so each
-    returns the exact solution of a system perturbed by ``O(eps)`` — and the
-    two answers therefore differ by at most ``cond(M) * eps`` in relative
-    terms. That bound is the tolerance, computed per case from the ``M``
-    pinned in the reference, with the TIGHT band as a floor for the
-    well-conditioned cases where the solve is not the limiting error.
-
-    The bound is not academic: over the five bandwidths ``cond(M)`` runs from
-    1.0 to 5.5e9, and the measured disagreement tracks it (4.8e-16 at
-    ``sigma = 0.05``, 8.1e-9 at ``sigma = 2.55``) at 0.5-25 % of the
-    predicted amplification. A single fixed tolerance would either fail the
-    ill-conditioned cases or wave through a real regression in the
-    well-conditioned ones.
+    With ``cond(M) = 5.5e9`` another solver than the QR of C++ is off by 2e-8.
     """
     block = cpp["kernel_interpolation"]
-    eval_xs = [float(x) for x in block["eval_xs"]]
     for case in block["cases"]:
         interp = _build(block, case)
-        cond = float(np.linalg.cond(np.asarray(case["m"], dtype=np.float64)))
-        rel_tol = max(1e-12, cond * QL_EPSILON)
-        reason = (
-            f"linear-solve amplification: cond(M) = {cond:.3g} at sigma = "
-            f"{case['sigma']}, so QR (C++) and LU (numpy) agree only to "
-            f"cond(M) * eps = {cond * QL_EPSILON:.3g} relative"
-        )
-        for x, expected in zip(eval_xs, case["values"], strict=True):
-            tolerance.custom(
-                interp(x), float(expected), abs_tol=1e-14, rel_tol=rel_tol, reason=reason
-            )
+        for x, expected in zip(block["eval_xs"], case["values"], strict=True):
+            tolerance.tight(interp(float(x)), float(expected), reason=f"sigma = {case['sigma']}, x = {x}")
 
 
 def test_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:

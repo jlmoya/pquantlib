@@ -33,7 +33,7 @@ C++: `ql/termstructures/volatility/capfloor/*` (5 files), `ql/termstructures/vol
 
 **Status (Phase 8):** Term-vol + flat-vol + 1-D + 2-D bilinear surfaces. `pquantlib-phase8-complete` ships CapFloorTermVolatilityStructure family (4 classes) + OptionletVolatilityStructure family (7 classes incl. OptionletStripper1) + SwaptionVolatilityStructure family (5 classes incl. SwaptionVolatilityMatrix).
 
-**Status (Phase 9):** Full SABR swaption smile cube + smile-section family. `pquantlib-phase9-complete` ships `sabr_volatility` + `sabr_normal_volatility` (Hagan 2002) + `SabrInterpolation` (scipy.optimize.least_squares) + `SmileSection` abstract + `FlatSmileSection` + `InterpolatedSmileSection` (uses L9-A `CubicNaturalSpline`) + `SabrSmileSection` + `SpreadedSmileSection` + `SwaptionVolatilityCube` abstract + `SabrSwaptionVolatilityCube` + `InterpolatedSwaptionVolatilityCube`. `SmileSection` base extended with `option_price` / `digital_option_price` / `density` helpers.
+**Status (Phase 9):** Full SABR swaption smile cube + smile-section family. `pquantlib-phase9-complete` ships `sabr_volatility` + `sabr_normal_volatility` (Hagan 2002) + `SabrInterpolation` + `SmileSection` abstract + `FlatSmileSection` + `InterpolatedSmileSection` (uses L9-A `CubicNaturalSpline`) + `SabrSmileSection` + `SpreadedSmileSection` + `SwaptionVolatilityCube` abstract + `SabrSwaptionVolatilityCube` + `InterpolatedSwaptionVolatilityCube`. `SmileSection` base extended with `option_price` / `digital_option_price` / `density` helpers.
 
 **Remaining (future specialty-cluster candidates):** `KahaleSmileSection` (no-arbitrage smile reformulation), `ZabrSmileSection` + `ZabrInterpolatedSmileSection` (ZABR specialty), `AtmAdjustedSmileSection` + `AtmSmileSection` (ATM-targeted adapters), `SabrInterpolatedSmileSection` (composition wrapper — ~1 hr plumbing), `XabrSwaptionVolatilityCube` template generalisation, `Gaussian1dSwaptionVolatility`, `CmsMarket`, `CmsMarketCalibration`, `OptionletStripper2`.
 
@@ -214,19 +214,19 @@ checks during that port and neither of them a port defect:
 
 ### Replaced by scipy / numpy / mpmath
 
+The numbers of these replacements differ from C++ in their last digits or more, so they are being taken
+back: a module that no longer imports scipy says in its docstring which C++ algorithm it follows. Ported
+since this list was written: the Boost distributions (gamma, chi-squared, non-central chi-squared, Student),
+the Gauss-Hermite and Gauss-Chebyshev nodes, BiCGstab and GMRES, the Laplace interpolation, and every least
+squares fit (SABR, ZABR, abcd, local bootstrap, CMS calibration), which use the ported optimizers.
+
 - **`InverseCumulativeNormal` Acklam variant**: scipy.special.ndtri.
 - **GammaFunction `Sankaran` approximation**: scipy.stats.ncx2 (Phase 5 L5-B).
 - **Custom Gauss-Laguerre quadrature**: scipy.integrate.quad (Phase 4 L4-C).
-- **Custom Gauss-Hermite quadrature**: scipy.integrate.quad / scipy.special.roots_hermite.
 - **Custom matrix decompositions**: scipy.linalg.{cholesky, lu, svd, qr, eigh}.
 - **`moorePenroseInverse` custom SVD pseudo-inverse** (Phase 11 W6-C): `numpy.linalg.pinv`. The C++ hand-rolls `V·diag(1/sigma)·Uᵀ` from QuantLib's own `SVD` with cut-off `max(m,n)·eps·sigma_max`; numpy.linalg.pinv applies the identical relative cut-off (`rcond·sigma_max`) over LAPACK's divide-and-conquer SVD. The W6-C port reproduces the C++ default cut-off via a relative `rcond = max(m,n)·eps`.
-- **Custom sparse iterative solvers**: scipy.sparse.linalg.{bicgstab, gmres, spsolve}.
-- **`LaplaceInterpolation` FD-operator assembly** (Phase 11 W6-C): the C++ threads `Predefined1dMesher` + `FdmMesherComposite` + `SecondDerivativeOp.toMatrix()` + `BiCGstab`. The W6-C port inlines the identical second-derivative stencil (`2/zeta` weights) + Numerical-Recipes 3.8.6 corner weighting, assembles the system with `scipy.sparse.csr_matrix`, and solves it with `scipy.sparse.linalg.bicgstab` (the same Bi-CG-Stab algorithm). Inner/boundary/corner in-fills match the C++ reference grids exactly.
-- **`GaussNonCentralChiSquaredPolynomial` weight** (Phase 11 W6-C): `scipy.stats.ncx2.pdf` for `w(x)`; the orthogonal-polynomial recurrence is ported directly (the C++ `MomentBasedGaussianPolynomial<mp_real>` arbitrary-precision moment accumulation is run in double precision only — matches the C++ `Real` specialization at the 1e-5 quadrature test tolerance; mpmath multiprecision is a deferred carve-out).
 - **`MultidimGaussianQuadrature` node/weight solve** (Phase 11 W6-C): Golub-Welsch via `numpy.linalg.eigh` of the Hermite Jacobi matrix (C++ uses `TqrEigenDecomposition`); QuantLib's weight convention (`w_i = mu_0·ev[0,i]²/w(x_i)`) is reproduced so results match.
 - **`GaussianQuadrature` 1-D node solve** (Phase 11 W8-D): standalone `pquantlib.math.integrals.GaussianQuadrature` drives Golub-Welsch via `scipy.linalg.eigh_tridiagonal` of the symmetric tridiagonal Jacobi matrix (diag `alpha(i)`, off-diag `sqrt(beta(i))`) — the C++ `GaussianQuadrature` uses its own `TqrEigenDecomposition`. The weight formula (`w_i = mu_0·ev[0,i]²/w(x_i)`, the Lebesgue convention) is ported line-for-line; nodes match the C++ TQR to ~1e-11. Used by `SquareRootCLVModel`'s collocation.
-- **Gauss-Hermite collocation abscissae** (Phase 11 W8-D): `NormalCLVModel` uses `sqrt(2)·scipy.special.roots_hermite(n)` for the OU collocation nodes (the C++ `M_SQRT2·GaussHermiteIntegration(n).x()`); scipy returns ascending physicists' Hermite roots, reversed to match the C++ descending node order.
-- **Non-central chi-squared quantile** (Phase 11 W8-D): `SquareRootCLVModel`'s `pMin`/`pMax` collocation clamps use `scipy.stats.ncx2.ppf` (the C++ used `boost::math::quantile`); the CDF uses the ported `NonCentralCumulativeChiSquareDistribution` (itself `scipy.stats.ncx2.cdf`).
 - **Custom random number generation**: numpy.random + scipy.stats (Sobol/Halton via scipy.stats.qmc).
 - **Direction integer tables for Sobol** (Jaeckel default / Unit / SobolLevitan / Kuo / etc.): scipy.stats.qmc uses Joe-Kuo by default.
 

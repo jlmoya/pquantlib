@@ -30,13 +30,6 @@ Details a port gets wrong easily, all pinned:
   prices with ``K = 0``;
 * the put is ``max(0, call - fwd)`` with ``fwd`` computed from the *reduced*
   ``_s``/``_dq`` arrays, not from the original basket.
-
-``pseudoSqrt(..., SalvagingAlgorithm::Principal)`` has no PQuantLib counterpart
-yet (``models/marketmodels/models/pseudo_sqrt.py`` carries only
-``rank_reduced_sqrt`` and a two-value ``SalvagingAlgorithm``), so the Principal
-branch is transcribed here as :func:`_pseudo_sqrt_principal`. It is the
-*symmetric* square root ``V diag(sqrt(max(lambda, 0))) V^T``, which is unique
-and therefore independent of the eigen-solver's column ordering and signs.
 """
 
 from __future__ import annotations
@@ -63,9 +56,7 @@ from pquantlib.math.matrixutilities.cholesky import (
     cholesky_decomposition,
     cholesky_solve_for,
 )
-from pquantlib.math.matrixutilities.symmetric_schur_decomposition import (
-    SymmetricSchurDecomposition,
-)
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.basket.vector_bsm_process_extractor import (
@@ -75,33 +66,6 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
-
-_QL_EPSILON: float = float(np.finfo(np.float64).eps)
-
-
-def _pseudo_sqrt_principal(m: Matrix) -> Matrix:
-    """``pseudoSqrt(m, SalvagingAlgorithm::Principal)``.
-
-    # C++ parity: ``pseudoSqrt`` Principal branch
-    # (ql/math/matrixutilities/pseudosqrt.cpp:422-448).
-
-    ``V diag(sqrt(max(lambda, 0))) V^T``, symmetrised. C++ requires the
-    smallest eigenvalue to be at least ``-10 * QL_EPSILON``.
-    """
-    size = int(m.shape[0])
-    jd = SymmetricSchurDecomposition(m)
-    eigenvalues = jd.eigenvalues()
-    qassert.require(
-        float(eigenvalues[size - 1]) >= -10 * _QL_EPSILON,
-        f"negative eigenvalue(s) ({float(eigenvalues[size - 1]):e})",
-    )
-    sqrt_eigenvalues = np.sqrt(np.maximum(eigenvalues, 0.0))
-    vectors = jd.eigenvectors()
-    # C++ builds `diagonal[k][i] = sqrtEigenvalues[k] * V[i][k]` then multiplies
-    # V * diagonal, i.e. V diag(sqrt lambda) V^T.
-    diagonal: Matrix = (vectors * sqrt_eigenvalues[np.newaxis, :]).T
-    result: Matrix = vectors @ diagonal
-    return 0.5 * (result + result.T)
 
 
 class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
@@ -362,7 +326,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         sig11: Matrix = np.array(rho[1:, 1:], dtype=np.float64)
         sig10: Array = np.array(rho[0, 1:], dtype=np.float64)
 
-        sq_sig11 = _pseudo_sqrt_principal(sig11)
+        sq_sig11 = pseudo_sqrt(sig11, SalvagingAlgorithm.PRINCIPAL)
         sig11_inv10 = cholesky_solve_for(cholesky_decomposition(sig11), sig10)
 
         sig_xy = 1.0 - float(np.dot(sig10, sig11_inv10))

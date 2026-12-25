@@ -24,11 +24,12 @@ from pquantlib.math.interpolations.interpolation import Interpolation
 class BackwardFlatInterpolation(Interpolation):
     """Piecewise-constant interpolation taking the right-hand knot value."""
 
-    def __init__(self, x_seq: Array, y_seq: Array) -> None:
+    def __init__(self, x_seq: Array, y_seq: Array, update: bool = True) -> None:
         super().__init__(x_seq, y_seq, required_points=1)
         n = self._xs.shape[0]
         self._primitive_const: Array = np.zeros(n, dtype=np.float64)
-        self.update()
+        if update:
+            self.update()
 
     def update(self) -> None:
         # C++ parity: primitive_[0]=0, primitive_[i] = primitive_[i-1] + dx*y[i].
@@ -84,10 +85,7 @@ class BackwardFlat:
         self, x_seq: Array, y_seq: Array, update: bool = True
     ) -> BackwardFlatInterpolation:
         """Build a :class:`BackwardFlatInterpolation` over ``(x, y)``."""
-        f = BackwardFlatInterpolation(x_seq, y_seq)
-        if update:
-            f.update()
-        return f
+        return BackwardFlatInterpolation(x_seq, y_seq, update)
 
 
 __all__ = ["BackwardFlat", "BackwardFlatInterpolation"]

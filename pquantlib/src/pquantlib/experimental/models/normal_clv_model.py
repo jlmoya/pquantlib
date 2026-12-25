@@ -18,29 +18,26 @@ those collocation y-points (linearly across maturities, Lagrange across
 the node dimension) so that a path of the OU kernel maps to a
 distribution consistent with the market smile.
 
-The Gauss-Hermite abscissae use ``sqrt(2) * H_n`` where ``H_n`` are the
-physicists' Hermite roots (``scipy.special.roots_hermite``) — exactly
-the C++ ``M_SQRT2 * GaussHermiteIntegration(n).x()``. Delegating the
-quadrature nodes to scipy is consistent with the project's
-numerical-tooling policy (docs/carve-outs.md Category 3).
+The Gauss-Hermite abscissae are ``sqrt(2)`` times the nodes of the
+quadrature with the weight ``exp(-x^2)``, from the largest to the smallest.
 """
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, final
 
 import numpy as np
-from scipy.special import roots_hermite  # pyright: ignore[reportMissingTypeStubs]
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
+from pquantlib.math.constants import M_SQRT2
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.interpolations.lagrange_interpolation import LagrangeInterpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.methods.finitedifferences.utilities.gbsm_rnd_calculator import (
@@ -59,18 +56,6 @@ if TYPE_CHECKING:
 
 _N = CumulativeNormalDistribution()
 _INV_CUM_NORMAL = InverseCumulativeNormal()
-
-
-def _gauss_hermite_x(order: int) -> Array:
-    """``sqrt(2) * H_n`` physicists' Hermite abscissae (descending order).
-
-    # C++ parity: ``M_SQRT2 * GaussHermiteIntegration(order).x()``. The
-    # C++ Gauss-Hermite nodes come out in descending order (largest
-    # first); scipy returns ascending, so we reverse to match the C++
-    # collocation-point ordering exactly.
-    """
-    nodes, _ = roots_hermite(order)
-    return math.sqrt(2.0) * np.asarray(nodes[::-1], dtype=np.float64)
 
 
 @final
@@ -103,7 +88,7 @@ class NormalCLVModel(LazyObject):
     ) -> None:
         # C++ parity: normalclvmodel.cpp:39-61.
         super().__init__()
-        self._x: Array = _gauss_hermite_x(lagrange_order)
+        self._x: Array = M_SQRT2 * GaussHermiteIntegration(lagrange_order).x()
         if p_max is not None:
             self._sigma: float = float(self._x[-1]) / _INV_CUM_NORMAL(p_max)
         elif p_min is not None:

@@ -12,7 +12,7 @@ Unlike the Gaussian policy, the cumulative / inverse of a *latent* variable
 involves the convolution of the factor distributions; this is handled by
 :class:`~pquantlib.experimental.math.convolved_student_t.CumulativeBehrensFisher`
 and its inverse. The idiosyncratic and per-systemic-factor queries use the plain
-Student-t distribution (via :mod:`scipy.stats`).
+Student-t distribution, which C++ takes from Boost.
 
 The ``init_traits`` is the list of T orders (degrees of freedom). It must have
 length ``num_factors + 1`` (one per systemic factor plus the shared
@@ -25,13 +25,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from scipy.stats import t as _student_t  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-
 from pquantlib import qassert
 from pquantlib.experimental.math.convolved_student_t import (
     CumulativeBehrensFisher,
     InverseCumulativeBehrensFisher,
 )
+from pquantlib.math.distributions.boost_student_t import BoostStudentT
 
 
 class TCopulaPolicy:
@@ -44,7 +43,7 @@ class TCopulaPolicy:
     """
 
     __slots__ = (
-        "_distributions_df",
+        "_distributions",
         "_latent_cumul",
         "_latent_inverters",
         "_variance_factors",
@@ -58,13 +57,13 @@ class TCopulaPolicy:
         weights = list(factor_weights) if factor_weights is not None else []
         orders = list(t_orders) if t_orders is not None else []
 
-        self._distributions_df: list[int] = []
+        self._distributions: list[BoostStudentT] = []
         self._variance_factors: list[float] = []
         for t_order in orders:
             qassert.require(
                 t_order > 2, "Non finite variance T in latent model."
             )
-            self._distributions_df.append(t_order)
+            self._distributions.append(BoostStudentT(t_order))
             self._variance_factors.append(math.sqrt((t_order - 2.0) / t_order))
 
         self._latent_cumul: list[CumulativeBehrensFisher] = []
@@ -107,16 +106,14 @@ class TCopulaPolicy:
 
     def cumulative_z(self, z: float) -> float:
         """Cumulative of the idiosyncratic factor (normalised Student-t)."""
-        df = self._distributions_df[-1]
-        return float(_student_t.cdf(z / self._variance_factors[-1], df))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+        return self._distributions[-1].cdf(z / self._variance_factors[-1])
 
     def density(self, m: Sequence[float]) -> float:
         """Joint density of the independent systemic-factor realisations ``m``."""
         prod = 1.0
         for i in range(len(m)):
             vf = self._variance_factors[i]
-            pdf = float(_student_t.pdf(m[i] / vf, self._distributions_df[i]))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
-            prod *= pdf / vf
+            prod *= self._distributions[i].pdf(m[i] / vf) / vf
         return prod
 
     def inverse_cumulative_y(self, p: float, i_variable: int) -> float:
@@ -125,13 +122,11 @@ class TCopulaPolicy:
 
     def inverse_cumulative_z(self, p: float) -> float:
         """Inverse cumulative of the idiosyncratic factor."""
-        df = self._distributions_df[-1]
-        return float(_student_t.ppf(p, df)) * self._variance_factors[-1]  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+        return self._distributions[-1].quantile(p) * self._variance_factors[-1]
 
     def inverse_cumulative_density(self, p: float, i_factor: int) -> float:
         """Inverse cumulative of systemic factor ``i_factor``."""
-        df = self._distributions_df[i_factor]
-        return float(_student_t.ppf(p, df)) * self._variance_factors[i_factor]  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+        return self._distributions[i_factor].quantile(p) * self._variance_factors[i_factor]
 
     def all_factor_cumul_inverter(self, probs: Sequence[float]) -> list[float]:
         """Map a vector of uniforms to normalised Student-t factor draws."""

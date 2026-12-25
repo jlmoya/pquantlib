@@ -23,16 +23,11 @@ SAMPLE standard deviation ``sqrt(SUM e^2 / (n-1))``. PQuantLib's
 ``AbcdCalibration`` all reported ``sqrt(mean(e^2))`` instead — smaller by
 ``sqrt(n/(n-1))`` in the unweighted case, and wrong in a second way when
 vega-weighted, where they also weighted ``maxError`` (C++ never does).
-``sabr_interpolation.py`` already contained the CORRECT helper
-(``xabr_interpolation_error``), written for and used by
-``no_arb_sabr_interpolation.py`` and ``svi_interpolation.py``, but its own
-class never called it.
 
 Every C++ case below fixes ALL model parameters, so C++ short-circuits the
 optimisation entirely (xabrinterpolation.hpp:161-168, abcdcalibration.cpp:117-122)
-and no ``LevenbergMarquardt`` runs. That matters: these PQuantLib fitters call
-``scipy.optimize.least_squares`` where C++ runs ``LevenbergMarquardt``, so a
-fitted parameter could not be pinned TIGHT. Nothing here is fitted.
+and no ``LevenbergMarquardt`` runs. test_abcd_fits.py and test_sabr_zabr_fits.py
+compare the fits.
 
 No evaluation date is involved — every quantity is a pure function of its
 arguments, and the probe sets none.
@@ -52,7 +47,7 @@ from pquantlib.math.interpolations.abcd_calibration import (
     AbcdParametersTransformation,
 )
 from pquantlib.math.interpolations.sabr_interpolation import SabrInterpolation
-from pquantlib.models.marketmodels.models.abcd_function import (
+from pquantlib.termstructures.volatility.abcd import (
     AbcdFunction,
     AbcdSquared,
 )
@@ -360,7 +355,7 @@ def _sabr(case: dict[str, Any]) -> SabrInterpolation:
     return SabrInterpolation(
         strikes=case["strikes"],
         volatilities=case["vols"],
-        expiry_time=case["t"],
+        t=case["t"],
         forward=case["forward"],
         alpha=case["alpha"],
         beta=case["beta"],

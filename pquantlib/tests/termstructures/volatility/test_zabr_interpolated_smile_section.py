@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -47,6 +45,7 @@ def _fixture() -> ZabrInterpolatedSmileSection:
         rho=0.0,
         gamma=1.0,
         beta_is_fixed=True,
+        vega_weighted=False,
         day_counter=Actual365Fixed(),
         reference_date=_reference_date(),
     )
@@ -169,8 +168,8 @@ def test_default_day_counter_is_actual_365_fixed() -> None:
 
 def test_alpha_beta_nu_rho_gamma_match_underlying_interp() -> None:
     sec = _fixture()
-    # Beta was pinned at 0.5 — exact.
-    tolerance.exact(sec.beta(), 0.5)
+    # not exact: as in C++ a fixed parameter goes through the map to the whole space and back
+    tolerance.tight(sec.beta(), 0.5)
     # Other params live in the admissible region.
     assert sec.alpha() > 0.0
     assert sec.nu() > 0.0
@@ -182,44 +181,29 @@ def test_alpha_beta_nu_rho_gamma_match_underlying_interp() -> None:
 
 
 def test_fitted_inspectors_match_cpp_probe() -> None:
-    """Recovered params + exercise_time + atm_level match the C++ probe.
-
-    LOOSE-with-extra-slack on the recovered params per the
-    ZabrInterpolation divergence note (scipy TRF vs C++ LM).
-    """
+    """Recovered params + exercise_time + atm_level match the C++ probe."""
     sec = _fixture()
-    tolerance.tight(sec.exercise_time(), _ZIS["exercise_time"])
-    tolerance.tight(sec.atm_level(), _ZIS["atm_level"])
-    # The C++ probe used the same synthetic slice and the same initial
-    # guess; the recovered params should be within the same 1e-4 ball
-    # documented in test_zabr_interpolation_recovers_known_params_gamma_free.
-    param_tol = 1.0e-4
-    assert abs(sec.alpha() - _ZIS["alpha"]) < param_tol
-    assert abs(sec.nu() - _ZIS["nu"]) < param_tol
-    assert abs(sec.rho() - _ZIS["rho"]) < param_tol
-    assert abs(sec.gamma() - _ZIS["gamma"]) < param_tol
-    # C++ probe emits 0.5000...01 due to a JSON 1-ulp rounding artifact;
-    # the pinned beta is exactly 0.5 on both sides.
-    tolerance.tight(sec.beta(), _ZIS["beta"])
+    for name in ("exercise_time", "atm_level", "alpha", "beta", "nu", "rho", "gamma", "rms_error"):
+        tolerance.tight(getattr(sec, name)(), _ZIS[name], reason=name)
 
 
 # --- vol at specific probe strikes ----------------------------------
 
 
 def test_volatility_at_probe_strikes_matches_cpp() -> None:
-    """volatility(K) matches the C++ probe values at LOOSE."""
+    """volatility(K) matches the C++ probe values."""
     sec = _fixture()
-    tolerance.loose(sec.volatility(0.03), _ZIS["vol_strike_3pct"])
-    tolerance.loose(sec.volatility(0.05), _ZIS["vol_strike_5pct"])
-    tolerance.loose(sec.volatility(0.07), _ZIS["vol_strike_7pct"])
+    tolerance.tight(sec.volatility(0.03), _ZIS["vol_strike_3pct"])
+    tolerance.tight(sec.volatility(0.05), _ZIS["vol_strike_5pct"])
+    tolerance.tight(sec.volatility(0.07), _ZIS["vol_strike_7pct"])
 
 
 # --- input checks ----------------------------------------------------
 
 
-def test_fewer_than_two_strikes_raises() -> None:
+def test_fewer_strikes_than_parameters_raise() -> None:
     from pquantlib.exceptions import LibraryException  # noqa: PLC0415
-    with pytest.raises(LibraryException, match="at least 2"):
+    with pytest.raises(LibraryException, match="less functions"):
         ZabrInterpolatedSmileSection(
             option_date=_option_date(),
             forward=0.05,
@@ -227,28 +211,3 @@ def test_fewer_than_two_strikes_raises() -> None:
             vols=[0.18],
             reference_date=_reference_date(),
         )
-
-
-# --- Halton multi-start coverage -------------------------------------
-
-
-def test_multi_start_returns_no_worse_fit() -> None:
-    """max_guesses > 1 should never produce a worse RMS than single-start."""
-    sec_single = _fixture()
-    sec_multi = ZabrInterpolatedSmileSection(
-        option_date=_option_date(),
-        forward=_GAMMA_FREE["forward"],
-        strikes=_GAMMA_FREE["strikes"],
-        vols=_GAMMA_FREE["input_vols"],
-        alpha=0.05,
-        beta=0.5,
-        nu=0.3,
-        rho=0.0,
-        gamma=1.0,
-        beta_is_fixed=True,
-        day_counter=Actual365Fixed(),
-        reference_date=_reference_date(),
-        max_guesses=3,
-    )
-    assert sec_multi.rms_error() <= sec_single.rms_error() + 1.0e-9
-    assert not math.isnan(sec_multi.rms_error())

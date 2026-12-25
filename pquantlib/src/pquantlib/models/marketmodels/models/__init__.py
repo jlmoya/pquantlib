@@ -28,7 +28,7 @@ caplet-coterminal calibration build against:
 
 Shared helpers:
 
-- ``abcd_function.AbcdFunction`` — the Rebonato abcd instantaneous-volatility
+- ``termstructures.volatility.abcd.AbcdFunction`` — the Rebonato abcd instantaneous-volatility
   functional with covariance / variance integrals (the ``AbcdFunction`` from
   ``ql/termstructures/volatility/abcd.hpp``).
 - ``pseudo_sqrt.rank_reduced_sqrt`` — spectral rank-reduced pseudo-square-root

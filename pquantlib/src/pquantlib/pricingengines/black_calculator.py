@@ -44,6 +44,7 @@ from pquantlib.payoffs import (
     PlainVanillaPayoff,
     StrikedTypePayoff,
 )
+from pquantlib.pricingengines._ieee_arithmetic import div, log
 
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 _QL_MAX_REAL: Final[float] = sys.float_info.max
@@ -128,7 +129,7 @@ class BlackCalculator:
                 self._n_d2: float = 0.0
             else:
                 self._d1 = (
-                    math.log(self._forward / self._strike) / self._std_dev
+                    log(self._forward / self._strike) / self._std_dev
                     + 0.5 * self._std_dev
                 )
                 self._d2 = self._d1 - self._std_dev
@@ -385,19 +386,10 @@ class BlackCalculator:
         if self._std_dev <= QL_EPSILON:
             return 0.0
 
-        # ALIGN(pricingengines): C++ evaluates ``std::log(strike/forward)``
-        # unguarded. For a zero-strike payoff that is ``std::log(0.0)`` =
-        # -HUGE_VAL, and since ``initialize`` sets DalphaDd1 = DbetaDd2 = 0 on
-        # the ``close(strike, 0)`` branch, the 0 * -inf products make C++ return
-        # NaN -- the same NaN its own gamma() and theta() already return there.
-        # Python's math.log raises ValueError instead, which aborted the whole
-        # pricing of a zero-strike option (reachable from
-        # AnalyticDividendEuropeanEngine and AnalyticEuropeanEngine alike; see
-        # the upstream test-suite case testZeroStrikeCallWithCashDividends).
-        # Producing the -inf explicitly restores C++ behaviour; every
-        # strike > 0 path is bit-identical to before.
-        ratio = self._strike / self._forward
-        temp = (math.log(ratio) if ratio > 0.0 else -math.inf) / self._variance
+        # For a strike of zero the logarithm is minus infinity and vega NaN, as in
+        # C++; an exception would stop the pricing of such an option (see
+        # testZeroStrikeCallWithCashDividends of the C++ test suite).
+        temp = log(self._strike / self._forward) / self._variance
         dalpha_dsigma = self._dalpha_dd1 * (temp + 0.5)
         dbeta_dsigma = self._dbeta_dd2 * (temp - 0.5)
         return (
@@ -457,8 +449,9 @@ class BlackCalculator:
             return self._discount * 1.0
 
         temp = self._std_dev * self._strike
-        dalpha_dstrike = -self._dalpha_dd1 / temp
-        dbeta_dstrike = -self._dbeta_dd2 / temp
+        # NaN for a strike of zero, as in C++
+        dalpha_dstrike = div(-self._dalpha_dd1, temp)
+        dbeta_dstrike = div(-self._dbeta_dd2, temp)
         return self._discount * (
             dalpha_dstrike * self._forward
             + dbeta_dstrike * self._x
@@ -470,10 +463,10 @@ class BlackCalculator:
             return 0.0
 
         temp = self._std_dev * self._strike
-        dalpha_dstrike = -self._dalpha_dd1 / temp
-        dbeta_dstrike = -self._dbeta_dd2 / temp
-        d2alpha_d2strike = -dalpha_dstrike / self._strike * (1.0 - self._d1 / self._std_dev)
-        d2beta_d2strike = -dbeta_dstrike / self._strike * (1.0 - self._d2 / self._std_dev)
+        dalpha_dstrike = div(-self._dalpha_dd1, temp)
+        dbeta_dstrike = div(-self._dbeta_dd2, temp)
+        d2alpha_d2strike = div(-dalpha_dstrike, self._strike) * (1.0 - self._d1 / self._std_dev)
+        d2beta_d2strike = div(-dbeta_dstrike, self._strike) * (1.0 - self._d2 / self._std_dev)
         return self._discount * (
             d2alpha_d2strike * self._forward
             + d2beta_d2strike * self._x

@@ -21,6 +21,10 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.models.marketmodels.correlations.exp_correlations import (
     exponential_correlations,
 )
@@ -28,7 +32,6 @@ from pquantlib.models.marketmodels.correlations.time_homogeneous_forward_correla
     TimeHomogeneousForwardCorrelation,
 )
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
-from pquantlib.models.marketmodels.models.abcd_function import AbcdFunction
 from pquantlib.models.marketmodels.models.abcd_vol import AbcdVol
 from pquantlib.models.marketmodels.models.cot_swap_to_fwd_adapter import (
     CotSwapToFwdAdapter,
@@ -42,10 +45,7 @@ from pquantlib.models.marketmodels.models.piecewise_constant_abcd_variance impor
     PiecewiseConstantAbcdVariance,
 )
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
+from pquantlib.termstructures.volatility.abcd import AbcdFunction
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import exact, loose, tight
 
@@ -209,9 +209,11 @@ def test_abcd_function_variance_matches_piecewise(ref: dict[str, Any]) -> None:
 
 
 def test_abcd_function_c_zero_branch() -> None:
-    # c == 0 reduces to a polynomial primitive; check covariance is finite and
-    # equals the brute-force trapezoidal integral of f(T-t)f(S-t).
-    abcd = AbcdFunction(0.1, 0.2, 0.0, 0.15)
+    # C++ refuses c == 0. A c close to it has a polynomial primitive; compare the
+    # covariance with the trapezoidal integral of f(T-t)f(S-t).
+    with pytest.raises(LibraryException, match=r"c \(0.0\) must be positive"):
+        AbcdFunction(0.1, 0.2, 0.0, 0.15)
+    abcd = AbcdFunction(0.1, 0.2, 1.0e-30, 0.15)
     t_fix, s = 2.0, 3.0
     analytic = abcd.covariance(0.0, 1.5, t_fix, s)
     grid = np.linspace(0.0, 1.5, 200001)

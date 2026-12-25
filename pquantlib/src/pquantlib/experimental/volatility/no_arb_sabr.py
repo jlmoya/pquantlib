@@ -30,9 +30,6 @@ PQuantLib divergences:
   :class:`D0Interpolator` multilinear blend reproduces the C++
   absorption fractions bit-for-bit (validated against the explicit
   ``testAbsorptionMatrix`` checkpoints).
-* **Special functions.** C++ uses ``boost::math::gamma_q`` /
-  ``gamma_q_inv`` (regularised upper incomplete gamma + its inverse).
-  PQuantLib delegates to ``scipy.special.gammaincc`` / ``gammainccinv``.
 * **Integration.** C++ uses ``GaussLobattoIntegral`` over the density.
   PQuantLib uses the ported :class:`GaussLobattoIntegral` for identical
   adaptive Gauss-Lobatto quadrature, keeping the same accuracy / max-
@@ -54,10 +51,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from scipy.special import gammaincc, gammainccinv  # type: ignore[import-untyped]
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.distributions.boost_gamma import gamma_q, gamma_q_inv
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.modified_bessel import modified_bessel_i_exponentially_weighted
 from pquantlib.math.solvers1d.brent import Brent
@@ -185,11 +182,11 @@ class D0Interpolator:
         # C++: gamma_q_inv(gamma_, d0) * expiryTime_, with cutoff guard.
         if d0 < 1e-14:
             return _PHI_BY_TAU_CUTOFF * self._expiry_time
-        return float(gammainccinv(self._gamma, d0)) * self._expiry_time
+        return gamma_q_inv(self._gamma, d0) * self._expiry_time
 
     def _d0(self, phi: float) -> float:
         # C++: gamma_q(gamma_, max(0, phi/expiryTime_)).
-        return float(gammaincc(self._gamma, max(0.0, phi / self._expiry_time)))
+        return gamma_q(self._gamma, max(0.0, phi / self._expiry_time))
 
     def __call__(self) -> float:
         grid = _absorption_grid()
