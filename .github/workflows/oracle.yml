@@ -3,6 +3,7 @@ name: oracle
 # Runs every C++ probe on Linux and makes migration-harness/references-linux: the references that differ from those made
 # on macOS. Start it by hand, or push to a branch oracle/<name>, whenever a probe or the QuantLib version changes; then
 # commit the folder from the artifact.
+# A branch oracle/xcode-27 or oracle/macos-26 runs it on macOS and compares with the references made on Jose's Mac.
 
 on:
   workflow_dispatch:
@@ -20,7 +21,8 @@ env:
 
 jobs:
   references:
-    runs-on: ubuntu-latest
+    # Standard machines only: they are free for a public repository.
+    runs-on: ${{ contains(github.ref_name, 'xcode-27') && 'xcode-27' || contains(github.ref_name, 'macos-26') && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +31,7 @@ jobs:
       - name: Boost headers
         run: |
           curl -fsSL "https://archives.boost.io/release/1.92.0/source/$BOOST.tar.bz2" -o "$RUNNER_TEMP/boost.tar.bz2"
-          echo "$BOOST_SHA256  $RUNNER_TEMP/boost.tar.bz2" | sha256sum -c
+          echo "$BOOST_SHA256  $RUNNER_TEMP/boost.tar.bz2" | shasum -a 256 -c
           tar xjf "$RUNNER_TEMP/boost.tar.bz2" -C "$RUNNER_TEMP" "$BOOST/boost"
           echo "BOOST_ROOT=$RUNNER_TEMP/$BOOST" >> "$GITHUB_ENV"
       - id: pin
@@ -37,14 +39,15 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: migration-harness/cpp/build/quantlib
-          key: quantlib-${{ steps.pin.outputs.sha }}-boost-1.92.0-${{ hashFiles('migration-harness/build-cpp.sh') }}
+          key: quantlib-${{ runner.os }}-${{ steps.pin.outputs.sha }}-boost-1.92.0-${{ hashFiles('migration-harness/build-cpp.sh') }}
       - run: ./migration-harness/build-cpp.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
       - name: Make the references for Linux
         shell: bash
         run: python3 migration-harness/regenerate.py --runs 2 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
-          name: references-linux
+          name: ${{ runner.os == 'macOS' && 'references-macos' || 'references-linux' }}
           path: |
             report.txt
             migration-harness/references-linux
+            ${{ runner.os == 'macOS' && 'migration-harness/references' || '' }}
