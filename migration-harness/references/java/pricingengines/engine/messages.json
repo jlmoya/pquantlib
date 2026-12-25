@@ -1,0 +1,1076 @@
+{
+ "cases": [
+  {
+   "expected": -62999.30422319213,
+   "inputs": {},
+   "name": "fx forward: all"
+  },
+  {
+   "expected": "source currency discount curve handle is empty",
+   "inputs": {},
+   "name": "fx forward: nothing"
+  },
+  {
+   "expected": "target currency discount curve handle is empty",
+   "inputs": {},
+   "name": "fx forward: no target curve"
+  },
+  {
+   "expected": "spot FX quote handle is empty",
+   "inputs": {},
+   "name": "fx forward: no spot"
+  },
+  {
+   "expected": "source currency discount curve reference date (September 26th, 2015) must be on or before settlement date (September 18th, 2015)",
+   "inputs": {},
+   "name": "fx forward: late source curve"
+  },
+  {
+   "expected": "target currency discount curve reference date (September 26th, 2015) must be on or before settlement date (September 18th, 2015)",
+   "inputs": {},
+   "name": "fx forward: late target curve"
+  },
+  {
+   "expected": "spot FX rate must be positive",
+   "inputs": {},
+   "name": "fx forward: spot of zero"
+  },
+  {
+   "expected": "source and target currencies must be different",
+   "inputs": {},
+   "name": "fx forward: rate and currencies"
+  },
+  {
+   "expected": "source nominal must be positive",
+   "inputs": {},
+   "name": "fx forward: rate and nominal"
+  },
+  {
+   "expected": "forward rate must be positive",
+   "inputs": {},
+   "name": "fx forward: rate"
+  },
+  {
+   "expected": "target nominal not set",
+   "inputs": {},
+   "name": "fx forward: no target nominal"
+  },
+  {
+   "expected": "target currency not set",
+   "inputs": {},
+   "name": "fx forward: no target currency"
+  },
+  {
+   "expected": "settlement date not set",
+   "inputs": {},
+   "name": "fx forward: no settlement date"
+  },
+  {
+   "expected": "domestic discounting term structure handle is empty",
+   "inputs": {},
+   "name": "perpetual futures: nothing"
+  },
+  {
+   "expected": "foreign discounting term structure handle is empty",
+   "inputs": {},
+   "name": "perpetual futures: no foreign curve"
+  },
+  {
+   "expected": "asset spot handle is empty",
+   "inputs": {},
+   "name": "perpetual futures: no spot"
+  },
+  {
+   "expected": "no discount term structure set",
+   "inputs": {},
+   "name": "mid-point: nothing"
+  },
+  {
+   "expected": "no probability term structure set",
+   "inputs": {},
+   "name": "mid-point: no probability"
+  },
+  {
+   "expected": "null period set",
+   "inputs": {},
+   "name": "integral: null period"
+  },
+  {
+   "expected": "no discount term structure set",
+   "inputs": {},
+   "name": "integral: nothing"
+  },
+  {
+   "expected": "no probability term structure set",
+   "inputs": {},
+   "name": "integral: no probability"
+  },
+  {
+   "expected": "no discount term structure set",
+   "inputs": {},
+   "name": "ISDA: nothing"
+  },
+  {
+   "expected": "no probability term structure set",
+   "inputs": {},
+   "name": "ISDA: no probability"
+  },
+  {
+   "expected": 8406.007901463861,
+   "inputs": {},
+   "name": "ISDA: all"
+  },
+  {
+   "expected": "wrong result type",
+   "inputs": {},
+   "name": "cds: other results"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "cds: other arguments"
+  },
+  {
+   "expected": "accrual Rebate NPV not available",
+   "inputs": {},
+   "name": "cds: accrual rebate"
+  },
+  {
+   "expected": "fair upfront not available",
+   "inputs": {},
+   "name": "cds: fair upfront"
+  },
+  {
+   "expected": "discounting term structure handle is empty",
+   "inputs": {},
+   "name": "bond: no curve"
+  },
+  {
+   "expected": "error estimate not provided",
+   "inputs": {},
+   "name": "bond: error estimate"
+  },
+  {
+   "expected": "BlackCapFloorEngine should only be used for vol surfaces stripped with shifted log normal model. Options were stripped with model Normal",
+   "inputs": {},
+   "name": "Black cap: normal volatility"
+  },
+  {
+   "expected": "BachelierCapFloorEngine should only be used for vol surfaces stripped with normal model. Options were stripped with model ShiftedLognormal",
+   "inputs": {},
+   "name": "Bachelier cap: lognormal volatility"
+  },
+  {
+   "expected": "Displacement used for stripping and provided for pricing differ. Model displacement was : 0.01",
+   "inputs": {},
+   "name": "Black cap: other displacement"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "Black cap: no curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "Bachelier cap: no curve"
+  },
+  {
+   "expected": "no discount term structure set",
+   "inputs": {},
+   "name": "cva: nothing but the investor"
+  },
+  {
+   "expected": "no ctpty default term structure set",
+   "inputs": {},
+   "name": "cva: no probability"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "cva: no probability at all"
+  },
+  {
+   "expected": "no swap option engine set",
+   "inputs": {},
+   "name": "cva: no engine"
+  },
+  {
+   "expected": "no discount term structure set",
+   "inputs": {},
+   "name": "cva: volatility without a curve"
+  },
+  {
+   "expected": 0.18992773898704565,
+   "inputs": {},
+   "name": "cva: all"
+  },
+  {
+   "expected": "dynamic cast of floating leg index failed.",
+   "inputs": {},
+   "name": "cva: floating leg of swap rates"
+  },
+  {
+   "expected": "Discounting term structure handle is empty.",
+   "inputs": {},
+   "name": "two currencies: nothing"
+  },
+  {
+   "expected": "Discounting term structure handle is empty.",
+   "inputs": {},
+   "name": "two currencies: no foreign curve"
+  },
+  {
+   "expected": "FX spot quote handle is empty.",
+   "inputs": {},
+   "name": "two currencies: no spot"
+  },
+  {
+   "expected": "Term structures should have the same reference date.",
+   "inputs": {},
+   "name": "two currencies: other reference date"
+  },
+  {
+   "expected": "Settlement date (September 15th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+   "inputs": {},
+   "name": "two currencies: early settlement"
+  },
+  {
+   "expected": "NPV date (September 15th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+   "inputs": {},
+   "name": "two currencies: early npv date"
+  },
+  {
+   "expected": "FX settlement date (September 15th, 2015) cannot be before discount curve reference date (September 16th, 2015)",
+   "inputs": {},
+   "name": "two currencies: early fx date"
+  },
+  {
+   "expected": 33.64202470003937,
+   "inputs": {},
+   "name": "two currencies: without flows of today"
+  },
+  {
+   "expected": 77.64202470003934,
+   "inputs": {},
+   "name": "two currencies: with flows of today"
+  },
+  {
+   "expected": 33.64202470003937,
+   "inputs": {},
+   "name": "two currencies: as the settings say, without"
+  },
+  {
+   "expected": 77.64202470003934,
+   "inputs": {},
+   "name": "two currencies: as the settings say, with"
+  },
+  {
+   "expected": "2nd leg: leg ccy (JPY) must be domesticCcy (EUR) or foreignCcy (USD)",
+   "inputs": {},
+   "name": "two currencies: third currency"
+  },
+  {
+   "expected": "Size mismatch between payer (2) and currencies (1)",
+   "inputs": {},
+   "name": "two currencies: sizes of currencies"
+  },
+  {
+   "expected": "size mismatch between payer (1) and legs (2)",
+   "inputs": {},
+   "name": "two currencies: sizes of legs and currencies"
+  },
+  {
+   "expected": "The arguments are not of type cross currency swap",
+   "inputs": {},
+   "name": "two currencies: other arguments"
+  },
+  {
+   "expected": "The results are not of type cross currency swap",
+   "inputs": {},
+   "name": "two currencies: other results"
+  },
+  {
+   "expected": "Wrong number of in currency leg NPVs returned by engine",
+   "inputs": {},
+   "name": "two currencies: wrong number 0"
+  },
+  {
+   "expected": "Wrong number of in currency leg BPSs returned by engine",
+   "inputs": {},
+   "name": "two currencies: wrong number 1"
+  },
+  {
+   "expected": "Wrong number of npv date discounts returned by engine",
+   "inputs": {},
+   "name": "two currencies: wrong number 2"
+  },
+  {
+   "expected": "Number of legs is not equal to number of currencies",
+   "inputs": {},
+   "name": "two currencies: arguments"
+  },
+  {
+   "expected": "seasoned continuous geometric Asian options not yet supported - requires adjustment of forward price and variance based on accumulated geometric average. This feature needs mathematical review and implementation.",
+   "inputs": {},
+   "name": "Asian: seasoned"
+  },
+  {
+   "expected": "unsupported double-barrier type: KI lo+KO up",
+   "inputs": {},
+   "name": "double barrier: KIKO call"
+  },
+  {
+   "expected": "unsupported double-barrier type: KI lo+KO up",
+   "inputs": {},
+   "name": "double barrier: KIKO put"
+  },
+  {
+   "expected": "unsupported double-barrier type: KO lo+KI up",
+   "inputs": {},
+   "name": "double barrier: KOKI call"
+  },
+  {
+   "expected": "unsupported double-barrier type: KO lo+KI up",
+   "inputs": {},
+   "name": "double barrier: KOKI put"
+  },
+  {
+   "expected": "Risk-free rate and dividend yield musthave the same day counter",
+   "inputs": {},
+   "name": "chooser: day counters"
+  },
+  {
+   "expected": "pricing engine required",
+   "inputs": {},
+   "name": "Heston: no engine"
+  },
+  {
+   "expected": "pricing engine required",
+   "inputs": {},
+   "name": "Heston: gaussian without an engine"
+  },
+  {
+   "expected": 2.095107984237707,
+   "inputs": {},
+   "name": "partial down-in, start, call 90, barrier 85"
+  },
+  {
+   "expected": 16.635810124262733,
+   "inputs": {},
+   "name": "partial down-in, start, call 90, barrier 100"
+  },
+  {
+   "expected": 62.52702294732305,
+   "inputs": {},
+   "name": "partial down-in, start, call 90, barrier 120"
+  },
+  {
+   "expected": 0.5104095175159831,
+   "inputs": {},
+   "name": "partial down-in, start, call 110, barrier 85"
+  },
+  {
+   "expected": 7.112102348131367,
+   "inputs": {},
+   "name": "partial down-in, start, call 110, barrier 100"
+  },
+  {
+   "expected": 40.094682523213145,
+   "inputs": {},
+   "name": "partial down-in, start, call 110, barrier 120"
+  },
+  {
+   "expected": 2.7067631400964953,
+   "inputs": {},
+   "name": "partial down-in, start, put 90, barrier 85"
+  },
+  {
+   "expected": 3.8039318987863036,
+   "inputs": {},
+   "name": "partial down-in, start, put 90, barrier 100"
+  },
+  {
+   "expected": 3.821590224466989,
+   "inputs": {},
+   "name": "partial down-in, start, put 90, barrier 120"
+  },
+  {
+   "expected": 9.685487050465504,
+   "inputs": {},
+   "name": "partial down-in, start, put 110, barrier 85"
+  },
+  {
+   "expected": 15.1002188837878,
+   "inputs": {},
+   "name": "partial down-in, start, put 110, barrier 100"
+  },
+  {
+   "expected": 15.427293228831138,
+   "inputs": {},
+   "name": "partial down-in, start, put 110, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 90, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 90, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 90, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 110, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 110, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, call 110, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 90, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 90, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 90, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 110, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 110, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B1, put 110, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 90, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 90, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 90, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 110, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 110, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, call 110, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 90, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 90, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 90, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 110, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 110, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial down-in, end B2, put 110, barrier 120"
+  },
+  {
+   "expected": 17.06078021257555,
+   "inputs": {},
+   "name": "partial up-in, start, call 90, barrier 85"
+  },
+  {
+   "expected": 16.635810124262733,
+   "inputs": {},
+   "name": "partial up-in, start, call 90, barrier 100"
+  },
+  {
+   "expected": 9.473405885534788,
+   "inputs": {},
+   "name": "partial up-in, start, call 90, barrier 120"
+  },
+  {
+   "expected": 7.149650153191631,
+   "inputs": {},
+   "name": "partial up-in, start, call 110, barrier 85"
+  },
+  {
+   "expected": 7.112102348131367,
+   "inputs": {},
+   "name": "partial up-in, start, call 110, barrier 100"
+  },
+  {
+   "expected": 4.9579545006514305,
+   "inputs": {},
+   "name": "partial up-in, start, call 110, barrier 120"
+  },
+  {
+   "expected": 18.08234961831599,
+   "inputs": {},
+   "name": "partial up-in, start, put 90, barrier 85"
+  },
+  {
+   "expected": 3.8039318987863036,
+   "inputs": {},
+   "name": "partial up-in, start, put 90, barrier 100"
+  },
+  {
+   "expected": -0.2101021022176071,
+   "inputs": {},
+   "name": "partial up-in, start, put 90, barrier 120"
+  },
+  {
+   "expected": 41.37186379489151,
+   "inputs": {},
+   "name": "partial up-in, start, put 110, barrier 85"
+  },
+  {
+   "expected": 15.1002188837878,
+   "inputs": {},
+   "name": "partial up-in, start, put 110, barrier 100"
+  },
+  {
+   "expected": 2.7381535947893245,
+   "inputs": {},
+   "name": "partial up-in, start, put 110, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 90, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 90, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 90, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 110, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 110, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, call 110, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 90, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 90, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 90, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 110, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 110, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B1, put 110, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 90, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 90, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 90, barrier 120"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 110, barrier 85"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 110, barrier 100"
+  },
+  {
+   "expected": "Up-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, call 110, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 90, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 90, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 90, barrier 120"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 110, barrier 85"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 110, barrier 100"
+  },
+  {
+   "expected": "Down-and-in partial-time end barrier is not implemented",
+   "inputs": {},
+   "name": "partial up-in, end B2, put 110, barrier 120"
+  },
+  {
+   "expected": 14.540702140025026,
+   "inputs": {},
+   "name": "partial down-out, start, call 90, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial down-out, start, call 90, barrier 100"
+  },
+  {
+   "expected": -45.891212823060314,
+   "inputs": {},
+   "name": "partial down-out, start, call 90, barrier 120"
+  },
+  {
+   "expected": 6.601692830615384,
+   "inputs": {},
+   "name": "partial down-out, start, call 110, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial down-out, start, call 110, barrier 100"
+  },
+  {
+   "expected": -32.98258017508178,
+   "inputs": {},
+   "name": "partial down-out, start, call 110, barrier 120"
+  },
+  {
+   "expected": 1.0971687586898085,
+   "inputs": {},
+   "name": "partial down-out, start, put 90, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial down-out, start, put 90, barrier 100"
+  },
+  {
+   "expected": -0.017658325680685046,
+   "inputs": {},
+   "name": "partial down-out, start, put 90, barrier 120"
+  },
+  {
+   "expected": 5.414731833322297,
+   "inputs": {},
+   "name": "partial down-out, start, put 110, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial down-out, start, put 110, barrier 100"
+  },
+  {
+   "expected": -0.3270743450433377,
+   "inputs": {},
+   "name": "partial down-out, start, put 110, barrier 120"
+  },
+  {
+   "expected": 15.42337293830488,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 90, barrier 85"
+  },
+  {
+   "expected": 10.43668401949208,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 90, barrier 100"
+  },
+  {
+   "expected": 5.918249204986705,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 90, barrier 120"
+  },
+  {
+   "expected": 6.979805565961307,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 110, barrier 85"
+  },
+  {
+   "expected": 5.737250339217429,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 110, barrier 100"
+  },
+  {
+   "expected": 2.4201066963067523,
+   "inputs": {},
+   "name": "partial down-out, end B1, call 110, barrier 120"
+  },
+  {
+   "expected": 1.5058174754669655,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 90, barrier 85"
+  },
+  {
+   "expected": 3.359450484761629,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 90, barrier 100"
+  },
+  {
+   "expected": 4.169560717204303,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 90, barrier 120"
+  },
+  {
+   "expected": 4.728103733770897,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 110, barrier 85"
+  },
+  {
+   "expected": 8.089425116466213,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 110, barrier 100"
+  },
+  {
+   "expected": 12.874366320342116,
+   "inputs": {},
+   "name": "partial down-out, end B1, put 110, barrier 120"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, call 90, barrier 85"
+  },
+  {
+   "expected": 10.353401074704752,
+   "inputs": {},
+   "name": "partial down-out, end B2, call 90, barrier 100"
+  },
+  {
+   "expected": 3.3220496621322564,
+   "inputs": {},
+   "name": "partial down-out, end B2, call 90, barrier 120"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, call 110, barrier 85"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, call 110, barrier 100"
+  },
+  {
+   "expected": 2.323092278263153,
+   "inputs": {},
+   "name": "partial down-out, end B2, call 110, barrier 120"
+  },
+  {
+   "expected": 0.021639443351216415,
+   "inputs": {},
+   "name": "partial down-out, end B2, put 90, barrier 85"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, put 90, barrier 100"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, put 90, barrier 120"
+  },
+  {
+   "expected": 1.9959780926915658,
+   "inputs": {},
+   "name": "partial down-out, end B2, put 110, barrier 85"
+  },
+  {
+   "expected": 0.07190421476618206,
+   "inputs": {},
+   "name": "partial down-out, end B2, put 110, barrier 100"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial down-out, end B2, put 110, barrier 120"
+  },
+  {
+   "expected": -0.4249700883128176,
+   "inputs": {},
+   "name": "partial up-out, start, call 90, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial up-out, start, call 90, barrier 100"
+  },
+  {
+   "expected": 7.1624042387279445,
+   "inputs": {},
+   "name": "partial up-out, start, call 90, barrier 120"
+  },
+  {
+   "expected": -0.03754780506026367,
+   "inputs": {},
+   "name": "partial up-out, start, call 110, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial up-out, start, call 110, barrier 100"
+  },
+  {
+   "expected": 2.154147847479937,
+   "inputs": {},
+   "name": "partial up-out, start, call 110, barrier 120"
+  },
+  {
+   "expected": -14.278417719529687,
+   "inputs": {},
+   "name": "partial up-out, start, put 90, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial up-out, start, put 90, barrier 100"
+  },
+  {
+   "expected": 4.014034001003911,
+   "inputs": {},
+   "name": "partial up-out, start, put 90, barrier 120"
+  },
+  {
+   "expected": -26.271644911103717,
+   "inputs": {},
+   "name": "partial up-out, start, put 110, barrier 85"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "partial up-out, start, put 110, barrier 100"
+  },
+  {
+   "expected": 12.362065288998476,
+   "inputs": {},
+   "name": "partial up-out, start, put 110, barrier 120"
+  },
+  {
+   "expected": 15.42337293830488,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 90, barrier 85"
+  },
+  {
+   "expected": 10.43668401949208,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 90, barrier 100"
+  },
+  {
+   "expected": 5.918249204986705,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 90, barrier 120"
+  },
+  {
+   "expected": 6.979805565961307,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 110, barrier 85"
+  },
+  {
+   "expected": 5.737250339217429,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 110, barrier 100"
+  },
+  {
+   "expected": 2.4201066963067523,
+   "inputs": {},
+   "name": "partial up-out, end B1, call 110, barrier 120"
+  },
+  {
+   "expected": 1.5058174754669655,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 90, barrier 85"
+  },
+  {
+   "expected": 3.359450484761629,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 90, barrier 100"
+  },
+  {
+   "expected": 4.169560717204303,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 90, barrier 120"
+  },
+  {
+   "expected": 4.728103733770897,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 110, barrier 85"
+  },
+  {
+   "expected": 8.089425116466213,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 110, barrier 100"
+  },
+  {
+   "expected": 12.874366320342116,
+   "inputs": {},
+   "name": "partial up-out, end B1, put 110, barrier 120"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, call 90, barrier 85"
+  },
+  {
+   "expected": 0.08328294478733866,
+   "inputs": {},
+   "name": "partial up-out, end B2, call 90, barrier 100"
+  },
+  {
+   "expected": 2.5961995428544498,
+   "inputs": {},
+   "name": "partial up-out, end B2, call 90, barrier 120"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, call 110, barrier 85"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, call 110, barrier 100"
+  },
+  {
+   "expected": 0.09701441804359945,
+   "inputs": {},
+   "name": "partial up-out, end B2, call 110, barrier 120"
+  },
+  {
+   "expected": 1.484178032115749,
+   "inputs": {},
+   "name": "partial up-out, end B2, put 90, barrier 85"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, put 90, barrier 100"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, put 90, barrier 120"
+  },
+  {
+   "expected": 2.732125641079331,
+   "inputs": {},
+   "name": "partial up-out, end B2, put 110, barrier 85"
+  },
+  {
+   "expected": 8.017520901700028,
+   "inputs": {},
+   "name": "partial up-out, end B2, put 110, barrier 100"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial up-out, end B2, put 110, barrier 120"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/engine_messages"
+}

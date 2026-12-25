@@ -17,18 +17,19 @@ ed, p. 165 (formulas attributed to Heynen-Kat 1994). The formulas use
 the bivariate cumulative normal ``M(a, b, rho)`` evaluated via the
 Drezner-1978 approximation.
 
-The engine currently does not implement knock-in partial-time end
-barriers (this matches the C++ engine's QL_FAIL coverage).
+Knock-in partial-time end barriers are not implemented, as in C++.
 
 For puts, the engine maps to a call via the FX-style put-call
 reflection (X_call = S^2/X_put, B_call = S^2/B_put, with a flipped
-barrier type and a scale factor X_put/S).
+barrier type, a scale factor X_put/S and exchanged interest rate and
+dividend yield). Only the two rates come from the exchanged curves: the
+volatility and the times stay those of the process, and a knock-in put
+subtracts the knock-out *call* from the European *put*. C++ does so.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.experimental.barrieroption.partial_time_barrier_option import (
     PartialBarrierRange,
@@ -49,6 +50,7 @@ from pquantlib.pricingengines.vanilla.analytic_european_engine import (
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
 
@@ -74,9 +76,6 @@ class AnalyticPartialTimeBarrierOptionEngine(
             PartialTimeBarrierOptionArguments(), OneAssetOptionResults()
         )
         self._process: GeneralizedBlackScholesProcess = process
-        # Per-call FX put/call symmetry flag. Set by ``calculate`` before
-        # ``_calculate_call`` dispatch.
-        self._swap_rates: bool = False
         process.register_with(self)
 
     # ------------------------------------------------------------------
@@ -105,65 +104,51 @@ class AnalyticPartialTimeBarrierOptionEngine(
         assert args.barrier_type is not None
         assert args.barrier_range is not None
 
+        risk_free_rate = self._process.risk_free_rate()
+        dividend_yield = self._process.dividend_yield()
         if payoff.option_type() == OptionType.Put:
-            # C++ parity: ``getSymmetricBarrierType`` + spot^2/strike
-            # reflection — FX-style put/call symmetry (.cpp:118-135).
-            # C++ also swaps r <-> q on the equivalent call process:
-            #   GeneralizedBlackScholesProcess(x0, riskFreeRate,
-            #                                   dividendYield, blackVol)
-            # which feeds the symmetric-barrier formula a callProcess
-            # where dividendTS = original r and riskFreeTS = original q.
             spot_sq = spot * spot
-            call_strike = spot_sq / payoff.strike()
-            call_payoff = PlainVanillaPayoff(OptionType.Call, call_strike)
-
-            reflected_barrier_type = _flip_barrier_type(args.barrier_type)
-            reflected_barrier = spot_sq / args.barrier
-            scale = payoff.strike() / spot
-
-            value = scale * self._calculate_call(
-                payoff=call_payoff,
-                barrier_type=reflected_barrier_type,
-                barrier_range=args.barrier_range,
-                barrier=reflected_barrier,
-                swap_rates=True,
+            results.value = (
+                payoff.strike()
+                / spot
+                * self._calculate_call(
+                    _flip_barrier_type(args.barrier_type),
+                    args.barrier_range,
+                    spot_sq / args.barrier,
+                    spot_sq / payoff.strike(),
+                    risk_free_rate=dividend_yield,
+                    dividend_yield=risk_free_rate,
+                )
             )
         else:
-            value = self._calculate_call(
-                payoff=payoff,
-                barrier_type=args.barrier_type,
-                barrier_range=args.barrier_range,
-                barrier=args.barrier,
-                swap_rates=False,
+            results.value = self._calculate_call(
+                args.barrier_type,
+                args.barrier_range,
+                args.barrier,
+                payoff.strike(),
+                risk_free_rate=risk_free_rate,
+                dividend_yield=dividend_yield,
             )
-
-        results.value = value
 
     # ------------------------------------------------------------------
     # Branch table on (barrier_type, barrier_range)
     # ------------------------------------------------------------------
     def _calculate_call(
         self,
-        *,
-        payoff: PlainVanillaPayoff,
         barrier_type: BarrierType,
         barrier_range: PartialBarrierRange,
         barrier: float,
-        swap_rates: bool,
+        strike: float,
+        *,
+        risk_free_rate: YieldTermStructure,
+        dividend_yield: YieldTermStructure,
     ) -> float:
         """# C++ parity: ``calculate(arguments, payoff, process)`` switch
         table (.cpp:34-99). Branches on (barrier_type, barrier_range)
         to dispatch among CA / CIA / CoB1 / CoB2.
-
-        ``swap_rates`` toggles the put/call symmetry r<->q swap (.cpp:128-133):
-        when True, the equivalent call is priced under a process where
-        the original risk-free curve plays the dividend role and vice
-        versa. Helper methods reading rates / discount honor this flag.
         """
-        self._swap_rates: bool = swap_rates
-        r = self._zero_rate(self._risk_free_rate_dc, is_risk_free=True)
-        q = self._zero_rate(self._dividend_dc, is_risk_free=False)
-        strike = payoff.strike()
+        r = self._zero_rate(risk_free_rate)
+        q = self._zero_rate(dividend_yield)
 
         if barrier_type == BarrierType.DownOut:
             if barrier_range == PartialBarrierRange.Start:
@@ -183,9 +168,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
                 return self._CIA(
                     eta=1, barrier=barrier, strike=strike, r=r, q=q
                 )
-            raise LibraryException(
-                "Down-and-in partial-time end barrier is not implemented"
-            )
+            qassert.fail("Down-and-in partial-time end barrier is not implemented")
 
         if barrier_type == BarrierType.UpOut:
             if barrier_range == PartialBarrierRange.Start:
@@ -207,11 +190,9 @@ class AnalyticPartialTimeBarrierOptionEngine(
                 return self._CIA(
                     eta=-1, barrier=barrier, strike=strike, r=r, q=q
                 )
-            raise LibraryException(
-                "Up-and-in partial-time end barrier is not implemented"
-            )
+            qassert.fail("Up-and-in partial-time end barrier is not implemented")
 
-        raise LibraryException(f"unknown barrier type: {barrier_type}")
+        qassert.fail("unknown barrier type")
 
     # ------------------------------------------------------------------
     # Core closed-form pieces
@@ -268,27 +249,11 @@ class AnalyticPartialTimeBarrierOptionEngine(
 
         # C++ parity: ``CIA(eta, barrier, strike, r, q)`` (.cpp:227-240).
 
-        Uses an AnalyticEuropeanEngine bound to the (original) process.
-
-        The C++ engine never enters this path under the put/call
-        symmetry branch because UpIn/DownIn don't have a non-Start
-        partial-range case (.cpp:60-68) and the symmetry-flipped
-        barrier types preserve KI<->KI / KO<->KO classes — i.e. a Put
-        UpIn maps to a Call DownIn (still a KI route through CIA).
-        That CIA call would need the rate-swapped GBSM process; we
-        raise here pending a follow-up to wrap the process. The Put
-        UpOut→Call DownOut path used by the W4-C probe goes through
-        CA (KO route) and never enters CIA.
+        The European option has the payoff of the instrument, also for a put.
         """
         args = self._arguments
         assert args.payoff is not None
         assert args.exercise is not None
-        if self._swap_rates:
-            raise LibraryException(
-                "put put/call symmetry path through CIA "
-                "(rate-swapped process) is not implemented; "
-                "the put case only exercises CA-tier code paths"
-            )
         eu_exercise = (
             args.exercise
             if isinstance(args.exercise, EuropeanExercise)
@@ -397,9 +362,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
         X1 = strike * ieee.exp(-r * T)
 
         if strike >= barrier:
-            raise LibraryException(
-                "case of strike>barrier is not implemented for OutEnd B2 type"
-            )
+            qassert.fail("case of strike>barrier is not implemented for OutEnd B2 type")
 
         if barrier_type == BarrierType.DownOut:
             result = S * ieee.exp((b - r) * T)
@@ -434,7 +397,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
             )
             return result
 
-        raise LibraryException("invalid barrier type")
+        qassert.fail("invalid barrier type")
 
     # ------------------------------------------------------------------
     # Helper functions (d_i, e_i, f_i, g_i, mu, rho, M)
@@ -458,37 +421,13 @@ class AnalyticPartialTimeBarrierOptionEngine(
             t, strike
         )
 
-    @property
-    def _risk_free_rate_dc(self) -> object:
-        return self._process.risk_free_rate().day_counter()
-
-    @property
-    def _dividend_dc(self) -> object:
-        return self._process.dividend_yield().day_counter()
-
-    def _zero_rate(self, dc: object, *, is_risk_free: bool) -> float:
-        """# C++ parity: ``riskFreeRate->zeroRate(residualTime, Continuous,
-        # NoFrequency)`` and similarly for dividend yield (.cpp:39-42).
-
-        ``self._swap_rates`` toggles the FX put/call symmetry r<->q swap
-        described in the calculate() docstring.
-        """
-        T = self._residual_time()
-        # Pick the original curve, then swap if symmetry transform asked.
-        use_risk_free = is_risk_free ^ self._swap_rates
-        curve = (
-            self._process.risk_free_rate()
-            if use_risk_free
-            else self._process.dividend_yield()
-        )
-        # C++ uses zeroRate(time, Continuous, NoFrequency), not zeroRate
-        # at a date. Use the (time, dc, compounding, freq) overload.
-        zr = curve.zero_rate(
-            T,
+    def _zero_rate(self, curve: YieldTermStructure) -> float:
+        """# C++ parity: ``zeroRate(residualTime(), Continuous, NoFrequency)`` (.cpp:39-42)."""
+        return curve.zero_rate(
+            self._residual_time(),
             compounding=Compounding.Continuous,
             frequency=Frequency.NoFrequency,
-        )
-        return zr.rate()
+        ).rate()
 
     def _mu(self, *, strike: float, b: float) -> float:
         """# C++ parity: ``mu(strike, b)`` (.cpp:304-307)."""
