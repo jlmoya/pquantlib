@@ -1,0 +1,2335 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "value": 42354
+   },
+   "inputs": {},
+   "name": "IMM next date"
+  },
+  {
+   "expected": {
+    "value": "V5"
+   },
+   "inputs": {},
+   "name": "IMM next code"
+  },
+  {
+   "expected": {
+    "value": 42326
+   },
+   "inputs": {},
+   "name": "IMM date"
+  },
+  {
+   "expected": {
+    "message": "September 17th, 2015 is not an IMM date"
+   },
+   "inputs": {},
+   "name": "IMM code of another date"
+  },
+  {
+   "expected": {
+    "value": 42349
+   },
+   "inputs": {},
+   "name": "ASX next date"
+  },
+  {
+   "expected": {
+    "value": "V5"
+   },
+   "inputs": {},
+   "name": "ASX next code"
+  },
+  {
+   "expected": {
+    "value": 42321
+   },
+   "inputs": {},
+   "name": "ASX date"
+  },
+  {
+   "expected": {
+    "message": "September 17th, 2015 is not an ASX date"
+   },
+   "inputs": {},
+   "name": "ASX code of another date"
+  },
+  {
+   "expected": {
+    "value": 42305
+   },
+   "inputs": {},
+   "name": "ECB next date"
+  },
+  {
+   "expected": {
+    "value": 74
+   },
+   "inputs": {},
+   "name": "ECB next dates"
+  },
+  {
+   "expected": {
+    "value": "OCT15"
+   },
+   "inputs": {},
+   "name": "ECB next code"
+  },
+  {
+   "expected": {
+    "value": 42347
+   },
+   "inputs": {},
+   "name": "ECB date"
+  },
+  {
+   "expected": {
+    "message": "September 16th, 2015 is not a valid ECB date"
+   },
+   "inputs": {},
+   "name": "ECB code"
+  },
+  {
+   "expected": {
+    "value": "DEC24"
+   },
+   "inputs": {},
+   "name": "ECB code of the last date"
+  },
+  {
+   "expected": {
+    "message": "September 17th, 2015 is not a valid ECB date"
+   },
+   "inputs": {},
+   "name": "ECB code of another date"
+  },
+  {
+   "expected": {
+    "message": "ECB dates after December 18th, 2024 are unknown"
+   },
+   "inputs": {},
+   "name": "ECB code after the last date"
+  },
+  {
+   "expected": {
+    "message": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]"
+   },
+   "inputs": {},
+   "name": "ECB code of the first date of all"
+  },
+  {
+   "expected": {
+    "message": "ECB dates after December 18th, 2024 are unknown"
+   },
+   "inputs": {},
+   "name": "ECB dates after the last date"
+  },
+  {
+   "expected": {
+    "value": 42326
+   },
+   "inputs": {},
+   "name": "IMM code x5"
+  },
+  {
+   "expected": {
+    "value": 42321
+   },
+   "inputs": {},
+   "name": "ASX code x5"
+  },
+  {
+   "expected": {
+    "message": "A5 is not a valid IMM code"
+   },
+   "inputs": {},
+   "name": "IMM code A5"
+  },
+  {
+   "expected": {
+    "message": "A5 is not a valid ASX code"
+   },
+   "inputs": {},
+   "name": "ASX code A5"
+  },
+  {
+   "expected": {
+    "message": "X is not a valid IMM code"
+   },
+   "inputs": {},
+   "name": "IMM code X"
+  },
+  {
+   "expected": {
+    "message": "X is not a valid ASX code"
+   },
+   "inputs": {},
+   "name": "ASX code X"
+  },
+  {
+   "expected": {
+    "message": "X55 is not a valid IMM code"
+   },
+   "inputs": {},
+   "name": "IMM code X55"
+  },
+  {
+   "expected": {
+    "message": "X55 is not a valid ASX code"
+   },
+   "inputs": {},
+   "name": "ASX code X55"
+  },
+  {
+   "expected": {
+    "message": "Xx is not a valid IMM code"
+   },
+   "inputs": {},
+   "name": "IMM code Xx"
+  },
+  {
+   "expected": {
+    "message": "Xx is not a valid ASX code"
+   },
+   "inputs": {},
+   "name": "ASX code Xx"
+  },
+  {
+   "expected": {
+    "message": "² is not a valid IMM code"
+   },
+   "inputs": {},
+   "name": "IMM code ²"
+  },
+  {
+   "expected": {
+    "message": "² is not a valid ASX code"
+   },
+   "inputs": {},
+   "name": "ASX code ²"
+  },
+  {
+   "expected": {
+    "value": 42347
+   },
+   "inputs": {},
+   "name": "ECB code nov15"
+  },
+  {
+   "expected": {
+    "value": "DEC15"
+   },
+   "inputs": {},
+   "name": "ECB code after nov15"
+  },
+  {
+   "expected": {
+    "message": "NOV1 is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code NOV1"
+  },
+  {
+   "expected": {
+    "message": "NOV1 is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code after NOV1"
+  },
+  {
+   "expected": {
+    "message": "NOX15 is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code NOX15"
+  },
+  {
+   "expected": {
+    "message": "NOX15 is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code after NOX15"
+  },
+  {
+   "expected": {
+    "message": "NOV1X is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code NOV1X"
+  },
+  {
+   "expected": {
+    "message": "NOV1X is not a valid ECB code"
+   },
+   "inputs": {},
+   "name": "ECB code after NOV1X"
+  },
+  {
+   "expected": {
+    "message": "ECB dates after December 18th, 2024 are unknown"
+   },
+   "inputs": {},
+   "name": "ECB code DEC99"
+  },
+  {
+   "expected": {
+    "value": "JAN00"
+   },
+   "inputs": {},
+   "name": "ECB code after DEC99"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42265,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361,
+     43542,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, plain"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42265,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361,
+     43542,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, end of month"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42354,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361,
+     43542,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, first date"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42355,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361,
+     43542,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date (September 19th, 2019) out of effective-termination date range (September 16th, 2015, September 18th, 2019]"
+   },
+   "inputs": {},
+   "name": "schedule, Backward, first date too late"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42359,
+     42541,
+     42723,
+     42905,
+     43088,
+     43270,
+     43453,
+     43635,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, next to last date"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42359,
+     42541,
+     42724,
+     42906,
+     43089,
+     43271,
+     43454,
+     43636,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date (September 15th, 2015) out of effective-termination date range [September 16th, 2015, September 18th, 2019)"
+   },
+   "inputs": {},
+   "name": "schedule, Backward, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Backward, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, Backward, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42629,
+     42810,
+     42996,
+     43175,
+     43360,
+     43542,
+     43724,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, plain"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42629,
+     42810,
+     42996,
+     43175,
+     43360,
+     43542,
+     43724,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, end of month"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42354,
+     42537,
+     42720,
+     42902,
+     43087,
+     43269,
+     43451,
+     43633,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, first date"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42355,
+     42538,
+     42723,
+     42905,
+     43087,
+     43269,
+     43451,
+     43633,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date (September 19th, 2019) out of effective-termination date range (September 16th, 2015, September 18th, 2019]"
+   },
+   "inputs": {},
+   "name": "schedule, Forward, first date too late"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42629,
+     42810,
+     42996,
+     43175,
+     43360,
+     43542,
+     43635,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, next to last date"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42629,
+     42810,
+     42996,
+     43175,
+     43360,
+     43542,
+     43636,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date (September 15th, 2015) out of effective-termination date range [September 16th, 2015, September 18th, 2019)"
+   },
+   "inputs": {},
+   "name": "schedule, Forward, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Forward, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, Forward, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Zero, plain"
+  },
+  {
+   "expected": {
+    "message": "year outside valid range"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Zero date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Zero, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, Zero, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42634,
+     42809,
+     42998,
+     43180,
+     43362,
+     43544,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with ThirdWednesday date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, end of month"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42354,
+     42536,
+     42725,
+     42907,
+     43089,
+     43271,
+     43453,
+     43635,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, first date"
+  },
+  {
+   "expected": {
+    "message": "first date (December 17th, 2015) is not an IMM date"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date (September 19th, 2019) is not an IMM date"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, first date too late"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42634,
+     42809,
+     42998,
+     43180,
+     43362,
+     43544,
+     43635,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next-to-last date (June 20th, 2019) is not an IMM date"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next-to-last date (September 15th, 2015) is not an IMM date"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesday, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42445,
+     42634,
+     42809,
+     42998,
+     43180,
+     43362,
+     43544,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with ThirdWednesdayInclusive date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, end of month"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, first date"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, other first date"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, first date too late"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, next to last date"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "unknown rule (4)"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, ThirdWednesdayInclusive, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42268,
+     42450,
+     42633,
+     42814,
+     42998,
+     43179,
+     43363,
+     43544,
+     43728
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with Twentieth date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, Twentieth, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42268,
+     42450,
+     42633,
+     42814,
+     42998,
+     43179,
+     43363,
+     43544,
+     43728
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with TwentiethIMM date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, TwentiethIMM, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     42359,
+     42541,
+     42724,
+     42906,
+     43089,
+     43271,
+     43454,
+     43636,
+     43728
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with OldCDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, OldCDS, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42177,
+     42268,
+     42450,
+     42633,
+     42814,
+     42998,
+     43179,
+     43363,
+     43544,
+     43728
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, CDS, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, CDS, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, CDS, negative tenor"
+  },
+  {
+   "expected": {
+    "value": [
+     42177,
+     42268,
+     42450,
+     42633,
+     42814,
+     42998,
+     43179,
+     43363,
+     43544,
+     43728
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, plain"
+  },
+  {
+   "expected": {
+    "message": "endOfMonth convention incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, end of month"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, other first date"
+  },
+  {
+   "expected": {
+    "message": "first date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, first date too late"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, other next to last date"
+  },
+  {
+   "expected": {
+    "message": "next to last date incompatible with CDS2015 date generation rule"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, next to last date too early"
+  },
+  {
+   "expected": {
+    "value": [
+     42263,
+     43726
+    ]
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, no tenor"
+  },
+  {
+   "expected": {
+    "message": "non positive tenor (-6M) not allowed"
+   },
+   "inputs": {},
+   "name": "schedule, CDS2015, negative tenor"
+  },
+  {
+   "expected": {
+    "message": "degenerate single date (September 21st, 2015) schedule\n seed date: September 20th, 2015\n exit date: September 19th, 2015\n effective date: September 19th, 2015\n first date: null date\n next to last date: null date\n termination date: September 20th, 2015\n generation rule: Backward\n end of month: 0"
+   },
+   "inputs": {},
+   "name": "schedule, one date left"
+  },
+  {
+   "expected": {
+    "message": "degenerate single date (September 21st, 2015) schedule\n seed date: September 19th, 2015\n exit date: September 20th, 2015\n effective date: September 19th, 2015\n first date: null date\n next to last date: null date\n termination date: September 20th, 2015\n generation rule: Forward\n end of month: 0"
+   },
+   "inputs": {},
+   "name": "schedule, one date left, forward"
+  },
+  {
+   "expected": {
+    "message": "null termination date"
+   },
+   "inputs": {},
+   "name": "schedule, no end"
+  },
+  {
+   "expected": {
+    "message": "null effective date"
+   },
+   "inputs": {},
+   "name": "schedule, no start"
+  },
+  {
+   "expected": {
+    "message": "effective date (September 18th, 2019) later than or equal to termination date (September 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "schedule, end before start"
+  },
+  {
+   "expected": {
+    "message": "isRegular size (2) must be zero or equal to the number of dates minus 1 (3)"
+   },
+   "inputs": {},
+   "name": "dates, two flags"
+  },
+  {
+   "expected": {
+    "message": "isRegular size (1) must be zero or equal to the number of dates minus 1 (18446744073709551615)"
+   },
+   "inputs": {},
+   "name": "no dates, one flag"
+  },
+  {
+   "expected": {
+    "value": 42263
+   },
+   "inputs": {},
+   "name": "next date of today"
+  },
+  {
+   "expected": {
+    "value": 0
+   },
+   "inputs": {},
+   "name": "previous date of today"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "plain after -1"
+  },
+  {
+   "expected": {
+    "message": "truncation date September 15th, 2015 must be later than schedule first date September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "plain until -1"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "plain after 0"
+  },
+  {
+   "expected": {
+    "message": "truncation date September 16th, 2015 must be later than schedule first date September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "plain until 0"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42363,
+      42463,
+      42563
+     ],
+     [],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain after 100"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363
+     ],
+     [],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain until 100"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42413,
+      42463,
+      42563
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain after 150"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42413
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain until 150"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42562,
+      42563
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain after 299"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42562
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "plain until 299"
+  },
+  {
+   "expected": {
+    "message": "truncation date July 12th, 2016 must be before the last schedule date July 12th, 2016"
+   },
+   "inputs": {},
+   "name": "plain after 300"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "plain until 300"
+  },
+  {
+   "expected": {
+    "message": "truncation date July 13th, 2016 must be before the last schedule date July 12th, 2016"
+   },
+   "inputs": {},
+   "name": "plain after 301"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "plain until 301"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [
+      false,
+      true,
+      true
+     ],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "flagged after -1"
+  },
+  {
+   "expected": {
+    "message": "truncation date September 15th, 2015 must be later than schedule first date September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "flagged until -1"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [
+      false,
+      true,
+      true
+     ],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "flagged after 0"
+  },
+  {
+   "expected": {
+    "message": "truncation date September 16th, 2015 must be later than schedule first date September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "flagged until 0"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42363,
+      42463,
+      42563
+     ],
+     [
+      true,
+      true
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged after 100"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged until 100"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42413,
+      42463,
+      42563
+     ],
+     [
+      false,
+      true
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged after 150"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42413
+     ],
+     [
+      false,
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged until 150"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42562,
+      42563
+     ],
+     [
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged after 299"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42562
+     ],
+     [
+      false,
+      true,
+      false
+     ],
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "flagged until 299"
+  },
+  {
+   "expected": {
+    "message": "truncation date July 12th, 2016 must be before the last schedule date July 12th, 2016"
+   },
+   "inputs": {},
+   "name": "flagged after 300"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [
+      false,
+      true,
+      true
+     ],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "flagged until 300"
+  },
+  {
+   "expected": {
+    "message": "truncation date July 13th, 2016 must be before the last schedule date July 12th, 2016"
+   },
+   "inputs": {},
+   "name": "flagged after 301"
+  },
+  {
+   "expected": {
+    "value": [
+     [
+      42263,
+      42363,
+      42463,
+      42563
+     ],
+     [
+      false,
+      true,
+      true
+     ],
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "flagged until 301"
+  },
+  {
+   "expected": {
+    "message": "invalid reference period: date 1: September 16th, 2015, date 2: December 25th, 2015, reference period start: September 16th, 2015, reference period end: September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "ISMA, no reference period"
+  },
+  {
+   "expected": {
+    "message": "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2"
+   },
+   "inputs": {},
+   "name": "ISMA, reference period inside"
+  },
+  {
+   "expected": {
+    "value": 1.3398008832996482
+   },
+   "inputs": {},
+   "name": "ISMA, periods of 1 years"
+  },
+  {
+   "expected": {
+    "message": "Dates out of range of schedule: date 1: September 6th, 2015, date 2: January 28th, 2017, first date: September 16th, 2015, last date: September 16th, 2017"
+   },
+   "inputs": {},
+   "name": "ISMA, outside of periods of 1 years"
+  },
+  {
+   "expected": {
+    "value": 0.6703146374829001
+   },
+   "inputs": {},
+   "name": "ISMA, periods of 2 years"
+  },
+  {
+   "expected": {
+    "message": "Dates out of range of schedule: date 1: September 6th, 2015, date 2: January 28th, 2017, first date: September 16th, 2015, last date: September 16th, 2019"
+   },
+   "inputs": {},
+   "name": "ISMA, outside of periods of 2 years"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "ISMA, periods of 3 years"
+  },
+  {
+   "expected": {
+    "message": "Dates out of range of schedule: date 1: September 6th, 2015, date 2: January 28th, 2017, first date: September 16th, 2015, last date: September 16th, 2021"
+   },
+   "inputs": {},
+   "name": "ISMA, outside of periods of 3 years"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "ISMA, periods of 5 years"
+  },
+  {
+   "expected": {
+    "message": "Dates out of range of schedule: date 1: September 6th, 2015, date 2: January 28th, 2017, first date: September 16th, 2015, last date: September 16th, 2025"
+   },
+   "inputs": {},
+   "name": "ISMA, outside of periods of 5 years"
+  },
+  {
+   "expected": {
+    "message": "This function is only correct if d1 <= d2\nd1: July 12th, 2016 d2: April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "ISMA, dates not sorted"
+  },
+  {
+   "expected": {
+    "message": "empty time sequence"
+   },
+   "inputs": {},
+   "name": "grid, none"
+  },
+  {
+   "expected": {
+    "message": "empty time sequence"
+   },
+   "inputs": {},
+   "name": "grid, none, 0 steps"
+  },
+  {
+   "expected": {
+    "message": "empty time sequence"
+   },
+   "inputs": {},
+   "name": "grid, none, 1 steps"
+  },
+  {
+   "expected": {
+    "message": "empty time sequence"
+   },
+   "inputs": {},
+   "name": "grid, none, 7 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [],
+     "mandatory": [
+      0.0
+     ],
+     "times": [
+      0.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, zero"
+  },
+  {
+   "expected": {
+    "message": "not enough distinct points in time grid"
+   },
+   "inputs": {},
+   "name": "grid, zero, 0 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [],
+     "mandatory": [
+      0.0
+     ],
+     "times": [
+      0.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, zero, 1 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [],
+     "mandatory": [
+      0.0
+     ],
+     "times": [
+      0.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, zero, 7 steps"
+  },
+  {
+   "expected": {
+    "message": "negative times not allowed"
+   },
+   "inputs": {},
+   "name": "grid, negative"
+  },
+  {
+   "expected": {
+    "message": "negative times not allowed"
+   },
+   "inputs": {},
+   "name": "grid, negative, 0 steps"
+  },
+  {
+   "expected": {
+    "message": "negative times not allowed"
+   },
+   "inputs": {},
+   "name": "grid, negative, 1 steps"
+  },
+  {
+   "expected": {
+    "message": "negative times not allowed"
+   },
+   "inputs": {},
+   "name": "grid, negative, 7 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      2.0
+     ],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      0.0,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, one"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      2.0
+     ],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      0.0,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, one, 0 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      2.0
+     ],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      0.0,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, one, 1 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.2857142857142857,
+      0.2857142857142857,
+      0.2857142857142857,
+      0.2857142857142857,
+      0.2857142857142856,
+      0.2857142857142858,
+      0.2857142857142858
+     ],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.2857142857142857,
+      0.5714285714285714,
+      0.8571428571428571,
+      1.1428571428571428,
+      1.4285714285714284,
+      1.7142857142857142,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, one, 7 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.5,
+      0.6000000000000001,
+      0.8999999999999999
+     ],
+     "mandatory": [
+      0.5,
+      1.1,
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.5,
+      1.1,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, three"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.5,
+      0.6000000000000001,
+      0.44999999999999996,
+      0.44999999999999996
+     ],
+     "mandatory": [
+      0.5,
+      1.1,
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.5,
+      1.1,
+      1.55,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, three, 0 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.5,
+      0.6000000000000001,
+      0.8999999999999999
+     ],
+     "mandatory": [
+      0.5,
+      1.1,
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.5,
+      1.1,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, three, 1 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.25,
+      0.25,
+      0.30000000000000004,
+      0.30000000000000004,
+      0.30000000000000004,
+      0.30000000000000004,
+      0.2999999999999998
+     ],
+     "mandatory": [
+      0.5,
+      1.1,
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.25,
+      0.5,
+      0.8,
+      1.1,
+      1.4000000000000001,
+      1.7000000000000002,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, three, 7 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      1.0,
+      2.0
+     ],
+     "mandatory": [
+      0.0,
+      1.0,
+      3.0
+     ],
+     "times": [
+      0.0,
+      1.0,
+      3.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, with zero"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "mandatory": [
+      0.0,
+      1.0,
+      3.0
+     ],
+     "times": [
+      0.0,
+      1.0,
+      2.0,
+      3.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, with zero, 0 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      1.0,
+      2.0
+     ],
+     "mandatory": [
+      0.0,
+      1.0,
+      3.0
+     ],
+     "times": [
+      0.0,
+      1.0,
+      3.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, with zero, 1 steps"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.5,
+      0.5,
+      0.3999999999999999,
+      0.40000000000000013,
+      0.40000000000000013,
+      0.3999999999999999,
+      0.3999999999999999
+     ],
+     "mandatory": [
+      0.0,
+      1.0,
+      3.0
+     ],
+     "times": [
+      0.0,
+      0.5,
+      1.0,
+      1.4,
+      1.8,
+      2.2,
+      2.6,
+      3.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "grid, with zero, 7 steps"
+  },
+  {
+   "expected": {
+    "message": "negative times not allowed"
+   },
+   "inputs": {},
+   "name": "regular grid, no time"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      0.0,
+      0.4,
+      0.8,
+      1.2000000000000002,
+      1.6,
+      2.0
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "regular grid"
+  },
+  {
+   "expected": {
+    "value": {
+     "dt": [],
+     "mandatory": [
+      2.0
+     ],
+     "times": [
+      null
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "regular grid, no steps"
+  },
+  {
+   "expected": {
+    "value": "No-Frequency"
+   },
+   "inputs": {},
+   "name": "frequency -1"
+  },
+  {
+   "expected": {
+    "value": "Once"
+   },
+   "inputs": {},
+   "name": "frequency 0"
+  },
+  {
+   "expected": {
+    "value": "Annual"
+   },
+   "inputs": {},
+   "name": "frequency 1"
+  },
+  {
+   "expected": {
+    "value": "Semiannual"
+   },
+   "inputs": {},
+   "name": "frequency 2"
+  },
+  {
+   "expected": {
+    "value": "Every-Fourth-Month"
+   },
+   "inputs": {},
+   "name": "frequency 3"
+  },
+  {
+   "expected": {
+    "value": "Quarterly"
+   },
+   "inputs": {},
+   "name": "frequency 4"
+  },
+  {
+   "expected": {
+    "value": "Bimonthly"
+   },
+   "inputs": {},
+   "name": "frequency 6"
+  },
+  {
+   "expected": {
+    "value": "Monthly"
+   },
+   "inputs": {},
+   "name": "frequency 12"
+  },
+  {
+   "expected": {
+    "value": "Every-fourth-week"
+   },
+   "inputs": {},
+   "name": "frequency 13"
+  },
+  {
+   "expected": {
+    "value": "Biweekly"
+   },
+   "inputs": {},
+   "name": "frequency 26"
+  },
+  {
+   "expected": {
+    "value": "Weekly"
+   },
+   "inputs": {},
+   "name": "frequency 52"
+  },
+  {
+   "expected": {
+    "value": "Daily"
+   },
+   "inputs": {},
+   "name": "frequency 365"
+  },
+  {
+   "expected": {
+    "value": "Unknown frequency"
+   },
+   "inputs": {},
+   "name": "frequency 999"
+  },
+  {
+   "expected": {
+    "value": "JoinBusinessDays(TARGET, US settlement)"
+   },
+   "inputs": {},
+   "name": "joint calendar"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "time/time_messages"
+}

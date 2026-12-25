@@ -147,7 +147,7 @@ def inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     elif f == Frequency.Monthly:
         start_month_int = end_month_int = month
     else:
-        qassert.fail(f"frequency not handled by inflation_period: {f}")
+        qassert.fail(f"Frequency not handled: {f}")
     start = Date.from_ymd(1, Month(start_month_int), year)
     end = Date.end_of_month(Date.from_ymd(1, Month(end_month_int), year))
     return start, end

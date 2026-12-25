@@ -32,10 +32,11 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.math.ieee import divide, exp, power
+from pquantlib.math.ieee import divide, exp, log, power
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+from pquantlib.utilities.data_formatters import rate as rate_text
 
 _NULL_RATE: Final[float] = float("nan")
 
@@ -191,19 +192,19 @@ class InterestRate:
             if compounding == Compounding.Simple:
                 r = (compound - 1.0) / t
             elif compounding == Compounding.Compounded:
-                r = (math.pow(compound, 1.0 / (freq_f * t)) - 1.0) * freq_f
+                r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
             elif compounding == Compounding.Continuous:
-                r = math.log(compound) / t
+                r = log(compound) / t
             elif compounding == Compounding.SimpleThenCompounded:
-                if t <= 1.0 / freq_f:
+                if t <= divide(1.0, freq_f):
                     r = (compound - 1.0) / t
                 else:
-                    r = (math.pow(compound, 1.0 / (freq_f * t)) - 1.0) * freq_f
+                    r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
             elif compounding == Compounding.CompoundedThenSimple:
-                if t > 1.0 / freq_f:
+                if t > divide(1.0, freq_f):
                     r = (compound - 1.0) / t
                 else:
-                    r = (math.pow(compound, 1.0 / (freq_f * t)) - 1.0) * freq_f
+                    r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
             else:
                 qassert.fail(f"unknown compounding convention ({int(compounding)})")  # pragma: no cover
         return cls(r, day_counter, compounding, frequency)
@@ -260,6 +261,24 @@ class InterestRate:
         return InterestRate.implied_rate(
             self.compound_factor(t1), result_day_counter, compounding, frequency, t2
         )
+
+    def __str__(self) -> str:
+        """The text of C++ ``operator<<(std::ostream&, const InterestRate&)``."""
+        if self.is_null():
+            return "null interest rate"
+        frequency = self.frequency()
+        comp = self._compounding
+        if comp == Compounding.Simple:
+            text = "simple compounding"
+        elif comp == Compounding.Compounded:
+            text = f"{frequency} compounding"
+        elif comp == Compounding.Continuous:
+            text = "continuous compounding"
+        elif comp == Compounding.SimpleThenCompounded:
+            text = f"simple compounding up to {12 // int(frequency)} months, then {frequency} compounding"
+        else:
+            text = f"compounding up to {12 // int(frequency)} months, then {frequency} simple compounding"
+        return f"{rate_text(self._rate)} {self._day_counter.name()} {text}"
 
     def __repr__(self) -> str:
         if self.is_null():

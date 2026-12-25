@@ -41,7 +41,7 @@ from pquantlib.currencies.europe import (
 )
 from pquantlib.currencies.exchange_rate import ExchangeRate, ExchangeRateType
 from pquantlib.exceptions import LibraryException
-from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observable_settings import date_or_evaluation_date
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -120,7 +120,7 @@ class ExchangeRateManager(Singleton):
         if source == target:
             return ExchangeRate(source, target, 1.0)
 
-        as_of: Date = date if date is not None else ObservableSettings().evaluation_date_or_today()
+        as_of = date_or_evaluation_date(date)
 
         if rate_type == ExchangeRateType.Direct:
             return self._direct_lookup(source, target, as_of)

@@ -1,0 +1,1411 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "message": "Frequency not handled: No-Frequency"
+   },
+   "inputs": {},
+   "name": "period, -1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, -1, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, -1, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, -1, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, -1, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, -1, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, -1, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, -1, 24"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: No-Frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, -1, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Once"
+   },
+   "inputs": {},
+   "name": "period, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 0, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 0, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 0, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 0, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 0, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 0, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 0, 24"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Once, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 0, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42005,
+     42369
+    ]
+   },
+   "inputs": {},
+   "name": "period, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 1, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 1, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 1, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 1, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 1, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 1, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 1, 24"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Annual, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 1, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42186,
+     42369
+    ]
+   },
+   "inputs": {},
+   "name": "period, 2"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 2, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 2, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Semiannual require multiple of 2 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 2, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Semiannual require multiple of 2 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 2, 1"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.011 and later factor 1.027, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 2, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     0.03401175669975287,
+     0.03200000000000003
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 2, 12"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.011 and later factor 1.027, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 2, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     0.03401175669975287,
+     0.03200000000000003
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 2, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42248,
+     42369
+    ]
+   },
+   "inputs": {},
+   "name": "period, 3"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 3, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 3, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Every-Fourth-Month require multiple of 3 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 3, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Every-Fourth-Month require multiple of 3 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 3, 1"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.011 and later factor 1.032, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 3, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     0.03666974606478801,
+     0.028938656280428576
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 3, 12"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.011 and later factor 1.032, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 3, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     0.03666974606478801,
+     0.028938656280428576
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 3, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42186,
+     42277
+    ]
+   },
+   "inputs": {},
+   "name": "period, 4"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 4, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 4, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Quarterly require multiple of 4 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 4, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Quarterly require multiple of 4 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 4, 1"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.036, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 4, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     0.023986320518269544,
+     0.012115942028985582
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 4, 12"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.02 and later factor 1.036, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "seasonality, 4, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     0.023986320518269544,
+     0.012115942028985582
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 4, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42248,
+     42308
+    ]
+   },
+   "inputs": {},
+   "name": "period, 6"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 6, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 6, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Bimonthly require multiple of 6 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 6, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Bimonthly require multiple of 6 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 6, 1"
+  },
+  {
+   "expected": {
+    "value": [
+     1.011,
+     1.035,
+     1.0,
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "seasonality, 6, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     0.01044592775700992,
+     -0.0036521739130435105
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 6, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     1.011,
+     1.035,
+     1.0,
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "seasonality, 6, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     0.01044592775700992,
+     -0.0036521739130435105
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 6, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     42248,
+     42277
+    ]
+   },
+   "inputs": {},
+   "name": "period, 12"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 12, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 12, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Monthly require multiple of 12 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 12, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Monthly require multiple of 12 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 12, 1"
+  },
+  {
+   "expected": {
+    "value": [
+     1.027,
+     1.027,
+     1.0,
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "seasonality, 12, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     0.014936987534015955,
+     0.020000000000000018
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 12, 12"
+  },
+  {
+   "expected": {
+    "value": [
+     1.027,
+     1.027,
+     1.0,
+     true
+    ]
+   },
+   "inputs": {},
+   "name": "seasonality, 12, 24"
+  },
+  {
+   "expected": {
+    "value": [
+     0.014936987534015955,
+     0.020000000000000018
+    ]
+   },
+   "inputs": {},
+   "name": "correction, 12, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Every-fourth-week"
+   },
+   "inputs": {},
+   "name": "period, 13"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 13, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 13, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 13, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 13, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 13, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 13, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 13, 24"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Every-fourth-week, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 13, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Biweekly"
+   },
+   "inputs": {},
+   "name": "period, 26"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 26, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 26, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 26, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 26, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 26, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "correction, 26, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 26, 24"
+  },
+  {
+   "expected": {
+    "message": "For frequency Biweekly require multiple of 26 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "correction, 26, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Weekly"
+   },
+   "inputs": {},
+   "name": "period, 52"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 52, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 52, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 52, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 52, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 52, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "correction, 52, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 52, 24"
+  },
+  {
+   "expected": {
+    "message": "For frequency Weekly require multiple of 52 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "correction, 52, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Daily"
+   },
+   "inputs": {},
+   "name": "period, 365"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "seasonality, 365, 0"
+  },
+  {
+   "expected": {
+    "message": "no seasonality factors given"
+   },
+   "inputs": {},
+   "name": "correction, 365, 0"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 365, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "correction, 365, 1"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 365, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 12 were given."
+   },
+   "inputs": {},
+   "name": "correction, 365, 12"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "seasonality, 365, 24"
+  },
+  {
+   "expected": {
+    "message": "For frequency Daily require multiple of 365 factors 24 were given."
+   },
+   "inputs": {},
+   "name": "correction, 365, 24"
+  },
+  {
+   "expected": {
+    "message": "Frequency not handled: Unknown frequency"
+   },
+   "inputs": {},
+   "name": "period, 999"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 999, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 999, 0"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 999, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 999, 1"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 999, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 999, 12"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "seasonality, 999, 24"
+  },
+  {
+   "expected": {
+    "message": "bad frequency specified: Unknown frequency, only semi-annual through daily permitted."
+   },
+   "inputs": {},
+   "name": "correction, 999, 24"
+  },
+  {
+   "expected": {
+    "message": "seasonality is inconsistent with inflation term structure, factors 1.012 and later factor 1.036, 1 years later from inflation curve  with base date at July 31st, 2015"
+   },
+   "inputs": {},
+   "name": "not consistent"
+  },
+  {
+   "expected": {
+    "value": 1.012
+   },
+   "inputs": {},
+   "name": "plain 42186, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42186, zero rate"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.012
+   },
+   "inputs": {},
+   "name": "plain 42196, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42196, zero rate"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.002
+   },
+   "inputs": {},
+   "name": "plain 42055, factor"
+  },
+  {
+   "expected": {
+    "value": 0.044947881408223145
+   },
+   "inputs": {},
+   "name": "plain 42055, zero rate"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.002
+   },
+   "inputs": {},
+   "name": "plain 42786, factor"
+  },
+  {
+   "expected": {
+    "value": 0.013656382327920547
+   },
+   "inputs": {},
+   "name": "plain 42786, zero rate"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "plain 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.0
+   },
+   "inputs": {},
+   "name": "zeros 42186, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42186, zero rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.0
+   },
+   "inputs": {},
+   "name": "zeros 42196, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42196, zero rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.0
+   },
+   "inputs": {},
+   "name": "zeros 42055, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42055, zero rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.0
+   },
+   "inputs": {},
+   "name": "zeros 42786, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42786, zero rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "zeros 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0427059060404942
+   },
+   "inputs": {},
+   "name": "Kerkhof 42186, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "Kerkhof 42186, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0427059060404942
+   },
+   "inputs": {},
+   "name": "Kerkhof 42196, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "Kerkhof 42196, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.002
+   },
+   "inputs": {},
+   "name": "Kerkhof 42055, factor"
+  },
+  {
+   "expected": {
+    "value": 0.015052992831428247
+   },
+   "inputs": {},
+   "name": "Kerkhof 42055, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.002
+   },
+   "inputs": {},
+   "name": "Kerkhof 42786, factor"
+  },
+  {
+   "expected": {
+    "value": 0.021281107454091508
+   },
+   "inputs": {},
+   "name": "Kerkhof 42786, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42186, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42186, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42196, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42196, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.9609612779550967
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42055, factor"
+  },
+  {
+   "expected": {
+    "value": 0.12378313649535455
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42055, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 0.9609612779550967
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42786, factor"
+  },
+  {
+   "expected": {
+    "value": -0.00520054116088009
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42786, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "late Kerkhof 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42186, factor"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42186, zero rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42196, factor"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42196, zero rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42055, factor"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42055, zero rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42786, factor"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42786, zero rate"
+  },
+  {
+   "expected": {
+    "message": "12 monthly seasonal factors needed for Kerkhof Seasonality: got 24"
+   },
+   "inputs": {},
+   "name": "wrong Kerkhof 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42186, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42186, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42186, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": 1.0
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42196, factor"
+  },
+  {
+   "expected": {
+    "value": 0.020000000000000018
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42196, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42196, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42055, factor"
+  },
+  {
+   "expected": {
+    "value": -1.0
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42055, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42055, year-on-year rate"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42786, factor"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42786, zero rate"
+  },
+  {
+   "expected": {
+    "message": "Seasonal Kerkhof model is not defined on YoY rates"
+   },
+   "inputs": {},
+   "name": "Kerkhof of zeros 42786, year-on-year rate"
+  },
+  {
+   "expected": {
+    "message": "For frequency Monthly require multiple of 12 factors 1 were given."
+   },
+   "inputs": {},
+   "name": "Kerkhof with one factor"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/inflation/seasonality_corners"
+}

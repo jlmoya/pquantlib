@@ -18,10 +18,12 @@ dispatching on the ``Convention`` IntEnum and an optional ``schedule``.
 
 from __future__ import annotations
 
+import math
 from enum import IntEnum
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import divide
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
@@ -172,8 +174,7 @@ def _yf_old_isma(
     # refEnd < d2 — split into [d1, refEnd] + whole periods + tail.
     qassert.require(
         ref_start <= d1,
-        f"invalid dates: d1 < refPeriodStart < refPeriodEnd < d2 "
-        f"(d1={d1}, refStart={ref_start}, refEnd={ref_end}, d2={d2})",
+        "invalid dates: d1 < refPeriodStart < refPeriodEnd < d2",
     )
     sum_ = _yf_old_isma(d1, ref_end, ref_start, ref_end)
     i = 0
@@ -262,29 +263,22 @@ def _coupon_dates_with_quasi_payments(schedule: Schedule) -> list[Date]:
 def _coupons_per_year(ref_start: Date, ref_end: Date) -> int:
     """Mirrors C++ ``findCouponsPerYear``. Only correct for periods > 15 days.
 
-    Guarded against division-by-zero: callers should already filter via the
-    ``reference_day_count >= 16`` branch in ``_yf_with_ref_dates``, but the
-    guard here is defence-in-depth in case the helper is invoked directly.
+    As in C++, a half goes up (24 months give one coupon per year) and longer periods give none.
     """
     months = round(12 * (ref_end - ref_start) / 365.0)
-    qassert.require(
-        months != 0,
-        f"_coupons_per_year: reference period too short ({ref_end - ref_start} days, "
-        f"rounded to 0 months) — caller must guard via the 15-day-floor in C++.",
-    )
-    return round(12.0 / months)
+    return math.floor(12.0 / months + 0.5)
 
 
 def _yf_with_ref_dates(d1: Date, d2: Date, d3: Date, d4: Date) -> float:
     """Mirrors C++ ``yearFractionWithReferenceDates``."""
-    qassert.require(d1 <= d2, f"This function is only correct if d1 <= d2 (d1={d1}, d2={d2})")
+    qassert.require(d1 <= d2, f"This function is only correct if d1 <= d2\nd1: {d1} d2: {d2}")
     reference_day_count = float(d4 - d3)
     if reference_day_count < 16:
         coupons_per_year = 1
         reference_day_count = float((d1 + Period(1, TimeUnit.Years)) - d1)
     else:
         coupons_per_year = _coupons_per_year(d3, d4)
-    return (d2 - d1) / (reference_day_count * coupons_per_year)
+    return divide(d2 - d1, reference_day_count * coupons_per_year)
 
 
 __all__ = [

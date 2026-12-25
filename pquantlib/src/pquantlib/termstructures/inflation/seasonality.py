@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, Final
 
 from pquantlib import qassert
 from pquantlib.indexes.inflation.inflation_index import inflation_period
+from pquantlib.math.ieee import divide, power
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
@@ -141,7 +142,7 @@ class MultiplicativePriceSeasonality(Seasonality):
                     f"seasonality period time unit is not allowed to be : {unit}"
                 )
             else:
-                qassert.fail(f"unknown time unit: {unit}")
+                qassert.fail(f"Unknown time unit: {unit}")
             # Wrap into the cyclic factor index, direction-aware.
             which = (
                 diff % n_factors
@@ -199,7 +200,7 @@ class MultiplicativePriceSeasonality(Seasonality):
                 abs(factor_at - factor_base) < eps,
                 f"seasonality is inconsistent with inflation term structure, factors "
                 f"{factor_base:g} and later factor {factor_at:g}, {i} years later from "
-                f"inflation curve with base date at {curve_base_date}",
+                f"inflation curve  with base date at {curve_base_date}",
             )
         return True
 
@@ -244,15 +245,15 @@ class MultiplicativePriceSeasonality(Seasonality):
         factor_at = self.seasonality_factor(at_date)
         if is_zero_rate:
             factor_base = self.seasonality_factor(curve_base_date)
-            seasonality_at = factor_at / factor_base
+            seasonality_at = divide(factor_at, factor_base)
             period_start, _ = inflation_period(at_date, self._frequency)
             time_from_curve_base = ts.day_counter().year_fraction(
                 curve_base_date, period_start
             )
-            f = seasonality_at ** (1.0 / time_from_curve_base)
+            f = power(seasonality_at, divide(1.0, time_from_curve_base))
         else:
             factor_1y_before = self.seasonality_factor(at_date - _ONE_YEAR)
-            f = factor_at / factor_1y_before
+            f = divide(factor_at, factor_1y_before)
         return (rate + 1.0) * f - 1.0
 
 
@@ -302,7 +303,7 @@ class KerkhofSeasonality(MultiplicativePriceSeasonality):
         correction = 1.0
         for i in range(from_month, to_month):
             correction *= factors[i]
-        return 1.0 / correction if inverse else correction
+        return divide(1.0, correction) if inverse else correction
 
     def _seasonality_correction(
         self,
@@ -321,13 +322,13 @@ class KerkhofSeasonality(MultiplicativePriceSeasonality):
         to ``at_date`` itself (not to the start of ``at_date``'s period), and
         the year-on-year branch is an error rather than a ratio.
         """
+        index_factor = self.seasonality_factor(at_date)
         qassert.require(
             is_zero_rate, "Seasonal Kerkhof model is not defined on YoY rates"
         )
-        index_factor = self.seasonality_factor(at_date)
         period_start, _ = inflation_period(curve_base_date, Frequency.Monthly)
         time_from_curve_base = ts.day_counter().year_fraction(period_start, at_date)
-        f = index_factor ** (1.0 / time_from_curve_base)
+        f = power(index_factor, divide(1.0, time_from_curve_base))
         return (rate + 1.0) * f - 1.0
 
 

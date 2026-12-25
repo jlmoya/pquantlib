@@ -10,6 +10,7 @@ Values are integers-per-year where it makes sense (e.g. ``Monthly = 12``,
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import Final
 
 
 class Frequency(IntEnum):
@@ -26,3 +27,15 @@ class Frequency(IntEnum):
     Weekly = 52
     Daily = 365
     OtherFrequency = 999
+
+    def __str__(self) -> str:
+        """The text of C++ ``operator<<(std::ostream&, Frequency)``."""
+        return _TEXTS.get(self, self.name)
+
+
+_TEXTS: Final[dict[Frequency, str]] = {
+    Frequency.NoFrequency: "No-Frequency",
+    Frequency.EveryFourthMonth: "Every-Fourth-Month",
+    Frequency.EveryFourthWeek: "Every-fourth-week",
+    Frequency.OtherFrequency: "Unknown frequency",
+}

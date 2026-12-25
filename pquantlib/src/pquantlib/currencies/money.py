@@ -18,6 +18,7 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.math.closeness import close as _close_real
 from pquantlib.math.closeness import close_enough as _close_enough_real
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.singleton import Singleton
 
 _DEFAULT_N = 42
@@ -160,10 +161,9 @@ class Money:
         if self._currency == other._currency:
             self._value += other._value
         elif conv == ConversionType.BASE_CURRENCY_CONVERSION:
-            base_self = _convert_to_base(self)
-            base_other = _convert_to_base(other)
-            self._value = base_self._value + base_other._value
-            self._currency = base_self._currency
+            base = _convert_to_base(self)
+            self._value, self._currency = base._value, base._currency
+            self._value += _convert_to_base(other)._value
         elif conv == ConversionType.AUTOMATED_CONVERSION:
             tmp = _convert_to(other, self._currency)
             self._value += tmp._value
@@ -179,7 +179,7 @@ class Money:
         return self
 
     def __itruediv__(self, x: float) -> Money:
-        self._value /= x
+        self._value = divide(self._value, x)
         return self
 
     # ---- binary arithmetic ----
@@ -203,8 +203,8 @@ class Money:
     def __truediv__(self, other: Money | float) -> Money | float:
         """``money / scalar`` -> Money; ``money / money`` -> Real ratio."""
         if isinstance(other, Money):
-            return _apply(self, other, lambda x, y: x / y)
-        return Money(self._value / other, self._currency)
+            return _apply(self, other, divide)
+        return Money(divide(self._value, other), self._currency)
 
     # ---- comparisons (parity with the C++ apply<bool> free functions) ----
 
@@ -235,10 +235,10 @@ class Money:
         return hash((self._currency, self._value))
 
     def __str__(self) -> str:
-        return f"{self.rounded().value} {self._currency.code}"
+        return f"{self.rounded().value:g} {self._currency.code}"
 
     def __repr__(self) -> str:
-        return f"Money({self.__str__()!r})"
+        return f"Money({self._value!r}, {self._currency!r})"
 
 
 def close(m1: Money, m2: Money, n: int = _DEFAULT_N) -> bool:

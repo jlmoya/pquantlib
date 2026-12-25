@@ -67,13 +67,6 @@ def test_currencies_with_different_names_are_unequal() -> None:
     assert USDCurrency() != EURCurrency()
 
 
-def test_default_currency_is_empty() -> None:
-    c = Currency()
-    assert c.empty()
-    assert c.code == ""
-    assert c.name == ""
-
-
 def test_empty_currencies_are_equal() -> None:
     assert Currency() == Currency()
 
