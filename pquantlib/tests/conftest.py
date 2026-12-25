@@ -12,6 +12,7 @@ gets back the state it started with, and everything is cleared when the module e
 
 from __future__ import annotations
 
+import gc
 from collections.abc import Iterator
 
 import pytest
@@ -40,6 +41,23 @@ def _clean_module() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     _reset_settings()
 
 
+class _DeadObservers:
+    """Removes the curves and helpers that earlier tests left behind.
+
+    A curve and its helpers refer to each other, so they stay alive until the
+    next full collection. Until then each of them works out its dates again
+    whenever a test sets the evaluation date.
+    """
+
+    alive = 0
+
+    @classmethod
+    def collect(cls, settings: ObservableSettings) -> None:
+        if len(settings._observers) > 2 * cls.alive + 50:
+            gc.collect()
+            cls.alive = len(settings._observers)
+
+
 @pytest.fixture(autouse=True)
 def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings = ObservableSettings()
@@ -63,4 +81,5 @@ def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings.include_reference_date_events = reference_date_events
     settings.include_todays_cash_flows = todays_cash_flows
     settings.enforces_todays_historic_fixings = todays_historic_fixings
+    _DeadObservers.collect(settings)
     settings.evaluation_date = evaluation_date
