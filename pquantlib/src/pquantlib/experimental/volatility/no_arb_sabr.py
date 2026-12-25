@@ -31,11 +31,8 @@ PQuantLib divergences:
   absorption fractions bit-for-bit (validated against the explicit
   ``testAbsorptionMatrix`` checkpoints).
 * **Special functions.** C++ uses ``boost::math::gamma_q`` /
-  ``gamma_q_inv`` (regularised upper incomplete gamma + its inverse)
-  and ``modifiedBesselFunction_i_exponentiallyWeighted``. PQuantLib
-  delegates to ``scipy.special.gammaincc`` / ``gammainccinv`` and
-  ``scipy.special.ive`` (exponentially-scaled modified Bessel I), which
-  are the de-facto equivalents.
+  ``gamma_q_inv`` (regularised upper incomplete gamma + its inverse).
+  PQuantLib delegates to ``scipy.special.gammaincc`` / ``gammainccinv``.
 * **Integration.** C++ uses ``GaussLobattoIntegral`` over the density.
   PQuantLib uses the ported :class:`GaussLobattoIntegral` for identical
   adaptive Gauss-Lobatto quadrature, keeping the same accuracy / max-
@@ -57,12 +54,14 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from scipy.special import gammaincc, gammainccinv, ive  # type: ignore[import-untyped]
+from scipy.special import gammaincc, gammainccinv  # type: ignore[import-untyped]
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
+from pquantlib.math.modified_bessel import modified_bessel_i_exponentially_weighted
 from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.pricingengines._ieee_arithmetic import div
 
 # --- parameter bounds (C++ detail::NoArbSabrModel namespace) --------------
 
@@ -448,7 +447,7 @@ class NoArbSabrModel:
             * zf ** (1.0 - gamma)
             * big_zf ** gamma
             * math.exp(-(xz * xz) / (2.0 * self._expiry_time) + (h + kappa1 * self._expiry_time))
-            * float(ive(gamma, big_zf * zf / self._expiry_time))
+            * modified_bessel_i_exponentially_weighted(gamma, big_zf * zf / self._expiry_time)
         )
         return res
 
@@ -457,9 +456,8 @@ class NoArbSabrModel:
 
         # C++ parity: ``NoArbSabrModel::density`` (noarbsabr.hpp:107-109).
         """
-        return (
-            self._p(strike) * (1.0 - self._abs_prob)
-            / self._numerical_integral_over_p
+        return div(
+            self._p(strike) * (1.0 - self._abs_prob), self._numerical_integral_over_p
         )
 
     # --- pricing --------------------------------------------------------
@@ -483,9 +481,11 @@ class NoArbSabrModel:
         def integrand(f: float) -> float:
             return max(f - strike, 0.0) * self._p(f)
 
-        return (1.0 - self._abs_prob) * (
-            self._integrator(integrand, strike, max(self._fmax, 2.0 * strike))
-            / self._numerical_integral_over_p
+        # the search for the forward can reach a point where the integral is zero;
+        # C++ goes on with NaN and then gives up the search
+        return (1.0 - self._abs_prob) * div(
+            self._integrator(integrand, strike, max(self._fmax, 2.0 * strike)),
+            self._numerical_integral_over_p,
         )
 
     def digital_option_price(self, strike: float) -> float:
@@ -498,9 +498,9 @@ class NoArbSabrModel:
             return 1.0
         if self._p(max(self._forward, strike)) < _DENSITY_THRESHOLD:
             return 0.0
-        return (1.0 - self._abs_prob) * (
-            self._integrator(self._p, strike, max(self._fmax, 2.0 * strike))
-            / self._numerical_integral_over_p
+        return (1.0 - self._abs_prob) * div(
+            self._integrator(self._p, strike, max(self._fmax, 2.0 * strike)),
+            self._numerical_integral_over_p,
         )
 
     # --- inspectors -----------------------------------------------------
