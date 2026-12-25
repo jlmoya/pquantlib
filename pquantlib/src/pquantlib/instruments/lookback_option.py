@@ -106,11 +106,6 @@ class ContinuousFloatingLookbackOption(OneAssetOption):
     def minmax(self) -> float:
         return self._minmax
 
-    def is_expired(self) -> bool:
-        # See VanillaOption.is_expired — Settings.evaluation_date is a
-        # Phase 1 carve-out, so engines always run.
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)
         qassert.require(
@@ -141,11 +136,6 @@ class ContinuousFixedLookbackOption(OneAssetOption):
 
     def minmax(self) -> float:
         return self._minmax
-
-    def is_expired(self) -> bool:
-        # See VanillaOption.is_expired — Settings.evaluation_date is a
-        # Phase 1 carve-out, so engines always run.
-        return False
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)

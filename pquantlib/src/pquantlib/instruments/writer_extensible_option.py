@@ -17,6 +17,7 @@ the option, while keeping the original premium received.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
@@ -71,8 +72,8 @@ class WriterExtensibleOption(OneAssetOption):
         return self._exercise2
 
     def is_expired(self) -> bool:
-        """Return ``False`` until Settings.evaluationDate is wired."""
-        return False
+        """# C++ parity: ``WriterExtensibleOption::isExpired``."""
+        return SimpleEvent(self._exercise2.last_date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Propagate the second leg into the arguments bundle.

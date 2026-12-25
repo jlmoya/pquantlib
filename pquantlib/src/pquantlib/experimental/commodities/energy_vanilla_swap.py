@@ -31,6 +31,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.currencies.money import Money
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.commodities.commodity import (
     PricingErrorLevel,
     SecondaryCosts,
@@ -105,9 +106,8 @@ class EnergyVanillaSwap(EnergySwap):
         return self._index
 
     def is_expired(self) -> bool:
-        last_end = self._pricing_periods[-1].end_date
-        evaluation_date = ObservableSettings().evaluation_date_or_today()
-        return last_end < evaluation_date
+        """# C++ parity: ``EnergyVanillaSwap::isExpired``."""
+        return SimpleEvent(self._pricing_periods[-1].end_date).has_occurred()
 
     # ---- pricing ----
 

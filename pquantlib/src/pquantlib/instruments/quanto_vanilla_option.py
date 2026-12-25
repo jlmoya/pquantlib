@@ -104,17 +104,6 @@ class QuantoVanillaOption(OneAssetOption):
 
     # --- Instrument plumbing --------------------------------------------------
 
-    def is_expired(self) -> bool:
-        """Return ``False``.
-
-        # C++ parity: ``OneAssetOption::isExpired`` defers to
-        # ``Settings::evaluationDate``. Until evaluation_date is wired into
-        # pquantlib (deferred per L1 carve-out) this returns ``False`` so
-        # the engine always runs, matching ``VanillaOption.is_expired``.
-        # Tests that need an expired option subclass and override.
-        """
-        return False
-
     def fetch_results(self, results: PricingEngineResults) -> None:
         """# C++ parity: ``QuantoVanillaOption::fetchResults``."""
         super().fetch_results(results)

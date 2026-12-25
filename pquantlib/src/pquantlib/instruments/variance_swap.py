@@ -22,8 +22,8 @@ for the Demeterfi-Derman-Kamal-Zou static-replication engine.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.position import PositionType
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
@@ -135,27 +135,8 @@ class VarianceSwap(Instrument):
     # --- Instrument interface ---------------------------------------------
 
     def is_expired(self) -> bool:
-        """Whether maturity has passed at the global evaluation date.
-
-        # C++ parity: ``VarianceSwap::isExpired`` is
-        # ``detail::simple_event(maturityDate_).hasOccurred()``
-        # (varianceswap.cpp:80-82), i.e. ``Event::hasOccurred`` with the
-        # reference date defaulted to ``Settings::evaluationDate()`` and
-        # the inclusion flag defaulted to
-        # ``Settings::includeReferenceDateEvents()`` (event.cpp:28-39):
-        # the flag decides the boundary only, ``maturity < ref`` when set
-        # and ``maturity <= ref`` when not.
-        #
-        # Consequence worth knowing: a NULL maturity date has serial 0 and
-        # is therefore <= any evaluation date, so a swap built with one
-        # reports itself expired and prices to 0 instead of tripping the
-        # ``no maturity date given`` check in ``validate``.
-        """
-        settings = ObservableSettings()
-        ref_date = settings.evaluation_date_or_today()
-        if settings.include_reference_date_events:
-            return self._maturity_date < ref_date
-        return self._maturity_date <= ref_date
+        """# C++ parity: ``VarianceSwap::isExpired``."""
+        return SimpleEvent(self._maturity_date).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """# C++ parity: ``VarianceSwap::setupArguments`` (varianceswap.cpp:46-55)."""

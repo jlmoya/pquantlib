@@ -12,6 +12,7 @@ infrastructure that's scheduled for later waves.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.instruments.nonstandard_swap import (
@@ -93,7 +94,8 @@ class NonstandardSwaption(Option):
         swap.register_with(self)
 
     def is_expired(self) -> bool:
-        return False
+        """# C++ parity: ``NonstandardSwaption::isExpired``."""
+        return SimpleEvent(self._exercise.dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         self._swap.setup_arguments(args)

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.quote import Quote
@@ -92,13 +93,8 @@ class RiskyAssetSwap(Instrument):
     # ---- Instrument interface --------------------------------------
 
     def is_expired(self) -> bool:
-        """The last fixed-leg date is in the past.
-
-        # C++ parity: riskyassetswap.cpp:47-50.
-        """
-        today = ObservableSettings().evaluation_date_or_today()
-        last = self._fixed_schedule.dates[-1]
-        return last <= today
+        """# C++ parity: ``RiskyAssetSwap::isExpired``."""
+        return SimpleEvent(self._fixed_schedule.dates[-1]).has_occurred()
 
     def setup_expired(self) -> None:
         super().setup_expired()

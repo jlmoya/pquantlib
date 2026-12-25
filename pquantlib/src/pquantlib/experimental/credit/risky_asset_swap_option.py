@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.credit.risky_asset_swap import RiskyAssetSwap
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -61,12 +62,8 @@ class RiskyAssetSwapOption(Instrument):
     # ---- Instrument interface --------------------------------------
 
     def is_expired(self) -> bool:
-        """The expiry date is in the past.
-
-        # C++ parity: riskyassetswapoption.cpp:34-36.
-        """
-        today = ObservableSettings().evaluation_date_or_today()
-        return self._expiry <= today
+        """# C++ parity: ``RiskyAssetSwapOption::isExpired``."""
+        return SimpleEvent(self._expiry).has_occurred()
 
     def perform_calculations(self) -> None:
         """Closed-form Bachelier spread-option value.

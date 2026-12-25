@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.commodities.commodity import SecondaryCosts
 from pquantlib.experimental.commodities.commodity_cash_flow import CommodityCashFlows
 from pquantlib.experimental.commodities.commodity_type import CommodityType
@@ -29,7 +30,6 @@ from pquantlib.experimental.commodities.energy_commodity import (
 )
 from pquantlib.experimental.commodities.pricing_period import PricingPeriods
 from pquantlib.experimental.commodities.quantity import Quantity
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.calendar import Calendar
 
 
@@ -95,8 +95,8 @@ class EnergySwap(EnergyCommodity):
         )
 
     def is_expired(self) -> bool:
-        if not self._pricing_periods:
-            return True
-        last_payment = self._pricing_periods[-1].payment_date
-        evaluation_date = ObservableSettings().evaluation_date_or_today()
-        return last_payment < evaluation_date
+        """# C++ parity: ``EnergySwap::isExpired``."""
+        return (
+            not self._pricing_periods or SimpleEvent(self._pricing_periods[-1].payment_date).has_occurred()
+        )
+

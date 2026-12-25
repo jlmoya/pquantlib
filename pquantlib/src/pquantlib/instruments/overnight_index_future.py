@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.event import SimpleEvent
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -98,16 +99,8 @@ class OvernightIndexFuture(Instrument):
         return 0.0 if self._convexity_adjustment is None else self._convexity_adjustment.value()
 
     def is_expired(self) -> bool:
-        """Expired once the maturity date is reached.
-
-        # C++ parity: ``OvernightIndexFuture::isExpired``
-        (overnightindexfuture.cpp:128-130) uses
-        ``detail::simple_event(maturityDate_).hasOccurred()``, i.e.
-        ``maturityDate_ <= Settings::evaluationDate()`` under the default
-        ``includeReferenceDateEvents() == false``.
-        """
-        today = ObservableSettings().evaluation_date_or_today()
-        return self._maturity_date <= today
+        """# C++ parity: ``OvernightIndexFuture::isExpired``."""
+        return SimpleEvent(self._maturity_date).has_occurred()
 
     # --- rate calculation ----------------------------------------------
 

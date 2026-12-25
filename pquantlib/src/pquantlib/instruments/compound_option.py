@@ -86,16 +86,6 @@ class CompoundOption(OneAssetOption):
     def daughter_exercise(self) -> Exercise:
         return self._daughter_exercise
 
-    def is_expired(self) -> bool:
-        """Return ``False`` — defers to engine.
-
-        # C++ parity: ``OneAssetOption::isExpired`` defers to
-        # ``Settings.evaluationDate``. Until Settings is wired,
-        # we return False so the engine always runs (same as
-        # VanillaOption.is_expired in this codebase).
-        """
-        return False
-
     # --- argument setup -------------------------------------------------
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:

@@ -75,15 +75,6 @@ class HolderExtensibleOption(OneAssetOption):
     def second_strike(self) -> float:
         return self._second_strike
 
-    def is_expired(self) -> bool:
-        """Return ``False`` — defers to engine.
-
-        # C++ parity: ``OneAssetOption::isExpired`` defers to
-        # ``Settings.evaluationDate``. Until Settings is wired,
-        # we return False (same as VanillaOption.is_expired).
-        """
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Propagate extended-expiry data into the engine arguments.
 

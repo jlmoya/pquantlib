@@ -16,6 +16,7 @@ options.``).
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.payoffs import Payoff
 from pquantlib.pricingengines.pricing_engine import (
@@ -91,11 +92,8 @@ class VarianceOption(Instrument):
         return self._payoff
 
     def is_expired(self) -> bool:
-        # Phase 1 carve-out: Settings.evaluation_date isn't wired through
-        # the instrument graph for is_expired checks; the engine always
-        # runs. Matches existing pattern (VanillaOption.is_expired
-        # also returns False).
-        return False
+        """# C++ parity: ``VarianceOption::isExpired``."""
+        return SimpleEvent(self._maturity_date).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(

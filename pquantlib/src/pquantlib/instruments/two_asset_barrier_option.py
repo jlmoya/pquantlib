@@ -17,6 +17,7 @@ Closed-form pricing is by Heynen & Kat (1994), implemented in
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.barrier_option import BarrierType
 from pquantlib.instruments.instrument import Instrument
@@ -78,9 +79,8 @@ class TwoAssetBarrierOption(Option):
     # --- Instrument interface --------------------------------------------
 
     def is_expired(self) -> bool:
-        """Defers to engine — ``Settings.evaluation_date`` is a Phase 1
-        carve-out so we never set the instrument to expired here."""
-        return False
+        """# C++ parity: ``TwoAssetBarrierOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Inject barrier_type + barrier into engine arguments.

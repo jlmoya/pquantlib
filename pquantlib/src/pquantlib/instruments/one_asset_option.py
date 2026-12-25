@@ -16,6 +16,7 @@ from __future__ import annotations
 from abc import ABC
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.option import Greeks, MoreGreeks, Option
 from pquantlib.payoffs import Payoff
@@ -75,6 +76,10 @@ class OneAssetOption(Option, ABC):
         self._elasticity: float | None = None
         self._theta_per_day: float | None = None
         self._strike_sensitivity: float | None = None
+
+    def is_expired(self) -> bool:
+        """# C++ parity: ``OneAssetOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     # --- Greek accessors --------------------------------------------------
 

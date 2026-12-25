@@ -37,13 +37,9 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
-from pquantlib.instruments.instrument import Instrument
-from pquantlib.option import Greeks, Option
+from pquantlib.instruments.multi_asset_option import MultiAssetOption
+from pquantlib.option import Greeks
 from pquantlib.payoffs import Payoff
-from pquantlib.pricingengines.pricing_engine import (
-    PricingEngineArguments,
-    PricingEngineResults,
-)
 
 
 class BasketPayoff(Payoff):
@@ -180,74 +176,14 @@ class BasketOptionResults(Greeks):
     """
 
 
-class BasketOption(Option):
+class BasketOption(MultiAssetOption):
     """Basket option on N assets via a ``BasketPayoff`` + ``Exercise``.
 
-    # C++ parity: ``BasketOption(ext::shared_ptr<BasketPayoff>,
-    # ext::shared_ptr<Exercise>)``. Inherits from C++'s
-    # ``MultiAssetOption``; the Python port routes through ``Option``
-    # directly and folds ``MultiAssetOption``'s Greek accessors in here.
+    # C++ parity: ``BasketOption : public MultiAssetOption``.
     """
 
     def __init__(self, payoff: BasketPayoff, exercise: Exercise) -> None:
         super().__init__(payoff, exercise)
-        self._delta: float | None = None
-        self._gamma: float | None = None
-        self._theta: float | None = None
-
-    # --- greeks ----------------------------------------------------------
-
-    def delta(self) -> float:
-        """# C++ parity: ``MultiAssetOption::delta``."""
-        self.calculate()
-        qassert.require(self._delta is not None, "delta not provided")
-        assert self._delta is not None
-        return self._delta
-
-    def gamma(self) -> float:
-        """# C++ parity: ``MultiAssetOption::gamma``."""
-        self.calculate()
-        qassert.require(self._gamma is not None, "gamma not provided")
-        assert self._gamma is not None
-        return self._gamma
-
-    def theta(self) -> float:
-        """# C++ parity: ``MultiAssetOption::theta``."""
-        self.calculate()
-        qassert.require(self._theta is not None, "theta not provided")
-        assert self._theta is not None
-        return self._theta
-
-    def is_expired(self) -> bool:
-        """Return ``False`` — defers to engine.
-
-        # C++ parity: ``MultiAssetOption::isExpired`` uses
-        # ``Settings::evaluationDate``. Not wired into pquantlib yet
-        # (Phase 1 carve-out).
-        """
-        return False
-
-    def setup_arguments(self, args: PricingEngineArguments) -> None:
-        """Copy payoff + exercise into engine arguments — same as Option base."""
-        Option.setup_arguments(self, args)
-
-    def fetch_results(self, results: PricingEngineResults) -> None:
-        """Pull value and Greeks out of the engine results.
-
-        # C++ parity: ``MultiAssetOption::fetchResults``.
-        """
-        Instrument.fetch_results(self, results)
-        if isinstance(results, Greeks):
-            self._delta = results.delta
-            self._gamma = results.gamma
-            self._theta = results.theta
-
-    def setup_expired(self) -> None:
-        """# C++ parity: ``MultiAssetOption::setupExpired``."""
-        Instrument.setup_expired(self)
-        self._delta = 0.0
-        self._gamma = 0.0
-        self._theta = 0.0
 
 
 __all__ = [

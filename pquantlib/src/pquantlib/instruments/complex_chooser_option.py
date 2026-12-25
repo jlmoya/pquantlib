@@ -88,16 +88,6 @@ class ComplexChooserOption(OneAssetOption):
         self._exercise_call: Exercise = exercise_call
         self._exercise_put: Exercise = exercise_put
 
-    def is_expired(self) -> bool:
-        """Return ``False`` — defers to engine.
-
-        # C++ parity: ``OneAssetOption::isExpired`` consults
-        # ``Settings::evaluationDate``. Until Settings is wired, we return
-        # False so the engine always runs (same as
-        # ``SimpleChooserOption.is_expired`` in this codebase).
-        """
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Populate the chooser-specific arguments bundle.
 

@@ -193,14 +193,8 @@ class FxForward(Instrument):
     # --- Instrument interface ---------------------------------------------
 
     def is_expired(self) -> bool:
-        """C++ parity: ``FxForward::isExpired``.
-
-        Without a Settings singleton, we approximate by comparing
-        against the pricing-engine's settlement-date argument once
-        ``calculate()`` has been run.  Before that, behave as not
-        expired so the engine can take over.
-        """
-        return False
+        """# C++ parity: ``FxForward::isExpired``."""
+        return self._maturity_date < ObservableSettings().evaluation_date_or_today()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy fields to the engine arguments.

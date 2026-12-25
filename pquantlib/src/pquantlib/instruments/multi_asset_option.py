@@ -29,6 +29,7 @@ break them.  When those two are re-typed, this can become a
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.option import Greeks, Option, OptionArguments
@@ -70,13 +71,8 @@ class MultiAssetOption(Option):
         self._dividend_rho: float | None = None
 
     def is_expired(self) -> bool:
-        """Always returns ``False`` — defers to engine.
-
-        # C++ parity: ``MultiAssetOption::isExpired`` uses
-        # ``Settings::evaluationDate`` (Phase 1 carve-out — pquantlib's
-        # ``Settings.evaluation_date`` engine plumbing is not used here).
-        """
-        return False
+        """# C++ parity: ``MultiAssetOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     # --- Greek accessors --------------------------------------------------
 

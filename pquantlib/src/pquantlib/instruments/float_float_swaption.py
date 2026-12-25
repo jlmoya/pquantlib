@@ -12,6 +12,7 @@ infrastructure that's scheduled for later waves).
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.float_float_swap import (
     FloatFloatSwap,
@@ -108,12 +109,8 @@ class FloatFloatSwaption(Option):
         swap.register_with(self)
 
     def is_expired(self) -> bool:
-        # # C++ parity: floatfloatswaption.cpp:44-46.
-        # Expired iff last exercise date <= today (we use the standard
-        # Swaption-style "never expired purely on calendar grounds"
-        # heuristic that the underlying engine reads the curve
-        # referenceDate).
-        return False
+        """# C++ parity: ``FloatFloatSwaption::isExpired``."""
+        return SimpleEvent(self._exercise.dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         # # C++ parity: floatfloatswaption.cpp:48-61.

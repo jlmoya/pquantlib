@@ -36,13 +36,6 @@ class _Engine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         self._results.itm_cash_probability = 0.45
 
 
-class _Option(OneAssetOption):
-    """Concrete OneAssetOption: never expired."""
-
-    def is_expired(self) -> bool:
-        return False
-
-
 def _payoff() -> PlainVanillaPayoff:
     return PlainVanillaPayoff(OptionType.Call, 100.0)
 
@@ -51,13 +44,8 @@ def _exercise() -> EuropeanExercise:
     return EuropeanExercise(Date.from_ymd(15, Month.June, 2027))
 
 
-def test_cannot_instantiate_one_asset_option_directly() -> None:
-    with pytest.raises(TypeError):
-        OneAssetOption(_payoff(), _exercise())  # type: ignore[abstract]
-
-
 def test_npv_and_greeks_after_engine_calculate() -> None:
-    opt = _Option(_payoff(), _exercise())
+    opt = OneAssetOption(_payoff(), _exercise())
     opt.set_pricing_engine(_Engine())
     assert opt.npv() == 7.5
     assert opt.delta() == 0.55
@@ -83,7 +71,7 @@ def test_greek_not_provided_raises() -> None:
             self._results.delta = 0.55
             # rho intentionally left None
 
-    opt = _Option(_payoff(), _exercise())
+    opt = OneAssetOption(_payoff(), _exercise())
     opt.set_pricing_engine(_PartialEngine())
     assert opt.npv() == 7.5
     assert opt.delta() == 0.55

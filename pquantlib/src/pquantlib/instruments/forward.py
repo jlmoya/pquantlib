@@ -30,6 +30,7 @@ from abc import abstractmethod
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
 from pquantlib.payoffs import Payoff
@@ -156,14 +157,8 @@ class Forward(Instrument):
         return max(d, self._value_date)
 
     def is_expired(self) -> bool:
-        """C++ parity: ``Forward::isExpired``.
-
-        Uses :meth:`settlement_date` (no Settings global) — defaults to
-        the discount curve reference date when present.
-        """
-        if self._discount_curve is None:
-            return False
-        return self._maturity_date < self.settlement_date()
+        """# C++ parity: ``Forward::isExpired``."""
+        return SimpleEvent(self._maturity_date).has_occurred(self.settlement_date())
 
     # --- subclass hooks ----------------------------------------------------
 

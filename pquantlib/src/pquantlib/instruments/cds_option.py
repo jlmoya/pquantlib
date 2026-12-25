@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import cast
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwap,
@@ -34,7 +35,6 @@ from pquantlib.instruments.credit_default_swap import (
 from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.option import Option, OptionArguments
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import NullPayoff
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
@@ -125,14 +125,8 @@ class CdsOption(Option):
     # ---- Instrument interface --------------------------------------
 
     def is_expired(self) -> bool:
-        """The exercise date has passed.
-
-        # C++ parity: cdsoption.cpp:80-82 uses
-        # ``detail::simple_event(exercise->dates().back()).hasOccurred()``.
-        """
-        today = ObservableSettings().evaluation_date_or_today()
-        last = self._exercise.dates()[-1]
-        return last <= today
+        """# C++ parity: ``CdsOption::isExpired``."""
+        return SimpleEvent(self._exercise.dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(

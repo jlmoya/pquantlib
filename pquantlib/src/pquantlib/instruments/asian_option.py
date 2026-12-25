@@ -128,16 +128,6 @@ class DiscreteAveragingAsianOption(OneAssetOption):
     def fixing_dates(self) -> list[Date]:
         return list(self._fixing_dates)
 
-    def is_expired(self) -> bool:
-        """Return ``False`` (Settings.evaluationDate not wired yet).
-
-        # C++ parity: ``Instrument::isExpired`` defers to
-        # ``Settings::evaluationDate``. Until ``Settings`` is ported,
-        # we return ``False`` so the engine always runs — consistent
-        # with the ``VanillaOption`` carve-out in this codebase.
-        """
-        return False
-
     # --- argument setup --------------------------------------------------
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
@@ -202,12 +192,6 @@ class ContinuousAveragingAsianOption(OneAssetOption):
 
     def start_date(self) -> Date:
         return self._start_date
-
-    def is_expired(self) -> bool:
-        # C++ parity: ``ContinuousAveragingAsianOption::isExpired`` would
-        # consult ``Settings.evaluationDate``. PQuantLib defers that to a
-        # follow-up (same carve-out as VanillaOption.is_expired).
-        return False
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)

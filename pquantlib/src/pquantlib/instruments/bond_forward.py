@@ -37,6 +37,7 @@ from enum import IntEnum
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.event import SimpleEvent
 from pquantlib.instruments.bond import Bond
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -152,12 +153,8 @@ class BondForward(Instrument):
         return max(settle, self._value_date)
 
     def is_expired(self) -> bool:
-        """Maturity date has occurred at the forward's settlement date.
-
-        # C++ parity: forward.cpp:55-58.
-        """
-        settle = self.settlement_date()
-        return self._maturity_date < settle
+        """# C++ parity: ``Forward::isExpired``."""
+        return SimpleEvent(self._maturity_date).has_occurred(self.settlement_date())
 
     # ----- core calculations ---------------------------------------------
 

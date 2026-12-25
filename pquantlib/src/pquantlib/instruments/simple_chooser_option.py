@@ -65,16 +65,6 @@ class SimpleChooserOption(OneAssetOption):
     def choosing_date(self) -> Date:
         return self._choosing_date
 
-    def is_expired(self) -> bool:
-        """Return ``False`` — defers to engine.
-
-        # C++ parity: ``OneAssetOption::isExpired`` defers to
-        # ``Settings.evaluationDate``. Until Settings is wired,
-        # we return False so the engine always runs (same as
-        # VanillaOption.is_expired in this codebase).
-        """
-        return False
-
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Populate the chooser-specific arguments bundle.
 

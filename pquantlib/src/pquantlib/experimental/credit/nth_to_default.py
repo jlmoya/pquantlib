@@ -21,10 +21,10 @@ from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.credit.basket_protocol import BasketProtocol
 from pquantlib.instruments.credit_default_swap import ProtectionSide
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
@@ -149,18 +149,8 @@ class NthToDefault(Instrument):
     # ---- Instrument interface --------------------------------------
 
     def is_expired(self) -> bool:
-        """The last coupon's date is in the past.
-
-        # C++ parity: nthtodefault.cpp:68-70 uses
-        # ``detail::simple_event(premiumLeg_.back()->date()).hasOccurred()``
-        # which checks against ``Settings::evaluationDate()``. The
-        # Python port reads the global evaluation date from
-        # ``ObservableSettings`` (falling back to today when not set —
-        # matches the C++ default).
-        """
-        today = ObservableSettings().evaluation_date_or_today()
-        last_date = self._premium_leg[-1].date()
-        return last_date <= today
+        """# C++ parity: ``NthToDefault::isExpired``."""
+        return SimpleEvent(self._premium_leg[-1].date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(

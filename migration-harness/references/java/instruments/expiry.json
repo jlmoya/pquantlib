@@ -1,0 +1,129 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "basket": true,
+        "bondForward": true,
+        "bondForwardTwoDays": true,
+        "overnightFuture": true,
+        "storage": true,
+        "swing": true,
+        "twoAssetBarrier": true,
+        "vanilla": true,
+        "varianceSwap": true,
+        "vpp": true,
+        "writerExtensible": true
+      },
+      "inputs": {
+        "days": -1,
+        "includeReferenceDateEvents": false
+      },
+      "name": "default-1"
+    },
+    {
+      "expected": {
+        "basket": true,
+        "bondForward": true,
+        "bondForwardTwoDays": true,
+        "overnightFuture": true,
+        "storage": true,
+        "swing": true,
+        "twoAssetBarrier": true,
+        "vanilla": true,
+        "varianceSwap": true,
+        "vpp": true,
+        "writerExtensible": true
+      },
+      "inputs": {
+        "days": 0,
+        "includeReferenceDateEvents": false
+      },
+      "name": "default0"
+    },
+    {
+      "expected": {
+        "basket": false,
+        "bondForward": false,
+        "bondForwardTwoDays": false,
+        "overnightFuture": false,
+        "storage": false,
+        "swing": false,
+        "twoAssetBarrier": false,
+        "vanilla": false,
+        "varianceSwap": false,
+        "vpp": false,
+        "writerExtensible": false
+      },
+      "inputs": {
+        "days": 1,
+        "includeReferenceDateEvents": false
+      },
+      "name": "default1"
+    },
+    {
+      "expected": {
+        "basket": true,
+        "bondForward": true,
+        "bondForwardTwoDays": true,
+        "overnightFuture": true,
+        "storage": true,
+        "swing": true,
+        "twoAssetBarrier": true,
+        "vanilla": true,
+        "varianceSwap": true,
+        "vpp": true,
+        "writerExtensible": true
+      },
+      "inputs": {
+        "days": -1,
+        "includeReferenceDateEvents": true
+      },
+      "name": "included-1"
+    },
+    {
+      "expected": {
+        "basket": false,
+        "bondForward": false,
+        "bondForwardTwoDays": false,
+        "overnightFuture": false,
+        "storage": false,
+        "swing": false,
+        "twoAssetBarrier": false,
+        "vanilla": false,
+        "varianceSwap": false,
+        "vpp": false,
+        "writerExtensible": false
+      },
+      "inputs": {
+        "days": 0,
+        "includeReferenceDateEvents": true
+      },
+      "name": "included0"
+    },
+    {
+      "expected": {
+        "basket": false,
+        "bondForward": false,
+        "bondForwardTwoDays": false,
+        "overnightFuture": false,
+        "storage": false,
+        "swing": false,
+        "twoAssetBarrier": false,
+        "vanilla": false,
+        "varianceSwap": false,
+        "vpp": false,
+        "writerExtensible": false
+      },
+      "inputs": {
+        "days": 1,
+        "includeReferenceDateEvents": true
+      },
+      "name": "included1"
+    }
+  ],
+  "cpp_commit": "6b57206e04598f092efee66e3b367efc84771995",
+  "cpp_version": "1.43",
+  "generated_at": "2026-12-25T09:43:35Z",
+  "generated_by": "expiry_probe",
+  "test_group": "instruments/expiry"
+}

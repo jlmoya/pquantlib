@@ -15,6 +15,7 @@ is what callers need.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.mcbasket.path_payoff import PathPayoff
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.option import OptionArguments
@@ -61,9 +62,8 @@ class PathMultiAssetOption(Instrument):
         return list(self._fixing_dates)
 
     def is_expired(self) -> bool:
-        # See VanillaOption.is_expired — Settings.evaluation_date is a
-        # Phase 1 carve-out, so engines always run.
-        return False
+        """# C++ parity: ``PathMultiAssetOption::isExpired``."""
+        return SimpleEvent(self.fixing_dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(

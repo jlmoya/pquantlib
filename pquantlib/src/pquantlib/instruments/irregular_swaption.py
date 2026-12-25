@@ -9,6 +9,7 @@ from __future__ import annotations
 from enum import IntEnum
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.irregular_swap import IrregularSwap, IrregularSwapArguments
 from pquantlib.instruments.swap import SwapType
@@ -98,13 +99,8 @@ class IrregularSwaption(Option):
     # --- Instrument interface --------------------------------------------------
 
     def is_expired(self) -> bool:
-        """# C++ parity: irregularswaption.cpp:107-109.
-
-        C++ consults ``Settings::evaluationDate`` via ``simple_event(...)``;
-        PQuantLib defers to ``False`` (the engine computes the expired-day
-        NPV), matching the regular Swaption.
-        """
-        return False
+        """# C++ parity: ``IrregularSwaption::isExpired``."""
+        return SimpleEvent(self._exercise.dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """# C++ parity: irregularswaption.cpp:111-122."""

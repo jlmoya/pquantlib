@@ -34,6 +34,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.event import SimpleEvent
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
@@ -133,16 +134,8 @@ class ForwardRateAgreement(Instrument):
     # --- Instrument interface ---------------------------------------------
 
     def is_expired(self) -> bool:
-        """A FRA settles on the value date.
-
-        # C++ parity: ``ForwardRateAgreement::isExpired`` uses
-        # ``detail::simple_event(valueDate_).hasOccurred()`` which is
-        # in turn driven by Settings::evaluationDate.  PQuantLib has no
-        # such global, so we always return False (mirrors the
-        # "before-settlement" branch).  Callers that need expiry
-        # checking can compare value_date() to their own eval date.
-        """
-        return False
+        """# C++ parity: ``ForwardRateAgreement::isExpired``."""
+        return SimpleEvent(self._value_date).has_occurred()
 
     def amount(self) -> float:
         """The payoff on the value date.
