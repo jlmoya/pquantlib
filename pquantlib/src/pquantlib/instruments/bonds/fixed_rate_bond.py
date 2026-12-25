@@ -1,14 +1,6 @@
 """FixedRateBond — bond with fixed-rate coupons from a Schedule.
 
-# C++ parity: ql/instruments/bonds/fixedratebond.{hpp,cpp} (v1.42.1).
-
-Carve-outs:
-- ``firstPeriodDayCounter`` is accepted but only used if non-empty; the
-  underlying ``fixed_rate_leg`` builder doesn't yet thread it (deferred
-  in L2-D ``fixed_rate_leg`` carve-out list). We keep the field for
-  parity but it's effectively unused.
-- ``ex_coupon_period`` / ``ex_coupon_calendar`` are accepted as inputs
-  but the ``fixed_rate_leg`` builder ignores them (L2-D carve-out).
+# C++ parity: ql/instruments/bonds/fixedratebond.{hpp,cpp} (v1.43).
 """
 
 from __future__ import annotations
@@ -16,14 +8,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from pquantlib import qassert
-from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
+from pquantlib.cashflows.fixed_rate_coupon import FixedRateLeg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.bond import Bond
+from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
-from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 
 
@@ -47,10 +40,17 @@ class FixedRateBond(Bond):
         redemption: float = 100.0,
         issue_date: Date | None = None,
         payment_calendar: Calendar | None = None,
+        ex_coupon_period: Period | None = None,
+        ex_coupon_calendar: Calendar | None = None,
+        ex_coupon_convention: BusinessDayConvention = BusinessDayConvention.Unadjusted,
+        ex_coupon_end_of_month: bool = False,
         first_period_day_counter: DayCounter | None = None,
     ) -> None:
-        calendar = payment_calendar if payment_calendar is not None else schedule.calendar
-        # Skip the base Bond ctor's coupon-sorting path — we control it.
+        calendar = (
+            schedule.calendar
+            if payment_calendar is None or payment_calendar.empty()
+            else payment_calendar
+        )
         Bond.__init__(self, settlement_days, calendar, issue_date)
 
         self._frequency: Frequency = (
@@ -61,31 +61,27 @@ class FixedRateBond(Bond):
 
         self._maturity_date = schedule.end_date
 
-        # Build the leg via the L2-D builder. The C++ builder uses the
-        # bond's calendar as the payment calendar.
-        self._cashflows = list(
-            fixed_rate_leg(
-                schedule,
-                nominals=[face_amount],
-                rates=list(coupons),
-                day_counter=accrual_day_counter,
-                compounding=Compounding.Simple,
-                frequency=Frequency.Annual,
-                payment_adjustment=payment_convention,
-                payment_calendar=calendar,
-            )
+        leg = (
+            FixedRateLeg(schedule)
+            .with_notionals(face_amount)
+            .with_coupon_rates(coupons, accrual_day_counter)
+            .with_payment_calendar(calendar)
+            .with_payment_adjustment(payment_convention)
         )
+        if first_period_day_counter is not None:
+            leg = leg.with_first_period_day_counter(first_period_day_counter)
+        self._cashflows = with_ex_coupon(
+            leg,
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+        ).build()
 
-        # Build redemptions on top of the coupons.
         self._add_redemptions_to_cashflows([redemption])
 
-        # C++ QL_ENSURE: !cashflows().empty() && redemptions.size() == 1.
         qassert.require(len(self._cashflows) > 0, "bond with no cashflows!")
         qassert.require(len(self._redemptions) == 1, "multiple redemptions created")
-
-        # Re-register on the (now built) cashflows.
-        for cf in self._cashflows:
-            cf.register_with(self)
 
     # ----- inspectors mirror C++ inline getters -----
 

@@ -31,8 +31,6 @@ class ZeroCouponBond(Bond):
         self._maturity_date = maturity_date
         redemption_date = calendar.adjust(maturity_date, payment_convention)
         self._set_single_redemption(face_amount, redemption, redemption_date)
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 __all__ = ["ZeroCouponBond"]

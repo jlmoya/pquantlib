@@ -1,0 +1,2816 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1583333333333279,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: first day counter"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     42458
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     42641
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     42823
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     43006
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     43186
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     43370
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon"
+  },
+  {
+   "expected": [
+    102.65753801878478,
+    102.67441461759358,
+    1.0750000000000037,
+    1.083333333333325,
+    -0.05833333333333801,
+    -0.04999999999999449,
+    -0.04166666666667318,
+    -0.03333333333332966,
+    -0.02500000000000835,
+    -0.01666666666666483,
+    -0.008333333333343518,
+    0.0
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon, values"
+  },
+  {
+   "expected": [
+    [
+     42521,
+     1.4999999999999902,
+     42489
+    ],
+    [
+     42704,
+     2.0000000000000018,
+     42674
+    ],
+    [
+     42886,
+     2.0000000000000018,
+     42853
+    ],
+    [
+     43069,
+     2.0000000000000018,
+     43039
+    ],
+    [
+     43069,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon, a month and its end"
+  },
+  {
+   "expected": [
+    [
+     42521,
+     1.4999999999999902,
+     42490
+    ],
+    [
+     42704,
+     2.0000000000000018,
+     42674
+    ],
+    [
+     42886,
+     2.0000000000000018,
+     42855
+    ],
+    [
+     43069,
+     2.0000000000000018,
+     43039
+    ],
+    [
+     43069,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon, a month and its end, unadjusted"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "fixed: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     42460
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     42643
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     42825
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     43010
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     43192
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     43374
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon in weeks without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "fixed: ex-coupon of no days"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42650,
+     30.0,
+     0
+    ],
+    [
+     42832,
+     1.4000000000000012,
+     0
+    ],
+    [
+     43017,
+     1.4000000000000012,
+     0
+    ],
+    [
+     43017,
+     40.0,
+     0
+    ],
+    [
+     43199,
+     0.6000000000000005,
+     0
+    ],
+    [
+     43381,
+     0.6000000000000005,
+     0
+    ],
+    [
+     43381,
+     30.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "amortizing fixed: plain"
+  },
+  {
+   "expected": [
+    [
+     42472,
+     1.141666666666663,
+     42465
+    ],
+    [
+     42655,
+     2.0000000000000018,
+     42648
+    ],
+    [
+     42655,
+     30.3,
+     0
+    ],
+    [
+     42837,
+     1.4000000000000012,
+     42830
+    ],
+    [
+     43019,
+     1.4000000000000012,
+     43012
+    ],
+    [
+     43019,
+     40.8,
+     0
+    ],
+    [
+     43201,
+     0.6000000000000005,
+     43194
+    ],
+    [
+     43383,
+     0.6000000000000005,
+     43376
+    ],
+    [
+     43383,
+     30.6,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "amortizing fixed: all"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "amortizing fixed: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1490168175315452,
+     0
+    ],
+    [
+     42650,
+     1.4147637536701452,
+     0
+    ],
+    [
+     42832,
+     1.4069769203438074,
+     0
+    ],
+    [
+     43017,
+     1.4148761447328153,
+     0
+    ],
+    [
+     43199,
+     1.4069769203438074,
+     0
+    ],
+    [
+     43381,
+     1.4147075627632586,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.129504089611447,
+     0
+    ],
+    [
+     42650,
+     1.3866742987339444,
+     0
+    ],
+    [
+     42832,
+     1.3527205826827429,
+     0
+    ],
+    [
+     43017,
+     1.3380560399132724,
+     0
+    ],
+    [
+     43199,
+     1.3111922603329098,
+     0
+    ],
+    [
+     43381,
+     1.3009160676995384,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: caps"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1737615246723878,
+     0
+    ],
+    [
+     42650,
+     1.5652341130158571,
+     0
+    ],
+    [
+     42832,
+     1.585407206220475,
+     0
+    ],
+    [
+     43017,
+     1.617430819777687,
+     0
+    ],
+    [
+     43199,
+     1.6285194231019837,
+     0
+    ],
+    [
+     43381,
+     1.6552669623371394,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: floors"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1444427948347948,
+     0
+    ],
+    [
+     42650,
+     1.431514114610972,
+     0
+    ],
+    [
+     42832,
+     1.4302885035735018,
+     0
+    ],
+    [
+     43017,
+     1.440767028446332,
+     0
+    ],
+    [
+     43199,
+     1.4337170748657388,
+     0
+    ],
+    [
+     43381,
+     1.4416981460251186,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: collars"
+  },
+  {
+   "expected": "pricer not set",
+   "inputs": {},
+   "name": "floating: caps without a pricer"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1490168175315452,
+     42460
+    ],
+    [
+     42650,
+     1.4147637536701452,
+     42643
+    ],
+    [
+     42832,
+     1.4069769203438074,
+     42825
+    ],
+    [
+     43017,
+     1.4148761447328153,
+     43010
+    ],
+    [
+     43199,
+     1.4069769203438074,
+     43192
+    ],
+    [
+     43381,
+     1.4147075627632586,
+     43374
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: ex-coupon"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1490168175315452,
+     42458
+    ],
+    [
+     42650,
+     1.4147637536701452,
+     42641
+    ],
+    [
+     42832,
+     1.4069769203438074,
+     42823
+    ],
+    [
+     43017,
+     1.4148761447328153,
+     43006
+    ],
+    [
+     43199,
+     1.4069769203438074,
+     43186
+    ],
+    [
+     43381,
+     1.4147075627632586,
+     43370
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "floating: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    98.98673797211964,
+    99.00301110214389,
+    1.0746200451733874,
+    1.0828863532131827,
+    -0.05786415627856702,
+    -0.049597848238771725,
+    -0.04133154019897644,
+    -0.033065232159181154,
+    -0.024798924119385862,
+    -0.016532616079590577,
+    -0.008266308039795289,
+    0.0
+   ],
+   "inputs": {},
+   "name": "floating: ex-coupon, values"
+  },
+  {
+   "expected": [
+    [
+     42472,
+     1.1490168175315452,
+     42465
+    ],
+    [
+     42655,
+     1.5154782448186799,
+     42648
+    ],
+    [
+     42655,
+     30.3,
+     0
+    ],
+    [
+     42837,
+     1.0549943948353069,
+     42830
+    ],
+    [
+     43019,
+     1.0609221866440415,
+     43012
+    ],
+    [
+     43019,
+     40.8,
+     0
+    ],
+    [
+     43201,
+     0.45214045492941723,
+     43194
+    ],
+    [
+     43383,
+     0.4546247431433084,
+     43376
+    ],
+    [
+     43383,
+     30.6,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "amortizing floating: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     0
+    ],
+    [
+     42650,
+     0
+    ],
+    [
+     42832,
+     0
+    ],
+    [
+     43017,
+     0
+    ],
+    [
+     43199,
+     0
+    ],
+    [
+     43381,
+     0
+    ],
+    [
+     43381,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "inflation: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     42460
+    ],
+    [
+     42650,
+     42643
+    ],
+    [
+     42832,
+     42825
+    ],
+    [
+     43017,
+     43010
+    ],
+    [
+     43199,
+     43192
+    ],
+    [
+     43381,
+     43374
+    ],
+    [
+     43381,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "inflation: ex-coupon"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "inflation: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43015,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43197,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43380,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43380,
+     105.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "convertible fixed: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.4999999999999902,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43017,
+     2.022222222222214,
+     0
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     1.9777777777777672,
+     0
+    ],
+    [
+     43381,
+     105.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "convertible fixed: payment on a Monday"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     42460
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     42643
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     42825
+    ],
+    [
+     43015,
+     2.0000000000000018,
+     43008
+    ],
+    [
+     43197,
+     2.0000000000000018,
+     43190
+    ],
+    [
+     43380,
+     2.0000000000000018,
+     43373
+    ],
+    [
+     43380,
+     105.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "convertible fixed: ex-coupon"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "convertible fixed: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.1876279286426563,
+     42458
+    ],
+    [
+     42650,
+     1.5663115781520132,
+     42641
+    ],
+    [
+     42832,
+     1.5576904053202798,
+     42823
+    ],
+    [
+     43015,
+     1.5664364571105354,
+     43006
+    ],
+    [
+     43197,
+     1.5576904053202798,
+     43186
+    ],
+    [
+     43380,
+     1.5662491438110282,
+     43370
+    ],
+    [
+     43380,
+     105.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "convertible floating: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     43380,
+     105.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "convertible zero: payment on a Sunday"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     0
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     0
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     0
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "callable: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     1.141666666666663,
+     42460
+    ],
+    [
+     42650,
+     2.0000000000000018,
+     42643
+    ],
+    [
+     42832,
+     2.0000000000000018,
+     42825
+    ],
+    [
+     43017,
+     2.0000000000000018,
+     43010
+    ],
+    [
+     43199,
+     2.0000000000000018,
+     43192
+    ],
+    [
+     43381,
+     2.0000000000000018,
+     43374
+    ],
+    [
+     43381,
+     101.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "callable: ex-coupon"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "callable: ex-coupon without a calendar"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     3.0795723730871005,
+     0
+    ],
+    [
+     42650,
+     4.057144911485346,
+     0
+    ],
+    [
+     42832,
+     4.034912627542502,
+     0
+    ],
+    [
+     43017,
+     4.057269790443868,
+     0
+    ],
+    [
+     43199,
+     4.034912627542502,
+     0
+    ],
+    [
+     43381,
+     4.057082477144361,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "cat: plain"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     3.0600596451670024,
+     0
+    ],
+    [
+     42650,
+     3.9925288448915177,
+     0
+    ],
+    [
+     42832,
+     3.936950563624585,
+     0
+    ],
+    [
+     43017,
+     3.9322073194824143,
+     0
+    ],
+    [
+     43199,
+     3.88812937585317,
+     0
+    ],
+    [
+     43381,
+     3.8896097779914283,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "cat: caps"
+  },
+  {
+   "expected": "pricer not set",
+   "inputs": {},
+   "name": "cat: caps without a pricer"
+  },
+  {
+   "expected": [
+    [
+     42467,
+     3.0749983503903504,
+     0
+    ],
+    [
+     42650,
+     4.034263201680068,
+     0
+    ],
+    [
+     42832,
+     4.0008206394914545,
+     0
+    ],
+    [
+     43017,
+     4.05954156940216,
+     0
+    ],
+    [
+     43199,
+     3.9882524235387242,
+     0
+    ],
+    [
+     43381,
+     3.983928354743984,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "cat: collars from dates"
+  },
+  {
+   "expected": [
+    [
+     42438,
+     2.435986782654026,
+     0
+    ],
+    [
+     42622,
+     4.079377881214907,
+     0
+    ],
+    [
+     42803,
+     4.01268102932993,
+     0
+    ],
+    [
+     42989,
+     4.123845878259554,
+     0
+    ],
+    [
+     43168,
+     3.968219889870339,
+     0
+    ],
+    [
+     43381,
+     4.724432574099429,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "cat: rule 0"
+  },
+  {
+   "expected": [
+    [
+     42438,
+     2.435986782654026,
+     0
+    ],
+    [
+     42622,
+     4.079377881214907,
+     0
+    ],
+    [
+     42803,
+     4.01268102932993,
+     0
+    ],
+    [
+     42989,
+     4.123845878259554,
+     0
+    ],
+    [
+     43168,
+     3.968219889870339,
+     0
+    ],
+    [
+     43353,
+     4.101611536787518,
+     0
+    ],
+    [
+     43381,
+     0.6192908936153932,
+     0
+    ],
+    [
+     43381,
+     100.0,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "cat: rule 1"
+  },
+  {
+   "expected": "stub date (March 9th, 2016) not allowed with Zero DateGeneration::Rule",
+   "inputs": {},
+   "name": "cat: rule 2"
+  },
+  {
+   "expected": "stub date (March 9th, 2016) not allowed with ThirdWednesday DateGeneration::Rule",
+   "inputs": {},
+   "name": "cat: rule 3"
+  },
+  {
+   "expected": "unknown DateGeneration::Rule (4)",
+   "inputs": {},
+   "name": "cat: rule 4"
+  },
+  {
+   "expected": "stub date (null date) not allowed with Twentieth DateGeneration::Rule",
+   "inputs": {},
+   "name": "cat: rule 5"
+  },
+  {
+   "expected": "stub date (March 9th, 2016) not allowed with TwentiethIMM DateGeneration::Rule",
+   "inputs": {},
+   "name": "cat: rule 6"
+  },
+  {
+   "expected": "unknown DateGeneration::Rule (7)",
+   "inputs": {},
+   "name": "cat: rule 7"
+  },
+  {
+   "expected": "unknown DateGeneration::Rule (8)",
+   "inputs": {},
+   "name": "cat: rule 8"
+  },
+  {
+   "expected": "unknown DateGeneration::Rule (9)",
+   "inputs": {},
+   "name": "cat: rule 9"
+  },
+  {
+   "expected": [
+    98.87766460915596,
+    false,
+    98.87766460915596,
+    true,
+    97.99408706366606
+   ],
+   "inputs": {},
+   "name": "heard: floating"
+  },
+  {
+   "expected": [
+    99.14243618984644,
+    false,
+    99.14243618984644,
+    true,
+    98.62316054553523
+   ],
+   "inputs": {},
+   "name": "heard: amortizing floating"
+  },
+  {
+   "expected": [
+    98.87766460915596,
+    true,
+    98.16434150018694,
+    true,
+    97.99408706366606
+   ],
+   "inputs": {},
+   "name": "heard: a bond of flows"
+  },
+  {
+   "expected": [
+    31,
+    100.0,
+    98.49485649197234,
+    67.5211651026176,
+    6.195374769550188
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 1"
+  },
+  {
+   "expected": [
+    31,
+    42263,
+    42629,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 1"
+  },
+  {
+   "expected": [
+    61,
+    100.0,
+    99.26466040999408,
+    67.71660425576798,
+    3.1564288682983666
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 2"
+  },
+  {
+   "expected": [
+    61,
+    42263,
+    42445,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 2"
+  },
+  {
+   "expected": [
+    91,
+    100.0,
+    99.5136125949888,
+    67.7830311253098,
+    2.117758103289624
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 3"
+  },
+  {
+   "expected": [
+    91,
+    42263,
+    42385,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 3"
+  },
+  {
+   "expected": [
+    121,
+    100.0,
+    99.63665042925685,
+    67.81649062803498,
+    1.5934316748080768
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 4"
+  },
+  {
+   "expected": [
+    121,
+    42263,
+    42354,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 4"
+  },
+  {
+   "expected": [
+    181,
+    100.0,
+    99.75872821562521,
+    67.85011599955324,
+    1.0657240836774662
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 6"
+  },
+  {
+   "expected": [
+    181,
+    42263,
+    42324,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 6"
+  },
+  {
+   "expected": [
+    361,
+    100.0,
+    99.87984504365453,
+    67.883908627856,
+    0.5345941473980709
+   ],
+   "inputs": {},
+   "name": "notionals: 30Y 12"
+  },
+  {
+   "expected": [
+    361,
+    42263,
+    42293,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 30Y 13"
+  },
+  {
+   "expected": [
+    393,
+    42263,
+    42273,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 13"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 30Y 26"
+  },
+  {
+   "expected": [
+    784,
+    42263,
+    42273,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 26"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 30Y 52"
+  },
+  {
+   "expected": [
+    1567,
+    42263,
+    42266,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 52"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 30Y 365"
+  },
+  {
+   "expected": [
+    10959,
+    42263,
+    42264,
+    53221
+   ],
+   "inputs": {},
+   "name": "schedule: 30Y 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 30Y 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 30Y 999"
+  },
+  {
+   "expected": [
+    6,
+    100.0,
+    81.9025201871732,
+    42.94769489006348,
+    21.997599821739822
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 1"
+  },
+  {
+   "expected": [
+    6,
+    42263,
+    42629,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 1"
+  },
+  {
+   "expected": [
+    11,
+    100.0,
+    91.07412368228596,
+    53.08266178425779,
+    11.147196407525882
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 2"
+  },
+  {
+   "expected": [
+    11,
+    42263,
+    42445,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 2"
+  },
+  {
+   "expected": [
+    16,
+    100.0,
+    94.07686334424316,
+    49.75669329015327,
+    7.465380317137815
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 3"
+  },
+  {
+   "expected": [
+    16,
+    42263,
+    42385,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 3"
+  },
+  {
+   "expected": [
+    21,
+    100.0,
+    95.56796103681955,
+    53.101642338864806,
+    5.611890334005376
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 4"
+  },
+  {
+   "expected": [
+    21,
+    42263,
+    42354,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 4"
+  },
+  {
+   "expected": [
+    31,
+    100.0,
+    97.0521923163787,
+    53.108038635047386,
+    3.749891917641035
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 6"
+  },
+  {
+   "expected": [
+    31,
+    42263,
+    42324,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 6"
+  },
+  {
+   "expected": [
+    61,
+    100.0,
+    98.52954330226558,
+    53.11447019148844,
+    1.8792929769968936
+   ],
+   "inputs": {},
+   "name": "notionals: 5Y 12"
+  },
+  {
+   "expected": [
+    61,
+    42263,
+    42293,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 5Y 13"
+  },
+  {
+   "expected": [
+    67,
+    42263,
+    42270,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 13"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 5Y 26"
+  },
+  {
+   "expected": [
+    132,
+    42263,
+    42270,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 26"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 5Y 52"
+  },
+  {
+   "expected": [
+    262,
+    42263,
+    42270,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 52"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 5Y 365"
+  },
+  {
+   "expected": [
+    1828,
+    42263,
+    42264,
+    44090
+   ],
+   "inputs": {},
+   "name": "schedule: 5Y 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 5Y 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 5Y 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 1"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42445,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 1"
+  },
+  {
+   "expected": [
+    4,
+    100.0,
+    67.48628327575695,
+    34.159723633407694,
+    34.159723633407694
+   ],
+   "inputs": {},
+   "name": "notionals: 18M 2"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42445,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 3"
+  },
+  {
+   "expected": [
+    6,
+    42263,
+    42324,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 3"
+  },
+  {
+   "expected": [
+    7,
+    100.0,
+    83.84661897865435,
+    50.931581181878,
+    17.18852446552669
+   ],
+   "inputs": {},
+   "name": "notionals: 18M 4"
+  },
+  {
+   "expected": [
+    7,
+    42263,
+    42354,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 4"
+  },
+  {
+   "expected": [
+    10,
+    100.0,
+    89.25413702357143,
+    45.36770298646778,
+    11.483500472491636
+   ],
+   "inputs": {},
+   "name": "notionals: 18M 6"
+  },
+  {
+   "expected": [
+    10,
+    42263,
+    42324,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 6"
+  },
+  {
+   "expected": [
+    19,
+    100.0,
+    94.63861321080117,
+    50.935443118777854,
+    5.754078130322449
+   ],
+   "inputs": {},
+   "name": "notionals: 18M 12"
+  },
+  {
+   "expected": [
+    19,
+    42263,
+    42293,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 13"
+  },
+  {
+   "expected": [
+    21,
+    42263,
+    42278,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 13"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 26"
+  },
+  {
+   "expected": [
+    41,
+    42263,
+    42264,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 26"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 52"
+  },
+  {
+   "expected": [
+    80,
+    42263,
+    42264,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 52"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 18M 365"
+  },
+  {
+   "expected": [
+    548,
+    42263,
+    42264,
+    42810
+   ],
+   "inputs": {},
+   "name": "schedule: 18M 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 18M 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 18M 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 1"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 1"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 2"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 3"
+  },
+  {
+   "expected": [
+    5,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 3"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 4"
+  },
+  {
+   "expected": [
+    6,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 4"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 6"
+  },
+  {
+   "expected": [
+    8,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 6"
+  },
+  {
+   "expected": [
+    14,
+    100.0,
+    92.4981343176051,
+    46.82594950970957,
+    7.885675368360134
+   ],
+   "inputs": {},
+   "name": "notionals: 13M 12"
+  },
+  {
+   "expected": [
+    14,
+    42263,
+    42293,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 13"
+  },
+  {
+   "expected": [
+    16,
+    42263,
+    42267,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 13"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 26"
+  },
+  {
+   "expected": [
+    30,
+    42263,
+    42267,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 26"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 52"
+  },
+  {
+   "expected": [
+    58,
+    42263,
+    42267,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 52"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 13M 365"
+  },
+  {
+   "expected": [
+    397,
+    42263,
+    42264,
+    42659
+   ],
+   "inputs": {},
+   "name": "schedule: 13M 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 13M 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 13M 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 1"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42627,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 1"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 2"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42443,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 3"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42383,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 3"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 4"
+  },
+  {
+   "expected": [
+    5,
+    42263,
+    42352,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 4"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 6"
+  },
+  {
+   "expected": [
+    7,
+    42263,
+    42322,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 6"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 52W 12"
+  },
+  {
+   "expected": [
+    13,
+    42263,
+    42291,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 12"
+  },
+  {
+   "expected": [
+    14,
+    100.0,
+    92.48361714128612,
+    46.774320906645286,
+    7.870726219408786
+   ],
+   "inputs": {},
+   "name": "notionals: 52W 13"
+  },
+  {
+   "expected": [
+    14,
+    42263,
+    42291,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 13"
+  },
+  {
+   "expected": [
+    27,
+    100.0,
+    96.24550248005261,
+    50.6243673514469,
+    3.9392297703886747
+   ],
+   "inputs": {},
+   "name": "notionals: 52W 26"
+  },
+  {
+   "expected": [
+    27,
+    42263,
+    42277,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 26"
+  },
+  {
+   "expected": [
+    53,
+    100.0,
+    98.12367516001704,
+    50.624667208551735,
+    1.9705838939302112
+   ],
+   "inputs": {},
+   "name": "notionals: 52W 52"
+  },
+  {
+   "expected": [
+    53,
+    42263,
+    42270,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 52"
+  },
+  {
+   "expected": [
+    365,
+    100.0,
+    99.73204830898112,
+    50.62321270757114,
+    0.28161174420686663
+   ],
+   "inputs": {},
+   "name": "notionals: 52W 365"
+  },
+  {
+   "expected": [
+    365,
+    42263,
+    42264,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 52W 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 52W 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 52W 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 1"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42333,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 1"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 2"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42333,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 3"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42333,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 3"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 4"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42333,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 4"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 6"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42272,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 6"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 12"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42272,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 10W 13"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42277,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 13"
+  },
+  {
+   "expected": [
+    6,
+    100.0,
+    80.07677529022286,
+    40.11531050908476,
+    20.07692293490284
+   ],
+   "inputs": {},
+   "name": "notionals: 10W 26"
+  },
+  {
+   "expected": [
+    6,
+    42263,
+    42277,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 26"
+  },
+  {
+   "expected": [
+    11,
+    100.0,
+    90.04319299164769,
+    50.120134328768174,
+    10.043303831592421
+   ],
+   "inputs": {},
+   "name": "notionals: 10W 52"
+  },
+  {
+   "expected": [
+    11,
+    42263,
+    42270,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 52"
+  },
+  {
+   "expected": [
+    71,
+    100.0,
+    98.57816909574527,
+    50.119854575094514,
+    1.4353329134506043
+   ],
+   "inputs": {},
+   "name": "notionals: 10W 365"
+  },
+  {
+   "expected": [
+    71,
+    42263,
+    42264,
+    42333
+   ],
+   "inputs": {},
+   "name": "schedule: 10W 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 10W 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 10W 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 1"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42627,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 1"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 2"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42443,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 3"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42383,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 3"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 4"
+  },
+  {
+   "expected": [
+    5,
+    42263,
+    42352,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 4"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 6"
+  },
+  {
+   "expected": [
+    7,
+    42263,
+    42322,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 6"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 364D 12"
+  },
+  {
+   "expected": [
+    13,
+    42263,
+    42291,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 12"
+  },
+  {
+   "expected": [
+    14,
+    100.0,
+    92.48361714128612,
+    46.774320906645286,
+    7.870726219408786
+   ],
+   "inputs": {},
+   "name": "notionals: 364D 13"
+  },
+  {
+   "expected": [
+    14,
+    42263,
+    42291,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 13"
+  },
+  {
+   "expected": [
+    27,
+    100.0,
+    96.24550248005261,
+    50.6243673514469,
+    3.9392297703886747
+   ],
+   "inputs": {},
+   "name": "notionals: 364D 26"
+  },
+  {
+   "expected": [
+    27,
+    42263,
+    42277,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 26"
+  },
+  {
+   "expected": [
+    53,
+    100.0,
+    98.12367516001704,
+    50.624667208551735,
+    1.9705838939302112
+   ],
+   "inputs": {},
+   "name": "notionals: 364D 52"
+  },
+  {
+   "expected": [
+    53,
+    42263,
+    42270,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 52"
+  },
+  {
+   "expected": [
+    365,
+    100.0,
+    99.73204830898112,
+    50.62321270757114,
+    0.28161174420686663
+   ],
+   "inputs": {},
+   "name": "notionals: 364D 365"
+  },
+  {
+   "expected": [
+    365,
+    42263,
+    42264,
+    42627
+   ],
+   "inputs": {},
+   "name": "schedule: 364D 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 364D 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 364D 999"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 1"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42353,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 1"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 2"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42353,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 2"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 3"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42353,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 3"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 4"
+  },
+  {
+   "expected": [
+    2,
+    42263,
+    42353,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 4"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 6"
+  },
+  {
+   "expected": [
+    3,
+    42263,
+    42292,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 6"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 12"
+  },
+  {
+   "expected": [
+    4,
+    42263,
+    42292,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 12"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 13"
+  },
+  {
+   "expected": [
+    5,
+    42263,
+    42269,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 13"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 26"
+  },
+  {
+   "expected": [
+    8,
+    42263,
+    42269,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 26"
+  },
+  {
+   "expected": "Bond frequency is incompatible with the maturity tenor",
+   "inputs": {},
+   "name": "notionals: 90D 52"
+  },
+  {
+   "expected": [
+    14,
+    42263,
+    42269,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 52"
+  },
+  {
+   "expected": [
+    91,
+    100.0,
+    98.89564802925848,
+    50.154098546651035,
+    1.1178974642465755
+   ],
+   "inputs": {},
+   "name": "notionals: 90D 365"
+  },
+  {
+   "expected": [
+    91,
+    42263,
+    42264,
+    42353
+   ],
+   "inputs": {},
+   "name": "schedule: 90D 365"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "notionals: 90D 999"
+  },
+  {
+   "expected": "unknown frequency",
+   "inputs": {},
+   "name": "schedule: 90D 999"
+  },
+  {
+   "expected": [
+    100.0,
+    75.0,
+    50.0,
+    25.0,
+    0.0
+   ],
+   "inputs": {},
+   "name": "notionals: no interest"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/bond_features"
+}
