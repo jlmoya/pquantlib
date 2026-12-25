@@ -16,9 +16,11 @@ import math
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
+from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -68,6 +70,20 @@ class ConstantOptionletVolatility(OptionletVolatilityStructure):
 
     def displacement(self) -> float:
         return self._displacement
+
+    def _smile_section_impl(self, option_date: Date | float) -> SmileSection:
+        # C++ passes on neither the volatility type nor the displacement
+        # (constantoptionletvol.cpp:78-90).
+        if isinstance(option_date, Date):
+            return FlatSmileSection(
+                exercise_date=option_date,
+                volatility=self._volatility.value(),
+                day_counter=self.day_counter(),
+                reference_date=self.reference_date(),
+            )
+        return FlatSmileSection(
+            exercise_time=option_date, volatility=self._volatility.value(), day_counter=self.day_counter()
+        )
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         _ = t, strike

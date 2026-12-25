@@ -782,6 +782,10 @@ add_executable(v143_smilesection_rnd_probe v143_smilesection_rnd/probe.cpp)
 target_link_libraries(v143_smilesection_rnd_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_smilesection_kahale_probe v143_smilesection_kahale/probe.cpp)
 target_link_libraries(v143_smilesection_kahale_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_markov_adjustments_probe v143_markov_adjustments/probe.cpp)
+target_link_libraries(v143_markov_adjustments_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_markov_market_probe v143_markov_market/probe.cpp)
+target_link_libraries(v143_markov_market_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # v1.43 additions: the two new spread-option pricing engines
 #   PearsonSpreadEngine          (Pearson 1995, adaptive Gauss-Lobatto)

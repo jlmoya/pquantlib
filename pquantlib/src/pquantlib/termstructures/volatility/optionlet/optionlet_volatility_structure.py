@@ -5,9 +5,8 @@
 
 Defines the interface for caplet/floorlet vol surfaces — vol or
 Black-variance as a function of (option_date_or_time, strike). The
-C++ class also exposes smile-section accessors; PQuantLib defers
-``smile_section`` to subclasses that need it (mostly carve-outs such
-as SABR cubes).
+smile section of an option date comes from ``_smile_section_impl``, which not
+every structure implements here (in C++ it is pure virtual).
 
 Subclasses MUST override ``max_date``, ``min_strike``, ``max_strike``,
 AND ``_volatility_impl(t, strike)``. They MAY override
@@ -19,7 +18,9 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -53,6 +54,10 @@ class OptionletVolatilityStructure(VolatilityTermStructure):
     @abstractmethod
     def _volatility_impl(self, t: float, strike: float) -> float:
         """Subclass: return the optionlet vol at (time, strike)."""
+
+    def _smile_section_impl(self, option_date: Date | float) -> SmileSection:
+        """Subclass: return the smile at a date or time."""
+        qassert.fail(f"{type(self).__name__} has no smile section")
 
     def volatility_type(self) -> VolatilityType:
         """# C++ parity: OptionletVolatilityStructure::volatilityType (default)."""
@@ -108,3 +113,16 @@ class OptionletVolatilityStructure(VolatilityTermStructure):
             return v * v * t
         v = self.volatility(option_date, strike, extrapolate)
         return v * v * option_date
+
+    def smile_section(self, option_date: Period | Date | float, extrapolate: bool = False) -> SmileSection:
+        """The smile at an option tenor, date or time.
+
+        # C++ parity: OptionletVolatilityStructure::smileSection.
+        """
+        if isinstance(option_date, Period):
+            option_date = self.option_date_from_tenor(option_date)
+        if isinstance(option_date, Date):
+            self.check_range(option_date, extrapolate)
+        else:
+            self.check_time_range(option_date, extrapolate)
+        return self._smile_section_impl(option_date)

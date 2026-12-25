@@ -1,228 +1,214 @@
-"""MarkovFunctional — Markov-Functional 1-factor short-rate model.
+"""MarkovFunctional — the one-factor Markov functional model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp} (v1.43).
 
-The Markov-Functional model is a one-factor short-rate model whose
-**numeraire is tabulated** (rather than expressed in closed form) on a
-2-D ``(time, state)`` grid. The tabulation is calibrated by inverting a
-strip of swaption (or caplet) digital prices: at each calibration time
-``t_i``, the discrete numeraire row ``N(t_i, y_j)`` is chosen so that
-the model reproduces the market digital prices implied by the input
-smile section at strike ``swapRate(y_j)``.
+The numeraire is not known in closed form but tabulated over time and state. The
+table is found backwards: at each calibration date the digital prices of the
+market smile, of swaptions or of caplets, give the rate of every state and with
+it the numeraire there.
 
 References:
 - Hunt, Kennedy, Pelsser. "Markov-Functional Interest Rate Models."
   Finance and Stochastics (2000).
 - Caspers (2013). "Markov Functional 1F." http://ssrn.com/abstract=2183721
 
-This Python port covers the **swaption-strip-calibrated** branch (the
-caplet branch in C++ is deferred — same algorithm but with a single
-floating-period leg in place of the swap's annuity). The C++ optional
-smile pretreatment (Kahale / SABR) and the experimental ``AdjustYts`` /
-``AdjustDigitals`` adjustments are also deferred — the Python ctor
-accepts settings to select pretreatment, but only ``NoSmilePretreatment``
-+ ``NoPayoffExtrapolation`` (the most degenerate / well-behaved
-combination) are exercised by the W1-A probe.
-
-Constructor convention:
-
-The C++ signature is
-``MarkovFunctional(termStructure, reversion, volstepdates, volatilities,
-swaptionVol, swaptionExpiries, swaptionTenors, swapIndexBase,
-ModelSettings)``. The Python port collapses (swaptionVol,
-swaptionExpiries, swaptionTenors, swapIndexBase) into the more idiomatic
-(swap_indexes, swaption_volatilities) pair: ``swap_indexes[i]`` carries
-the tenor for expiry ``i`` and ``swaption_volatilities[i]`` is a
-Quote-wrapped lognormal volatility for that expiry. The
-``smile_step_dates`` list serves dual duty as both the vol-step grid and
-the calibration-expiry grid (matching the C++ "smile step dates ==
-swaption expiries" convention seen in the test suite).
-
-State process: an ``MfStateProcess``, as C++ builds at
-markovfunctional.cpp:214-215 — the driftless ``dx = sigma(t) e^{a t} dW``,
-which is NOT the same process as the GSR/Ornstein-Uhlenbeck one used by
-the ``Gsr`` model and does not differ from it by a reparametrisation. See
-the note at the construction site for the arithmetic. The numeraire is
-the discount bond ``P(t, T_fwd | y)`` maturing at the last calibration
-payment date.
-
-Carve-outs (documented inline below):
-
-- Caplet-based calibration path (``cap_volatilities`` ctor arg) — only
-  a stub that raises ``NotImplementedError`` is provided. Re-add by
-  porting the C++ ``makeCapletCalibrationPoint`` branch.
-- Kahale / SABR smile pretreatment — Python ports of
-  ``KahaleSmileSection`` and ``SabrInterpolatedSmileSection`` exist in
-  ``termstructures.volatility`` but are not wired into the calibration
-  here. Re-add by selecting the smile-section factory in
-  ``_update_smiles`` based on ``settings.adjustments``.
-- ``ModelOutputs`` (the C++ trace + diagnostic struct) — Python omits
-  the diagnostic surface entirely; ``ModelOutputs`` here is a lightweight
-  dict that records the per-expiry atm / annuity / adjustment factors
-  needed by the engine.
-- ``arbitrageIndices`` / ``forceArbitrageIndices`` — only meaningful
-  with Kahale pretreatment; deferred along with it.
-- ``Gauss-Hermite`` integration uses ``numpy.polynomial.hermite.hermgauss``
-  rather than QL's hand-rolled ``GaussHermiteIntegration``. Both are
-  Golub-Welsch, but they are not bit-identical. Measured at n = 16, the
-  effective nodes agree to 3.9e-15 relative and the effective weights to
-  8.6e-14 relative, bar the two largest nodes (2.4e-13 and 2.7e-11
-  relative on weights of 1.3e-7 and 1.5e-10, i.e. 3e-20 and 4e-21
-  absolute). Because C++ round-trips its weights through ``w * e^{x^2}``
-  and back, its effective weights sum to 1.0000000000000431 where this
-  port's sum to 0.9999999999999998; C++ is the less accurate of the two and
-  this port inherits the gap as its error, because C++ is the oracle. That
-  ~4e-14 per row is what is left of the MarkovFunctional cross-validation
-  residual (<= 2.7e-13 on the numeraire surface once it compounds through
-  the backward sweep) and it is the floor until QL's own Golub-Welsch is
-  transcribed.
+C++ tells its two constructors apart by the type of the volatility structure.
+Here ``MarkovFunctional(...)`` takes swaptions and ``MarkovFunctional.from_caplets``
+caplets. The printed trace of ``ModelOutputs`` (``operator<<``) is not ported.
 """
 
 from __future__ import annotations
 
+import bisect
+import dataclasses
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from enum import IntFlag
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.math.constants import M_1_SQRTPI, M_SQRT2
-from pquantlib.math.interpolations.cubic_interpolation import (
-    BoundaryCondition,
-    CubicInterpolation,
-    DerivativeApprox,
-)
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import M_1_SQRTPI, M_SQRT2, QL_EPSILON
+from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
+from pquantlib.math.interpolations.cubic_interpolation import CubicInterpolation
 from pquantlib.math.optimization.constraint import PositiveConstraint
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.model import CalibratedModel
 from pquantlib.models.parameter import PiecewiseConstantParameter
-from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
+from pquantlib.models.shortrate.gaussian1d_model import (
+    EXTRAPOLATION_BOUND,
+    Gaussian1dModel,
+    payoff_interpolation,
+)
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.payoffs import OptionType
 from pquantlib.processes.mf_state_process import MfStateProcess
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
-from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
+from pquantlib.termstructures.volatility.kahale_smile_section import KahaleSmileSection
+from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
+    SabrInterpolatedSmileSection,
+)
 from pquantlib.termstructures.volatility.smile_section import SmileSection
+from pquantlib.termstructures.volatility.smile_section_utils import SmileSectionUtils
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.time.compounding import Compounding
+from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
+    from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.indexes.swap_index import SwapIndex
-    from pquantlib.quotes.quote import Quote
+    from pquantlib.math.optimization.constraint import Constraint
+    from pquantlib.math.optimization.end_criteria import EndCriteria
+    from pquantlib.math.optimization.optimization_method import OptimizationMethod
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+    from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
+        OptionletVolatilityStructure,
+    )
+    from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
+        SwaptionVolatilityStructure,
+    )
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-    from pquantlib.time.date import Date
+
+_Array = npt.NDArray[np.float64]
 
 
-# C++ parity: markovfunctional.hpp:115-258 — collapsed into a frozen
-# dataclass. Several flag-style bit-or settings collapse to plain bool
-# fields; the rarely-used ``smileMoneynessCheckpoints_`` field is
-# omitted since no pretreatment path is wired here.
-class ZeroHelper:
-    """Brent objective: model digital price at ``strike`` minus the target.
+class Adjustments(IntFlag):
+    """How the smiles are treated and the numeraire is adjusted.
 
-    # C++ parity: nested ``MarkovFunctional::ZeroHelper``
-    # (markovfunctional.hpp:480-495) — a function object whose ``operator()``
-    # is ``marketDigitalPrice(expiry, p, Option::Call, strike) - marketPrice``.
-    # It is the callable ``marketSwapRate`` hands to ``Brent::solve``.
+    # C++ parity: ``ModelSettings::Adjustments`` (markovfunctional.hpp:118-131).
+    ``NoPayoffExtrapolation`` overrides ``ExtrapolatePayoffFlat``.
     """
 
-    __slots__ = ("_cp", "_expiry", "_market_price", "_model")
-
-    def __init__(
-        self,
-        model: MarkovFunctional,
-        expiry: Date,
-        cp: CalibrationPoint,
-        market_price: float,
-    ) -> None:
-        self._model = model
-        self._expiry = expiry
-        self._cp = cp
-        self._market_price = market_price
-
-    def __call__(self, strike: float) -> float:
-        # C++ Option::Call == 1.
-        return (
-            self._model.market_digital_price(self._expiry, self._cp, 1, strike)
-            - self._market_price
-        )
+    AdjustNone = 0
+    AdjustDigitals = 1 << 0
+    AdjustYts = 1 << 1
+    ExtrapolatePayoffFlat = 1 << 2
+    NoPayoffExtrapolation = 1 << 3
+    KahaleSmile = 1 << 4
+    SmileExponentialExtrapolation = 1 << 5
+    KahaleInterpolation = 1 << 6
+    SmileDeleteArbitragePoints = 1 << 7
+    SabrSmile = 1 << 8
+    CustomSmile = 1 << 9
 
 
 class CustomSmileSection(SmileSection, ABC):
-    """A smile section that can invert its own digital-call price.
+    """An arbitrage-free smile section that inverts its own digital prices.
 
-    # C++ parity: nested ``MarkovFunctional::CustomSmileSection : public
-    # SmileSection`` (markovfunctional.hpp:103-106). Its single addition to
-    # SmileSection is ``inverseDigitalCall``, which the calibration uses in
-    # place of the Brent inversion when ModelSettings::CustomSmile is set —
-    # a custom smile is arbitrage-free by assumption, so it is expected to
-    # know its own inverse in closed form.
+    # C++ parity: ``MarkovFunctional::CustomSmileSection`` (markovfunctional.hpp:103-106).
     """
 
     @abstractmethod
     def inverse_digital_call(self, price: float, discount: float = 1.0) -> float:
-        """Strike whose digital-call price is ``price`` (times ``discount``).
-
-        # C++ parity: ``virtual Real inverseDigitalCall(Real price,
-        # Real discount = 1.0) const = 0`` (markovfunctional.hpp:105).
-        """
+        """Strike at which the digital call has the given price."""
 
 
 class CustomSmileFactory(ABC):
-    """Builds a :class:`CustomSmileSection` from a raw smile section.
+    """Makes a :class:`CustomSmileSection` of the section of the market.
 
-    # C++ parity: nested ``MarkovFunctional::CustomSmileFactory``
-    # (markovfunctional.hpp:108-113).
+    # C++ parity: ``MarkovFunctional::CustomSmileFactory`` (markovfunctional.hpp:108-113).
     """
 
     @abstractmethod
     def smile_section(self, source: SmileSection, atm: float) -> CustomSmileSection:
-        """# C++ parity: ``CustomSmileFactory::smileSection`` (markovfunctional.hpp:111-112)."""
+        """The section for a source and its at-the-money level."""
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class MarkovFunctionalSettings:
-    """Numerical/grid settings for the MarkovFunctional model.
+    """Numerical settings of the model.
 
-    Defaults track the C++ ``ModelSettings`` ctor with
-    ``Kahale + SmileExponentialExtrapolation`` overridden to
-    ``NoSmilePretreatment`` (Python carve-out — Kahale pretreatment is
-    deferred).
+    # C++ parity: ``MarkovFunctional::ModelSettings`` (markovfunctional.hpp:115-258).
+    The keywords stand for the ``withXxx`` methods of C++.
     """
 
-    y_grid_points: int = 32
-    y_std_devs: float = 5.0
-    gauss_hermite_points: int = 16
+    y_grid_points: int = 64
+    y_std_devs: float = 7.0
+    gauss_hermite_points: int = 32
     digital_gap: float = 1.0e-5
     market_rate_accuracy: float = 1.0e-7
-    lower_rate_bound: float = 0.001
-    upper_rate_bound: float = 1.5
-    no_payoff_extrapolation: bool = True
-    extrapolate_payoff_flat: bool = False
-    adjust_digitals: bool = False
-    adjust_yts: bool = False
-    # KahaleSmile / SabrSmile remain carve-outs in the Python port: the
-    # calibration path rejects them. CustomSmile IS supported — set
-    # ``custom_smile=True`` and supply ``custom_smile_factory``
-    # (C++ ModelSettings::CustomSmile + customSmileFactory_,
-    # markovfunctional.hpp:256).
-    kahale_smile: bool = False
-    sabr_smile: bool = False
-    custom_smile: bool = False
+    lower_rate_bound: float = 0.0
+    upper_rate_bound: float = 2.0
+    adjustments: int = Adjustments.KahaleSmile | Adjustments.SmileExponentialExtrapolation
+    smile_moneyness_checkpoints: Sequence[float] = ()
     custom_smile_factory: CustomSmileFactory | None = None
 
+    def has(self, adjustment: Adjustments) -> bool:
+        return (self.adjustments & adjustment) != 0
 
-# C++ parity: markovfunctional.hpp:260-271 — internal calibration-point
-# record. PQuantLib stores it as a mutable dataclass keyed by expiry
-# in the model's ``_calibration_points`` dict.
+    def add_adjustment(self, adjustment: int) -> None:
+        self.adjustments |= adjustment
+
+    def remove_adjustment(self, adjustment: int) -> None:
+        self.adjustments &= ~adjustment
+
+    def validate(self) -> None:
+        """Complete the adjustments and check the settings."""
+        if self.has(Adjustments.KahaleInterpolation):
+            self.add_adjustment(Adjustments.KahaleSmile)
+        if self.has(Adjustments.KahaleSmile) and self.has(Adjustments.SmileDeleteArbitragePoints):
+            self.add_adjustment(Adjustments.KahaleInterpolation)
+        # As in C++, only all three together are refused.
+        qassert.require(
+            not (
+                self.has(Adjustments.SabrSmile)
+                and self.has(Adjustments.KahaleSmile)
+                and self.has(Adjustments.CustomSmile)
+            ),
+            "Only one of KahaleSmile, SabrSmile and CustomSmile can be specified at the same time",
+        )
+        qassert.require(
+            self.y_grid_points > 0,
+            f"At least one grid point ({self.y_grid_points}) for the state process discretization must be given",
+        )
+        qassert.require(
+            self.y_std_devs > 0.0,
+            f"Multiple of standard deviations covered by state process discretization ({self.y_std_devs}) "
+            "must be positive",
+        )
+        qassert.require(
+            self.gauss_hermite_points > 0,
+            f"Number of gauss hermite integration points ({self.gauss_hermite_points}) must be positive",
+        )
+        qassert.require(self.digital_gap > 0.0, f"Digital gap ({self.digital_gap}) must be positive")
+        qassert.require(
+            self.market_rate_accuracy > 0.0,
+            f"Market rate accuracy ({self.market_rate_accuracy}) must be positive",
+        )
+        qassert.require(
+            not self.has(Adjustments.KahaleSmile) or self.lower_rate_bound == 0.0,
+            f"If Kahale extrapolation is used, the lower rate bound ({self.lower_rate_bound}) must be zero.",
+        )
+        qassert.require(
+            self.lower_rate_bound < self.upper_rate_bound,
+            f"Lower rate bound ({self.lower_rate_bound}) must be strictly less than upper rate bound "
+            f"({self.upper_rate_bound})",
+        )
+        qassert.require(
+            not self.has(Adjustments.CustomSmile) or self.custom_smile_factory is not None,
+            "missing CustomSmileFactory",
+        )
+
+
 @dataclass(slots=True)
 class CalibrationPoint:
+    """An instrument of the calibration.
+
+    # C++ parity: ``MarkovFunctional::CalibrationPoint`` (markovfunctional.hpp:260-271).
+    """
+
     is_caplet: bool
-    tenor: Any  # Period
-    payment_dates: list[Any] = field(default_factory=lambda: [])  # list[Date]
+    tenor: Period
+    payment_dates: list[Date] = field(default_factory=lambda: [])
     year_fractions: list[float] = field(default_factory=lambda: [])
     atm: float = math.nan
     annuity: float = math.nan
@@ -232,861 +218,820 @@ class CalibrationPoint:
     max_rate_digital: float = math.nan
 
 
-def _mf_cubic(x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]) -> CubicInterpolation:
-    """The exact cubic MarkovFunctional uses, in both places C++ builds one.
-
-    # C++ parity: markovfunctional.cpp:221-223 (the per-time numeraire
-    # interpolation) and :478-482 (the deflated-annuity interpolation), which
-    # are the same configuration::
-    #
-    #     CubicInterpolation(..., CubicInterpolation::Spline, true,
-    #                        CubicInterpolation::Lagrange, 0.0,
-    #                        CubicInterpolation::Lagrange, 0.0)
-    #
-    # i.e. spline slopes with the Hyman MONOTONICITY filter on and LAGRANGE end
-    # conditions at both ends. This port previously used a natural spline at
-    # both sites — monotonic off, second-derivative-zero ends — which differs
-    # most in the outermost segments, exactly where the y-grid tails live.
-    """
-    return CubicInterpolation(
-        x_seq=x,  # type: ignore[arg-type]
-        y_seq=y,  # type: ignore[arg-type]
-        derivative_approx=DerivativeApprox.Spline,
-        monotonic=True,
-        left_condition=BoundaryCondition.Lagrange,
-        left_value=0.0,
-        right_condition=BoundaryCondition.Lagrange,
-        right_value=0.0,
-    )
-
-
-# C++ parity: ``ModelOutputs`` (markovfunctional.hpp:282-302) collapsed
-# to a tiny per-expiry diagnostics holder.
 @dataclass(slots=True)
 class ModelOutputs:
-    expiries: list[Any] = field(default_factory=lambda: [])  # list[Date]
-    times: list[float] = field(default_factory=lambda: [])
+    """Diagnostics of the calibration, by expiry and strike.
+
+    # C++ parity: ``MarkovFunctional::ModelOutputs`` (markovfunctional.hpp:282-302).
+    """
+
+    settings: MarkovFunctionalSettings
+    dirty: bool = True
+    expiries: list[Date] = field(default_factory=lambda: [])
+    tenors: list[Period] = field(default_factory=lambda: [])
     atm: list[float] = field(default_factory=lambda: [])
     annuity: list[float] = field(default_factory=lambda: [])
     adjustment_factors: list[float] = field(default_factory=lambda: [])
+    digitals_adjustment_factors: list[float] = field(default_factory=lambda: [])
+    messages: list[str] = field(default_factory=lambda: [])
+    smile_strikes: list[list[float]] = field(default_factory=lambda: [])
+    market_raw_call_premium: list[list[float]] = field(default_factory=lambda: [])
+    market_raw_put_premium: list[list[float]] = field(default_factory=lambda: [])
+    market_call_premium: list[list[float]] = field(default_factory=lambda: [])
+    market_put_premium: list[list[float]] = field(default_factory=lambda: [])
+    model_call_premium: list[list[float]] = field(default_factory=lambda: [])
+    model_put_premium: list[list[float]] = field(default_factory=lambda: [])
+    market_vega: list[list[float]] = field(default_factory=lambda: [])
+    market_zerorate: list[float] = field(default_factory=lambda: [])
+    model_zerorate: list[float] = field(default_factory=lambda: [])
+
+
+class ZeroHelper:
+    """Difference of the digital price at a strike to the given one.
+
+    # C++ parity: ``MarkovFunctional::ZeroHelper`` (markovfunctional.hpp:480-495).
+    """
+
+    __slots__ = ("_cp", "_expiry", "_market_price", "_model")
+
+    def __init__(
+        self, model: MarkovFunctional, expiry: Date, cp: CalibrationPoint, market_price: float
+    ) -> None:
+        self._model = model
+        self._expiry = expiry
+        self._cp = cp
+        self._market_price = market_price
+
+    def __call__(self, strike: float) -> float:
+        return (
+            self._model.market_digital_price(self._expiry, self._cp, OptionType.Call, strike)
+            - self._market_price
+        )
+
+
+class _NumeraireRow:
+    """The numeraire of one date by state: a cubic, flat outside of the grid.
+
+    # C++ parity: ``FlatExtrapolator`` over the cubic of markovfunctional.cpp:221-229,
+    evaluated for many states at once.
+    """
+
+    __slots__ = ("_a", "_b", "_c", "_x", "_y")
+
+    def __init__(self, x: _Array, y: _Array) -> None:
+        cubic: CubicInterpolation = payoff_interpolation(x, y)
+        self._x = x
+        self._y = y.copy()
+        self._a = np.asarray(cubic.a_coefficients(), dtype=np.float64)
+        self._b = np.asarray(cubic.b_coefficients(), dtype=np.float64)
+        self._c = np.asarray(cubic.c_coefficients(), dtype=np.float64)
+
+    def __call__(self, y: _Array) -> _Array:
+        bound = np.clip(y, self._x[0], self._x[-1])
+        j = np.searchsorted(self._x[:-1], bound, side="right") - 1
+        dx = bound - self._x[j]
+        return self._y[j] + dx * (self._a[j] + dx * (self._b[j] + dx * self._c[j]))
 
 
 class MarkovFunctional(Gaussian1dModel, CalibratedModel):
-    """Markov-Functional 1-factor short-rate model.
+    """One-factor Markov functional model calibrated to swaptions or caplets.
 
-    # C++ parity: ``class MarkovFunctional : public Gaussian1dModel,
-    # public CalibratedModel`` (markovfunctional.hpp:99-536).
-
-    Subclasses ``Gaussian1dModel`` (for the
-    ``numeraire / zerobond / forward_rate / swap_rate / swap_annuity /
-    state_process / y_grid`` public surface) and ``CalibratedModel``
-    (for the ``Parameter`` / argument tracking — sigma is the
-    calibratable parameter; reversion is constant per C++).
-
-    The discrete numeraire is stored as a ``Matrix`` shaped
-    ``(num_calibration_times + 2, 2 * y_grid_points + 1)`` plus a list
-    of ``CubicInterpolation`` interpolators (one per row).
+    # C++ parity: ``class MarkovFunctional`` (markovfunctional.hpp:99-536).
     """
+
+    _settings: MarkovFunctionalSettings
+    _model_outputs: ModelOutputs
+    _reversion: float
+    _volstepdates: list[Date]
+    _volatilities: list[float]
+    _swaption_vol: SwaptionVolatilityStructure | None
+    _swaption_expiries: list[Date]
+    _swaption_tenors: list[Period]
+    _swap_index_base: SwapIndex | None
+    _caplet_vol: OptionletVolatilityStructure | None
+    _caplet_expiries: list[Date]
+    _ibor_index: IborIndex
+    _volsteptimes: list[float]
+    _times: list[float]
+    _numeraire_date: Date
+    _numeraire_time: float
+    _calibration_points: dict[Date, CalibrationPoint]
+    _arbitrage_indices: list[tuple[int, int]]
+    _forced_arbitrage_indices: list[tuple[int, int]]
 
     def __init__(
         self,
         term_structure: YieldTermStructure,
         reversion: float,
-        volatility: list[float],
-        smile_step_dates: list[Date],
-        swap_indexes: Sequence[SwapIndex],
-        cap_volatilities: Sequence[Quote] | None = None,
-        swaption_volatilities: Sequence[Quote] | None = None,
-        swaption_volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
-        swaption_shift: float = 0.0,
-        settings: MarkovFunctionalSettings | None = None,
+        volstepdates: Sequence[Date],
+        volatilities: Sequence[float],
+        swaption_vol: SwaptionVolatilityStructure,
+        swaption_expiries: Sequence[Date],
+        swaption_tenors: Sequence[Period],
+        swap_index_base: SwapIndex,
+        model_settings: MarkovFunctionalSettings | None = None,
     ) -> None:
-        # Parent ctors. Gaussian1dModel sets up the LazyObject + curve
-        # registration. CalibratedModel allocates the arguments array.
+        """A model calibrated to the smiles of swaptions."""
+        qassert.require(
+            len(swaption_expiries) == len(swaption_tenors),
+            f"number of swaption expiries ({len(swaption_expiries)}) is different from number of "
+            f"swaption tenors ({len(swaption_tenors)})",
+        )
+        qassert.require(
+            len(swaption_expiries) > 0, "need at least one swaption expiry to calibrate numeraire"
+        )
+        self._swaption_vol = swaption_vol
+        self._swaption_expiries = list(swaption_expiries)
+        self._swaption_tenors = list(swaption_tenors)
+        self._swap_index_base = swap_index_base
+        self._caplet_vol = None
+        self._caplet_expiries = []
+        self._ibor_index = swap_index_base.ibor_index()
+        self._construct(term_structure, reversion, volstepdates, volatilities, model_settings)
+
+    @classmethod
+    def from_caplets(
+        cls,
+        term_structure: YieldTermStructure,
+        reversion: float,
+        volstepdates: Sequence[Date],
+        volatilities: Sequence[float],
+        caplet_vol: OptionletVolatilityStructure,
+        caplet_expiries: Sequence[Date],
+        ibor_index: IborIndex,
+        model_settings: MarkovFunctionalSettings | None = None,
+    ) -> MarkovFunctional:
+        """A model calibrated to the smiles of caplets."""
+        qassert.require(
+            len(caplet_expiries) > 0, "need at least one caplet expiry to calibrate numeraire"
+        )
+        model = cls.__new__(cls)
+        model._swaption_vol = None
+        model._swaption_expiries = []
+        model._swaption_tenors = []
+        model._swap_index_base = None
+        model._caplet_vol = caplet_vol
+        model._caplet_expiries = list(caplet_expiries)
+        model._ibor_index = ibor_index
+        model._construct(term_structure, reversion, volstepdates, volatilities, model_settings)
+        return model
+
+    def _construct(
+        self,
+        term_structure: YieldTermStructure,
+        reversion: float,
+        volstepdates: Sequence[Date],
+        volatilities: Sequence[float],
+        model_settings: MarkovFunctionalSettings | None,
+    ) -> None:
         Gaussian1dModel.__init__(self, term_structure=term_structure)
         CalibratedModel.__init__(self, n_arguments=1)
-
-        self._settings: MarkovFunctionalSettings = settings or MarkovFunctionalSettings()
-        # Forward-compatibility: smile pretreatment carve-outs.
-        qassert.require(
-            not (self._settings.kahale_smile or self._settings.sabr_smile),
-            "Kahale / SABR smile pretreatment is deferred in the Python port",
+        # C++ takes the settings by value, and validate() can change them.
+        self._settings = (
+            MarkovFunctionalSettings() if model_settings is None else dataclasses.replace(model_settings)
         )
-        qassert.require(
-            not self._settings.custom_smile or self._settings.custom_smile_factory is not None,
-            "custom_smile requires a custom_smile_factory "
-            "(C++ markovfunctional.cpp:413-417 dereferences customSmileFactory_)",
-        )
-        # Caplet calibration branch — also deferred for now.
-        if cap_volatilities is not None:
-            raise NotImplementedError(
-                "MarkovFunctional caplet-based calibration is deferred in the "
-                "Python port. Use swaption_volatilities."
-            )
-        qassert.require(
-            swaption_volatilities is not None,
-            "swaption_volatilities is required (caplet calibration is deferred)",
-        )
-        assert swaption_volatilities is not None
-        qassert.require(
-            len(swaption_volatilities) == len(swap_indexes),
-            f"len(swaption_volatilities) ({len(swaption_volatilities)}) != "
-            f"len(swap_indexes) ({len(swap_indexes)})",
-        )
-        qassert.require(
-            len(volatility) == len(smile_step_dates) + 1,
-            f"len(volatility) ({len(volatility)}) must equal "
-            f"len(smile_step_dates) + 1 ({len(smile_step_dates) + 1})",
-        )
-        qassert.require(
-            len(swap_indexes) >= 1,
-            "at least one swap index / expiry is required",
-        )
-
-        # Volatility step grid + per-expiry calibration anchors.
-        self._volstepdates: list[Date] = list(smile_step_dates)
-        self._volatilities_init: list[float] = list(volatility)
-        self._reversion_value: float = float(reversion)
-
-        # The calibration expiries (one per swap_index). Following the
-        # C++ convention used in the test-suite, expiries are taken
-        # from the smile_step_dates: ``swaption_expiries == volstepdates``
-        # when the lengths match (N volstep dates + N swaptions), or
-        # ``swaption_expiries == volstepdates[: len(swap_indexes)]``
-        # when there are fewer swaptions than volstep dates.
-        qassert.require(
-            len(smile_step_dates) >= len(swap_indexes),
-            "smile_step_dates must contain at least len(swap_indexes) dates",
-        )
-        self._swap_indexes: list[SwapIndex] = list(swap_indexes)
-        self._swaption_volatilities: list[Quote] = list(swaption_volatilities)
-        # C++ reads the volatility type and the shift off the input
-        # SwaptionVolatilityStructure's smile section (markovfunctional.cpp:340-352).
-        # This port collapsed that structure into a list of Quotes, so both come
-        # in as constructor arguments instead. A non-zero shift is what makes
-        # lowerRateBound_ - shift() differ from lowerRateBound_ throughout the
-        # calibration.
-        self._swaption_volatility_type: VolatilityType = swaption_volatility_type
-        self._swaption_shift: float = swaption_shift
-        self._swaption_expiries: list[Date] = list(smile_step_dates)[: len(swap_indexes)]
-
-        # Mutable state populated by the calibration bootstrap.
-        self._volsteptimes: list[float] = []
-        self._volsteptimes_array: npt.NDArray[np.float64] = np.zeros(
-            len(self._volstepdates), dtype=np.float64
-        )
-        # Sorted dict-equivalent: list of (expiry_date, CalibrationPoint)
-        # tuples ordered by expiry. Python uses a dict and re-sorts on
-        # iteration; matches C++ ``std::map``'s ordering semantics.
-        self._calibration_points: dict[Any, CalibrationPoint] = {}
-        self._times: list[float] = []
-        self._numeraire_date: Date | None = None
-        self._numeraire_time: float = 0.0
-        # y-grid (standardized state) — populated by initialize.
-        self._y_grid_array: npt.NDArray[np.float64] = np.zeros(0, dtype=np.float64)
-        # Discrete numeraire matrix [time_idx, y_idx].
-        self._discrete_numeraire: npt.NDArray[np.float64] = np.zeros((0, 0), dtype=np.float64)
-        # Cubic interpolators along y, one per time row.
-        self._numeraire_interp: list[CubicInterpolation] = []
-        # Gauss-Hermite nodes + weights normalized for integration
-        # against the standard normal density:
-        #   E[g(Y)] = (1 / sqrt(pi)) * sum w_i * g(x_i * sqrt(2))
-        #
-        # The two libraries state the SAME quadrature in two conventions, and
-        # the conversion cancels exactly:
-        #
-        #   numpy.polynomial.hermite.hermgauss returns (x, w) for
-        #       \int f(x) e^{-x^2} dx  ~  sum w_i f(x_i)
-        #   i.e. the Gaussian factor is accounted for BY the weights.
-        #
-        #   QL's GaussHermiteIntegration divides that factor back out —
-        #   gaussianquadratures.cpp:59 is
-        #       w_[i] = mu_0 * ev[0][i]^2 / orthPoly.w(x_[i])
-        #   with orthPoly.w(x) = e^{-x^2} for the Hermite polynomial — so its
-        #   weights are for  \int f(x) dx  with f expected to carry its own
-        #   e^{-x^2} decay, and they equal numpy's times e^{x^2}.
-        #
-        # markovfunctional.cpp:146-150 then multiplies QL's weights by
-        # e^{-x^2} / sqrt(pi), landing back on numpy's w * M_1_SQRTPI, which is
-        # what this port uses directly.
-        #
-        # The cancellation is algebraic, not numerical: C++ round-trips
-        # through w * e^{x^2} * e^{-x^2} on nodes where e^{x^2} is ~3.5e9, so
-        # its effective weights sum to 1.0000000000000431 where this port's
-        # sum to 0.9999999999999998. C++ is the less accurate side and this
-        # port inherits the difference as its error, because C++ is the
-        # oracle. Measured at n = 16, the two effective quadratures agree to
-        # 3.9e-15 relative on nodes and 8.6e-14 on weights (see the module
-        # docstring for the two outliers, both on nodes whose weight is below
-        # 1.3e-7). That is the residual of the MarkovFunctional
-        # cross-validation, and it is NOT of a size that can produce anything
-        # visible at LOOSE.
-        nodes, weights = np.polynomial.hermite.hermgauss(self._settings.gauss_hermite_points)
-        nodes_scaled = nodes * M_SQRT2
-        weights_scaled = weights * M_1_SQRTPI
-        self._gauss_hermite_x: npt.NDArray[np.float64] = nodes_scaled
-        self._gauss_hermite_w: npt.NDArray[np.float64] = weights_scaled
-        # Diagnostic outputs.
-        self._model_outputs: ModelOutputs = ModelOutputs()
-
-        # Initialize the model — builds the state process, calibration
-        # points, and the numeraire tabulation. Runs the full bootstrap.
+        self._settings.validate()
+        self._reversion = reversion
+        self._volstepdates = list(volstepdates)
+        self._volatilities = list(volatilities)
+        self._calibration_points = {}
+        self._arbitrage_indices = []
+        self._forced_arbitrage_indices = []
         self._initialize()
 
-        term_structure.register_with(self)
+    # --- LazyObject and CalibratedModel ---
 
-    # ----- C++ parity: markovfunctional.cpp:134-234 -----------------------
+    def update(self) -> None:
+        LazyObject.update(self)
 
-    def _initialize(self) -> None:
-        # Update vol-step times in float-year form.
-        self._update_times1()
-
-        # Build the per-expiry calibration points (one per swap-index).
-        for expiry, swap_idx, vol_q in zip(
-            self._swaption_expiries,
-            self._swap_indexes,
-            self._swaption_volatilities,
-            strict=True,
-        ):
-            self._make_swaption_calibration_point(expiry, swap_idx, vol_q)
-
-        # Find a numeraire date covering all payments. C++ parity:
-        # markovfunctional.cpp:170-203 (iterative back-fill loop). For
-        # the simplified Python port, we take the latest payment date
-        # across all calibration points. No back-fill of intermediate
-        # expiries is needed since we don't compute on a fine grid
-        # between payments (we never query numeraire beyond the
-        # furthest expiry's last payment).
-        latest_payment: Date | None = None
-        for cp in self._calibration_points.values():
-            last = cp.payment_dates[-1]
-            if latest_payment is None or last > latest_payment:
-                latest_payment = last
-        assert latest_payment is not None
-        self._numeraire_date = latest_payment
-
-        self._update_times2()
-
-        # arguments[0] = sigma (piecewise-constant). C++ parity:
-        # markovfunctional.cpp:207-211.
-        sigma_param = PiecewiseConstantParameter(list(self._volsteptimes), PositiveConstraint())
-        for i, v in enumerate(self._volatilities_init):
-            sigma_param.set_param(i, v)
-        self._arguments[0] = sigma_param
-
-        # State process. C++ parity: markovfunctional.cpp:214-215 —
-        #
-        #     stateProcess_ = ext::make_shared<MfStateProcess>(
-        #         reversion_(0.0), volsteptimesArray_, sigma_.params());
-        #
-        # MfStateProcess, NOT a GSR/Ornstein-Uhlenbeck process. The two are
-        # different processes and the difference is not a reparametrisation
-        # that cancels: MfStateProcess is the driftless
-        # ``dx = sigma(t) e^{a t} dW`` whose variance over [t, t+dt] is
-        # ``\int sigma(u)^2 e^{2 a u} du`` (mfstateprocess.cpp:76-114), while
-        # GsrProcess is the OU process whose variance is
-        # ``\int sigma(u)^2 e^{-2 a (t+dt-u)} du``. Writing
-        # ``A(t) = \int_0^t sigma^2 e^{2 a u} du``, the ratio of the two
-        # standard deviations is ``e^{a (t+dt)}``, so in the only place the
-        # model reads the process — the three std devs of
-        # ``_deflated_zerobond_array`` — the y-coefficient
-        # ``stdDev(0,t) / stdDev(0,T)`` comes out as ``sqrt(A(t)/A(T))`` for
-        # MfStateProcess but ``e^{a (T - t)} sqrt(A(t)/A(T))`` for the GSR
-        # one. The x-coefficient ``stdDev(t,T) / stdDev(0,T)`` is the same in
-        # both, so the error is a pure stretch of the conditioning state.
-        self._state_process = MfStateProcess(
-            reversion=self._reversion_value,
-            times=self._volsteptimes_array,
-            vols=self._arguments[0].params,
-        )
-
-        # Build the standardized y-grid (state grid).
-        self._y_grid_array = self.y_grid(
-            self._settings.y_std_devs,
-            self._settings.y_grid_points,
-        )
-
-        # Initialize the discrete numeraire matrix to 1.0 everywhere.
-        # C++ parity: markovfunctional.cpp:218-219.
-        n_times = len(self._times)
-        n_y = 2 * self._settings.y_grid_points + 1
-        self._discrete_numeraire = np.ones((n_times, n_y), dtype=np.float64)
-        self._numeraire_interp = []
-        for _ in range(n_times):
-            self._numeraire_interp.append(
-                _mf_cubic(self._y_grid_array, np.ones(n_y, dtype=np.float64))
-            )
-
-        # Update smile sections + numeraire tabulation — this is the
-        # full bootstrap.
+    def _perform_calculations(self) -> None:
+        Gaussian1dModel._perform_calculations(self)
+        self._update_times()
         self._update_smiles()
         self._update_numeraire_tabulation()
 
+    def generate_arguments(self) -> None:
+        self._mf_process()._set_vols(self._arguments[0].params)  # pyright: ignore[reportPrivateUsage]
+        if self.is_calculated():
+            self._update_numeraire_tabulation()
+        else:
+            self.calculate()
+        self.notify_observers()
+
+    def calibrate(
+        self,
+        instruments: Sequence[Any],
+        method: OptimizationMethod,
+        end_criteria: EndCriteria,
+        constraint: Constraint | None = None,
+        weights: list[float] | None = None,
+        fix_parameters: list[bool] | None = None,
+    ) -> None:
+        """Calibrate the volatilities, by default all but the first one."""
+        if not fix_parameters:
+            fix_parameters = [i == 0 for i in range(len(self._volatilities))]
+        CalibratedModel.calibrate(
+            self, instruments, method, end_criteria, constraint, weights, fix_parameters
+        )
+
+    def _mf_process(self) -> MfStateProcess:
+        assert isinstance(self._state_process, MfStateProcess)
+        return self._state_process
+
+    # --- set-up (markovfunctional.cpp:87-286) ---
+
+    def _update_times(self) -> None:
+        self._model_outputs.messages.append("updating times")
+        self._update_times1()
+        self._update_times2()
+
     def _update_times1(self) -> None:
-        # C++ parity: markovfunctional.cpp:94-112.
-        self._volsteptimes = []
-        ts = self._term_structure
-        assert ts is not None
-        self._volsteptimes_array = np.zeros(len(self._volstepdates), dtype=np.float64)
-        for j, d in enumerate(self._volstepdates):
-            t = ts.time_from_reference(d)
-            self._volsteptimes.append(t)
-            self._volsteptimes_array[j] = t
+        ts = self.term_structure
+        self._volsteptimes = [ts.time_from_reference(d) for d in self._volstepdates]
+        for j, t in enumerate(self._volsteptimes):
             if j == 0:
-                qassert.require(
-                    self._volsteptimes[0] > 0.0,
-                    f"volsteptimes must be positive ({self._volsteptimes[0]})",
-                )
+                qassert.require(t > 0.0, f"volsteptimes must be positive ({t})")
             else:
+                previous = self._volsteptimes[j - 1]
                 qassert.require(
-                    self._volsteptimes[j] > self._volsteptimes[j - 1],
-                    f"volsteptimes must be strictly increasing "
-                    f"({self._volsteptimes[j - 1]}@{j - 1}, "
-                    f"{self._volsteptimes[j]}@{j})",
+                    t > previous,
+                    f"volsteptimes must be strictly increasing ({previous}@{j - 1}, {t}@{j})",
                 )
+        if self._state_process is not None:
+            self._mf_process()._set_times(self._volsteptimes)  # pyright: ignore[reportPrivateUsage]
 
     def _update_times2(self) -> None:
-        # C++ parity: markovfunctional.cpp:114-131.
-        ts = self._term_structure
-        assert ts is not None
-        assert self._numeraire_date is not None
+        ts = self.term_structure
         self._numeraire_time = ts.time_from_reference(self._numeraire_date)
-        self._times = [0.0]
-        self._model_outputs.expiries.clear()
-        for expiry in sorted(self._calibration_points.keys()):
-            self._times.append(ts.time_from_reference(expiry))
-            self._model_outputs.expiries.append(expiry)
-        self._times.append(self._numeraire_time)
-        self._model_outputs.times = list(self._times)
+        expiries = sorted(self._calibration_points)
+        self._times = [0.0, *(ts.time_from_reference(d) for d in expiries), self._numeraire_time]
+        self._model_outputs.expiries = expiries
+        self._model_outputs.tenors = [self._calibration_points[d].tenor for d in expiries]
+        qassert.require(
+            len(self._volatilities) == len(self._volsteptimes) + 1,
+            f"there must be n+1 volatilities ({len(self._volatilities)}) for n volatility step times "
+            f"({len(self._volsteptimes)})",
+        )
 
-    def _make_swaption_calibration_point(
-        self,
-        expiry: Date,
-        swap_idx: SwapIndex,
-        _vol_quote: Quote,
-    ) -> None:
-        # C++ parity: markovfunctional.cpp:236-261.
+    def _initialize(self) -> None:
+        self._model_outputs = ModelOutputs(settings=self._settings, messages=["initializing"])
+
+        gauss_hermite = GaussHermiteIntegration(self._settings.gauss_hermite_points)
+        x = np.array(gauss_hermite.x(), dtype=np.float64)
+        w = np.array(gauss_hermite.weights(), dtype=np.float64)
+        self._normal_integral_w: _Array = np.array(
+            [wi * (math.exp(-xi * xi) * M_1_SQRTPI) for xi, wi in zip(x, w, strict=True)]
+        )
+        self._normal_integral_x: _Array = x * M_SQRT2
+
+        self._update_times1()
+
+        for expiry in self._caplet_expiries:
+            self._make_caplet_calibration_point(expiry)
+        for expiry, tenor in zip(self._swaption_expiries, self._swaption_tenors, strict=True):
+            self._make_swaption_calibration_point(expiry, tenor)
+        self._numeraire_date = Date.min_date()
+        while not self._fill_calibration_points():
+            pass
+
+        self._update_times2()
+
+        sigma = PiecewiseConstantParameter(self._volsteptimes, PositiveConstraint())
+        for i, v in enumerate(self._volatilities):
+            sigma.set_param(i, v)
+        self._arguments[0] = sigma
+        self._state_process = MfStateProcess(
+            reversion=self._reversion, times=self._volsteptimes, vols=sigma.params
+        )
+
+        self._y: _Array = self.y_grid(self._settings.y_std_devs, self._settings.y_grid_points)
+        self._discrete_numeraire: _Array = np.ones((len(self._times), self._y.size), dtype=np.float64)
+        self._numeraire: list[_NumeraireRow] = [
+            _NumeraireRow(self._y, row) for row in self._discrete_numeraire
+        ]
+
+        for observable in (self.term_structure, self._swaption_vol, self._caplet_vol):
+            if observable is not None:
+                observable.register_with(self)
+
+    def _fill_calibration_points(self) -> bool:
+        """Add a point at the last payment date that no other one covers; ``True`` when there is none."""
+        known = self._numeraire_date
+        for n, (expiry, point) in enumerate(sorted(self._calibration_points.items(), reverse=True)):
+            if point.payment_dates[-1] > self._numeraire_date:
+                self._numeraire_date = known = point.payment_dates[-1]
+                if n > 0:
+                    return False
+            for d in reversed(point.payment_dates):
+                if d < known:
+                    if self._swap_index_base is None:
+                        self._make_caplet_calibration_point(d)
+                    else:
+                        months = max(1, int(((known - d) / 365.25) * 12.0))
+                        while self._underlying(d, _months(months)).maturity_date() < known:
+                            months += 1
+                        self._make_swaption_calibration_point(d, _months(months))
+                    return False
+            known = expiry
+        return True
+
+    def _underlying(self, fixing: Date, tenor: Period, swap_index: SwapIndex | None = None) -> Any:
+        index = self._swap_index_base if swap_index is None else swap_index
+        qassert.require(index is not None, "No swap index given")
+        assert index is not None
+        return cast("Any", self._cached_underlying_swap(index, fixing, tenor))
+
+    def _make_swaption_calibration_point(self, expiry: Date, tenor: Period) -> None:
         qassert.require(
             expiry not in self._calibration_points,
             f"swaption expiry ({expiry}) occurs more than once in calibration set",
         )
-
-        # The C++ uses the cached ``underlyingSwap`` helper from
-        # Gaussian1dModel; we delegate directly to the swap_index.
-        underlying = swap_idx.underlying_swap(expiry)
-        # Untyped sub-API at module boundary — VanillaSwap lives in
-        # ``instruments/`` which is below this layer in the dependency
-        # graph; runtime ``cast`` keeps the call site readable.
-        from typing import cast  # noqa: PLC0415
-        sched: Any = cast("Any", underlying).fixed_schedule()
-        cal: Any = sched.calendar
-        pay_conv: Any = cast("Any", underlying).payment_convention()
-        dc: Any = swap_idx.day_counter()
-        dates: list[Any] = list(sched.dates)
-
-        cp = CalibrationPoint(is_caplet=False, tenor=swap_idx.tenor())
+        assert self._swap_index_base is not None
+        underlying = self._underlying(expiry, tenor)
+        schedule = underlying.fixed_schedule()
+        dates: list[Date] = list(schedule.dates)
+        day_counter = self._swap_index_base.day_counter()
+        p = CalibrationPoint(is_caplet=False, tenor=tenor)
         for k in range(1, len(dates)):
-            prev_d = expiry if k == 1 else dates[k - 1]
-            curr_d = dates[k]
-            cp.year_fractions.append(dc.year_fraction(prev_d, curr_d))
-            cp.payment_dates.append(cal.adjust(curr_d, pay_conv))
-        self._calibration_points[expiry] = cp
+            p.year_fractions.append(day_counter.year_fraction(expiry if k == 1 else dates[k - 1], dates[k]))
+            p.payment_dates.append(schedule.calendar.adjust(dates[k], underlying.payment_convention()))
+        self._calibration_points[expiry] = p
 
-    def _update_smiles(self) -> None:
-        # C++ parity: markovfunctional.cpp:286-439 (NoSmilePretreatment
-        # branch only — Kahale / SABR / Custom carved out).
-        ts = self._term_structure
-        assert ts is not None
-        for expiry, cp in self._calibration_points.items():
-            annuity = 0.0
-            for k, pay_date in enumerate(cp.payment_dates):
-                annuity += cp.year_fractions[k] * ts.discount(pay_date, True)
-            cp.annuity = annuity
-            cp.atm = (
-                ts.discount(expiry, True)
-                - ts.discount(cp.payment_dates[-1], True)
-            ) / annuity
-            # Build the flat / smile section for this expiry. With a
-            # single Quote per expiry the smile is flat ; we wrap in
-            # AtmSmileSection to override the atm.
-            # Locate the vol quote for this expiry (matching by index
-            # in self._swaption_expiries).
-            idx = self._swaption_expiries.index(expiry)
-            vol_q = self._swaption_volatilities[idx]
-            t = ts.time_from_reference(expiry)
-            raw = FlatSmileSection(
-                volatility=vol_q.value(),
-                exercise_date=expiry,
-                exercise_time=t,
-                day_counter=ts.day_counter(),
-                reference_date=ts.reference_date(),
-                atm_level=cp.atm,
-                volatility_type=self._swaption_volatility_type,
-                shift=self._swaption_shift,
-            )
-            cp.raw_smile_section = raw
-            if self._settings.custom_smile:
-                # C++ parity: markovfunctional.cpp:411-417 — a custom smile is
-                # arbitrage-free by assumption, so it replaces the section
-                # outright and min/max rate digitals are left unset: C++ skips
-                # them entirely (markovfunctional.cpp:424-425, "custom smile
-                # will take care of this itself") because the CustomSmile
-                # branch of the calibration loop never reads them.
-                assert self._settings.custom_smile_factory is not None
-                cp.smile_section = self._settings.custom_smile_factory.smile_section(
-                    raw, cp.atm
-                )
-            else:
-                cp.smile_section = AtmSmileSection(base=raw, atm=cp.atm)
-                # C++ parity: markovfunctional.cpp:426-437 — the rate bounds are
-                # measured relative to the smile's own shift, so a shifted-
-                # lognormal input prices its digitals at the same MONEYNESS.
-                shift = cp.smile_section.shift()
-                cp.min_rate_digital = cp.smile_section.digital_option_price(
-                    self._settings.lower_rate_bound - shift,
-                    1,
-                    cp.annuity,
-                    self._settings.digital_gap,
-                )
-                cp.max_rate_digital = cp.smile_section.digital_option_price(
-                    self._settings.upper_rate_bound - shift,
-                    1,
-                    cp.annuity,
-                    self._settings.digital_gap,
-                )
-            self._model_outputs.atm.append(cp.atm)
-            self._model_outputs.annuity.append(cp.annuity)
-
-    def _update_numeraire_tabulation(self) -> None:
-        # C++ parity: markovfunctional.cpp:441-607.
-        # This is the central calibration bootstrap.
-        ts = self._term_structure
-        assert ts is not None
-        # Iterate calibration points in reverse expiry order, filling
-        # ``discrete_numeraire`` row by row.
-        sorted_expiries = sorted(self._calibration_points.keys(), reverse=True)
-        idx = len(self._times) - 2  # last interior row
-        numeraire0 = ts.discount(self._numeraire_time, True)
-        self._model_outputs.adjustment_factors = []
-
-        for expiry in sorted_expiries:
-            cp = self._calibration_points[expiry]
-            assert cp.smile_section is not None
-            assert cp.raw_smile_section is not None
-
-            # 1) Compute the deflated annuity on the y-grid.
-            # discreteDeflatedAnnuities[j] = sum_k yf_k * P(t_i, T_k, y_j) / N(t_i, y_j)
-            # which equals sum_k yf_k * P(t_i, T_k, y_j) * (1/N) — we
-            # compute the "deflated zerobond" array via gauss-hermite
-            # integration over the standardized state.
-            normalization = ts.discount(self._times[idx], True) / numeraire0
-
-            discrete_deflated_annuities = np.zeros(
-                self._y_grid_array.size, dtype=np.float64
-            )
-            deflated_final_payments: npt.NDArray[np.float64] = np.zeros(0, dtype=np.float64)
-            for k, pay_date in enumerate(cp.payment_dates):
-                pay_t = ts.time_from_reference(pay_date)
-                deflated_final_payments = self._deflated_zerobond_array(
-                    pay_t, self._times[idx], self._y_grid_array
-                )
-                discrete_deflated_annuities += deflated_final_payments * cp.year_fractions[k]
-
-            # 2) Build the cubic spline of deflated_annuities in y.
-            # Used by the digital-price integration loop below.
-            try:
-                deflated_annuities_interp = _mf_cubic(
-                    self._y_grid_array, discrete_deflated_annuities
-                )
-            except Exception:
-                deflated_annuities_interp = None
-
-            # 3) Right-to-left sweep over the y-grid. For each j we
-            # accumulate the cumulative digital and invert the input
-            # smile to find the model swap rate at that y.
-            digital = 0.0
-            swap_rate_0 = self._settings.upper_rate_bound / 2.0
-            y_arr = self._y_grid_array
-            y_size = y_arr.size
-
-            for j in range(y_size - 1, -1, -1):
-                integral = 0.0
-                if j == y_size - 1:
-                    if not self._settings.no_payoff_extrapolation:
-                        # Flat or polynomial extrapolation — both
-                        # disabled in Python carve-out beyond the
-                        # nominal grid. (Re-add when porting the
-                        # ExtrapolatePayoffFlat behaviour.)
-                        pass
-                # Integrate the cubic-spline segment over y in
-                # [y_j, y_{j+1}] against the std normal density.
-                elif deflated_annuities_interp is not None:
-                    # scipy returns segment coefficients in
-                    # (cubic, quadratic, linear) order, which maps
-                    # to QL's (cCoef, bCoef, aCoef) — see comment
-                    # in _segment_polynomial_coeffs.
-                    cubic, quadratic, linear = self._segment_polynomial_coeffs(
-                        deflated_annuities_interp,
-                        discrete_deflated_annuities,
-                        j,
-                    )
-                    # gaussian_shifted_polynomial_integral signature:
-                    #   (quartic, cubic, quadratic, linear, const, h, x0, x1)
-                    # where p(x) = a(x-h)^4 + b(x-h)^3 + c(x-h)^2 + d(x-h) + e.
-                    integral = self.gaussian_shifted_polynomial_integral(
-                        0.0, cubic, quadratic, linear,
-                        float(discrete_deflated_annuities[j]),
-                        float(y_arr[j]),
-                        float(y_arr[j]),
-                        float(y_arr[j + 1]),
-                    )
-                if integral < 0:
-                    integral = 0.0
-                digital += integral * numeraire0
-
-                swap_rate = self._invert_digital(
-                    expiry, cp, digital, swap_rate_0, monotone=j < y_size - 1
-                )
-                swap_rate_0 = swap_rate
-                numeraire_jb = 1.0 / max(
-                    swap_rate * float(discrete_deflated_annuities[j])
-                    + float(deflated_final_payments[j]),
-                    1.0e-6,
-                )
-                self._discrete_numeraire[idx, j] = numeraire_jb * normalization
-
-            self._model_outputs.adjustment_factors.append(1.0)
-
-            # Refresh the interpolator for this row (used by
-            # subsequent rows' deflated-zerobond integral).
-            self._numeraire_interp[idx] = _mf_cubic(
-                self._y_grid_array, self._discrete_numeraire[idx].copy()
-            )
-
-            idx -= 1
-
-    def _invert_digital(
-        self,
-        expiry: Date,
-        cp: CalibrationPoint,
-        digital: float,
-        swap_rate_0: float,
-        *,
-        monotone: bool,
-    ) -> float:
-        """Swap rate implied by a cumulative digital price at one y-node.
-
-        # C++ parity: markovfunctional.cpp:553-580, the body of the y-sweep's
-        # inversion step. Extracted into a helper only to keep the sweep
-        # readable; the branch order and the monotonicity reset are C++'s.
-        """
-        assert cp.raw_smile_section is not None
-        raw_shift = cp.raw_smile_section.shift()
-        check = True
-        if self._settings.custom_smile:
-            mf_sec = cp.smile_section
-            qassert.require(
-                isinstance(mf_sec, CustomSmileSection),
-                "no CustomSmileSection given, this is unexpected...",
-            )
-            assert isinstance(mf_sec, CustomSmileSection)
-            swap_rate = mf_sec.inverse_digital_call(digital, cp.annuity)
-        elif digital >= cp.min_rate_digital:
-            # C++ measures the floor relative to the RAW section's shift
-            # (markovfunctional.cpp:558-559), not the pretreated one.
-            swap_rate = self._settings.lower_rate_bound - raw_shift
-            check = False
-        elif digital <= cp.max_rate_digital:
-            swap_rate = self._settings.upper_rate_bound
-            check = False
-        else:
-            swap_rate = self._market_swap_rate(expiry, cp, digital, swap_rate_0, raw_shift)
-
-        if check and monotone and swap_rate > swap_rate_0:
-            # C++ parity: markovfunctional.cpp:568-580 — the swap rate must be
-            # non-increasing in y; when the inversion says otherwise the node is
-            # reset to its neighbour. Omitting this guard let a non-monotone
-            # numeraire row through silently.
-            swap_rate = swap_rate_0
-        return swap_rate
-
-    def _segment_polynomial_coeffs(
-        self,
-        interp: CubicInterpolation,
-        ys: npt.NDArray[np.float64],
-        j: int,
-    ) -> tuple[float, float, float]:
-        """Return the cubic segment coefficients as ``(cubic, quadratic, linear)``.
-
-        # C++ parity: ``CubicInterpolation::cCoefficients()`` /
-        # ``bCoefficients()`` / ``aCoefficients()`` from
-        # cubicinterpolation.hpp:186-188.
-        #
-        # QL's segment representation (cubicinterpolation.hpp:51-54):
-        #   s(y) = ys[j] + aCoef[j] (y - y_j) + bCoef[j] (y - y_j)^2
-        #               + cCoef[j] (y - y_j)^3
-        # so ``aCoef = linear``, ``bCoef = quadratic``, ``cCoef = cubic``.
-        #
-        # The (cubic, quadratic, linear) ordering matches the order the
-        # caller wants to pass to ``gaussian_shifted_polynomial_integral``
-        # (whose signature is ``(quartic, cubic, quadratic, linear, ...)``).
-        #
-        # This used to read scipy's ``PPoly.c`` matrix off the interpolation's
-        # private ``_spline``. ``CubicInterpolation`` is now a transcription of
-        # the C++ class and exposes C++'s own accessors, so the coefficients
-        # come straight from those — no basis conversion, and no dependence on
-        # a scipy attribute that could change under us.
-        """
-        _ = ys
-        return (
-            interp.c_coefficients()[j],
-            interp.b_coefficients()[j],
-            interp.a_coefficients()[j],
+    def _make_caplet_calibration_point(self, expiry: Date) -> None:
+        qassert.require(
+            expiry not in self._calibration_points,
+            f"caplet expiry ({expiry}) occurs more than once in calibration set",
+        )
+        end_date = self._caplet_end_date(expiry, self._ibor_index)
+        # the first period is adjusted to start on expiry
+        self._calibration_points[expiry] = CalibrationPoint(
+            is_caplet=True,
+            tenor=self._ibor_index.tenor(),
+            payment_dates=[end_date],
+            year_fractions=[self._ibor_index.day_counter().year_fraction(expiry, end_date)],
         )
 
-    def _market_swap_rate(
-        self,
-        expiry: Date,
-        cp: CalibrationPoint,
-        digital_price: float,
-        guess: float,
-        shift: float = 0.0,
-    ) -> float:
-        """Invert the market digital price for the swap rate.
+    @staticmethod
+    def _caplet_end_date(fixing: Date, index: IborIndex) -> Date:
+        return index.fixing_calendar().advance_period(
+            index.value_date(fixing), index.tenor(), index.business_day_convention(), index.end_of_month()
+        )
 
-        # C++ parity: ``MarkovFunctional::marketSwapRate``
-        # (markovfunctional.cpp:809-823). ``shift`` is the raw smile
-        # section's shift and moves the LOWER bracket only, exactly as C++
-        # does; it was previously absent from this signature entirely, so a
-        # shifted-lognormal input was solved on the unshifted bracket.
-        """
-        z = ZeroHelper(self, expiry, cp, digital_price)
-        b = Brent()
-        eps = 0.00001
-        return b.solve(
-            z,
-            self._settings.market_rate_accuracy,
-            max(
-                min(guess, self._settings.upper_rate_bound - eps),
-                self._settings.lower_rate_bound - shift + eps,
-            ),
-            self._settings.lower_rate_bound - shift,
-            self._settings.upper_rate_bound,
+    # --- smiles (markovfunctional.cpp:288-441) ---
+
+    def _update_smiles(self) -> None:
+        self._model_outputs.messages.append("updating smiles")
+        self._model_outputs.dirty = True
+        self._arbitrage_indices = []
+        s = self._settings
+        ts = self.term_structure
+        for n, (expiry, p) in enumerate(sorted(self._calibration_points.items(), reverse=True)):
+            annuity = 0.0
+            for year_fraction, d in zip(p.year_fractions, p.payment_dates, strict=True):
+                annuity += year_fraction * ts.discount(d, True)
+            p.annuity = annuity
+            p.atm = (ts.discount(expiry, True) - ts.discount(p.payment_dates[-1], True)) / annuity
+            if p.is_caplet:
+                assert self._caplet_vol is not None
+                section = self._caplet_vol.smile_section(expiry, True)
+            else:
+                assert self._swaption_vol is not None
+                section = self._swaption_vol.smile_section(expiry, p.tenor, True)
+            raw = AtmSmileSection(base=section, atm=p.atm)
+            p.raw_smile_section = raw
+
+            left, right = -1, 2**31 - 1
+            if n < len(self._forced_arbitrage_indices):
+                left, right = self._forced_arbitrage_indices[n]
+            p.smile_section = self._treated_section(expiry, p, raw, left, right)
+
+            # a custom smile takes care of this itself
+            if not s.has(Adjustments.CustomSmile):
+                shift = p.smile_section.shift()
+                p.min_rate_digital = p.smile_section.digital_option_price(
+                    s.lower_rate_bound - shift, OptionType.Call, p.annuity, s.digital_gap
+                )
+                p.max_rate_digital = p.smile_section.digital_option_price(
+                    s.upper_rate_bound - shift, OptionType.Call, p.annuity, s.digital_gap
+                )
+
+    def _treated_section(
+        self, expiry: Date, p: CalibrationPoint, raw: SmileSection, left: int, right: int
+    ) -> SmileSection:
+        s = self._settings
+        source = raw
+        if s.has(Adjustments.KahaleSmile):
+            interpolate = s.has(Adjustments.KahaleInterpolation)
+        elif s.has(Adjustments.SabrSmile):
+            source = self._sabr_section(expiry, p, raw)
+            interpolate = False
+        elif s.has(Adjustments.CustomSmile):
+            assert s.custom_smile_factory is not None
+            # C++ stores null indices, the largest unsigned integers
+            self._arbitrage_indices.append((-1, -1))
+            return s.custom_smile_factory.smile_section(raw, p.atm)
+        else:
+            return raw
+        kahale = KahaleSmileSection(
+            base=source,
+            atm=p.atm,
+            interpolate=interpolate,
+            exponential_extrapolation=s.has(Adjustments.SmileExponentialExtrapolation),
+            delete_arbitrage_points=s.has(Adjustments.SmileDeleteArbitragePoints),
+            moneyness_grid=s.smile_moneyness_checkpoints,
+            gap=s.digital_gap,
+            forced_left_index=left,
+            forced_right_index=right,
+        )
+        self._arbitrage_indices.append(kahale.core_indices())
+        return kahale
+
+    def _sabr_section(self, expiry: Date, p: CalibrationPoint, raw: SmileSection) -> SmileSection:
+        # the first strike is zero, which is not wanted in the calibration
+        k = SmileSectionUtils(raw, self._settings.smile_moneyness_checkpoints).strike_grid()[1:]
+        qassert.require(
+            raw.volatility_type() == VolatilityType.ShiftedLognormal,
+            "MarkovFunctional: SABR calibration to normal input volatilities is not supported",
+        )
+        qassert.require(
+            len(k) >= 4, f"for sabr calibration at least 4 points are needed (is {len(k)})"
+        )
+        vols = [raw.volatility(strike) for strike in k]
+
+        def fit(max_guesses: int) -> SabrInterpolatedSmileSection:
+            return SabrInterpolatedSmileSection(
+                option_date=expiry,
+                forward=p.atm,
+                strikes=k,
+                vols=vols,
+                alpha=0.03,
+                beta=0.80,
+                nu=0.50,
+                rho=0.00,
+                vega_weighted=True,
+                day_counter=Actual365Fixed(),
+                shift=raw.shift(),
+                max_guesses=max_guesses,
+            )
+
+        # C++ tries up to 50 guesses, until the error is at most 0.0020; the class here always tries all of them.
+        section = fit(1)
+        return section if section.rms_error() <= 0.0020 else fit(50)
+
+    # --- numeraire (markovfunctional.cpp:443-609) ---
+
+    def _update_numeraire_tabulation(self) -> None:
+        o = self._model_outputs
+        o.messages.append("updating numeraire tabulation")
+        o.dirty = True
+        o.adjustment_factors = []
+        o.digitals_adjustment_factors = []
+        ts = self.term_structure
+        numeraire0 = ts.discount(self._numeraire_time, True)
+        points = sorted(self._calibration_points.items(), reverse=True)
+        for idx, (expiry, p) in zip(range(len(self._times) - 2, 0, -1), points, strict=True):
+            t = self._times[idx]
+            annuities = np.zeros(self._y.size, dtype=np.float64)
+            final_payments = annuities
+            for year_fraction, d in zip(p.year_fractions, p.payment_dates, strict=True):
+                final_payments = self._deflated_zerobond_array(ts.time_from_reference(d), t, self._y)
+                annuities = annuities + final_payments * year_fraction
+            integrals = self._annuity_integrals(annuities)
+
+            factor = 1.0
+            digital = self._sweep(idx, expiry, p, annuities, final_payments, integrals, numeraire0, factor)
+            if self._settings.has(Adjustments.AdjustDigitals):
+                factor = p.annuity / digital
+                self._sweep(idx, expiry, p, annuities, final_payments, integrals, numeraire0, factor)
+            o.digitals_adjustment_factors.insert(0, factor)
+
+            adjustment = 1.0
+            if self._settings.has(Adjustments.AdjustYts):
+                self._numeraire[idx] = _NumeraireRow(self._y, self._discrete_numeraire[idx])
+                model = float(self._deflated_zerobond_array(t, 0.0, np.zeros(1))[0])
+                market = ts.discount(t, True) / ts.discount(self._numeraire_time, True)
+                adjustment = model / market
+                self._discrete_numeraire[idx] *= adjustment
+            o.adjustment_factors.insert(0, adjustment)
+            self._numeraire[idx] = _NumeraireRow(self._y, self._discrete_numeraire[idx])
+
+    def _annuity_integrals(self, annuities: _Array) -> list[float]:
+        """Integral of the deflated annuity from each state to the next one, and from the last one on."""
+        y = self._y
+        cubic = payoff_interpolation(y, annuities)
+        a, b, c = cubic.a_coefficients(), cubic.b_coefficients(), cubic.c_coefficients()
+        result = [
+            self.gaussian_shifted_polynomial_integral(
+                0.0, c[j], b[j], a[j], float(annuities[j]), float(y[j]), float(y[j]), float(y[j + 1])
+            )
+            for j in range(y.size - 1)
+        ]
+        result.append(self._upper_tail(a, b, c, annuities, y))
+        for j, integral in enumerate(result):
+            if integral < 0:
+                self._model_outputs.messages.append(
+                    f"WARNING: integral for digitalPrice is negative for j={j} ({integral}) "
+                    "--- reset it to zero."
+                )
+                result[j] = 0.0
+        return result
+
+    def _upper_tail(self, a: Any, b: Any, c: Any, p: _Array, y: _Array) -> float:
+        """Integral above the grid of the last segment, or of the value at its left end."""
+        s = self._settings
+        if s.has(Adjustments.NoPayoffExtrapolation):
+            return 0.0
+        i = y.size - 2
+        flat = s.has(Adjustments.ExtrapolatePayoffFlat)
+        cubic = (0.0, 0.0, 0.0) if flat else (c[i], b[i], a[i])
+        return self.gaussian_shifted_polynomial_integral(
+            0.0, *cubic, float(p[i]), float(y[i]), float(y[i + 1]), EXTRAPOLATION_BOUND
+        )
+
+    def _sweep(
+        self,
+        idx: int,
+        expiry: Date,
+        p: CalibrationPoint,
+        annuities: _Array,
+        final_payments: _Array,
+        integrals: list[float],
+        numeraire0: float,
+        factor: float,
+    ) -> float:
+        """Fill the numeraires of a date from the highest state down; return the digital price at the lowest."""
+        normalization = self.term_structure.discount(self._times[idx], True) / numeraire0
+        digital = 0.0
+        swap_rate0 = self._settings.upper_rate_bound / 2.0
+        last = self._y.size - 1
+        for j in range(last, -1, -1):
+            digital += integrals[j] * numeraire0 * factor
+            swap_rate, check = self._market_rate(expiry, p, digital, swap_rate0)
+            if check and j < last and swap_rate > swap_rate0:
+                self._model_outputs.messages.append(
+                    f"WARNING: swap rate is decreasing in y for t={self._times[idx]}, j={j} (y, swap rate) "
+                    f"is ({self._y[j]},{swap_rate}) but for j={j + 1} it is ({self._y[j + 1]},{swap_rate0}) "
+                    f"--- reset rate to {swap_rate0} in node j={j}"
+                )
+                swap_rate = swap_rate0
+            swap_rate0 = swap_rate
+            numeraire = 1.0 / max(swap_rate * float(annuities[j]) + float(final_payments[j]), 1e-6)
+            self._discrete_numeraire[idx, j] = numeraire * normalization
+        return digital
+
+    def _market_rate(
+        self, expiry: Date, p: CalibrationPoint, digital: float, guess: float
+    ) -> tuple[float, bool]:
+        """The rate for a digital price, and whether it has to fall with the state."""
+        s = self._settings
+        assert p.raw_smile_section is not None
+        shift = p.raw_smile_section.shift()
+        if s.has(Adjustments.CustomSmile):
+            qassert.require(
+                isinstance(p.smile_section, CustomSmileSection),
+                "no CustomSmileSection given, this is unexpected...",
+            )
+            assert isinstance(p.smile_section, CustomSmileSection)
+            return p.smile_section.inverse_digital_call(digital, p.annuity), True
+        if digital >= p.min_rate_digital:
+            return s.lower_rate_bound - shift, False
+        if digital <= p.max_rate_digital:
+            return s.upper_rate_bound, False
+        return self._market_swap_rate(expiry, p, digital, guess, shift), True
+
+    def _market_swap_rate(
+        self, expiry: Date, p: CalibrationPoint, digital_price: float, guess: float, shift: float
+    ) -> float:
+        s = self._settings
+        return Brent().solve(
+            ZeroHelper(self, expiry, p, digital_price),
+            s.market_rate_accuracy,
+            max(min(guess, s.upper_rate_bound - 0.00001), s.lower_rate_bound - shift + 0.00001),
+            s.lower_rate_bound - shift,
+            s.upper_rate_bound,
         )
 
     def market_digital_price(
         self, expiry: Date, cp: CalibrationPoint, option_type: int, strike: float
     ) -> float:
-        """Digital price of ``cp``'s smile section at ``strike``.
-
-        # C++ parity: ``MarkovFunctional::marketDigitalPrice``
-        # (markovfunctional.cpp:825-832).
-        """
-        _ = expiry  # C++ takes it but does not use it either
+        """Digital price of the smile section of a calibration point."""
+        _ = expiry  # not used in C++ either
         assert cp.smile_section is not None
         return cp.smile_section.digital_option_price(
             strike, option_type, cp.annuity, self._settings.digital_gap
         )
 
-    # --- numeraire / zerobond array implementations ---------------------
+    # --- numeraire and discount bonds by state (markovfunctional.cpp:704-808) ---
 
-    def _numeraire_array(
-        self, t: float, y: npt.NDArray[np.float64]
-    ) -> npt.NDArray[np.float64]:
-        # C++ parity: markovfunctional.cpp:704-741.
-        ts = self._term_structure
-        assert ts is not None
-        if t < 1.0e-15:
-            return np.full(y.size, ts.discount(self._numeraire_time, True))
-
-        inverse_normalization = ts.discount(self._numeraire_time, True) / ts.discount(t, True)
-
+    def _numeraire_array(self, t: float, y: _Array) -> _Array:
+        self.calculate()
+        ts = self.term_structure
+        discount = ts.discount(self._numeraire_time, True)
+        if t < QL_EPSILON:
+            return np.full(y.size, discount)
+        inverse_normalization = discount / ts.discount(t, True)
         tz = min(t, self._times[-1])
-        # i = first index with self._times[i] > t (clamped to len-1).
-        i = int(np.searchsorted(np.asarray(self._times), t, side="right"))
-        if i >= len(self._times):
-            i = len(self._times) - 1
-        if i == 0:
-            i = 1
+        i = bisect.bisect_right(self._times, t, 0, len(self._times) - 1)
+        ta, tb = self._times[i - 1], self._times[i]
+        na, nb = self._numeraire[i - 1](y), self._numeraire[i](y)
+        return inverse_normalization / ((tz - ta) / nb + (tb - tz) / na) * (tb - ta)
 
-        ta = self._times[i - 1]
-        tb = self._times[i]
-        dt = tb - ta
-        dt = max(dt, 1.0e-15)
-
+    def _deflated_zerobond_array(self, T: float, t: float, y: _Array) -> _Array:  # noqa: N803
+        self.calculate()
+        process = self.state_process()
+        std_dev_0_t = process.std_deviation_1d(0.0, 0.0, t)
+        # the standard deviation does not depend on the state
+        std_dev_0_T = process.std_deviation_1d(0.0, 0.0, T)  # noqa: N806
+        std_dev_t_T = process.std_deviation_1d(t, 0.0, T - t)  # noqa: N806
+        ya = (y[:, None] * std_dev_0_t + std_dev_t_T * self._normal_integral_x) / std_dev_0_T
+        numeraires = self._numeraire_array(T, ya.ravel()).reshape(ya.shape)
         result = np.zeros(y.size, dtype=np.float64)
-        y_min = float(self._y_grid_array[0])
-        y_max = float(self._y_grid_array[-1])
-        for j in range(y.size):
-            yv = float(y[j])
-            yv = max(yv, y_min)
-            yv = min(yv, y_max)
-            na = float(self._numeraire_interp[i - 1](yv))
-            nb = float(self._numeraire_interp[i](yv))
-            # Linear-in-1/N interpolation between (ta, na) and (tb, nb).
-            result[j] = inverse_normalization / ((tz - ta) / nb + (tb - tz) / na) * dt
+        for i in range(self._normal_integral_w.size):
+            result += self._normal_integral_w[i] / numeraires[:, i]
         return result
 
-    def _deflated_zerobond_array(
-        self, T: float, t: float, y: npt.NDArray[np.float64]  # noqa: N803
-    ) -> npt.NDArray[np.float64]:
-        # C++ parity: markovfunctional.cpp:748-774.
-        assert self._state_process is not None
-        sp = self._state_process
-
-        std_dev_0_t = sp.std_deviation_1d(0.0, 0.0, t) if t > 1.0e-15 else 0.0
-        std_dev_0_T = sp.std_deviation_1d(0.0, 0.0, T)  # noqa: N806
-        std_dev_t_T = sp.std_deviation_1d(t, 0.0, max(T - t, 1.0e-15))  # noqa: N806
-
-        result = np.zeros(y.size, dtype=np.float64)
-        gh_x = self._gauss_hermite_x
-        gh_w = self._gauss_hermite_w
-        n_gh = gh_x.size
-        for j in range(y.size):
-            ya = np.zeros(n_gh, dtype=np.float64)
-            for i in range(n_gh):
-                ya[i] = (float(y[j]) * std_dev_0_t + std_dev_t_T * float(gh_x[i])) / max(
-                    std_dev_0_T, 1.0e-15
-                )
-            res = self._numeraire_array(T, ya)
-            for i in range(n_gh):
-                result[j] += float(gh_w[i]) / float(res[i])
-
-        return result
-
-    def _zerobond_array(
-        self, T: float, t: float, y: npt.NDArray[np.float64]  # noqa: N803
-    ) -> npt.NDArray[np.float64]:
-        # C++ parity: markovfunctional.cpp:743-746.
+    def _zerobond_array(self, T: float, t: float, y: _Array) -> _Array:  # noqa: N803
+        if t == 0.0:
+            return np.full(y.size, self.term_structure.discount(T, True))
         return self._deflated_zerobond_array(T, t, y) * self._numeraire_array(t, y)
 
-    # --- Gaussian1dModel hook implementations ---------------------------
-
-    def numeraire_impl(
-        self,
-        t: float,
-        y: float,
-        yts: YieldTermStructureProtocol | None,
-    ) -> float:
-        # C++ parity: markovfunctional.cpp:776-791.
-        ts = self._term_structure
-        assert ts is not None
+    def numeraire_impl(self, t: float, y: float, yts: YieldTermStructureProtocol | None) -> float:
+        ts = self.term_structure
         if t == 0.0:
-            if yts is None:
-                return ts.discount(self._numeraire_time, True)
-            return yts.discount(self._numeraire_time)
-
-        ya = np.array([y], dtype=np.float64)
-        base = float(self._numeraire_array(t, ya)[0])
+            return ts.discount(self._numeraire_time, True) if yts is None else yts.discount(self._numeraire_time)
+        base = float(self._numeraire_array(t, np.array([y], dtype=np.float64))[0])
         if yts is None:
             return base
-        # External-yts adjustment factor.
         return base * (
             yts.discount(self._numeraire_time)
             / yts.discount(t)
-            * ts.discount(t, True)
-            / ts.discount(self._numeraire_time, True)
+            * ts.discount(t)
+            / ts.discount(self._numeraire_time)
         )
 
     def zerobond_impl(
         self,
-        T: float,  # noqa: N803
+        T: float,  # noqa: N803 — math symbol
         t: float,
         y: float,
         yts: YieldTermStructureProtocol | None,
     ) -> float:
-        # C++ parity: markovfunctional.cpp:793-805.
-        ts = self._term_structure
-        assert ts is not None
+        ts = self.term_structure
         if t == 0.0:
-            if yts is None:
-                return ts.discount(T, True)
-            return yts.discount(T)
-
-        ya = np.array([y], dtype=np.float64)
-        base = float(self._zerobond_array(T, t, ya)[0])
+            return (ts if yts is None else yts).discount(T, True)
+        base = float(self._zerobond_array(T, t, np.array([y], dtype=np.float64))[0])
         if yts is None:
             return base
-        # External-yts adjustment factor.
-        return base * (
-            yts.discount(T) / yts.discount(t) * ts.discount(t, True) / ts.discount(T, True)
-        )
+        return base * (yts.discount(T) / yts.discount(t) * ts.discount(t) / ts.discount(T))
 
-    # --- inspectors -----------------------------------------------------
+    # --- outputs (markovfunctional.cpp:611-702 and 974-1175) ---
+
+    def model_outputs(self) -> ModelOutputs:
+        """The diagnostics, brought up to date after a new calibration."""
+        o = self._model_outputs
+        if not o.dirty:
+            return o
+        self.calculate()
+        ts = self.term_structure
+        times = self._times[1:-1]
+        o.market_zerorate = [
+            ts.zero_rate(t, Compounding.Continuous, Frequency.Annual).rate() for t in times
+        ]
+        # A small positive time, as the curve is used at 0.
+        o.model_zerorate = [-math.log(self.zerobond(t, 1.0e-10)) / t for t in times]
+        for rows in (
+            o.smile_strikes,
+            o.market_call_premium,
+            o.market_put_premium,
+            o.model_call_premium,
+            o.model_put_premium,
+            o.market_vega,
+            o.market_raw_call_premium,
+            o.market_raw_put_premium,
+        ):
+            rows.clear()
+        for expiry, p in sorted(self._calibration_points.items()):
+            # C++ never clears these two, so they grow with every new calibration.
+            o.atm.append(p.atm)
+            o.annuity.append(p.annuity)
+            section, raw = p.smile_section, p.raw_smile_section
+            assert section is not None
+            assert raw is not None
+            shift = section.shift()
+            money = SmileSectionUtils(section, self._settings.smile_moneyness_checkpoints, p.atm).money_grid()
+            normal = section.volatility_type() == VolatilityType.Normal
+            strikes = [p.atm + m if normal else m * (p.atm + shift) - shift for m in money]
+            o.smile_strikes.append(strikes)
+            raw_call: list[float] = []
+            raw_put: list[float] = []
+            for k in strikes:
+                try:
+                    raw_call.append(raw.option_price(k, OptionType.Call, p.annuity))
+                    raw_put.append(raw.option_price(k, OptionType.Put, p.annuity))
+                except LibraryException:
+                    # the section might have no at-the-money level
+                    raw_call.append(0.0)
+                    raw_put.append(0.0)
+            o.market_raw_call_premium.append(raw_call)
+            o.market_raw_put_premium.append(raw_put)
+            o.market_call_premium.append([section.option_price(k, OptionType.Call, p.annuity) for k in strikes])
+            o.market_put_premium.append([section.option_price(k, OptionType.Put, p.annuity) for k in strikes])
+            o.model_call_premium.append(self._model_prices(OptionType.Call, expiry, p, strikes))
+            o.model_put_premium.append(self._model_prices(OptionType.Put, expiry, p, strikes))
+            o.market_vega.append([section.vega(k, p.annuity) for k in strikes])
+        o.dirty = False
+        return o
+
+    def _model_prices(
+        self, option_type: OptionType, expiry: Date, p: CalibrationPoint, strikes: list[float]
+    ) -> list[float]:
+        """Prices today of the instrument of the calibration, which starts on its expiry.
+
+        # C++ parity: ``swaptionPriceInternal`` and ``capletPriceInternal`` with
+        # zeroFixingDays; C++ works out the rates again for each strike.
+        """
+        ts = self.term_structure
+        s = self._settings
+        t = ts.time_from_reference(expiry)
+        yg = self.y_grid(s.y_std_devs, s.y_grid_points, t)
+        z = self.y_grid(s.y_std_devs, s.y_grid_points)
+        annuity = np.zeros(yg.size, dtype=np.float64)
+        last = annuity
+        for year_fraction, d in zip(p.year_fractions, p.payment_dates, strict=True):
+            last = self._zerobond_array(ts.time_from_reference(d), t, yg)
+            annuity = annuity + last * year_fraction
+        rate = (self._zerobond_array(t, t, yg) - last) / annuity
+        numeraire = self._numeraire_array(t, yg)
+        sign = 1.0 if option_type == OptionType.Call else -1.0
+        return [
+            self.numeraire(0.0)
+            * self._payoff_integral(option_type, z, annuity * np.maximum(sign * (rate - k), 0.0) / numeraire)
+            for k in strikes
+        ]
+
+    def _payoff_integral(self, option_type: OptionType, z: _Array, p: _Array) -> float:
+        s = self._settings
+        cubic = payoff_interpolation(z, p)
+        a, b, c = cubic.a_coefficients(), cubic.b_coefficients(), cubic.c_coefficients()
+        integral = self.gaussian_shifted_polynomial_integral
+        price = 0.0
+        for i in range(z.size - 1):
+            price += integral(0.0, c[i], b[i], a[i], float(p[i]), float(z[i]), float(z[i]), float(z[i + 1]))
+        if s.has(Adjustments.NoPayoffExtrapolation):
+            return price
+        flat = s.has(Adjustments.ExtrapolatePayoffFlat)
+        if flat or option_type == OptionType.Call:
+            price += self._upper_tail(a, b, c, p, z)
+        if flat or option_type == OptionType.Put:
+            first = (0.0, 0.0, 0.0) if flat else (c[0], b[0], a[0])
+            price += integral(0.0, *first, float(p[0]), float(z[0]), -EXTRAPOLATION_BOUND, float(z[0]))
+        return price
+
+    # --- inspectors ---
+
+    def settings(self) -> MarkovFunctionalSettings:
+        """# C++ parity: ``modelSettings()``."""
+        return self._settings
 
     def get_numeraire_date(self) -> Date:
-        """Numeraire date — the forward-measure horizon expressed as a Date.
-
-        # C++ parity: ``MarkovFunctional::numeraireDate()`` (markovfunctional.hpp:328).
-        # Renamed to ``get_numeraire_date`` to avoid colliding with
-        # ``Gaussian1dModel.numeraire_date(reference_date, y, yts)``
-        # which is the Date-overload of ``numeraire(...)``.
-        """
-        assert self._numeraire_date is not None
+        """# C++ parity: ``numeraireDate()``; that name is the numeraire at a date in ``Gaussian1dModel``."""
         return self._numeraire_date
 
     def numeraire_time(self) -> float:
-        """Forward-measure horizon in years.
-
-        # C++ parity: markovfunctional.hpp:329 (inline).
-        """
         return self._numeraire_time
 
-    def volatility(self) -> npt.NDArray[np.float64]:
-        """Piecewise volatility array.
-
-        # C++ parity: markovfunctional.hpp:331 (inline).
-        """
+    def volatility(self) -> _Array:
         return self._arguments[0].params
 
     def reversion_value(self) -> float:
-        """Constant reversion value used to build the state process."""
-        return self._reversion_value
+        return self._reversion
 
-    def model_outputs(self) -> ModelOutputs:
-        """Diagnostic per-expiry calibration outputs (atm / annuity / adj factors)."""
-        return self._model_outputs
+    def swap_index_base(self) -> SwapIndex | None:
+        """The index of the swaptions, ``None`` for a model calibrated to caplets."""
+        return self._swap_index_base
 
-    # --- engine-facing accessors ---------------------------------------
-    #
-    # These are not part of the C++ public surface but the engine
-    # subclass needs structured access without going through the
-    # protected `_` underscore fields. They mirror the C++
-    # ``MarkovFunctional::modelSettings()``-style passthrough.
+    def arbitrage_indices(self) -> list[tuple[int, int]]:
+        """The arbitrage-free cores of the smiles, from the last expiry to the first."""
+        self.calculate()
+        return list(self._arbitrage_indices)
 
-    def settings(self) -> MarkovFunctionalSettings:
-        """Numerical / grid settings used by the model.
+    def force_arbitrage_indices(self, indices: Sequence[tuple[int, int]]) -> None:
+        """Set the cores of the smiles from the last expiry on; an empty list lets them be found again."""
+        self._forced_arbitrage_indices = list(indices)
+        self.update()
 
-        # C++ parity: ``MarkovFunctional::modelSettings()`` accessor.
-        """
-        return self._settings
 
-    def swap_indexes(self) -> list[SwapIndex]:
-        """List of swap indexes used to construct the calibration points.
-
-        # C++ parity: ``MarkovFunctional::swapIndexBase_`` (singular —
-        # the C++ uses a single base index since the tenors are
-        # provided separately as ``swaptionTenors``). Python's
-        # plural form mirrors the more flexible ctor signature.
-        """
-        return self._swap_indexes
-
-    def gaussian_shifted_polynomial_integral_helper(
-        self,
-        a: float,
-        b: float,
-        c: float,
-        d: float,
-        e: float,
-        h: float,
-        x0: float,
-        x1: float,
-    ) -> float:
-        """Same as ``Gaussian1dModel.gaussian_shifted_polynomial_integral``."""
-        return self.gaussian_shifted_polynomial_integral(a, b, c, d, e, h, x0, x1)
+def _months(n: int) -> Period:
+    return Period(n, TimeUnit.Months)
 
 
 __all__ = [
+    "Adjustments",
+    "CalibrationPoint",
+    "CustomSmileFactory",
+    "CustomSmileSection",
     "MarkovFunctional",
     "MarkovFunctionalSettings",
+    "ModelOutputs",
+    "ZeroHelper",
 ]
