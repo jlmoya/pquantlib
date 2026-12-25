@@ -69,10 +69,8 @@ class IntegralCdsEngine(
         Statement count is high due to the per-coupon sub-integration +
         side flipping + result population (matches C++ method length).
         """
-        qassert.require(
-            self._integration_step != Period(0),
-            "null period set",
-        )
+        # In C++ a period of zero weeks, months or years equals the null period.
+        qassert.require(self._integration_step.length != 0, "null period set")
 
         args = self._arguments
         results = self._results
