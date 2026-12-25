@@ -19,16 +19,6 @@ Math-symbol variable names (G, q, n, x, Rs, AA, B, ...) follow the C++
 source verbatim — flagged ``# noqa`` + ``# C++ parity:`` where they trip the
 naming linter.
 
-# C++ parity divergences:
-# - GFunctionWithShifts.calibrationOfShift uses a Newton solve over an
-#   ObjectiveFunction exposing ``derivative(x)``; ported faithfully using
-#   PQuantLib's ``Newton`` solver (which reads ``f.derivative`` via the same
-#   protocol).
-# - NumericHaganPricer.integrate ports the C++ adaptive/non-adaptive
-#   GaussKronrod cascade onto PQuantLib's GaussKronrodAdaptive +
-#   scipy-backed semi-infinite handling; the LOOSE tolerance covers the
-#   quadrature-rule difference (the canonical cms.cpp test only asserts
-#   Numeric ≈ Analytic to 2e-4).
 """
 
 from __future__ import annotations
@@ -43,7 +33,7 @@ from pquantlib.cashflows.cms_coupon_pricer import CmsCouponPricer, MeanReverting
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
-from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
+from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive, GaussKronrodNonAdaptive
 from pquantlib.math.solvers1d.newton import Newton
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
@@ -685,6 +675,7 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
         today = ObservableSettings().evaluation_date_or_today()
 
         rate_curve = self._rate_curve
+        qassert.require(rate_curve is not None, "empty Handle cannot be dereferenced")
         assert rate_curve is not None
         if self._payment_date > today:
             self._discount = rate_curve.discount(self._payment_date)
@@ -724,6 +715,7 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
                 qassert.fail("unknown/illegal gFunction type")
 
             vol = self.swaption_volatility()
+            qassert.require(vol is not None, "empty Handle cannot be dereferenced")
             assert vol is not None
             self._vanilla_option_pricer = MarketQuotedOptionPricer(
                 self._swap_rate_value, self._fixing_date, self._swap_tenor, vol
@@ -903,13 +895,9 @@ class NumericHaganPricer(HaganPricer):
 
     C++ parity: conundrumpricer.hpp/.cpp ``NumericHaganPricer``.
 
-    # C++ parity divergence: the C++ adaptive/non-adaptive GaussKronrod
-    # cascade (GaussKronrodNonAdaptive for semi-infinite, falling back to
-    # GaussKronrodAdaptive) is simplified to PQuantLib's GaussKronrodAdaptive
-    # (the non-adaptive variant is a deferred carve-out). The semi-infinite
-    # upper boundary is estimated as in C++ and integrated with the
-    # x -> a + (b-a)*t^3 change of variable. The LOOSE tolerance + the
-    # cms.cpp Numeric ≈ Analytic 2e-4 check cover the quadrature difference.
+    A range that starts above zero has no end: it is cut where the integrand
+    is small and gets the non-adaptive rule, on a wide range with the variable
+    ``x -> a + (b-a)*t^3``.
     """
 
     def __init__(
@@ -942,7 +930,6 @@ class NumericHaganPricer(HaganPricer):
 
     def _integrate(self, a: float, b: float, integrand: ConundrumIntegrand) -> float:
         # C++ parity: conundrumpricer.cpp:281-343.
-        result = 0.0
         if a > 0:
             upper_boundary = 2 * a
             while integrand(upper_boundary) > self._precision:
@@ -950,20 +937,22 @@ class NumericHaganPricer(HaganPricer):
             if b > a:
                 upper_boundary = min(upper_boundary, b)
 
+            non_adaptive = GaussKronrodNonAdaptive(self._precision, 1000000, 1.0)
             upper_boundary = max(a, min(upper_boundary, self._hard_upper_limit))
             if upper_boundary > 2 * a:
-                k = 3
-                variable_change = _VariableChange(integrand, a, upper_boundary, k)
-                integrator = GaussKronrodAdaptive(self._precision, 100000)
-                result = integrator(variable_change.value, 0.0, 1.0)
+                variable_change = _VariableChange(integrand, a, upper_boundary, 3)
+                result = non_adaptive(variable_change.value, 0.0, 1.0)
             else:
-                integrator = GaussKronrodAdaptive(self._precision, 100000)
-                result = integrator(integrand, a, upper_boundary)
-        else:
-            b = max(a, min(b, self._hard_upper_limit))
-            integrator = GaussKronrodAdaptive(self._precision, 100000)
-            result = integrator(integrand, a, b)
-        return result
+                result = non_adaptive(integrand, a, upper_boundary)
+            if non_adaptive.integration_success():
+                return result
+
+        b = max(a, min(b, self._hard_upper_limit))
+        vol = self.swaption_volatility()
+        assert vol is not None
+        if a > 0 or vol.volatility_type() == VolatilityType.ShiftedLognormal:
+            return GaussKronrodAdaptive(self._precision, 100000)(integrand, a, b)
+        return GaussKronrodNonAdaptive(self._precision, 100000, 1.0)(integrand, a, b)
 
     def _optionlet_price(self, option_type: OptionType, strike: float) -> float:
         # C++ parity: conundrumpricer.cpp:346-378.
