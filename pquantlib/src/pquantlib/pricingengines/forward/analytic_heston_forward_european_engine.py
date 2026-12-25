@@ -1,148 +1,134 @@
-"""AnalyticHestonForwardEuropeanEngine — Heston forward-starting European.
+"""AnalyticHestonForwardEuropeanEngine — forward-starting European options under Heston.
 
-# C++ parity: ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp} (v1.43).
 
-Analytic pricing of a forward-starting (strike-reset) European option
-under Heston, following Kruse (2003), "On the Pricing of Forward Starting
-Options under Stochastic Volatility". The price requires a nested 2D
-integration: an outer integral over the reset-time variance ``nu``
-(weighted by the non-central chi-square propagator, eq. 18) of an inner
-characteristic-function inversion for the conditional P1/P2 probabilities.
+Implements S. Kruse (2003), "On the Pricing of Forward Starting Options under Stochastic Volatility". The strike is
+fixed at the reset date, so the two probabilities of the Heston formula are averaged over the variance at that date. Its
+density is the ``propagator`` (eq. 18). Both integrals use 128 Gauss-Legendre points.
 
-The Heston characteristic function ``chF`` is reproduced inline from the
-Andersen-Lake-stabilized ``AnalyticHestonEngine::lnChF``; the propagator's
-modified Bessel function ``I_nu`` delegates to ``scipy.special.iv``.
-
-Both nested integrals use 128-point Gauss-Legendre quadrature, matching
-the C++ ``GaussLegendreIntegration(128)``. Tolerance: LOOSE (numerical
-double integration).
+For small ``kappa`` the density is singular at zero, and the price of C++ is wrong there (it may even be negative). For
+a reset within days the density is zero times infinity at large variances, and the price is NaN.
 """
 
 from __future__ import annotations
 
 import cmath
 import math
-
-import numpy as np
-from scipy.special import iv  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
+from collections.abc import Callable
+from typing import Final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.forward_vanilla_option import ForwardOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math.integrals.gaussian_quadrature import GaussLegendreIntegration
+from pquantlib.math.modified_bessel import modified_bessel_i
+from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.pricingengines._ieee_arithmetic import div, power
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.vanilla.analytic_heston_engine import AnalyticHestonEngine
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 
-_GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(128)
-_I = complex(0.0, 1.0)
+_I: Final[complex] = complex(0.0, 1.0)
+
+
+def _p12_integrand(
+    engine: AnalyticHestonEngine, log_k: float, tenor: float, p1: bool, phi_right_limit: float
+) -> Callable[[float], float]:
+    """# C++ parity: ``P12Integrand`` (cpp:28-61). The two differ only by the shift of the argument."""
+    adj = complex(0.0, -1.0) if p1 else complex(0.0, 0.0)
+
+    def integrand(phi: float) -> float:
+        phi_dash = (0.5 + 1e-8 + 0.5 * phi) * phi_right_limit
+        return (
+            0.5
+            * phi_right_limit
+            * (
+                (cmath.exp(-phi_dash * log_k * _I) / (phi_dash * _I))
+                * engine.ch_f(phi_dash + adj, tenor)
+            ).real
+        )
+
+    return integrand
 
 
 class AnalyticHestonForwardEuropeanEngine(
     GenericEngine[ForwardOptionArguments, OneAssetOptionResults]
 ):
-    """Kruse forward-starting European engine under Heston.
+    """Kruse's engine for forward-starting European options under Heston.
 
     # C++ parity: ``AnalyticHestonForwardEuropeanEngine``.
 
     Args:
-        process: the Heston process (requires sigma > 0.1 — see C++ note).
-        integration_order: order of the (unused, kept for API parity)
-            sub-engine integrator; the actual quadratures are GL(128).
+        process: the Heston process; its volatility of the variance must exceed 0.1.
+        integration_order: the order of the engines that ``forward_ch_f`` returns. The prices do not depend on it.
     """
 
     def __init__(self, process: HestonProcess, integration_order: int = 144) -> None:
         super().__init__(ForwardOptionArguments(), OneAssetOptionResults())
-        self._process = process
+        self._process: HestonProcess = process
+        self._integration_order: int = integration_order
+        self._outer_integrator: GaussLegendreIntegration = GaussLegendreIntegration(128)
         process.register_with(self)
 
-        self._v0 = process.v0
-        self._rho = process.rho
-        self._kappa = process.kappa
-        self._theta = process.theta
-        self._sigma = process.sigma
-        self._s0 = process.s0()
-        self._integration_order = integration_order
+        self._v0: float = process.v0
+        self._rho: float = process.rho
+        self._kappa: float = process.kappa
+        self._theta: float = process.theta
+        self._sigma: float = process.sigma
+        self._s0: Quote = process.s0()
 
+        # C++ joins the parts of this message without spaces
         qassert.require(
             self._sigma > 0.1,
-            "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issues "
-            "in this implementation of the propagator function, try using "
+            "Very low values (<~10%) for Heston Vol-of-Vol cause numerical issues"
+            "in this implementation of the propagator function, try using"
             "MCForwardEuropeanHestonEngine Monte-Carlo engine instead",
         )
 
         self._risk_free_rate = process.risk_free_rate()
         self._dividend_yield = process.dividend_yield()
 
-        # Constant intermediate variables.
-        self._kappa_hat = self._kappa - self._rho * self._sigma
-        self._theta_hat = self._kappa * self._theta / self._kappa_hat
-        self._r = 4 * self._kappa_hat * self._theta_hat / (self._sigma * self._sigma)
-
-    # --- Heston characteristic function (Andersen-Lake lnChF) -----------
-
-    def _ln_chf(self, z: complex, t: float, v_reset: float) -> complex:
-        kappa = self._kappa
-        sigma = self._sigma
-        theta = self._theta
-        rho = self._rho
-        sigma2 = sigma * sigma
-
-        # g = kappa + rho*sigma*(z.imag - i z.real)
-        g = kappa + rho * sigma * complex(z.imag, -z.real)
-        d = cmath.sqrt(g * g + (z * z + complex(-z.imag, z.real)) * sigma2)
-
-        r = g - d
-        if g.real * d.real + g.imag * d.imag > 0.0:
-            r = -sigma2 * z * complex(z.real, z.imag + 1) / (g + d)
-
-        y = np.expm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t)
-
-        a = kappa * theta / sigma2 * (r * t - 2.0 * np.log1p(-r * y))
-        b = z * complex(z.real, z.imag + 1) * y / (1.0 - r * y)
-        return a + v_reset * b
-
-    def _chf(self, z: complex, t: float, v_reset: float) -> complex:
-        # sigma > 0.1 (enforced in ctor) => sigma > 1e-6, so chF = exp(lnChF).
-        return cmath.exp(self._ln_chf(z, t, v_reset))
-
-    # --- inner P1/P2 integrand ------------------------------------------
-
-    def _p12_integral(
-        self, log_k: float, tenor: float, v_reset: float, p1: bool, phi_right_limit: float
-    ) -> float:
-        adj = complex(0.0, -1.0) if p1 else complex(0.0, 0.0)
-        total = 0.0
-        for node, weight in zip(_GL_NODES, _GL_WEIGHTS, strict=True):
-            phi_dash = (0.5 + 1e-8 + 0.5 * node) * phi_right_limit
-            val = (
-                0.5
-                * phi_right_limit
-                * (
-                    (cmath.exp(-phi_dash * log_k * _I) / (phi_dash * _I))
-                    * self._chf(phi_dash + adj, tenor, v_reset)
-                ).real
-            )
-            total += weight * val
-        return total
-
-    # --- propagator (eq. 18, non-central chi-square density) ------------
+        self._kappa_hat: float = self._kappa - self._rho * self._sigma
+        self._theta_hat: float = div(self._kappa * self._theta, self._kappa_hat)
+        self._r: float = 4 * self._kappa_hat * self._theta_hat / (self._sigma * self._sigma)
 
     def propagator(self, reset_time: float, var_reset: float) -> float:
-        """Variance-evolution density from t0 to reset_time (eq. 18)."""
-        b = 4 * self._kappa_hat / (self._sigma * self._sigma * (1 - math.exp(-self._kappa_hat * reset_time)))
-        lam = b * math.exp(-self._kappa_hat * reset_time) * self._v0
+        """The density of the variance at ``reset_time`` (eq. 18).
+
+        # C++ parity: ``AnalyticHestonForwardEuropeanEngine::propagator`` (cpp:252-268).
+        """
+        decay = math.exp(-self._kappa_hat * reset_time)
+        b = div(4 * self._kappa_hat, self._sigma * self._sigma * (1 - decay))
+        lam = b * decay * self._v0
 
         term1 = math.exp(-0.5 * (b * var_reset + lam)) * b / 2
-        term2 = (b * var_reset / lam) ** (0.5 * (self._r / 2 - 1))
-        term3 = float(iv(self._r / 2 - 1, math.sqrt(lam * b * var_reset)))
+        term2 = power(div(b * var_reset, lam), 0.5 * (self._r / 2 - 1))
+        term3 = modified_bessel_i(self._r / 2 - 1, math.sqrt(lam * b * var_reset))
         return term1 * term2 * term3
 
-    # --- outer P1Hat/P2Hat integration ----------------------------------
+    def forward_ch_f(self, spot_reset: Quote, var_reset: float) -> AnalyticHestonEngine:
+        """An engine whose ``ch_f`` starts at the variance ``var_reset``.
 
-    def _calculate_p1p2_hat(
+        # C++ parity: ``AnalyticHestonForwardEuropeanEngine::forwardChF`` (cpp:270-288).
+        """
+        process = HestonProcess(
+            risk_free_rate=self._risk_free_rate,
+            dividend_yield=self._dividend_yield,
+            s0=spot_reset,
+            v0=var_reset,
+            kappa=self._kappa,
+            theta=self._theta,
+            sigma=self._sigma,
+            rho=self._rho,
+        )
+        return AnalyticHestonEngine(HestonModel(process), self._integration_order)
+
+    def _calculate_p1_p2_hat(
         self,
         tenor: float,
         reset_time: float,
@@ -151,33 +137,39 @@ class AnalyticHestonForwardEuropeanEngine(
         phi_right_limit: float,
         nu_right_limit: float,
     ) -> tuple[float, float]:
-        # Moneyness re-expressed in terms of the forward at expiry.
+        """# C++ parity: ``calculateP1P2Hat`` (cpp:222-250)."""
+        unit_quote = SimpleQuote(1.0)
+        inner_integrator = GaussLegendreIntegration(128)
+        # the strike fixes to the spot, but it is compared with the forward at expiry
         log_moneyness = math.log(moneyness * ratio)
 
-        def outer(p1: bool) -> float:
-            total = 0.0
-            for node, weight in zip(_GL_NODES, _GL_WEIGHTS, strict=True):
-                nu_dash = nu_right_limit * (0.5 * node + 0.5 + 1e-8)
-                p_integral = self._p12_integral(
-                    log_moneyness, tenor, nu_dash, p1, phi_right_limit
+        def integral(p1: bool) -> float:
+            def integrand(nu: float) -> float:
+                """# C++ parity: ``P12HatIntegrand`` (cpp:64-108)."""
+                nu_dash = nu_right_limit * (0.5 * nu + 0.5 + 1e-8)
+                engine = self.forward_ch_f(unit_quote, nu_dash)
+                p1_integral = inner_integrator(
+                    _p12_integrand(engine, log_moneyness, tenor, p1, phi_right_limit)
                 )
-                propagator = self.propagator(reset_time, nu_dash)
-                total += weight * (propagator * (0.5 + p_integral / math.pi))
-            return 0.5 * nu_right_limit * total
+                return self.propagator(reset_time, nu_dash) * (0.5 + p1_integral / math.pi)
 
-        return outer(True), outer(False)
+            return 0.5 * nu_right_limit * self._outer_integrator(integrand)
 
-    # --- fallback for very short reset times ----------------------------
+        return integral(True), integral(False)
 
-    def _calculate_p1p2(
-        self, tenor: float, st: float, k: float, ratio: float, phi_right_limit: float
+    def _calculate_p1_p2(
+        self, tenor: float, st: Quote, k: float, ratio: float, phi_right_limit: float
     ) -> tuple[float, float]:
-        log_k = math.log(k * ratio / st)
-        p1_integral = self._p12_integral(log_k, tenor, self._v0, True, phi_right_limit)
-        p2_integral = self._p12_integral(log_k, tenor, self._v0, False, phi_right_limit)
-        return 0.5 + p1_integral / math.pi, 0.5 + p2_integral / math.pi
+        """# C++ parity: ``calculateP1P2`` (cpp:291-313)."""
+        engine = self.forward_ch_f(st, self._v0)
+        log_k = math.log(k * ratio / st.value())
+        integrator = GaussLegendreIntegration(128)
+        p1 = integrator(_p12_integrand(engine, log_k, tenor, True, phi_right_limit))
+        p2 = integrator(_p12_integrand(engine, log_k, tenor, False, phi_right_limit))
+        return 0.5 + p1 / math.pi, 0.5 + p2 / math.pi
 
     def calculate(self) -> None:
+        """# C++ parity: ``AnalyticHestonForwardEuropeanEngine::calculate`` (cpp:141-219)."""
         args = self._arguments
         results = self._results
         assert args.exercise is not None
@@ -195,6 +187,7 @@ class AnalyticHestonForwardEuropeanEngine(
         tenor = expiry_time - reset_time
         moneyness = args.moneyness
 
+        # the strike scales with the forward at the reset date, not with the spot
         expiry_dcf = self._risk_free_rate.discount(expiry_time)
         reset_dcf = self._risk_free_rate.discount(reset_time)
         expiry_dividend_discount = self._dividend_yield.discount(expiry_time)
@@ -214,12 +207,13 @@ class AnalyticHestonForwardEuropeanEngine(
             * math.sqrt(reset_time * max(self._v0, self._theta)),
         )
 
+        s0 = self._s0.value()
         if reset_time <= 1e-3:
-            p1_hat, p2_hat = self._calculate_p1p2(
-                tenor, self._s0.value(), moneyness * self._s0.value(), expiry_ratio, phi_right_limit
+            p1_hat, p2_hat = self._calculate_p1_p2(
+                tenor, SimpleQuote(s0), moneyness * s0, expiry_ratio, phi_right_limit
             )
         else:
-            p1_hat, p2_hat = self._calculate_p1p2_hat(
+            p1_hat, p2_hat = self._calculate_p1_p2_hat(
                 tenor,
                 reset_time,
                 moneyness,
@@ -228,7 +222,6 @@ class AnalyticHestonForwardEuropeanEngine(
                 nu_right_limit,
             )
 
-        s0 = self._s0.value()
         fwd = s0 / expiry_ratio
         if payoff.option_type() == OptionType.Call:
             value = expiry_dcf * (fwd * p1_hat - moneyness * s0 * p2_hat / reset_ratio)
@@ -241,17 +234,23 @@ class AnalyticHestonForwardEuropeanEngine(
             raise LibraryException("unknown option type")
 
         results.value = value
-        results.additional_results["dcf"] = expiry_dcf
-        results.additional_results["qf"] = expiry_dividend_discount
-        results.additional_results["expiryRatio"] = expiry_ratio
-        results.additional_results["resetRatio"] = reset_ratio
-        results.additional_results["moneyness"] = moneyness
-        results.additional_results["s0"] = s0
-        results.additional_results["fwd"] = fwd
-        results.additional_results["resetTime"] = reset_time
-        results.additional_results["expiryTime"] = expiry_time
-        results.additional_results["P1Hat"] = p1_hat
-        results.additional_results["P2Hat"] = p2_hat
+        results.additional_results.update(
+            {
+                "dcf": expiry_dcf,
+                "qf": expiry_dividend_discount,
+                "expiryRatio": expiry_ratio,
+                "resetRatio": reset_ratio,
+                "moneyness": moneyness,
+                "s0": s0,
+                "fwd": fwd,
+                "resetTime": reset_time,
+                "expiryTime": expiry_time,
+                "P1Hat": p1_hat,
+                "P2Hat": p2_hat,
+                "phiRightLimit": phi_right_limit,
+                "nuRightLimit": nu_right_limit,
+            }
+        )
 
 
 __all__ = ["AnalyticHestonForwardEuropeanEngine"]

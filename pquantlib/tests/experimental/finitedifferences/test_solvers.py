@@ -13,9 +13,8 @@ cross-validated end to end through the two engines that use them, in
 contract — that ``value_at`` runs, that it is lazy, and that ``n < 3`` is
 rejected.
 
-``FdmSimple2dExtOUSolver`` and ``FdmSimple3dExtOUJumpSolver`` are still
-carve-outs whose ``value_at`` raises ``NotImplementedError``; their tests
-below cover that error path.
+``FdmSimple2dExtOUSolver`` and ``FdmSimple3dExtOUJumpSolver`` are compared
+with C++ in ``test_fd_ext_ou_engines.py``.
 """
 
 from __future__ import annotations
@@ -29,12 +28,6 @@ from pquantlib.experimental.finitedifferences.fdm_ext_ou_jump_solver import (
 )
 from pquantlib.experimental.finitedifferences.fdm_kluge_ext_ou_solver import (
     FdmKlugeExtOUSolver,
-)
-from pquantlib.experimental.finitedifferences.fdm_simple_2d_ext_ou_solver import (
-    FdmSimple2dExtOUSolver,
-)
-from pquantlib.experimental.finitedifferences.fdm_simple_3d_ext_ou_jump_solver import (
-    FdmSimple3dExtOUJumpSolver,
 )
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
@@ -139,36 +132,3 @@ def test_fdm_kluge_ext_ou_solver_rejects_n_below_3() -> None:
         FdmKlugeExtOUSolver(
             kluge_ext_ou, _make_r_ts(), _desc(_make_3d_mesher()), None, 2
         )
-
-
-def test_fdm_simple_2d_ext_ou_solver_value_at_raises() -> None:
-    """value_at raises NotImplementedError."""
-    process = ExtendedOrnsteinUhlenbeckProcess(1.0, 0.3, 0.0, lambda _t: 0.0)
-    solver = FdmSimple2dExtOUSolver(
-        process=process,
-        r_ts=_make_r_ts(),
-        mesher=_make_2d_mesher(),
-        condition=None,
-        calculator=_trivial_calc,
-        maturity=0.25,
-        time_steps=10,
-    )
-    with pytest.raises(NotImplementedError):
-        solver.value_at(0.0, 0.0)
-
-
-def test_fdm_simple_3d_ext_ou_jump_solver_value_at_raises() -> None:
-    """value_at raises NotImplementedError."""
-    ou = ExtendedOrnsteinUhlenbeckProcess(1.0, 0.3, 0.0, lambda _t: 0.0)
-    kluge = ExtOUWithJumpsProcess(ou, 0.0, 4.0, 2.0, 4.0)
-    solver = FdmSimple3dExtOUJumpSolver(
-        process=kluge,
-        r_ts=_make_r_ts(),
-        mesher=_make_3d_mesher(),
-        condition=None,
-        calculator=_trivial_calc,
-        maturity=0.25,
-        time_steps=10,
-    )
-    with pytest.raises(NotImplementedError):
-        solver.value_at(0.0, 0.0, 0.0)

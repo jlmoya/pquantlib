@@ -285,7 +285,7 @@ def test_engine_rejects_non_european(setup: tuple[HestonModel, Date]) -> None:
     )
     option = VanillaOption(payoff, exercise)
     option.set_pricing_engine(engine)
-    with pytest.raises(LibraryException, match="not a European option"):
+    with pytest.raises(LibraryException, match="not an European option"):
         option.npv()
 
 

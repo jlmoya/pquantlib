@@ -6,6 +6,7 @@ Reference:    migration-harness/references/v143/math/modifiedbessel.json
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -80,3 +81,31 @@ def test_exact_values(nu: float, x: float, expected_i: float, expected_k: float)
     tolerance_ = 5e4 * 2.220446049250313e-16
     assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * abs(expected_i)
     assert abs(modified_bessel_k(nu, x) - expected_k) <= tolerance_ * max(expected_i, expected_k)
+
+
+_FAR: dict[str, Any] = reference_reader.load("v143/math/besseloverflow")
+
+
+def _check_far(actual: float, expected: float | str | None, name: str) -> None:
+    if expected is None:
+        assert math.isnan(actual), name
+    elif isinstance(expected, str):
+        assert actual == float(expected), name
+    elif expected == 0.0:
+        assert actual == 0.0, name
+    else:
+        tolerance.tight(actual / expected, 1.0, reason=name)
+
+
+@pytest.mark.parametrize("case", _FAR["real"], ids=lambda c: f"{c['nu']}, {c['x']}")
+def test_real_argument_whose_exponential_overflows(case: dict[str, Any]) -> None:
+    for name, function in _FUNCTIONS.items():
+        _check_far(function(case["nu"], float(case["x"])), case[name], name)
+
+
+@pytest.mark.parametrize("case", _FAR["complex"], ids=lambda c: f"{c['nu']}, {c['x']}")
+def test_complex_argument_whose_exponential_overflows(case: dict[str, Any]) -> None:
+    for name, function in _FUNCTIONS.items():
+        actual = function(case["nu"], complex(*case["x"]))
+        _check_far(actual.real, case[name][0], name)
+        _check_far(actual.imag, case[name][1], name)

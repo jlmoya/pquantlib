@@ -24,14 +24,13 @@ at, so the loop is transcribed.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product, norm2
 
 #: ``Array -> Array`` operator; C++ ``BiCGstab::MatrixMult``.
 type MatrixMult = Callable[[Array], Array]
@@ -47,24 +46,6 @@ class BiCGStabResult:
     iterations: int
     error: float
     x: Array
-
-
-def _dot(v1: Array, v2: Array) -> float:
-    """``DotProduct`` — sequential accumulation, as ``std::inner_product``.
-
-    # C++ parity: ql/math/array.hpp:541-546.
-    """
-    return float(np.dot(v1, v2))
-
-
-def _norm2(v: Array) -> float:
-    """``Norm2`` — ``sqrt(DotProduct(v, v))``.
-
-    # C++ parity: ql/math/array.hpp:548-550. Deliberately not
-    # ``numpy.linalg.norm``, which rescales to avoid overflow and therefore
-    # rounds differently.
-    """
-    return math.sqrt(_dot(v, v))
 
 
 class BiCGstab:
@@ -106,7 +87,7 @@ class BiCGstab:
                 ``QL_REQUIRE``\\ s).
         """
         b_arr = np.asarray(b, dtype=np.float64)
-        bnorm2 = _norm2(b_arr)
+        bnorm2 = norm2(b_arr)
         if bnorm2 == 0.0:
             return BiCGStabResult(iterations=0, error=0.0, x=b_arr.astype(np.float64, copy=True))
 
@@ -123,11 +104,11 @@ class BiCGstab:
         omega = 1.0
         rho_tld = 1.0
         alpha = 0.0
-        error = _norm2(r) / bnorm2
+        error = norm2(r) / bnorm2
 
         i = 0
         while i < self._max_iter and error >= self._rel_tol:
-            rho = _dot(r_tld, r)
+            rho = dot_product(r_tld, r)
             if rho == 0.0 or omega == 0.0:
                 break
 
@@ -140,21 +121,21 @@ class BiCGstab:
             p_tld = p if self._m is None else self._m(p)
             v = self._a(p_tld)
 
-            alpha = rho / _dot(r_tld, v)
+            alpha = rho / dot_product(r_tld, v)
             s = r - alpha * v
-            if _norm2(s) < self._rel_tol * bnorm2:
+            if norm2(s) < self._rel_tol * bnorm2:
                 x = x + alpha * p_tld
-                error = _norm2(s) / bnorm2
+                error = norm2(s) / bnorm2
                 break
 
             s_tld = s if self._m is None else self._m(s)
             t = self._a(s_tld)
-            omega = _dot(t, s) / _dot(t, t)
+            omega = dot_product(t, s) / dot_product(t, t)
             # C++ ``x += alpha*pTld + omega*sTld`` forms the bracketed sum
             # first; the parentheses are load-bearing for the rounding.
             x = x + (alpha * p_tld + omega * s_tld)
             r = s - omega * t
-            error = _norm2(r) / bnorm2
+            error = norm2(r) / bnorm2
             rho_tld = rho
             i += 1
 

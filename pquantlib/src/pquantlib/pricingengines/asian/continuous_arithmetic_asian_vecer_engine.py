@@ -1,44 +1,22 @@
 """ContinuousArithmeticAsianVecerEngine — Vecer 2001 PDE engine.
 
-# C++ parity:
-# ql/experimental/exoticoptions/continuousarithmeticasianvecerengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/exoticoptions/continuousarithmeticasianvecerengine.{hpp,cpp} (v1.43).
 
-Vecer 2001 PDE for continuously-averaged arithmetic Asian options.
-Reduces the 2-dimensional PDE (S, A) to a single-state PDE in
-``z = A/(S*scale)`` by changing variables; then time-marches a
-Crank-Nicolson scheme with Neumann (delta=1) boundary at the upper
-edge and Dirichlet (=0) at the lower edge.
+A change of variables turns the equation in the spot and the average into one
+with a single state. Crank-Nicolson steps solve it. The value is zero at the
+lower end of the grid and has the slope one at the upper end.
 
-Reference: J. Vecer, "A new PDE approach for pricing arithmetic
-average Asian options", Journal of Computational Finance 4(4), 2001.
+Only averages that have not started yet are supported.
 
-Divergences from C++:
-
-* The C++ engine uses ``QuantLib::TridiagonalOperator``;
-  the Python port uses ``scipy.linalg.solve_banded`` for the
-  implicit step. The explicit step is a direct numpy matvec on a
-  tridiagonal structure.
-* Boundary conditions are applied identically: u[0] = 0 (Dirichlet
-  at lower edge), u[N] = u[N-1] + h (Neumann delta = 1 at upper
-  edge).
-
-Limitations (mirrors C++):
-
-* Only unseasoned options (``start_date >= today``) are supported;
-  the seasoned branch raises.
-* Only ``Arithmetic`` averaging + European exercise.
-* Call-Put parity is applied after the call price is computed.
+Reference: J. Vecer, "A new PDE approach for pricing arithmetic average Asian
+options", Journal of Computational Finance 4(4), 2001.
 """
 
 from __future__ import annotations
 
 import math
-from typing import Any, cast
 
 import numpy as np
-import numpy.typing as npt
-from scipy.linalg import solve_banded  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
@@ -48,6 +26,9 @@ from pquantlib.instruments.asian_option import (
 )
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math.array import Array
+from pquantlib.methods.finitedifferences.tridiagonal_operator import TridiagonalOperator
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.vanilla.analytic_european_engine import (
@@ -121,7 +102,7 @@ class ContinuousArithmeticAsianVecerEngine(
         process.register_with(self)
         current_average.register_with(self)
 
-    def calculate(self) -> None:  # noqa: PLR0915  (faithful C++ port — Vecer PDE engine is one long routine)
+    def calculate(self) -> None:  # noqa: PLR0915 — one C++ function
         """Run the Vecer PDE.
 
         # C++ parity:
@@ -156,9 +137,7 @@ class ContinuousArithmeticAsianVecerEngine(
             "strike (0 for vecer fixed strike asian)  not on Grid",
         )
 
-        sigma = self._process.black_volatility().black_vol(
-            maturity, x_strike
-        )
+        sigma = self._process.black_volatility().black_vol(maturity, x_strike)
         r = self._process.risk_free_rate().zero_rate(
             maturity, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
@@ -166,7 +145,7 @@ class ContinuousArithmeticAsianVecerEngine(
             maturity, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
 
-        today = self._process.risk_free_rate().reference_date()
+        today = ObservableSettings().evaluation_date_or_today()
         qassert.require(
             self._start_date >= today, "Seasoned Asian not yet implemented"
         )
@@ -194,34 +173,47 @@ class ContinuousArithmeticAsianVecerEngine(
         )
 
         n = self._asset_steps
-        h = (self._z_max - self._z_min) / float(n)  # space step
-        k = t / float(self._time_steps)  # time step
-
+        h = (self._z_max - self._z_min) / n  # space step
+        k = t / self._time_steps  # time step
+        s_vec = np.array([self._z_min + i * h for i in range(n + 1)], dtype=np.float64)
         sigma2 = sigma * sigma
+        identity = TridiagonalOperator.identity(n + 1)
 
-        s_vec = np.array(
-            [self._z_min + i * h for i in range(n + 1)], dtype=np.float64
-        )
+        def vecer_operator(time: float) -> TridiagonalOperator:
+            """The second derivative times ``0.5 * sigma^2 * vecerTerm^2``; the first and the last row are zero."""
+            hedge = math.exp(-q * time) * _cont_strategy(time, t1, t2, q, r)
+            gamma_op = TridiagonalOperator(n + 1)
+            for i in range(1, n):
+                vecer_term = float(s_vec[i]) - hedge
+                factor = 0.5 * sigma2 * vecer_term * vecer_term
+                gamma_op.set_mid_row(
+                    i, factor * (1 / (h * h)), factor * (-2 / (h * h)), factor * (1 / (h * h))
+                )
+            return gamma_op
 
-        # Initial condition: u(z, T) = max(z, 0) (call payoff in
-        # the transformed variable; put recovered via parity).
-        u: npt.NDArray[np.float64] = np.maximum(s_vec, 0.0)
-
-        # Time loop (backwards in C++ but the C++ engine indexes
-        # j=1..M corresponding to t = T - j*k).
+        # the payoff of a call; a put follows from the parity below
+        u: Array = np.maximum(s_vec, 0.0)
         for j in range(1, self._time_steps + 1):
-            # --- explicit part: u <- (I + (1-theta)*k*L) u with
-            #     L = 0.5 * sigma^2 * vecer_term^2 * d2/dz2 (centred,
-            #     coeff 1/h^2) plus Dirichlet/Neumann at the edges.
-            if theta != 1.0:
-                u = self._explicit_step(u, s_vec, h, k, theta, sigma2, q, r, t, t1, t2, j - 1, n)
-            # --- implicit part: solve (I - theta*k*L) u_new = rhs
-            if theta != 0.0:
-                u = self._implicit_step(u, s_vec, h, k, theta, sigma2, q, r, t, t1, t2, j, n)
+            explicit_part = identity.add(
+                vecer_operator(t - (j - 1) * k).multiply((1 - theta) * k)
+            )
+            explicit_part.set_first_row(1.0, 0.0)
+            explicit_part.set_last_row(-1.0, 1.0)
+            u = explicit_part.apply_to(u)
+            u[n] = u[n - 1] + h
+            u[0] = 0.0
+
+            implicit_part = identity.subtract(vecer_operator(t - j * k).multiply(theta * k))
+            implicit_part.set_first_row(1.0, 0.0)
+            implicit_part.set_last_row(-1.0, 1.0)
+            rhs = u.copy()
+            rhs[0] = 0.0
+            rhs[n] = h
+            u = implicit_part.solve_for(rhs)
 
         # Linear interpolate at z_0.
         lower_i = math.floor((z_0 - self._z_min) / h)
-        pv = u[lower_i] + (u[lower_i + 1] - u[lower_i]) * (z_0 - s_vec[lower_i]) / h
+        pv = float(u[lower_i] + (u[lower_i + 1] - u[lower_i]) * (z_0 - s_vec[lower_i]) / h)
 
         results.value = s_0 * pv
 
@@ -238,98 +230,6 @@ class ContinuousArithmeticAsianVecerEngine(
             asian_forward = math.exp(-r * t2) * (expected_average - x_strike)
             assert results.value is not None
             results.value = results.value - asian_forward
-
-    @staticmethod
-    def _explicit_step(
-        u: npt.NDArray[np.float64],
-        s_vec: npt.NDArray[np.float64],
-        h: float,
-        k: float,
-        theta: float,
-        sigma2: float,
-        q: float,
-        r: float,
-        t: float,
-        t1: float,
-        t2: float,
-        j_idx: int,
-        n: int,
-    ) -> npt.NDArray[np.float64]:
-        """Explicit Crank-Nicolson half-step.
-
-        # C++ parity: anonymous explicit_part TridiagonalOperator
-        # block inside ``calculate``.
-        """
-        # Lower / diag / upper of the implicit-scaling matrix L:
-        #   diag[i] = -2/h^2 * coeff[i]
-        #   off[i]  = 1/h^2 * coeff[i]
-        # where coeff[i] = 0.5 * sigma^2 * vecer_term^2.
-        coeff = np.zeros_like(u)
-        for i in range(1, n):
-            vt = s_vec[i] - math.exp(-q * (t - j_idx * k)) * _cont_strategy(
-                t - j_idx * k, t1, t2, q, r
-            )
-            coeff[i] = 0.5 * sigma2 * vt * vt
-
-        # (I + (1-theta)*k * L) u, with row 0 = identity, row N = -1, +1.
-        new_u = u.copy()
-        scale = (1.0 - theta) * k / (h * h)
-        for i in range(1, n):
-            new_u[i] = u[i] + scale * coeff[i] * (u[i + 1] - 2.0 * u[i] + u[i - 1])
-        # First row identity → new_u[0] = u[0]; lock to Dirichlet=0 below.
-        new_u[0] = 0.0
-        # Last row: applyTo with (-1, 1, 0) on the last row of (1-theta)*k*L
-        # but the C++ also lock the Neumann BC after applying:
-        new_u[n] = new_u[n - 1] + h
-        return new_u
-
-    @staticmethod
-    def _implicit_step(
-        u: npt.NDArray[np.float64],
-        s_vec: npt.NDArray[np.float64],
-        h: float,
-        k: float,
-        theta: float,
-        sigma2: float,
-        q: float,
-        r: float,
-        t: float,
-        t1: float,
-        t2: float,
-        j_idx: int,
-        n: int,
-    ) -> npt.NDArray[np.float64]:
-        """Implicit Crank-Nicolson half-step.
-
-        # C++ parity: anonymous implicit_part TridiagonalOperator
-        # block + solveFor inside ``calculate``.
-        """
-        # Assemble banded form for solve_banded(l=1, u=1).
-        ab = np.zeros((3, n + 1), dtype=np.float64)
-        rhs = u.copy()
-        rhs[0] = 0.0  # Lower BC.
-        rhs[n] = h  # Upper BC (Neumann delta=1).
-
-        coeff_scale = theta * k / (h * h)
-        for i in range(1, n):
-            vt = s_vec[i] - math.exp(-q * (t - j_idx * k)) * _cont_strategy(
-                t - j_idx * k, t1, t2, q, r
-            )
-            coeff = 0.5 * sigma2 * vt * vt
-            # Tridiagonal row of (I - theta*k*L):
-            #   -coeff*1/h^2 (lower) | 1 + 2*coeff/h^2 (diag) | -coeff/h^2 (upper)
-            ab[0, i + 1] = -coeff_scale * coeff  # superdiag entry at column i+1
-            ab[1, i] = 1.0 + 2.0 * coeff_scale * coeff  # diag at column i
-            ab[2, i - 1] = -coeff_scale * coeff  # subdiag entry at column i-1
-        # First row: 1.0 * u[0] = rhs[0] = 0.
-        ab[1, 0] = 1.0
-        # Last row: -u[N-1] + u[N] = rhs[N] = h (Neumann).
-        ab[1, n] = 1.0
-        ab[2, n - 1] = -1.0
-
-        # scipy.linalg.solve_banded handles tridiagonal systems.
-        result = cast("Any", solve_banded((1, 1), ab, rhs))
-        return np.asarray(result, dtype=np.float64)
 
     def update(self) -> None:
         self.notify_observers()

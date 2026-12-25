@@ -61,6 +61,7 @@ from pquantlib import qassert
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
+from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 from pquantlib.pricingengines.vanilla.analytic_heston_engine import Integration
 from pquantlib.pricingengines.vanilla.analytic_heston_hull_white_engine import (
     AnalyticHestonHullWhiteEngine,
@@ -132,7 +133,7 @@ class _FjHelper:
         """# C++ parity: ``Fj_Helper::LambdaApprox`` at analytich1hwengine.cpp:78-81."""
         c = self._c(t)
         lam = self._lambda_of_t(t)
-        return math.sqrt(c * (lam - 1.0) + c * self._d * (1.0 + 1.0 / (2.0 * (self._d + lam))))
+        return sqrt(c * (lam - 1.0) + c * self._d * (1.0 + 1.0 / (2.0 * (self._d + lam))))
 
     def _lambda_exact(self, t: float) -> float:
         """``E[sqrt(v_t)]`` as a truncated hypergeometric series.
@@ -183,7 +184,9 @@ class _FjHelper:
         if 8.0 * kappa * theta / gamma2 > 1.0:
             a = math.sqrt(theta - gamma2 / (8.0 * kappa))
             b = math.sqrt(v0) - a
-            c = -math.log((self._lambda_approx(1.0) - a) / b)
+            # The fit does not exist for all parameters. Then this is the logarithm of a negative
+            # number, and the price is NaN as in C++.
+            c = -log(div(self._lambda_approx(1.0) - a, b))
         else:
             a = math.sqrt(gamma2 / (2.0 * kappa)) * math.exp(
                 GammaFunction.log_value(0.5 * (d + 1.0))
@@ -193,7 +196,7 @@ class _FjHelper:
             t2 = 1.0 / kappa
             lambda_t1 = math.sqrt(v0)
             lambda_t2 = self._lambda_exact(t2)
-            c = math.log((lambda_t2 - a) / (lambda_t1 - a)) / (t1 - t2)
+            c = log(div(lambda_t2 - a, lambda_t1 - a)) / (t1 - t2)
             b = math.exp(c * t1) * (lambda_t1 - a)
 
         i4 = (

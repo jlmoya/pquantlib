@@ -21,12 +21,14 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.equity.heston_slv_mc_model import HestonSLVMCModel
+from pquantlib.models.marketmodels.browniangenerators.mt_brownian_generator import (
+    MTBrownianGeneratorFactory,
+)
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
@@ -74,11 +76,11 @@ def _build_model(*, n_paths: int = 2048, n_bins: int = 21) -> HestonSLVMCModel:
     return HestonSLVMCModel(
         local_vol=local_vol,
         heston_model=heston_model,
+        brownian_generator_factory=MTBrownianGeneratorFactory(42),
         end_date=ref + 365,
         time_steps_per_year=20,  # coarse for test speed
         n_bins=n_bins,
         calibration_paths=n_paths,
-        rng=np.random.default_rng(seed=42),
     )
 
 
@@ -143,3 +145,12 @@ def test_leverage_function_is_cached(mc_model: HestonSLVMCModel) -> None:
     lev1 = mc_model.leverage_function()
     lev2 = mc_model.leverage_function()
     assert lev1 is lev2
+
+
+def test_a_new_spot_starts_the_calibration_again(mc_model: HestonSLVMCModel) -> None:
+    """C++ registers the model with the Heston model, which observes the spot."""
+    before = mc_model.leverage_function()
+    spot = mc_model.heston_process().s0()
+    assert isinstance(spot, SimpleQuote)
+    spot.set_value(101.0)
+    assert mc_model.leverage_function() is not before

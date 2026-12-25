@@ -1,81 +1,68 @@
-"""FdmSimple3dExtOUJumpSolver — 3-D ExtOU + jump FD solver.
+"""FdmSimple3dExtOUJumpSolver — solver for swing options on the Kluge process.
 
-# C++ parity: ql/experimental/finitedifferences/fdmsimple3dextoujumpsolver.hpp
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmsimple3dextoujumpsolver.hpp (v1.43).
 
-Used to price simple swing options whose underlying is a Kluge
-ExtOU + jump (electricity) process embedded in a 3-D mesh (e.g.,
-(x, y, time)). The C++ class wraps ``Fdm3DimSolver`` with an
-``FdmExtOUJumpOp``.
-
-**Carve-out (Phase 11 W5-A):** the 3-D backward FDM solver is
-deferred; see ``fdm_ext_ou_jump_solver.py`` for the rationale.
+The first two directions are the process, the third one a state that only the step conditions change.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import final
 
+from pquantlib.experimental.finitedifferences.fdm_ext_ou_jump_op import FdmExtOUJumpOp
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
-from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
-from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
-    FdmLinearOpIterator,
-)
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
-from pquantlib.methods.finitedifferences.step_conditions.fdm_step_condition_composite import (
-    FdmStepConditionComposite,
-)
+from pquantlib.methods.finitedifferences.solvers.fdm_3dim_solver import Fdm3DimSolver
+from pquantlib.methods.finitedifferences.solvers.fdm_solver_desc import FdmSolverDesc
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
-InnerValueCalculator = Callable[[FdmLinearOpIterator, float], float]
+#: # C++ parity: the literal 32 at fdmsimple3dextoujumpsolver.hpp:61.
+_INTEGRO_INTEGRATION_ORDER = 32
 
 
 @final
-class FdmSimple3dExtOUJumpSolver:
-    """Simple 3-D backward FD solver for the Kluge ExtOU + jump op.
+class FdmSimple3dExtOUJumpSolver(LazyObject):
+    """Backward FD solver for the operator of the Kluge process and one more state.
 
     # C++ parity: ``class FdmSimple3dExtOUJumpSolver : public LazyObject``.
-
-    **Carve-out:** runtime ``value_at`` requires the multi-D
-    backward FDM framework (deferred).
     """
 
     def __init__(
         self,
         process: ExtOUWithJumpsProcess,
         r_ts: YieldTermStructure,
-        mesher: FdmMesher,
-        condition: FdmStepConditionComposite | None,
-        calculator: InnerValueCalculator,
-        maturity: float,
-        time_steps: int,
-        damping_steps: int = 0,
+        solver_desc: FdmSolverDesc,
         scheme_desc: FdmSchemeDesc | None = None,
     ) -> None:
+        super().__init__()
         self._process: ExtOUWithJumpsProcess = process
         self._r_ts: YieldTermStructure = r_ts
-        self._mesher: FdmMesher = mesher
-        self._condition: FdmStepConditionComposite | None = condition
-        self._calculator: InnerValueCalculator = calculator
-        self._maturity: float = maturity
-        self._time_steps: int = time_steps
-        self._damping_steps: int = damping_steps
-        self._scheme_desc: FdmSchemeDesc | None = scheme_desc
+        self._solver_desc: FdmSolverDesc = solver_desc
+        # C++ default argument: FdmSchemeDesc::Hundsdorfer().
+        self._scheme_desc: FdmSchemeDesc = (
+            scheme_desc if scheme_desc is not None else FdmSchemeDesc.hundsdorfer()
+        )
+        self._solver: Fdm3DimSolver | None = None
+        # C++ registers with the process. Here it is an immutable value, not an Observable.
+
+    def _perform_calculations(self) -> None:
+        """# C++ parity: ``FdmSimple3dExtOUJumpSolver::performCalculations``."""
+        op = FdmExtOUJumpOp(
+            self._solver_desc.mesher, self._process, self._r_ts, _INTEGRO_INTEGRATION_ORDER
+        )
+        self._solver = Fdm3DimSolver(self._solver_desc, self._scheme_desc, op)
 
     def value_at(self, x: float, y: float, z: float) -> float:
-        """Interpolate the rolled-back value at (x, y, z).
+        """Interpolate the rolled-back value at ``(x, y, z)``.
 
         # C++ parity: ``FdmSimple3dExtOUJumpSolver::valueAt``.
-
-        **Carve-out:** raises ``NotImplementedError``.
         """
-        raise NotImplementedError(
-            "FdmSimple3dExtOUJumpSolver.value_at requires the 3-D backward FDM "
-            "framework which is deferred to a follow-up Phase 11 cluster."
-        )
+        self.calculate()
+        assert self._solver is not None
+        return self._solver.interpolate_at(x, y, z)
 
 
 __all__ = ["FdmSimple3dExtOUJumpSolver"]

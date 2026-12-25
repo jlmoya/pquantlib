@@ -1,98 +1,178 @@
-"""FdSimpleExtOUStorageEngine — FD engine for ExtOU storage options.
+"""FdSimpleExtOUStorageEngine — finite-difference engine for storage options on an extended OU process.
 
-# C++ parity:
-# ql/experimental/finitedifferences/fdsimpleextoustorageengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdsimpleextoustorageengine.{hpp,cpp} (v1.43).
 
-The C++ engine prices a :class:`VanillaStorageOption` under an
-Extended Ornstein-Uhlenbeck (ExtOU) price process by solving a 2-D
-finite-difference grid (log-spot + storage-level) with:
-
-* an x-axis mesher built from the ExtOU process at maturity,
-* a y-axis "storage" mesher (elevator-style for ``y_grid is None``,
-  uniform otherwise),
-* a ``FdmSimpleStorageCondition`` Bermudan step condition that
-  enforces the change-rate cap per exercise instant.
-
-The full FD solver wires this through ``FdmSimple2dExtOUSolver`` — a
-2-D backward-induction solver under the ``FdmKlugeExtOUOp`` linear
-operator family that does **not yet exist** in pquantlib.
-
-**W5-B scaffold scope.** The constructor is fully wired (signature
-matches C++, dependencies are accepted via process Protocol stubs and
-yield curve) so the engine can be instantiated and observed by other
-clusters. :meth:`calculate` raises :class:`NotImplementedError`
-referencing the ExtOU FD operator dependency — that dependency lands
-in the **W5-A** cluster (or whichever subagent owns
-``FdmExtendedOrnsteinUhlenbeckOp``).
+Two axes: the logarithm of the price, and the volume in the storage. Without ``y_grid`` the volumes are those that can
+be reached from an empty or a full storage; with it they are equidistant.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
+from typing import final
 
-from pquantlib.experimental.finitedifferences.process_protocols import (
-    ExtendedOrnsteinUhlenbeckProcessProtocol,
+from pquantlib import qassert
+from pquantlib.exercise import Exercise
+from pquantlib.experimental.finitedifferences.fdm_exp_ext_ou_inner_value_calculator import (
+    FdmExpExtOUInnerValueCalculator,
+)
+from pquantlib.experimental.finitedifferences.fdm_exp_ext_ou_inner_value_calculator import (
+    Shape as InnerValueShape,
+)
+from pquantlib.experimental.finitedifferences.fdm_simple_2d_ext_ou_solver import (
+    FdmSimple2dExtOUSolver,
 )
 from pquantlib.experimental.finitedifferences.vanilla_storage_option import (
     VanillaStorageOptionArguments,
 )
-from pquantlib.instruments.instrument import InstrumentResults
+from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
+    ExtendedOrnsteinUhlenbeckProcess,
+)
+from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math.closeness import close_enough
+from pquantlib.methods.finitedifferences.meshers.fdm_1d_mesher import Fdm1dMesher
+from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import (
+    FdmMesherComposite,
+)
+from pquantlib.methods.finitedifferences.meshers.fdm_simple_process_1d_mesher import (
+    FdmSimpleProcess1dMesher,
+)
+from pquantlib.methods.finitedifferences.meshers.predefined_1d_mesher import (
+    Predefined1dMesher,
+)
+from pquantlib.methods.finitedifferences.meshers.uniform_1d_mesher import Uniform1dMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
+    FdmLinearOpIterator,
+)
+from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
+from pquantlib.methods.finitedifferences.solvers.fdm_solver_desc import FdmSolverDesc
+from pquantlib.methods.finitedifferences.step_conditions.fdm_simple_storage_condition import (
+    FdmSimpleStorageCondition,
+)
+from pquantlib.methods.finitedifferences.step_conditions.fdm_step_condition_composite import (
+    FdmStepConditionComposite,
+)
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
-# C++ parity: ``typedef std::vector<std::pair<Time, Real>> Shape;``.
-type Shape = Sequence[tuple[float, float]]
+#: # C++ parity: ``typedef std::vector<std::pair<Time, Real>> Shape;``.
+Shape = InnerValueShape
 
 
+def _distinct(values: Sequence[float]) -> list[float]:
+    """The values in order, without those that are close to an earlier one.
+
+    # C++ parity: a ``std::set`` with the comparator ``LessButNotCloseEnough``.
+    """
+    distinct: list[float] = []
+    for value in values:
+        if not any(close_enough(value, d, 100) for d in distinct):
+            distinct.append(value)
+    return sorted(distinct)
+
+
+@final
 class FdSimpleExtOUStorageEngine(
-    GenericEngine[VanillaStorageOptionArguments, InstrumentResults]
+    GenericEngine[VanillaStorageOptionArguments, OneAssetOptionResults]
 ):
-    """FD engine for simple ExtOU storage options.
+    """Finite-difference engine for simple storage options on an extended OU process.
 
     # C++ parity: ``class FdSimpleExtOUStorageEngine : public
-    # GenericEngine<VanillaStorageOption::arguments,
-    #               VanillaStorageOption::results>``.
-
-    Constructor accepts the full C++ signature; :meth:`calculate`
-    raises :class:`NotImplementedError` until the ExtOU FD operator
-    cluster lands (W5-A or later).
+    # GenericEngine<VanillaStorageOption::arguments, VanillaStorageOption::results>``.
     """
 
     def __init__(
         self,
-        process: ExtendedOrnsteinUhlenbeckProcessProtocol,
+        process: ExtendedOrnsteinUhlenbeckProcess,
         r_ts: YieldTermStructure,
         t_grid: int = 50,
         x_grid: int = 100,
         y_grid: int | None = None,
         shape: Shape | None = None,
-        # C++ ``FdmSchemeDesc`` defaults to ``Douglas()``. The Python
-        # port stores the scheme descriptor as an opaque object since
-        # the actual scheme dispatch lives in W5-A's FD operator
-        # cluster. ``None`` means "use the C++ default".
-        scheme_desc: object | None = None,
+        scheme_desc: FdmSchemeDesc | None = None,
     ) -> None:
-        super().__init__(VanillaStorageOptionArguments(), InstrumentResults())
-        self._process: ExtendedOrnsteinUhlenbeckProcessProtocol = process
+        super().__init__(VanillaStorageOptionArguments(), OneAssetOptionResults())
+        self._process: ExtendedOrnsteinUhlenbeckProcess = process
         self._r_ts: YieldTermStructure = r_ts
-        self._t_grid: int = int(t_grid)
-        self._x_grid: int = int(x_grid)
+        self._t_grid: int = t_grid
+        self._x_grid: int = x_grid
         self._y_grid: int | None = y_grid
         self._shape: Shape | None = shape
-        self._scheme_desc: object | None = scheme_desc
+        # C++ default argument: FdmSchemeDesc::Douglas().
+        self._scheme_desc: FdmSchemeDesc = (
+            scheme_desc if scheme_desc is not None else FdmSchemeDesc.douglas()
+        )
+
+    def _storage_mesher(self, capacity: float, change_rate: float) -> Fdm1dMesher:
+        if self._y_grid is not None:
+            return Uniform1dMesher(0.0, capacity, self._y_grid)
+        values = [capacity]
+        level = 0.0
+        while level <= capacity:
+            values.extend((level, capacity - level))
+            level += change_rate
+        return Predefined1dMesher(_distinct(values))
 
     def calculate(self) -> None:
-        """Run the 2-D ExtOU FD backward sweep.
+        """# C++ parity: ``FdSimpleExtOUStorageEngine::calculate`` (cpp:79-177)."""
+        args = self._arguments
+        exercise = args.exercise
+        assert exercise is not None
+        assert args.capacity is not None
+        assert args.load is not None
+        assert args.change_rate is not None
 
-        # C++ parity: ``FdSimpleExtOUStorageEngine::calculate``.
-        Currently deferred — depends on ``FdmExtendedOrnsteinUhlenbeck
-        Op`` and ``FdmSimple2dExtOUSolver`` (W5-A scope).
-        """
-        raise NotImplementedError(
-            "FdSimpleExtOUStorageEngine.calculate depends on the ExtOU FD "
-            "operator cluster (W5-A). Tracked as a Phase 11 W5 carve-out."
+        # 1. Exercise
+        qassert.require(
+            exercise.type() == Exercise.Type.Bermudan, "Bermudan exercise supported only"
         )
+
+        # 2. Mesher
+        day_counter = self._r_ts.day_counter()
+        reference_date = self._r_ts.reference_date()
+        maturity = day_counter.year_fraction(reference_date, exercise.last_date())
+        mesher = FdmMesherComposite(
+            FdmSimpleProcess1dMesher(self._x_grid, self._process, maturity),
+            self._storage_mesher(args.capacity, args.change_rate),
+        )
+
+        # 3. Calculator
+        def storage_value(iterator: FdmLinearOpIterator, t: float) -> float:
+            """# C++ parity: ``FdmStorageValue`` (cpp:46-64)."""
+            del t
+            return math.exp(mesher.location(iterator, 0)) * mesher.location(iterator, 1)
+
+        # 4. Step conditions
+        exercise_times: list[float] = []
+        for date in exercise.dates():
+            t = day_counter.year_fraction(reference_date, date)
+            qassert.require(t >= 0.0, "exercise dates must not contain past date")
+            exercise_times.append(t)
+        underlying = FdmExpExtOUInnerValueCalculator(
+            PlainVanillaPayoff(OptionType.Call, 0.0), mesher, self._shape
+        )
+        conditions = FdmStepConditionComposite(
+            [exercise_times],
+            [FdmSimpleStorageCondition(exercise_times, mesher, underlying, args.change_rate)],
+        )
+
+        # 5. No boundary conditions. 6. Solver
+        solver = FdmSimple2dExtOUSolver(
+            self._process,
+            self._r_ts,
+            FdmSolverDesc(
+                mesher=mesher,
+                condition=conditions,
+                calculator=storage_value,
+                maturity=maturity,
+                time_steps=self._t_grid,
+                damping_steps=0,
+            ),
+            self._scheme_desc,
+        )
+        self._results.value = solver.value_at(self._process.x0(), args.load)
 
 
 __all__ = ["FdSimpleExtOUStorageEngine", "Shape"]

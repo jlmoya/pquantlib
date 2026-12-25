@@ -3,61 +3,13 @@
 Reference: ``migration-harness/references/v143/methods/greens.json``, emitted by
 ``v143_methods_greens_probe``.
 
-``HestonProcess.pdf`` is pinned first and on its own, because
-``FdmHestonGreensFct``'s ``SemiAnalytical`` algorithm is nothing but a call to
-it; separating them attributes any discrepancy in the Broadie-Kaya
-characteristic function (a modified Bessel of complex argument, a 128-point
-Gauss-Laguerre rule and a Cornish-Fisher tail bound) to the right class. That
-method was previously a documented carve-out in ``heston_process.py``
-("not ported — they require modified Bessel functions + Gauss-Laguerre
-quadrature + non-central chi-square inversion"); it is ported here because
-``FdmHestonGreensFct`` cannot be completed without it.
-
-**Short-horizon regime — an UNRESOLVED divergence, recorded not hidden.**
-C++'s own ``HestonProcess::pdf`` breaks down below about half a year: swept
-over ``sigma`` in {0.4, 0.2, 0.1} and ``rho`` in {-0.75, -0.3, 0} it returns
-``NaN`` at ``t = 0.25`` for every combination, and at ``t = 0.1`` it returns
-densities like ``-1.28e-57`` and ``-13.7`` — negative, i.e. not a density.
-The cause is that the Cornish-Fisher bound C++ uses as the upper integration
-limit goes *negative* there, so ``int_ph`` takes ``std::sqrt`` of a negative
-number. The Python port reproduces the NaN-propagating square root (Python's
-``math.sqrt`` raises where C++ returns a quiet NaN), but the two do not agree
-on *which* garbage they produce: at ``t = 0.25`` Python returns ``0.522``
-where C++ returns ``NaN``, and at ``t = 0.1`` the roles reverse.
-
-This regime is therefore **not pinned**. Pinning it would be pinning noise:
-the reference itself is NaN or a negative density. The probe covers ``t = 1``
-and ``t = 2``, where C++ produces a usable number, and the port is validated
-there. The divergence is reported as an open item rather than papered over
-with an ``xfail``.
-
-**Tolerance — an A2-trigger case, flagged.** The Gaussian and
-zero-correlation Green's-function algorithms are TIGHT. ``HestonProcess.pdf``
-and everything downstream of it needs **3e-5 relative** on the pinned
-``(x, v, t)`` grid, and **1e-3** on the Green's-function grid whose variance
-axis reaches down to ``v = 0.02``; both are looser
-than the LOOSE tier's 1e-8 and therefore an A2 trigger under the project
-rules. The number is derived, not fitted, and the derivation was measured:
-
-* QuantLib's ``modifiedBesselFunction_i`` and ``scipy.special.iv`` agree to
-  2.2e-13 relative over a grid of orders and complex arguments (checked
-  directly against the C++ binary).
-* ``cornishFisherEps`` forms a *fourth* central difference at step ``1e-2``,
-  i.e. it divides a cancelling numerator by ``1e-8``. That turns the 1e-13
-  Bessel difference into a ~1% difference in the integration bound: solving
-  for the ``upper`` that reproduces C++'s answer exactly gives 0.4676764
-  against Python's 0.4634383, a relative difference of 9.1e-3.
-* The pdf's sensitivity to that bound is small because the integrand is tiny
-  there, so a 9.1e-3 change in ``upper`` moves the answer by only 3e-7 to
-  2.6e-5 relative. The worst case over the 30 pinned ``(x, v, t)`` points is
-  2.64e-5, at the smallest value (1.188).
-* The Green's-function grid pushes the variance down to ``v = 0.02``, well
-  below ``v0 = 0.09``, where the same bound is more sharply conditioned; the
-  worst case over the 80 pinned Green's-function entries is 9.90e-4.
-
-So the port is not wrong; the C++ quantity is ill-conditioned by
-construction. The controller should rule on whether that is acceptable.
+``HestonProcess.pdf`` is compared first, because the ``SemiAnalytical`` algorithm of
+``FdmHestonGreensFct`` only calls it. Its upper integration bound is a finite difference that rounding
+decides in C++ too, so these tests take the bound of C++ from ``v143/processes/hestondensity.json``;
+``tests/processes/test_heston_process_density.py`` compares the bound itself.
 """
+
+# pyright: reportPrivateUsage=false
 
 from __future__ import annotations
 
@@ -81,7 +33,7 @@ from pquantlib.methods.finitedifferences.utilities.fdm_heston_greens_fct import 
 from pquantlib.methods.finitedifferences.utilities.local_vol_rnd_calculator import (
     LocalVolRNDCalculator,
 )
-from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.heston_process import HestonProcess, _IntegratedVariance
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import (
     LocalConstantVol,
@@ -133,25 +85,28 @@ def heston(spot: SimpleQuote) -> HestonProcess:
 _PDF_XS = [4.3, 4.5, 4.60517, 4.75, 4.95]
 _PDF_VS = [0.04, 0.09, 0.16]
 
-#: Worst measured relative deviation over the 30 pinned points is 2.64e-5;
-#: this is that bound rounded up, not a value tried until the test passed.
-#: See the module docstring for the full derivation (A2 trigger).
-_HESTON_PDF_REL_TOL = 3e-5
-#: Worst measured relative deviation over the 80 pinned Green's-function
-#: entries is 9.90e-4, at v = 0.02 (well below v0 = 0.09), where the
-#: Cornish-Fisher bound is more sharply conditioned. Same derivation, larger
-#: constant; also an A2 trigger.
-_GREENS_SEMI_REL_TOL = 1e-3
-_HESTON_PDF_REASON = (
-    "cornishFisherEps takes a FOURTH central difference at step 1e-2, dividing "
-    "a cancelling numerator by 1e-8; that amplifies the 2.2e-13 Bessel "
-    "difference between QuantLib's modifiedBesselFunction_i and scipy's iv "
-    "into a 9.1e-3 difference in the integration bound (measured: solving for "
-    "the upper limit that reproduces C++ gives 0.4676764 vs 0.4634383). The "
-    "pdf's sensitivity to that bound is 3e-7..2.6e-5 relative."
-)
+
+@pytest.fixture
+def bounds_of_cpp(monkeypatch: pytest.MonkeyPatch) -> None:
+    cases = [
+        c
+        for c in reference_reader.load("v143/processes/hestondensity")["cases"]
+        if c["process"] == "greens"
+    ]
+
+    def bound(self: _IntegratedVariance, eps: float) -> float:
+        assert eps == 1e-3
+        (found,) = (
+            c["bound"]
+            for c in cases
+            if c["t"] == self._dt and abs(c["v"] - self._nu_t) <= 1e-14
+        )
+        return found
+
+    monkeypatch.setattr(_IntegratedVariance, "cornish_fisher_eps", bound)
 
 
+@pytest.mark.usefixtures("bounds_of_cpp")
 @pytest.mark.parametrize("t", [1.0, 2.0])
 @pytest.mark.parametrize("v", _PDF_VS)
 def test_heston_process_pdf_matches_cpp(
@@ -159,20 +114,7 @@ def test_heston_process_pdf_matches_cpp(
 ) -> None:
     expected = cpp[f"heston_pdf_t{_fmt(t)}_v{_fmt(v)}"]
     for x, e in zip(_PDF_XS, expected, strict=True):
-        # The value is a 100-panel SegmentIntegral of a 128-point
-        # Gauss-Laguerre inner integral, with the outer bound coming from a
-        # Cornish-Fisher expansion built out of five 1e-2-step central
-        # differences of the characteristic function. That last construction
-        # alone loses ~4 digits (a fourth difference at step 1e-2 divides by
-        # 1e-8), and Boost's modified Bessel of complex argument is not
-        # scipy's. 1e-8 relative is what that arithmetic supports.
-        custom(
-            heston.pdf(x, v, t, 1e-4),
-            float(e),
-            abs_tol=1e-9,
-            rel_tol=_HESTON_PDF_REL_TOL,
-            reason=_HESTON_PDF_REASON,
-        )
+        tight(heston.pdf(x, v, t, 1e-4), float(e))
 
 
 # ---------------------------------------------------------------------------
@@ -199,22 +141,12 @@ def _mesher_pos() -> FdmMesherComposite:
     return FdmMesherComposite(Uniform1dMesher(4.2, 5.0, 5), Uniform1dMesher(0.02, 0.30, 4))
 
 
-def _assert_greens(actual: Array, expected: list[float], *, semi: bool) -> None:
-    assert actual.size == len(expected)
+def _assert_greens(actual: Array, expected: list[float]) -> None:
     for a, e in zip(actual.tolist(), expected, strict=True):
-        if semi:
-            custom(
-                float(a),
-                float(e),
-                abs_tol=1e-9,
-                rel_tol=_GREENS_SEMI_REL_TOL,
-                reason="SemiAnalytical is a direct call to HestonProcess.pdf; "
-                "it inherits that method's bound. " + _HESTON_PDF_REASON,
-            )
-        else:
-            tight(float(a), float(e))
+        tight(float(a), float(e))
 
 
+@pytest.mark.usefixtures("bounds_of_cpp")
 @pytest.mark.parametrize("algo", sorted(_ALGOS))
 @pytest.mark.parametrize("l0", [1.0, 1.3])
 def test_greens_log_transform_matches_cpp(
@@ -224,10 +156,10 @@ def test_greens_log_transform_matches_cpp(
     _assert_greens(
         g.get(1.0, _ALGOS[algo]),
         cpp[f"greens_log_{algo}_l0{_fmt(l0)}"],
-        semi=(algo == "semi"),
     )
 
 
+@pytest.mark.usefixtures("bounds_of_cpp")
 @pytest.mark.parametrize("algo", sorted(_ALGOS))
 @pytest.mark.parametrize("trafo", ["plain", "power"])
 def test_greens_positive_variance_transforms_match_cpp(
@@ -237,7 +169,6 @@ def test_greens_positive_variance_transforms_match_cpp(
     _assert_greens(
         g.get(1.0, _ALGOS[algo]),
         cpp[f"greens_pos_{trafo}_{algo}"],
-        semi=(algo == "semi"),
     )
 
 

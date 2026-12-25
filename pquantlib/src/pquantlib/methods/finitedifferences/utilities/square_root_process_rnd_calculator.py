@@ -10,17 +10,12 @@ scaled non-central chi-square: with ``d = 4 kappa / sigma^2``,
 
 The stationary law is a Gamma with shape ``df/2`` and rate ``df/(2 theta)``.
 
-**Delegation, cross-validated.** C++ calls Boost's
-``non_central_chi_squared_distribution`` and ``gamma_p``/``gamma_p_inv``
-directly, *not* QuantLib's own ``NonCentralCumulativeChiSquareDistribution``
-(which is a truncated series with a 1e-12 *absolute* stopping rule and is
-therefore useless in the tail — see the note in
-``pquantlib.math.distributions.non_central_chi_square_distribution``). The
-Python port therefore delegates to ``scipy.stats.ncx2`` and
-``scipy.special.gammainc``/``gammaincinv``, which are the same mathematical
-objects Boost implements. That delegation is not assumed: every branch here
-is pinned against the C++ probe
-(``references/v143/methods/rnd.json``), including deep-tail quantiles.
+C++ calls Boost's ``non_central_chi_squared_distribution`` and
+``gamma_p``/``gamma_p_inv`` directly, *not* QuantLib's own
+``NonCentralCumulativeChiSquareDistribution`` (which is a truncated series
+with a 1e-12 *absolute* stopping rule and is therefore useless in the tail —
+see the note in
+``pquantlib.math.distributions.non_central_chi_square_distribution``).
 """
 
 from __future__ import annotations
@@ -28,15 +23,14 @@ from __future__ import annotations
 import math
 from typing import final
 
-from scipy.special import (  # pyright: ignore[reportMissingTypeStubs]
-    gammainc,  # pyright: ignore[reportUnknownVariableType]
-    gammaincinv,  # pyright: ignore[reportUnknownVariableType]
+from pquantlib.math.distributions.boost_gamma import gamma_p, gamma_p_inv, lgamma
+from pquantlib.math.distributions.boost_non_central_chi_squared import (
+    BoostNonCentralChiSquared,
 )
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs]
-
 from pquantlib.methods.finitedifferences.utilities.risk_neutral_density_calculator import (
     RiskNeutralDensityCalculator,
 )
+from pquantlib.pricingengines._ieee_arithmetic import power
 
 
 @final
@@ -66,37 +60,36 @@ class SquareRootProcessRNDCalculator(RiskNeutralDensityCalculator):
     def pdf(self, v: float, t: float, /) -> float:
         """# C++ parity: ``pdf`` — ``boost::math::pdf(dist, v*k) * k``."""
         k, ncp = self._params(t)
-        return float(ncx2.pdf(v * k, self._df, ncp)) * k  # pyright: ignore[reportUnknownMemberType]
+        return BoostNonCentralChiSquared(self._df, ncp).pdf(v * k) * k
 
     def cdf(self, v: float, t: float, /) -> float:
         """# C++ parity: ``cdf`` — ``boost::math::cdf(dist, v*k)``."""
         k, ncp = self._params(t)
-        return float(ncx2.cdf(v * k, self._df, ncp))  # pyright: ignore[reportUnknownMemberType]
+        return BoostNonCentralChiSquared(self._df, ncp).cdf(v * k)
 
     def invcdf(self, q: float, t: float, /) -> float:
         """# C++ parity: ``invcdf`` — ``boost::math::quantile(dist, q) / k``."""
         k, ncp = self._params(t)
-        return float(ncx2.ppf(q, self._df, ncp)) / k  # pyright: ignore[reportUnknownMemberType]
+        return BoostNonCentralChiSquared(self._df, ncp).quantile(q) / k
 
     def stationary_pdf(self, v: float) -> float:
         """# C++ parity: ``stationary_pdf`` — Gamma(alpha=df/2, beta=alpha/theta)."""
         alpha = 0.5 * self._df
         beta = alpha / self._theta
-        return math.pow(beta, alpha) * math.pow(v, alpha - 1.0) * math.exp(
-            -beta * v - math.lgamma(alpha)
-        )
+        # for a large alpha the first power overflows and C++ returns NaN or infinity
+        return power(beta, alpha) * power(v, alpha - 1.0) * math.exp(-beta * v - lgamma(alpha))
 
     def stationary_cdf(self, v: float) -> float:
         """# C++ parity: ``stationary_cdf`` — ``boost::math::gamma_p(alpha, beta*v)``."""
         alpha = 0.5 * self._df
         beta = alpha / self._theta
-        return float(gammainc(alpha, beta * v))
+        return gamma_p(alpha, beta * v)
 
     def stationary_invcdf(self, q: float) -> float:
         """# C++ parity: ``stationary_invcdf`` — ``gamma_p_inv(alpha, q)/beta``."""
         alpha = 0.5 * self._df
         beta = alpha / self._theta
-        return float(gammaincinv(alpha, q)) / beta
+        return gamma_p_inv(alpha, q) / beta
 
 
 __all__ = ["SquareRootProcessRNDCalculator"]
