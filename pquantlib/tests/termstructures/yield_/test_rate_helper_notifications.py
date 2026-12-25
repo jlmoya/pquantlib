@@ -1,0 +1,190 @@
+"""What the rate helpers listen to, against C++.
+
+The curve under construction must not notify them, because the curve would then start again. Reference:
+``migration-harness/cpp/probes/java/termstructures/yield/rate_helper_notifications_probe.cpp``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.experimental.termstructures.basis_swap_rate_helpers import (
+    IborIborBasisSwapRateHelper,
+    OvernightIborBasisSwapRateHelper,
+)
+from pquantlib.experimental.termstructures.cross_currency_rate_helpers import (
+    ConstNotionalCrossCurrencyBasisSwapRateHelper,
+    ConstNotionalCrossCurrencySwapRateHelper,
+    MtMCrossCurrencyBasisSwapRateHelper,
+)
+from pquantlib.indexes.bma_index import BMAIndex
+from pquantlib.indexes.ibor.estr import Estr
+from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.indexes.ibor.usd_libor import USDLibor
+from pquantlib.indexes.index import Index
+from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
+from pquantlib.termstructures.yield_.bma_swap_rate_helper import BMASwapRateHelper
+from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
+from pquantlib.termstructures.yield_.futures_rate_helper import FuturesRateHelper
+from pquantlib.termstructures.yield_.fx_swap_rate_helper import FxSwapRateHelper
+from pquantlib.termstructures.yield_.multiple_resets_swap_rate_helper import MultipleResetsSwapRateHelper
+from pquantlib.termstructures.yield_.ois_rate_helper import OISRateHelper
+from pquantlib.termstructures.yield_.overnight_index_future_rate_helper import OvernightIndexFutureRateHelper
+from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
+from pquantlib.testing.reference_reader import load
+from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.target import TARGET
+from pquantlib.time.calendars.united_states import UnitedStates
+from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
+from pquantlib.time.month import Month
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
+
+_CASES: dict[str, dict[str, bool]] = {
+    c["name"]: c["expected"] for c in load("java/termstructures/yield/rate_helper_notifications")["cases"]
+}
+_TODAY = Date.from_ymd(16, Month.September, 2015)
+_FIXING_DATE = Date.from_ymd(9, Month.September, 2015)
+_START, _END = Date.from_ymd(18, Month.September, 2015), Date.from_ymd(18, Month.September, 2020)
+_DECEMBER, _MARCH = Date.from_ymd(16, Month.December, 2015), Date.from_ymd(16, Month.March, 2016)
+_FIVE_YEARS, _THREE_MONTHS, _NOW = Period(5, TimeUnit.Years), Period(3, TimeUnit.Months), Period(0, TimeUnit.Days)
+_SIX_MONTHS = Period(6, TimeUnit.Months)
+_FOLLOWING, _UNADJUSTED = BusinessDayConvention.Following, BusinessDayConvention.Unadjusted
+
+
+class _Curve:
+    def __init__(self) -> None:
+        self.rate = SimpleQuote(0.02)
+        self.curve = FlatForward(_TODAY, self.rate, Actual365Fixed())
+
+
+class _Market:
+    def __init__(self) -> None:
+        self.first, self.second = SimpleQuote(0.02), SimpleQuote(0.001)
+        self.forwarding, self.other_forwarding, self.discount = _Curve(), _Curve(), _Curve()
+
+    def helper(self, name: str) -> BootstrapHelper[Any]:
+        quote, other, discount = self.first, self.second, self.discount.curve
+        target, thirty360 = TARGET(), Thirty360(Convention.BondBasis)
+        euribor6 = Euribor(_SIX_MONTHS, self.forwarding.curve)
+        euribor3 = Euribor(_THREE_MONTHS, self.other_forwarding.curve)
+        libor = USDLibor(_THREE_MONTHS, self.other_forwarding.curve)
+        estr = Estr(self.forwarding.curve)
+        helpers: dict[str, Callable[[], BootstrapHelper[Any]]] = {
+            "deposit": lambda: DepositRateHelper(quote, ibor_index=euribor6),
+            "fra": lambda: FraRateHelper(quote, period_to_start=_THREE_MONTHS, ibor_index=euribor6),
+            "futures": lambda: FuturesRateHelper(quote, _DECEMBER, ibor_index=euribor3, convexity_adjustment=other),
+            "swap": lambda: SwapRateHelper(
+                quote, _FIVE_YEARS, target, Frequency.Annual, _UNADJUSTED, thirty360, euribor6, spread=other,
+                discount_curve=discount,
+            ),
+            "swap_without_discount": lambda: SwapRateHelper(
+                quote, _FIVE_YEARS, target, Frequency.Annual, _UNADJUSTED, thirty360, euribor6
+            ),
+            "swap_dates": lambda: SwapRateHelper(
+                quote, None, target, Frequency.Annual, _UNADJUSTED, thirty360, euribor6, spread=other,
+                discount_curve=discount, start_date=_START, end_date=_END,
+            ),
+            "swap_index": lambda: SwapRateHelper(
+                quote, swap_index=EuriborSwapIsdaFixA(_FIVE_YEARS, self.forwarding.curve), spread=other,
+                discount_curve=discount,
+            ),
+            "ois": lambda: OISRateHelper(2, _FIVE_YEARS, quote, estr, discount, overnight_spread=other),
+            "ois_dates": lambda: OISRateHelper.from_dates(
+                _START, _END, quote, estr, discount, overnight_spread=other, pillar=PillarChoice.LastRelevantDate
+            ),
+            "multiple_resets": lambda: MultipleResetsSwapRateHelper(2, _FIVE_YEARS, quote, euribor3, 2, discount),
+            "overnight_future": lambda: OvernightIndexFutureRateHelper(quote, _DECEMBER, _MARCH, estr, other),
+            "bma_swap": lambda: BMASwapRateHelper(
+                quote, _FIVE_YEARS, 1, UnitedStates(UnitedStates.Market.Settlement), _THREE_MONTHS, _FOLLOWING,
+                Actual365Fixed(), BMAIndex(self.forwarding.curve), libor,
+            ),
+            "fx_swap": lambda: FxSwapRateHelper(
+                quote, other, Period(1, TimeUnit.Years), 2, target, _FOLLOWING, False, True, discount
+            ),
+            "ibor_ibor_base": lambda: IborIborBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, euribor6, discount, True
+            ),
+            "ibor_ibor_other": lambda: IborIborBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, euribor6, discount, False
+            ),
+            "overnight_ibor": lambda: OvernightIborBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, euribor3, discount
+            ),
+            "xccy_basis": lambda: ConstNotionalCrossCurrencyBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, libor, discount, True, True
+            ),
+            "xccy_mtm_basis": lambda: MtMCrossCurrencyBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, libor, discount, True, True, True
+            ),
+            "xccy_swap": lambda: ConstNotionalCrossCurrencySwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Frequency.Annual, thirty360, libor, discount, True
+            ),
+        }
+        return helpers[name]()
+
+
+def _index(name: str) -> Index:
+    """The index that gets a new fixing."""
+    if name in ("futures", "multiple_resets", "overnight_ibor", "xccy_basis", "xccy_mtm_basis"):
+        return Euribor(_THREE_MONTHS)
+    if name in ("ois", "ois_dates", "overnight_future"):
+        return Estr()
+    if name == "bma_swap":
+        return BMAIndex()
+    return USDLibor(_THREE_MONTHS) if name == "xccy_swap" else Euribor(_SIX_MONTHS)
+
+
+class _Flag:
+    up = False
+
+    def update(self) -> None:
+        self.up = True
+
+
+@pytest.mark.parametrize("name", list(_CASES))
+def test_notifications(name: str) -> None:
+    settings = ObservableSettings()
+    settings.evaluation_date = _TODAY
+    market = _Market()
+    helper = market.helper(name)
+    flag = _Flag()
+    helper.register_with(flag)
+    curve, another = _Curve(), _Curve()
+
+    def move(quote: SimpleQuote) -> Callable[[], object]:
+        return lambda: quote.set_value(quote.value() * 1.01)
+
+    def next_day() -> None:
+        settings.evaluation_date = _TODAY + 1
+
+    events: dict[str, Callable[[], object]] = {
+        "curve": lambda: helper.set_term_structure(curve.curve),
+        "another_curve": lambda: helper.set_term_structure(another.curve),
+        "curve_moves": move(another.rate),
+        "quote": move(market.first),
+        "second_quote": move(market.second),
+        "forwarding": move(market.forwarding.rate),
+        "other_forwarding": move(market.other_forwarding.rate),
+        "discount": move(market.discount.rate),
+        "fixing": lambda: _index(name).add_fixing(_FIXING_DATE, 0.02),
+        "evaluation_date": next_day,
+    }
+    notified: dict[str, bool] = {}
+    for event, happens in events.items():
+        if event in _CASES[name]:
+            flag.up = False
+            happens()
+            notified[event] = flag.up
+    assert notified == _CASES[name]

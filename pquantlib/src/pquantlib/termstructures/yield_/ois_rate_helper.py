@@ -90,7 +90,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._start_date: Date | None = start_date
         self._end_date: Date | None = end_date
         self._evaluation_date: Date | None = evaluation_date
-        self._overnight_index: OvernightIndex = overnight_index
+        # On no curve: the curve under construction must not notify the helper.
+        self._overnight_index: OvernightIndex = overnight_index.clone(None)
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._telescopic_value_dates: bool = telescopic_value_dates
         self._payment_lag: int = payment_lag

@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -102,8 +103,8 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._swap_maturity: Date = Date()
         self._swap: BMASwap | None = None
 
-        # C++ registers with both indexes (ratehelpers.cpp:670-671); this port
-        # threads the objects directly, so there is nothing to relink.
+        observe(self, ibor_index)
+        observe(self, bma_index)
         self._initialize_dates()
         self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 

@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -77,7 +78,8 @@ class MultipleResetsSwapRateHelper(
         super().__init__(fixed_rate)
         self._settlement_days: int = settlement_days
         self._tenor: Period = tenor
-        self._ibor_index: IborIndex = ibor_index
+        # On no curve: the curve under construction must not notify the helper.
+        self._ibor_index: IborIndex = ibor_index.clone(None)
         self._resets_per_coupon: int = resets_per_coupon
         self._averaging_method: RateAveraging = averaging_method
         self._spread: float = spread
@@ -90,6 +92,8 @@ class MultipleResetsSwapRateHelper(
         self._fixed_convention: BusinessDayConvention = fixed_convention
         self._discount_curve: YieldTermStructureProtocol | None = discounting_curve
         self._swap: MultipleResetsSwap | None = None
+        observe(self, self._ibor_index)
+        observe(self, discounting_curve)
 
         self._initialize_dates()
         from pquantlib.patterns.observable_settings import (  # noqa: PLC0415

@@ -1,0 +1,309 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "bma_swap"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": false,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "deposit"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "fra"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": false,
+    "fixing": false,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "futures"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "fx_swap"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "ibor_ibor_base"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "ibor_ibor_other"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "multiple_resets"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "ois"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "ois_dates"
+  },
+  {
+   "expected": {
+    "another_curve": true,
+    "curve": true,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "overnight_future"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "overnight_ibor"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "swap"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "swap_dates"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": true
+   },
+   "inputs": {},
+   "name": "swap_index"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "swap_without_discount"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "xccy_basis"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "xccy_mtm_basis"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "xccy_swap"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/yield/rate_helper_notifications"
+}

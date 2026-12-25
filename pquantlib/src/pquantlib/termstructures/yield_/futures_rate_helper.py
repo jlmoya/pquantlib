@@ -20,6 +20,7 @@ from enum import IntEnum
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
@@ -65,6 +66,7 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
             if isinstance(convexity_adjustment, Quote)
             else SimpleQuote(float(convexity_adjustment))
         )
+        observe(self, self._convexity_adj)
         self._earliest_date = ibor_start_date
 
         if ibor_index is not None:
