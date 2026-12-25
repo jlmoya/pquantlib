@@ -28,10 +28,12 @@ from typing import Final
 
 import numpy as np
 import numpy.typing as npt
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs]
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.distributions.boost_non_central_chi_squared import (
+    BoostNonCentralChiSquared,
+)
 from pquantlib.math.distributions.chi_square_distribution import (
     InverseNonCentralCumulativeChiSquareDistribution,
 )
@@ -760,7 +762,7 @@ class HestonProcess(StochasticProcess):
         ncp = 4 * kappa * math.exp(-kappa * t) / ((sigma * sigma) * (1 - math.exp(-kappa * t))) * v0
         return (
             SegmentIntegral(100)(conditional_density, QL_EPSILON, upper)
-            * float(ncx2.pdf(v / k, degrees, ncp))  # pyright: ignore[reportUnknownMemberType]
+            * BoostNonCentralChiSquared(degrees, ncp).pdf(v / k)
             / k
         )
 
