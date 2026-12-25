@@ -64,6 +64,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+from pquantlib.utilities.data_formatters import ordinal
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
@@ -103,18 +104,6 @@ class _CurveState:
     max_stationary_state_iterations: int
     guess_solution: Array
     bond_helpers: list[BondHelper]
-
-
-def _ordinal(n: int) -> str:
-    """C++ parity: ``io::ordinal`` (ql/utilities/dataformatters.cpp).
-
-    Used only to build the diagnostics ``performCalculations`` raises
-    (cpp:146-157); pquantlib has no ``dataformatters`` module to host it.
-    """
-    if n % 100 in (11, 12, 13):
-        return f"{n}th"
-    suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
 
 
 class FittingMethod(ABC):
@@ -740,18 +729,18 @@ class FittedBondDiscountCurve(YieldTermStructure, LazyObject):
                 bond = helper.bond()
                 qassert.require(
                     helper.quote().is_valid(),
-                    f"{_ordinal(i + 1)} bond (maturity: {bond.maturity_date()}) "
+                    f"{ordinal(i + 1)} bond (maturity: {bond.maturity_date()}) "
                     "has an invalid price quote",
                 )
                 bond_settlement = bond.settlement_date()
                 qassert.require(
                     bond_settlement >= ref_date,
-                    f"{_ordinal(i + 1)} bond settlemente date ({bond_settlement}) "
+                    f"{ordinal(i + 1)} bond settlemente date ({bond_settlement}) "
                     f"before curve reference date ({ref_date})",
                 )
                 qassert.require(
                     BondFunctions.is_tradable(bond, bond_settlement),
-                    f"{_ordinal(i + 1)} bond non tradable at {bond_settlement} "
+                    f"{ordinal(i + 1)} bond non tradable at {bond_settlement} "
                     f"settlement date (maturity being {bond.maturity_date()})",
                 )
                 self._max_date = max(self._max_date, helper.pillar_date())
