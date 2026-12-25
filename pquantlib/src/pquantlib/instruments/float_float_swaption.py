@@ -107,6 +107,9 @@ class FloatFloatSwaption(Option):
         )
         # Register with the underlying swap.
         swap.register_with(self)
+        # An expired swaption does not calculate its swap, which then would not pass on
+        # later notifications; a change of the evaluation date can bring the swaption back.
+        swap.always_forward_notifications()
 
     def is_expired(self) -> bool:
         """# C++ parity: ``FloatFloatSwaption::isExpired``."""

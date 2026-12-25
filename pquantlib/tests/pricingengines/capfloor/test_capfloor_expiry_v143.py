@@ -292,6 +292,10 @@ def test_cap_observes_the_evaluation_date() -> None:
     cap = _instrument("cap", _leg(_curve_at(_SPOT)))
     flag = _Flag()
     cap.register_with(flag)
+    # A cap passes on the first change after a calculation, also after one that failed. It has no engine here, which
+    # would follow the evaluation date itself.
+    with pytest.raises(LibraryException, match="null pricing engine"):
+        cap.npv()
     ObservableSettings().evaluation_date = Date.from_ymd(16, Month.January, 2024)
     assert flag.raised
 

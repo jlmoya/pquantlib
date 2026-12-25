@@ -1,0 +1,178 @@
+{
+ "cases": [
+  {
+   "expected": false,
+   "inputs": {},
+   "name": "default"
+  },
+  {
+   "expected": {
+    "after the failed one": 0,
+    "after unfreeze": 0,
+    "calculated": 1,
+    "calculated again": 1,
+    "calculation failed": 1,
+    "frozen": 0,
+    "never calculated": 0,
+    "not calculated since": 0,
+    "unfreeze": 1
+   },
+   "inputs": {},
+   "name": "stock"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "swap"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "swap of a swaption"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "swap of a nonstandard swaption made from a swaption"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "overnight swap"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "overnight swap of a swaption"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "nonstandard swap"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "nonstandard swap of a swaption"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "float-float swap"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "float-float swap of a swaption"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "swap added to a composite"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "swap subtracted from a composite"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "coupon of a capped coupon"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "capped coupon"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "coupon of a forwarding capped coupon"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "forwarding capped coupon"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "coupon of a naked option"
+  },
+  {
+   "expected": [
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "naked option"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "coupon of a forwarding naked option"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "forwarding naked option"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "patterns/lazy_forwarding"
+}

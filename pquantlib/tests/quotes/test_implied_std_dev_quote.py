@@ -185,4 +185,8 @@ def test_the_quote_notifies_its_own_observers_when_an_input_moves() -> None:
     observer = _Counter()
     quote.register_with(observer)
     forward.set_value(101.0)
-    assert counts[0] == 1
+    assert counts[0] == 0, "nothing was calculated yet"
+    quote.value()
+    forward.set_value(102.0)
+    forward.set_value(103.0)
+    assert counts[0] == 1, "only the first change after a calculation"
