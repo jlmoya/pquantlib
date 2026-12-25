@@ -16,7 +16,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.math.abcd_math_function import AbcdMathFunction
 from pquantlib.math.closeness import close
-from pquantlib.pricingengines._ieee_arithmetic import div, exp, sqrt
+from pquantlib.math.ieee import divide, exp, sqrt
 
 
 class AbcdFunction(AbcdMathFunction):
@@ -126,7 +126,7 @@ class AbcdFunction(AbcdMathFunction):
         k2 = exp(c * s)
         k3 = exp(c * big_t)
 
-        return div(
+        return divide(
             b * b * (
                 -1
                 - 2 * c * c * s * big_t

@@ -55,10 +55,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.distributions.boost_gamma import gamma_q, gamma_q_inv
+from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.modified_bessel import modified_bessel_i_exponentially_weighted
 from pquantlib.math.solvers1d.brent import Brent
-from pquantlib.pricingengines._ieee_arithmetic import div
 
 # --- parameter bounds (C++ detail::NoArbSabrModel namespace) --------------
 
@@ -453,7 +453,7 @@ class NoArbSabrModel:
 
         # C++ parity: ``NoArbSabrModel::density`` (noarbsabr.hpp:107-109).
         """
-        return div(
+        return divide(
             self._p(strike) * (1.0 - self._abs_prob), self._numerical_integral_over_p
         )
 
@@ -480,7 +480,7 @@ class NoArbSabrModel:
 
         # the search for the forward can reach a point where the integral is zero;
         # C++ goes on with NaN and then gives up the search
-        return (1.0 - self._abs_prob) * div(
+        return (1.0 - self._abs_prob) * divide(
             self._integrator(integrand, strike, max(self._fmax, 2.0 * strike)),
             self._numerical_integral_over_p,
         )
@@ -495,7 +495,7 @@ class NoArbSabrModel:
             return 1.0
         if self._p(max(self._forward, strike)) < _DENSITY_THRESHOLD:
             return 0.0
-        return (1.0 - self._abs_prob) * div(
+        return (1.0 - self._abs_prob) * divide(
             self._integrator(self._p, strike, max(self._fmax, 2.0 * strike)),
             self._numerical_integral_over_p,
         )

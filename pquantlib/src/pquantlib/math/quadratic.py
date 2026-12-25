@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 
-from pquantlib.pricingengines._ieee_arithmetic import div
+from pquantlib.math.ieee import divide
 
 
 class Quadratic:
@@ -33,7 +33,7 @@ class Quadratic:
 
         # C++ parity: quadratic::turningPoint.
         """
-        return div(-self._b, 2.0 * self._a)
+        return divide(-self._b, 2.0 * self._a)
 
     def value_at_turning_point(self) -> float:
         """The value of the quadratic at its vertex.
@@ -69,6 +69,6 @@ class Quadratic:
             tp = self.turning_point()
             return tp, tp, False
         d = math.sqrt(d)
-        x = div(-self._b - d, 2 * self._a)
-        y = div(-self._b + d, 2 * self._a)
+        x = divide(-self._b - d, 2 * self._a)
+        y = divide(-self._b + d, 2 * self._a)
         return x, y, True

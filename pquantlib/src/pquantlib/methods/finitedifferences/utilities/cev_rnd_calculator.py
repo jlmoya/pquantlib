@@ -31,12 +31,12 @@ from pquantlib.math.distributions.boost_non_central_chi_squared import (
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.ieee import power
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.methods.finitedifferences.utilities.risk_neutral_density_calculator import (
     InvCDFHelper,
     RiskNeutralDensityCalculator,
 )
-from pquantlib.pricingengines._ieee_arithmetic import power
 
 _INV_CUM_NORMAL = InverseCumulativeNormal()
 

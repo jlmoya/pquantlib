@@ -24,7 +24,7 @@ from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.distribution import Distribution
 from pquantlib.experimental.credit.loss_distribution import LossDistHomogeneous
 from pquantlib.experimental.credit.pool import Pool
-from pquantlib.pricingengines._ieee_arithmetic import div
+from pquantlib.math.ieee import divide
 from pquantlib.time.date import Date
 
 
@@ -138,8 +138,8 @@ class HomogeneousPoolLossModel(DefaultLossModel):
         self._notionals = basket.remaining_notionals()
         self._attach_amount = basket.remaining_attachment_amount()
         self._detach_amount = basket.remaining_detachment_amount()
-        self._attach = min(div(self._attach_amount, self._notional), 1.0)
-        self._detach = min(div(self._detach_amount, self._notional), 1.0)
+        self._attach = min(divide(self._attach_amount, self._notional), 1.0)
+        self._detach = min(divide(self._detach_amount, self._notional), 1.0)
 
         self._copula.reset_basket(weakref.proxy(basket))
 

@@ -43,12 +43,12 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.ieee import sqrt
 from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.integrals.segment import SegmentIntegral
 from pquantlib.math.modified_bessel import modified_bessel_i
 from pquantlib.math.solvers1d.brent import Brent
-from pquantlib.pricingengines._ieee_arithmetic import sqrt
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.quotes.quote import Quote

@@ -18,9 +18,9 @@ from pquantlib.experimental.credit.default_event import DefaultEvent
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.instruments.claim import Claim, FaceValueClaim
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -389,7 +389,7 @@ class Basket(LazyObject):
             return 1.0
         width = self._detachment_amount - self._attachment_amount
         x_ptfl = self._attachment_amount + width * loss_fraction
-        x_prim = div(
+        x_prim = divide(
             x_ptfl - self._remaining_attachment,
             self._detachment_amount - self._remaining_attachment,
         )

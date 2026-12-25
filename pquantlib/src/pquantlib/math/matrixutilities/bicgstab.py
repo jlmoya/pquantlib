@@ -31,7 +31,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array, dot_product, norm2
-from pquantlib.pricingengines._ieee_arithmetic import div
+from pquantlib.math.ieee import divide
 
 #: ``Array -> Array`` operator; C++ ``BiCGstab::MatrixMult``.
 type MatrixMult = Callable[[Array], Array]
@@ -118,7 +118,7 @@ class BiCGstab:
                 break
 
             if i != 0:
-                beta = div(rho, rho_tld) * div(alpha, omega)
+                beta = divide(rho, rho_tld) * divide(alpha, omega)
                 p = r + beta * (p - omega * v)
             else:
                 p = r
@@ -126,7 +126,7 @@ class BiCGstab:
             p_tld = p if self._m is None else self._m(p)
             v = self._a(p_tld)
 
-            alpha = div(rho, dot_product(r_tld, v))
+            alpha = divide(rho, dot_product(r_tld, v))
             s = r - alpha * v
             if norm2(s) < self._rel_tol * bnorm2:
                 x = x + alpha * p_tld
@@ -135,7 +135,7 @@ class BiCGstab:
 
             s_tld = s if self._m is None else self._m(s)
             t = self._a(s_tld)
-            omega = div(dot_product(t, s), dot_product(t, t))
+            omega = divide(dot_product(t, s), dot_product(t, t))
             # C++ ``x += alpha*pTld + omega*sTld`` forms the bracketed sum
             # first; the parentheses are load-bearing for the rounding.
             x = x + (alpha * p_tld + omega * s_tld)

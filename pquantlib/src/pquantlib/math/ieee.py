@@ -47,4 +47,9 @@ def sqrt(x: float) -> float:
     return math.sqrt(x) if x >= 0.0 else math.nan
 
 
-__all__ = ["divide", "exp", "log", "power", "sqrt"]
+def asin(x: float) -> float:
+    """``std::asin``."""
+    return math.asin(x) if -1.0 <= x <= 1.0 else math.nan
+
+
+__all__ = ["asin", "divide", "exp", "log", "power", "sqrt"]

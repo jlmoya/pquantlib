@@ -41,9 +41,9 @@ from pquantlib.math.closeness import close
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.ieee import divide as _div
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
-from pquantlib.pricingengines._ieee_arithmetic import div as _div
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -91,7 +91,7 @@ class BaroneAdesiWhaleyApproximationEngine(
 
         # Seed value Si.
         # IEEE semantics: at zero variance C++ propagates +-inf/NaN through to
-        # blackFormula, which is what raises. See ``_ieee_arithmetic``.
+        # blackFormula, which is what raises. See ``pquantlib.math.ieee``.
         n = _div(2.0 * ieee.log(ieee.divide(dividend_discount, risk_free_discount)), variance)
         m = _div(-2.0 * ieee.log(risk_free_discount), variance)
         b_t = ieee.log(ieee.divide(dividend_discount, risk_free_discount))

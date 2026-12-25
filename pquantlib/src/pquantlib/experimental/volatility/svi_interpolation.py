@@ -26,11 +26,11 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import sqrt
 from pquantlib.math.interpolations.sabr_interpolation import NULL_REAL, as_null
 from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
 from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
-from pquantlib.pricingengines._ieee_arithmetic import sqrt
 from pquantlib.pricingengines.black_formula import black_formula_std_dev_derivative
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle broken at runtime

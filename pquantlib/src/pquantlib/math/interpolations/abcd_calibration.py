@@ -17,6 +17,7 @@ from pquantlib import qassert
 from pquantlib.math.abcd_math_function import AbcdMathFunction
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import CumulativeNormalDistribution
+from pquantlib.math.ieee import divide, exp, log, sqrt
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction, ParametersTransformation
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
@@ -24,7 +25,6 @@ from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.math.optimization.projected_cost_function import ProjectedCostFunction
-from pquantlib.pricingengines._ieee_arithmetic import div, exp, log, sqrt
 from pquantlib.termstructures.volatility.abcd import abcd_black_volatility
 
 
@@ -130,7 +130,7 @@ class AbcdCalibration:
     def k(self, t: Sequence[float], black_vols: Sequence[float]) -> list[float]:
         """The factors that make the model match the volatilities."""
         _require_same_length(t, black_vols)
-        return [div(float(v), self.value(float(x))) for x, v in zip(t, black_vols, strict=True)]
+        return [divide(float(v), self.value(float(x))) for x, v in zip(t, black_vols, strict=True)]
 
     def error(self) -> float:
         """``sqrt(n * sum(w_i * e_i^2) / (n - 1))`` for the current parameters."""
@@ -138,7 +138,7 @@ class AbcdCalibration:
         for difference, weight in zip(self._differences(), self._weights, strict=True):
             squared_error += difference * difference * weight
         n = len(self._times)
-        return sqrt(div(n * squared_error, float(n - 1)))
+        return sqrt(divide(n * squared_error, float(n - 1)))
 
     def max_error(self) -> float:
         """The largest ``|e_i|``, without the weights."""

@@ -57,12 +57,12 @@ from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwapResults,
     ProtectionSide,
 )
+from pquantlib.math.ieee import log
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.forward_flat import ForwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import log
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,

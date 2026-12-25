@@ -41,9 +41,9 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
 
@@ -83,10 +83,10 @@ class SaddlePointLossModel(DefaultLossModel):
         self._remaining_notional = basket.remaining_notional()
         self._remaining_size = basket.remaining_size()
         self._attach_ratio = min(
-            div(basket.remaining_attachment_amount(), self._remaining_notional), 1.0
+            divide(basket.remaining_attachment_amount(), self._remaining_notional), 1.0
         )
         self._detach_ratio = min(
-            div(basket.remaining_detachment_amount(), self._remaining_notional), 1.0
+            divide(basket.remaining_detachment_amount(), self._remaining_notional), 1.0
         )
         self._copula.reset_basket(weakref.proxy(basket))
 

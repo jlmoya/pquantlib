@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_MAX_REAL
-from pquantlib.pricingengines._ieee_arithmetic import div, exp
+from pquantlib.math.ieee import divide, exp
 
 
 class AbcdMathFunction:
@@ -81,7 +81,7 @@ class AbcdMathFunction:
         zero_first_derivative = 1.0 / c - a / b
         if zero_first_derivative >= 0.0:
             # ... is a minimum: must have f(zeroFirstDerivative) >= 0
-            bound = div(-(d * c), exp(c * a / b - 1.0))
+            bound = divide(-(d * c), exp(c * a / b - 1.0))
             qassert.require(
                 b >= bound,
                 f"b ({b}) less than {bound}: negative function value at "

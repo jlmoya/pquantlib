@@ -59,6 +59,7 @@ from pquantlib.math.closeness import close
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.ieee import divide, log, power, sqrt
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -79,7 +80,6 @@ from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchem
 from pquantlib.methods.finitedifferences.solvers.fdm_backward_solver import (
     FdmBackwardSolver,
 )
-from pquantlib.pricingengines._ieee_arithmetic import div, log, power, sqrt
 
 _INV_CUM_NORMAL = InverseCumulativeNormal()
 
@@ -184,17 +184,17 @@ class ZabrModel:
         """# C++ parity: ``ZabrModel::lognormalVolatilityHelper``."""
         if close(strike, self._forward):
             return power(self._forward, self._beta - 1.0) * self._alpha
-        return div(log(div(self._forward, strike)), x)
+        return divide(log(divide(self._forward, strike)), x)
 
     def _normal_volatility_helper(self, strike: float, x: float) -> float:
         """# C++ parity: ``ZabrModel::normalVolatilityHelper``."""
         if close(strike, self._forward):
             return power(self._forward, self._beta) * self._alpha
-        return div(self._forward - strike, x)
+        return divide(self._forward - strike, x)
 
     def _local_volatility_helper(self, f: float, x: float) -> float:
         """# C++ parity: ``ZabrModel::localVolatilityHelper``."""
-        return div(
+        return divide(
             self._alpha * power(math.fabs(f), self._beta),
             self._f(self._y(f), power(self._alpha, self._gamma - 1.0) * x),
         )
@@ -225,7 +225,7 @@ class ZabrModel:
             + 2.0 * (1.0 - self._gamma) * g2 * nu * nu * y
         )
         c = (1.0 - self._gamma) * (1.0 - self._gamma) * nu * nu
-        return div(-b * u + sqrt(b * b * u * u - 4.0 * a * (c * u * u - 1.0)), 2.0 * a)
+        return divide(-b * u + sqrt(b * b * u * u - 4.0 * a * (c * u * u - 1.0)), 2.0 * a)
 
     def _x_vector(self, strikes: Sequence[float]) -> list[float]:
         """The Andreasen-Huge ``x(K)`` transform for a strike vector.
@@ -260,7 +260,7 @@ class ZabrModel:
                 j = sqrt(
                     1.0 + self._nu * self._nu * y[m] * y[m] - 2.0 * self._rho * self._nu * y[m]
                 )
-                result[n - 1 - m] = div(
+                result[n - 1 - m] = divide(
                     log((j + self._nu * y[m] - self._rho) / (1.0 - self._rho)), self._nu
                 )
             return result

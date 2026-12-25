@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from pquantlib.pricingengines._ieee_arithmetic import div, sqrt
+from pquantlib.math.ieee import divide, sqrt
 
 
 def cubic_roots(a: float, b: float, c: float, d: float) -> tuple[float, float, float]:
@@ -84,7 +84,7 @@ def _quadratic_roots(a: float, b: float, c: float) -> tuple[float, float]:
         return math.nan, math.nan
     q = -(b + math.copysign(sqrt(discriminant), b)) / 2.0
     x0 = q / a
-    x1 = div(c, q)
+    x1 = divide(c, q)
     return (x0, x1) if x0 < x1 else (x1, x0)
 
 

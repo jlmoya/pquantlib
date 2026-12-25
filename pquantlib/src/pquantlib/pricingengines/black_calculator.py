@@ -36,6 +36,7 @@ from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.ieee import divide, log
 from pquantlib.payoffs import (
     AssetOrNothingPayoff,
     CashOrNothingPayoff,
@@ -44,7 +45,6 @@ from pquantlib.payoffs import (
     PlainVanillaPayoff,
     StrikedTypePayoff,
 )
-from pquantlib.pricingengines._ieee_arithmetic import div, log
 
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 _QL_MAX_REAL: Final[float] = sys.float_info.max
@@ -450,8 +450,8 @@ class BlackCalculator:
 
         temp = self._std_dev * self._strike
         # NaN for a strike of zero, as in C++
-        dalpha_dstrike = div(-self._dalpha_dd1, temp)
-        dbeta_dstrike = div(-self._dbeta_dd2, temp)
+        dalpha_dstrike = divide(-self._dalpha_dd1, temp)
+        dbeta_dstrike = divide(-self._dbeta_dd2, temp)
         return self._discount * (
             dalpha_dstrike * self._forward
             + dbeta_dstrike * self._x
@@ -463,10 +463,10 @@ class BlackCalculator:
             return 0.0
 
         temp = self._std_dev * self._strike
-        dalpha_dstrike = div(-self._dalpha_dd1, temp)
-        dbeta_dstrike = div(-self._dbeta_dd2, temp)
-        d2alpha_d2strike = div(-dalpha_dstrike, self._strike) * (1.0 - self._d1 / self._std_dev)
-        d2beta_d2strike = div(-dbeta_dstrike, self._strike) * (1.0 - self._d2 / self._std_dev)
+        dalpha_dstrike = divide(-self._dalpha_dd1, temp)
+        dbeta_dstrike = divide(-self._dbeta_dd2, temp)
+        d2alpha_d2strike = divide(-dalpha_dstrike, self._strike) * (1.0 - self._d1 / self._std_dev)
+        d2beta_d2strike = divide(-dbeta_dstrike, self._strike) * (1.0 - self._d2 / self._std_dev)
         return self._discount * (
             d2alpha_d2strike * self._forward
             + d2beta_d2strike * self._x

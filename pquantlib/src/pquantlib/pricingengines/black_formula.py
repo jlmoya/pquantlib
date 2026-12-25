@@ -46,9 +46,9 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 )
 from pquantlib.math.distributions.inverse_cumulative_normal import MaddockInverseCumulativeNormal
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.payoffs import OptionType
-from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 _SQRT_2PI: Final[float] = math.sqrt(2.0 * math.pi)
@@ -367,21 +367,21 @@ def black_formula_implied_std_dev_approximation_rs(
     forward = forward + displacement
     strike = strike + displacement
 
-    ey = div(forward, strike)
+    ey = divide(forward, strike)
     ey2 = ey * ey
     y = math.log(ey)
-    alpha = div(black_price, strike * discount)
+    alpha = divide(black_price, strike * discount)
     r = 2 * alpha + (-ey + 1.0 if call else ey - 1.0)
     r2 = r * r
 
     a = math.exp((1.0 - M_2_PI) * y)
-    a_ = a - div(1.0, a)
+    a_ = a - divide(1.0, a)
     a_ = a_ * a_
     b = math.exp(M_2_PI * y)
-    b_ = 4.0 * (b + div(1.0, b)) - 2 * strike / forward * (a + div(1.0, a)) * (ey2 + 1 - r2)
-    c = div((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2)
+    b_ = 4.0 * (b + divide(1.0, b)) - 2 * strike / forward * (a + divide(1.0, a)) * (ey2 + 1 - r2)
+    c = divide((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2)
 
-    beta = div(2 * c, b_ + sqrt(b_ * b_ + 4 * a_ * c))
+    beta = divide(2 * c, b_ + sqrt(b_ * b_ + 4 * a_ * c))
     gamma = -M_PI_2 * log(beta)
 
     if y >= 0.0:
@@ -428,7 +428,7 @@ class _BlackImpliedStdDevHelper:
         self._signed_strike: float = sign * (strike + displacement)
         self._signed_forward: float = sign * (forward + displacement)
         self._undiscounted_black_price: float = undiscounted_black_price
-        self._signed_moneyness: float = sign * math.log(div(forward + displacement, strike + displacement))
+        self._signed_moneyness: float = sign * math.log(divide(forward + displacement, strike + displacement))
 
     def __call__(self, std_dev: float) -> float:
         if std_dev == 0.0:
@@ -512,17 +512,17 @@ def black_formula_implied_std_dev(
 
 
 def _lirs_np(x: float, v: float) -> float:
-    return _PHI(div(x, v) + 0.5 * v)
+    return _PHI(divide(x, v) + 0.5 * v)
 
 
 def _lirs_nm(x: float, v: float) -> float:
-    return math.exp(-x) * _PHI(div(x, v) - 0.5 * v)
+    return math.exp(-x) * _PHI(divide(x, v) - 0.5 * v)
 
 
 def _lirs_phi(x: float, v: float) -> float:
     ax = 2 * abs(x)
     v2 = v * v
-    return div(v2 - ax, v2 + ax)
+    return divide(v2 - ax, v2 + ax)
 
 
 def _lirs_g(v: float, x: float, cs: float, w: float) -> float:
@@ -563,15 +563,15 @@ def black_formula_implied_std_dev_li_rs(
     else:
         qassert.require(guess >= 0.0, f"stdDev guess ({guess}) must be non-negative")
 
-    x = log(div(forward, strike))
-    cs = div(black_price, forward * discount)
+    x = log(divide(forward, strike))
+    cs = divide(black_price, forward * discount)
     if option_type == OptionType.Put:
-        cs = cs + 1.0 - div(strike, forward)
+        cs = cs + 1.0 - divide(strike, forward)
     qassert.require(cs >= 0.0, f"normalized call price ({cs}) must be positive")
 
     if x > 0:
         # use in-out duality
-        cs = div(forward, strike) * cs + 1.0 - div(forward, strike)
+        cs = divide(forward, strike) * cs + 1.0 - divide(forward, strike)
         qassert.require(cs >= 0.0, "negative option price from in-out duality")
         x = -x
 
@@ -579,7 +579,7 @@ def black_formula_implied_std_dev_li_rs(
     vkp1 = guess
     while True:
         vk = vkp1
-        alpha_k = div(1 + omega, 1 + _lirs_phi(x, vk))
+        alpha_k = divide(1 + omega, 1 + _lirs_phi(x, vk))
         vkp1 = alpha_k * _lirs_g(vk, x, cs, omega) + (1 - alpha_k) * vk
         dv = abs(vkp1 - vk)
         n_iter += 1
@@ -697,7 +697,7 @@ def bachelier_black_formula_std_dev_derivative(
 
 def _phi_tilde(x: float) -> float:
     """``PhiTilde(x) = Phi(x) + phi(x)/x``, with Boost's Phi, which stays exact far below zero."""
-    return MaddockCumulativeNormal()(x) + div(_PHI.derivative(x), x)
+    return MaddockCumulativeNormal()(x) + divide(_PHI.derivative(x), x)
 
 
 def _inverse_phi_tilde(phi_tilde_star: float) -> float:
@@ -750,10 +750,10 @@ def bachelier_black_formula_implied_vol(
     Returns the *annualized* volatility (not the cumulative std dev).
     """
     theta = 1.0 if option_type == OptionType.Call else -1.0
-    bachelier_price = div(bachelier_price, discount)
+    bachelier_price = divide(bachelier_price, discount)
 
     if close_enough(strike, forward):
-        return div(bachelier_price, sqrt(ttm) * _PHI.derivative(0.0))
+        return divide(bachelier_price, sqrt(ttm) * _PHI.derivative(0.0))
 
     time_value = bachelier_price - max(theta * (forward - strike), 0.0)
     if close_enough(time_value, 0.0):
@@ -767,7 +767,7 @@ def bachelier_black_formula_implied_vol(
 
     phi_tilde_star = -abs(time_value / (strike - forward))
     xstar = _inverse_phi_tilde(phi_tilde_star)
-    return abs(div(strike - forward, xstar * sqrt(ttm)))
+    return abs(divide(strike - forward, xstar * sqrt(ttm)))
 
 
 _CHOI_A: Final[tuple[float, ...]] = (
@@ -819,13 +819,13 @@ def bachelier_black_formula_implied_vol_choi(
     """
     qassert.require(ttm > 0.0, f"tte ({ttm}) must be positive")
 
-    forward_premium = div(bachelier_price, discount)
+    forward_premium = divide(bachelier_price, discount)
     if option_type == OptionType.Call:
         straddle_premium = 2.0 * forward_premium - (forward - strike)
     else:
         straddle_premium = 2.0 * forward_premium + (forward - strike)
 
-    nu = div(forward - strike, straddle_premium)
+    nu = divide(forward - strike, straddle_premium)
     qassert.require(nu < 1.0 or close_enough(nu, 1.0), f"nu ({nu}) must be <= 1.0")
     qassert.require(nu > -1.0 or close_enough(nu, -1.0), f"nu ({nu}) must be >= -1.0")
 

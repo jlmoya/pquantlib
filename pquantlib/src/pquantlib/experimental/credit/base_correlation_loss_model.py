@@ -28,8 +28,8 @@ from pquantlib.experimental.credit.base_correlation_structure import (
 from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.gaussian_lhp_loss_model import GaussianLHPLossModel
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
 
@@ -97,8 +97,8 @@ class BaseCorrelationLossModel(DefaultLossModel):
         """
         basket = self.basket()
         remaining_notional = basket.remaining_notional()
-        self._attach_ratio = div(basket.remaining_attachment_amount(), remaining_notional)
-        self._detach_ratio = div(basket.remaining_detachment_amount(), remaining_notional)
+        self._attach_ratio = divide(basket.remaining_attachment_amount(), remaining_notional)
+        self._detach_ratio = divide(basket.remaining_detachment_amount(), remaining_notional)
         self._basket_attach = self._equity_basket(self._attach_ratio)
         self._basket_detach = self._equity_basket(self._detach_ratio)
         self.setup_models()

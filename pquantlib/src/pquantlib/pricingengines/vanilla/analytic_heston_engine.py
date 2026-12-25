@@ -75,6 +75,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.math.integrals.discrete_integrals import (
     DiscreteSimpsonIntegrator,
     DiscreteTrapezoidIntegrator,
@@ -98,7 +99,6 @@ from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
@@ -894,9 +894,9 @@ class OptimalAlpha:
         d2 = beta * beta - self._sigma * self._sigma * k * (k - 1)
         if self._km <= k <= self._kp:
             d = sqrt(d2)
-            return div(log(div(beta - d, beta + d)), d)
+            return divide(log(divide(beta - d, beta + d)), d)
         d = sqrt(-d2)
-        return div(2, d) * ((math.pi if beta > 0.0 else 0.0) - math.atan(div(d, beta)))
+        return divide(2, d) * ((math.pi if beta > 0.0 else 0.0) - math.atan(divide(d, beta)))
 
     def k(self, x: float, sgn: int) -> float:
         """The moment at which ``t`` times the imaginary root of the variance equation is ``x``."""

@@ -34,9 +34,9 @@ from pquantlib import qassert
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.ieee import divide, exp
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
-from pquantlib.pricingengines._ieee_arithmetic import div, exp
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 
 if TYPE_CHECKING:
@@ -63,14 +63,14 @@ class GBSMRNDCalculator:
     def pdf(self, k: float, t: float) -> float:
         # C++ parity: gbsmrndcalculator.cpp:37-41 — central difference of cdf.
         dk = 1e-3 * k
-        return div(self.cdf(k + dk, t) - self.cdf(k - dk, t), 2.0 * dk)
+        return divide(self.cdf(k + dk, t) - self.cdf(k - dk, t), 2.0 * dk)
 
     def cdf(self, k: float, t: float) -> float:
         # C++ parity: gbsmrndcalculator.cpp:43-72.
         vol_ts = self._process.black_volatility()
         dk = 1e-3 * k
         # Unlike the variance below, these volatilities may not be extrapolated.
-        dvol_dk = div(
+        dvol_dk = divide(
             vol_ts.black_vol_at_time(t, k + dk) - vol_ts.black_vol_at_time(t, k - dk),
             2.0 * dk,
         )
@@ -107,14 +107,14 @@ class GBSMRNDCalculator:
         guess = fwd * exp(atm_variance * atm_x)
 
         lower = guess
-        while div(guess, lower) < 65535.0 and self.cdf(lower, t) > q:
+        while divide(guess, lower) < 65535.0 and self.cdf(lower, t) > q:
             lower *= 0.5
 
         upper = guess
-        while div(upper, guess) < 65535.0 and self.cdf(upper, t) < q:
+        while divide(upper, guess) < 65535.0 and self.cdf(upper, t) < q:
             upper *= 2.0
 
-        if not (div(guess, lower) < 65535.0 and div(upper, guess) < 65535.0):
+        if not (divide(guess, lower) < 65535.0 and divide(upper, guess) < 65535.0):
             qassert.fail(
                 f"Could not find an start interval with ({lower:g}, {upper:g}) -> "
                 f"({self.cdf(lower, t):g}, {self.cdf(upper, t):g})"

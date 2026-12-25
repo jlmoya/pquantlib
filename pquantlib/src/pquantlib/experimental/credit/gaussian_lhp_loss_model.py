@@ -29,7 +29,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
-from pquantlib.pricingengines._ieee_arithmetic import div, sqrt
+from pquantlib.math.ieee import divide, sqrt
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
@@ -87,7 +87,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
         total = 0.0
         for p, n in zip(probs, notionals, strict=True):
             total += p * n
-        return div(total, self.basket().remaining_notional(d))
+        return divide(total, self.basket().remaining_notional(d))
 
     def average_recovery(self, d: Date) -> float:
         """Recovery weighted by expected default, which depends on ``d``.
@@ -122,8 +122,8 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
             remaining_notional,
             self.average_prob(d),
             self.average_recovery(d),
-            div(basket.remaining_attachment_amount(), remaining_notional),
-            div(basket.remaining_detachment_amount(), remaining_notional),
+            divide(basket.remaining_attachment_amount(), remaining_notional),
+            divide(basket.remaining_detachment_amount(), remaining_notional),
         )
 
     def expected_tranche_loss_impl(
@@ -143,8 +143,8 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
         if remaining_notional == 0.0:
             return 0.0
         one = 1.0 - 1.0e-12  # the inverse cumulative normal is infinite at 1
-        k1 = min(one, div(attach_limit, 1.0 - average_rr)) + QL_EPSILON
-        k2 = min(one, div(detach_limit, 1.0 - average_rr)) + QL_EPSILON
+        k1 = min(one, divide(attach_limit, 1.0 - average_rr)) + QL_EPSILON
+        k2 = min(one, divide(detach_limit, 1.0 - average_rr)) + QL_EPSILON
         if not prob > 0.0:
             return 0.0
         ip = InverseCumulativeNormal.standard_value(prob)
@@ -159,7 +159,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
 
     def _inv_flight(self, ip: float, k: float) -> float:
         inv_k = InverseCumulativeNormal.standard_value(k)
-        return div(ip - self._sqrt1_minus_correlation * inv_k, self._beta)
+        return divide(ip - self._sqrt1_minus_correlation * inv_k, self._beta)
 
     def _limits(self, d: Date) -> tuple[float, float, float]:
         """Remaining notional, and the tranche as fractions of it, at most 1."""
@@ -167,8 +167,8 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
         remaining_notional = basket.remaining_notional(d)
         return (
             remaining_notional,
-            min(div(basket.remaining_attachment_amount(), remaining_notional), 1.0),
-            min(div(basket.remaining_detachment_amount(), remaining_notional), 1.0),
+            min(divide(basket.remaining_attachment_amount(), remaining_notional), 1.0),
+            min(divide(basket.remaining_detachment_amount(), remaining_notional), 1.0),
         )
 
     def prob_over_loss(self, d: Date, remaining_loss_fraction: float, /) -> float:
@@ -187,7 +187,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
         if portf_fract <= QL_EPSILON:
             return 1.0
         ip = InverseCumulativeNormal.standard_value(self.average_prob(d))
-        return self._phi(self._inv_flight(ip, div(portf_fract, 1.0 - average_rr)))
+        return self._phi(self._inv_flight(ip, divide(portf_fract, 1.0 - average_rr)))
 
     def expected_shortfall(self, d: Date, perctl: float, /) -> float:
         """Expected loss of the tranche beyond a percentile, as an amount.
@@ -203,9 +203,9 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
             remaining_notional, self.average_prob(d), self.average_recovery(d), max_loss_level, detach
         )
         val_b = self.prob_over_loss(
-            d, min(max(div(max_loss_level - attach, detach - attach), 0.0), 1.0)
+            d, min(max(divide(max_loss_level - attach, detach - attach), 0.0), 1.0)
         )
-        return div(val_a + (max_loss_level - attach) * remaining_notional * val_b, 1.0 - perctl)
+        return divide(val_a + (max_loss_level - attach) * remaining_notional * val_b, 1.0 - perctl)
 
     def percentile_portfolio_loss_fraction(self, d: Date, perctl: float) -> float:
         """Loss of the whole portfolio at a percentile, as a fraction of it.
@@ -219,7 +219,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
             perctl = 1.0 - QL_EPSILON
         ip = InverseCumulativeNormal.standard_value(self.average_prob(d))
         return (1.0 - self.average_recovery(d)) * self._phi(
-            div(
+            divide(
                 ip + self._beta * InverseCumulativeNormal.standard_value(perctl),
                 self._sqrt1_minus_correlation,
             )

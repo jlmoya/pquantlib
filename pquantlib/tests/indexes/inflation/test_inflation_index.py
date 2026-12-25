@@ -124,12 +124,13 @@ def test_zero_inflation_index_maturity_date_end_of_month() -> None:
 
 def test_zero_inflation_index_past_fixing_lookup_and_missing() -> None:
     """Stored fixings are returned by ``fixing()`` at any date in the period."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.March, 2021)
     idx = _zero_stub()
     # Storing on day 5 (period start = 1) and retrieving via day 20:
     idx.add_fixing(Date.from_ymd(1, Month.May, 2020), 105.5)
     assert idx.fixing(Date.from_ymd(20, Month.May, 2020)) == 105.5
     # Unknown period raises.
-    with pytest.raises(LibraryException):
+    with pytest.raises(LibraryException, match=r"Missing EU HICP fixing for 2020-09-01"):
         idx.fixing(Date.from_ymd(15, Month.September, 2020))
     idx.clear_fixings()
 

@@ -27,10 +27,10 @@ from pquantlib.math.distributions.boost_gamma import gamma_p, gamma_p_inv, lgamm
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
     BoostNonCentralChiSquared,
 )
+from pquantlib.math.ieee import power
 from pquantlib.methods.finitedifferences.utilities.risk_neutral_density_calculator import (
     RiskNeutralDensityCalculator,
 )
-from pquantlib.pricingengines._ieee_arithmetic import power
 
 
 @final

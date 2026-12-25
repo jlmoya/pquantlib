@@ -21,8 +21,8 @@ import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from pquantlib.math.ieee import divide
 from pquantlib.math.quadratic import Quadratic
-from pquantlib.pricingengines._ieee_arithmetic import div
 
 if TYPE_CHECKING:
     from pquantlib.models.marketmodels.models.alpha_form import AlphaForm
@@ -248,7 +248,7 @@ class AlphaFinder:
         if var_to_find < 0:
             return alpha, a, 0.0, False
         required_sd = math.sqrt(var_to_find)
-        b = div(required_sd, ratetwohomogeneousvols[stepindex + 1] * self._parametric_form(stepindex))
+        b = divide(required_sd, ratetwohomogeneousvols[stepindex + 1] * self._parametric_form(stepindex))
         ratetwovols[stepindex + 1] = required_sd
         return alpha, a, b, True
 

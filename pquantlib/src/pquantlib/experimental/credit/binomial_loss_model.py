@@ -24,8 +24,8 @@ from pquantlib.experimental.credit.recursive_loss_model import (
     tranche_loss,
 )
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
 
@@ -233,7 +233,7 @@ class BinomialLossModel(DefaultLossModel):
             math.pow(floor_ave_prob - m, 2.0) - math.pow(ceil_ave_prob, 2.0)
         ) * (ceil_ave_prob - m)
         # 0/0 without any default; the density below does not read it then.
-        alpha = div(variance * bskt_size + sum_aves, variance_binom * bskt_size + sum_aves)
+        alpha = divide(variance * bskt_size + sum_aves, variance_binom * bskt_size + sum_aves)
 
         density = [0.0] * (bskt_size + 1)
         if avg_prob >= 1.0 - QL_EPSILON:

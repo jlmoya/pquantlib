@@ -43,7 +43,7 @@ from pquantlib.exceptions import LibraryException
 
 if TYPE_CHECKING:
     from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
-from pquantlib.pricingengines._ieee_arithmetic import div, sqrt
+from pquantlib.math.ieee import divide, sqrt
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
 from pquantlib.processes.stochastic_process import StochasticProcess
@@ -243,7 +243,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         sigma = self._hull_white_process.sigma()
         ret[2][0] = self._corr_equity_short_rate * sigma
         # Without volatility of volatility this is 0/0, and C++ goes on with NaN.
-        ret[2][1] = div(float(-ret[2][0] * ret[1][0]), float(ret[1][1]))
+        ret[2][1] = divide(float(-ret[2][0] * ret[1][0]), float(ret[1][1]))
         ret[2][2] = sqrt(
             float(sigma * sigma - ret[2][1] * ret[2][1] - ret[2][0] * ret[2][0])
         )

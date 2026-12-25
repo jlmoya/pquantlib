@@ -328,6 +328,7 @@ def test_latent_model_before_any_default() -> None:
 
 
 def _calculated(p: _Portfolio, model: DefaultLossModel) -> None:
+    ObservableSettings().evaluation_date = _TODAY
     basket = _basket(p)
     basket.set_loss_model(model)
     basket.recalculate()

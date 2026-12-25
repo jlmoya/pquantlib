@@ -76,6 +76,7 @@ def seeded_eu_hicp() -> Iterator[EUHICP]:
     test modules (notably ``tests/indexes/inflation/test_inflation_index.py``
     which also stores fixings on EUHICP at overlapping dates).
     """
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.March, 2023)
     idx = EUHICP()
     idx.clear_fixings()
     for y in range(2020, 2023):

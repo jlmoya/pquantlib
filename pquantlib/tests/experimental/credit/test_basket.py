@@ -25,11 +25,17 @@ from pquantlib.experimental.credit.default_type import (
 from pquantlib.experimental.credit.issuer import Issuer
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.instruments.claim import FaceValueClaim
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2024)
 
 
 @pytest.fixture(scope="module")

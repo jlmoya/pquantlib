@@ -45,7 +45,7 @@ from pquantlib import qassert
 from pquantlib.math.closeness import close
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.cubic_roots import cubic_roots
-from pquantlib.pricingengines._ieee_arithmetic import div, log, power, sqrt
+from pquantlib.math.ieee import divide, log, power, sqrt
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 # the (z / x(z)) form is precise enough once z^2 is a little more than epsilon
@@ -104,26 +104,26 @@ def unsafe_sabr_lognormal_volatility(
     A = power(forward * strike, one_minus_beta)  # noqa: N806
     sqrt_a = sqrt(A)
     if not close(forward, strike):
-        log_m = log(div(forward, strike))
+        log_m = log(divide(forward, strike))
     else:
-        epsilon = div(forward - strike, strike)
+        epsilon = divide(forward - strike, strike)
         log_m = epsilon - 0.5 * epsilon * epsilon
-    z = div(nu, alpha) * sqrt_a * log_m
+    z = divide(nu, alpha) * sqrt_a * log_m
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
-    tmp = div(sqrt(B) + z - rho, 1.0 - rho)
+    tmp = divide(sqrt(B) + z - rho, 1.0 - rho)
     xx = log(tmp)
     D = sqrt_a * (1.0 + C / 24.0 + C * C / 1920.0)  # noqa: N806
     d = 1.0 + expiry_time * (
-        div(one_minus_beta * one_minus_beta * alpha * alpha, 24.0 * A)
-        + div(0.25 * rho * beta * nu * alpha, sqrt_a)
+        divide(one_minus_beta * one_minus_beta * alpha * alpha, 24.0 * A)
+        + divide(0.25 * rho * beta * nu * alpha, sqrt_a)
         + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
     )
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = div(z, xx)
+        multiplier = divide(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
-    return div(alpha, D) * multiplier * d
+    return divide(alpha, D) * multiplier * d
 
 
 def unsafe_sabr_normal_volatility(
@@ -144,26 +144,26 @@ def unsafe_sabr_normal_volatility(
     A = power(forward * strike, one_minus_beta)  # noqa: N806
     sqrt_a = sqrt(A)
     if not close(forward, strike):
-        log_m = log(div(forward, strike))
+        log_m = log(divide(forward, strike))
     else:
-        epsilon = div(forward - strike, strike)
+        epsilon = divide(forward - strike, strike)
         log_m = epsilon - 0.5 * epsilon * epsilon
-    z = div(nu, alpha) * sqrt_a * log_m
+    z = divide(nu, alpha) * sqrt_a * log_m
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
     D = log_m * log_m  # noqa: N806
-    tmp = div(sqrt(B) + z - rho, 1.0 - rho)
+    tmp = divide(sqrt(B) + z - rho, 1.0 - rho)
     xx = log(tmp)
     E_1 = 1.0 + D / 24.0 + D * D / 1920.0  # noqa: N806
     E_2 = 1.0 + C / 24.0 + C * C / 1920.0  # noqa: N806
-    E = div(E_1, E_2)  # noqa: N806
+    E = divide(E_1, E_2)  # noqa: N806
     d = 1.0 + expiry_time * (
-        div(minus_beta * (2 - beta) * alpha * alpha, 24.0 * A)
-        + div(0.25 * rho * beta * nu * alpha, sqrt_a)
+        divide(minus_beta * (2 - beta) * alpha * alpha, 24.0 * A)
+        + divide(0.25 * rho * beta * nu * alpha, sqrt_a)
         + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
     )
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = div(z, xx)
+        multiplier = divide(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
     F_scale = alpha * power(forward * strike, beta / 2.0)  # noqa: N806
@@ -349,36 +349,36 @@ def sabr_floch_kennedy_volatility(
     # C++ parity: ``sabrFlochKennedyVolatility``. As in C++ nothing is checked,
     # and ``beta = 1`` or ``nu = 0`` gives NaN away from the forward.
     """
-    m = div(forward, strike)
+    m = divide(forward, strike)
     if not (m > 1.0025 or m < 0.9975):
         return _floch_kennedy_near_the_forward(strike, forward, expiry_time, alpha, beta, nu, rho)
 
     def y(k: float) -> float:
-        return div(-1.0, 1.0 - beta) * (power(forward, 1.0 - beta) - power(k, 1.0 - beta))
+        return divide(-1.0, 1.0 - beta) * (power(forward, 1.0 - beta) - power(k, 1.0 - beta))
 
     def d_int(k: float) -> float:
-        scaled = div(nu, alpha) * y(k)
-        root = sqrt(1.0 + div(2.0 * rho * nu, alpha) * y(k) + scaled * scaled)
-        return div(1.0, nu) * log(div(root - rho - scaled, 1.0 - rho))
+        scaled = divide(nu, alpha) * y(k)
+        root = sqrt(1.0 + divide(2.0 * rho * nu, alpha) * y(k) + scaled * scaled)
+        return divide(1.0, nu) * log(divide(root - rho - scaled, 1.0 - rho))
 
     def d(k: float) -> float:
         scaled = nu * y(k)
         return sqrt(alpha * alpha + 2.0 * alpha * rho * nu * y(k) + scaled * scaled) * power(k, beta)
 
     integral = d_int(strike)
-    omega0 = div(log(m), integral)
+    omega0 = divide(log(m), integral)
     return (
         omega0
         * (
             1.0
-            + div(
+            + divide(
                 0.25 * rho * nu * alpha * (power(strike, beta) - power(forward, beta)),
                 strike - forward,
             )
             * expiry_time
         )
-        - div(omega0, integral * integral)
-        * (log(omega0) + 0.5 * log(div(forward * strike, d(forward) * d(strike))))
+        - divide(omega0, integral * integral)
+        * (log(omega0) + 0.5 * log(divide(forward * strike, d(forward) * d(strike))))
         * expiry_time
     )
 
@@ -409,7 +409,7 @@ def _floch_kennedy_near_the_forward(
             )
         )
         / 24.0
-        + div(
+        + divide(
             3 * alpha2 * alpha * b1_cubed * power(f, 3 * beta) * t
             + 3 * alpha2 * b1 * (-1 + 5 * beta) * nu * power(f, 1 + 2 * beta) * rho * t
             + nu * f2 * f * rho * (24 + nu * nu * (-4 + 3 * rho2) * t)
@@ -417,7 +417,7 @@ def _floch_kennedy_near_the_forward(
             48.0 * f2 * f2,
         )
         * (k - f)
-        + div(
+        + divide(
             power(f, -5 - beta)
             * (
                 alpha2 * alpha2 * b1_cubed * (-209 + 119 * beta) * power(f, 4 * beta) * t
@@ -475,13 +475,13 @@ def sabr_guess(
     curvature of these three.
     """
     f, b, t = forward, shift, expiry_time
-    z_m = log(div(k_m + b, f + b))
-    z_0 = log(div(k_0 + b, f + b))
-    z_p = log(div(k_p + b, f + b))
+    z_m = log(divide(k_m + b, f + b))
+    z_0 = log(divide(k_0 + b, f + b))
+    z_p = log(divide(k_p + b, f + b))
 
-    w_m = div(1.0, (z_m - z_0) * (z_m - z_p))
-    w_0 = div(1.0, (z_0 - z_m) * (z_0 - z_p))
-    w_p = div(1.0, (z_p - z_m) * (z_p - z_0))
+    w_m = divide(1.0, (z_m - z_0) * (z_m - z_p))
+    w_0 = divide(1.0, (z_0 - z_m) * (z_0 - z_p))
+    w_p = divide(1.0, (z_p - z_m) * (z_p - z_0))
 
     sigma_0 = z_0 * z_p * w_m * vol_m + z_m * z_p * w_0 * vol_0 + z_m * z_0 * w_p * vol_p
     sigma_1 = -(z_0 + z_p) * w_m * vol_m - (z_m + z_p) * w_0 * vol_0 - (z_m + z_0) * w_p * vol_p
@@ -497,11 +497,11 @@ def sabr_guess(
             rho = (1 / nu) * skew
         else:
             rho = _sign(skew)
-            nu = div(1.0, rho) * skew
+            nu = divide(1.0, rho) * skew
         alpha = sigma_0 * power(f + b, 1.0 - beta)
-        c1 = div((1 - beta) * (1 - beta) * t, 24 * power(f + b, 2 - 2 * beta))
+        c1 = divide((1 - beta) * (1 - beta) * t, 24 * power(f + b, 2 - 2 * beta))
     elif volatility_type == VolatilityType.Normal:
-        inverse = div(1.0, f + b)
+        inverse = divide(1.0, f + b)
         skew = 2 * sigma_1 - beta * sigma_0
         nu2 = (inverse * inverse) * (
             3 * sigma_0 * sigma_2
@@ -511,16 +511,16 @@ def sabr_guess(
         )
         if nu2 > 0.0:
             nu = sqrt(nu2)
-            rho = div(1.0, nu * (f + b)) * skew
+            rho = divide(1.0, nu * (f + b)) * skew
         else:
             rho = _sign(inverse * skew)
-            nu = div(1.0, rho * (f + b)) * skew
+            nu = divide(1.0, rho * (f + b)) * skew
         alpha = sigma_0 * power(f + b, -beta)
-        c1 = div((beta * beta - 2 * beta) * t, 24 * power(f + b, 2 - 2 * beta))
+        c1 = divide((beta * beta - 2 * beta) * t, 24 * power(f + b, 2 - 2 * beta))
     else:
         qassert.fail(f"unknown volatility type: {volatility_type}")
 
-    c2 = div(rho * beta * nu * t, 4 * power(f + b, 1 - beta))
+    c2 = divide(rho * beta * nu * t, 4 * power(f + b, 1 - beta))
     c3 = 1 + ((2 - 3 * rho * rho) / 24) * nu * nu * t
     root = _smallest_positive_root(c1, c2, c3, -alpha)
     return (alpha if root is None else root), beta, nu, rho

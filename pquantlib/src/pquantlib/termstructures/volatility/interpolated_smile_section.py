@@ -23,10 +23,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.patterns.lazy_object import LazyObject
-from pquantlib.pricingengines import _ieee_arithmetic as ieee
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.smile_section import SmileSection
@@ -137,7 +137,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
 
     def _perform_calculations(self) -> None:
         if self._std_devs is not None:
-            self._vols = np.asarray([ieee.div(q.value(), self._sqrt_time) for q in self._std_devs])
+            self._vols = np.asarray([ieee.divide(q.value(), self._sqrt_time) for q in self._std_devs])
             self._interp = self._factory(self._strikes, self._vols)
 
     def update(self) -> None:

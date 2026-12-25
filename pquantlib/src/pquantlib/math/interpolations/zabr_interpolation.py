@@ -17,12 +17,12 @@ from typing import TYPE_CHECKING, Final
 import numpy as np
 
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import log, power, sqrt
 from pquantlib.math.interpolations.sabr_interpolation import as_null
 from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
 from pquantlib.math.interpolations.zabr_formula import ZabrEvaluation
 from pquantlib.math.optimization.end_criteria import NULL_REAL, EndCriteria
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
-from pquantlib.pricingengines._ieee_arithmetic import log, power, sqrt
 from pquantlib.pricingengines.black_formula import black_formula_std_dev_derivative
 
 if TYPE_CHECKING:

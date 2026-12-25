@@ -35,6 +35,7 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee as _ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -42,7 +43,6 @@ from pquantlib.math.distributions.inverse_cumulative_normal import (
     MaddockInverseCumulativeNormal,
 )
 from pquantlib.payoffs import OptionType
-from pquantlib.pricingengines import _ieee_arithmetic as _ieee
 from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_volatility_interpl import (
     AndreasenHugeVolatilityInterpl,
 )

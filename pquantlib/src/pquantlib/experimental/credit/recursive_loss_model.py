@@ -23,8 +23,8 @@ from collections.abc import Sequence
 from pquantlib import qassert
 from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
 from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
 
@@ -67,7 +67,7 @@ def tranche_expected_shortfall(
     suma = (cumulated[i_next] - perctl) * (loss_next + val) * 0.5
     for i in range(i_next + 1, len(points)):
         suma += 0.5 * (losses[i - 1] + losses[i]) * (cumulated[i] - cumulated[i - 1])
-    return div(suma, 1.0 - perctl)
+    return divide(suma, 1.0 - perctl)
 
 
 def interpolated_loss(distribution: dict[float, float], perctl: float) -> float:
@@ -139,7 +139,7 @@ class RecursiveLossModel(DefaultLossModel):
         ]
         losing = [x for x in lgds if x != 0.0]
         qassert.require(len(losing) > 0, "no name of the basket has a loss given default")
-        self._loss_unit = div(min(losing), float(self._n_buckets))
+        self._loss_unit = divide(min(losing), float(self._n_buckets))
         self._wk.extend(float(math.floor(x / self._loss_unit + 0.5)) for x in lgds)
 
     # ---- the model -------------------------------------------------------

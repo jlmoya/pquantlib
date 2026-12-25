@@ -24,12 +24,12 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp, log, sqrt
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import SimpleCostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.optimization.problem import Problem
-from pquantlib.pricingengines._ieee_arithmetic import exp, log, sqrt
 from pquantlib.termstructures.volatility.swaption.cms_market import CmsMarket
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import (
     SwaptionVolatilityCube,

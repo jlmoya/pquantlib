@@ -23,7 +23,9 @@ def test_functions_of_two_numbers(
                 np.testing.assert_equal(ours(a, b), float(theirs(a, b)), err_msg=f"{a}, {b}")
 
 
-@pytest.mark.parametrize(("ours", "theirs"), [(ieee.exp, np.exp), (ieee.log, np.log), (ieee.sqrt, np.sqrt)])
+@pytest.mark.parametrize(
+    ("ours", "theirs"), [(ieee.exp, np.exp), (ieee.log, np.log), (ieee.sqrt, np.sqrt), (ieee.asin, np.arcsin)]
+)
 def test_functions_of_one_number(ours: Callable[[float], float], theirs: Callable[[float], float]) -> None:
     with np.errstate(all="ignore"):
         for x in _X:

@@ -51,9 +51,9 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.ieee import divide
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
-from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -154,9 +154,9 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         phi = 1.0 if payoff.option_type() == OptionType.Call else -1.0
 
         # a risk-free rate of zero makes this 0/0, and C++ then gives NaN for all three results
-        temp_root = math.sqrt((beta - 1) * (beta - 1) + div(4 * alpha, h))
+        temp_root = math.sqrt((beta - 1) * (beta - 1) + divide(4 * alpha, h))
         lambda_ = (-(beta - 1) + phi * temp_root) / 2
-        lambda_prime = div(-phi * alpha, h * h * temp_root)
+        lambda_prime = divide(-phi * alpha, h * h * temp_root)
 
         black_sk = (
             black_formula(payoff.option_type(), strike, forward_sk, math.sqrt(variance))
@@ -166,8 +166,8 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
 
         d1_sk = (math.log(forward_sk / strike) + 0.5 * variance) / math.sqrt(variance)
         d2_sk = d1_sk - math.sqrt(variance)
-        part1 = div(forward_sk * normal_dist(d1_sk), alpha * math.sqrt(variance))
-        part2 = div(
+        part1 = divide(forward_sk * normal_dist(d1_sk), alpha * math.sqrt(variance))
+        part2 = divide(
             -phi * forward_sk * cum_normal_dist(phi * d1_sk) * math.log(dividend_discount),
             math.log(risk_free_discount),
         )
@@ -176,7 +176,7 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
 
         b = (1 - h) * alpha * lambda_prime / (2 * (2 * lambda_ + beta - 1))
         c = -((1 - h) * alpha / (2 * lambda_ + beta - 1)) * (
-            div(v_e_h, h_a) + div(1.0, h) + lambda_prime / (2 * lambda_ + beta - 1)
+            divide(v_e_h, h_a) + divide(1.0, h) + lambda_prime / (2 * lambda_ + beta - 1)
         )
         temp_spot_ratio = math.log(spot / sk)
         chi = temp_spot_ratio * (b * temp_spot_ratio + c)

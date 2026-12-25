@@ -22,11 +22,11 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.forward_vanilla_option import ForwardOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math.ieee import divide, power
 from pquantlib.math.integrals.gaussian_quadrature import GaussLegendreIntegration
 from pquantlib.math.modified_bessel import modified_bessel_i
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines._ieee_arithmetic import div, power
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.vanilla.analytic_heston_engine import AnalyticHestonEngine
 from pquantlib.processes.heston_process import HestonProcess
@@ -94,7 +94,7 @@ class AnalyticHestonForwardEuropeanEngine(
         self._dividend_yield = process.dividend_yield()
 
         self._kappa_hat: float = self._kappa - self._rho * self._sigma
-        self._theta_hat: float = div(self._kappa * self._theta, self._kappa_hat)
+        self._theta_hat: float = divide(self._kappa * self._theta, self._kappa_hat)
         self._r: float = 4 * self._kappa_hat * self._theta_hat / (self._sigma * self._sigma)
 
     def propagator(self, reset_time: float, var_reset: float) -> float:
@@ -103,11 +103,11 @@ class AnalyticHestonForwardEuropeanEngine(
         # C++ parity: ``AnalyticHestonForwardEuropeanEngine::propagator`` (cpp:252-268).
         """
         decay = math.exp(-self._kappa_hat * reset_time)
-        b = div(4 * self._kappa_hat, self._sigma * self._sigma * (1 - decay))
+        b = divide(4 * self._kappa_hat, self._sigma * self._sigma * (1 - decay))
         lam = b * decay * self._v0
 
         term1 = math.exp(-0.5 * (b * var_reset + lam)) * b / 2
-        term2 = power(div(b * var_reset, lam), 0.5 * (self._r / 2 - 1))
+        term2 = power(divide(b * var_reset, lam), 0.5 * (self._r / 2 - 1))
         term3 = modified_bessel_i(self._r / 2 - 1, math.sqrt(lam * b * var_reset))
         return term1 * term2 * term3
 

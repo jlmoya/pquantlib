@@ -52,13 +52,13 @@ from pquantlib import qassert
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.ieee import divide as _div
 from pquantlib.payoffs import (
     AssetOrNothingPayoff,
     CashOrNothingPayoff,
     OptionType,
     StrikedTypePayoff,
 )
-from pquantlib.pricingengines._ieee_arithmetic import div as _div
 
 # C++ ``QL_EPSILON`` is ``DBL_EPSILON``.
 _QL_EPSILON: Final[float] = sys.float_info.epsilon
