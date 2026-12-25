@@ -50,6 +50,7 @@ from pquantlib.methods.lattices.discretized_asset import (
 from pquantlib.methods.lattices.discretized_discount_bond import (
     DiscretizedDiscountBond,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.date import Date as _Date
 
 if TYPE_CHECKING:
@@ -95,12 +96,8 @@ class DiscretizedSwap(DiscretizedAsset):
             "floating coupon adjustments size mismatch",
         )
 
-        # Settings toggle for include-todays-cashflows.
-        # # C++ parity: discretizedswap.cpp:61-63 — reads from
-        # Settings::instance().includeTodaysCashFlows() (an optional<bool>).
-        # PQuantLib's Settings doesn't separately track this yet; default
-        # to False (matches the C++ default after the optional unwrap).
-        include_todays = False
+        # # C++ parity: discretizedswap.cpp:61-63 — unset counts as false.
+        include_todays = bool(ObservableSettings().include_todays_cash_flows)
 
         # Year-fraction tables for the fixed leg.
         self._fixed_reset_times: list[float] = []

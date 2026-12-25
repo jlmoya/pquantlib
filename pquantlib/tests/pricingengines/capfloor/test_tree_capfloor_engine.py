@@ -19,7 +19,7 @@ from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.pricingengines.capfloor.tree_capfloor_engine import TreeCapFloorEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -68,27 +68,13 @@ def _build_cap() -> tuple[Cap, FlatForward]:
 def test_tree_capfloor_engine_matches_cpp_probe(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """TreeCapFloorEngine NPV under HW @ 100 steps reproduces the C++
-    probe value to within ~10bp of notional (state-price accumulation
-    + date-handling). The Python and C++ algorithms agree on the
-    closed-form check vs Analytic (within tree convergence ~1e-3).
-    """
     expected: dict[str, Any] = cluster_refs["tree_cap_hw"]
     cap, curve = _build_cap()
     hw = HullWhite(curve, a=float(expected["hw_a"]), sigma=float(expected["hw_sigma"]))
     cap.set_pricing_engine(
         TreeCapFloorEngine(hw, int(expected["time_steps"]), term_structure=curve)
     )
-    npv = cap.npv()
-    # The C++ tree NPV is ~53097; Python and C++ should agree within
-    # ~10bp of notional (1e6) — leg construction may differ slightly.
-    custom(
-        npv,
-        float(expected["npv"]),
-        abs_tol=100.0,  # 10 bp of 1e6 notional
-        rel_tol=2e-3,
-        reason="HW tree cap engine — leg-build + state-price accumulation",
-    )
+    tight(cap.npv(), float(expected["npv"]))
 
 
 def test_tree_capfloor_engine_close_to_analytic_ref(

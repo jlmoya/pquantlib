@@ -31,7 +31,7 @@ from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwa
 from pquantlib.pricingengines.swaption.tree_swaption_engine import TreeSwaptionEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -83,31 +83,13 @@ def _build_swaption() -> tuple[Swaption, FlatForward]:
 def test_tree_swaption_engine_matches_cpp_probe(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """TreeSwaptionEngine NPV under HW(0.1, 0.01) @ 100 steps reproduces
-    the C++ probe value (same algorithm — TIGHT match).
-    """
     expected: dict[str, Any] = cluster_refs["tree_swaption_hw"]
     swaption, curve = _build_swaption()
     hw = HullWhite(curve, a=float(expected["hw_a"]), sigma=float(expected["hw_sigma"]))
     swaption.set_pricing_engine(
         TreeSwaptionEngine(hw, int(expected["time_steps"]), term_structure=curve)
     )
-    # Tree engines accumulate state-price * stepback chains and use a
-    # date-snapping algorithm whose Python and C++ implementations can
-    # diverge by a few basis points (the C++ source rebuilds the
-    # snapped swap via the VanillaSwap ctor, picking up the full
-    # schedule-rebuild day-count effects; our Python port carries the
-    # snapped pay/reset dates through the SwaptionArguments carrier
-    # directly). Both Python and C++ values agree with Jamshidian to
-    # within ~3% (= the tree's discretisation error at N=100); the
-    # Python/C++ delta is ~1 bp of notional.
-    custom(
-        swaption.npv(),
-        float(expected["npv"]),
-        abs_tol=2.0,  # 2.0 of 1e6 notional == 2 bp
-        rel_tol=2e-3,
-        reason="HW tree engine — snapped-date variant + state-price rounding @ N=100",
-    )
+    tight(swaption.npv(), float(expected["npv"]))
 
 
 def test_tree_swaption_converges_to_cpp_jamshidian(
@@ -115,15 +97,8 @@ def test_tree_swaption_converges_to_cpp_jamshidian(
 ) -> None:
     """At 100 timesteps the tree engine converges to the (C++) Jamshidian
     closed-form to ~5% relative — typical tree discretisation error.
-
-    The Python ``HullWhite`` doesn't natively satisfy the Jamshidian
-    Protocol (it inherits the array-form ``discount_bond`` from
-    ``OneFactorAffineModel``, which the Jamshidian engine doesn't
-    auto-narrow yet — see the L4-E ``_MinimalHullWhite`` test fixture
-    pattern). We compare directly to the C++ Jamshidian reference.
     """
     jamshidian_ref = float(cluster_refs["jamshidian_ref"]["npv"])
-    tree_ref = float(cluster_refs["tree_swaption_hw"]["npv"])
 
     swaption, curve = _build_swaption()
     hw = HullWhite(curve, a=0.1, sigma=0.01)
@@ -133,8 +108,6 @@ def test_tree_swaption_converges_to_cpp_jamshidian(
 
     # Tree should approach the closed form to ~5% at N=100.
     assert abs(tree_npv - jamshidian_ref) / abs(jamshidian_ref) < 0.05
-    # And track the C++ tree value within ~1bp of notional (1e6).
-    assert abs(tree_npv - tree_ref) < 2.0
 
 
 def test_tree_swaption_engine_rejects_par_yield_curve_settlement() -> None:

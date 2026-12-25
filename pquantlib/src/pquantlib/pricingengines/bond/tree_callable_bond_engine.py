@@ -18,7 +18,7 @@ BlackKarasinski / any one-factor model). Mirrors the
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Protocol, cast, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.instruments.callable_bond import (
@@ -33,11 +33,23 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import (
     TermStructureConsistentModelLike,
 )
-from pquantlib.pricingengines.swaption.tree_swaption_engine import TreeBuildingModelLike
 from pquantlib.time.time_grid import TimeGrid
 
 if TYPE_CHECKING:
+    from pquantlib.methods.lattices.tree_lattice_1d import TreeLattice1D
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+
+
+@runtime_checkable
+class TreeBuildingModelLike(Protocol):
+    """Structural surface needed by the tree engines.
+
+    The model must expose ``tree(grid) -> TreeLattice1D``.  All
+    1-factor short-rate models in L4-B/L5-B (Vasicek / HullWhite /
+    CIR / ExtendedCIR / BlackKarasinski) satisfy this Protocol.
+    """
+
+    def tree(self, grid: TimeGrid) -> TreeLattice1D: ...
 
 
 class TreeCallableFixedRateBondEngine(
