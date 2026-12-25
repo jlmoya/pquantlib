@@ -1,0 +1,117 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "decreasing": "could not notify one or more observers: could not notify one or more observers: variance must be non-decreasing",
+    "first": {
+     "notified": 0,
+     "variance": [
+      0.020000000000000004,
+      0.0995,
+      0.1875
+     ]
+    },
+    "max_strike": 1.7976931348623157e+308,
+    "min_strike": -1.7976931348623157e+308,
+    "quote": {
+     "notified": 1,
+     "variance": [
+      0.022049999999999997,
+      0.10072999999999999,
+      0.1875
+     ]
+    },
+    "relinked": {
+     "notified": 1,
+     "variance": [
+      0.022049999999999997,
+      0.11529,
+      0.2187
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "extended variance curve"
+  },
+  {
+   "expected": {
+    "beyond": "time (10.9699) is past max curve time (10.0082)",
+    "first": {
+     "atm_level": 0.019824171063939196,
+     "day_counter": "Actual/365 (Fixed)",
+     "exercise_time": 1.3808219178082193,
+     "notified": 0,
+     "spreads": [
+      0.04381868131868132,
+      0.01881868131868132,
+      0.00381868131868132,
+      -0.00118131868131868,
+      0.00881868131868132
+     ],
+     "volatility": [
+      0.34096271242547166,
+      0.2971497577189824,
+      0.30026521157992153
+     ]
+    },
+    "later": {
+     "atm_level": 0.019824171063939196,
+     "day_counter": "Actual/365 (Fixed)",
+     "exercise_time": 1.2986301369863014,
+     "notified": 0,
+     "spreads": [
+      0.042994505494505494,
+      0.021497252747252747,
+      0.002994505494505495,
+      -0.0020054945054945052,
+      0.007994505494505495
+     ],
+     "volatility": [
+      0.34478133868800365,
+      0.29877878557865944,
+      0.3005982179804794
+     ]
+    },
+    "max_strike": 1.7976931348623157e+308,
+    "min_strike": -1.7976931348623157e+308,
+    "quote": {
+     "atm_level": 0.019824171063939196,
+     "day_counter": "Actual/365 (Fixed)",
+     "exercise_time": 1.3808219178082193,
+     "notified": 2,
+     "spreads": [
+      0.04381868131868132,
+      0.02190934065934066,
+      0.00381868131868132,
+      -0.00118131868131868,
+      0.00881868131868132
+     ],
+     "volatility": [
+      0.3432650736982066,
+      0.2979087703517345,
+      0.29984792828633094
+     ]
+    }
+   },
+   "inputs": {},
+   "name": "sabr surface"
+  },
+  {
+   "expected": "too few strikes (1)",
+   "inputs": {},
+   "name": "one strike"
+  },
+  {
+   "expected": "non increasing strike spreads: 2nd is 0.0125, 3rd is 0.01",
+   "inputs": {},
+   "name": "strikes in the wrong order"
+  },
+  {
+   "expected": "mismatch between number of strikes (5) and number of columns (2) in the 2nd row",
+   "inputs": {},
+   "name": "too few volatilities"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/volatility/surfaces_on_quotes"
+}

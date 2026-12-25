@@ -161,7 +161,7 @@ class SabrVolSurface(InterestRateVolSurface):
             )
 
     def _register_with_market_data(self) -> None:
-        self._atm_curve.register_with(self)
+        # as in C++, not with the ATM curve
         for row in self._vol_spreads:
             for q in row:
                 q.register_with(self)
@@ -204,8 +204,10 @@ class SabrVolSurface(InterestRateVolSurface):
     def update(self) -> None:
         """Observer.update — recompute option dates/times, propagate.
 
-        # C++ parity: SabrVolSurface::update.
+        # C++ parity: SabrVolSurface::update, which notifies before and after
+        # the new dates.
         """
+        super().update()
         for i, p in enumerate(self._option_tenors):
             d = self.option_date_from_tenor(p)
             self._option_dates[i] = d
