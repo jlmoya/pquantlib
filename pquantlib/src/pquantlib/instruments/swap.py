@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.math.ieee import divide
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.date import Date
@@ -51,6 +52,8 @@ if TYPE_CHECKING:
 # mutation. Use ``LegInput`` for parameters and ``Leg`` for stored data.
 type Leg = list["CashFlow"]
 type LegInput = Sequence["CashFlow"]
+
+BASIS_POINT = 1.0e-4
 
 
 def leg_start_date(leg: LegInput) -> Date:
@@ -299,6 +302,19 @@ class Swap(Instrument):
         self._end_discounts = [0.0] * n
         self._npv_date_discount = 0.0
 
+    def _fair_value(self, rate: float, leg: int) -> float | None:
+        """The fixed rate or spread in place of ``rate`` in ``leg`` for which the NPV is zero.
+
+        Infinite or NaN for a leg without a sensitivity, ``None`` if the engine gave no BPS.
+
+        # C++ parity: repeated in ``fetchResults`` of the fixed-vs-floating, float-float, CPI,
+        # year-on-year and cross-currency swaps.
+        """
+        bps = self._leg_bps[leg]
+        if bps is None or self._npv is None:
+            return None
+        return rate - divide(self._npv, bps / BASIS_POINT)
+
     # --- inspectors ---------------------------------------------------------
 
     def number_of_legs(self) -> int:
@@ -398,6 +414,7 @@ class Swap(Instrument):
 
 
 __all__ = [
+    "BASIS_POINT",
     "Leg",
     "LegInput",
     "Swap",
