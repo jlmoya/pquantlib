@@ -1,76 +1,40 @@
 """HestonProcess — square-root stochastic-volatility (Heston) process.
 
-# C++ parity: ql/processes/hestonprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/hestonprocess.{hpp,cpp} (v1.43).
 
-The Heston process describes a spot S and its variance V jointly::
+The process describes a spot S and its variance V jointly::
 
     dS(t) = (r - q) * S * dt + sqrt(V) * S * dW_1
     dV(t) = kappa * (theta - V) * dt + sigma * sqrt(V) * dW_2
     dW_1 dW_2 = rho * dt
 
-Internally calculations on S are in log-space (`apply` does
-``[x0[0]*exp(dx[0]), x0[1]+dx[1]]``).
-
-L4-C scope (this module): the analytic-engine entry path. The
-``Discretization`` enum and the exact-sampling / Bessel-function /
-PDF machinery in the C++ source are deferred — none of the L4-C
-calibration tests exercise them. The Python port keeps a single
-``FullTruncation`` semantic for ``drift`` / ``diffusion``:
-
-* If V > 0, vol = sqrt(V); else vol = 0.0 (full truncation).
-
-That matches both ``FullTruncation`` and (in practice) ``Reflection`` /
-``PartialTruncation`` on the analytic side — the discretization
-choice only affects MC simulation paths, which are out of scope.
-
-Divergences from C++:
-
-* ``Handle<Quote>`` / ``Handle<YieldTermStructure>`` collapse to a
-  direct reference (pquantlib convention from L2 / L3).
-* ``drift`` / ``diffusion`` keep a single full-truncation semantic,
-  because the analytic-engine path never varies it.
-
-* ``evolve`` DOES depend on the discretization, and is overridden here
-  rather than inherited from ``StochasticProcess`` — the generic
-  ``apply(expectation(...), stdDeviation(...)*dw)`` is not what C++ does
-  for a Heston path and does not reproduce ``MCEuropeanHestonEngine``.
-  Five of the nine C++ schemes are ported: ``PartialTruncation``,
-  ``FullTruncation``, ``Reflection``, ``QuadraticExponential`` and
-  ``QuadraticExponentialMartingale`` (the C++ default). The three
-  ``BroadieKayaExactScheme*`` members and ``NonCentralChiSquareVariance``
-  are deliberately absent from the enum rather than present-and-broken:
-  they need the exact-sampling characteristic function / non-central
-  chi-square inversion that this module already documents as unported,
-  and ``factors()`` would have to return 3 for the Broadie-Kaya family.
-* The internal exact-sampling characteristic function ``Phi`` and the
-  ``pdf`` method are not ported — they require modified Bessel
-  functions + Gauss-Laguerre quadrature + non-central chi-square
-  inversion. None of the calibration paths in L4-C need them.
-
-The diffusion matrix is the (lower-triangular) Cholesky factor of the
-correlation matrix, so that ``diffusion * dW`` produces correlated
-increments::
+``drift`` and ``diffusion`` are those of ``ln(S)``, and ``apply`` goes back to S. The diffusion matrix is
+the lower triangular root of the correlation matrix, times the volatilities::
 
     diffusion = [ sqrt(V),                 0                          ]
                 [ rho * sigma * sqrt(V),   sqrt(1-rho^2) * sigma * sqrt(V) ]
 
-When V == 0 the C++ source plants a tiny ``1e-8`` in the diffusion to
-preserve some correlation information; we mirror that.
+``Handle<Quote>`` and ``Handle<YieldTermStructure>`` are direct references here, as in the other processes.
 """
 
 from __future__ import annotations
 
 import cmath
 import math
+from collections.abc import Callable
 from enum import IntEnum
+from functools import lru_cache
+from typing import Final
 
 import numpy as np
 import numpy.typing as npt
-from scipy.special import iv  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs]
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.distributions.chi_square_distribution import (
+    InverseNonCentralCumulativeChiSquareDistribution,
+)
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -78,7 +42,11 @@ from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
 from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
+from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.integrals.segment import SegmentIntegral
+from pquantlib.math.modified_bessel import modified_bessel_i
+from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.pricingengines._ieee_arithmetic import sqrt
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.quotes.quote import Quote
@@ -87,27 +55,262 @@ from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 
+_M_2_PI: Final[float] = 2.0 / math.pi
+# C++ passes Null<Size>() as the most evaluations of an integral: there is no limit.
+_NO_LIMIT: Final[int] = 2147483647
+
 
 class Discretization(IntEnum):
-    """Path-discretization scheme for :meth:`HestonProcess.evolve`.
+    """The schemes of :meth:`HestonProcess.evolve`.
 
     # C++ parity: ``HestonProcess::Discretization`` (hestonprocess.hpp:56-66).
 
-    The C++ enumerator order is ``PartialTruncation, FullTruncation,
-    Reflection, NonCentralChiSquareVariance, QuadraticExponential,
-    QuadraticExponentialMartingale, BroadieKayaExactSchemeLobatto,
-    BroadieKayaExactSchemeLaguerre, BroadieKayaExactSchemeTrapezoidal``; the
-    integer values below preserve it so a round-trip through an int is stable
-    even though the unported members are absent.
-
-    ``QuadraticExponentialMartingale`` is the C++ constructor default.
+    ``QuadraticExponentialMartingale`` is the default of the constructor.
     """
 
     PartialTruncation = 0
     FullTruncation = 1
     Reflection = 2
+    NonCentralChiSquareVariance = 3
     QuadraticExponential = 4
     QuadraticExponentialMartingale = 5
+    BroadieKayaExactSchemeLobatto = 6
+    BroadieKayaExactSchemeLaguerre = 7
+    BroadieKayaExactSchemeTrapezoidal = 8
+
+
+_EXACT_SCHEMES: Final = (
+    Discretization.BroadieKayaExactSchemeLobatto,
+    Discretization.BroadieKayaExactSchemeTrapezoidal,
+    Discretization.BroadieKayaExactSchemeLaguerre,
+)
+
+
+@lru_cache(maxsize=1)
+def _gauss_laguerre() -> GaussLaguerreIntegration:
+    return GaussLaguerreIntegration(128)
+
+
+_SI_N: Final = (
+    -4.54393409816329991e-2,
+    1.15457225751016682e-3,
+    -1.41018536821330254e-5,
+    9.43280809438713025e-8,
+    -3.53201978997168357e-10,
+    7.08240282274875911e-13,
+    -6.05338212010422477e-16,
+)
+_SI_D: Final = (
+    1.01162145739225565e-2,
+    4.99175116169755106e-5,
+    1.55654986308745614e-7,
+    3.28067571055789734e-10,
+    4.5049097575386581e-13,
+    3.21107051193712168e-16,
+    0.0,
+)
+_SI_FN: Final = (
+    7.44437068161936700618e2,
+    1.96396372895146869801e5,
+    2.37750310125431834034e7,
+    1.43073403821274636888e9,
+    4.33736238870432522765e10,
+    6.40533830574022022911e11,
+    4.20968180571076940208e12,
+    1.00795182980368574617e13,
+    4.94816688199951963482e12,
+    -4.94701168645415959931e11,
+)
+_SI_FD: Final = (
+    7.46437068161927678031e2,
+    1.97865247031583951450e5,
+    2.41535670165126845144e7,
+    1.47478952192985464958e9,
+    4.58595115847765779830e10,
+    7.08501308149515401563e11,
+    5.06084464593475076774e12,
+    1.43468549171581016479e13,
+    1.11535493509914254097e13,
+    0.0,
+)
+_SI_GN: Final = (
+    8.1359520115168615e2,
+    2.35239181626478200e5,
+    3.12557570795778731e7,
+    2.06297595146763354e9,
+    6.83052205423625007e10,
+    1.09049528450362786e12,
+    7.57664583257834349e12,
+    1.81004487464664575e13,
+    6.43291613143049485e12,
+    -1.36517137670871689e12,
+)
+_SI_GD: Final = (
+    8.19595201151451564e2,
+    2.40036752835578777e5,
+    3.26026661647090822e7,
+    2.23355543278099360e9,
+    7.87465017341829930e10,
+    1.39866710696414565e12,
+    1.17164723371736605e13,
+    4.01839087307656620e13,
+    3.99653257887490811e13,
+    0.0,
+)
+
+
+def _pade(x: float, numerator: tuple[float, ...], denominator: tuple[float, ...]) -> float:
+    n = d = 0.0
+    for i in range(len(numerator) - 1, -1, -1):
+        n = (n + numerator[i]) * x
+        d = (d + denominator[i]) * x
+    return (1 + n) / (1 + d)
+
+
+def _si(x: float) -> float:
+    """Sine integral. C++ has this second version of it in hestonprocess.cpp."""
+    if x <= 4.0:
+        return x * _pade(x * x, _SI_N, _SI_D)
+    y = 1 / (x * x)
+    f = _pade(y, _SI_FN, _SI_FD) / x
+    g = y * _pade(y, _SI_GN, _SI_GD)
+    return math.pi / 2 - f * math.cos(x) - g * math.sin(x)
+
+
+class _IntegratedVariance:
+    """The integral of the variance over a step, given the variance at both ends of the step.
+
+    # C++ parity: the functions of the anonymous namespace of hestonprocess.cpp, see M. Broadie and
+    # O. Kaya, Exact Simulation of Stochastic Volatility and other Affine Jump Diffusion Processes.
+
+    The solver and the outer integral ask for the characteristic function at the same points again and
+    again, so its values are kept.
+    """
+
+    __slots__ = ("_dt", "_nu_0", "_nu_t", "_phi", "_process")
+
+    def __init__(self, process: HestonProcess, nu_0: float, nu_t: float, dt: float) -> None:
+        self._process: HestonProcess = process
+        self._nu_0: float = nu_0
+        self._nu_t: float = nu_t
+        self._dt: float = dt
+        self._phi: Callable[[complex], complex] = lru_cache(maxsize=None)(self._characteristic_function)
+
+    def _characteristic_function(self, a: complex) -> complex:
+        """Formula 13 of Broadie and Kaya in the form of R. Lord, which needs no branch correction."""
+        kappa = self._process.kappa
+        sigma2 = self._process.sigma * self._process.sigma
+        dt = self._dt
+        nu_0 = self._nu_0
+        nu_t = self._nu_t
+
+        ga = cmath.sqrt(kappa * kappa - 2 * sigma2 * a * 1j)
+        nu = 0.5 * (4 * self._process.theta * kappa / sigma2) - 1
+        decay = cmath.exp(-ga * dt)
+        half_decay = cmath.exp(-0.5 * ga * dt)
+        real_decay = math.exp(-kappa * dt)
+
+        z = ga * half_decay / (1.0 - decay)
+        log_z = -0.5 * ga * dt + cmath.log(ga / (1.0 - decay))
+        alpha = 4.0 * ga * half_decay / (sigma2 * (1.0 - decay))
+        beta = 4.0 * kappa * math.exp(-0.5 * kappa * dt) / (sigma2 * (1.0 - real_decay))
+
+        if nu_t > 1e-8:
+            root = math.sqrt(nu_0 * nu_t)
+            ratio = modified_bessel_i(nu, root * alpha) / modified_bessel_i(nu, root * beta)
+        else:
+            ratio = (alpha / beta) ** nu
+
+        return (
+            ga
+            * cmath.exp(-0.5 * (ga - kappa) * dt)
+            * (1 - real_decay)
+            / (kappa * (1.0 - decay))
+            * cmath.exp(
+                (nu_0 + nu_t)
+                / sigma2
+                * (
+                    kappa * (1.0 + real_decay) / (1.0 - real_decay)
+                    - ga * (1.0 + decay) / (1.0 - decay)
+                )
+            )
+            * cmath.exp(nu * log_z)
+            / z**nu
+            * ratio
+        )
+
+    def _ch(self, x: float, u: float) -> float:
+        """The integrand of the distribution function."""
+        return _M_2_PI * math.sin(u * x) / u * self._phi(complex(u)).real
+
+    def density(self, y: float) -> float:
+        """Density of the integral at ``y``."""
+        return _gauss_laguerre()(
+            lambda u: _M_2_PI * math.cos(u * y) * self._phi(complex(u)).real
+        )
+
+    def cornish_fisher_eps(self, eps: float) -> float:
+        """Estimate of the point that the integral exceeds with probability ``eps``.
+
+        The moments are finite differences of the moment generating function. Rounding decides on
+        several digits of the fourth one, in C++ too.
+        """
+        d = 1e-2
+        p2 = self._phi(complex(0.0, -2 * d)).real
+        p1 = self._phi(complex(0.0, -d)).real
+        p0 = self._phi(complex(0.0, 0.0)).real
+        pm1 = self._phi(complex(0.0, d)).real
+        pm2 = self._phi(complex(0.0, 2 * d)).real
+
+        avg = (pm2 - 8 * pm1 + 8 * p1 - p2) / (12 * d)
+        m2 = (-pm2 + 16 * pm1 - 30 * p0 + 16 * p1 - p2) / (12 * d * d)
+        var = m2 - avg * avg
+        std_dev = sqrt(var)
+
+        m3 = (-0.5 * pm2 + pm1 - p1 + 0.5 * p2) / (d * d * d)
+        skew = (m3 - 3 * var * avg - avg * avg * avg) / (var * std_dev)
+
+        m4 = (pm2 - 4 * pm1 + 6 * p0 - 4 * p1 + p2) / (d * d * d * d)
+        kurt = (m4 - 4 * m3 * avg + 6 * m2 * avg * avg - 3 * avg * avg * avg * avg) / (var * var)
+
+        q = InverseCumulativeNormal()(1 - eps)
+        w = (
+            q
+            + (q * q - 1) / 6 * skew
+            + (q * q * q - 3 * q) / 24 * (kurt - 3)
+            - (2 * q * q * q - 5 * q) / 36 * skew * skew
+        )
+        return avg + w * std_dev
+
+    def cdf(self, x: float, scheme: Discretization) -> float:
+        """Probability that the integral is below ``x``, with the integration of the scheme."""
+        eps = 1e-4
+
+        if scheme == Discretization.BroadieKayaExactSchemeTrapezoidal:
+            h = 0.05
+            si = _si(0.5 * h * x)
+            s = _M_2_PI * si
+            j = 0
+            while True:
+                j += 1
+                u = h * j
+                si_n = _si(x * (u + 0.5 * h))
+                f = self._phi(complex(u))
+                s += _M_2_PI * f.real * (si_n - si)
+                si = si_n
+                if not _M_2_PI * abs(f) / j > eps:
+                    return s
+
+        upper = min(100.0, max(0.1, self.cornish_fisher_eps(eps))) / 2.0
+        while abs(self._phi(complex(upper)) / upper) > eps:
+            upper *= 2.0
+        if not x < upper:
+            return 1.0
+        if scheme == Discretization.BroadieKayaExactSchemeLaguerre:
+            value = _gauss_laguerre()(lambda u: self._ch(x, u))
+        else:
+            value = GaussLobattoIntegral(_NO_LIMIT, eps)(lambda u: self._ch(x, u), QL_EPSILON, upper)
+        return max(0.0, min(1.0, value))
 
 
 class HestonProcess(StochasticProcess):
@@ -117,6 +320,7 @@ class HestonProcess(StochasticProcess):
     """
 
     __slots__ = (
+        "_disc_scheme",
         "_dividend_yield",
         "_kappa",
         "_rho",
@@ -232,14 +436,11 @@ class HestonProcess(StochasticProcess):
         return 2
 
     def factors(self) -> int:
-        """Independent Brownian factors = 2 for the analytic-engine path.
+        """Independent Brownian factors. The exact schemes need a third one.
 
         # C++ parity: ``HestonProcess::factors`` in hestonprocess.cpp:60-64.
-        # Returns 3 only for ``BroadieKaya*`` exact-sampling discretizations,
-        # which are out of scope for L4-C. The two-Brownian default matches
-        # ``FullTruncation`` / ``Reflection`` / ``PartialTruncation``.
         """
-        return 2
+        return 3 if self._disc_scheme in _EXACT_SCHEMES else 2
 
     def initial_values(self) -> npt.NDArray[np.float64]:
         """Initial state = (S(0), V(0)).
@@ -249,57 +450,44 @@ class HestonProcess(StochasticProcess):
         return np.array([self._s0.value(), self._v0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        """Heston drift vector.
+        """Drift of ``(ln S, V)``.
 
-        # C++ parity: ``HestonProcess::drift`` in hestonprocess.cpp:70-81.
-
-        Uses full-truncation semantics: ``vol = sqrt(max(V, 0))``.
+        # C++ parity: ``HestonProcess::drift`` in hestonprocess.cpp:70-81. A negative variance counts
+        # as zero, but Reflection uses its absolute value and PartialTruncation uses it as it is.
         """
         v = float(x[1])
-        vol = math.sqrt(v) if v > 0.0 else 0.0
-        # ALIGN(processes): C++ HestonProcess::drift (hestonprocess.cpp:70-81)
-        # uses the INSTANTANEOUS forward, forwardRate(t, t, Continuous). The
-        # 1e-4 window this used to pass belongs to
-        # GeneralizedBlackScholesProcess::drift, a different formula, and the
-        # premise justifying it ("forward_rate(t, t, ...) has a year-fraction
-        # bug") is stale — YieldTermStructure.forward_rate centres a _DT window
-        # on t exactly as yieldtermstructure.cpp:169-171 does. On a flat curve
-        # the two agree, which is why it survived; on the non-flat curve pinned
-        # by references/v143/processes/tail.json they differ by ~3e-7.
+        if v > 0.0:
+            vol = math.sqrt(v)
+        else:
+            vol = -math.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 0.0
         r = self._risk_free_rate.forward_rate(
             t, t, Compounding.Continuous, Frequency.Annual
         ).rate()
         q = self._dividend_yield.forward_rate(
             t, t, Compounding.Continuous, Frequency.Annual
         ).rate()
+        variance = v if self._disc_scheme == Discretization.PartialTruncation else vol * vol
         return np.array(
-            [
-                r - q - 0.5 * vol * vol,
-                self._kappa * (self._theta - vol * vol),
-            ],
-            dtype=np.float64,
+            [r - q - 0.5 * vol * vol, self._kappa * (self._theta - variance)], dtype=np.float64
         )
 
     def diffusion(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        """Heston diffusion matrix (lower-triangular Cholesky of corr matrix).
+        """Diffusion matrix of ``(ln S, V)``.
 
-        # C++ parity: ``HestonProcess::diffusion`` in hestonprocess.cpp:83-102.
-
-        For the analytic-engine path we use the FullTruncation
-        semantics (``vol = sqrt(max(V, 0))``); when V <= 0 we still
-        plant a tiny ``1e-8`` vol so the diffusion matrix retains
-        correlation structure (matches the C++ branch that "expose
-        some correlation information" even at near-zero variance).
+        # C++ parity: ``HestonProcess::diffusion`` in hestonprocess.cpp:83-102. Where the variance is not
+        # positive the volatility is almost zero, so that the matrix still shows the correlation.
         """
-        del t  # diffusion is time-homogeneous; arg present for API symmetry
+        del t  # the diffusion does not depend on time
         v = float(x[1])
-        vol = math.sqrt(v) if v > 0.0 else 1e-8
+        if v > 0.0:
+            vol = math.sqrt(v)
+        else:
+            vol = -math.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 1e-8
         sigma_vol = self._sigma * vol
-        sq_rho = math.sqrt(1.0 - self._rho * self._rho)
         return np.array(
             [
                 [vol, 0.0],
-                [self._rho * sigma_vol, sq_rho * sigma_vol],
+                [self._rho * sigma_vol, math.sqrt(1.0 - self._rho * self._rho) * sigma_vol],
             ],
             dtype=np.float64,
         )
@@ -328,57 +516,86 @@ class HestonProcess(StochasticProcess):
         """
         return self._disc_scheme
 
-    def evolve(  # noqa: PLR0915 — verbatim transcription of a C++ switch
+    def evolve(
         self,
         t0: float,
         x0: npt.NDArray[np.float64],
         dt: float,
         dw: npt.NDArray[np.float64],
     ) -> npt.NDArray[np.float64]:
-        """One discretized step of (S, V).
+        """One step of ``(S, V)`` with the scheme of this process.
 
-        # C++ parity: ``HestonProcess::evolve`` (hestonprocess.cpp:396-...).
-
-        This override matters: the inherited
-        ``apply(expectation(t0, x0, dt), stdDeviation(t0, x0, dt) * dw)`` is a
-        plain Euler step and is *not* what C++ simulates, so an MC Heston
-        engine built on the inherited version cannot reproduce C++ at any
-        sample count.
+        # C++ parity: ``HestonProcess::evolve`` (hestonprocess.cpp:436-601).
         """
-        v0 = float(x0[1])
         s0 = float(x0[0])
-        dw0 = float(dw[0])
-        dw1 = float(dw[1])
+        v0 = float(x0[1])
+        draws = [float(z) for z in dw]
+        scheme = self._disc_scheme
+        if scheme in (
+            Discretization.QuadraticExponential,
+            Discretization.QuadraticExponentialMartingale,
+        ):
+            step = self._evolve_quadratic_exponential(t0, s0, v0, dt, draws)
+        elif scheme in _EXACT_SCHEMES:
+            step = self._evolve_exact(t0, s0, v0, dt, draws)
+        elif scheme == Discretization.NonCentralChiSquareVariance:
+            step = self._evolve_exact_variance(t0, s0, v0, dt, draws)
+        else:
+            step = self._evolve_truncated(t0, s0, v0, dt, draws)
+        return np.array(step, dtype=np.float64)
+
+    def _evolve_truncated(
+        self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
+    ) -> tuple[float, float]:
+        """PartialTruncation, FullTruncation and Reflection.
+
+        See R. Lord, R. Koekkoek and D. van Dijk (2006), A Comparison of biased simulation schemes for
+        stochastic volatility models.
+        """
+        scheme = self._disc_scheme
         sdt = math.sqrt(dt)
         sqrhov = math.sqrt(1.0 - self._rho * self._rho)
-        scheme = self._disc_scheme
+        if scheme == Discretization.Reflection:
+            vol = math.sqrt(abs(v0))
+        else:
+            vol = math.sqrt(v0) if v0 > 0.0 else 0.0
+        vol2 = self._sigma * vol
+        mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
+        variance = v0 if scheme == Discretization.PartialTruncation else vol * vol
+        nu = self._kappa * (self._theta - variance)
+        start = vol * vol if scheme == Discretization.Reflection else v0
+        return (
+            s0 * math.exp(mu * dt + vol * dw[0] * sdt),
+            start + nu * dt + vol2 * sdt * (self._rho * dw[0] + sqrhov * dw[1]),
+        )
 
-        if scheme in (
-            Discretization.PartialTruncation,
-            Discretization.FullTruncation,
-            Discretization.Reflection,
-        ):
-            if scheme == Discretization.Reflection:
-                vol = math.sqrt(abs(v0))
-            else:
-                vol = math.sqrt(v0) if v0 > 0.0 else 0.0
-            vol2 = self._sigma * vol
-            mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
-            if scheme == Discretization.PartialTruncation:
-                nu = self._kappa * (self._theta - v0)
-            else:
-                nu = self._kappa * (self._theta - vol * vol)
-            s1 = s0 * math.exp(mu * dt + vol * dw0 * sdt)
-            base = vol * vol if scheme == Discretization.Reflection else v0
-            v1 = base + nu * dt + vol2 * sdt * (self._rho * dw0 + sqrhov * dw1)
-            return np.array([s1, v1], dtype=np.float64)
+    def _evolve_exact_variance(
+        self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
+    ) -> tuple[float, float]:
+        """NonCentralChiSquareVariance: the variance is drawn from its distribution.
 
-        # QuadraticExponential[Martingale]: Leif Andersen, "Efficient Simulation
-        # of the Heston Stochastic Volatility Model".
+        The equity is decorrelated from it with Ito's lemma for ``ln(S) - rho/sigma V``.
+        """
+        rho = self._rho
+        sigma = self._sigma
+        sqrhov = math.sqrt(1.0 - rho * rho)
+        vol = math.sqrt(v0) if v0 > 0.0 else 0.0
+        mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
+        v1 = self._variance_distribution(v0, dw[1], dt)
+        dy = (
+            mu - rho / sigma * self._kappa * (self._theta - vol * vol)
+        ) * dt + vol * sqrhov * dw[0] * math.sqrt(dt)
+        return s0 * math.exp(dy + rho / sigma * (v1 - v0)), v1
+
+    def _evolve_quadratic_exponential(
+        self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
+    ) -> tuple[float, float]:
+        """See L. Andersen, Efficient Simulation of the Heston Stochastic Volatility Model."""
         sigma = self._sigma
         kappa = self._kappa
         theta = self._theta
         rho = self._rho
+        martingale = self._disc_scheme == Discretization.QuadraticExponentialMartingale
         ex = math.exp(-kappa * dt)
         m = theta + (v0 - theta) * ex
         s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + theta * sigma * sigma / (
@@ -394,7 +611,6 @@ class HestonProcess(StochasticProcess):
         k3 = g1 * dt * (1 - rho * rho)
         k4 = g2 * dt * (1 - rho * rho)
         a_coef = k2 + 0.5 * k4
-        martingale = scheme == Discretization.QuadraticExponentialMartingale
 
         if psi < 1.5:
             b2 = 2 / psi - 1 + math.sqrt(2 / psi * (2 / psi - 1))
@@ -407,23 +623,59 @@ class HestonProcess(StochasticProcess):
                     + 0.5 * math.log(1 - 2 * a_coef * a)
                     - (k1 + 0.5 * k3) * v0
                 )
-            v1 = a * (b + dw1) * (b + dw1)
+            v1 = a * (b + dw[1]) * (b + dw[1])
         else:
             p = (psi - 1) / (psi + 1)
             beta = (1 - p) / m
-            u = CumulativeNormalDistribution()(dw1)
+            u = CumulativeNormalDistribution()(dw[1])
             if martingale:
                 qassert.require(a_coef < beta, "illegal value")
-                k0 = -math.log(p + beta * (1 - p) / (beta - a_coef)) - (
-                    k1 + 0.5 * k3
-                ) * v0
+                k0 = -math.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
             v1 = 0.0 if u <= p else math.log((1 - p) / (1 - u)) / beta
 
         mu = self._forward_rate_spread(t0, dt)
-        s1 = s0 * math.exp(
-            mu * dt + k0 + k1 * v0 + k2 * v1 + math.sqrt(k3 * v0 + k4 * v1) * dw0
+        return (
+            s0 * math.exp(mu * dt + k0 + k1 * v0 + k2 * v1 + math.sqrt(k3 * v0 + k4 * v1) * dw[0]),
+            v1,
         )
-        return np.array([s1, v1], dtype=np.float64)
+
+    def _evolve_exact(
+        self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
+    ) -> tuple[float, float]:
+        """The three schemes of Broadie and Kaya, which differ in the integration only."""
+        kappa = self._kappa
+        theta = self._theta
+        rho = self._rho
+        v1 = self._variance_distribution(v0, dw[1], dt)
+        x = min(1.0 - QL_EPSILON, max(0.0, CumulativeNormalDistribution()(dw[2])))
+
+        integral = _IntegratedVariance(self, v0, v1, dt)
+        vds = Brent().solve(
+            lambda xi: integral.cdf(xi, self._disc_scheme) - x, 1e-5, theta * dt, 0.1 * theta * dt
+        )
+        vdw = (v1 - v0 - kappa * theta * dt + kappa * vds) / self._sigma
+
+        mu = self._forward_rate_spread(t0, dt) * dt - 0.5 * vds + rho * vdw
+        sig = sqrt((1 - rho * rho) * vds)
+        return s0 * math.exp(mu + sig * dw[0]), v1
+
+    def _variance_distribution(self, v: float, dw: float, dt: float) -> float:
+        """The variance after ``dt`` for a normal draw ``dw``.
+
+        # C++ parity: ``HestonProcess::varianceDistribution``.
+        """
+        sigma2 = self._sigma * self._sigma
+        kappa = self._kappa
+        growth = 1 - math.exp(-kappa * dt)
+        df = 4 * self._theta * kappa / sigma2
+        ncp = 4 * kappa * math.exp(-kappa * dt) / (sigma2 * growth) * v
+        p = min(1.0 - QL_EPSILON, max(0.0, CumulativeNormalDistribution()(dw)))
+        return (
+            sigma2
+            * growth
+            / (4 * kappa)
+            * InverseNonCentralCumulativeChiSquareDistribution(df, ncp, 100)(p)
+        )
 
     def _forward_rate_spread(self, t0: float, dt: float) -> float:
         """``r(t0, t0+dt) - q(t0, t0+dt)``, continuously compounded.
@@ -452,137 +704,11 @@ class HestonProcess(StochasticProcess):
             self._risk_free_rate.reference_date(), date
         )
 
-    # --- Fokker-Planck density, from the other side of this merge ---
-    # C++ HestonProcess::pdf and its characteristic-function helpers.
-    # FdmHestonGreensFct consumes pdf(); the Discretization-bearing side
-    # did not carry them. Neither side had both, so both are grafted here.
-
-    def _phi(self, a: complex, nu_0: float, nu_t: float, dt: float) -> complex:
-        """# C++ parity: the anonymous-namespace ``Phi``."""
-        theta = self._theta
-        kappa = self._kappa
-        sigma = self._sigma
-        sigma2 = sigma * sigma
-
-        ga = cmath.sqrt(kappa * kappa - 2.0 * sigma2 * a * 1j)
-        d = 4.0 * theta * kappa / sigma2
-        nu = 0.5 * d - 1.0
-
-        z = ga * cmath.exp(-0.5 * ga * dt) / (1.0 - cmath.exp(-ga * dt))
-        log_z = -0.5 * ga * dt + cmath.log(ga / (1.0 - cmath.exp(-ga * dt)))
-
-        alpha = 4.0 * ga * cmath.exp(-0.5 * ga * dt) / (sigma2 * (1.0 - cmath.exp(-ga * dt)))
-        beta = (
-            4.0
-            * kappa
-            * math.exp(-0.5 * kappa * dt)
-            / (sigma2 * (1.0 - math.exp(-kappa * dt)))
-        )
-
-        if nu_t > 1e-8:
-            root = math.sqrt(nu_0 * nu_t)
-            bessel_ratio = complex(iv(nu, root * alpha)) / complex(iv(nu, root * beta))
-        else:
-            bessel_ratio = (alpha / beta) ** nu
-
-        return (
-            ga
-            * cmath.exp(-0.5 * (ga - kappa) * dt)
-            * (1.0 - math.exp(-kappa * dt))
-            / (kappa * (1.0 - cmath.exp(-ga * dt)))
-            * cmath.exp(
-                (nu_0 + nu_t)
-                / sigma2
-                * (
-                    kappa * (1.0 + math.exp(-kappa * dt)) / (1.0 - math.exp(-kappa * dt))
-                    - ga * (1.0 + cmath.exp(-ga * dt)) / (1.0 - cmath.exp(-ga * dt))
-                )
-            )
-            * cmath.exp(nu * log_z)
-            / z**nu
-            * bessel_ratio
-        )
-
-    def _ph(self, x: float, u: float, nu_0: float, nu_t: float, dt: float) -> float:
-        """# C++ parity: the anonymous-namespace ``ph``."""
-        return 2.0 / math.pi * math.cos(u * x) * self._phi(complex(u, 0.0), nu_0, nu_t, dt).real
-
-    def _int_ph(
-        self, a: float, x: float, y: float, nu_0: float, nu_t: float, t: float
-    ) -> float:
-        """# C++ parity: the anonymous-namespace ``int_ph``.
-
-        ``y`` can be negative: the Cornish-Fisher bound that ``pdf`` uses as
-        the upper integration limit goes negative at short horizons, and C++
-        then integrates backwards. ``std::sqrt`` of a negative double is a
-        quiet NaN in C++ but a ``ValueError`` in Python, so the square root is
-        spelled out here to propagate NaN instead — that is what makes the
-        port reproduce C++'s NaN rather than raising where C++ returns.
-        """
-        rho = self._rho
-        kappa = self._kappa
-        sigma = self._sigma
-        x0 = math.log(self._s0.value())
-
-        radicand = 2.0 * math.pi * (1.0 - rho * rho) * y
-        if radicand < 0.0:
-            return math.nan
-
-        integral = _GAUSS_LAGUERRE_128(lambda u: self._ph(y, u, nu_0, nu_t, t))
-        return (
-            integral
-            / math.sqrt(radicand)
-            * math.exp(
-                -0.5
-                * (x - x0 - a + y * (0.5 - rho * kappa / sigma)) ** 2
-                / (y * (1.0 - rho * rho))
-            )
-        )
-
-    def _cornish_fisher_eps(self, nu_0: float, nu_t: float, dt: float, eps: float) -> float:
-        """# C++ parity: the anonymous-namespace ``cornishFisherEps``.
-
-        Four central differences of the moment-generating function at step
-        ``d = 1e-2`` give the first four moments; a Cornish-Fisher expansion
-        then estimates the ``1-eps`` quantile.
-        """
-        d = 1e-2
-        p2 = self._phi(complex(0.0, -2.0 * d), nu_0, nu_t, dt).real
-        p1 = self._phi(complex(0.0, -d), nu_0, nu_t, dt).real
-        p0 = self._phi(complex(0.0, 0.0), nu_0, nu_t, dt).real
-        pm1 = self._phi(complex(0.0, d), nu_0, nu_t, dt).real
-        pm2 = self._phi(complex(0.0, 2.0 * d), nu_0, nu_t, dt).real
-
-        avg = (pm2 - 8.0 * pm1 + 8.0 * p1 - p2) / (12.0 * d)
-        m2 = (-pm2 + 16.0 * pm1 - 30.0 * p0 + 16.0 * p1 - p2) / (12.0 * d * d)
-        var = m2 - avg * avg
-        std_dev = math.sqrt(var)
-
-        m3 = (-0.5 * pm2 + pm1 - p1 + 0.5 * p2) / (d * d * d)
-        skew = (m3 - 3.0 * var * avg - avg * avg * avg) / (var * std_dev)
-
-        m4 = (pm2 - 4.0 * pm1 + 6.0 * p0 - 4.0 * p1 + p2) / (d * d * d * d)
-        kurt = (m4 - 4.0 * m3 * avg + 6.0 * m2 * avg * avg - 3.0 * avg**4) / (var * var)
-
-        q = _INV_CUM_NORMAL(1.0 - eps)
-        w = (
-            q
-            + (q * q - 1.0) / 6.0 * skew
-            + (q * q * q - 3.0 * q) / 24.0 * (kurt - 3.0)
-            - (2.0 * q * q * q - 5.0 * q) / 36.0 * skew * skew
-        )
-        return avg + w * std_dev
-
     def pdf(self, x: float, v: float, t: float, eps: float = 1e-3) -> float:
-        """Joint terminal density of ``(ln S, v)`` at horizon ``t``.
+        """Joint density of ``(ln S, V)`` at time ``t``.
 
-        # C++ parity: ``HestonProcess::pdf``.
-
-        The first ``while`` loop in C++ widens ``upper`` until the integrand
-        decays, but its result is then immediately overwritten by the
-        Cornish-Fisher bound. It is reproduced anyway — it is not dead code in
-        the sense of being removable: it can throw or loop, and the number of
-        evaluations is observable.
+        # C++ parity: ``HestonProcess::pdf``. C++ first widens the bound of the integral until the
+        # integrand is small, and then takes another bound. The loop is kept because ``eps`` only acts there.
         """
         sigma = self._sigma
         kappa = self._kappa
@@ -590,64 +716,53 @@ class HestonProcess(StochasticProcess):
         theta = self._theta
         v0 = self._v0
 
-        k = sigma * sigma * (1.0 - math.exp(-kappa * t)) / (4.0 * kappa)
+        k = sigma * sigma * (1 - math.exp(-kappa * t)) / (4 * kappa)
         a = math.log(
             self._dividend_yield.discount(t) / self._risk_free_rate.discount(t)
         ) + rho / sigma * (v - v0 - kappa * theta * t)
 
         x0 = math.log(self._s0.value())
-        upper = max(0.1, -(x - x0 - a) / (0.5 - rho * kappa / sigma))
+        slope = 0.5 - rho * kappa / sigma
+        upper = max(0.1, -(x - x0 - a) / slope)
         f = 0.0
         df = 1.0
-
         while df > 0.0 or f > 0.1 * eps:
-            f1 = x - x0 - a + upper * (0.5 - rho * kappa / sigma)
-            f2 = -0.5 * f1 * f1 / (upper * (1.0 - rho * rho))
-
+            f1 = x - x0 - a + upper * slope
+            f2 = -0.5 * f1 * f1 / (upper * (1 - rho * rho))
             df = (
-                1.0
-                / math.sqrt(2.0 * math.pi * (1.0 - rho * rho))
+                1
+                / math.sqrt(2 * math.pi * (1 - rho * rho))
                 * (
                     -0.5 / (upper * math.sqrt(upper)) * math.exp(f2)
-                    + 1.0
+                    + 1
                     / math.sqrt(upper)
                     * math.exp(f2)
-                    * (-0.5 / (1.0 - rho * rho))
-                    * (
-                        -1.0 / (upper * upper) * f1 * f1
-                        + 2.0 / upper * f1 * (0.5 - rho * kappa / sigma)
-                    )
+                    * (-0.5 / (1 - rho * rho))
+                    * (-1 / (upper * upper) * f1 * f1 + 2 / upper * f1 * slope)
                 )
             )
-            f = math.exp(f2) / math.sqrt(2.0 * math.pi * (1.0 - rho * rho) * upper)
+            f = math.exp(f2) / math.sqrt(2 * math.pi * (1 - rho * rho) * upper)
             upper *= 1.5
 
-        upper = 2.0 * self._cornish_fisher_eps(v0, v, t, 1e-3)
+        integral = _IntegratedVariance(self, v0, v, t)
+        upper = 2.0 * integral.cornish_fisher_eps(1e-3)
 
-        df_chi = 4.0 * theta * kappa / (sigma * sigma)
-        ncp = (
-            4.0
-            * kappa
-            * math.exp(-kappa * t)
-            / ((sigma * sigma) * (1.0 - math.exp(-kappa * t)))
-            * v0
-        )
-
-        return (
-            SegmentIntegral(100)(
-                lambda xi: self._int_ph(a, x, xi, v0, v, t), QL_EPSILON, upper
+        def conditional_density(y: float) -> float:
+            """Density of ``ln(S)`` for the integrated variance ``y``, times the density of ``y``."""
+            distance = x - x0 - a + y * slope
+            return (
+                integral.density(y)
+                / sqrt(2 * math.pi * (1 - rho * rho) * y)
+                * math.exp(-0.5 * (distance * distance) / (y * (1 - rho * rho)))
             )
-            * float(ncx2.pdf(v / k, df_chi, ncp))  # pyright: ignore[reportUnknownMemberType]
+
+        degrees = 4 * theta * kappa / (sigma * sigma)
+        ncp = 4 * kappa * math.exp(-kappa * t) / ((sigma * sigma) * (1 - math.exp(-kappa * t))) * v0
+        return (
+            SegmentIntegral(100)(conditional_density, QL_EPSILON, upper)
+            * float(ncx2.pdf(v / k, degrees, ncp))  # pyright: ignore[reportUnknownMemberType]
             / k
         )
 
 
-_GAUSS_LAGUERRE_128 = GaussLaguerreIntegration(128)
-_INV_CUM_NORMAL = InverseCumulativeNormal()
-
-
-__all__ = ["HestonProcess"]
-
-
 __all__ = ["Discretization", "HestonProcess"]
-
