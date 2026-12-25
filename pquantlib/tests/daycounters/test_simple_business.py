@@ -10,11 +10,13 @@ from typing import Any
 
 import pytest
 
+from pquantlib.daycounters import business_252
 from pquantlib.daycounters.business_252 import Business252
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.daycounters.simple_day_counter import SimpleDayCounter
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -40,6 +42,26 @@ def test_simple_day_counter_matches_cpp(cpp: dict[str, Any]) -> None:
 
 def test_business252_with_weekends_only_matches_cpp(cpp: dict[str, Any]) -> None:
     _check_section(Business252(WeekendsOnly()), cpp["business252_weekends"])
+
+
+def test_business252_uses_the_calendar_of_brazil_by_default(cpp: dict[str, Any]) -> None:
+    assert Business252().name() == cpp["business252_default"]["name"]
+    _check_section(Business252(), cpp["business252_default"])
+
+
+def test_business252_keeps_the_figures_of_whole_months(cpp: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    """A holiday that is added later only counts in the first and the last month."""
+    monkeypatch.setattr(business_252, "_monthly_figures", {})
+    monkeypatch.setattr(business_252, "_yearly_figures", {})
+    expected = cpp["business252_new_holidays"]
+    calendar = TARGET()
+    dc = Business252(calendar)
+    a, b = Date.from_ymd(10, Month.June, 2024), Date.from_ymd(20, Month.September, 2024)
+    assert dc.day_count(a, b) == expected["before"]
+    calendar.add_holiday(Date.from_ymd(10, Month.July, 2024))
+    assert dc.day_count(a, b) == expected["whole_month"]
+    calendar.add_holiday(Date.from_ymd(11, Month.June, 2024))
+    assert dc.day_count(a, b) == expected["first_month"]
 
 
 # --- Python-side coverage -----------------------------------------------

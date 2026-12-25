@@ -3,6 +3,7 @@
 #include <ql/time/calendars/weekendsonly.hpp>
 #include <ql/time/daycounters/business252.hpp>
 #include <ql/time/daycounters/simpledaycounter.hpp>
+#include <ql/time/calendars/target.hpp>
 #include <ql/time/date.hpp>
 
 #include <iomanip>
@@ -24,6 +25,10 @@ const DC g_cases[] = {
     {2024, March,    15, 2024, March,    20},   // 5 days within same month (Business252 quick path)
     {2024, March,    15, 2024, April,    15},   // 1 month
     {2024, December, 31, 2025, January,  31},   // cross year
+    {2023, May,      17, 2026, May,      17},   // whole years between
+    {2023, November,  5, 2031, February, 20},
+    {2024, February,  7, 2024, November, 29},   // whole months between
+    {2026, May,      17, 2023, May,      17},   // backwards
 };
 
 void emit_section(const char* key, const DayCounter& dc) {
@@ -56,7 +61,21 @@ int main() {
     std::cout << ",\n";
 
     emit_section("business252_weekends", Business252(WeekendsOnly()));
-    std::cout << "\n";
+    std::cout << ",\n";
+
+    emit_section("business252_default", Business252());
+    std::cout << ",\n";
+
+    // The figures of whole months and years are kept: a holiday added later only counts at the two ends.
+    const Business252 dc((TARGET()));
+    const Date a(10, June, 2024), b(20, September, 2024);
+    std::cout << "  \"business252_new_holidays\": {\"before\": " << dc.dayCount(a, b);
+    TARGET().addHoliday(Date(10, July, 2024));
+    std::cout << ", \"whole_month\": " << dc.dayCount(a, b);
+    TARGET().addHoliday(Date(11, June, 2024));
+    std::cout << ", \"first_month\": " << dc.dayCount(a, b);
+    TARGET().resetAddedAndRemovedHolidays();
+    std::cout << "}\n";
 
     std::cout << "}\n";
     return 0;
