@@ -18,6 +18,10 @@ CXX_FLAGS="-ffp-contract=off"
 # type and Python has none anywhere, so there the same formulas give other last digits, and 0 instead of 1e-266.
 CXX_FLAGS="$CXX_FLAGS -DBOOST_MATH_PROMOTE_DOUBLE_POLICY=false"
 
+# On x86, Boost also sums the Lanczos approximation of the gamma function in another order, with SSE2 instructions.
+# This is the include guard of that code: defined, Boost uses the generic sum, as on ARM and in the port.
+CXX_FLAGS="$CXX_FLAGS -DBOOST_MATH_SPECIAL_FUNCTIONS_LANCZOS_SSE2"
+
 if [ ! -d "$QL_SRC" ]; then
   echo "ERROR: QuantLib submodule not initialized."
   echo "Run: git submodule update --init --recursive"
