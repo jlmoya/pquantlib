@@ -342,6 +342,26 @@ int main() {
         return json(sinkingNotionals(1 * Years, Quarterly, 0.0, 100.0));
     });
 
+    // what the arguments of a callable bond refuse, one after the other
+    {
+        CallableBond::arguments a;
+        a.redemption = Null<Real>();
+        const auto checked = [&] { a.validate(); return json("no error"); };
+        tried("callable arguments: no settlement date", checked);
+        a.settlementDate = today;
+        tried("callable arguments: no redemption", checked);
+        a.redemption = -0.5;
+        tried("callable arguments: negative redemption", checked);
+        a.redemption = 100.0;
+        a.callabilityDates = {today};
+        tried("callable arguments: callability", checked);
+        a.callabilityPrices = {100.0};
+        a.couponDates = {today};
+        tried("callable arguments: coupons", checked);
+        a.couponAmounts = {1.0};
+        tried("callable arguments: complete", checked);
+    }
+
     out.write();
     return 0;
 }

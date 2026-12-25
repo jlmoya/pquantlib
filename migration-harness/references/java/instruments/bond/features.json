@@ -2809,6 +2809,36 @@
    ],
    "inputs": {},
    "name": "notionals: no interest"
+  },
+  {
+   "expected": "null settlement date",
+   "inputs": {},
+   "name": "callable arguments: no settlement date"
+  },
+  {
+   "expected": "null redemption",
+   "inputs": {},
+   "name": "callable arguments: no redemption"
+  },
+  {
+   "expected": "positive redemption required: -0.5 not allowed",
+   "inputs": {},
+   "name": "callable arguments: negative redemption"
+  },
+  {
+   "expected": "different number of callability dates and prices",
+   "inputs": {},
+   "name": "callable arguments: callability"
+  },
+  {
+   "expected": "different number of coupon dates and amounts",
+   "inputs": {},
+   "name": "callable arguments: coupons"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "callable arguments: complete"
   }
  ],
  "cpp_version": "1.43",

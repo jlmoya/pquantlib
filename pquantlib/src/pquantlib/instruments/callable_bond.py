@@ -65,7 +65,7 @@ class CallableBondArguments(BondArguments):
         self.coupon_dates: list[Date] = []
         self.coupon_amounts: list[float] = []
         self.face_amount: float = 0.0
-        self.redemption: float = 0.0
+        self.redemption: float | None = None
         self.redemption_date: Date = _NULL_DATE
         self.payment_day_counter: DayCounter | None = None
         self.frequency: Frequency = Frequency.NoFrequency
@@ -78,7 +78,12 @@ class CallableBondArguments(BondArguments):
     def validate(self) -> None:
         # C++ parity: callablebond.cpp:56-70.
         qassert.require(self.settlement_date != _NULL_DATE, "null settlement date")
-        qassert.require(self.redemption >= 0.0, "positive redemption required")
+        qassert.require(self.redemption is not None, "null redemption")
+        assert self.redemption is not None
+        qassert.require(
+            self.redemption >= 0.0,
+            f"positive redemption required: {self.redemption:g} not allowed",
+        )
         qassert.require(
             len(self.callability_dates) == len(self.callability_prices),
             "different number of callability dates and prices",

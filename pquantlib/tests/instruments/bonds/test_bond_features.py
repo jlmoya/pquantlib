@@ -35,7 +35,7 @@ from pquantlib.instruments.bonds.convertible_bonds import (
 from pquantlib.instruments.bonds.cpi_bond import CPIBond
 from pquantlib.instruments.bonds.fixed_rate_bond import FixedRateBond
 from pquantlib.instruments.bonds.floating_rate_bond import FloatingRateBond
-from pquantlib.instruments.callable_bond import CallableFixedRateBond
+from pquantlib.instruments.callable_bond import CallableBondArguments, CallableFixedRateBond
 from pquantlib.instruments.cat_bond import FloatingCatBond
 from pquantlib.instruments.risky_notional import DigitalNotionalRisk, NoOffset
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -643,3 +643,26 @@ def test_sinking_notionals_without_periods(frequency: Frequency) -> None:
         LibraryException, match=r"^Bond frequency is incompatible with the maturity tenor$"
     ):
         sinking_notionals(Period(5, TimeUnit.Years), frequency, 0.05, 100.0)
+
+
+def test_arguments_of_a_callable_bond() -> None:
+    arguments = CallableBondArguments()
+
+    def refuses(case: str) -> None:
+        with pytest.raises(LibraryException) as e:
+            arguments.validate()
+        assert str(e.value) == _CASES[f"callable arguments: {case}"]
+
+    refuses("no settlement date")
+    arguments.settlement_date = _TODAY
+    refuses("no redemption")
+    arguments.redemption = -0.5
+    refuses("negative redemption")
+    arguments.redemption = 100.0
+    arguments.callability_dates = [_TODAY]
+    refuses("callability")
+    arguments.callability_prices = [100.0]
+    arguments.coupon_dates = [_TODAY]
+    refuses("coupons")
+    arguments.coupon_amounts = [1.0]
+    arguments.validate()
