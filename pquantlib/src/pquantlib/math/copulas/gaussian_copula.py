@@ -28,11 +28,12 @@ class GaussianCopula:
     __slots__ = ("_bivariate_normal_cdf", "_inv_cum_normal", "_rho")
 
     def __init__(self, rho: float) -> None:
-        qassert.require(rho >= -1.0 and rho <= 1.00, f"rho ({rho:g}) must be in [-1,1]")
         self._rho: float = float(rho)
+        # C++ initializes this member before the constructor checks rho, so its message is the one that is seen
         self._bivariate_normal_cdf: BivariateCumulativeNormalDistributionWe04DP = (
             BivariateCumulativeNormalDistributionWe04DP(rho)
         )
+        qassert.require(rho >= -1.0 and rho <= 1.00, f"rho ({rho:g}) must be in [-1,1]")
         self._inv_cum_normal: InverseCumulativeNormal = InverseCumulativeNormal()
 
     def __call__(self, x: float, y: float) -> float:

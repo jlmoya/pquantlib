@@ -66,5 +66,5 @@ def test_arguments_outside_the_unit_square_raise() -> None:
 
 
 def test_rho_outside_the_unit_interval_raises() -> None:
-    with pytest.raises(LibraryException, match=r"must be in \[-1,1\]"):
+    with pytest.raises(LibraryException, match=r"rho must be <= 1\.0 \(1\.5 not allowed\)"):
         GaussianCopula(1.5)
