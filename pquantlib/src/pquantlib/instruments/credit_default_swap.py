@@ -18,16 +18,11 @@ Subclass of :class:`pquantlib.instruments.instrument.Instrument` so the
 engine plumbing (MidPointCdsEngine / IntegralCdsEngine / IsdaCdsEngine)
 flows through ``setup_arguments`` / ``fetch_results``.
 
-# C++ parity divergences:
-# - The C++ class supports an ``include_settlement_date_flows`` Settings
-#   override; the Python port reads it via the engine constructor only.
-# - ``accrualRebate`` flow is implemented but the rebate calculation
-#   simplifies — we always pass through ``schedule.calendar().advance(
-#   trade_date, cash_settlement_days, ..., payment_convention)`` for the
-#   rebate date. Documented inline.
-# - L9-B closes the original ``impliedHazardRate`` /
-#   ``conventionalSpread`` carve-out — they're now available as methods
-#   on this class (Brent over FlatHazardRate, MidPoint or ISDA engine).
+The date-generation rule of the schedule matters: under ``CDS`` and
+``CDS2015`` (the conventions after the 2009 Big Bang) protection may start
+inside a coupon period and the trade date defaults to the protection start;
+otherwise protection may not start after the schedule and the trade date
+defaults to the day before.
 """
 
 from __future__ import annotations
@@ -77,6 +72,10 @@ class PricingModel(IntEnum):
 
 
 _NULL_DATE: Date = Date()
+_POST_BIG_BANG_RULES: tuple[DateGeneration, ...] = (
+    DateGeneration.CDS,
+    DateGeneration.CDS2015,
+)
 
 
 class CreditDefaultSwapArguments(PricingEngineArguments):
@@ -170,10 +169,36 @@ class CreditDefaultSwap(Instrument):
 
         # C++ parity: creditdefaultswap.cpp:39-60.
         """
+        self._construct(
+            side, notional, None, spread, schedule, payment_convention, day_counter,
+            settles_accrual, pays_at_default_time, protection_start, None, claim,
+            last_period_day_counter, rebates_accrual, trade_date, cash_settlement_days,
+        )
+
+    def _construct(
+        self,
+        side: ProtectionSide,
+        notional: float,
+        upfront: float | None,
+        spread: float,
+        schedule: Schedule,
+        payment_convention: BusinessDayConvention,
+        day_counter: DayCounter,
+        settles_accrual: bool,
+        pays_at_default_time: bool,
+        protection_start: Date | None,
+        upfront_date: Date | None,
+        claim: Claim | None,
+        last_period_day_counter: DayCounter | None,
+        rebates_accrual: bool,
+        trade_date: Date | None,
+        cash_settlement_days: int,
+    ) -> None:
+        """Common body of the two C++ constructors."""
         super().__init__()
         self._side: ProtectionSide = side
         self._notional: float = notional
-        self._upfront: float | None = None
+        self._upfront: float | None = upfront
         self._running_spread: float = spread
         self._settles_accrual: bool = settles_accrual
         self._pays_at_default_time: bool = pays_at_default_time
@@ -203,7 +228,7 @@ class CreditDefaultSwap(Instrument):
 
         self._init(
             schedule, payment_convention, day_counter,
-            last_period_day_counter, rebates_accrual, upfront_date=None,
+            last_period_day_counter, rebates_accrual, upfront_date,
         )
         self._claim.register_with(self)
 
@@ -231,17 +256,11 @@ class CreditDefaultSwap(Instrument):
 
         # C++ parity: creditdefaultswap.cpp:62-85.
         """
-        instance = cls(
-            side, notional, spread, schedule, payment_convention, day_counter,
-            settles_accrual, pays_at_default_time, protection_start, claim,
-            last_period_day_counter, rebates_accrual, trade_date,
-            cash_settlement_days,
-        )
-        # Override the upfront field + re-init.
-        instance._upfront = upfront
-        instance._init(
-            schedule, payment_convention, day_counter,
-            last_period_day_counter, rebates_accrual, upfront_date=upfront_date,
+        instance = cls.__new__(cls)
+        instance._construct(
+            side, notional, upfront, spread, schedule, payment_convention, day_counter,
+            settles_accrual, pays_at_default_time, protection_start, upfront_date, claim,
+            last_period_day_counter, rebates_accrual, trade_date, cash_settlement_days,
         )
         return instance
 
@@ -258,21 +277,17 @@ class CreditDefaultSwap(Instrument):
     ) -> None:
         """Mirror C++ ``CreditDefaultSwap::init``.
 
-        # C++ parity: creditdefaultswap.cpp:87-176.
-
-        # C++ parity divergence: the C++ logic distinguishes
-        # ``DateGeneration::CDS`` / ``CDS2015`` (post-Big-Bang) where
-        # ``protection_start > schedule[0]`` is allowed. The Python port
-        # simplifies and only checks protection_start <= schedule[0] when
-        # rules are NOT explicit CDS/CDS2015 (Schedule doesn't currently
-        # expose ``hasRule``); per L8-B carve-out doc.
+        # C++ parity: creditdefaultswap.cpp:87-186.
         """
         qassert.require(len(schedule) > 0, "CreditDefaultSwap needs a non-empty schedule.")
 
-        # We can't yet differentiate post-Big-Bang CDS rule via schedule
-        # introspection. Skip the protection-start-vs-schedule-start
-        # check, mirroring how the C++ default constructor handles missing
-        # rule info. Per L8-B carve-out doc.
+        post_big_bang = schedule.has_rule() and schedule.rule in _POST_BIG_BANG_RULES
+        if not post_big_bang:
+            qassert.require(
+                self._protection_start <= schedule.date(0),
+                "protection can not start after accrual",
+            )
+
         # C++ parity: creditdefaultswap.cpp:102-107 — the premium leg is a
         # FixedRateLeg carrying ``withLastPeriodDayCounter``. That setter used
         # to be accepted here and discarded ("not yet wired into fixed_rate_leg
@@ -291,10 +306,11 @@ class CreditDefaultSwap(Instrument):
             builder = builder.with_last_period_day_counter(last_period_day_counter)
         self._leg = builder.build()
 
-        # Deduce the trade date if not given (matches C++ creditdefaultswap.cpp:110-116).
+        # Deduce the trade date if not given (creditdefaultswap.cpp:110-116).
         if self._trade_date == _NULL_DATE:
-            # We assume post-big-bang here (no schedule-rule introspection).
-            self._trade_date = self._protection_start
+            self._trade_date = (
+                self._protection_start if post_big_bang else self._protection_start - 1
+            )
 
         # Deduce the cash settlement / upfront date.
         if upfront_date is not None and upfront_date != _NULL_DATE:
