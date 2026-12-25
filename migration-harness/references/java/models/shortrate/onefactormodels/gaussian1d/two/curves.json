@@ -1,0 +1,2310 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.03053923232742595
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.03053923232742595
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.03053923232742595
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9843092130168818,
+    "forward": 0.0154734193661882,
+    "rate": 0.015854271113660584
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9744949651644735,
+    "forward": 0.02540311847387353,
+    "rate": 0.02602889293655571
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9551590584213994,
+    "forward": 0.04541276718686246,
+    "rate": 0.04668487905953763
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.030488449019455195
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.030488449019455195
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.030488449019455195
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.766243355513523,
+    "forward": 0.0154734193661882,
+    "rate": 0.016299702912046285
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.629539742154773,
+    "forward": 0.02540311847387353,
+    "rate": 0.02626120541240593
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.370244506232195,
+    "forward": 0.04541276718686246,
+    "rate": 0.04649013903750406
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.030454533953516865
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.030454533953516865
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.030454533953516865
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0109843414919124,
+    "forward": -0.010891451012505144,
+    "rate": -0.010803763641524723
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9895686304688995,
+    "forward": 0.010157501436919873,
+    "rate": 0.010485388295931061
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948088547657599,
+    "forward": 0.05294855094189789,
+    "rate": 0.05444808703827916
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702284
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702284
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702284
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.149072692354519,
+    "forward": -0.010891451012505144,
+    "rate": -0.009137068118364013
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.8340948160889425,
+    "forward": 0.010157501436919873,
+    "rate": 0.011744613206016965
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.271808240040573,
+    "forward": 0.05294855094189789,
+    "rate": 0.05489262380256063
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/EuriborSwapIsdaFixA/3Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.03031081986272568
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.03031081986272568
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.03031081986272568
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9881890097592854,
+    "forward": 0.0154734193661882,
+    "rate": 0.015792024570931935
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.980769676313165,
+    "forward": 0.02540311847387353,
+    "rate": 0.02586236680035719
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.966115409376508,
+    "forward": 0.04541276718686246,
+    "rate": 0.046155443430720575
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.030261156753710373
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.030261156753710373
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.030261156753710373
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.785518694960735,
+    "forward": 0.0154734193661882,
+    "rate": 0.016234050194640907
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.659561642060086,
+    "forward": 0.02540311847387353,
+    "rate": 0.026092002525772255
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.420087339938017,
+    "forward": 0.04541276718686246,
+    "rate": 0.045965895942108724
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.030228038787390017
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.030228038787390017
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.030228038787390017
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0083236072988444,
+    "forward": -0.010891451012505144,
+    "rate": -0.010832272290064487
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9921751010501172,
+    "forward": 0.010157501436919873,
+    "rate": 0.010457842899864315
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9607279612914821,
+    "forward": 0.05294855094189789,
+    "rate": 0.053731763665401194
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129582
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129582
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129582
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.1376384093327445,
+    "forward": -0.010891451012505144,
+    "rate": -0.009157403497098496
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.848325607283562,
+    "forward": 0.010157501436919873,
+    "rate": 0.011710140451558123
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.329254779458941,
+    "forward": 0.05294855094189789,
+    "rate": 0.05416423255794889
+   },
+   "inputs": {
+    "curve": "none",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "none/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.030539232327425787
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.030539232327425787
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.029813915067248637,
+    "rate": 0.030539232327425787
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9843092130168818,
+    "forward": 0.0154734193661882,
+    "rate": 0.015854271113660553
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9744949651644735,
+    "forward": 0.02540311847387353,
+    "rate": 0.026028892936555706
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9551590584213994,
+    "forward": 0.04541276718686246,
+    "rate": 0.04668487905953758
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.03048844901945521
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.03048844901945521
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.029813915067248637,
+    "rate": 0.03048844901945521
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.766243355513523,
+    "forward": 0.0154734193661882,
+    "rate": 0.016299702912046292
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.629539742154773,
+    "forward": 0.02540311847387353,
+    "rate": 0.026261205412405914
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.370244506232195,
+    "forward": 0.04541276718686246,
+    "rate": 0.046490139037504014
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.03045453395351696
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.03045453395351696
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.02981637183728173,
+    "rate": 0.03045453395351696
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0109843414919124,
+    "forward": -0.010891451012505144,
+    "rate": -0.010803763641524695
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9895686304688995,
+    "forward": 0.010157501436919873,
+    "rate": 0.010485388295930974
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948088547657599,
+    "forward": 0.05294855094189789,
+    "rate": 0.05444808703827936
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702336
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702336
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.02981637183728173,
+    "rate": 0.030471461880702336
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.149072692354519,
+    "forward": -0.010891451012505144,
+    "rate": -0.009137068118363975
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.8340948160889425,
+    "forward": 0.010157501436919873,
+    "rate": 0.011744613206017007
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.271808240040573,
+    "forward": 0.05294855094189789,
+    "rate": 0.054892623802560714
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/EuriborSwapIsdaFixA/3Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.030310819862725515
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.030310819862725515
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.029813915067248637,
+    "rate": 0.030310819862725515
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9881890097592854,
+    "forward": 0.0154734193661882,
+    "rate": 0.0157920245709319
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.980769676313165,
+    "forward": 0.02540311847387353,
+    "rate": 0.025862366800357188
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.966115409376508,
+    "forward": 0.04541276718686246,
+    "rate": 0.04615544343072053
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.03026115675371038
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.03026115675371038
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.029813915067248637,
+    "rate": 0.03026115675371038
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.785518694960735,
+    "forward": 0.0154734193661882,
+    "rate": 0.016234050194640907
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.659561642060086,
+    "forward": 0.02540311847387353,
+    "rate": 0.026092002525772172
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.420087339938017,
+    "forward": 0.04541276718686246,
+    "rate": 0.04596589594210877
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.03022803878739011
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.03022803878739011
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.02981637183728173,
+    "rate": 0.03022803878739011
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0083236072988444,
+    "forward": -0.010891451012505144,
+    "rate": -0.010832272290064459
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9921751010501172,
+    "forward": 0.010157501436919873,
+    "rate": 0.01045784289986423
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9607279612914821,
+    "forward": 0.05294855094189789,
+    "rate": 0.0537317636654014
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129603
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129603
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.02981637183728173,
+    "rate": 0.030244558393129603
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.1376384093327445,
+    "forward": -0.010891451012505144,
+    "rate": -0.009157403497098478
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.848325607283562,
+    "forward": 0.010157501436919873,
+    "rate": 0.011710140451558205
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.329254779458941,
+    "forward": 0.05294855094189789,
+    "rate": 0.05416423255794895
+   },
+   "inputs": {
+    "curve": "model",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "model/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.04489080903404645,
+    "rate": 0.04589524927996706
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.04489080903404645,
+    "rate": 0.04589524927996706
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9413775865787022,
+    "forward": 0.04489080903404645,
+    "rate": 0.04589524927996706
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9843092130168818,
+    "forward": 0.030441464593016075,
+    "rate": 0.03107303314371347
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9744949651644735,
+    "forward": 0.04044653314808201,
+    "rate": 0.041342887077728215
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9551590584213994,
+    "forward": 0.06060806120297407,
+    "rate": 0.06219149443865594
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.04489080903404645,
+    "rate": 0.04590524340631412
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.04489080903404645,
+    "rate": 0.04590524340631412
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.436701139870106,
+    "forward": 0.04489080903404645,
+    "rate": 0.04590524340631412
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.766243355513523,
+    "forward": 0.030441464593016075,
+    "rate": 0.031556897613218594
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.629539742154773,
+    "forward": 0.04044653314808201,
+    "rate": 0.041630548205580514
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.370244506232195,
+    "forward": 0.06060806120297407,
+    "rate": 0.062086695061437915
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.04489636489956745,
+    "rate": 0.04576773032858192
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.04489636489956745,
+    "rate": 0.04576773032858192
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8867017709666332,
+    "forward": 0.04489636489956745,
+    "rate": 0.04576773032858192
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0109843414919124,
+    "forward": 0.0038761858648145016,
+    "rate": 0.004123785661103618
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9895686304688995,
+    "forward": 0.025086649542902056,
+    "rate": 0.025612694612805763
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948088547657599,
+    "forward": 0.06820604008992942,
+    "rate": 0.06998464389324913
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.04489636489956745,
+    "rate": 0.045879588099628346
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.04489636489956745,
+    "rate": 0.045879588099628346
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.178879715727158,
+    "forward": 0.04489636489956745,
+    "rate": 0.045879588099628346
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.149072692354519,
+    "forward": 0.0038761858648145016,
+    "rate": 0.005825057623854816
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.8340948160889425,
+    "forward": 0.025086649542902056,
+    "rate": 0.026942444836440368
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.271808240040573,
+    "forward": 0.06820604008992942,
+    "rate": 0.07057500404226794
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "EuriborSwapIsdaFixA",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/EuriborSwapIsdaFixA/3Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.04489080903404645,
+    "rate": 0.045551984364409374
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.04489080903404645,
+    "rate": 0.045551984364409374
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.948471501416303,
+    "forward": 0.04489080903404645,
+    "rate": 0.045551984364409374
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.9881890097592854,
+    "forward": 0.030441464593016075,
+    "rate": 0.03095103517411761
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.980769676313165,
+    "forward": 0.04044653314808201,
+    "rate": 0.04107838596117566
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.966115409376508,
+    "forward": 0.06060806120297407,
+    "rate": 0.06148620412563594
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.04489080903404645,
+    "rate": 0.04547718187311401
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.04489080903404645,
+    "rate": 0.04547718187311401
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.470025307307627,
+    "forward": 0.04489080903404645,
+    "rate": 0.04547718187311401
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.785518694960735,
+    "forward": 0.030441464593016075,
+    "rate": 0.03137073987021978
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.659561642060086,
+    "forward": 0.04044653314808201,
+    "rate": 0.04128446976930939
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.420087339938017,
+    "forward": 0.06060806120297407,
+    "rate": 0.06127069263783798
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 46524,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/1Y5Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.04489636489956745,
+    "rate": 0.04542734850892107
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.04489636489956745,
+    "rate": 0.04542734850892107
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.8933457238321376,
+    "forward": 0.04489636489956745,
+    "rate": 0.04542734850892107
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 1.0083236072988444,
+    "forward": 0.0038761858648145016,
+    "rate": 0.004134667383433589
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 0.9921751010501172,
+    "forward": 0.025086649542902056,
+    "rate": 0.02554540937762567
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 0.9607279612914821,
+    "forward": 0.06820604008992942,
+    "rate": 0.0690639203400409
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 1,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y1Y/fixing/y2"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.04489636489956745,
+    "rate": 0.04545219282864359
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/today/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.04489636489956745,
+    "rate": 0.04545219282864359
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/today/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.210230888699176,
+    "forward": 0.04489636489956745,
+    "rate": 0.04545219282864359
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": false,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/today/y2"
+  },
+  {
+   "expected": {
+    "annuity": 5.1376384093327445,
+    "forward": 0.0038761858648145016,
+    "rate": 0.005827280390524528
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": -1.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y-1"
+  },
+  {
+   "expected": {
+    "annuity": 4.848325607283562,
+    "forward": 0.025086649542902056,
+    "rate": 0.02681304183444213
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 0.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y0"
+  },
+  {
+   "expected": {
+    "annuity": 4.329254779458941,
+    "forward": 0.06820604008992942,
+    "rate": 0.06950703430744185
+   },
+   "inputs": {
+    "curve": "other",
+    "fixing": 47253,
+    "index": "UsdLiborSwapIsdaFixAm",
+    "reference_is_fixing": true,
+    "tenor_years": 5,
+    "y": 2.0
+   },
+   "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y2"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/shortrate/onefactormodels/gaussian1d_two_curves"
+}

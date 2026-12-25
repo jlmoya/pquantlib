@@ -1,0 +1,2274 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.001
+   },
+   "name": "case_0"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.005
+   },
+   "name": "case_1"
+  },
+  {
+   "expected": {
+    "a": -1.8075136343021094,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.2660232526704263,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.015
+   },
+   "name": "case_2"
+  },
+  {
+   "expected": {
+    "a": -2.082475302671536,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.3064911064067352,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0236
+   },
+   "name": "case_3"
+  },
+  {
+   "expected": {
+    "a": -2.1063167261090543,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.31000000000000005,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0245
+   },
+   "name": "case_4"
+  },
+  {
+   "expected": {
+    "a": -2.1446829432534953,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.3156465996625054,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.026
+   },
+   "name": "case_5"
+  },
+  {
+   "expected": {
+    "a": -2.2399407489835084,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.32966629547095766,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.03
+   },
+   "name": "case_6"
+  },
+  {
+   "expected": {
+    "a": -2.7783707979736216,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.408910462845192,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.06
+   },
+   "name": "case_7"
+  },
+  {
+   "expected": {
+    "a": -3.5009776032022706,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.5152610922848042,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.12
+   },
+   "name": "case_8"
+  },
+  {
+   "expected": {
+    "a": -4.897120028245505,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.7207402333838311,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.3
+   },
+   "name": "case_9"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.001
+   },
+   "name": "case_10"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.005
+   },
+   "name": "case_11"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.015
+   },
+   "name": "case_12"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0236
+   },
+   "name": "case_13"
+  },
+  {
+   "expected": {
+    "a": -1.245515068603819,
+    "alpha": 0.22471169351192655,
+    "b": 1.0244967188106526,
+    "found": true,
+    "vols": [
+     -0.20499637350073033,
+     -0.16633743316453029,
+     -0.1612710301937714,
+     0.11704699910729947
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0245
+   },
+   "name": "case_14"
+  },
+  {
+   "expected": {
+    "a": -1.4076198382701457,
+    "alpha": 0.40610765287128747,
+    "b": 1.3396568212308466,
+    "found": true,
+    "vols": [
+     -0.2152497909415697,
+     -0.1622122045228879,
+     -0.1468152859999254,
+     0.12328828006017205
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.026
+   },
+   "name": "case_15"
+  },
+  {
+   "expected": {
+    "a": -1.7629574029405732,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.25946562933160794,
+     -0.18846745543286086,
+     -0.16538829635264696,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.03
+   },
+   "name": "case_16"
+  },
+  {
+   "expected": {
+    "a": -2.380698561173537,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.3503825159889966,
+     -0.25450654634573383,
+     -0.22334043834805098,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.06
+   },
+   "name": "case_17"
+  },
+  {
+   "expected": {
+    "a": -2.982739454363123,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.4389886950006087,
+     -0.31886721383362143,
+     -0.2798196916148458,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.12
+   },
+   "name": "case_18"
+  },
+  {
+   "expected": {
+    "a": -4.045352345387811,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.5953801778837001,
+     -0.4324649373790323,
+     -0.37950657879419425,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.3
+   },
+   "name": "case_19"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.001
+   },
+   "name": "case_20"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.005
+   },
+   "name": "case_21"
+  },
+  {
+   "expected": {
+    "a": -1.8473836991001824,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.26602325267042626,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.015
+   },
+   "name": "case_22"
+  },
+  {
+   "expected": {
+    "a": -2.128410461157883,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.30649110640673516,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0236
+   },
+   "name": "case_23"
+  },
+  {
+   "expected": {
+    "a": -2.152777777777778,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.31000000000000005,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0245
+   },
+   "name": "case_24"
+  },
+  {
+   "expected": {
+    "a": -2.191990275434065,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.31564659966250536,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.026
+   },
+   "name": "case_25"
+  },
+  {
+   "expected": {
+    "a": -2.2893492741038726,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.3296662954709576,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.03
+   },
+   "name": "case_26"
+  },
+  {
+   "expected": {
+    "a": -2.8396559919804996,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.4089104628451919,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.06
+   },
+   "name": "case_27"
+  },
+  {
+   "expected": {
+    "a": -3.5782020297555843,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.5152610922848041,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.12
+   },
+   "name": "case_28"
+  },
+  {
+   "expected": {
+    "a": -5.005140509609938,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.7207402333838311,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.3
+   },
+   "name": "case_29"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.001
+   },
+   "name": "case_30"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.005
+   },
+   "name": "case_31"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.015
+   },
+   "name": "case_32"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0236
+   },
+   "name": "case_33"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0245
+   },
+   "name": "case_34"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.026
+   },
+   "name": "case_35"
+  },
+  {
+   "expected": {
+    "a": -1.8062674065466624,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.2601025065427194,
+     -0.1926685233649773,
+     -0.1754659766359615,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.03
+   },
+   "name": "case_36"
+  },
+  {
+   "expected": {
+    "a": -2.405911945834166,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.34645132020011987,
+     -0.2566306075556443,
+     -0.23371716045246183,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.06
+   },
+   "name": "case_37"
+  },
+  {
+   "expected": {
+    "a": -3.006510430167642,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.43293750194414043,
+     -0.32069444588454843,
+     -0.2920610132162852,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.12
+   },
+   "name": "case_38"
+  },
+  {
+   "expected": {
+    "a": -4.0710474762441375,
+    "alpha": 0.5,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.5862308365791558,
+     -0.43424506413270797,
+     -0.39547318340657334,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": false,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.3
+   },
+   "name": "case_39"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.001
+   },
+   "name": "case_40"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.005
+   },
+   "name": "case_41"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.015
+   },
+   "name": "case_42"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0236
+   },
+   "name": "case_43"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0245
+   },
+   "name": "case_44"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.026
+   },
+   "name": "case_45"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.03
+   },
+   "name": "case_46"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.06
+   },
+   "name": "case_47"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.12
+   },
+   "name": "case_48"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.3
+   },
+   "name": "case_49"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "step": 0,
+    "target": 0.05
+   },
+   "name": "case_50"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.001
+   },
+   "name": "case_51"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.005
+   },
+   "name": "case_52"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.015
+   },
+   "name": "case_53"
+  },
+  {
+   "expected": {
+    "a": -1.0417750878757297,
+    "alpha": -0.059266496317747885,
+    "b": 0.4864222125777737,
+    "found": true,
+    "vols": [
+     -0.1919146284623877,
+     -0.17454960285852755,
+     -0.18971607242961616,
+     0.07816024172144459
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0236
+   },
+   "name": "case_54"
+  },
+  {
+   "expected": {
+    "a": -0.8457702793794649,
+    "alpha": -0.38700058510262336,
+    "b": 0.09229552652146457,
+    "found": true,
+    "vols": [
+     -0.17629043940032574,
+     -0.17905669140462768,
+     -0.21409210107804108,
+     0.020614424446436862
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0245
+   },
+   "name": "case_55"
+  },
+  {
+   "expected": {
+    "a": -1.421484040165588,
+    "alpha": 0.4049999999640292,
+    "b": 1.246267288876319,
+    "found": true,
+    "vols": [
+     -0.2174679257738529,
+     -0.16395625326150107,
+     -0.14845106914401895,
+     0.11484044734354804
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.026
+   },
+   "name": "case_56"
+  },
+  {
+   "expected": {
+    "a": -1.7954782042839028,
+    "alpha": 0.7924877017360743,
+    "b": 1.989360110510829,
+    "found": true,
+    "vols": [
+     -0.2346318020995122,
+     -0.1536979487355349,
+     -0.12533910395547787,
+     0.1225355744984375
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.03
+   },
+   "name": "case_57"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.06
+   },
+   "name": "case_58"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.12
+   },
+   "name": "case_59"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.3
+   },
+   "name": "case_60"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": true,
+    "rateTwo": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "step": 2,
+    "target": 0.05
+   },
+   "name": "case_61"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.001
+   },
+   "name": "case_62"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.005
+   },
+   "name": "case_63"
+  },
+  {
+   "expected": {
+    "a": 0.010486815447286444,
+    "alpha": -2.040172209278359,
+    "b": -0.02783675761871268,
+    "found": true,
+    "vols": [
+     -0.09397674732957377,
+     0.2217394213065269,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.015
+   },
+   "name": "case_64"
+  },
+  {
+   "expected": {
+    "a": 0.005971029088005804,
+    "alpha": -2.040172209278359,
+    "b": -0.02947789788568709,
+    "found": true,
+    "vols": [
+     -0.05350889359326488,
+     0.23481226183149945,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0236
+   },
+   "name": "case_65"
+  },
+  {
+   "expected": {
+    "a": 0.005579473510883223,
+    "alpha": -2.040172209278359,
+    "b": -0.029574828148586717,
+    "found": true,
+    "vols": [
+     -0.050000000000000024,
+     0.23558437978779492,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.0245
+   },
+   "name": "case_66"
+  },
+  {
+   "expected": {
+    "a": 0.0049493724460130065,
+    "alpha": -2.040172209278359,
+    "b": -0.029716441851001456,
+    "found": true,
+    "vols": [
+     -0.04435340033749466,
+     0.2367124328769022,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.026
+   },
+   "name": "case_67"
+  },
+  {
+   "expected": {
+    "a": 0.003384922018135006,
+    "alpha": -2.040172209278359,
+    "b": -0.029992813846599457,
+    "found": true,
+    "vols": [
+     -0.030333704529042375,
+     0.23891393088211652,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.03
+   },
+   "name": "case_68"
+  },
+  {
+   "expected": {
+    "a": -0.005457892636995726,
+    "alpha": -2.040172209278359,
+    "b": -0.0296035275515055,
+    "found": true,
+    "vols": [
+     0.04891046284519193,
+     0.23581299078776194,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.06
+   },
+   "name": "case_69"
+  },
+  {
+   "expected": {
+    "a": -0.0173255030334772,
+    "alpha": -2.040172209278359,
+    "b": -0.023111977567826302,
+    "found": true,
+    "vols": [
+     0.15526109228480417,
+     0.1841032135040818,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.12
+   },
+   "name": "case_70"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 0,
+    "target": 0.3
+   },
+   "name": "case_71"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "step": 0,
+    "target": 0.05
+   },
+   "name": "case_72"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.001
+   },
+   "name": "case_73"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.005
+   },
+   "name": "case_74"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.015
+   },
+   "name": "case_75"
+  },
+  {
+   "expected": {
+    "a": -0.9881343009371686,
+    "alpha": -0.08919106398468604,
+    "b": 0.483248852461994,
+    "found": true,
+    "vols": [
+     -0.18616636212681484,
+     -0.17358359354885458,
+     -0.19392776696730035,
+     0.08368299028004515
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0236
+   },
+   "name": "case_76"
+  },
+  {
+   "expected": {
+    "a": -1.2883444511735387,
+    "alpha": 0.18613520510693735,
+    "b": 0.5953057745625351,
+    "found": true,
+    "vols": [
+     -0.21215705293021267,
+     -0.17378719668739773,
+     -0.17121488116499284,
+     0.06980587100781749
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.0245
+   },
+   "name": "case_77"
+  },
+  {
+   "expected": {
+    "a": -1.515870852335137,
+    "alpha": 0.40499999996066877,
+    "b": 0.5265227134869582,
+    "found": true,
+    "vols": [
+     -0.22690790305595587,
+     -0.17262586219246367,
+     -0.16030982575827749,
+     0.04913120188239024
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.026
+   },
+   "name": "case_78"
+  },
+  {
+   "expected": {
+    "a": -2.119710300461698,
+    "alpha": 1.161070673290699,
+    "b": 1.7548795238120032,
+    "found": true,
+    "vols": [
+     -0.2414041908692357,
+     -0.1569377865636558,
+     -0.13143783234079442,
+     0.09601376989173609
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.03
+   },
+   "name": "case_79"
+  },
+  {
+   "expected": {
+    "a": 0.9267714708385193,
+    "alpha": -3.482238956261998,
+    "b": -6.529097712062424,
+    "found": true,
+    "vols": [
+     -0.22509037972072682,
+     -0.059737776236282666,
+     -0.0373047072584528,
+     0.23189238423002162
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.06
+   },
+   "name": "case_80"
+  },
+  {
+   "expected": {
+    "a": 0.00029854986620074075,
+    "alpha": -0.7088989892282044,
+    "b": -0.13968580847932555,
+    "found": true,
+    "vols": [
+     8.324519223172042e-05,
+     0.0001640941694619038,
+     -0.0008011790365885719,
+     0.33075568665631866
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.12
+   },
+   "name": "case_81"
+  },
+  {
+   "expected": {
+    "a": -0.3858981363673323,
+    "alpha": -0.8850386760265933,
+    "b": -1.0,
+    "found": true,
+    "vols": [
+     -0.12459923596018214,
+     -0.5370823828808369,
+     0.20027805875773022,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.18,
+     0.16,
+     0.17,
+     0.15
+    ],
+    "step": 2,
+    "target": 0.3
+   },
+   "name": "case_82"
+  },
+  {
+   "expected": {
+    "a": -1.0,
+    "alpha": -1.0,
+    "b": -1.0,
+    "found": false,
+    "vols": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0
+    ]
+   },
+   "inputs": {
+    "homogeneous": true,
+    "hyperbolic": false,
+    "rateTwo": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "step": 2,
+    "target": 0.05
+   },
+   "name": "case_83"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/marketmodels/alpha_finder"
+}

@@ -1,0 +1,1437 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 20,
+    "functionValue": 0.7500000009904814,
+    "gradientEvaluation": 20,
+    "gradientNormValue": 3.96126022844617e-09,
+    "x": [
+     -0.49994254401555455
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "ConjugateGradient/default/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 71,
+    "functionValue": 6.6496561619442715e-25,
+    "gradientEvaluation": 71,
+    "gradientNormValue": 9.982062287290993e-24,
+    "x": [
+     1.000000000000216,
+     -2.0000000000005977,
+     3.0000000000002838
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/default/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 27.61736555334462,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 299.2786299960802,
+    "x": [
+     4.165746122084849,
+     2.0599692917149667e-08,
+     4.786290534746471
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/default/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 90,
+    "functionValue": 6.612748245617954,
+    "gradientEvaluation": 90,
+    "gradientNormValue": 5756.88416594804,
+    "x": [
+     -1.0659855996150616,
+     0.9832092723908216
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/default/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/default/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 71,
+    "functionValue": 3.799391270854025e-25,
+    "gradientEvaluation": 71,
+    "gradientNormValue": 5.866991463310931e-24,
+    "x": [
+     0.99999999999988,
+     -2.000000000000468,
+     2.9999999999998384
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "ConjugateGradient/default/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 20,
+    "functionValue": 0.7500000009904814,
+    "gradientEvaluation": 20,
+    "gradientNormValue": 3.96126022844617e-09,
+    "x": [
+     -0.49994254401555455
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "ConjugateGradient/armijo/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 71,
+    "functionValue": 6.6496561619442715e-25,
+    "gradientEvaluation": 71,
+    "gradientNormValue": 9.982062287290993e-24,
+    "x": [
+     1.000000000000216,
+     -2.0000000000005977,
+     3.0000000000002838
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/armijo/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 27.61736555334462,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 299.2786299960802,
+    "x": [
+     4.165746122084849,
+     2.0599692917149667e-08,
+     4.786290534746471
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/armijo/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 90,
+    "functionValue": 6.612748245617954,
+    "gradientEvaluation": 90,
+    "gradientNormValue": 5756.88416594804,
+    "x": [
+     -1.0659855996150616,
+     0.9832092723908216
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/armijo/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/armijo/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 71,
+    "functionValue": 3.799391270854025e-25,
+    "gradientEvaluation": 71,
+    "gradientNormValue": 5.866991463310931e-24,
+    "x": [
+     0.99999999999988,
+     -2.000000000000468,
+     2.9999999999998384
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "ConjugateGradient/armijo/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 4,
+    "functionValue": 0.75,
+    "gradientEvaluation": 4,
+    "gradientNormValue": 0.0,
+    "x": [
+     -0.5000063334591687
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 127,
+    "functionValue": 3.7351888400064813e-25,
+    "gradientEvaluation": 127,
+    "gradientNormValue": 1.220593829026251e-24,
+    "x": [
+     1.000000000000234,
+     -1.9999999999999607,
+     2.9999999999984355
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10009,
+    "functionValue": 28.73811772465706,
+    "gradientEvaluation": 10009,
+    "gradientNormValue": 306.83343797922134,
+    "x": [
+     4.2880859375,
+     0.0166015625,
+     4.822021484375
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10026,
+    "functionValue": 3.880219805639059,
+    "gradientEvaluation": 10026,
+    "gradientNormValue": 1443.4869741355205,
+    "x": [
+     -0.6477036988736977,
+     0.3115713749024458
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "ConjugateGradient",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10002,
+    "functionValue": 163.125,
+    "gradientEvaluation": 10002,
+    "gradientNormValue": 2374.25,
+    "x": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "ConjugateGradient",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "ConjugateGradient/goldstein/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 0.7500000002515804,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 1.0060995167125535e-09,
+    "x": [
+     -0.5000528717879149
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "SteepestDescent/default/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 146,
+    "functionValue": 1.6575940263994576e-24,
+    "gradientEvaluation": 146,
+    "gradientNormValue": 3.3151881514065284e-24,
+    "x": [
+     1.0000000000000002,
+     -2.0,
+     3.0000000000022164
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/default/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 19,
+    "functionValue": 27.006590031753444,
+    "gradientEvaluation": 19,
+    "gradientNormValue": 296.93221886336613,
+    "x": [
+     4.0756331530675425,
+     2.8634159797574255e-09,
+     4.759017184826829
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/default/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10017,
+    "functionValue": 6.326545975072612e-07,
+    "gradientEvaluation": 10017,
+    "gradientNormValue": 5.059572068776324e-07,
+    "x": [
+     0.9992047440600192,
+     0.9984069367346334
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/default/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/default/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 147,
+    "functionValue": 1.7469010311092866e-24,
+    "gradientEvaluation": 147,
+    "gradientNormValue": 3.4938020868704765e-24,
+    "x": [
+     0.9999999999999999,
+     -2.0,
+     2.9999999999977245
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "SteepestDescent/default/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 0.7500000002515804,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 1.0060995167125535e-09,
+    "x": [
+     -0.5000528717879149
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "SteepestDescent/armijo/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 146,
+    "functionValue": 1.6575940263994576e-24,
+    "gradientEvaluation": 146,
+    "gradientNormValue": 3.3151881514065284e-24,
+    "x": [
+     1.0000000000000002,
+     -2.0,
+     3.0000000000022164
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/armijo/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 19,
+    "functionValue": 27.006590031753444,
+    "gradientEvaluation": 19,
+    "gradientNormValue": 296.93221886336613,
+    "x": [
+     4.0756331530675425,
+     2.8634159797574255e-09,
+     4.759017184826829
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/armijo/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10017,
+    "functionValue": 6.326545975072612e-07,
+    "gradientEvaluation": 10017,
+    "gradientNormValue": 5.059572068776324e-07,
+    "x": [
+     0.9992047440600192,
+     0.9984069367346334
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/armijo/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/armijo/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 147,
+    "functionValue": 1.7469010311092866e-24,
+    "gradientEvaluation": 147,
+    "gradientNormValue": 3.4938020868704765e-24,
+    "x": [
+     0.9999999999999999,
+     -2.0,
+     2.9999999999977245
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "SteepestDescent/armijo/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 4,
+    "functionValue": 0.75,
+    "gradientEvaluation": 4,
+    "gradientNormValue": 3.0814879110195774e-17,
+    "x": [
+     -0.5000063334591687
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "SteepestDescent/goldstein/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 210,
+    "functionValue": 3.948034470006122e-24,
+    "gradientEvaluation": 210,
+    "gradientNormValue": 1.5792137880024488e-23,
+    "x": [
+     1.0000000000022116,
+     -2.0,
+     3.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/goldstein/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10009,
+    "functionValue": 28.73811772465706,
+    "gradientEvaluation": 10009,
+    "gradientNormValue": 306.83343797922134,
+    "x": [
+     4.2880859375,
+     0.0166015625,
+     4.822021484375
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "SteepestDescent/goldstein/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 14701,
+    "functionValue": 1.5494153546402123e-21,
+    "gradientEvaluation": 14701,
+    "gradientNormValue": 9.414906271238061e-21,
+    "x": [
+     0.9999999999607097,
+     0.9999999999211671
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/goldstein/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "SteepestDescent",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "SteepestDescent/goldstein/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 51,
+    "functionValue": 163.12499999999855,
+    "gradientEvaluation": 51,
+    "gradientNormValue": 2539.9534358571527,
+    "x": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "SteepestDescent",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "SteepestDescent/goldstein/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 5,
+    "functionValue": 0.75,
+    "gradientEvaluation": 5,
+    "gradientNormValue": 0.0,
+    "x": [
+     -0.5000032726595975
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "BFGS/default/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 20,
+    "functionValue": 3.880209577555852e-29,
+    "gradientEvaluation": 20,
+    "gradientNormValue": 3.5853728142294987e-28,
+    "x": [
+     1.0000000000004818,
+     -2.0000000000002696,
+     3.000000000000221
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/default/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 27.22029234523635,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 297.7518335167579,
+    "x": [
+     4.1073500595099715,
+     8.480174498953099e-09,
+     4.768992913159696
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/default/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 75,
+    "functionValue": 0.0,
+    "gradientEvaluation": 75,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.0000000000000004,
+     1.000000000000001
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/default/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "default",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "BFGS",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/default/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 12,
+    "functionValue": 0.0,
+    "gradientEvaluation": 12,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.000000000000017,
+     -2.0000000000000084,
+     3.000000000000025
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "default",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "BFGS/default/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 5,
+    "functionValue": 0.75,
+    "gradientEvaluation": 5,
+    "gradientNormValue": 0.0,
+    "x": [
+     -0.5000032726595975
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "BFGS/armijo/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 20,
+    "functionValue": 3.880209577555852e-29,
+    "gradientEvaluation": 20,
+    "gradientNormValue": 3.5853728142294987e-28,
+    "x": [
+     1.0000000000004818,
+     -2.0000000000002696,
+     3.000000000000221
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/armijo/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 15,
+    "functionValue": 27.22029234523635,
+    "gradientEvaluation": 15,
+    "gradientNormValue": 297.7518335167579,
+    "x": [
+     4.1073500595099715,
+     8.480174498953099e-09,
+     4.768992913159696
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/armijo/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 75,
+    "functionValue": 0.0,
+    "gradientEvaluation": 75,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.0000000000000004,
+     1.000000000000001
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/armijo/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "armijo",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "BFGS",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/armijo/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 12,
+    "functionValue": 0.0,
+    "gradientEvaluation": 12,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.000000000000017,
+     -2.0000000000000084,
+     3.000000000000025
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "armijo",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "BFGS/armijo/quadratic_reused"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 4,
+    "functionValue": 0.75,
+    "gradientEvaluation": 4,
+    "gradientNormValue": 0.0,
+    "x": [
+     -0.5000063334591687
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "parabola",
+    "start": [
+     -100.0
+    ]
+   },
+   "name": "BFGS/goldstein/parabola"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 22,
+    "functionValue": 0.0,
+    "gradientEvaluation": 22,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.0,
+     -2.0,
+     3.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/goldstein/quadratic"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10009,
+    "functionValue": 28.73811772465706,
+    "gradientEvaluation": 10009,
+    "gradientNormValue": 306.83343797922134,
+    "x": [
+     4.2880859375,
+     0.0166015625,
+     4.822021484375
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_positive",
+    "start": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "name": "BFGS/goldstein/quadratic_positive"
+  },
+  {
+   "expected": {
+    "endCriteria": 3,
+    "functionEvaluation": 114,
+    "functionValue": 0.0,
+    "gradientEvaluation": 114,
+    "gradientNormValue": 0.0,
+    "x": [
+     1.0000000000000022,
+     1.0000000000000038
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "rosenbrock",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/goldstein/rosenbrock"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 8,
+    "functionValue": 24.199999999999996,
+    "gradientEvaluation": 8,
+    "gradientNormValue": 54227.36,
+    "x": [
+     -1.2,
+     1.0
+    ]
+   },
+   "inputs": {
+    "lineSearch": "goldstein",
+    "maxIterations": 6,
+    "maxStationary": 2,
+    "method": "BFGS",
+    "problem": "rosenbrock_short",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "BFGS/goldstein/rosenbrock_short"
+  },
+  {
+   "expected": {
+    "endCriteria": 1,
+    "functionEvaluation": 10002,
+    "functionValue": 163.125,
+    "gradientEvaluation": 10002,
+    "gradientNormValue": 2374.25,
+    "x": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "inputs": {
+    "firstStart": [
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lineSearch": "goldstein",
+    "maxIterations": 10000,
+    "maxStationary": 100,
+    "method": "BFGS",
+    "problem": "quadratic_reused",
+    "start": [
+     -3.0,
+     4.0,
+     0.5
+    ]
+   },
+   "name": "BFGS/goldstein/quadratic_reused"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "math/optimization/linesearchbased"
+}

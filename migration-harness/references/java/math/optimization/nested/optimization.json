@@ -1,0 +1,42 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "inner": [
+     {
+      "end_criteria": "StationaryFunctionValue",
+      "function_evaluations": 27,
+      "function_value": 0.7500000056128824,
+      "gradient_evaluations": 0,
+      "x": -0.4999250808272606
+     },
+     {
+      "end_criteria": "StationaryFunctionValue",
+      "function_evaluations": 27,
+      "function_value": 0.7500000056128824,
+      "gradient_evaluations": 0,
+      "x": -0.4999250808272606
+     },
+     {
+      "end_criteria": "StationaryFunctionValue",
+      "function_evaluations": 27,
+      "function_value": 0.7500000056128824,
+      "gradient_evaluations": 0,
+      "x": -0.4999250808272606
+     }
+    ],
+    "outer": {
+     "end_criteria": "StationaryFunctionValue",
+     "function_evaluations": 2,
+     "function_value": 1.0,
+     "gradient_evaluations": 0,
+     "x": 0.0
+    }
+   },
+   "inputs": {},
+   "name": "nested"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "math/optimization/nested_optimization"
+}

@@ -1,0 +1,1922 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "evaluations": 9,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 1.259417683419278,
+    "value_calls": 11,
+    "x": [
+     -0.7769772395740401,
+     0.5916032657867895
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 54,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.0,
+    "value_calls": 56,
+    "x": [
+     1.0,
+     1.0
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 3,
+    "type": 1,
+    "value": 1.2594253913970133,
+    "value_calls": 19,
+    "x": [
+     -0.7769802832343798,
+     0.5915964160683624
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 22,
+    "jacobian_calls": 17,
+    "type": 3,
+    "value": 0.0,
+    "value_calls": 92,
+    "x": [
+     1.0,
+     1.0
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 3,
+    "type": 1,
+    "value": 1.2594253940071833,
+    "value_calls": 7,
+    "x": [
+     -0.7769802872810423,
+     0.591596422865899
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 21,
+    "jacobian_calls": 17,
+    "type": 3,
+    "value": 0.0,
+    "value_calls": 23,
+    "x": [
+     1.0,
+     1.0
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "minimize/rosenbrock/analytic/free/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     24.000000120594223,
+     9.999999983634211,
+     -0.999999993922529,
+     0.0
+    ],
+    "values": [
+     -4.3999999999999995,
+     2.2
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "default",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "jacobian/rosenbrock/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     24.0,
+     10.0,
+     -1.0,
+     0.0
+    ],
+    "values": [
+     -4.3999999999999995,
+     2.2
+    ]
+   },
+   "inputs": {
+    "function": "rosenbrock",
+    "jacobian": "analytic",
+    "start": [
+     -1.2,
+     1.0
+    ]
+   },
+   "name": "jacobian/rosenbrock/analytic"
+  },
+  {
+   "expected": {
+    "evaluations": 16,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.09918874645597195,
+    "value_calls": 18,
+    "x": [
+     0.297684122978866,
+     -0.029768412297847057,
+     0.047608799692159205,
+     0.04760879969221969
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 322,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 1.0169612661319276e-33,
+    "value_calls": 324,
+    "x": [
+     3.805978334917065e-17,
+     -3.805978334917065e-18,
+     1.8037672173608443e-17,
+     1.8037672173608443e-17
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.09912951012725892,
+    "value_calls": 38,
+    "x": [
+     0.2976190448728341,
+     -0.02976190450380458,
+     0.047619047281519625,
+     0.04761904728151958
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 39,
+    "jacobian_calls": 40,
+    "type": 3,
+    "value": 8.3965960627728e-23,
+    "value_calls": 361,
+    "x": [
+     8.661854202668774e-12,
+     -8.661854202668774e-13,
+     1.3858966801874256e-12,
+     1.3858966801874256e-12
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.09912951203476193,
+    "value_calls": 6,
+    "x": [
+     0.2976190476190477,
+     -0.029761904761904785,
+     0.0476190476190477,
+     0.04761904761904766
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 38,
+    "jacobian_calls": 39,
+    "type": 3,
+    "value": 3.3586385095474056e-22,
+    "value_calls": 40,
+    "x": [
+     1.732370860519865e-11,
+     -1.7323708605198648e-12,
+     2.7717933768317856e-12,
+     2.7717933768317856e-12
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "minimize/powell/analytic/free/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.999999993922529,
+     10.000000028043132,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.236067975225353,
+     -2.236067975225353,
+     0.0,
+     -1.9999999933961732,
+     4.000000008996807,
+     0.0,
+     12.649110558982102,
+     0.0,
+     0.0,
+     -12.649110558982102
+    ],
+    "values": [
+     -7.0,
+     -2.23606797749979,
+     1.0,
+     12.649110640673518
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "default",
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "jacobian/powell/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     1.0,
+     10.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     2.23606797749979,
+     -2.23606797749979,
+     0.0,
+     -2.0,
+     4.0,
+     0.0,
+     12.649110640673518,
+     0.0,
+     0.0,
+     -12.649110640673518
+    ],
+    "values": [
+     -7.0,
+     -2.23606797749979,
+     1.0,
+     12.649110640673518
+    ]
+   },
+   "inputs": {
+    "function": "powell",
+    "jacobian": "analytic",
+    "start": [
+     3.0,
+     -1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "jacobian/powell/analytic"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.007465698539004498,
+    "value_calls": 12,
+    "x": [
+     2.9844720733265677,
+     0.6939078756089637
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 21,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007465373032960295,
+    "value_calls": 23,
+    "x": [
+     2.9845882187654906,
+     0.6940304096677823
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.007465698539004498,
+    "value_calls": 12,
+    "x": [
+     2.9844720733265677,
+     0.6939078756089637
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/none/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 21,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007465373032960295,
+    "value_calls": 23,
+    "x": [
+     2.9845882187654906,
+     0.6940304096677823
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/none/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.007465693367677197,
+    "value_calls": 22,
+    "x": [
+     2.984473117806832,
+     0.6939089011829154
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 7,
+    "jacobian_calls": 7,
+    "type": 3,
+    "value": 0.007465373032870181,
+    "value_calls": 37,
+    "x": [
+     2.984588436505381,
+     0.6940305210379163
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.007465693367677197,
+    "value_calls": 22,
+    "x": [
+     2.984473117806832,
+     0.6939089011829154
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/default/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 7,
+    "jacobian_calls": 7,
+    "type": 3,
+    "value": 0.007465373032870181,
+    "value_calls": 37,
+    "x": [
+     2.984588436505381,
+     0.6940305210379163
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/default/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.007465693368142585,
+    "value_calls": 6,
+    "x": [
+     2.9844731174872376,
+     0.6939089009983925
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 7,
+    "jacobian_calls": 7,
+    "type": 3,
+    "value": 0.007465373032870222,
+    "value_calls": 9,
+    "x": [
+     2.9845884355651875,
+     0.6940305205857138
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/analytic/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.007465693368142585,
+    "value_calls": 6,
+    "x": [
+     2.9844731174872376,
+     0.6939089009983925
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/analytic/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 7,
+    "jacobian_calls": 7,
+    "type": 3,
+    "value": 0.007465373032870222,
+    "value_calls": 9,
+    "x": [
+     2.9845884355651875,
+     0.6940305205857138
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "minimize/rational/analytic/positive/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.9523809518796611,
+     -0.4535147368756043,
+     0.909090908107757,
+     -0.8264462891816038,
+     0.8695652142787225,
+     -1.1342155048499336,
+     0.8333333301191459,
+     -1.3888888872326532,
+     0.7999999995789153,
+     -1.6000000047089458,
+     0.7692307679718624,
+     -1.7751479286509664,
+     0.7407407409676381,
+     -1.92043895785865,
+     0.7142857139097458,
+     -2.0408163270424495
+    ],
+    "values": [
+     -1.2598412698412698,
+     -0.8556149732620321,
+     -0.6038494167550372,
+     -0.4066666666666666,
+     -0.2909090909090908,
+     -0.20851116625310195,
+     -0.11882447665056373,
+     -0.07518796992481203
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "jacobian/rational/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.9523809523809523,
+     -0.4535147392290249,
+     0.9090909090909091,
+     -0.8264462809917354,
+     0.8695652173913044,
+     -1.1342155009451798,
+     0.8333333333333334,
+     -1.3888888888888888,
+     0.8,
+     -1.6,
+     0.7692307692307692,
+     -1.7751479289940826,
+     0.7407407407407407,
+     -1.9204389574759944,
+     0.7142857142857143,
+     -2.0408163265306127
+    ],
+    "values": [
+     -1.2598412698412698,
+     -0.8556149732620321,
+     -0.6038494167550372,
+     -0.4066666666666666,
+     -0.2909090909090908,
+     -0.20851116625310195,
+     -0.11882447665056373,
+     -0.07518796992481203
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "start": [
+     1.0,
+     0.1
+    ]
+   },
+   "name": "jacobian/rational/analytic"
+  },
+  {
+   "expected": {
+    "evaluations": 11,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.37521905420263724,
+    "value_calls": 13,
+    "x": [
+     8.682812289962548,
+     4.741533280952488
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 33,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007465373032912339,
+    "value_calls": 35,
+    "x": [
+     2.9845885841416617,
+     0.694030598387998
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 9,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.37521905420263724,
+    "value_calls": 11,
+    "x": [
+     8.682812289962548,
+     4.741533280952488
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/none/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 31,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007465373032912339,
+    "value_calls": 33,
+    "x": [
+     2.9845885841416617,
+     0.694030598387998
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/none/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.37522182979150864,
+    "value_calls": 23,
+    "x": [
+     8.683363992674847,
+     4.741850594829377
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 13,
+    "jacobian_calls": 11,
+    "type": 3,
+    "value": 0.007465373032870293,
+    "value_calls": 59,
+    "x": [
+     2.9845884377259297,
+     0.6940305216403898
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 3,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.37522182979150864,
+    "value_calls": 21,
+    "x": [
+     8.683363992674847,
+     4.741850594829377
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/default/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 11,
+    "jacobian_calls": 11,
+    "type": 3,
+    "value": 0.007465373032870293,
+    "value_calls": 57,
+    "x": [
+     2.9845884377259297,
+     0.6940305216403898
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/default/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.37522183550955235,
+    "value_calls": 7,
+    "x": [
+     8.683365896182472,
+     4.741851641272338
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 13,
+    "jacobian_calls": 11,
+    "type": 3,
+    "value": 0.007465373032870199,
+    "value_calls": 15,
+    "x": [
+     2.984588436766005,
+     0.6940305212000782
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/analytic/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 3,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.37522183550955235,
+    "value_calls": 5,
+    "x": [
+     8.683365896182472,
+     4.741851641272338
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/analytic/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 11,
+    "jacobian_calls": 11,
+    "type": 3,
+    "value": 0.007465373032870199,
+    "value_calls": 13,
+    "x": [
+     2.984588436766005,
+     0.6940305212000782
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "minimize/rational_far/analytic/positive/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.2857142966661286,
+     -0.8163265174943035,
+     0.1666666804567285,
+     -0.5555555571135073,
+     0.11764706986383544,
+     -0.41522489890866154,
+     0.09090910246811745,
+     -0.33057850901130337,
+     0.07407408020299044,
+     -0.2743484217582193,
+     0.06250000517127319,
+     -0.23437498608558371,
+     0.05405406122704903,
+     -0.20452884941235538,
+     0.047619047593983055,
+     -0.18140589586046474
+    ],
+    "values": [
+     3.5020634920634923,
+     1.5686274509803924,
+     0.8795265423242467,
+     0.5781818181818181,
+     0.39057239057239057,
+     0.2722580645161289,
+     0.22151586368977672,
+     0.162907268170426
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "default",
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "jacobian/rational_far/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.2857142857142857,
+     -0.8163265306122449,
+     0.16666666666666666,
+     -0.5555555555555556,
+     0.11764705882352941,
+     -0.41522491349480967,
+     0.09090909090909091,
+     -0.3305785123966942,
+     0.07407407407407407,
+     -0.27434842249657065,
+     0.0625,
+     -0.234375,
+     0.05405405405405406,
+     -0.20452885317750183,
+     0.047619047619047616,
+     -0.18140589569160998
+    ],
+    "values": [
+     3.5020634920634923,
+     1.5686274509803924,
+     0.8795265423242467,
+     0.5781818181818181,
+     0.39057239057239057,
+     0.2722580645161289,
+     0.22151586368977672,
+     0.162907268170426
+    ]
+   },
+   "inputs": {
+    "function": "rational",
+    "jacobian": "analytic",
+    "start": [
+     20.0,
+     5.0
+    ]
+   },
+   "name": "jacobian/rational_far/analytic"
+  },
+  {
+   "expected": {
+    "evaluations": 11,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.24337406099865513,
+    "value_calls": 13,
+    "x": [
+     0.30558685859518475,
+     0.10848177741968157
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 37,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601423,
+    "value_calls": 39,
+    "x": [
+     0.3007142857142443,
+     0.009436734693991831
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 1,
+    "value": 0.24337406099865513,
+    "value_calls": 12,
+    "x": [
+     0.30558685859518475,
+     0.10848177741968157
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/none/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 34,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601423,
+    "value_calls": 36,
+    "x": [
+     0.3007142857142443,
+     0.009436734693991831
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/none/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.24340076927364274,
+    "value_calls": 23,
+    "x": [
+     0.30558687102996585,
+     0.10849936666051457
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 15,
+    "jacobian_calls": 12,
+    "type": 3,
+    "value": 0.007763237542601405,
+    "value_calls": 65,
+    "x": [
+     0.3007142857054905,
+     0.009436734698044605
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.24340076927364274,
+    "value_calls": 22,
+    "x": [
+     0.30558687102996585,
+     0.10849936666051457
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/default/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 12,
+    "jacobian_calls": 12,
+    "type": 3,
+    "value": 0.007763237542601405,
+    "value_calls": 62,
+    "x": [
+     0.3007142857054905,
+     0.009436734698044605
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/default/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 5,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.24340076876044348,
+    "value_calls": 7,
+    "x": [
+     0.3055868709874949,
+     0.1084993663858545
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 15,
+    "jacobian_calls": 12,
+    "type": 3,
+    "value": 0.007763237542601448,
+    "value_calls": 17,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877116
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/analytic/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 1,
+    "value": 0.24340076876044348,
+    "value_calls": 6,
+    "x": [
+     0.3055868709874949,
+     0.1084993663858545
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/analytic/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 12,
+    "jacobian_calls": 12,
+    "type": 3,
+    "value": 0.007763237542601448,
+    "value_calls": 14,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877116
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "minimize/root/analytic/positive/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.4999999969612645,
+     0.4999999969612645,
+     0.999999993922529,
+     0.4999999969612645,
+     1.500000013088254,
+     0.4999999969612645,
+     1.999999987845058,
+     0.4999999969612645,
+     2.500000007010783,
+     0.4999999969612645,
+     3.0000000039720476,
+     0.4999999969612645,
+     3.500000000933312,
+     0.4999999969612645,
+     3.9999999978945766,
+     0.4999999969612645
+    ],
+    "values": [
+     1.01,
+     1.1,
+     1.19,
+     1.31,
+     1.4,
+     1.4900000000000002,
+     1.6099999999999999,
+     1.7
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "jacobian/root/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.5,
+     0.5,
+     1.0,
+     0.5,
+     1.5,
+     0.5,
+     2.0,
+     0.5,
+     2.5,
+     0.5,
+     3.0,
+     0.5,
+     3.5,
+     0.5,
+     4.0,
+     0.5
+    ],
+    "values": [
+     1.01,
+     1.1,
+     1.19,
+     1.31,
+     1.4,
+     1.4900000000000002,
+     1.6099999999999999,
+     1.7
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "start": [
+     0.5,
+     1.0
+    ]
+   },
+   "name": "jacobian/root/analytic"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601438,
+    "value_calls": 12,
+    "x": [
+     0.30071428571427156,
+     0.009436734693923917
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/none/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601438,
+    "value_calls": 12,
+    "x": [
+     0.30071428571427156,
+     0.009436734693923917
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/none/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601438,
+    "value_calls": 12,
+    "x": [
+     0.30071428571427156,
+     0.009436734693923917
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/none/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 10,
+    "jacobian_calls": 0,
+    "type": 3,
+    "value": 0.007763237542601438,
+    "value_calls": 12,
+    "x": [
+     0.30071428571427156,
+     0.009436734693923917
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "none",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/none/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601458,
+    "value_calls": 22,
+    "x": [
+     0.3007142857108142,
+     0.00943673469511437
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/default/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601458,
+    "value_calls": 22,
+    "x": [
+     0.3007142857108142,
+     0.00943673469511437
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/default/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601458,
+    "value_calls": 22,
+    "x": [
+     0.3007142857108142,
+     0.00943673469511437
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/default/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601458,
+    "value_calls": 22,
+    "x": [
+     0.3007142857108142,
+     0.00943673469511437
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/default/positive/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601421,
+    "value_calls": 6,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877466
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/analytic/free/3"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601421,
+    "value_calls": 6,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877466
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": false,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/analytic/free/400"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601421,
+    "value_calls": 6,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877466
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 3,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/analytic/positive/3"
+  },
+  {
+   "expected": {
+    "evaluations": 4,
+    "jacobian_calls": 4,
+    "type": 3,
+    "value": 0.007763237542601421,
+    "value_calls": 6,
+    "x": [
+     0.3007142857142857,
+     0.009436734693877466
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "max_iterations": 400,
+    "positive": true,
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "minimize/root_far/analytic/positive/400"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.4999999969612645,
+     5.000000002919336,
+     0.999999993922529,
+     4.999999991817106,
+     1.4999999464748726,
+     5.000000014021566,
+     1.999999987845058,
+     5.000000058430487,
+     2.5000000292152436,
+     5.000000014021566,
+     2.999999892949745,
+     5.000000058430487,
+     3.4999999343199306,
+     5.000000058430487,
+     3.999999975690116,
+     5.000000058430487
+    ],
+    "values": [
+     1.36,
+     2.7,
+     4.04,
+     5.41,
+     6.75,
+     8.09,
+     9.459999999999999,
+     10.799999999999999
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "default",
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "jacobian/root_far/default"
+  },
+  {
+   "expected": {
+    "matrix": [
+     0.5,
+     5.0,
+     1.0,
+     5.0,
+     1.5,
+     5.0,
+     2.0,
+     5.0,
+     2.5,
+     5.0,
+     3.0,
+     5.0,
+     3.5,
+     5.0,
+     4.0,
+     5.0
+    ],
+    "values": [
+     1.36,
+     2.7,
+     4.04,
+     5.41,
+     6.75,
+     8.09,
+     9.459999999999999,
+     10.799999999999999
+    ]
+   },
+   "inputs": {
+    "function": "root",
+    "jacobian": "analytic",
+    "start": [
+     3.0,
+     0.01
+    ]
+   },
+   "name": "jacobian/root_far/analytic"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "math/optimization/lm_jacobian"
+}

@@ -1,0 +1,5570 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295343,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46132
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46314
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019335730960035893,
+    "fixed_npv": -6.28411256201164,
+    "npv": 0.6425473997638003,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782388,
+    "fair_spread": -0.0023229290978238736,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46132
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46314
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.013599259975664342,
+    "fixed_npv": 4.4197594920908925,
+    "npv": -0.4518937668200662,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.002520814766231423,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019218106741463802,
+    "fixed_npv": -6.245884690975716,
+    "npv": 0.6807752707997246,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873994,
+    "fair_spread": 0.0020569650001609338,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.01543197746810659,
+    "fixed_npv": 5.015392677134625,
+    "npv": 0.14373941822366643,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295387,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45952
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46134
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46316
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.01933255274494401,
+    "fixed_npv": -6.283079642106778,
+    "npv": 0.6424417842146708,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46134
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.01933255274494401,
+    "overnight_npv": 6.925521426321449,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782387,
+    "fair_spread": -0.0023229290978238662,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45952
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46134
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46316
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": 0.013597024664603049,
+    "fixed_npv": 4.419033015995974,
+    "npv": -0.45181948901838265,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46134
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": -0.013597024664603049,
+    "overnight_npv": -4.870852505014357,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.0025208147662314244,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46134
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.019214947860270774,
+    "fixed_npv": -6.244858054587982,
+    "npv": 0.6806633717334671,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46134
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.01933255274494401,
+    "overnight_npv": 6.925521426321449,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873993,
+    "fair_spread": 0.00205696500016094,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46134
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": 0.015429440913176854,
+    "fixed_npv": 5.014568296782461,
+    "npv": 0.14371579176810467,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46134
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": -0.013597024664603049,
+    "overnight_npv": -4.870852505014357,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295387,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45952
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46134
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46316
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.01933255274494401,
+    "fixed_npv": -6.283079642106778,
+    "npv": 0.6424417842146708,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46134
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.01933255274494401,
+    "overnight_npv": 6.925521426321449,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782387,
+    "fair_spread": -0.0023229290978238662,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45952
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46134
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46316
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": 0.013597024664603049,
+    "fixed_npv": 4.419033015995974,
+    "npv": -0.45181948901838265,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46134
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": -0.013597024664603049,
+    "overnight_npv": -4.870852505014357,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.0025208147662314244,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46134
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.019214947860270774,
+    "fixed_npv": -6.244858054587982,
+    "npv": 0.6806633717334671,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46134
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.01933255274494401,
+    "overnight_npv": 6.925521426321449,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873993,
+    "fair_spread": 0.00205696500016094,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46134
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": 0.015429440913176854,
+    "fixed_npv": 5.014568296782461,
+    "npv": 0.14371579176810467,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46134
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": -0.013597024664603049,
+    "overnight_npv": -4.870852505014357,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295343,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46132
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46314
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019335730960035893,
+    "fixed_npv": -6.28411256201164,
+    "npv": 0.6425473997638003,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782388,
+    "fair_spread": -0.0023229290978238736,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46132
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46314
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.013599259975664342,
+    "fixed_npv": 4.4197594920908925,
+    "npv": -0.4518937668200662,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.002520814766231423,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019218106741463802,
+    "fixed_npv": -6.245884690975716,
+    "npv": 0.6807752707997246,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873994,
+    "fair_spread": 0.0020569650001609338,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.01543197746810659,
+    "fixed_npv": 5.015392677134625,
+    "npv": 0.14373941822366643,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295343,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46132
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46314
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019335730960035893,
+    "fixed_npv": -6.28411256201164,
+    "npv": 0.6425473997638003,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782388,
+    "fair_spread": -0.0023229290978238736,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45950
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46132
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46314
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.013599259975664342,
+    "fixed_npv": 4.4197594920908925,
+    "npv": -0.4518937668200662,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.002520814766231423,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": -0.019218106741463802,
+    "fixed_npv": -6.245884690975716,
+    "npv": 0.6807752707997246,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46132
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019335730960035893,
+    "overnight_npv": 6.9266599617754405,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873994,
+    "fair_spread": 0.0020569650001609338,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46132
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46496
+     }
+    ],
+    "fixed_bps": 0.01543197746810659,
+    "fixed_npv": 5.015392677134625,
+    "npv": 0.14373941822366643,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46132
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013599259975664342,
+    "overnight_npv": -4.871653258910959,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582310891732954,
+    "fair_spread": -0.0023231089173295348,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45957
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46139
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46321
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46503
+     }
+    ],
+    "fixed_bps": -0.01932460949254125,
+    "fixed_npv": -6.280498085075881,
+    "npv": 0.6421778212857481,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45957
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46139
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46321
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46503
+     }
+    ],
+    "overnight_bps": 0.01932460949254125,
+    "overnight_npv": 6.922675906361629,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominal/45765/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582292909782387,
+    "fair_spread": -0.0023229290978238697,
+    "fixed": [
+     {
+      "amount": 1.634027777777769,
+      "date": 45957
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46139
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46321
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46503
+     }
+    ],
+    "fixed_bps": 0.013591437994272319,
+    "fixed_npv": 4.417217348138486,
+    "npv": -0.4516338479243638,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45957
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46139
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46321
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46503
+     }
+    ],
+    "overnight_bps": -0.013591437994272319,
+    "overnight_npv": -4.86885119606285,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominals/45765/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03604236387568254,
+    "fair_spread": -0.0025208147662314235,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46139
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46503
+     }
+    ],
+    "fixed_bps": -0.019207052928712914,
+    "fixed_npv": -6.2422922018316775,
+    "npv": 0.6803837045299517,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45957
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46139
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46321
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46503
+     }
+    ],
+    "overnight_bps": 0.01932460949254125,
+    "overnight_npv": 6.922675906361629,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03156856124873994,
+    "fair_spread": 0.0020569650001609346,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46139
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46503
+     }
+    ],
+    "fixed_bps": 0.015423101349787385,
+    "fixed_npv": 5.0125079386808835,
+    "npv": 0.14365674261803374,
+    "overnight": [
+     {
+      "amount": 1.8010435561399287,
+      "date": 45957
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46139
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46321
+     },
+     {
+      "amount": 0.7244314897904853,
+      "date": 46503
+     }
+    ],
+    "overnight_bps": -0.013591437994272319,
+    "overnight_npv": -4.86885119606285,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035819981819532554,
+    "fair_spread": -0.0023203932014526393,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45948
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46130
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46313
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": -0.0194189267705086,
+    "fixed_npv": -6.311151200415282,
+    "npv": 0.6447048383292255,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46132
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019416520852023597,
+    "overnight_npv": 6.955856038744508,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03581968360564425,
+    "fair_spread": -0.0023201337031814287,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45948
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46130
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46313
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": 0.013671345020425208,
+    "fixed_npv": 4.443187131638185,
+    "npv": -0.45384539931411627,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46132
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013669491649665529,
+    "overnight_npv": -4.897032530952301,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609064906210852,
+    "fair_spread": -0.0025641620340314487,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46130
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": -0.019273291612944297,
+    "fixed_npv": -6.263819774206883,
+    "npv": 0.6920362645376246,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46132
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019416520852023597,
+    "overnight_npv": 6.955856038744508,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164183583088173,
+    "fair_spread": 0.001971604079413282,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46130
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": 0.015476448829093907,
+    "fixed_npv": 5.029845869455509,
+    "npv": 0.1328133385032082,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46132
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013669491649665529,
+    "overnight_npv": -4.897032530952301,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035824420305554265,
+    "fair_spread": -0.0023244203055542657,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45951
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46133
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46315
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": -0.019414925039179652,
+    "fixed_npv": -6.3098506377333745,
+    "npv": 0.6454337103106278,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46133
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46315
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": 0.019414925039179652,
+    "overnight_npv": 6.955284348044002,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582454019840695,
+    "fair_spread": -0.0023245401984069492,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45951
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46133
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46315
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": 0.013668368175974695,
+    "fixed_npv": 4.442219657191768,
+    "npv": -0.4544103944765414,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46133
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46315
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": -0.013668368175974695,
+    "overnight_npv": -4.89663005166831,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609512108675062,
+    "fair_spread": -0.002568158936261088,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46133
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": -0.019269319893200413,
+    "fixed_npv": -6.262528965290122,
+    "npv": 0.6927553827538802,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46133
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46315
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": 0.019414925039179652,
+    "overnight_npv": 6.955284348044002,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.031646080442790075,
+    "fair_spread": 0.0019666687019511304,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46133
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": 0.015473101196593586,
+    "fixed_npv": 5.028757888892906,
+    "npv": 0.13212783722459598,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46133
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46315
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": -0.013668368175974695,
+    "overnight_npv": -4.89663005166831,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035824420305554265,
+    "fair_spread": -0.0023244203055542657,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45951
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46133
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46315
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": -0.019414925039179652,
+    "fixed_npv": -6.3098506377333745,
+    "npv": 0.6454337103106278,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46133
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46315
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": 0.019414925039179652,
+    "overnight_npv": 6.955284348044002,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582454019840695,
+    "fair_spread": -0.0023245401984069492,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45951
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46133
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46315
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": 0.013668368175974695,
+    "fixed_npv": 4.442219657191768,
+    "npv": -0.4544103944765414,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46133
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46315
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": -0.013668368175974695,
+    "overnight_npv": -4.89663005166831,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609512108675062,
+    "fair_spread": -0.002568158936261088,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46133
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": -0.019269319893200413,
+    "fixed_npv": -6.262528965290122,
+    "npv": 0.6927553827538802,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46133
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46315
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": 0.019414925039179652,
+    "overnight_npv": 6.955284348044002,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.031646080442790075,
+    "fair_spread": 0.0019666687019511304,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46133
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46497
+     }
+    ],
+    "fixed_bps": 0.015473101196593586,
+    "fixed_npv": 5.028757888892906,
+    "npv": 0.13212783722459598,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45951
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46133
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46315
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46497
+     }
+    ],
+    "overnight_bps": -0.013668368175974695,
+    "overnight_npv": -4.89663005166831,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035819981819532554,
+    "fair_spread": -0.0023203932014526393,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45948
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46130
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46313
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": -0.0194189267705086,
+    "fixed_npv": -6.311151200415282,
+    "npv": 0.6447048383292255,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46132
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019416520852023597,
+    "overnight_npv": 6.955856038744508,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03581968360564425,
+    "fair_spread": -0.0023201337031814287,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45948
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46130
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46313
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": 0.013671345020425208,
+    "fixed_npv": 4.443187131638185,
+    "npv": -0.45384539931411627,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46132
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013669491649665529,
+    "overnight_npv": -4.897032530952301,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609064906210852,
+    "fair_spread": -0.0025641620340314487,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46130
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": -0.019273291612944297,
+    "fixed_npv": -6.263819774206883,
+    "npv": 0.6920362645376246,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46132
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46314
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": 0.019416520852023597,
+    "overnight_npv": 6.955856038744508,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164183583088173,
+    "fair_spread": 0.001971604079413282,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46130
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46495
+     }
+    ],
+    "fixed_bps": 0.015476448829093907,
+    "fixed_npv": 5.029845869455509,
+    "npv": 0.1328133385032082,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45950
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46132
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46314
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46496
+     }
+    ],
+    "overnight_bps": -0.013669491649665529,
+    "overnight_npv": -4.897032530952301,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582442030555427,
+    "fair_spread": -0.002324420305554274,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45954
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46136
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46318
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46500
+     }
+    ],
+    "fixed_bps": -0.019410138387548556,
+    "fixed_npv": -6.308294975953267,
+    "npv": 0.645274581891849,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45954
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46136
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46318
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46500
+     }
+    ],
+    "overnight_bps": 0.019410138387548556,
+    "overnight_npv": 6.953569557845116,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominal/45765/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035824540198406946,
+    "fair_spread": -0.0023245401984069466,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45954
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46136
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46318
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46500
+     }
+    ],
+    "fixed_bps": 0.013664998308890897,
+    "fixed_npv": 4.441124450389534,
+    "npv": -0.45429836189070727,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45954
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46136
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46318
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46500
+     }
+    ],
+    "overnight_bps": -0.013664998308890897,
+    "overnight_npv": -4.895422812280241,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominals/45765/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609512108675063,
+    "fair_spread": -0.0025681589362610935,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46136
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46500
+     }
+    ],
+    "fixed_bps": -0.01926456913978206,
+    "fixed_npv": -6.260984970429157,
+    "npv": 0.6925845874159586,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45954
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46136
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46318
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46500
+     }
+    ],
+    "overnight_bps": 0.019410138387548556,
+    "overnight_npv": 6.953569557845116,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominal, two schedules/45765/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164608044279008,
+    "fair_spread": 0.0019666687019511218,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46136
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46500
+     }
+    ],
+    "fixed_bps": 0.015469286381706002,
+    "fixed_npv": 5.02751807405444,
+    "npv": 0.1320952617741984,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45954
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46136
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46318
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46500
+     }
+    ],
+    "overnight_bps": -0.013664998308890897,
+    "overnight_npv": -4.895422812280241,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45765
+   },
+   "name": "nominals, two schedules/45765/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.002323946167630018,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46174
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46356
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": -0.019321725747543216,
+    "fixed_npv": -6.2795608679515285,
+    "npv": 0.6422437625054451,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.0023237689280966676,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46174
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46356
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": 0.013589708676018743,
+    "fixed_npv": 4.416655319706079,
+    "npv": -0.45169051439236796,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036132736827445014,
+    "fair_spread": -0.002601691429272213,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": -0.019156602123754606,
+    "fixed_npv": -6.225895690220227,
+    "npv": 0.6959089402367464,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164841488941619,
+    "fair_spread": 0.0019639341600758715,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": 0.015382589779327391,
+    "fixed_npv": 4.999341678281386,
+    "npv": 0.13099584418293908,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.002323946167630012,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45994
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46176
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46358
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46541
+     }
+    ],
+    "fixed_bps": -0.019318549834488833,
+    "fixed_npv": -6.278528696208854,
+    "npv": 0.6421381968651856,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46176
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46358
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": 0.019318549834488833,
+    "overnight_npv": 6.920666893074039,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.002323768928096665,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45994
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46176
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46358
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46541
+     }
+    ],
+    "fixed_bps": 0.013587474934905067,
+    "fixed_npv": 4.415929353844134,
+    "npv": -0.45161626999929716,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46176
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46358
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": -0.013587474934905067,
+    "overnight_npv": -4.867545623843431,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03614013987926312,
+    "fair_spread": -0.0026082919300539336,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46175
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": -0.01914952990274693,
+    "fixed_npv": -6.223597218392731,
+    "npv": 0.6970696746813081,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46176
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46358
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": 0.019318549834488833,
+    "overnight_npv": 6.920666893074039,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03165457523748433,
+    "fair_spread": 0.0019567748456971387,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46175
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": 0.0153770682036493,
+    "fixed_npv": 4.997547166186006,
+    "npv": 0.13000154234257533,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46176
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46358
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": -0.013587474934905067,
+    "overnight_npv": -4.867545623843431,
+    "payment_calendar": "",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.002323946167630012,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45994
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46176
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46358
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46541
+     }
+    ],
+    "fixed_bps": -0.019318549834488833,
+    "fixed_npv": -6.278528696208854,
+    "npv": 0.6421381968651856,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46176
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46358
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": 0.019318549834488833,
+    "overnight_npv": 6.920666893074039,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.002323768928096665,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45994
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46176
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46358
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46541
+     }
+    ],
+    "fixed_bps": 0.013587474934905067,
+    "fixed_npv": 4.415929353844134,
+    "npv": -0.45161626999929716,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46176
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46358
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": -0.013587474934905067,
+    "overnight_npv": -4.867545623843431,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036138676943632,
+    "fair_spread": -0.0026069878029399886,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46175
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": -0.019150305097966662,
+    "fixed_npv": -6.223849156839144,
+    "npv": 0.6968177362348955,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46176
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46358
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": 0.019318549834488833,
+    "overnight_npv": 6.920666893074039,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03165361779620055,
+    "fair_spread": 0.0019578873634281463,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46175
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": 0.015377533320781138,
+    "fixed_npv": 4.997698329253853,
+    "npv": 0.13015270541042234,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45994
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46176
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46358
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46541
+     }
+    ],
+    "overnight_bps": -0.013587474934905067,
+    "overnight_npv": -4.867545623843431,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.002323946167630018,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46174
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46356
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": -0.019321725747543216,
+    "fixed_npv": -6.2795608679515285,
+    "npv": 0.6422437625054451,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.0023237689280966676,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46174
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46356
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": 0.013589708676018743,
+    "fixed_npv": 4.416655319706079,
+    "npv": -0.45169051439236796,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036132736827445014,
+    "fair_spread": -0.002601691429272213,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": -0.019156602123754606,
+    "fixed_npv": -6.225895690220227,
+    "npv": 0.6959089402367464,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164841488941619,
+    "fair_spread": 0.0019639341600758715,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": 0.015382589779327391,
+    "fixed_npv": 4.999341678281386,
+    "npv": 0.13099584418293908,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.002323946167630018,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46174
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46356
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": -0.019321725747543216,
+    "fixed_npv": -6.2795608679515285,
+    "npv": 0.6422437625054451,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.0023237689280966676,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45992
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46174
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46356
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46539
+     }
+    ],
+    "fixed_bps": 0.013589708676018743,
+    "fixed_npv": 4.416655319706079,
+    "npv": -0.45169051439236796,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036132736827445014,
+    "fair_spread": -0.002601691429272213,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": -0.019156602123754606,
+    "fixed_npv": -6.225895690220227,
+    "npv": 0.6959089402367464,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46174
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46356
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.019321725747543216,
+    "overnight_npv": 6.921804630456974,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164841488941619,
+    "fair_spread": 0.0019639341600758715,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46171
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46535
+     }
+    ],
+    "fixed_bps": 0.015382589779327391,
+    "fixed_npv": 4.999341678281386,
+    "npv": 0.13099584418293908,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46174
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46356
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013589708676018743,
+    "overnight_npv": -4.868345834098447,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035823946167630016,
+    "fair_spread": -0.0023239461676300118,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45999
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46181
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46363
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46546
+     }
+    ],
+    "fixed_bps": -0.019310612335524512,
+    "fixed_npv": -6.27594900904545,
+    "npv": 0.6418743586725553,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45999
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46181
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46363
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46546
+     }
+    ],
+    "overnight_bps": 0.019310612335524512,
+    "overnight_npv": 6.917823367718006,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominal/45808/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582376892809667,
+    "fair_spread": -0.0023237689280966654,
+    "fixed": [
+     {
+      "amount": 1.6430555555555504,
+      "date": 45999
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46181
+     },
+     {
+      "amount": 0.9858333333333302,
+      "date": 46363
+     },
+     {
+      "amount": 0.6608333333333327,
+      "date": 46546
+     }
+    ],
+    "fixed_bps": 0.013581892188314482,
+    "fixed_npv": 4.414114961202194,
+    "npv": -0.451430712402785,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45999
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46181
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46363
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46546
+     }
+    ],
+    "overnight_bps": -0.013581892188314482,
+    "overnight_npv": -4.865545673604979,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominals/45808/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03613712490753548,
+    "fair_spread": -0.0026056041322016547,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46178
+     },
+     {
+      "amount": 3.2861111111111008,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": -0.019143258865830497,
+    "fixed_npv": -6.2215591313948915,
+    "npv": 0.6962642363231142,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45999
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46181
+     },
+     {
+      "amount": 1.8110787244762134,
+      "date": 46363
+     },
+     {
+      "amount": 1.8211148284975387,
+      "date": 46546
+     }
+    ],
+    "overnight_bps": 0.019310612335524512,
+    "overnight_npv": 6.917823367718006,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03165128667882427,
+    "fair_spread": 0.001960596332544619,
+    "fixed": [
+     {
+      "amount": 3.2861111111111008,
+      "date": 46178
+     },
+     {
+      "amount": 1.9716666666666605,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": 0.015372347174941868,
+    "fixed_npv": 4.996012831856092,
+    "npv": 0.130467158251113,
+    "overnight": [
+     {
+      "amount": 1.8110787244761914,
+      "date": 45999
+     },
+     {
+      "amount": 1.4488629795809707,
+      "date": 46181
+     },
+     {
+      "amount": 1.086647234685728,
+      "date": 46363
+     },
+     {
+      "amount": 0.7284459313990155,
+      "date": 46546
+     }
+    ],
+    "overnight_bps": -0.013581892188314482,
+    "overnight_npv": -4.865545673604979,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Following",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "ModifiedFollowing",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/ModifiedFollowing/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0358221992331955,
+    "fair_spread": -0.002322404367304432,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45991
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46173
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46356
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": -0.01935041663224662,
+    "fixed_npv": -6.288885405480138,
+    "npv": 0.6428593929766313,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46174
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46356
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.01934922188590195,
+    "overnight_npv": 6.931744798456769,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582221154811333,
+    "fair_spread": -0.002322426720416949,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45991
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46173
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46356
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": 0.013623112399300183,
+    "fixed_npv": 4.427511529772551,
+    "npv": -0.4525886133420096,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46174
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46356
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013622230117545283,
+    "overnight_npv": -4.880100143114561,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609288323125852,
+    "fair_spread": -0.0025661580480137694,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46173
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": -0.019205295276752764,
+    "fixed_npv": -6.241720964944635,
+    "npv": 0.690023833512134,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46174
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46356
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": 0.01934922188590195,
+    "overnight_npv": 6.931744798456769,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164406892544162,
+    "fair_spread": 0.001969007176770069,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46173
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": 0.015421847786429903,
+    "fixed_npv": 5.012100530589708,
+    "npv": 0.13200038747514764,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46174
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46356
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46539
+     }
+    ],
+    "overnight_bps": -0.013622230117545283,
+    "overnight_npv": -4.880100143114561,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0358244111112026,
+    "fair_spread": -0.0023244111112025985,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45993
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46175
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46358
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": -0.01934723600327004,
+    "fixed_npv": -6.287851701062751,
+    "npv": 0.6431816634032987,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46175
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46358
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": 0.01934723600327004,
+    "overnight_npv": 6.93103336446605,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582453166149152,
+    "fair_spread": -0.002324531661491518,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45993
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46175
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46358
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": 0.013620873167614792,
+    "fixed_npv": 4.4267837794748,
+    "npv": -0.4528302410289564,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46175
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46358
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": -0.013620873167614792,
+    "overnight_npv": -4.879614020503756,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609511182292349,
+    "fair_spread": -0.0025681497419094233,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46175
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": -0.019202138501380847,
+    "fixed_npv": -6.240695012948763,
+    "npv": 0.690338351517287,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46175
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46358
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": 0.01934723600327004,
+    "overnight_npv": 6.93103336446605,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164611843116673,
+    "fair_spread": 0.0019666243070020567,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46175
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": 0.015419312896516466,
+    "fixed_npv": 5.011276691367842,
+    "npv": 0.13166267086408556,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46175
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46358
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": -0.013620873167614792,
+    "overnight_npv": -4.879614020503756,
+    "payment_calendar": "",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 2"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0358244111112026,
+    "fair_spread": -0.0023244111112025985,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45993
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46175
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46358
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": -0.01934723600327004,
+    "fixed_npv": -6.287851701062751,
+    "npv": 0.6431816634032987,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46175
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46358
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": 0.01934723600327004,
+    "overnight_npv": 6.93103336446605,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582453166149152,
+    "fair_spread": -0.002324531661491518,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45993
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46175
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46358
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": 0.013620873167614792,
+    "fixed_npv": 4.4267837794748,
+    "npv": -0.4528302410289564,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46175
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46358
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": -0.013620873167614792,
+    "overnight_npv": -4.879614020503756,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609511182292349,
+    "fair_spread": -0.0025681497419094233,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46175
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": -0.019202138501380847,
+    "fixed_npv": -6.240695012948763,
+    "npv": 0.690338351517287,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46175
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46358
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": 0.01934723600327004,
+    "overnight_npv": 6.93103336446605,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164611843116673,
+    "fair_spread": 0.0019666243070020567,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46175
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46540
+     }
+    ],
+    "fixed_bps": 0.015419312896516466,
+    "fixed_npv": 5.011276691367842,
+    "npv": 0.13166267086408556,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45993
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46175
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46358
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46540
+     }
+    ],
+    "overnight_bps": -0.013620873167614792,
+    "overnight_npv": -4.879614020503756,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 2
+   },
+   "inputs": {
+    "adjustment": "ModifiedFollowing",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 2,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 2 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582291685436811,
+    "fair_spread": -0.002323055460900148,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45991
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46173
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46356
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": -0.01935041663224662,
+    "fixed_npv": -6.288885405480138,
+    "npv": 0.6429982556633727,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46174
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46356
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46538
+     }
+    ],
+    "overnight_bps": 0.01934960951537046,
+    "overnight_npv": 6.931883661143511,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0358226192748726,
+    "fair_spread": -0.00232279665264288,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45991
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46173
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46356
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": 0.013623112399300183,
+    "fixed_npv": 4.427511529772551,
+    "npv": -0.4526441584167067,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46174
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46356
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46538
+     }
+    ],
+    "overnight_bps": -0.01362238516933269,
+    "overnight_npv": -4.880155688189258,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036093606275006296,
+    "fair_spread": -0.002566804258507859,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46173
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": -0.019205295276752764,
+    "fixed_npv": -6.241720964944635,
+    "npv": 0.6901626961988754,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46174
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46356
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46538
+     }
+    ],
+    "overnight_bps": 0.01934960951537046,
+    "overnight_npv": 6.931883661143511,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.031644429096774306,
+    "fair_spread": 0.0019685883988766564,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46173
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46538
+     }
+    ],
+    "fixed_bps": 0.015421847786429903,
+    "fixed_npv": 5.012100530589708,
+    "npv": 0.13194484240045057,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45992
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46174
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46356
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46538
+     }
+    ],
+    "overnight_bps": -0.01362238516933269,
+    "overnight_npv": -4.880155688189258,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 0
+   },
+   "inputs": {
+    "adjustment": "Following",
+    "calendar": "TARGET",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 0 TARGET"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "error": "Payment date cannot be earlier than accrual end date"
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 0,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 0 UK preceding"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582441111177281,
+    "fair_spread": -0.0023244111117728056,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45996
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46178
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46363
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": -0.019340900222087756,
+    "fixed_npv": -6.285792572178507,
+    "npv": 0.6429710360999765,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45996
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46178
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46363
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46545
+     }
+    ],
+    "overnight_bps": 0.019340900222087756,
+    "overnight_npv": 6.928763608278484,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominal/45808/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0358245316592695,
+    "fair_spread": -0.0023245316592694965,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45996
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46178
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46363
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": 0.013616730501132199,
+    "fixed_npv": 4.4254374128679554,
+    "npv": -0.45269251646754594,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45996
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46178
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46363
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46545
+     }
+    ],
+    "overnight_bps": -0.013616730501132199,
+    "overnight_npv": -4.878129929335501,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominals/45808/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609511182349801,
+    "fair_spread": -0.0025681497424796286,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46178
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": -0.019195850236341017,
+    "fixed_npv": -6.2386513268108175,
+    "npv": 0.6901122814676661,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45996
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46178
+     },
+     {
+      "amount": 1.8211157643022169,
+      "date": 46363
+     },
+     {
+      "amount": 1.8110801279140685,
+      "date": 46545
+     }
+    ],
+    "overnight_bps": 0.019340900222087756,
+    "overnight_npv": 6.928763608278484,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominal, two schedules",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominal, two schedules/45808/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164620948538707,
+    "fair_spread": 0.001966518449397817,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46178
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46545
+     }
+    ],
+    "fixed_bps": 0.015414578897949952,
+    "fixed_npv": 5.009738141833724,
+    "npv": 0.13160821249822252,
+    "overnight": [
+     {
+      "amount": 1.8211166999872574,
+      "date": 45996
+     },
+     {
+      "amount": 1.4488644766770533,
+      "date": 46178
+     },
+     {
+      "amount": 1.0926694585813301,
+      "date": 46363
+     },
+     {
+      "amount": 0.7244320511656275,
+      "date": 46545
+     }
+    ],
+    "overnight_bps": -0.013616730501132199,
+    "overnight_npv": -4.878129929335501,
+    "payment_calendar": "UK settlement",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 5
+   },
+   "inputs": {
+    "adjustment": "Preceding",
+    "calendar": "UK settlement",
+    "constructor": "nominals, two schedules",
+    "convention": "Unadjusted",
+    "lag": 5,
+    "start": 45808
+   },
+   "name": "nominals, two schedules/45808/Unadjusted/lag 5 UK"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035825639005042716,
+    "fair_spread": -0.002325639005042717,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46134
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46316
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.019413329357493018,
+    "fixed_npv": -6.309332041185217,
+    "npv": 0.6456172532901965,
+    "overnight": [
+     {
+      "amount": 1.821199955965928,
+      "date": 45952
+     },
+     {
+      "amount": 1.811163381347257,
+      "date": 46134
+     },
+     {
+      "amount": 1.8211148284975165,
+      "date": 46316
+     },
+     {
+      "amount": 1.8111633813472348,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.954949294475414,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal",
+    "rates": "lookback"
+   },
+   "name": "all arguments/lookback/nominal"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582581947944718,
+    "fair_spread": -0.0023258194794471792,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46134
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46316
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.013667244794620372,
+    "fixed_npv": -4.441854558251613,
+    "npv": 0.4545478896832149,
+    "overnight": [
+     {
+      "amount": 1.821199955965928,
+      "date": 45952
+     },
+     {
+      "amount": 1.4489307050778055,
+      "date": 46134
+     },
+     {
+      "amount": 1.09266889709851,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244653525388939,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.896402447934828,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals",
+    "rates": "lookback"
+   },
+   "name": "all arguments/lookback/nominals"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036096348995122304,
+    "fair_spread": -0.0025693776357495353,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.01926773617856822,
+    "fixed_npv": -6.262014258034659,
+    "npv": 0.6929350364407547,
+    "overnight": [
+     {
+      "amount": 1.821199955965928,
+      "date": 45952
+     },
+     {
+      "amount": 1.811163381347257,
+      "date": 46134
+     },
+     {
+      "amount": 1.8211148284975165,
+      "date": 46316
+     },
+     {
+      "amount": 1.8111633813472348,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.954949294475414,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal, two schedules",
+    "rates": "lookback"
+   },
+   "name": "all arguments/lookback/nominal, two schedules"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164721051258256,
+    "fair_spread": 0.0019653894209109017,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.015471829487114152,
+    "fixed_npv": -5.028344583312089,
+    "npv": -0.13194213537726096,
+    "overnight": [
+     {
+      "amount": 1.821199955965928,
+      "date": 45952
+     },
+     {
+      "amount": 1.4489307050778055,
+      "date": 46134
+     },
+     {
+      "amount": 1.09266889709851,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244653525388939,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.896402447934828,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals, two schedules",
+    "rates": "lookback"
+   },
+   "name": "all arguments/lookback/nominals, two schedules"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03552389667459597,
+    "fair_spread": -0.0020238966745959666,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46134
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46316
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.019413329357493018,
+    "fixed_npv": -6.309332041185217,
+    "npv": 0.5870390208695939,
+    "overnight": [
+     {
+      "amount": 1.8057979753337339,
+      "date": 45952
+     },
+     {
+      "amount": 1.7959283972633262,
+      "date": 46134
+     },
+     {
+      "amount": 1.8057984352146006,
+      "date": 46316
+     },
+     {
+      "amount": 1.7959320761333128,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.896371062054811,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal",
+    "rates": "simple"
+   },
+   "name": "all arguments/simple/nominal"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03552389125268324,
+    "fair_spread": -0.0020238912526832375,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46134
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46316
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.013667244794620372,
+    "fixed_npv": -4.441854558251613,
+    "npv": 0.4132826198273305,
+    "overnight": [
+     {
+      "amount": 1.8057979753337339,
+      "date": 45952
+     },
+     {
+      "amount": 1.4367427178106609,
+      "date": 46134
+     },
+     {
+      "amount": 1.0834790611287604,
+      "date": 46316
+     },
+     {
+      "amount": 0.7183728304533252,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.855137178078944,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals",
+    "rates": "simple"
+   },
+   "name": "all arguments/simple/nominals"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035792326603089765,
+    "fair_spread": -0.002267635305302785,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.01926773617856822,
+    "fixed_npv": -6.262014258034659,
+    "npv": 0.6343568040201522,
+    "overnight": [
+     {
+      "amount": 1.8057979753337339,
+      "date": 45952
+     },
+     {
+      "amount": 1.7959283972633262,
+      "date": 46134
+     },
+     {
+      "amount": 1.8057984352146006,
+      "date": 46316
+     },
+     {
+      "amount": 1.7959320761333128,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.896371062054811,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal, two schedules",
+    "rates": "simple"
+   },
+   "name": "all arguments/simple/nominal, two schedules"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03138049822823214,
+    "fair_spread": 0.0022673176476748435,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.015471829487114152,
+    "fixed_npv": -5.028344583312089,
+    "npv": -0.17320740523314537,
+    "overnight": [
+     {
+      "amount": 1.8057979753337339,
+      "date": 45952
+     },
+     {
+      "amount": 1.4367427178106609,
+      "date": 46134
+     },
+     {
+      "amount": 1.0834790611287604,
+      "date": 46316
+     },
+     {
+      "amount": 0.7183728304533252,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.855137178078944,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals, two schedules",
+    "rates": "simple"
+   },
+   "name": "all arguments/simple/nominals, two schedules"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582442030555427,
+    "fair_spread": -0.002324420305554272,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46134
+     },
+     {
+      "amount": 1.6520833333333318,
+      "date": 46316
+     },
+     {
+      "amount": 1.6430555555555504,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.019413329357493018,
+    "fixed_npv": -6.309332041185217,
+    "npv": 0.6453806631446266,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46134
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.954712704329844,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal",
+    "rates": "telescopic"
+   },
+   "name": "all arguments/telescopic/nominal"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03582454019840696,
+    "fair_spread": -0.002324540198406957,
+    "fixed": [
+     {
+      "amount": 1.6520833333333318,
+      "date": 45952
+     },
+     {
+      "amount": 1.3144444444444403,
+      "date": 46134
+     },
+     {
+      "amount": 0.9912499999999991,
+      "date": 46316
+     },
+     {
+      "amount": 0.6572222222222202,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.013667244794620372,
+    "fixed_npv": -4.441854558251613,
+    "npv": 0.4543730472118366,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46134
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.89622760546345,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals",
+    "rates": "telescopic"
+   },
+   "name": "all arguments/telescopic/nominals"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03609512108675063,
+    "fair_spread": -0.0025681589362610904,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 3.295138888888882,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.01926773617856822,
+    "fixed_npv": -6.262014258034659,
+    "npv": 0.6926984462951848,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45952
+     },
+     {
+      "amount": 1.8110805958462726,
+      "date": 46134
+     },
+     {
+      "amount": 1.8211166999873019,
+      "date": 46316
+     },
+     {
+      "amount": 1.8110805958463168,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.019413329357493018,
+    "overnight_npv": 6.954712704329844,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominal, two schedules",
+    "rates": "telescopic"
+   },
+   "name": "all arguments/telescopic/nominal, two schedules"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03164608044279008,
+    "fair_spread": 0.001966668701951124,
+    "fixed": [
+     {
+      "amount": 3.295138888888882,
+      "date": 46134
+     },
+     {
+      "amount": 1.9770833333333293,
+      "date": 46498
+     }
+    ],
+    "fixed_bps": -0.015471829487114152,
+    "fixed_npv": -5.028344583312089,
+    "npv": -0.1321169778486393,
+    "overnight": [
+     {
+      "amount": 1.8211171678746751,
+      "date": 45952
+     },
+     {
+      "amount": 1.4488644766770182,
+      "date": 46134
+     },
+     {
+      "amount": 1.0926700199923811,
+      "date": 46316
+     },
+     {
+      "amount": 0.7244322383385267,
+      "date": 46498
+     }
+    ],
+    "overnight_bps": 0.013667244794620372,
+    "overnight_npv": 4.89622760546345,
+    "payment_calendar": "TARGET",
+    "payment_convention": "Unadjusted",
+    "payment_lag": 3
+   },
+   "inputs": {
+    "constructor": "nominals, two schedules",
+    "rates": "telescopic"
+   },
+   "name": "all arguments/telescopic/nominals, two schedules"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/overnight_indexed_swap_legs"
+}

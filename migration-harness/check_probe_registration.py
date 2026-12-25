@@ -72,7 +72,7 @@ def main() -> int:
     on_disk = {
         str(p.relative_to(PROBES))
         for p in PROBES.rglob("*probe.cpp")
-        if "build" not in p.parts
+        if "build" not in p.parts and p.relative_to(PROBES).parts[0] != "java"  # CMake finds those by itself
     }
     unregistered = sorted(on_disk - set(declared))
 

@@ -1,0 +1,1546 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": -0.4178644637562108,
+    "gamma": 0.023893055546339217,
+    "npv": 8.301860977626628,
+    "theta": -1.9996947889646677
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/plain/european"
+  },
+  {
+   "expected": {
+    "delta": -0.46514350052204484,
+    "gamma": 0.030246892425596195,
+    "npv": 8.752119637216534,
+    "theta": -2.4627514233450643
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/plain/american"
+  },
+  {
+   "expected": {
+    "delta": -0.5450909967191007,
+    "gamma": 0.027195545406912193,
+    "npv": 10.903132067020646,
+    "theta": -1.346744585484905
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": true,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/dividends/european"
+  },
+  {
+   "expected": {
+    "delta": -0.5741104640738834,
+    "gamma": 0.028800275285716322,
+    "npv": 11.301471899324717,
+    "theta": -1.313912561616682
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": true,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/dividends/american"
+  },
+  {
+   "expected": {
+    "delta": -0.44007997770397994,
+    "gamma": 0.024911311104062212,
+    "npv": 8.626639936389562,
+    "theta": -2.22105027262605
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "vanilla/quanto/european"
+  },
+  {
+   "expected": {
+    "delta": -0.4744767043936764,
+    "gamma": 0.02874458318860104,
+    "npv": 8.998215285089202,
+    "theta": -2.667519285372058
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "vanilla/quanto/american"
+  },
+  {
+   "expected": {
+    "delta": -0.4277657037420486,
+    "gamma": 0.030522792947862667,
+    "npv": 7.194176732081959,
+    "theta": -1.4130760224533816
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": true,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/leverage/european"
+  },
+  {
+   "expected": {
+    "delta": -0.48926453720146645,
+    "gamma": 0.04232291696509774,
+    "npv": 7.648763831266859,
+    "theta": -1.8699795866000333
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": true,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/leverage/american"
+  },
+  {
+   "expected": {
+    "delta": -0.5989750122265747,
+    "gamma": 0.027811693878289946,
+    "npv": 10.871208802863668,
+    "theta": -1.26683267003314
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": true,
+    "engine": "vanilla",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": true
+   },
+   "name": "vanilla/all/european"
+  },
+  {
+   "expected": {
+    "delta": -0.6217084016832073,
+    "gamma": 0.028921779955564084,
+    "npv": 11.193384683845977,
+    "theta": -1.2842135402886885
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": true,
+    "engine": "vanilla",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": true
+   },
+   "name": "vanilla/all/american"
+  },
+  {
+   "expected": {
+    "delta": -0.4503579884467143,
+    "gamma": 0.018422977843966824,
+    "npv": 9.822207928298212,
+    "theta": -2.7495403340732607
+   },
+   "inputs": {
+    "american": false,
+    "changed": true,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/changed/european"
+  },
+  {
+   "expected": {
+    "delta": -0.48503616506022224,
+    "gamma": 0.02140021677357735,
+    "npv": 10.249867597544164,
+    "theta": -3.268471457410639
+   },
+   "inputs": {
+    "american": true,
+    "changed": true,
+    "dividends": false,
+    "engine": "vanilla",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "vanilla/changed/american"
+  },
+  {
+   "expected": {
+    "delta": -0.024366356299225345,
+    "gamma": 0.0014323300999592413,
+    "npv": 2.5438252524795946,
+    "theta": -1.5598817952908401
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "barrier/plain/DownIn"
+  },
+  {
+   "expected": {
+    "delta": -0.0017933202229957362,
+    "gamma": 0.0001805679537174294,
+    "npv": 1.9250114467721302,
+    "theta": 0.05834363454297595
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "rebate/plain/DownIn"
+  },
+  {
+   "expected": {
+    "delta": 0.776824114389787,
+    "gamma": 0.01270303942192628,
+    "npv": 11.598935981587516,
+    "theta": -3.3467913695152154
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "barrier/plain/DownOut"
+  },
+  {
+   "expected": {
+    "delta": -0.0017933202229957362,
+    "gamma": 0.0001805679537174294,
+    "npv": 1.9250114467721302,
+    "theta": 0.05834363454297595
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "rebate/plain/DownOut"
+  },
+  {
+   "expected": {
+    "delta": 0.7737342159875543,
+    "gamma": 0.04986949026198842,
+    "npv": 8.908141312287203,
+    "theta": -7.839093241754599
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "barrier/plain/UpIn"
+  },
+  {
+   "expected": {
+    "delta": 0.001886136530877861,
+    "gamma": 0.00021790174601187098,
+    "npv": 1.9153371763881393,
+    "theta": 0.06637302952281914
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "rebate/plain/UpIn"
+  },
+  {
+   "expected": {
+    "delta": -0.01752748337908291,
+    "gamma": -0.035655580763366175,
+    "npv": 5.226186096093293,
+    "theta": 2.939431722897672
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "barrier/plain/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.001886136530877861,
+    "gamma": 0.00021790174601187098,
+    "npv": 1.9153371763881393,
+    "theta": 0.06637302952281914
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "rebate/plain/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.2660209071632793,
+    "gamma": -0.03938134830912373,
+    "npv": 8.80410639060566,
+    "theta": 2.0236943263539584
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "double_barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "double_barrier/plain"
+  },
+  {
+   "expected": {
+    "delta": 0.010292812087225767,
+    "gamma": -0.0017444953462064962,
+    "npv": 2.160555234213703,
+    "theta": -0.6944044958511633
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "barrier/dividends/DownIn"
+  },
+  {
+   "expected": {
+    "delta": -0.0019241202816950309,
+    "gamma": 0.00017319249921056906,
+    "npv": 1.9286524291823846,
+    "theta": 0.06609627227096145
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "rebate/dividends/DownIn"
+  },
+  {
+   "expected": {
+    "delta": 0.655808218948359,
+    "gamma": 0.021319591146328157,
+    "npv": 8.660184794822051,
+    "theta": -4.487663019973967
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "barrier/dividends/DownOut"
+  },
+  {
+   "expected": {
+    "delta": -0.0019241202816950309,
+    "gamma": 0.00017319249921056906,
+    "npv": 1.9286524291823846,
+    "theta": 0.06609627227096145
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "rebate/dividends/DownOut"
+  },
+  {
+   "expected": {
+    "delta": 0.5660028610914422,
+    "gamma": 0.05214552444853297,
+    "npv": 6.287710616994521,
+    "theta": -7.037912880568212
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "barrier/dividends/UpIn"
+  },
+  {
+   "expected": {
+    "delta": 0.0015698332155610476,
+    "gamma": 0.00022933574730831698,
+    "npv": 1.9116245948888246,
+    "theta": 0.06616935987796164
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "rebate/dividends/UpIn"
+  },
+  {
+   "expected": {
+    "delta": 0.10380134000839927,
+    "gamma": -0.03252300869654064,
+    "npv": 4.517659045192437,
+    "theta": 1.8530585065178362
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "barrier/dividends/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.0015698332155610476,
+    "gamma": 0.00022933574730831698,
+    "npv": 1.9116245948888246,
+    "theta": 0.06616935987796164
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": true,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "rebate/dividends/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.004327686246141882,
+    "gamma": -0.0017203609821089382,
+    "npv": 2.945094390352782,
+    "theta": -1.2732853063315508
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "barrier/leverage/DownIn"
+  },
+  {
+   "expected": {
+    "delta": -0.001761992096664101,
+    "gamma": 0.00021608247169499592,
+    "npv": 1.9193701291192695,
+    "theta": 0.06485332449369562
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "rebate/leverage/DownIn"
+  },
+  {
+   "expected": {
+    "delta": 0.7481300718444198,
+    "gamma": 0.01585573050399446,
+    "npv": 11.197666843714329,
+    "theta": -3.6333878584745047
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "barrier/leverage/DownOut"
+  },
+  {
+   "expected": {
+    "delta": -0.001761992096664101,
+    "gamma": 0.00021608247169499592,
+    "npv": 1.9193701291192695,
+    "theta": 0.06485332449369562
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "rebate/leverage/DownOut"
+  },
+  {
+   "expected": {
+    "delta": 0.7662313203528114,
+    "gamma": 0.0467400400715695,
+    "npv": 9.209475937668092,
+    "theta": -7.699556720504413
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "barrier/leverage/UpIn"
+  },
+  {
+   "expected": {
+    "delta": 0.0017612441121842473,
+    "gamma": 0.0002220011590875937,
+    "npv": 1.91349449410342,
+    "theta": 0.0693082251257135
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "rebate/leverage/UpIn"
+  },
+  {
+   "expected": {
+    "delta": -0.010024587744340056,
+    "gamma": -0.032526130572947246,
+    "npv": 4.924851470712404,
+    "theta": 2.7998952016474865
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "barrier/leverage/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.0017612441121842473,
+    "gamma": 0.0002220011590875937,
+    "npv": 1.91349449410342,
+    "theta": 0.0693082251257135
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": false,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "rebate/leverage/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.22488093128488745,
+    "gamma": -0.03924075738027322,
+    "npv": 8.336397747965126,
+    "theta": 2.1073035571432337
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "double_barrier",
+    "leverage": true,
+    "mixing": 0.6,
+    "quanto": false
+   },
+   "name": "double_barrier/leverage"
+  },
+  {
+   "expected": {
+    "delta": -0.05553081401088655,
+    "gamma": 0.005336802912955253,
+    "npv": 2.6953864750888403,
+    "theta": -2.0447399690970967
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "barrier/changed/DownIn"
+  },
+  {
+   "expected": {
+    "delta": -0.002127708481177866,
+    "gamma": 0.00018888267711713807,
+    "npv": 1.9291913848978854,
+    "theta": 0.05119500071861704
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownIn"
+   },
+   "name": "rebate/changed/DownIn"
+  },
+  {
+   "expected": {
+    "delta": 0.7546547327312715,
+    "gamma": 0.009366848306887943,
+    "npv": 12.374345681988233,
+    "theta": -3.494113117400926
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "barrier/changed/DownOut"
+  },
+  {
+   "expected": {
+    "delta": -0.002127708481177866,
+    "gamma": 0.00018888267711713807,
+    "npv": 1.9291913848978854,
+    "theta": 0.05119500071861704
+   },
+   "inputs": {
+    "barrier": 85.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "DownOut"
+   },
+   "name": "rebate/changed/DownOut"
+  },
+  {
+   "expected": {
+    "delta": 0.7149060630140469,
+    "gamma": 0.02526324939113256,
+    "npv": 11.774402111500988,
+    "theta": -7.746847998171802
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "barrier/changed/UpIn"
+  },
+  {
+   "expected": {
+    "delta": 0.0020958959190809055,
+    "gamma": 0.0001560239249647095,
+    "npv": 1.9231391270264697,
+    "theta": 0.05589364016513685
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpIn"
+   },
+   "name": "rebate/changed/UpIn"
+  },
+  {
+   "expected": {
+    "delta": -0.01164494239777554,
+    "gamma": -0.010564635101699133,
+    "npv": 3.289905080746142,
+    "theta": 2.212427580255408
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "barrier/changed/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.0020958959190809055,
+    "gamma": 0.0001560239249647095,
+    "npv": 1.9231391270264697,
+    "theta": 0.05589364016513685
+   },
+   "inputs": {
+    "barrier": 120.0,
+    "changed": true,
+    "dividends": false,
+    "engine": "rebate",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false,
+    "type": "UpOut"
+   },
+   "name": "rebate/changed/UpOut"
+  },
+  {
+   "expected": {
+    "delta": 0.06546298714874521,
+    "gamma": -0.02037795326423061,
+    "npv": 6.095875841857431,
+    "theta": 3.896989129504037
+   },
+   "inputs": {
+    "changed": true,
+    "dividends": false,
+    "engine": "double_barrier",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "double_barrier/changed"
+  },
+  {
+   "expected": {
+    "delta": -0.46074259884475577,
+    "gamma": 0.03263917602222932,
+    "npv": 8.70589186684365,
+    "theta": -2.6058182016750364
+   },
+   "inputs": {
+    "changed": false,
+    "control_variate": false,
+    "dividends": false,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/plain/direct"
+  },
+  {
+   "expected": {
+    "delta": -0.46074259884475577,
+    "gamma": 0.03263917602222932,
+    "npv": 8.695282101448255,
+    "theta": -2.6058182016750364
+   },
+   "inputs": {
+    "changed": false,
+    "control_variate": true,
+    "dividends": false,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/plain/control_variate"
+  },
+  {
+   "expected": {
+    "delta": -0.4679931831115294,
+    "gamma": 0.03140911464866036,
+    "npv": 8.804165781581675,
+    "theta": -2.8397478594977885
+   },
+   "inputs": {
+    "changed": false,
+    "control_variate": false,
+    "dividends": true,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/dividends/direct"
+  },
+  {
+   "expected": {
+    "delta": -0.4679931831115294,
+    "gamma": 0.03140911464866036,
+    "npv": 8.79355601618628,
+    "theta": -2.8397478594977885
+   },
+   "inputs": {
+    "changed": false,
+    "control_variate": true,
+    "dividends": true,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/dividends/control_variate"
+  },
+  {
+   "expected": {
+    "delta": -0.48087265358447695,
+    "gamma": 0.021244903775489377,
+    "npv": 10.236129338342508,
+    "theta": -3.2535919984673294
+   },
+   "inputs": {
+    "changed": true,
+    "control_variate": false,
+    "dividends": false,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/changed/direct"
+  },
+  {
+   "expected": {
+    "delta": -0.48087265358447695,
+    "gamma": 0.021244903775489377,
+    "npv": 10.19510055619797,
+    "theta": -3.2535919984673294
+   },
+   "inputs": {
+    "changed": true,
+    "control_variate": true,
+    "dividends": false,
+    "engine": "hull_white",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "hull_white/changed/control_variate"
+  },
+  {
+   "expected": [
+    {
+     "delta": 0.6711552930156895,
+     "gamma": 0.018751909114684568,
+     "npv": 9.108441134310652,
+     "theta": -5.1522284395663815
+    },
+    {
+     "delta": 0.9052932175191305,
+     "gamma": 0.004973642990397628,
+     "npv": 23.64071178603251,
+     "theta": -3.5708964450378318
+    },
+    {
+     "delta": 0.2225662624817517,
+     "gamma": 0.02217313420552068,
+     "npv": 1.699656631913812,
+     "theta": -2.9748407625948863
+    },
+    {
+     "delta": -0.7613389191094215,
+     "gamma": 0.02211680524486471,
+     "npv": 17.88023586606179,
+     "theta": 0.7945696671091276
+    },
+    {
+     "delta": -0.08113359606580862,
+     "gamma": 0.004915030223750184,
+     "npv": 1.5870050603357901,
+     "theta": -1.6997819399224292
+    },
+    {
+     "delta": -0.2304854263101931,
+     "gamma": 0.013979987893233755,
+     "npv": 4.526711809455302,
+     "theta": -2.3867238898108813
+    },
+    {
+     "delta": -0.7613000917936558,
+     "gamma": 0.02220359995349834,
+     "npv": 17.880200791371553,
+     "theta": 0.7953353804253381
+    },
+    {
+     "delta": -0.9642061363039625,
+     "gamma": 0.025183339972451306,
+     "npv": 20.028115814651294,
+     "theta": -0.941539398105315
+    },
+    {
+     "delta": -0.8071563144429859,
+     "gamma": 0.034165112729997026,
+     "npv": 16.468518857597957,
+     "theta": -0.6721760189051297
+    }
+   ],
+   "inputs": {
+    "engine": "vanilla",
+    "steps": [
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 100.0
+     },
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 80.0
+     },
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 80.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 95.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": true,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": true,
+      "call": false,
+      "spot": 104.0,
+      "strike": 120.0
+     }
+    ],
+    "strikes": [
+     80.0,
+     100.0,
+     120.0
+    ]
+   },
+   "name": "strikes/vanilla"
+  },
+  {
+   "expected": [
+    {
+     "delta": 0.6777254495906853,
+     "gamma": 0.018968685739032765,
+     "npv": 9.132859055139413,
+     "theta": -5.2537017327766495
+    },
+    {
+     "delta": 0.9142310540921457,
+     "gamma": 0.005130741918793546,
+     "npv": 23.518660304195784,
+     "theta": -3.6593752798499297
+    },
+    {
+     "delta": 0.22658995759434034,
+     "gamma": 0.02163620073720444,
+     "npv": 1.744673575176762,
+     "theta": -3.056582475342141
+    },
+    {
+     "delta": -0.7633711620070986,
+     "gamma": 0.021652722582579997,
+     "npv": 17.87192107837791,
+     "theta": 0.746855082324057
+    },
+    {
+     "delta": -0.08255239337223985,
+     "gamma": 0.00494835471981266,
+     "npv": 1.5965365012666815,
+     "theta": -1.7469704830222519
+    },
+    {
+     "delta": -0.2318725125470178,
+     "gamma": 0.013889755355442901,
+     "npv": 4.565262097133452,
+     "theta": -2.447448721598799
+    },
+    {
+     "delta": -0.7633312391322955,
+     "gamma": 0.021535065909519424,
+     "npv": 17.871919674205976,
+     "theta": 0.7499330350790341
+    },
+    {
+     "delta": -0.9611676670396285,
+     "gamma": 0.02856639148504314,
+     "npv": 19.804181977639693,
+     "theta": -0.05613969167054514
+    },
+    {
+     "delta": -0.8073397212053203,
+     "gamma": 0.04409794750211162,
+     "npv": 16.240788992615762,
+     "theta": -4.4624019214629795
+    }
+   ],
+   "inputs": {
+    "engine": "hull_white",
+    "steps": [
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 100.0
+     },
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 80.0
+     },
+     {
+      "american": false,
+      "call": true,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 80.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 95.0
+     },
+     {
+      "american": false,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": true,
+      "call": false,
+      "spot": 100.0,
+      "strike": 120.0
+     },
+     {
+      "american": true,
+      "call": false,
+      "spot": 104.0,
+      "strike": 120.0
+     }
+    ],
+    "strikes": [
+     80.0,
+     100.0,
+     120.0
+    ]
+   },
+   "name": "strikes/hull_white"
+  },
+  {
+   "expected": {
+    "delta": -0.4096297122247377,
+    "gamma": 0.020345637595460538,
+    "npv": 9.187988155319616,
+    "theta": -2.553272145772946
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": false,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/plain/european"
+  },
+  {
+   "expected": {
+    "delta": -0.44584411417113334,
+    "gamma": 0.02389814677336771,
+    "npv": 9.653982322097162,
+    "theta": -3.136668333523891
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": false,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/plain/american"
+  },
+  {
+   "expected": {
+    "delta": -0.5196692470424332,
+    "gamma": 0.023945658487919512,
+    "npv": 11.715358356250269,
+    "theta": -2.0500843234253465
+   },
+   "inputs": {
+    "american": false,
+    "changed": false,
+    "dividends": true,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/dividends/european"
+  },
+  {
+   "expected": {
+    "delta": -0.5428615015260683,
+    "gamma": 0.025384551769312952,
+    "npv": 12.092367561654559,
+    "theta": -2.0766412419470255
+   },
+   "inputs": {
+    "american": true,
+    "changed": false,
+    "dividends": true,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/dividends/american"
+  },
+  {
+   "expected": {
+    "delta": -0.4424869560303194,
+    "gamma": 0.016406420226902075,
+    "npv": 11.01228065336817,
+    "theta": -3.4315393154726914
+   },
+   "inputs": {
+    "american": false,
+    "changed": true,
+    "dividends": false,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/changed/european"
+  },
+  {
+   "expected": {
+    "delta": -0.4686467044348435,
+    "gamma": 0.018355770783613237,
+    "npv": 11.414042224959815,
+    "theta": -3.990279468254483
+   },
+   "inputs": {
+    "american": true,
+    "changed": true,
+    "dividends": false,
+    "engine": "bates",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "bates/changed/american"
+  },
+  {
+   "expected": {
+    "delta": -0.49444861049863514,
+    "gamma": 0.0173938669847633,
+    "npv": 11.121940252230686,
+    "theta": -0.7767139991540879
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "black_scholes/plain/black_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.49461322323068074,
+    "gamma": 0.0174362721060032,
+    "npv": 11.10119180800406,
+    "theta": -0.7841381655144135
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": true,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "black_scholes/plain/local_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.4981747571187882,
+    "gamma": 0.01712664766352079,
+    "npv": 11.347125328768993,
+    "theta": -1.168718329878827
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "black_scholes/quanto/black_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.4983790216539773,
+    "gamma": 0.017164602276880932,
+    "npv": 11.328159092606505,
+    "theta": -1.1753946385021488
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": true,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "black_scholes/quanto/local_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.5711465091039447,
+    "gamma": 0.01650208561224074,
+    "npv": 14.101120555724052,
+    "theta": -0.7778602154715756
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": true,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "black_scholes/both/black_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.5715308055226999,
+    "gamma": 0.016534666537914036,
+    "npv": 14.083334783659991,
+    "theta": -0.7832146454716532
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": true,
+    "engine": "black_scholes",
+    "leverage": false,
+    "local_vol": true,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "black_scholes/both/local_vol"
+  },
+  {
+   "expected": {
+    "delta": -0.49468942967835533,
+    "gamma": 0.01649528204814726,
+    "npv": 11.506167111152166,
+    "theta": -1.4309462654113543
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "cir",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": false
+   },
+   "name": "cir/plain"
+  },
+  {
+   "expected": {
+    "delta": -0.4946897718451356,
+    "gamma": 0.01649449531404803,
+    "npv": 11.506187069158667,
+    "theta": -1.4310100676187414
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": false,
+    "engine": "cir",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "cir/quanto"
+  },
+  {
+   "expected": {
+    "delta": -0.5702977298501637,
+    "gamma": 0.016326221001910012,
+    "npv": 14.314066893257175,
+    "theta": -1.1769012457534145
+   },
+   "inputs": {
+    "changed": false,
+    "dividends": true,
+    "engine": "cir",
+    "leverage": false,
+    "mixing": 1.0,
+    "quanto": true
+   },
+   "name": "cir/both"
+  },
+  {
+   "expected": {
+    "kappa": 1.0,
+    "path": [
+     107.74699978309876,
+     0.01198087515331293,
+     92.21410257421472,
+     0.060314907453304485,
+     106.98099737815647,
+     0.0013119133732280633
+    ],
+    "rho": -0.6,
+    "sigma": 0.4,
+    "theta": 0.05,
+    "v0": 0.04
+   },
+   "inputs": {
+    "changed": false,
+    "engine": "process"
+   },
+   "name": "process/initial"
+  },
+  {
+   "expected": {
+    "kappa": 1.5,
+    "path": [
+     107.01187068557346,
+     0.02921698636515894,
+     88.64808606739895,
+     0.07787933747470469,
+     103.89552469993907,
+     0.01722657359378362
+    ],
+    "rho": -0.4,
+    "sigma": 0.3,
+    "theta": 0.06,
+    "v0": 0.05
+   },
+   "inputs": {
+    "changed": true,
+    "engine": "process"
+   },
+   "name": "process/changed"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/vanilla/fd_heston_family"
+}

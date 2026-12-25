@@ -1,0 +1,206 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": 0.6076206714209745,
+    "npv": 11.445324440367484
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "PartialTruncation",
+    "steps": 4
+   },
+   "name": "PartialTruncation/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.234037839812403
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "PartialTruncation",
+    "steps": 4
+   },
+   "name": "PartialTruncation/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 0.613047241190643,
+    "npv": 11.460388275672619
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "FullTruncation",
+    "steps": 4
+   },
+   "name": "FullTruncation/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.053034134314409
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "FullTruncation",
+    "steps": 4
+   },
+   "name": "FullTruncation/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 0.6548903153046159,
+    "npv": 12.205151349736825
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "Reflection",
+    "steps": 4
+   },
+   "name": "Reflection/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 13.282462847910304
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "Reflection",
+    "steps": 4
+   },
+   "name": "Reflection/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 0.5647828725548777,
+    "npv": 12.153100176273325
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "NonCentralChiSquareVariance",
+    "steps": 4
+   },
+   "name": "NonCentralChiSquareVariance/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 11.89666787977702
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "NonCentralChiSquareVariance",
+    "steps": 4
+   },
+   "name": "NonCentralChiSquareVariance/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 0.468873691563155,
+    "npv": 12.401858929181468
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "QuadraticExponential",
+    "steps": 4
+   },
+   "name": "QuadraticExponential/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.431246608276487
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "QuadraticExponential",
+    "steps": 4
+   },
+   "name": "QuadraticExponential/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 0.4686273671098654,
+    "npv": 12.380134660320431
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 127,
+    "scheme": "QuadraticExponentialMartingale",
+    "steps": 4
+   },
+   "name": "QuadraticExponentialMartingale/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.41108573995473
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 127,
+    "scheme": "QuadraticExponentialMartingale",
+    "steps": 4
+   },
+   "name": "QuadraticExponentialMartingale/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 1.0126995786034996,
+    "npv": 13.368039272914848
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 31,
+    "scheme": "BroadieKayaExactSchemeLaguerre",
+    "steps": 1
+   },
+   "name": "BroadieKayaExactSchemeLaguerre/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.6695476189639
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 31,
+    "scheme": "BroadieKayaExactSchemeLaguerre",
+    "steps": 1
+   },
+   "name": "BroadieKayaExactSchemeLaguerre/low_discrepancy"
+  },
+  {
+   "expected": {
+    "error": 1.0400362545033563,
+    "npv": 13.294859303359791
+   },
+   "inputs": {
+    "low_discrepancy": false,
+    "samples": 31,
+    "scheme": "BroadieKayaExactSchemeTrapezoidal",
+    "steps": 1
+   },
+   "name": "BroadieKayaExactSchemeTrapezoidal/pseudo_random"
+  },
+  {
+   "expected": {
+    "npv": 12.757924685094608
+   },
+   "inputs": {
+    "low_discrepancy": true,
+    "samples": 31,
+    "scheme": "BroadieKayaExactSchemeTrapezoidal",
+    "steps": 1
+   },
+   "name": "BroadieKayaExactSchemeTrapezoidal/low_discrepancy"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/vanilla/mc_european_heston"
+}

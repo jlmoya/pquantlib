@@ -1,0 +1,294 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.00044336616931793136,
+    "latest": 46406,
+    "quote": 0.00044336573299054866
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.0,
+    "years": 1
+   },
+   "name": "1Y_0.000000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.00044336616931793136,
+    "latest": 46406,
+    "quote": 0.00044336573299054866
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.4,
+    "years": 1
+   },
+   "name": "1Y_0.000000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.020483698217129354,
+    "latest": 46406,
+    "quote": 0.020483613262931827
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.0,
+    "years": 1
+   },
+   "name": "1Y_0.020000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.012676679402329749,
+    "latest": 46406,
+    "quote": 0.01267660920033253
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.4,
+    "years": 1
+   },
+   "name": "1Y_0.020000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.2625581631866046,
+    "latest": 46406,
+    "quote": 0.2625552450253417
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.0,
+    "years": 1
+   },
+   "name": "1Y_0.300000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46449,
+    "laterQuote": 0.16059034101612474,
+    "latest": 46406,
+    "quote": 0.16058804377987876
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.4,
+    "years": 1
+   },
+   "name": "1Y_0.300000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.00022582050789713275,
+    "latest": 46771,
+    "quote": 0.00022611593580863248
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.0,
+    "years": 2
+   },
+   "name": "2Y_0.000000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.00022582050789713275,
+    "latest": 46771,
+    "quote": 0.00022611593580863248
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.4,
+    "years": 2
+   },
+   "name": "2Y_0.000000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.019963036306799,
+    "latest": 46771,
+    "quote": 0.01996354993116567
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.0,
+    "years": 2
+   },
+   "name": "2Y_0.020000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.01223186527070711,
+    "latest": 46771,
+    "quote": 0.012232296297254754
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.4,
+    "years": 2
+   },
+   "name": "2Y_0.020000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.22774225643283502,
+    "latest": 46771,
+    "quote": 0.22781953466391638
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.0,
+    "years": 2
+   },
+   "name": "2Y_0.300000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 46815,
+    "laterQuote": 0.13875517646222582,
+    "latest": 46771,
+    "quote": 0.13880220198824986
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.4,
+    "years": 2
+   },
+   "name": "2Y_0.300000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 9.585789708078192e-05,
+    "latest": 47868,
+    "quote": 9.581072162576081e-05
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.0,
+    "years": 5
+   },
+   "name": "5Y_0.000000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 9.585789708078192e-05,
+    "latest": 47868,
+    "quote": 9.581072162576081e-05
+   },
+   "inputs": {
+    "hazard": 0.0,
+    "recovery": 0.4,
+    "years": 5
+   },
+   "name": "5Y_0.000000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 0.019215769877436856,
+    "latest": 47868,
+    "quote": 0.01921525973105586
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.0,
+    "years": 5
+   },
+   "name": "5Y_0.020000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 0.011700008405082183,
+    "latest": 47868,
+    "quote": 0.011699661788603726
+   },
+   "inputs": {
+    "hazard": 0.02,
+    "recovery": 0.4,
+    "years": 5
+   },
+   "name": "5Y_0.020000_0.400000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 0.15943351652960608,
+    "latest": 47868,
+    "quote": 0.15938573217400553
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.0,
+    "years": 5
+   },
+   "name": "5Y_0.300000_0.000000"
+  },
+  {
+   "expected": {
+    "earliest": 46041,
+    "laterEarliest": 46084,
+    "laterLatest": 47910,
+    "laterQuote": 0.09690579985564483,
+    "latest": 47868,
+    "quote": 0.09687623407022171
+   },
+   "inputs": {
+    "hazard": 0.3,
+    "recovery": 0.4,
+    "years": 5
+   },
+   "name": "5Y_0.300000_0.400000"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/credit/asset_swap_helper"
+}

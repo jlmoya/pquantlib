@@ -1,0 +1,6362 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.788288639886678e-05,
+    "fixed_dates": [
+     45708,
+     46073
+    ],
+    "fixed_npv": -0.03438798815336786,
+    "fixed_payments": [
+     46073
+    ],
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46073,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.788288639886678e-05,
+    "overnight_dates": [
+     45708,
+     46073
+    ],
+    "overnight_npv": 0.03438798815336786,
+    "overnight_payments": [
+     46073
+    ],
+    "spread": 0.0,
+    "start": 45708,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45706,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sofr/45706/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0351317675831903,
+    "fixed_bps": -9.786411613840703e-05,
+    "fixed_dates": [
+     45791,
+     46156
+    ],
+    "fixed_npv": -0.03438139382908859,
+    "fixed_payments": [
+     46156
+    ],
+    "fixed_rate": 0.0351317675831903,
+    "maturity": 46156,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.786411613840703e-05,
+    "overnight_dates": [
+     45791,
+     46156
+    ],
+    "overnight_npv": 0.03438139382908859,
+    "overnight_payments": [
+     46156
+    ],
+    "spread": 0.0,
+    "start": 45791,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45787,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sofr/45787/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0351317675831903,
+    "fixed_bps": -9.786411613840703e-05,
+    "fixed_dates": [
+     45904,
+     46269
+    ],
+    "fixed_npv": -0.03438139382908859,
+    "fixed_payments": [
+     46269
+    ],
+    "fixed_rate": 0.0351317675831903,
+    "maturity": 46269,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.786411613840703e-05,
+    "overnight_dates": [
+     45904,
+     46269
+    ],
+    "overnight_npv": 0.03438139382908859,
+    "overnight_payments": [
+     46269
+    ],
+    "spread": 0.0,
+    "start": 45904,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45900,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sofr/45900/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035619708799623284,
+    "fixed_bps": -9.656054162575665e-05,
+    "fixed_dates": [
+     45706,
+     46071
+    ],
+    "fixed_npv": -0.034394583742433545,
+    "fixed_payments": [
+     46071
+    ],
+    "fixed_rate": 0.035619708799623284,
+    "maturity": 46071,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.656054162575665e-05,
+    "overnight_dates": [
+     45706,
+     46071
+    ],
+    "overnight_npv": 0.034394583742433545,
+    "overnight_payments": [
+     46071
+    ],
+    "spread": 0.0,
+    "start": 45706,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45706,
+    "forward_days": 0,
+    "index": "Sonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sonia/45706/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03561970879962329,
+    "fixed_bps": -9.654202494134806e-05,
+    "fixed_dates": [
+     45789,
+     46154
+    ],
+    "fixed_npv": -0.03438798815336786,
+    "fixed_payments": [
+     46154
+    ],
+    "fixed_rate": 0.03561970879962329,
+    "maturity": 46154,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.654202494134806e-05,
+    "overnight_dates": [
+     45789,
+     46154
+    ],
+    "overnight_npv": 0.03438798815336786,
+    "overnight_payments": [
+     46154
+    ],
+    "spread": 0.0,
+    "start": 45789,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45787,
+    "forward_days": 0,
+    "index": "Sonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sonia/45787/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03561970879962307,
+    "fixed_bps": -9.655128283965924e-05,
+    "fixed_dates": [
+     45901,
+     46266
+    ],
+    "fixed_npv": -0.034391285789787056,
+    "fixed_payments": [
+     46266
+    ],
+    "fixed_rate": 0.03561970879962307,
+    "maturity": 46266,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.655128283965924e-05,
+    "overnight_dates": [
+     45901,
+     46266
+    ],
+    "overnight_npv": 0.034391285789787056,
+    "overnight_payments": [
+     46266
+    ],
+    "spread": 0.0,
+    "start": 45901,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45900,
+    "forward_days": 0,
+    "index": "Sonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Sonia/45900/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03561970879962307,
+    "fixed_bps": -9.655128283965924e-05,
+    "fixed_dates": [
+     45707,
+     46072
+    ],
+    "fixed_npv": -0.034391285789787056,
+    "fixed_payments": [
+     46072
+    ],
+    "fixed_rate": 0.03561970879962307,
+    "maturity": 46072,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.655128283965924e-05,
+    "overnight_dates": [
+     45707,
+     46072
+    ],
+    "overnight_npv": 0.034391285789787056,
+    "overnight_payments": [
+     46072
+    ],
+    "spread": 0.0,
+    "start": 45707,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45706,
+    "forward_days": 0,
+    "index": "Corra",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Corra/45706/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035619708799623284,
+    "fixed_bps": -9.6532767930738e-05,
+    "fixed_dates": [
+     45790,
+     46155
+    ],
+    "fixed_npv": -0.03438469083314501,
+    "fixed_payments": [
+     46155
+    ],
+    "fixed_rate": 0.035619708799623284,
+    "maturity": 46155,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.6532767930738e-05,
+    "overnight_dates": [
+     45790,
+     46155
+    ],
+    "overnight_npv": 0.03438469083314501,
+    "overnight_payments": [
+     46155
+    ],
+    "spread": 0.0,
+    "start": 45790,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45787,
+    "forward_days": 0,
+    "index": "Corra",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Corra/45787/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035619708799623284,
+    "fixed_bps": -9.6532767930738e-05,
+    "fixed_dates": [
+     45903,
+     46268
+    ],
+    "fixed_npv": -0.03438469083314501,
+    "fixed_payments": [
+     46268
+    ],
+    "fixed_rate": 0.035619708799623284,
+    "maturity": 46268,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.6532767930738e-05,
+    "overnight_dates": [
+     45903,
+     46268
+    ],
+    "overnight_npv": 0.03438469083314501,
+    "overnight_payments": [
+     46268
+    ],
+    "spread": 0.0,
+    "start": 45903,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45900,
+    "forward_days": 0,
+    "index": "Corra",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Corra/45900/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.788288639886678e-05,
+    "fixed_dates": [
+     45708,
+     46073
+    ],
+    "fixed_npv": -0.03438798815336786,
+    "fixed_payments": [
+     46073
+    ],
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46073,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.788288639886678e-05,
+    "overnight_dates": [
+     45708,
+     46073
+    ],
+    "overnight_npv": 0.03438798815336786,
+    "overnight_payments": [
+     46073
+    ],
+    "spread": 0.0,
+    "start": 45708,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45706,
+    "forward_days": 0,
+    "index": "Eonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Eonia/45706/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0351317675831903,
+    "fixed_bps": -9.786411613840703e-05,
+    "fixed_dates": [
+     45791,
+     46156
+    ],
+    "fixed_npv": -0.03438139382908859,
+    "fixed_payments": [
+     46156
+    ],
+    "fixed_rate": 0.0351317675831903,
+    "maturity": 46156,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.786411613840703e-05,
+    "overnight_dates": [
+     45791,
+     46156
+    ],
+    "overnight_npv": 0.03438139382908859,
+    "overnight_payments": [
+     46156
+    ],
+    "spread": 0.0,
+    "start": 45791,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45787,
+    "forward_days": 0,
+    "index": "Eonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Eonia/45787/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
+    "fixed_dates": [
+     45903,
+     46268
+    ],
+    "fixed_npv": -0.03438469083314501,
+    "fixed_payments": [
+     46268
+    ],
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46268,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.78735008186649e-05,
+    "overnight_dates": [
+     45903,
+     46268
+    ],
+    "overnight_npv": 0.03438469083314501,
+    "overnight_payments": [
+     46268
+    ],
+    "spread": 0.0,
+    "start": 45903,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45900,
+    "forward_days": 0,
+    "index": "Eonia",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Eonia/45900/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.788288639886678e-05,
+    "fixed_dates": [
+     45708,
+     46073
+    ],
+    "fixed_npv": -0.03438798815336786,
+    "fixed_payments": [
+     46073
+    ],
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46073,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.788288639886678e-05,
+    "overnight_dates": [
+     45708,
+     46073
+    ],
+    "overnight_npv": 0.03438798815336786,
+    "overnight_payments": [
+     46073
+    ],
+    "spread": 0.0,
+    "start": 45708,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45706,
+    "forward_days": 0,
+    "index": "Estr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Estr/45706/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0351317675831903,
+    "fixed_bps": -9.786411613840703e-05,
+    "fixed_dates": [
+     45791,
+     46156
+    ],
+    "fixed_npv": -0.03438139382908859,
+    "fixed_payments": [
+     46156
+    ],
+    "fixed_rate": 0.0351317675831903,
+    "maturity": 46156,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.786411613840703e-05,
+    "overnight_dates": [
+     45791,
+     46156
+    ],
+    "overnight_npv": 0.03438139382908859,
+    "overnight_payments": [
+     46156
+    ],
+    "spread": 0.0,
+    "start": 45791,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45787,
+    "forward_days": 0,
+    "index": "Estr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Estr/45787/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
+    "fixed_dates": [
+     45903,
+     46268
+    ],
+    "fixed_npv": -0.03438469083314501,
+    "fixed_payments": [
+     46268
+    ],
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46268,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 9.78735008186649e-05,
+    "overnight_dates": [
+     45903,
+     46268
+    ],
+    "overnight_npv": 0.03438469083314501,
+    "overnight_payments": [
+     46268
+    ],
+    "spread": 0.0,
+    "start": 45903,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45900,
+    "forward_days": 0,
+    "index": "Estr",
+    "method": "defaults",
+    "tenor_months": 12
+   },
+   "name": "Estr/45900/defaults"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTenor",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withTenor"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": 0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": 0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": -0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": -0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Receiver"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "receiveFixed",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/receiveFixed"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "receiveFixed false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/receiveFixed false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": 0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": 0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": -0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": -0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Receiver"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withType",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withType"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962977,
+    "fixed_bps": -0.03651942816773815,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -12.791658259947326,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962979,
+    "maturity": 46317,
+    "nominal": 250.0,
+    "npv": -7.105427357601002e-15,
+    "overnight_bps": 0.03651942816773815,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 12.791658259947319,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withNominal",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withNominal"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035029592810040595,
+    "fixed_bps": -0.00014665633436643255,
+    "fixed_dates": [
+     45764,
+     45947,
+     46314
+    ],
+    "fixed_npv": -0.05137311675869302,
+    "fixed_payments": [
+     45947,
+     46314
+    ],
+    "fixed_rate": 0.03502959281004062,
+    "maturity": 46314,
+    "nominal": 1.0,
+    "npv": -4.163336342344337e-17,
+    "overnight_bps": 0.00014665633436643255,
+    "overnight_dates": [
+     45764,
+     45947,
+     46314
+    ],
+    "overnight_npv": 0.05137311675869298,
+    "overnight_payments": [
+     45947,
+     46314
+    ],
+    "spread": 0.0,
+    "start": 45764,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withSettlementDays 0",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withSettlementDays 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026105696469405,
+    "fixed_bps": -0.00014629894620567696,
+    "fixed_dates": [
+     45772,
+     45957,
+     46321
+    ],
+    "fixed_npv": -0.05124282353082127,
+    "fixed_payments": [
+     45957,
+     46321
+    ],
+    "fixed_rate": 0.035026105696469384,
+    "maturity": 46321,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": 0.00014629894620567696,
+    "overnight_dates": [
+     45772,
+     45957,
+     46321
+    ],
+    "overnight_npv": 0.051242823530821296,
+    "overnight_payments": [
+     45957,
+     46321
+    ],
+    "spread": 0.0,
+    "start": 45772,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withSettlementDays 5",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withSettlementDays 5"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502719319571766,
+    "fixed_bps": -0.0001461541889525269,
+    "fixed_dates": [
+     45782,
+     45966,
+     46331
+    ],
+    "fixed_npv": -0.051193710128035974,
+    "fixed_payments": [
+     45966,
+     46331
+    ],
+    "fixed_rate": 0.03502719319571771,
+    "maturity": 46331,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-17,
+    "overnight_bps": 0.0001461541889525269,
+    "overnight_dates": [
+     45782,
+     45966,
+     46331
+    ],
+    "overnight_npv": 0.051193710128035905,
+    "overnight_payments": [
+     45966,
+     46331
+    ],
+    "spread": 0.0,
+    "start": 45782,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEffectiveDate",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withEffectiveDate"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035034204368248154,
+    "fixed_bps": -0.00015304696034247267,
+    "fixed_dates": [
+     45769,
+     45979,
+     46344
+    ],
+    "fixed_npv": -0.05361878486577333,
+    "fixed_payments": [
+     45979,
+     46344
+    ],
+    "fixed_rate": 0.03503420436824807,
+    "maturity": 46344,
+    "nominal": 1.0,
+    "npv": 1.249000902703301e-16,
+    "overnight_bps": 0.00015304696034247267,
+    "overnight_dates": [
+     45769,
+     45979,
+     46344
+    ],
+    "overnight_npv": 0.053618784865773456,
+    "overnight_payments": [
+     45979,
+     46344
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDate",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withTerminationDate"
+  },
+  {
+   "expected": {
+    "error": "effective date (April 22nd, 2025) later than or equal to termination date (April 22nd, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDate taken back",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withTerminationDate taken back"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03503026293838863,
+    "fixed_bps": -0.00014950953529891946,
+    "fixed_dates": [
+     45782,
+     45979,
+     46344
+    ],
+    "fixed_npv": -0.05237358333317414,
+    "fixed_payments": [
+     45979,
+     46344
+    ],
+    "fixed_rate": 0.035030262938388526,
+    "maturity": 46344,
+    "nominal": 1.0,
+    "npv": 1.5265566588595902e-16,
+    "overnight_bps": 0.00014950953529891946,
+    "overnight_dates": [
+     45782,
+     45979,
+     46344
+    ],
+    "overnight_npv": 0.052373583333174295,
+    "overnight_payments": [
+     45979,
+     46344
+    ],
+    "spread": 0.0,
+    "start": 45782,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "both dates",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/both dates"
+  },
+  {
+   "expected": {
+    "error": "cannot set both an explicit effective date and settlement days; use one or the other"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "settlement days and effective date",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/settlement days and effective date"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962963,
+    "fixed_bps": -0.00014606370589062136,
+    "fixed_dates": [
+     45770,
+     45953,
+     46318
+    ],
+    "fixed_npv": -0.05116172688554985,
+    "fixed_payments": [
+     45953,
+     46318
+    ],
+    "fixed_rate": 0.035026994949629645,
+    "maturity": 46318,
+    "nominal": 1.0,
+    "npv": -2.0816681711721685e-17,
+    "overnight_bps": 0.00014606370589062136,
+    "overnight_dates": [
+     45770,
+     45953,
+     46318
+    ],
+    "overnight_npv": 0.05116172688554983,
+    "overnight_payments": [
+     45953,
+     46318
+    ],
+    "spread": 0.0,
+    "start": 45770,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "effective date taken back",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/effective date taken back"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03503058818235781,
+    "fixed_bps": -0.00014606272887406966,
+    "fixed_dates": [
+     45769,
+     46134,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978895,
+    "fixed_payments": [
+     46134,
+     46317
+    ],
+    "fixed_rate": 0.035030588182357734,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 1.1102230246251565e-16,
+    "overnight_bps": 0.00014606272887406966,
+    "overnight_dates": [
+     45769,
+     46134,
+     46317
+    ],
+    "overnight_npv": 0.051166633039789064,
+    "overnight_payments": [
+     46134,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544363764839329,
+    "fixed_bps": -0.0001443605578732372,
+    "fixed_dates": [
+     45769,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978928,
+    "fixed_payments": [
+     46317
+    ],
+    "fixed_rate": 0.03544363764839329,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 0.0001443605578732372,
+    "overnight_dates": [
+     45769,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978928,
+    "overnight_payments": [
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03503058818235795,
+    "fixed_bps": -0.00014606272887406966,
+    "fixed_dates": [
+     45769,
+     46134,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978917,
+    "fixed_payments": [
+     46134,
+     46317
+    ],
+    "fixed_rate": 0.03503058818235788,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 1.0408340855860843e-16,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544363764839328,
+    "fixed_bps": -0.0001443605578732372,
+    "fixed_dates": [
+     45769,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978928,
+    "fixed_payments": [
+     46317
+    ],
+    "fixed_rate": 0.035443637648393284,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-18,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962963,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978908,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962964,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.00014606272887406966,
+    "overnight_dates": [
+     45769,
+     46134,
+     46317
+    ],
+    "overnight_npv": 0.051166633039789064,
+    "overnight_payments": [
+     46134,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026994949629776,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962979,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.0816681711721685e-17,
+    "overnight_bps": 0.0001443605578732372,
+    "overnight_dates": [
+     45769,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978928,
+    "overnight_payments": [
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034672165648751724,
+    "fixed_bps": -0.00014757264821048445,
+    "fixed_dates": [
+     45769,
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978937,
+    "fixed_payments": [
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "fixed_rate": 0.03467216564875191,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-16,
+    "overnight_bps": 0.00014757264821048445,
+    "overnight_dates": [
+     45769,
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978909,
+    "overnight_payments": [
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03456633613205664,
+    "fixed_bps": -0.0001480244618472533,
+    "fixed_dates": [
+     45769,
+     45785,
+     45813,
+     45841,
+     45869,
+     45897,
+     45925,
+     45953,
+     45981,
+     46009,
+     46037,
+     46065,
+     46093,
+     46121,
+     46149,
+     46177,
+     46205,
+     46233,
+     46261,
+     46289,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978936,
+    "fixed_payments": [
+     45785,
+     45813,
+     45841,
+     45869,
+     45897,
+     45925,
+     45953,
+     45981,
+     46009,
+     46037,
+     46065,
+     46093,
+     46121,
+     46149,
+     46177,
+     46205,
+     46233,
+     46261,
+     46289,
+     46317
+    ],
+    "fixed_rate": 0.03456633613205659,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 7.632783294297951e-17,
+    "overnight_bps": 0.0001480244618472533,
+    "overnight_dates": [
+     45769,
+     45785,
+     45813,
+     45841,
+     45869,
+     45897,
+     45925,
+     45953,
+     45981,
+     46009,
+     46037,
+     46065,
+     46093,
+     46121,
+     46149,
+     46177,
+     46205,
+     46233,
+     46261,
+     46289,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978944,
+    "overnight_payments": [
+     45785,
+     45813,
+     45841,
+     45869,
+     45897,
+     45925,
+     45953,
+     45981,
+     46009,
+     46037,
+     46065,
+     46093,
+     46121,
+     46149,
+     46177,
+     46205,
+     46233,
+     46261,
+     46289,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency EveryFourthWeek",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentFrequency EveryFourthWeek"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544363764839329,
+    "fixed_bps": -0.0001443605578732372,
+    "fixed_dates": [
+     45769,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978928,
+    "fixed_payments": [
+     46317
+    ],
+    "fixed_rate": 0.03544363764839329,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 0.0001443605578732372,
+    "overnight_dates": [
+     45769,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978928,
+    "overnight_payments": [
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency Once",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentFrequency Once"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03482465363997022,
+    "fixed_bps": -0.0001469264664302718,
+    "fixed_dates": [
+     45769,
+     45952,
+     46134,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978928,
+    "fixed_payments": [
+     45952,
+     46134,
+     46317
+    ],
+    "fixed_rate": 0.03482465363997023,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-18,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544363764839328,
+    "fixed_bps": -0.0001443605578732372,
+    "fixed_dates": [
+     45769,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978928,
+    "fixed_payments": [
+     46317
+    ],
+    "fixed_rate": 0.035443637648393284,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-18,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegPaymentFrequency Once",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegPaymentFrequency Once"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026994949629665,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978908,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962966,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 1.3877787807814457e-17,
+    "overnight_bps": 0.00014757264821048445,
+    "overnight_dates": [
+     45769,
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978909,
+    "overnight_payments": [
+     45860,
+     45952,
+     46044,
+     46134,
+     46225,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502848606870267,
+    "fixed_bps": -0.0001374907639523894,
+    "fixed_dates": [
+     45769,
+     45919,
+     46284
+    ],
+    "fixed_npv": -0.0481609330968158,
+    "fixed_payments": [
+     45919,
+     46286
+    ],
+    "fixed_rate": 0.03502848606870275,
+    "maturity": 46284,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.00013750926084024682,
+    "overnight_dates": [
+     45769,
+     45919,
+     46284
+    ],
+    "overnight_npv": 0.0481609330968157,
+    "overnight_payments": [
+     45919,
+     46284
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentAdjustment",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentAdjustment"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026981723185385,
+    "fixed_bps": -0.00014603126554002386,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.05115034469084041,
+    "fixed_payments": [
+     45954,
+     46321
+    ],
+    "fixed_rate": 0.035026981723185364,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 3.469446951953614e-17,
+    "overnight_bps": 0.00014603126554002386,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05115034469084045,
+    "overnight_payments": [
+     45954,
+     46321
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentLag",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentLag"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159672727243,
+    "fixed_bps": -0.00014772545983588516,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05114491296788843,
+    "fixed_payments": [
+     45834,
+     45897,
+     45957,
+     46020,
+     46079,
+     46139,
+     46198,
+     46261,
+     46322
+    ],
+    "fixed_rate": 0.03462159672727225,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 2.706168622523819e-16,
+    "overnight_bps": 0.00014772545983588516,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.0511449129678887,
+    "overnight_payments": [
+     45834,
+     45897,
+     45957,
+     46020,
+     46079,
+     46139,
+     46198,
+     46261,
+     46322
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPaymentCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462160395162791,
+    "fixed_bps": -0.0001477160531708469,
+    "fixed_dates": [
+     45770,
+     45831,
+     45895,
+     45953,
+     46014,
+     46076,
+     46135,
+     46196,
+     46258,
+     46318
+    ],
+    "fixed_npv": -0.05114166690178566,
+    "fixed_payments": [
+     45834,
+     45898,
+     45958,
+     46021,
+     46079,
+     46140,
+     46199,
+     46261,
+     46323
+    ],
+    "fixed_rate": 0.034621603951627555,
+    "maturity": 46318,
+    "nominal": 1.0,
+    "npv": 5.204170427930421e-16,
+    "overnight_bps": 0.0001477160531708469,
+    "overnight_dates": [
+     45770,
+     45831,
+     45895,
+     45953,
+     46014,
+     46076,
+     46135,
+     46196,
+     46258,
+     46318
+    ],
+    "overnight_npv": 0.05114166690178618,
+    "overnight_payments": [
+     45834,
+     45898,
+     45958,
+     46021,
+     46079,
+     46140,
+     46199,
+     46261,
+     46323
+    ],
+    "spread": 0.0,
+    "start": 45770,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034623081391766695,
+    "fixed_bps": -0.00014772545983588516,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.051147106195340034,
+    "fixed_payments": [
+     45834,
+     45897,
+     45957,
+     46020,
+     46079,
+     46139,
+     46198,
+     46261,
+     46322
+    ],
+    "fixed_rate": 0.03462308139176666,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 5.551115123125783e-17,
+    "overnight_bps": 0.00014773179474520052,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05114710619534009,
+    "overnight_payments": [
+     45834,
+     45896,
+     45957,
+     46017,
+     46079,
+     46139,
+     46198,
+     46261,
+     46322
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034621212816259496,
+    "fixed_bps": -0.00014771772200241305,
+    "fixed_dates": [
+     45770,
+     45831,
+     45894,
+     45953,
+     46014,
+     46076,
+     46135,
+     46196,
+     46258,
+     46318
+    ],
+    "fixed_npv": -0.05114166690178637,
+    "fixed_payments": [
+     45834,
+     45897,
+     45958,
+     46020,
+     46079,
+     46140,
+     46199,
+     46261,
+     46323
+    ],
+    "fixed_rate": 0.03462121281625962,
+    "maturity": 46318,
+    "nominal": 1.0,
+    "npv": -1.8735013540549517e-16,
+    "overnight_bps": 0.0001477160531708469,
+    "overnight_dates": [
+     45770,
+     45831,
+     45895,
+     45953,
+     46014,
+     46076,
+     46135,
+     46196,
+     46258,
+     46318
+    ],
+    "overnight_npv": 0.05114166690178618,
+    "overnight_payments": [
+     45834,
+     45898,
+     45958,
+     46021,
+     46079,
+     46140,
+     46199,
+     46261,
+     46323
+    ],
+    "spread": 0.0,
+    "start": 45770,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462155135957226,
+    "fixed_bps": -0.0001477883891116917,
+    "fixed_dates": [
+     45769,
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "fixed_npv": -0.051166633039789904,
+    "fixed_payments": [
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "fixed_rate": 0.03462155135957262,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -5.342948306008566e-16,
+    "overnight_bps": 0.0001477883891116917,
+    "overnight_dates": [
+     45769,
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978937,
+    "overnight_payments": [
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034621551359572234,
+    "fixed_bps": -0.0001477883891116917,
+    "fixed_dates": [
+     45769,
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978968,
+    "fixed_payments": [
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "fixed_rate": 0.03462155135957253,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -4.440892098500626e-16,
+    "overnight_bps": 0.00014778819633048623,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978924,
+    "overnight_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159652139594,
+    "fixed_bps": -0.00014778819633048623,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978933,
+    "fixed_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_rate": 0.03462159652139591,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 4.163336342344337e-17,
+    "overnight_bps": 0.0001477883891116917,
+    "overnight_dates": [
+     45769,
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978937,
+    "overnight_payments": [
+     45828,
+     45891,
+     45952,
+     46013,
+     46073,
+     46134,
+     46195,
+     46255,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502237953025014,
+    "fixed_bps": -0.00013725421867855032,
+    "fixed_dates": [
+     45769,
+     45919,
+     46283
+    ],
+    "fixed_npv": -0.048069693386881246,
+    "fixed_payments": [
+     45919,
+     46283
+    ],
+    "fixed_rate": 0.03502237953025009,
+    "maturity": 46283,
+    "nominal": 1.0,
+    "npv": 6.245004513516506e-17,
+    "overnight_bps": 0.00013725421867855032,
+    "overnight_dates": [
+     45769,
+     45919,
+     46283
+    ],
+    "overnight_npv": 0.04806969338688131,
+    "overnight_payments": [
+     45919,
+     46283
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03516116843475367,
+    "fixed_bps": -0.0001374907639523894,
+    "fixed_dates": [
+     45769,
+     45919,
+     46284
+    ],
+    "fixed_npv": -0.04834335909552924,
+    "fixed_payments": [
+     45919,
+     46286
+    ],
+    "fixed_rate": 0.03516116843475368,
+    "maturity": 46286,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.0001380191957878163,
+    "overnight_dates": [
+     45769,
+     45919,
+     46286
+    ],
+    "overnight_npv": 0.048343359095529226,
+    "overnight_payments": [
+     45919,
+     46286
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034889664829996836,
+    "fixed_bps": -0.0001380191957878163,
+    "fixed_dates": [
+     45769,
+     45919,
+     46286
+    ],
+    "fixed_npv": -0.04815443481142619,
+    "fixed_payments": [
+     45919,
+     46286
+    ],
+    "fixed_rate": 0.03488966482999683,
+    "maturity": 46286,
+    "nominal": 1.0,
+    "npv": 1.3877787807814457e-17,
+    "overnight_bps": 0.0001374907639523894,
+    "overnight_dates": [
+     45769,
+     45919,
+     46284
+    ],
+    "overnight_npv": 0.04815443481142621,
+    "overnight_payments": [
+     45919,
+     46286
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159652139576,
+    "fixed_bps": -0.00014778819633048623,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978933,
+    "fixed_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_rate": 0.03462159652139582,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -9.020562075079397e-17,
+    "overnight_bps": 0.00014778819633048623,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978924,
+    "overnight_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159652139576,
+    "fixed_bps": -0.00014778819633048623,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978933,
+    "fixed_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_rate": 0.03462159652139582,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -9.020562075079397e-17,
+    "overnight_bps": 0.00014778819633048623,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978924,
+    "overnight_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEndOfMonth false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withEndOfMonth false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159652139576,
+    "fixed_bps": -0.00014778819633048623,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978933,
+    "fixed_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_rate": 0.03462159652139582,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -9.020562075079397e-17,
+    "overnight_bps": 0.00014778819633048623,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978924,
+    "overnight_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462159652139576,
+    "fixed_bps": -0.00014778819633048623,
+    "fixed_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_npv": -0.05116663303978933,
+    "fixed_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "fixed_rate": 0.03462159652139582,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -9.020562075079397e-17,
+    "overnight_bps": 0.00014778819633048623,
+    "overnight_dates": [
+     45769,
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978924,
+    "overnight_payments": [
+     45831,
+     45891,
+     45952,
+     46013,
+     46076,
+     46134,
+     46195,
+     46258,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withMaturityEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withMaturityEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withMaturityEndOfMonth false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withMaturityEndOfMonth false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03554667451155225,
+    "fixed_bps": -0.00014394210919269225,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.051166633039789106,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.035546674511552134,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 1.6653345369377348e-16,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegDayCount",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withFixedLegDayCount"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03652699494962971,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.053357798729853675,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.036526994949629785,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -1.1102230246251565e-16,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.053357798729853564,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0015,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegSpread",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withOvernightLegSpread"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502802694641948,
+    "fixed_bps": -0.0001486751146380216,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0520779592180264,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502802694641953,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -7.632783294297951e-17,
+    "overnight_bps": 0.0001486751146380216,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.052077959218026326,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withDiscountingTermStructure",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withDiscountingTermStructure"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502802694641948,
+    "fixed_bps": -0.0001486751146380216,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0520779592180264,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502802694641953,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -7.632783294297951e-17,
+    "overnight_bps": 0.0001486751146380216,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.052077959218026326,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPricingEngine",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withPricingEngine"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502802694641948,
+    "fixed_bps": -0.0001486751146380216,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0520779592180264,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502802694641953,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -7.632783294297951e-17,
+    "overnight_bps": 0.0001486751146380216,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.052077959218026326,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "engine after curve",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/engine after curve"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "curve after engine",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/curve after engine"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962976,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -2.7755575615628914e-17,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTelescopicValueDates",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withTelescopicValueDates"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03452386427612776,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -0.000734961779597712,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05043167126019159,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withAveragingMethod",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withAveragingMethod"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502583253922007,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -1.6980225383544933e-06,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.051164935017250945,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withLookbackDays",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withLookbackDays"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502582006515778,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": -1.7162443632229296e-06,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116491679542608,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withLockoutDays",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withLockoutDays"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502871208928713,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.0511666330397893,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03502699494962978,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 2.508358334818439e-06,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116914139812412,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withObservationShift",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/withObservationShift"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502699494962973,
+    "fixed_bps": -0.0001460777126709526,
+    "fixed_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "fixed_npv": -0.04382331380128585,
+    "fixed_payments": [
+     45952,
+     46317
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46317,
+    "nominal": 1.0,
+    "npv": 0.007343319238503419,
+    "overnight_bps": 0.0001460777126709526,
+    "overnight_dates": [
+     45769,
+     45952,
+     46317
+    ],
+    "overnight_npv": 0.05116663303978927,
+    "overnight_payments": [
+     45952,
+     46317
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "fixed rate",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/fixed rate"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026994949629735,
+    "fixed_bps": -0.00014521182713729105,
+    "fixed_dates": [
+     45831,
+     46014,
+     46379
+    ],
+    "fixed_npv": -0.04356354814118739,
+    "fixed_payments": [
+     46014,
+     46379
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46379,
+    "nominal": 1.0,
+    "npv": 0.007299791216456679,
+    "overnight_bps": 0.00014521182713729105,
+    "overnight_dates": [
+     45831,
+     46014,
+     46379
+    ],
+    "overnight_npv": 0.05086333935764407,
+    "overnight_payments": [
+     46014,
+     46379
+    ],
+    "spread": 0.0,
+    "start": 45831,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 60,
+    "index": "Sofr",
+    "method": "fixed rate, forward start",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/fixed rate, forward start"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026317739506034,
+    "fixed_bps": -0.00014490861396954598,
+    "fixed_dates": [
+     45890,
+     46076,
+     46440
+    ],
+    "fixed_npv": -0.050756151560887176,
+    "fixed_payments": [
+     46076,
+     46440
+    ],
+    "fixed_rate": 0.03502631773950596,
+    "maturity": 46440,
+    "nominal": 1.0,
+    "npv": 1.1102230246251565e-16,
+    "overnight_bps": 0.00014490861396954598,
+    "overnight_dates": [
+     45890,
+     46076,
+     46440
+    ],
+    "overnight_npv": 0.05075615156088729,
+    "overnight_payments": [
+     46076,
+     46440
+    ],
+    "spread": 0.0,
+    "start": 45890,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": 121,
+    "index": "Sofr",
+    "method": "forward start",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/forward start"
+  },
+  {
+   "expected": {
+    "fair_rate": "not available",
+    "fixed_bps": "not available",
+    "fixed_dates": [
+     45736,
+     45922,
+     46286
+    ],
+    "fixed_npv": "not available",
+    "fixed_payments": [
+     45922,
+     46286
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46286,
+    "nominal": 1.0,
+    "npv": "not available",
+    "overnight_bps": "not available",
+    "overnight_dates": [
+     45736,
+     45922,
+     46286
+    ],
+    "overnight_npv": "not available",
+    "overnight_payments": [
+     45922,
+     46286
+    ],
+    "spread": 0.0,
+    "start": 45736,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45764,
+    "forward_days": -33,
+    "index": "Sofr",
+    "method": "backward start",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45764/backward start"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTenor",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withTenor"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": 0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": 0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.0408340855860843e-16,
+    "overnight_bps": -0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": -0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Receiver"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "receiveFixed",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/receiveFixed"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "receiveFixed false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/receiveFixed false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": 0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": 0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.0408340855860843e-16,
+    "overnight_bps": -0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": -0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Receiver"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withType",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withType"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889066,
+    "fixed_bps": -0.03640162490233675,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -12.749852108967906,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 250.0,
+    "npv": -2.842170943040401e-14,
+    "overnight_bps": 0.03640162490233675,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 12.749852108967877,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withNominal",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withNominal"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502589915347338,
+    "fixed_bps": -0.0001461523390012578,
+    "fixed_dates": [
+     45896,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05119117086902307,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502589915347337,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.3877787807814457e-17,
+    "overnight_bps": 0.0001461523390012578,
+    "overnight_dates": [
+     45896,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.051191170869023084,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45896,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withSettlementDays 0",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withSettlementDays 0"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026615172488694,
+    "fixed_bps": -0.00014551812813980145,
+    "fixed_dates": [
+     45904,
+     46085,
+     46450
+    ],
+    "fixed_npv": -0.050970074749737165,
+    "fixed_payments": [
+     46085,
+     46450
+    ],
+    "fixed_rate": 0.03502661517248867,
+    "maturity": 46450,
+    "nominal": 1.0,
+    "npv": 3.469446951953614e-17,
+    "overnight_bps": 0.00014551812813980145,
+    "overnight_dates": [
+     45904,
+     46085,
+     46450
+    ],
+    "overnight_npv": 0.0509700747497372,
+    "overnight_payments": [
+     46085,
+     46450
+    ],
+    "spread": 0.0,
+    "start": 45904,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withSettlementDays 5",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withSettlementDays 5"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0350266151724887,
+    "fixed_bps": -0.0001447249316155731,
+    "fixed_dates": [
+     45961,
+     46142,
+     46507
+    ],
+    "fixed_npv": -0.05069224485563416,
+    "fixed_payments": [
+     46142,
+     46507
+    ],
+    "fixed_rate": 0.03502661517248868,
+    "maturity": 46507,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": 0.0001447249316155731,
+    "overnight_dates": [
+     45961,
+     46142,
+     46507
+    ],
+    "overnight_npv": 0.050692244855634186,
+    "overnight_payments": [
+     46142,
+     46507
+    ],
+    "spread": 0.0,
+    "start": 45961,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEffectiveDate",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withEffectiveDate"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03504822799852828,
+    "fixed_bps": -0.0001618169542120974,
+    "fixed_dates": [
+     45898,
+     46142,
+     46507
+    ],
+    "fixed_npv": -0.05671397505253034,
+    "fixed_payments": [
+     46142,
+     46507
+    ],
+    "fixed_rate": 0.035048227998528386,
+    "maturity": 46507,
+    "nominal": 1.0,
+    "npv": -1.6653345369377348e-16,
+    "overnight_bps": 0.0001618169542120974,
+    "overnight_dates": [
+     45898,
+     46142,
+     46507
+    ],
+    "overnight_npv": 0.056713975052530174,
+    "overnight_payments": [
+     46142,
+     46507
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDate",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withTerminationDate"
+  },
+  {
+   "expected": {
+    "error": "effective date (August 29th, 2025) later than or equal to termination date (August 29th, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDate taken back",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withTerminationDate taken back"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0350266151724887,
+    "fixed_bps": -0.0001447249316155731,
+    "fixed_dates": [
+     45961,
+     46142,
+     46507
+    ],
+    "fixed_npv": -0.05069224485563416,
+    "fixed_payments": [
+     46142,
+     46507
+    ],
+    "fixed_rate": 0.03502661517248868,
+    "maturity": 46507,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": 0.0001447249316155731,
+    "overnight_dates": [
+     45961,
+     46142,
+     46507
+    ],
+    "overnight_npv": 0.050692244855634186,
+    "overnight_payments": [
+     46142,
+     46507
+    ],
+    "spread": 0.0,
+    "start": 45961,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "both dates",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/both dates"
+  },
+  {
+   "expected": {
+    "error": "cannot set both an explicit effective date and settlement days; use one or the other"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "settlement days and effective date",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/settlement days and effective date"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026615172488534,
+    "fixed_bps": -0.000145546038402261,
+    "fixed_dates": [
+     45902,
+     46083,
+     46448
+    ],
+    "fixed_npv": -0.05097985076996231,
+    "fixed_payments": [
+     46083,
+     46448
+    ],
+    "fixed_rate": 0.03502661517248853,
+    "maturity": 46448,
+    "nominal": 1.0,
+    "npv": 1.3877787807814457e-17,
+    "overnight_bps": 0.000145546038402261,
+    "overnight_dates": [
+     45902,
+     46083,
+     46448
+    ],
+    "overnight_npv": 0.05097985076996232,
+    "overnight_payments": [
+     46083,
+     46448
+    ],
+    "spread": 0.0,
+    "start": 45902,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "effective date taken back",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/effective date taken back"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035032542156828245,
+    "fixed_bps": -0.0001455772413191292,
+    "fixed_dates": [
+     45898,
+     46265,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46265,
+     46444
+    ],
+    "fixed_rate": 0.03503254215682828,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -4.85722573273506e-17,
+    "overnight_bps": 0.0001455772413191292,
+    "overnight_dates": [
+     45898,
+     46265,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587157,
+    "overnight_payments": [
+     46265,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544020939907307,
+    "fixed_bps": -0.00014390267241819814,
+    "fixed_dates": [
+     45898,
+     46444
+    ],
+    "fixed_npv": -0.050999408435871585,
+    "fixed_payments": [
+     46444
+    ],
+    "fixed_rate": 0.03544020939907307,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 0.00014390267241819814,
+    "overnight_dates": [
+     45898,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871585,
+    "overnight_payments": [
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03503254215682832,
+    "fixed_bps": -0.0001455772413191292,
+    "fixed_dates": [
+     45898,
+     46265,
+     46444
+    ],
+    "fixed_npv": -0.050999408435871404,
+    "fixed_payments": [
+     46265,
+     46444
+    ],
+    "fixed_rate": 0.035032542156828245,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.1102230246251565e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544020939907297,
+    "fixed_bps": -0.00014390267241819814,
+    "fixed_dates": [
+     45898,
+     46444
+    ],
+    "fixed_npv": -0.050999408435871585,
+    "fixed_payments": [
+     46444
+    ],
+    "fixed_rate": 0.03544020939907302,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-17,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889074,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502550268889078,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -4.85722573273506e-17,
+    "overnight_bps": 0.0001455772413191292,
+    "overnight_dates": [
+     45898,
+     46265,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587157,
+    "overnight_payments": [
+     46265,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegRule",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegRule"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035025502688890764,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890785,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -3.469446951953614e-17,
+    "overnight_bps": 0.00014390267241819814,
+    "overnight_dates": [
+     45898,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871585,
+    "overnight_payments": [
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegRule Zero",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegRule Zero"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034671669024725654,
+    "fixed_bps": -0.0001470924529173991,
+    "fixed_dates": [
+     45898,
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587183,
+    "fixed_payments": [
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "fixed_rate": 0.034671669024725925,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -3.95516952522712e-16,
+    "overnight_bps": 0.0001470924529173991,
+    "overnight_dates": [
+     45898,
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587143,
+    "overnight_payments": [
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034566430829097425,
+    "fixed_bps": -0.00014754027885615598,
+    "fixed_dates": [
+     45898,
+     45912,
+     45940,
+     45968,
+     45996,
+     46024,
+     46052,
+     46080,
+     46108,
+     46136,
+     46164,
+     46195,
+     46220,
+     46248,
+     46276,
+     46304,
+     46332,
+     46360,
+     46391,
+     46416,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587161,
+    "fixed_payments": [
+     45912,
+     45940,
+     45968,
+     45996,
+     46024,
+     46052,
+     46080,
+     46108,
+     46136,
+     46164,
+     46195,
+     46220,
+     46248,
+     46276,
+     46304,
+     46332,
+     46360,
+     46391,
+     46416,
+     46444
+    ],
+    "fixed_rate": 0.034566430829097765,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -4.996003610813204e-16,
+    "overnight_bps": 0.00014754027885615598,
+    "overnight_dates": [
+     45898,
+     45912,
+     45940,
+     45968,
+     45996,
+     46024,
+     46052,
+     46080,
+     46108,
+     46136,
+     46164,
+     46195,
+     46220,
+     46248,
+     46276,
+     46304,
+     46332,
+     46360,
+     46391,
+     46416,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587111,
+    "overnight_payments": [
+     45912,
+     45940,
+     45968,
+     45996,
+     46024,
+     46052,
+     46080,
+     46108,
+     46136,
+     46164,
+     46195,
+     46220,
+     46248,
+     46276,
+     46304,
+     46332,
+     46360,
+     46391,
+     46416,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency EveryFourthWeek",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentFrequency EveryFourthWeek"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544020939907307,
+    "fixed_bps": -0.00014390267241819814,
+    "fixed_dates": [
+     45898,
+     46444
+    ],
+    "fixed_npv": -0.050999408435871585,
+    "fixed_payments": [
+     46444
+    ],
+    "fixed_rate": 0.03544020939907307,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 0.00014390267241819814,
+    "overnight_dates": [
+     45898,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871585,
+    "overnight_payments": [
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentFrequency Once",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentFrequency Once"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034823618724992705,
+    "fixed_bps": -0.00014645062834687354,
+    "fixed_dates": [
+     45898,
+     46080,
+     46265,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587171,
+    "fixed_payments": [
+     46080,
+     46265,
+     46444
+    ],
+    "fixed_rate": 0.03482361872499284,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.942890293094024e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03544020939907297,
+    "fixed_bps": -0.00014390267241819814,
+    "fixed_dates": [
+     45898,
+     46444
+    ],
+    "fixed_npv": -0.050999408435871585,
+    "fixed_payments": [
+     46444
+    ],
+    "fixed_rate": 0.03544020939907302,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -6.938893903907228e-17,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegPaymentFrequency Once",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegPaymentFrequency Once"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035025502688890695,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587141,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502550268889068,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 2.0816681711721685e-17,
+    "overnight_bps": 0.0001470924529173991,
+    "overnight_dates": [
+     45898,
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587143,
+    "overnight_payments": [
+     45989,
+     46080,
+     46171,
+     46265,
+     46356,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegPaymentFrequency",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegPaymentFrequency"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502050285586813,
+    "fixed_bps": -0.00013886420493934245,
+    "fixed_dates": [
+     45898,
+     46052,
+     46418
+    ],
+    "fixed_npv": -0.04863094285656094,
+    "fixed_payments": [
+     46052,
+     46416
+    ],
+    "fixed_rate": 0.03502050285586811,
+    "maturity": 46418,
+    "nominal": 1.0,
+    "npv": 2.7755575615628914e-17,
+    "overnight_bps": 0.00013884565737507992,
+    "overnight_dates": [
+     45898,
+     46052,
+     46418
+    ],
+    "overnight_npv": 0.048630942856560964,
+    "overnight_payments": [
+     46052,
+     46418
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentAdjustment",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentAdjustment"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889066,
+    "fixed_bps": -0.0001455506612504146,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05097985076996232,
+    "fixed_payments": [
+     46084,
+     46448
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.1102230246251565e-16,
+    "overnight_bps": 0.0001455506612504146,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.05097985076996221,
+    "overnight_payments": [
+     46084,
+     46448
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentLag",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentLag"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034621267083333095,
+    "fixed_bps": -0.00014723753166414144,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.05097549908434912,
+    "fixed_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "fixed_rate": 0.034621267083332956,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 2.0816681711721685e-16,
+    "overnight_bps": 0.00014723753166414144,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05097549908434933,
+    "overnight_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPaymentCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPaymentCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0346212819190263,
+    "fixed_bps": -0.00014723276512176555,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46262,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.050973870689984366,
+    "fixed_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "fixed_rate": 0.03462128191902633,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -4.163336342344337e-17,
+    "overnight_bps": 0.00014723276512176555,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46262,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.050973870689984324,
+    "overnight_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034621654532284586,
+    "fixed_bps": -0.00014723276512176555,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46262,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.05097441929878762,
+    "fixed_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "fixed_rate": 0.03462165453228457,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 2.0816681711721685e-17,
+    "overnight_bps": 0.0001472344127757979,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05097441929878764,
+    "overnight_payments": [
+     45966,
+     46028,
+     46085,
+     46147,
+     46209,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034620894483143164,
+    "fixed_bps": -0.0001472344127757979,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.050973870689984206,
+    "fixed_payments": [
+     45966,
+     46028,
+     46085,
+     46147,
+     46209,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "fixed_rate": 0.03462089448314308,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.1796119636642288e-16,
+    "overnight_bps": 0.00014723276512176555,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46262,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.050973870689984324,
+    "overnight_payments": [
+     45966,
+     46028,
+     46085,
+     46148,
+     46206,
+     46268,
+     46330,
+     46393,
+     46449
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegCalendar",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegCalendar"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462126707871358,
+    "fixed_bps": -0.00014730659140788042,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358713,
+    "fixed_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_rate": 0.03462126707871347,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.5959455978986625e-16,
+    "overnight_bps": 0.00014730659140788042,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587146,
+    "overnight_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462126707871358,
+    "fixed_bps": -0.00014730659140788042,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358713,
+    "fixed_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_rate": 0.03462126707871347,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.5959455978986625e-16,
+    "overnight_bps": 0.00014730659140788042,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587146,
+    "overnight_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462126707871358,
+    "fixed_bps": -0.00014730659140788042,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358713,
+    "fixed_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_rate": 0.03462126707871347,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.5959455978986625e-16,
+    "overnight_bps": 0.00014730659140788042,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587146,
+    "overnight_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035022419110561476,
+    "fixed_bps": -0.00013833567175110535,
+    "fixed_dates": [
+     45898,
+     46052,
+     46416
+    ],
+    "fixed_npv": -0.04844849874008274,
+    "fixed_payments": [
+     46052,
+     46416
+    ],
+    "fixed_rate": 0.03502241911056148,
+    "maturity": 46416,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.00013833567175110535,
+    "overnight_dates": [
+     45898,
+     46052,
+     46416
+    ],
+    "overnight_npv": 0.048448498740082724,
+    "overnight_payments": [
+     46052,
+     46416
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03488911974201395,
+    "fixed_bps": -0.00013886420493934245,
+    "fixed_dates": [
+     45898,
+     46052,
+     46418
+    ],
+    "fixed_npv": -0.04844849874008261,
+    "fixed_payments": [
+     46052,
+     46416
+    ],
+    "fixed_rate": 0.03488911974201387,
+    "maturity": 46418,
+    "nominal": 1.0,
+    "npv": 1.1102230246251565e-16,
+    "overnight_bps": 0.00013833567175110535,
+    "overnight_dates": [
+     45898,
+     46052,
+     46416
+    ],
+    "overnight_npv": 0.048448498740082724,
+    "overnight_payments": [
+     46052,
+     46416
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03515194924638862,
+    "fixed_bps": -0.00013833567175110535,
+    "fixed_dates": [
+     45898,
+     46052,
+     46416
+    ],
+    "fixed_npv": -0.04862768512359958,
+    "fixed_payments": [
+     46052,
+     46416
+    ],
+    "fixed_rate": 0.03515194924638872,
+    "maturity": 46418,
+    "nominal": 1.0,
+    "npv": -1.3183898417423734e-16,
+    "overnight_bps": 0.00013883638492676357,
+    "overnight_dates": [
+     45898,
+     46052,
+     46418
+    ],
+    "overnight_npv": 0.04862768512359945,
+    "overnight_payments": [
+     46052,
+     46419
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegTerminationDateConvention",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegTerminationDateConvention"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462126707871358,
+    "fixed_bps": -0.00014730659140788042,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358713,
+    "fixed_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_rate": 0.03462126707871347,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.5959455978986625e-16,
+    "overnight_bps": 0.00014730659140788042,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587146,
+    "overnight_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462117140235086,
+    "fixed_bps": -0.00014730699849285992,
+    "fixed_dates": [
+     45898,
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587184,
+    "fixed_payments": [
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "fixed_rate": 0.034621171402351,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -2.0816681711721685e-16,
+    "overnight_bps": 0.00014730699849285992,
+    "overnight_dates": [
+     45898,
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871633,
+    "overnight_payments": [
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withEndOfMonth false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withEndOfMonth false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462126707871382,
+    "fixed_bps": -0.00014730659140788042,
+    "fixed_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358713,
+    "fixed_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "fixed_rate": 0.03462126707871359,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 3.3306690738754696e-16,
+    "overnight_bps": 0.00014730699849285992,
+    "overnight_dates": [
+     45898,
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871633,
+    "overnight_payments": [
+     45958,
+     46020,
+     46080,
+     46140,
+     46202,
+     46262,
+     46323,
+     46384,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03462117552857836,
+    "fixed_bps": -0.00014730698093648928,
+    "fixed_dates": [
+     45898,
+     45957,
+     46017,
+     46079,
+     46139,
+     46199,
+     46260,
+     46321,
+     46384,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587151,
+    "fixed_payments": [
+     45957,
+     46017,
+     46079,
+     46139,
+     46199,
+     46260,
+     46321,
+     46384,
+     46444
+    ],
+    "fixed_rate": 0.03462117552857839,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -4.85722573273506e-17,
+    "overnight_bps": 0.00014730659140788042,
+    "overnight_dates": [
+     45898,
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587146,
+    "overnight_payments": [
+     45961,
+     46022,
+     46080,
+     46142,
+     46203,
+     46265,
+     46325,
+     46387,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026615172488534,
+    "fixed_bps": -0.00014560187498770605,
+    "fixed_dates": [
+     45898,
+     46079,
+     46444
+    ],
+    "fixed_npv": -0.0509994084358716,
+    "fixed_payments": [
+     46079,
+     46444
+    ],
+    "fixed_rate": 0.03502661517248852,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 2.0816681711721685e-17,
+    "overnight_bps": 0.00014560187498770605,
+    "overnight_dates": [
+     45898,
+     46079,
+     46444
+    ],
+    "overnight_npv": 0.05099940843587162,
+    "overnight_payments": [
+     46079,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withMaturityEndOfMonth",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withMaturityEndOfMonth"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withMaturityEndOfMonth false",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withMaturityEndOfMonth false"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03561485050092972,
+    "fixed_bps": -0.00014319703078506573,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587157,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03561485050092976,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -5.551115123125783e-17,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withFixedLegDayCount",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withFixedLegDayCount"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.036525502688890786,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.053183505930011636,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03652550268889073,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 7.632783294297951e-17,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.05318350593001171,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0015,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withOvernightLegSpread",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withOvernightLegSpread"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026530865673484,
+    "fixed_bps": -0.00014816854354635567,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05189830063848315,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502653086567349,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.00014816854354635567,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.051898300638483136,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withDiscountingTermStructure",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withDiscountingTermStructure"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026530865673484,
+    "fixed_bps": -0.00014816854354635567,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05189830063848315,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502653086567349,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.00014816854354635567,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.051898300638483136,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withPricingEngine",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withPricingEngine"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026530865673484,
+    "fixed_bps": -0.00014816854354635567,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05189830063848315,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03502653086567349,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.3877787807814457e-17,
+    "overnight_bps": 0.00014816854354635567,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.051898300638483136,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "engine after curve",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/engine after curve"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "curve after engine",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/curve after engine"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502550268889067,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withTelescopicValueDates",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withTelescopicValueDates"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034523912984884345,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -0.0007303472104045958,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050269061225467024,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withAveragingMethod",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withAveragingMethod"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.03502430476477767,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.7442553690155682e-06,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050997664180502604,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withLookbackDays",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withLookbackDays"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035024329802030095,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": -1.707799502162488e-06,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.05099770063636946,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withLockoutDays",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withLockoutDays"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035025502688890806,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.05099940843587162,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.035025502688890736,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 1.0408340855860843e-16,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871724,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "withObservationShift",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/withObservationShift"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035025502688890674,
+    "fixed_bps": -0.000145606499609347,
+    "fixed_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "fixed_npv": -0.04368194988280419,
+    "fixed_payments": [
+     46080,
+     46444
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46444,
+    "nominal": 1.0,
+    "npv": 0.007317458553067327,
+    "overnight_bps": 0.000145606499609347,
+    "overnight_dates": [
+     45898,
+     46080,
+     46444
+    ],
+    "overnight_npv": 0.050999408435871516,
+    "overnight_payments": [
+     46080,
+     46444
+    ],
+    "spread": 0.0,
+    "start": 45898,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "fixed rate",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/fixed rate"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.0350268022649961,
+    "fixed_bps": -0.0001450240437250399,
+    "fixed_dates": [
+     45958,
+     46140,
+     46505
+    ],
+    "fixed_npv": -0.043507213117512156,
+    "fixed_payments": [
+     46140,
+     46505
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46505,
+    "nominal": 1.0,
+    "npv": 0.007290071914759236,
+    "overnight_bps": 0.0001450240437250399,
+    "overnight_dates": [
+     45958,
+     46140,
+     46505
+    ],
+    "overnight_npv": 0.05079728503227139,
+    "overnight_payments": [
+     46140,
+     46505
+    ],
+    "spread": 0.0,
+    "start": 45958,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 60,
+    "index": "Sofr",
+    "method": "fixed rate, forward start",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/fixed rate, forward start"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035026802264996375,
+    "fixed_bps": -0.00014416440388540552,
+    "fixed_dates": [
+     46020,
+     46202,
+     46567
+    ],
+    "fixed_npv": -0.05049618068545174,
+    "fixed_payments": [
+     46202,
+     46567
+    ],
+    "fixed_rate": 0.035026802264996375,
+    "maturity": 46567,
+    "nominal": 1.0,
+    "npv": 0.0,
+    "overnight_bps": 0.00014416440388540552,
+    "overnight_dates": [
+     46020,
+     46202,
+     46567
+    ],
+    "overnight_npv": 0.05049618068545174,
+    "overnight_payments": [
+     46202,
+     46567
+    ],
+    "spread": 0.0,
+    "start": 46020,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": 121,
+    "index": "Sofr",
+    "method": "forward start",
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/forward start"
+  },
+  {
+   "expected": {
+    "fair_rate": "not available",
+    "fixed_bps": "not available",
+    "fixed_dates": [
+     45863,
+     46048,
+     46412
+    ],
+    "fixed_npv": "not available",
+    "fixed_payments": [
+     46048,
+     46412
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46412,
+    "nominal": 1.0,
+    "npv": "not available",
+    "overnight_bps": "not available",
+    "overnight_dates": [
+     45863,
+     46048,
+     46412
+    ],
+    "overnight_npv": "not available",
+    "overnight_payments": [
+     46048,
+     46412
+    ],
+    "spread": 0.0,
+    "start": 45863,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45896,
+    "forward_days": -33,
+    "index": "Sofr",
+    "method": "backward start",
+    "rate": 0.03,
+    "tenor_months": 18
+   },
+   "name": "Sofr/45896/backward start"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034571476165776924,
+    "fixed_bps": -5.0588220406675344e-05,
+    "fixed_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_npv": -0.015176466122002692,
+    "fixed_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 45981,
+    "nominal": 1.0,
+    "npv": 0.0023126284385818624,
+    "overnight_bps": 5.0588220406675344e-05,
+    "overnight_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "overnight_npv": 0.017489094560584555,
+    "overnight_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "spread": 0.0,
+    "start": 45736,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45797,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "coupon today",
+    "rate": 0.03,
+    "tenor_months": 12
+   },
+   "name": "Sofr/45797/coupon today"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.034571475348869396,
+    "fixed_bps": -5.081150200737232e-05,
+    "fixed_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_npv": -0.015243450602211784,
+    "fixed_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 45981,
+    "nominal": 1.0,
+    "npv": 0.0023228352886573034,
+    "overnight_bps": 5.081150200737232e-05,
+    "overnight_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "overnight_npv": 0.017566285890869088,
+    "overnight_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "spread": 0.0,
+    "start": 45736,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45797,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "coupon today, withDiscountingTermStructure",
+    "rate": 0.03,
+    "tenor_months": 12
+   },
+   "name": "Sofr/45797/coupon today, withDiscountingTermStructure"
+  },
+  {
+   "expected": {
+    "fair_rate": 0.035322602748217746,
+    "fixed_bps": -5.886705756292787e-05,
+    "fixed_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_npv": -0.01766011726887852,
+    "fixed_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 45981,
+    "nominal": 1.0,
+    "npv": 0.00313325962363932,
+    "overnight_bps": 5.886705756292787e-05,
+    "overnight_dates": [
+     45736,
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "overnight_npv": 0.02079337689251784,
+    "overnight_payments": [
+     45768,
+     45797,
+     45828,
+     45859,
+     45889,
+     45922,
+     45950,
+     45981
+    ],
+    "spread": 0.0,
+    "start": 45736,
+    "type": "Payer"
+   },
+   "inputs": {
+    "evaluation": 45797,
+    "forward_days": 0,
+    "index": "Sofr",
+    "method": "coupon today, withPricingEngine",
+    "rate": 0.03,
+    "tenor_months": 12
+   },
+   "name": "Sofr/45797/coupon today, withPricingEngine"
+  },
+  {
+   "expected": {
+    "fair_rate": "not available",
+    "fixed_bps": "not available",
+    "fixed_dates": [
+     45769,
+     46134
+    ],
+    "fixed_npv": "not available",
+    "fixed_payments": [
+     46134
+    ],
+    "fixed_rate": 0.03,
+    "maturity": 46134,
+    "nominal": 1.0,
+    "npv": "not available",
+    "overnight_bps": "not available",
+    "overnight_dates": [
+     45769,
+     46134
+    ],
+    "overnight_npv": "not available",
+    "overnight_payments": [
+     46134
+    ],
+    "spread": 0.0,
+    "start": 45769,
+    "type": "Payer"
+   },
+   "inputs": {},
+   "name": "no curve/fixed rate"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of SOFRON Actual/360"
+   },
+   "inputs": {},
+   "name": "no curve/fair rate"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/make_ois"
+}

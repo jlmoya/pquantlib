@@ -1,0 +1,474 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": "",
+    "points": [
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ],
+      "t": 0.0,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 0.5,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ],
+      "t": 0.25,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ],
+      "t": 0.49999999999999994,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16,
+       0.13
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 1.0,
+      "volatilities": [
+       0.0,
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 0.75,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 0.9999999999999999,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 2.0,
+      "volatilities": [
+       0.0,
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 1.5,
+      "volatilities": [
+       0.0,
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 1.9999999999999998,
+      "volatilities": [
+       0.0,
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": -0.01
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": 2.01
+     }
+    ],
+    "size": 4
+   },
+   "inputs": {
+    "start_times": [
+     0.0,
+     0.5,
+     1.0,
+     2.0
+    ],
+    "volatilities": [
+     0.21,
+     0.18,
+     0.16,
+     0.13
+    ]
+   },
+   "name": "four"
+  },
+  {
+   "expected": {
+    "error": "",
+    "points": [
+     {
+      "error": "",
+      "single": [
+       0.3,
+       0.25
+      ],
+      "t": 0.25,
+      "volatilities": [
+       0.3,
+       0.25
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.3,
+       0.25
+      ],
+      "t": 0.75,
+      "volatilities": [
+       0.3,
+       0.25
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.3,
+       0.25
+      ],
+      "t": 0.5,
+      "volatilities": [
+       0.3,
+       0.25
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.3,
+       0.25
+      ],
+      "t": 0.7499999999999999,
+      "volatilities": [
+       0.3,
+       0.25
+      ]
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": 0.24
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": 0.76
+     }
+    ],
+    "size": 2
+   },
+   "inputs": {
+    "start_times": [
+     0.25,
+     0.75
+    ],
+    "volatilities": [
+     0.3,
+     0.25
+    ]
+   },
+   "name": "two"
+  },
+  {
+   "expected": {
+    "error": "",
+    "points": [
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 1.0,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 1.5,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 1.25,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       0.21,
+       0.18,
+       0.16
+      ],
+      "t": 1.4999999999999998,
+      "volatilities": [
+       0.21,
+       0.18,
+       0.16
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 3.0,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 2.25,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "",
+      "single": [
+       null,
+       0.21,
+       0.18
+      ],
+      "t": 2.9999999999999996,
+      "volatilities": [
+       0.0,
+       0.21,
+       0.18
+      ]
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": 0.99
+     },
+     {
+      "error": "invalid time given for volatility model",
+      "t": 3.01
+     }
+    ],
+    "size": 3
+   },
+   "inputs": {
+    "start_times": [
+     1.0,
+     1.5,
+     3.0
+    ],
+    "volatilities": [
+     0.21,
+     0.18,
+     0.16
+    ]
+   },
+   "name": "late_start"
+  },
+  {
+   "expected": {
+    "error": "too few dates",
+    "points": [],
+    "size": 0
+   },
+   "inputs": {
+    "start_times": [
+     0.5
+    ],
+    "volatilities": [
+     0.21
+    ]
+   },
+   "name": "one"
+  },
+  {
+   "expected": {
+    "error": "volatility array and fixing time array have to have the same size",
+    "points": [],
+    "size": 0
+   },
+   "inputs": {
+    "start_times": [
+     0.0,
+     0.5
+    ],
+    "volatilities": [
+     0.21,
+     0.18,
+     0.16
+    ]
+   },
+   "name": "sizes_differ"
+  },
+  {
+   "expected": {
+    "error": "invalid time (0.5, vs 0.5)",
+    "points": [],
+    "size": 0
+   },
+   "inputs": {
+    "start_times": [
+     0.0,
+     0.5,
+     0.5
+    ],
+    "volatilities": [
+     0.21,
+     0.18,
+     0.16
+    ]
+   },
+   "name": "times_repeat"
+  },
+  {
+   "expected": {
+    "error": "invalid time (0.25, vs 0.5)",
+    "points": [],
+    "size": 0
+   },
+   "inputs": {
+    "start_times": [
+     0.0,
+     0.5,
+     0.25
+    ],
+    "volatilities": [
+     0.21,
+     0.18,
+     0.16
+    ]
+   },
+   "name": "times_fall"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "legacy/libormarketmodels/lm_fixed_volatility"
+}

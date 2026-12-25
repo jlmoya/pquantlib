@@ -1,0 +1,4147 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include -1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include -1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include -1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error": "npv date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": -1,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include -1/settlement 9999/npv -1"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include -1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include -1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include -1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error": "npv date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": -1,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include -1/settlement 0/npv -1"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include -1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include -1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include -1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error": "npv date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": -1,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include -1/settlement 3/npv -1"
+  },
+  {
+   "expected": {
+    "error": "settlement date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": -1
+   },
+   "name": "before/include -1/settlement -1/npv 9999"
+  },
+  {
+   "expected": {
+    "error": "settlement date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": -1
+   },
+   "name": "before/include -1/settlement -1/npv 0"
+  },
+  {
+   "expected": {
+    "error": "settlement date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": -1
+   },
+   "name": "before/include -1/settlement -1/npv 5"
+  },
+  {
+   "expected": {
+    "error": "settlement date (June 30th, 2025) before discount curve reference date (July 1st, 2025)"
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": -1,
+    "npv": -1,
+    "reference": 45839,
+    "settlement": -1
+   },
+   "name": "before/include -1/settlement -1/npv -1"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 0/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 0/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 0/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 0/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 0/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 0/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 0/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 0/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 0,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 0/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 9999
+   },
+   "name": "before/include 1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 0
+   },
+   "name": "before/include 1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19254308724529123,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.27154362264527,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20193217191188595,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.58545339207984,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.686090230565426,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45839
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 0,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.19264861921702403,
+      "end_discount": 0.9341069091351447,
+      "npv": -96.32430960851167,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20204284999731106,
+      "end_discount": 0.9341069091351447,
+      "npv": 67.62249666514128,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -28.701812943370385,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45844
+   },
+   "inputs": {
+    "evaluation": 45839,
+    "include": 1,
+    "npv": 5,
+    "reference": 45839,
+    "settlement": 3
+   },
+   "name": "before/include 1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include -1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include -1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include -1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include -1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include -1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include -1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include -1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include -1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": -1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include -1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 0/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 0/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 0/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 0/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 0/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 0/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 0/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 0/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 0,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 0/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 9999
+   },
+   "name": "ex-coupon/include 1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 0
+   },
+   "name": "ex-coupon/include 1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.1440428895096307,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.02144475481508,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20346489873877788,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.09844761455022,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9229971402648545,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45908
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 0,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14412183874827397,
+      "end_discount": 0.9411970657221854,
+      "npv": -72.06091937413672,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.2035764169046571,
+      "end_discount": 0.9411970657221854,
+      "npv": 68.13577205736209,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.925147316774627,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45913
+   },
+   "inputs": {
+    "evaluation": 45908,
+    "include": 1,
+    "npv": 5,
+    "reference": 45908,
+    "settlement": 3
+   },
+   "name": "ex-coupon/include 1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include -1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include -1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include -1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include -1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include -1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include -1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include -1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include -1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include -1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 0/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 0/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 0/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 0/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 0/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 0/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 0/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 0/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 0/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20373264503034066,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.18806064816435,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.928159543915953,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "on payment/include 1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20373264503034066,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.18806064816435,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.928159543915953,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "on payment/include 1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "on payment/include 1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include -1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include -1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include -1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include -1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include -1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include -1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17331747548538065,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.05731566336045,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.995707056422866,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include -1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17331747548538065,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.05731566336045,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.995707056422866,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include -1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17341246998861318,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.08968470374703,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.002829943093836,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": -1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include -1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 0/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 0/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 0/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 0/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 0/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 0/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17331747548538065,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.05731566336045,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.995707056422866,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 0/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17331747548538065,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.05731566336045,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.995707056422866,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 0/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17341246998861318,
+      "end_discount": 0.9416097356994507,
+      "npv": 59.08968470374703,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.002829943093836,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 0,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 0/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 9999
+   },
+   "name": "curve starts earlier/include 1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 0
+   },
+   "name": "curve starts earlier/include 1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14410604543956715,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.05302271978331,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20355410838274585,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.12830553257011,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.9247171872132043,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45912
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 0,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14418502929368227,
+      "end_discount": 0.9416097356994507,
+      "npv": -72.09251464684087,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20366567544401654,
+      "end_discount": 0.9416097356994507,
+      "npv": 68.16564634036814,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926868306472727,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45917
+   },
+   "inputs": {
+    "evaluation": 45915,
+    "include": 1,
+    "npv": 5,
+    "reference": 45912,
+    "settlement": 3
+   },
+   "name": "curve starts earlier/include 1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include -1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include -1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include -1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include -1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include -1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include -1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include -1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include -1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": -1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include -1/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 0/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 0/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 0/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 0/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 0/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 0/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 0/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 0/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 0,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 0/settlement 3/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 1/settlement 9999/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 1/settlement 9999/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20373264503034066,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.18806064816435,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.928159543915953,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 9999
+   },
+   "name": "curve starts later/include 1/settlement 9999/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 1/settlement 0/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.203621041283458,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.1507075619181,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.926007717322875,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 1/settlement 0/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.20373264503034066,
+      "end_discount": 0.9419193569173661,
+      "npv": 68.18806064816435,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -3.928159543915953,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 0
+   },
+   "name": "curve starts later/include 1/settlement 0/npv 5"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 9999,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 1/settlement 3/npv 9999"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14415343055848248,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.07671527924097,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.1733744659409922,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.076734959178275,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -12.999980320062697,
+    "npv_date_discount": 1.0,
+    "valuation_date": 45915
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 0,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 1/settlement 3/npv 0"
+  },
+  {
+   "expected": {
+    "error_estimate": "not available",
+    "legs": [
+     {
+      "bps": -0.14423244038416116,
+      "end_discount": 0.9419193569173661,
+      "npv": -72.1162201920803,
+      "start_discount": "not available"
+     },
+     {
+      "bps": 0.17346949168042872,
+      "end_discount": 0.9419193569173661,
+      "npv": 59.10911464319069,
+      "start_discount": "not available"
+     }
+    ],
+    "npv": -13.007105548889612,
+    "npv_date_discount": 0.9994522048890788,
+    "valuation_date": 45920
+   },
+   "inputs": {
+    "evaluation": 45912,
+    "include": 1,
+    "npv": 5,
+    "reference": 45915,
+    "settlement": 3
+   },
+   "name": "curve starts later/include 1/settlement 3/npv 5"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/swap/discounting_swap_engine"
+}

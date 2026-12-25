@@ -1,0 +1,5488 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": 0.5,
+      "last": 0.9999858398437501,
+      "root": 0.9999858398437501
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": 1.5,
+      "last": 0.9999316406249995,
+      "root": 0.9999316406249995
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": 0.5,
+      "last": 0.9999999977052213,
+      "root": 0.9999999977052213
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": 1.5,
+      "last": 0.9999999972581858,
+      "root": 0.9999999972581858
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": 0.5,
+      "last": 1.0000820312499998,
+      "root": 1.0000820312499998
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": 1.5,
+      "last": 1.0000004882812497,
+      "root": 1.0000004882812497
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": 0.5,
+      "last": 1.0000000002682208,
+      "root": 1.0000000002682208
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": 1.5,
+      "last": 1.0000000047683713,
+      "root": 1.0000000047683713
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.8380000000000001,
+      "root": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9929999999999995,
+      "root": 0.9929999999999995
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.8380000000000001,
+      "root": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9929999999999995,
+      "root": 0.9929999999999995
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0759999999999998,
+      "root": 1.0759999999999998
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0084999999999995,
+      "root": 1.0084999999999995
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0759999999999998,
+      "root": 1.0759999999999998
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0084999999999995,
+      "root": 1.0084999999999995
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 18,
+      "guess": -0.5,
+      "last": -6.103515625e-05,
+      "root": -6.103515625e-05
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 18,
+      "guess": 0.5,
+      "last": -6.103515625e-05,
+      "root": -6.103515625e-05
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 32,
+      "guess": -0.5,
+      "last": -3.725290298461914e-09,
+      "root": -3.725290298461914e-09
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 32,
+      "guess": 0.5,
+      "last": -3.725290298461914e-09,
+      "root": -3.725290298461914e-09
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": -0.5,
+      "last": -1.4160156250048612e-05,
+      "root": -1.4160156250048612e-05
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 18,
+      "guess": 0.5,
+      "last": -6.835937499989587e-05,
+      "root": -6.835937499989587e-05
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": -0.5,
+      "last": -2.2947788724658547e-09,
+      "root": -2.2947788724658547e-09
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 32,
+      "guess": 0.5,
+      "last": -2.7418135555435014e-09,
+      "root": -2.7418135555435014e-09
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Bisection/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Bisection/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0000000138709442,
+      "root": 1.0000000138709442
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0000212385137972,
+      "root": 1.0000212385137972
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.999999999999179,
+      "root": 0.999999999999179
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.9999999999994683,
+      "root": 0.9999999999994683
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 0.9999985507391319,
+      "root": 0.9999985507391319
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 0.9999984773046968,
+      "root": 0.9999984773046968
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.9999999998526872,
+      "root": 0.9999999998526872
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 1.5,
+      "last": 0.9999999998396571,
+      "root": 0.9999999998396571
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0000000138709442,
+      "root": 1.0000000138709442
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0000212385137972,
+      "root": 1.0000212385137972
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.999999999999179,
+      "root": 0.999999999999179
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.9999999999994683,
+      "root": 0.9999999999994683
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.000000160715568,
+      "root": 1.000000160715568
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 0.999999632465588,
+      "root": 0.999999632465588
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.99999999996753,
+      "root": 0.99999999996753
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 1.5,
+      "last": 0.9999999999852379,
+      "root": 0.9999999999852379
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.994883997620464,
+      "root": 0.994883997620464
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9574944071588367,
+      "root": 0.9574944071588367
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.994883997620464,
+      "root": 0.994883997620464
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9574944071588367,
+      "root": 0.9574944071588367
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.9858430983118173,
+      "root": 0.9858430983118173
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.985643504531722,
+      "root": 0.985643504531722
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.9858430983118173,
+      "root": 0.9858430983118173
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.985643504531722,
+      "root": 0.985643504531722
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.994883997620464,
+      "root": 0.994883997620464
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9574944071588367,
+      "root": 0.9574944071588367
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.994883997620464,
+      "root": 0.994883997620464
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9574944071588367,
+      "root": 0.9574944071588367
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.9890231532524807,
+      "root": 0.9890231532524807
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9908911253430923,
+      "root": 0.9908911253430923
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.9890231532524807,
+      "root": 0.9890231532524807
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 0.9908911253430923,
+      "root": 0.9908911253430923
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": 2.154699031924132e-05,
+      "root": 2.154699031924132e-05
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": -6.111969647385764e-06,
+      "root": -6.111969647385764e-06
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": 5.37020208280604e-10,
+      "root": 5.37020208280604e-10
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": -1.2203066221887449e-09,
+      "root": -1.2203066221887449e-09
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": -1.8976991417978125e-07,
+      "root": -1.8976991417978125e-07
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": -1.9609620684160232e-07,
+      "root": -1.9609620684160232e-07
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": -0.5,
+      "last": -3.794885922187052e-12,
+      "root": -3.794885922187052e-12
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": -4.014357662946612e-12,
+      "root": -4.014357662946612e-12
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Brent/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.0472527472527473
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.2435897435897436
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.0472527472527473
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.2435897435897436
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Brent/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 0.5,
+      "last": 0.9999661303979679,
+      "root": 0.9999661303979679
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.9999661303979679,
+      "root": 0.9999661303979679
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 21,
+      "guess": 0.5,
+      "last": 0.9999999982792168,
+      "root": 0.9999999982792168
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 21,
+      "guess": 1.5,
+      "last": 0.9999999982792168,
+      "root": 0.9999999982792168
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 0.9999976923118297,
+      "root": 0.9999976923118297
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 0.9999876491990787,
+      "root": 0.9999876491990787
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 13,
+      "guess": 0.5,
+      "last": 0.9999999999012373,
+      "root": 0.9999999999012373
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 16,
+      "guess": 1.5,
+      "last": 0.9999999992095439,
+      "root": 0.9999999992095439
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 0.5,
+      "last": 0.9999661303979679,
+      "root": 0.9999661303979679
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.9999661303979679,
+      "root": 0.9999661303979679
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 21,
+      "guess": 0.5,
+      "last": 0.9999999982792167,
+      "root": 0.9999999982792167
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 21,
+      "guess": 1.5,
+      "last": 0.9999999982792167,
+      "root": 0.9999999982792167
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.9999984604356414,
+      "root": 0.9999984604356414
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 0.9999880682720191,
+      "root": 0.9999880682720191
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.9999999999244635,
+      "root": 0.9999999999244635
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 16,
+      "guess": 1.5,
+      "last": 0.999999998197923,
+      "root": 0.999999998197923
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.9956481864446403,
+      "root": 0.9956481864446403
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777,
+      "root": 0.9621342512908777
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.9956481864446403,
+      "root": 0.9956481864446403
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777,
+      "root": 0.9621342512908777
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.975609756097561,
+      "root": 0.975609756097561
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9691056910569107,
+      "root": 0.9691056910569107
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9819334389857368,
+      "root": 0.9819334389857368
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9691056910569107,
+      "root": 0.9691056910569107
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9819334389857368,
+      "root": 0.9819334389857368
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 13,
+      "guess": -0.5,
+      "last": -6.291324061371619e-05,
+      "root": -6.291324061371619e-05
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 13,
+      "guess": 0.5,
+      "last": -6.291324061371619e-05,
+      "root": -6.291324061371619e-05
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 23,
+      "guess": -0.5,
+      "last": -6.597069752148887e-09,
+      "root": -6.597069752148887e-09
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 23,
+      "guess": 0.5,
+      "last": -6.597069752148887e-09,
+      "root": -6.597069752148887e-09
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -5.658210854568349e-06,
+      "root": -5.658210854568349e-06
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": -1.1124421087654841e-05,
+      "root": -1.1124421087654841e-05
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": -0.5,
+      "last": -5.3359118068214e-11,
+      "root": -5.3359118068214e-11
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": 0.5,
+      "last": -6.61894587747263e-10,
+      "root": -6.61894587747263e-10
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "FalsePosition/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9474940334128877
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9474940334128877
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FalsePosition/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000237039846398,
+      "root": 1.000000021069959
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0000000000002498,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.000000394015997,
+      "root": 0.9999999999700235
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000078340319642,
+      "root": 0.9999999957558559
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 0.9999999999700235,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 0.9999999957558559,
+      "root": 0.9999999999999833
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000237039846398,
+      "root": 1.000000021069959
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0000000000002498,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.9999908176245651,
+      "root": 0.9999999923608275
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000048492454838,
+      "root": 0.9999999974302017
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 0.9999999923608275,
+      "root": 1.000000000000035
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 0.9999999974302017,
+      "root": 0.9999999999999938
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000237039846398,
+      "root": 1.000000021069959
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0000000000002498,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.000000394015997,
+      "root": 0.9999999999700235
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000078340319642,
+      "root": 0.9999999957558559
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 0.9999999999700235,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 0.9999999957558559,
+      "root": 0.9999999999999833
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000237039846398,
+      "root": 1.000000021069959
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0000000000002498,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.9999908176245651,
+      "root": 0.9999999923608275
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000048492454838,
+      "root": 0.9999999974302017
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 0.9999999923608275,
+      "root": 1.000000000000035
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 0.9999999974302017,
+      "root": 0.9999999999999938
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -2.3999998079999695e-07,
+      "root": -9.59999999998971e-12
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": -2.2311965907316055e-05,
+      "root": -1.6262486682852372e-08
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": -9.59999999998971e-12,
+      "root": 7.679999998617283e-19
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.209502496841458e-13,
+      "root": -6.55650571104026e-22
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -2.2319573176553123e-05,
+      "root": 1.4545356193601473e-08
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.567028442624619e-06,
+      "root": -2.5634858568798974e-10
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": -1.0821618523434578e-13,
+      "root": -5.24680967989328e-22
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": -2.5634858568798974e-10,
+      "root": -1.3390177172045332e-16
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.027027027027027
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.027027027027027
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "FiniteDifferenceNewtonSafe/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": -0.5,
+      "last": -4.0255240818260624e-19,
+      "root": -4.0255240818260624e-19
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 5.293955920339377e-23,
+      "root": 5.293955920339377e-23
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": -0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -3.2311742677852644e-27,
+      "root": -3.2311742677852644e-27
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -3.2311742677852644e-27,
+      "root": -3.2311742677852644e-27
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Halley/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0161290322580645
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 0.9285714285714286
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0161290322580645
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.1760000000000002
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 0.8239999999999994
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.1760000000000002
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 0.8239999999999994
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Halley/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000000019874884,
+      "root": 1.0000000019874884
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0000000000001423,
+      "root": 1.0000000000001423
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.000000000000002,
+      "root": 1.000000000000002
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000000019874884,
+      "root": 1.0000000019874884
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0000000000001423,
+      "root": 1.0000000000001423
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.000000000000002,
+      "root": 1.000000000000002
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": -0.5,
+      "last": 1.9660799999491035e-11,
+      "root": 1.9660799999491035e-11
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 9.027190647875166e-14,
+      "root": 9.027190647875166e-14
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": 1.288463051022052e-22,
+      "root": 1.288463051022052e-22
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 2.7136815139602806e-27,
+      "root": 2.7136815139602806e-27
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": 3.381755788961038e-10,
+      "root": 3.381755788961038e-10
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.424119543198452e-10,
+      "root": 1.424119543198452e-10
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": 3.812092872223599e-20,
+      "root": 3.812092872223599e-20
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 6.760366200636899e-21,
+      "root": 6.760366200636899e-21
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Newton/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.025
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.0032051282051282
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.025
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.0032051282051282
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Newton/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000000019874884,
+      "root": 1.0000000019874884
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0000000000001423,
+      "root": 1.0000000000001423
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.000000000000002,
+      "root": 1.000000000000002
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0000000019874884,
+      "root": 1.0000000019874884
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.000000000000001,
+      "root": 1.000000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0000000000131073,
+      "root": 1.0000000000131073
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 1.0000000000001423,
+      "root": 1.0000000000001423
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.000000000000002,
+      "root": 1.000000000000002
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": -0.5,
+      "last": 1.9660799999491035e-11,
+      "root": 1.9660799999491035e-11
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 9.027190647875166e-14,
+      "root": 9.027190647875166e-14
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": 1.288463051022052e-22,
+      "root": 1.288463051022052e-22
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 2.7136815139602806e-27,
+      "root": 2.7136815139602806e-27
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": 3.381755788961038e-10,
+      "root": 3.381755788961038e-10
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 1.424119543198452e-10,
+      "root": 1.424119543198452e-10
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": 3.812092872223599e-20,
+      "root": 3.812092872223599e-20
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 6.760366200636899e-21,
+      "root": 6.760366200636899e-21
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "NewtonSafe/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.025
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.0032051282051282
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 1.025
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.0032051282051282
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8380000000000001
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 1.1619999999999997
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "NewtonSafe/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": 0.5,
+      "last": 1.000000001570955,
+      "root": 1.000000001570955
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.999999999101953,
+      "root": 0.999999999101953
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": 0.5,
+      "last": 1.0000000000001599,
+      "root": 1.0000000000001599
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": 1.5,
+      "last": 0.9999999999999117,
+      "root": 0.9999999999999117
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": 0.5,
+      "last": 1.0000000109925145,
+      "root": 1.0000000109925145
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": 1.5,
+      "last": 0.9999999955895069,
+      "root": 0.9999999955895069
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": 0.5,
+      "last": 1.000000000002999,
+      "root": 1.000000000002999
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": 1.5,
+      "last": 0.9999999999988654,
+      "root": 0.9999999999988654
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0021521096919734,
+      "root": 1.0021521096919734
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9984531718169005,
+      "root": 0.9984531718169005
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0021521096919734,
+      "root": 1.0021521096919734
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9984531718169005,
+      "root": 0.9984531718169005
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0020002674468895,
+      "root": 1.0020002674468895
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9988246540469652,
+      "root": 0.9988246540469652
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0020002674468895,
+      "root": 1.0020002674468895
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9988246540469652,
+      "root": 0.9988246540469652
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": -3.3649746118691315e-07,
+      "root": -3.3649746118691315e-07
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": -3.3649746118691315e-07,
+      "root": -3.3649746118691315e-07
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 14,
+      "guess": -0.5,
+      "last": -1.0082212842377203e-14,
+      "root": -1.0082212842377203e-14
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 14,
+      "guess": 0.5,
+      "last": -1.0082212842377203e-14,
+      "root": -1.0082212842377203e-14
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": 6.831176558169672e-07,
+      "root": 6.831176558169672e-07
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": -4.939534472003793e-07,
+      "root": -4.939534472003793e-07
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 14,
+      "guess": -0.5,
+      "last": 5.780098621954721e-15,
+      "root": 5.780098621954721e-15
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 12,
+      "guess": 0.5,
+      "last": -8.687569413856622e-11,
+      "root": -8.687569413856622e-11
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Ridder/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 4,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0021521096919737
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9984531718169005
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 1.0021521096919737
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 6,
+      "guess": 1.5,
+      "last": 0.9984531718169005
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Ridder/few_evaluations"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0000000001911982,
+      "root": 1.0000000001911982
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0000000001911982,
+      "root": 1.0000000001911982
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.9999999999999999,
+      "root": 0.9999999999999999
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 1.5,
+      "last": 0.9999999999999999,
+      "root": 0.9999999999999999
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 0.9999999999849252,
+      "root": 0.9999999999849252
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 0.9999998661682605,
+      "root": 0.9999998661682605
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0,
+      "root": 1.0
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/rising"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0000000001911982,
+      "root": 1.0000000001911982
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 1.5,
+      "last": 1.0000000001911982,
+      "root": 1.0000000001911982
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 0.5,
+      "last": 0.9999999999999999,
+      "root": 0.9999999999999999
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 11,
+      "guess": 1.5,
+      "last": 0.9999999999999999,
+      "root": 0.9999999999999999
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": 0.9999999896478429,
+      "root": 0.9999999896478429
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 1.5,
+      "last": 0.9999999976362239,
+      "root": 0.9999999976362239
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 1.0,
+      "root": 1.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 1.5,
+      "last": 1.0000000000000078,
+      "root": 1.0000000000000078
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.9956481864446403,
+      "root": 0.9956481864446403
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777,
+      "root": 0.9621342512908777
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 6,
+      "guess": 0.5,
+      "last": 0.9956481864446403,
+      "root": 0.9956481864446403
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777,
+      "root": 0.9621342512908777
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/small"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 0.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 7,
+      "guess": 1.5,
+      "last": 1.0082644628099173,
+      "root": 1.0082644628099173
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9691056910569107,
+      "root": 0.9691056910569107
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9819334389857368,
+      "root": 0.9819334389857368
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9691056910569107,
+      "root": 0.9691056910569107
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9819334389857368,
+      "root": 0.9819334389857368
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": -1e-27,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/small_falling"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 0.0,
+      "root": 0.0
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 0.5,
+      "last": 0.5,
+      "root": 0.5
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 1,
+      "guess": 1.5,
+      "last": 1.5,
+      "root": 1.5
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1e-30,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/tiny"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": -0.5,
+      "last": -9.59999999998971e-12,
+      "root": -9.59999999998971e-12
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": -9.59999999998971e-12,
+      "root": -9.59999999998971e-12
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": 7.679999998617283e-19,
+      "root": 7.679999998617283e-19
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": false,
+      "evaluations": 10,
+      "guess": 0.5,
+      "last": 7.679999998617283e-19,
+      "root": 7.679999998617283e-19
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": -0.5,
+      "last": -1.2542153456903343e-08,
+      "root": -1.2542153456903343e-08
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 8,
+      "guess": 0.5,
+      "last": -8.223695299204502e-09,
+      "root": -8.223695299204502e-09
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 10,
+      "guess": -0.5,
+      "last": 3.569270711649872e-22,
+      "root": 3.569270711649872e-22
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": false,
+      "evaluations": 9,
+      "guess": 0.5,
+      "last": 4.062700972972557e-14,
+      "root": 4.062700972972557e-14
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 100,
+    "other": 3.0,
+    "root": 0.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": -1.0
+   },
+   "name": "Secant/root_at_zero"
+  },
+  {
+   "expected": {
+    "results": [
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.8
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.8
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": true,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.8
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9474940334128878
+     },
+     {
+      "accuracy": 0.0001,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 0.5,
+      "last": 0.9474940334128878
+     },
+     {
+      "accuracy": 1e-08,
+      "bracketed": false,
+      "error": true,
+      "evaluations": 5,
+      "guess": 1.5,
+      "last": 0.9621342512908777
+     }
+    ]
+   },
+   "inputs": {
+    "max_evaluations": 4,
+    "other": 1.0,
+    "root": 1.0,
+    "scale": 1.0,
+    "step": 0.1,
+    "x_max": 2.0,
+    "x_min": 0.0
+   },
+   "name": "Secant/few_evaluations"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "math/solvers1d/solvers"
+}

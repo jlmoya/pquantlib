@@ -1,0 +1,3306 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "choi": 0.009998712381856779,
+    "exact": 0.009998712409593467
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.033250000000000834,
+    "strike": -0.04,
+    "tte": 0.25
+   },
+   "name": "1"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002500907736
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.029450000000206276,
+    "strike": -0.036000000000000004,
+    "tte": 0.25
+   },
+   "name": "2"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999947335282,
+    "exact": 0.009999999925983261
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.02707500000472356,
+    "strike": -0.0335,
+    "tte": 0.25
+   },
+   "name": "3"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999990947096,
+    "exact": 0.010000000004017143
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.023750000253942867,
+    "strike": -0.030000000000000002,
+    "tte": 0.25
+   },
+   "name": "4"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000382337,
+    "exact": 0.010000000000000276
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.014251815233005977,
+    "strike": -0.02,
+    "tte": 0.25
+   },
+   "name": "5"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996971,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.00514574848529151,
+    "strike": -0.01,
+    "tte": 0.25
+   },
+   "name": "6"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000042,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0021419428232223947,
+    "strike": -0.0055,
+    "tte": 0.25
+   },
+   "name": "7"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0018949758342818052,
+    "strike": -0.0050000000050000005,
+    "tte": 0.25
+   },
+   "name": "8"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.009999999999999998
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001894975831906805,
+    "strike": -0.005,
+    "tte": 0.25
+   },
+   "name": "9"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001894975829531805,
+    "strike": -0.004999999995,
+    "tte": 0.25
+   },
+   "name": "10"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001666942823222395,
+    "strike": -0.0045000000000000005,
+    "tte": 0.25
+   },
+   "name": "11"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996971,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0003957484852915101,
+    "strike": 0.0,
+    "tte": 0.25
+   },
+   "name": "12"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381962,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.8152330059765606e-06,
+    "strike": 0.009999999999999998,
+    "tte": 0.25
+   },
+   "name": "13"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999985346395,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.5394286312234276e-10,
+    "strike": 0.02,
+    "tte": 0.25
+   },
+   "name": "14"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999317020551,
+    "exact": 0.009999999284473243
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 4.7235493771266576e-12,
+    "strike": 0.0235,
+    "tte": 0.25
+   },
+   "name": "15"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.009999999958979645
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.0627310878563312e-13,
+    "strike": 0.026000000000000002,
+    "tte": 0.25
+   },
+   "name": "16"
+  },
+  {
+   "expected": {
+    "choi": 0.010000417551476508,
+    "exact": 0.009999999999781201
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 8.361548545781104e-16,
+    "strike": 0.030000000000000002,
+    "tte": 0.25
+   },
+   "name": "17"
+  },
+  {
+   "expected": {
+    "choi": 0.009999566747800503,
+    "exact": 0.009999461860580585
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.21029146440120253,
+    "strike": -0.22635943621178659,
+    "tte": 10.0
+   },
+   "name": "18"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002519153835
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.18625815418522215,
+    "strike": -0.20106121493043955,
+    "tte": 10.0
+   },
+   "name": "19"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000003738014,
+    "exact": 0.00999999998948199
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.17123733532799218,
+    "strike": -0.18524982662959766,
+    "tte": 10.0
+   },
+   "name": "20"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000001066866
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.15020819046407374,
+    "strike": -0.163113883008419,
+    "tte": 10.0
+   },
+   "name": "21"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381586,
+    "exact": 0.009999999999999476
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0901363938563644,
+    "strike": -0.09986832980505139,
+    "tte": 10.0
+   },
+   "name": "22"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996982,
+    "exact": 0.010000000000000009
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.03254457095976525,
+    "strike": -0.036622776601683796,
+    "tte": 10.0
+   },
+   "name": "23"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000000000004,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.013546835878468338,
+    "strike": -0.00816227766016838,
+    "tte": 10.0
+   },
+   "name": "24"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.01198487949461658,
+    "strike": -0.0050000000316227766,
+    "tte": 10.0
+   },
+   "name": "25"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.011984879479595763,
+    "strike": -0.005,
+    "tte": 10.0
+   },
+   "name": "26"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.011984879464574943,
+    "strike": -0.004999999968377224,
+    "tte": 10.0
+   },
+   "name": "27"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000000000004,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.010542672101308376,
+    "strike": -0.0018377223398316203,
+    "tte": 10.0
+   },
+   "name": "28"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996973,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0025029331881656343,
+    "strike": 0.026622776601683797,
+    "tte": 10.0
+   },
+   "name": "29"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381964,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.1480541565599942e-05,
+    "strike": 0.08986832980505138,
+    "tte": 10.0
+   },
+   "name": "30"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.6060756860219614e-09,
+    "strike": 0.153113883008419,
+    "tte": 10.0
+   },
+   "name": "31"
+  },
+  {
+   "expected": {
+    "choi": 0.00999999922697549,
+    "exact": 0.009999999284473246
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.987434934397988e-11,
+    "strike": 0.17524982662959765,
+    "tte": 10.0
+   },
+   "name": "32"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.00999999995897961
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.3045856876125912e-12,
+    "strike": 0.19106121493043954,
+    "tte": 10.0
+   },
+   "name": "33"
+  },
+  {
+   "expected": {
+    "choi": 0.009999992593007665,
+    "exact": 0.009999999999781217
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 5.288307634147433e-15,
+    "strike": 0.21635943621178658,
+    "tte": 10.0
+   },
+   "name": "34"
+  },
+  {
+   "expected": {
+    "choi": 0.009998712381856779,
+    "exact": 0.009998712409593467
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.033250000000000834,
+    "strike": -0.0050000000000000044,
+    "tte": 0.25
+   },
+   "name": "35"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002500907736
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.029450000000206276,
+    "strike": -0.0010000000000000044,
+    "tte": 0.25
+   },
+   "name": "36"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999947335282,
+    "exact": 0.009999999925983261
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.02707500000472356,
+    "strike": 0.0014999999999999979,
+    "tte": 0.25
+   },
+   "name": "37"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999990947096,
+    "exact": 0.010000000004017143
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.023750000253942867,
+    "strike": 0.0049999999999999975,
+    "tte": 0.25
+   },
+   "name": "38"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000382337,
+    "exact": 0.010000000000000276
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.014251815233005977,
+    "strike": 0.015,
+    "tte": 0.25
+   },
+   "name": "39"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996971,
+    "exact": 0.010000000000000004
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0051457484852915104,
+    "strike": 0.024999999999999998,
+    "tte": 0.25
+   },
+   "name": "40"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0021419428232223947,
+    "strike": 0.0295,
+    "tte": 0.25
+   },
+   "name": "41"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0018949758342818052,
+    "strike": 0.029999999995,
+    "tte": 0.25
+   },
+   "name": "42"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.009999999999999998
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.001894975831906805,
+    "strike": 0.03,
+    "tte": 0.25
+   },
+   "name": "43"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.001894975829531805,
+    "strike": 0.030000000005,
+    "tte": 0.25
+   },
+   "name": "44"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0016669428232223946,
+    "strike": 0.0305,
+    "tte": 0.25
+   },
+   "name": "45"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996966,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.00039574848529151034,
+    "strike": 0.034999999999999996,
+    "tte": 0.25
+   },
+   "name": "46"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381962,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.8152330059765606e-06,
+    "strike": 0.045,
+    "tte": 0.25
+   },
+   "name": "47"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999985346395,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.5394286312234276e-10,
+    "strike": 0.055,
+    "tte": 0.25
+   },
+   "name": "48"
+  },
+  {
+   "expected": {
+    "choi": 0.00999999931702055,
+    "exact": 0.009999999284473279
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 4.723549377126682e-12,
+    "strike": 0.058499999999999996,
+    "tte": 0.25
+   },
+   "name": "49"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.00999999995897961
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.0627310878563466e-13,
+    "strike": 0.061,
+    "tte": 0.25
+   },
+   "name": "50"
+  },
+  {
+   "expected": {
+    "choi": 0.010000417551476508,
+    "exact": 0.009999999999781201
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 8.361548545781104e-16,
+    "strike": 0.065,
+    "tte": 0.25
+   },
+   "name": "51"
+  },
+  {
+   "expected": {
+    "choi": 0.009999566747800503,
+    "exact": 0.009999461860580585
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.21029146440120253,
+    "strike": -0.19135943621178658,
+    "tte": 10.0
+   },
+   "name": "52"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002519153835
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.18625815418522215,
+    "strike": -0.16606121493043954,
+    "tte": 10.0
+   },
+   "name": "53"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000003738014,
+    "exact": 0.00999999998948199
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.17123733532799218,
+    "strike": -0.15024982662959765,
+    "tte": 10.0
+   },
+   "name": "54"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000001066866
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.15020819046407374,
+    "strike": -0.128113883008419,
+    "tte": 10.0
+   },
+   "name": "55"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381586,
+    "exact": 0.009999999999999476
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0901363938563644,
+    "strike": -0.06486832980505139,
+    "tte": 10.0
+   },
+   "name": "56"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996982,
+    "exact": 0.010000000000000009
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.03254457095976525,
+    "strike": -0.0016227766016837994,
+    "tte": 10.0
+   },
+   "name": "57"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000038,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.013546835878468336,
+    "strike": 0.02683772233983162,
+    "tte": 10.0
+   },
+   "name": "58"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.01198487949461658,
+    "strike": 0.02999999996837722,
+    "tte": 10.0
+   },
+   "name": "59"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.011984879479595763,
+    "strike": 0.03,
+    "tte": 10.0
+   },
+   "name": "60"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.011984879464574943,
+    "strike": 0.030000000031622776,
+    "tte": 10.0
+   },
+   "name": "61"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000042,
+    "exact": 0.010000000000000004
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.010542672101308376,
+    "strike": 0.03316227766016838,
+    "tte": 10.0
+   },
+   "name": "62"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996973,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0025029331881656343,
+    "strike": 0.0616227766016838,
+    "tte": 10.0
+   },
+   "name": "63"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381964,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.1480541565599942e-05,
+    "strike": 0.12486832980505139,
+    "tte": 10.0
+   },
+   "name": "64"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.6060756860219614e-09,
+    "strike": 0.188113883008419,
+    "tte": 10.0
+   },
+   "name": "65"
+  },
+  {
+   "expected": {
+    "choi": 0.00999999922697549,
+    "exact": 0.009999999284473246
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.987434934397988e-11,
+    "strike": 0.21024982662959765,
+    "tte": 10.0
+   },
+   "name": "66"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.00999999995897961
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.3045856876125912e-12,
+    "strike": 0.22606121493043954,
+    "tte": 10.0
+   },
+   "name": "67"
+  },
+  {
+   "expected": {
+    "choi": 0.009999992593007665,
+    "exact": 0.009999999999781217
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 5.288307634147433e-15,
+    "strike": 0.2513594362117866,
+    "tte": 10.0
+   },
+   "name": "68"
+  },
+  {
+   "expected": {
+    "choi": -0.010668165911145115,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "69"
+  },
+  {
+   "expected": {
+    "choi": -0.0025066282746309975,
+    "exact": -0.0025066282746310006
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "70"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "71"
+  },
+  {
+   "expected": {
+    "choi": -0.0012986741331954218,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "72"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": 0.0
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "73"
+  },
+  {
+   "expected": {
+    "choi": 0.0012986741331954222,
+    "exact": 0.0
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "74"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "75"
+  },
+  {
+   "expected": {
+    "choi": 0.012533141373154989,
+    "exact": 0.012533141373155003
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "76"
+  },
+  {
+   "expected": {
+    "choi": 0.022918613785635696,
+    "exact": 0.022918613785635155
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "77"
+  },
+  {
+   "expected": {
+    "choi": 0.001307220731587115,
+    "exact": 0.0013080902866527049
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "78"
+  },
+  {
+   "expected": {
+    "choi": 0.025066282746309978,
+    "exact": 0.025066282746310006
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "79"
+  },
+  {
+   "expected": {
+    "choi": 0.03622797185728839,
+    "exact": 0.03622797185728859
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "80"
+  },
+  {
+   "expected": {
+    "choi": 1.2407406976516249,
+    "exact": 1.2407406976516266
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "81"
+  },
+  {
+   "expected": {
+    "choi": 1.2533141373154988,
+    "exact": 1.2533141373155001
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "82"
+  },
+  {
+   "expected": {
+    "choi": 1.2658077784258135,
+    "exact": 1.2658077784258144
+   },
+   "inputs": {
+    "call": true,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "83"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "84"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "85"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "86"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "87"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "88"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "89"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "90"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "91"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "92"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "93"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "-Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "94"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "95"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "96"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "97"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "98"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "99"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "100"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "101"
+  },
+  {
+   "expected": {
+    "choi": -0.0674965655336317,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "102"
+  },
+  {
+   "expected": {
+    "choi": -0.055702850547355506,
+    "exact": -0.05570285054735557
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "103"
+  },
+  {
+   "expected": {
+    "choi": -0.04198438876234911,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": true,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "104"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "105"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "106"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "107"
+  },
+  {
+   "expected": {
+    "choi": 0.04198438876234911,
+    "exact": 0.04198438876234936
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "108"
+  },
+  {
+   "expected": {
+    "choi": 0.055702850547355506,
+    "exact": 0.05570285054735557
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "109"
+  },
+  {
+   "expected": {
+    "choi": 0.0674965655336317,
+    "exact": 0.06749656553363147
+   },
+   "inputs": {
+    "call": true,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "110"
+  },
+  {
+   "expected": {
+    "choi": 0.010000417551476508,
+    "exact": 0.009999999999781201
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 8.361548545781104e-16,
+    "strike": -0.04,
+    "tte": 0.25
+   },
+   "name": "111"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.009999999958979645
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.0627310878563312e-13,
+    "strike": -0.036000000000000004,
+    "tte": 0.25
+   },
+   "name": "112"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999317020551,
+    "exact": 0.009999999284473243
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 4.7235493771266576e-12,
+    "strike": -0.0335,
+    "tte": 0.25
+   },
+   "name": "113"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999985346395,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.5394286312234276e-10,
+    "strike": -0.030000000000000002,
+    "tte": 0.25
+   },
+   "name": "114"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381962,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.8152330059765606e-06,
+    "strike": -0.02,
+    "tte": 0.25
+   },
+   "name": "115"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996973,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0003957484852915101,
+    "strike": -0.01,
+    "tte": 0.25
+   },
+   "name": "116"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001666942823222395,
+    "strike": -0.0055,
+    "tte": 0.25
+   },
+   "name": "117"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001894975829531805,
+    "strike": -0.0050000000050000005,
+    "tte": 0.25
+   },
+   "name": "118"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.009999999999999998
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.001894975831906805,
+    "strike": -0.005,
+    "tte": 0.25
+   },
+   "name": "119"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0018949758342818052,
+    "strike": -0.004999999995,
+    "tte": 0.25
+   },
+   "name": "120"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000042,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0021419428232223947,
+    "strike": -0.0045000000000000005,
+    "tte": 0.25
+   },
+   "name": "121"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996971,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.00514574848529151,
+    "strike": 0.0,
+    "tte": 0.25
+   },
+   "name": "122"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000382337,
+    "exact": 0.010000000000000276
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.014251815233005977,
+    "strike": 0.009999999999999998,
+    "tte": 0.25
+   },
+   "name": "123"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999990947096,
+    "exact": 0.010000000004017143
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.023750000253942867,
+    "strike": 0.02,
+    "tte": 0.25
+   },
+   "name": "124"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999947335282,
+    "exact": 0.009999999925983261
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.02707500000472356,
+    "strike": 0.0235,
+    "tte": 0.25
+   },
+   "name": "125"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002500907736
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.029450000000206276,
+    "strike": 0.026000000000000002,
+    "tte": 0.25
+   },
+   "name": "126"
+  },
+  {
+   "expected": {
+    "choi": 0.009998712381856779,
+    "exact": 0.009998712409593467
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.033250000000000834,
+    "strike": 0.030000000000000002,
+    "tte": 0.25
+   },
+   "name": "127"
+  },
+  {
+   "expected": {
+    "choi": 0.009999992593007665,
+    "exact": 0.009999999999781217
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 5.288307634147433e-15,
+    "strike": -0.22635943621178659,
+    "tte": 10.0
+   },
+   "name": "128"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.00999999995897961
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.3045856876125912e-12,
+    "strike": -0.20106121493043955,
+    "tte": 10.0
+   },
+   "name": "129"
+  },
+  {
+   "expected": {
+    "choi": 0.00999999922697549,
+    "exact": 0.009999999284473246
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 2.987434934397988e-11,
+    "strike": -0.18524982662959766,
+    "tte": 10.0
+   },
+   "name": "130"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.6060756860219614e-09,
+    "strike": -0.163113883008419,
+    "tte": 10.0
+   },
+   "name": "131"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381964,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 1.1480541565599942e-05,
+    "strike": -0.09986832980505139,
+    "tte": 10.0
+   },
+   "name": "132"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996975,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0025029331881656343,
+    "strike": -0.036622776601683796,
+    "tte": 10.0
+   },
+   "name": "133"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000000000004,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.010542672101308376,
+    "strike": -0.00816227766016838,
+    "tte": 10.0
+   },
+   "name": "134"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.011984879464574943,
+    "strike": -0.0050000000316227766,
+    "tte": 10.0
+   },
+   "name": "135"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.011984879479595763,
+    "strike": -0.005,
+    "tte": 10.0
+   },
+   "name": "136"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.01198487949461658,
+    "strike": -0.004999999968377224,
+    "tte": 10.0
+   },
+   "name": "137"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000038,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.013546835878468336,
+    "strike": -0.0018377223398316203,
+    "tte": 10.0
+   },
+   "name": "138"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996982,
+    "exact": 0.010000000000000009
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.03254457095976525,
+    "strike": 0.026622776601683797,
+    "tte": 10.0
+   },
+   "name": "139"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381586,
+    "exact": 0.009999999999999476
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.0901363938563644,
+    "strike": 0.08986832980505138,
+    "tte": 10.0
+   },
+   "name": "140"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000001066866
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.15020819046407374,
+    "strike": 0.153113883008419,
+    "tte": 10.0
+   },
+   "name": "141"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000003738014,
+    "exact": 0.00999999998948199
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.17123733532799218,
+    "strike": 0.17524982662959765,
+    "tte": 10.0
+   },
+   "name": "142"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002519153835
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.18625815418522215,
+    "strike": 0.19106121493043954,
+    "tte": 10.0
+   },
+   "name": "143"
+  },
+  {
+   "expected": {
+    "choi": 0.009999566747800503,
+    "exact": 0.009999461860580585
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": -0.005,
+    "price": 0.21029146440120253,
+    "strike": 0.21635943621178658,
+    "tte": 10.0
+   },
+   "name": "144"
+  },
+  {
+   "expected": {
+    "choi": 0.010000417551476508,
+    "exact": 0.009999999999781201
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 8.361548545781104e-16,
+    "strike": -0.0050000000000000044,
+    "tte": 0.25
+   },
+   "name": "145"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.009999999958979645
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.0627310878563312e-13,
+    "strike": -0.0010000000000000044,
+    "tte": 0.25
+   },
+   "name": "146"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999317020551,
+    "exact": 0.009999999284473243
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 4.7235493771266576e-12,
+    "strike": 0.0014999999999999979,
+    "tte": 0.25
+   },
+   "name": "147"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999985346395,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.5394286312234276e-10,
+    "strike": 0.0049999999999999975,
+    "tte": 0.25
+   },
+   "name": "148"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381962,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.8152330059765606e-06,
+    "strike": 0.015,
+    "tte": 0.25
+   },
+   "name": "149"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996971,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.00039574848529150985,
+    "strike": 0.024999999999999998,
+    "tte": 0.25
+   },
+   "name": "150"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0016669428232223946,
+    "strike": 0.0295,
+    "tte": 0.25
+   },
+   "name": "151"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.001894975829531805,
+    "strike": 0.029999999995,
+    "tte": 0.25
+   },
+   "name": "152"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.009999999999999998
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.001894975831906805,
+    "strike": 0.03,
+    "tte": 0.25
+   },
+   "name": "153"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999988,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0018949758342818052,
+    "strike": 0.030000000005,
+    "tte": 0.25
+   },
+   "name": "154"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000000037,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0021419428232223947,
+    "strike": 0.0305,
+    "tte": 0.25
+   },
+   "name": "155"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996966,
+    "exact": 0.009999999999999997
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.005145748485291507,
+    "strike": 0.034999999999999996,
+    "tte": 0.25
+   },
+   "name": "156"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000382337,
+    "exact": 0.010000000000000276
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.014251815233005977,
+    "strike": 0.045,
+    "tte": 0.25
+   },
+   "name": "157"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999990947096,
+    "exact": 0.010000000004017143
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.023750000253942867,
+    "strike": 0.055,
+    "tte": 0.25
+   },
+   "name": "158"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999947335282,
+    "exact": 0.00999999992598326
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.027075000004723557,
+    "strike": 0.058499999999999996,
+    "tte": 0.25
+   },
+   "name": "159"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972794,
+    "exact": 0.010000002500907735
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.029450000000206273,
+    "strike": 0.061,
+    "tte": 0.25
+   },
+   "name": "160"
+  },
+  {
+   "expected": {
+    "choi": 0.009998712381856779,
+    "exact": 0.009998712409593467
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.033250000000000834,
+    "strike": 0.065,
+    "tte": 0.25
+   },
+   "name": "161"
+  },
+  {
+   "expected": {
+    "choi": 0.009999992593007665,
+    "exact": 0.009999999999781217
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 5.288307634147433e-15,
+    "strike": -0.19135943621178658,
+    "tte": 10.0
+   },
+   "name": "162"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999791301475,
+    "exact": 0.00999999995897961
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.3045856876125912e-12,
+    "strike": -0.16606121493043954,
+    "tte": 10.0
+   },
+   "name": "163"
+  },
+  {
+   "expected": {
+    "choi": 0.00999999922697549,
+    "exact": 0.009999999284473246
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 2.987434934397988e-11,
+    "strike": -0.15024982662959765,
+    "tte": 10.0
+   },
+   "name": "164"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000000375672
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.6060756860219614e-09,
+    "strike": -0.128113883008419,
+    "tte": 10.0
+   },
+   "name": "165"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381964,
+    "exact": 0.009999999999999946
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 1.1480541565599942e-05,
+    "strike": -0.06486832980505139,
+    "tte": 10.0
+   },
+   "name": "166"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996975,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0025029331881656343,
+    "strike": -0.0016227766016837994,
+    "tte": 10.0
+   },
+   "name": "167"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000000000004,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.010542672101308376,
+    "strike": 0.02683772233983162,
+    "tte": 10.0
+   },
+   "name": "168"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.011984879464574943,
+    "strike": 0.02999999996837722,
+    "tte": 10.0
+   },
+   "name": "169"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.01
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.011984879479595763,
+    "strike": 0.03,
+    "tte": 10.0
+   },
+   "name": "170"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999999992,
+    "exact": 0.010000000000000002
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.01198487949461658,
+    "strike": 0.030000000031622776,
+    "tte": 10.0
+   },
+   "name": "171"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000000000004,
+    "exact": 0.010000000000000004
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.01354683587846834,
+    "strike": 0.03316227766016838,
+    "tte": 10.0
+   },
+   "name": "172"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999999996982,
+    "exact": 0.010000000000000009
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.03254457095976525,
+    "strike": 0.0616227766016838,
+    "tte": 10.0
+   },
+   "name": "173"
+  },
+  {
+   "expected": {
+    "choi": 0.010000000000381586,
+    "exact": 0.009999999999999476
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.0901363938563644,
+    "strike": 0.12486832980505139,
+    "tte": 10.0
+   },
+   "name": "174"
+  },
+  {
+   "expected": {
+    "choi": 0.009999999987213301,
+    "exact": 0.010000000001066866
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.15020819046407374,
+    "strike": 0.188113883008419,
+    "tte": 10.0
+   },
+   "name": "175"
+  },
+  {
+   "expected": {
+    "choi": 0.01000000003738014,
+    "exact": 0.00999999998948199
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.17123733532799218,
+    "strike": 0.21024982662959765,
+    "tte": 10.0
+   },
+   "name": "176"
+  },
+  {
+   "expected": {
+    "choi": 0.010000001709972797,
+    "exact": 0.010000002519153835
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.18625815418522215,
+    "strike": 0.22606121493043954,
+    "tte": 10.0
+   },
+   "name": "177"
+  },
+  {
+   "expected": {
+    "choi": 0.009999566747800503,
+    "exact": 0.009999461860580585
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.95,
+    "forward": 0.03,
+    "price": 0.21029146440120253,
+    "strike": 0.2513594362117866,
+    "tte": 10.0
+   },
+   "name": "178"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "179"
+  },
+  {
+   "expected": {
+    "choi": -0.0025066282746309975,
+    "exact": -0.0025066282746310006
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "180"
+  },
+  {
+   "expected": {
+    "choi": -0.010668165911145116,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": -0.001,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "181"
+  },
+  {
+   "expected": {
+    "choi": 0.0012986741331954218,
+    "exact": 0.0
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "182"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": 0.0
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "183"
+  },
+  {
+   "expected": {
+    "choi": -0.0012986741331954222,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.0,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "184"
+  },
+  {
+   "expected": {
+    "choi": 0.02291861378563569,
+    "exact": 0.022918613785635155
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "185"
+  },
+  {
+   "expected": {
+    "choi": 0.012533141373154989,
+    "exact": 0.012533141373155003
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "186"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.005,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "187"
+  },
+  {
+   "expected": {
+    "choi": 0.0362279718572884,
+    "exact": 0.036227971857288585
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "188"
+  },
+  {
+   "expected": {
+    "choi": 0.025066282746309978,
+    "exact": 0.025066282746310006
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "189"
+  },
+  {
+   "expected": {
+    "choi": 0.0012986741331954218,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.01,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "190"
+  },
+  {
+   "expected": {
+    "choi": 1.2658077784258135,
+    "exact": 1.2658077784258142
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "191"
+  },
+  {
+   "expected": {
+    "choi": 1.2533141373154988,
+    "exact": 1.2533141373155001
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "192"
+  },
+  {
+   "expected": {
+    "choi": 1.2407406976516249,
+    "exact": 1.2407406976516266
+   },
+   "inputs": {
+    "call": false,
+    "discount": 1.0,
+    "forward": 0.03,
+    "price": 0.5,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "193"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "194"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "195"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "196"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "197"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "198"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "199"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": -1.0
+   },
+   "name": "200"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": -1.0
+   },
+   "name": "201"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": -1.0
+   },
+   "name": "202"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "203"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "-Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "204"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "205"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "206"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "207"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "208"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 0.0
+   },
+   "name": "209"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 0.0
+   },
+   "name": "210"
+  },
+  {
+   "expected": {
+    "choi": "throws",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 0.0
+   },
+   "name": "211"
+  },
+  {
+   "expected": {
+    "choi": -0.04198438876234911,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "212"
+  },
+  {
+   "expected": {
+    "choi": -0.055702850547355506,
+    "exact": -0.05570285054735557
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "213"
+  },
+  {
+   "expected": {
+    "choi": -0.0674965655336317,
+    "exact": "throws"
+   },
+   "inputs": {
+    "call": false,
+    "discount": -0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "214"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "215"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "Infinity"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "216"
+  },
+  {
+   "expected": {
+    "choi": "Infinity",
+    "exact": "NaN"
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.0,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "217"
+  },
+  {
+   "expected": {
+    "choi": 0.0674965655336317,
+    "exact": 0.06749656553363148
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.02,
+    "tte": 1.0
+   },
+   "name": "218"
+  },
+  {
+   "expected": {
+    "choi": 0.055702850547355506,
+    "exact": 0.05570285054735557
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.03,
+    "tte": 1.0
+   },
+   "name": "219"
+  },
+  {
+   "expected": {
+    "choi": 0.04198438876234911,
+    "exact": 0.041984388762349355
+   },
+   "inputs": {
+    "call": false,
+    "discount": 0.9,
+    "forward": 0.03,
+    "price": 0.02,
+    "strike": 0.04,
+    "tte": 1.0
+   },
+   "name": "220"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/blackformula/bachelier_implied_vol_grid"
+}

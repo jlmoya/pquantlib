@@ -1,0 +1,366 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": 0.8333623746335247,
+    "gamma": 0.028476344248495877,
+    "npv": 7.16872259463627,
+    "theta": -4.044487379295022
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 25.0
+   },
+   "name": "call/25/0-1"
+  },
+  {
+   "expected": {
+    "delta": 2.5306159271325575,
+    "gamma": 0.09082213282469967,
+    "npv": 20.46680986265764,
+    "theta": -12.775991660322921
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 25.0
+   },
+   "name": "call/25/0-3"
+  },
+  {
+   "expected": {
+    "delta": 3.405026201338976,
+    "gamma": 0.1244706987686565,
+    "npv": 26.558961866980702,
+    "theta": -17.492388932202818
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 25.0
+   },
+   "name": "call/25/2-4"
+  },
+  {
+   "expected": {
+    "delta": 5.266605429242428,
+    "gamma": 0.18240890736586204,
+    "npv": 37.55865510025994,
+    "theta": -26.896283110903337
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 25.0
+   },
+   "name": "call/25/6-6"
+  },
+  {
+   "expected": {
+    "delta": 0.630816159422097,
+    "gamma": 0.04446028833658349,
+    "npv": 4.135799494136521,
+    "theta": -4.885054785208132
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 30.0
+   },
+   "name": "call/30/0-1"
+  },
+  {
+   "expected": {
+    "delta": 1.8597473619724112,
+    "gamma": 0.1498586258294823,
+    "npv": 11.12563509570531,
+    "theta": -15.889542616819492
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 30.0
+   },
+   "name": "call/30/0-3"
+  },
+  {
+   "expected": {
+    "delta": 2.4545174959460603,
+    "gamma": 0.2156259071463514,
+    "npv": 13.896616419106522,
+    "theta": -22.34741417093877
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 30.0
+   },
+   "name": "call/30/2-4"
+  },
+  {
+   "expected": {
+    "delta": 3.587617700812101,
+    "gamma": 0.41947612418419394,
+    "npv": 17.577758940317793,
+    "theta": -40.31005396850073
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 30.0
+   },
+   "name": "call/30/6-6"
+  },
+  {
+   "expected": {
+    "delta": 0.37832681601637663,
+    "gamma": 0.04488796332127423,
+    "npv": 1.9229011445169886,
+    "theta": -4.323223181993856
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 36.0
+   },
+   "name": "call/36/0-1"
+  },
+  {
+   "expected": {
+    "delta": 1.0251847410847756,
+    "gamma": 0.1431360792081825,
+    "npv": 4.677122176774814,
+    "theta": -13.338529477766551
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 36.0
+   },
+   "name": "call/36/0-3"
+  },
+  {
+   "expected": {
+    "delta": 1.2742332143102875,
+    "gamma": 0.19612982128859438,
+    "npv": 5.491505589119885,
+    "theta": -17.94118167669013
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 36.0
+   },
+   "name": "call/36/2-4"
+  },
+  {
+   "expected": {
+    "delta": 1.5254967083131885,
+    "gamma": 0.2869305715226034,
+    "npv": 6.051311217422954,
+    "theta": -25.447545690875835
+   },
+   "inputs": {
+    "call": true,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 36.0
+   },
+   "name": "call/36/6-6"
+  },
+  {
+   "expected": {
+    "delta": -0.16600577662585345,
+    "gamma": 0.0310768137168053,
+    "npv": 0.8267769084910193,
+    "theta": -1.5209677249919957
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 25.0
+   },
+   "name": "put/25/0-1"
+  },
+  {
+   "expected": {
+    "delta": -0.4571907822981033,
+    "gamma": 0.09543414391551942,
+    "npv": 2.0436599691782265,
+    "theta": -4.929492890655899
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 25.0
+   },
+   "name": "put/25/0-3"
+  },
+  {
+   "expected": {
+    "delta": -0.5733621528151127,
+    "gamma": 0.1281766329600309,
+    "npv": 2.418745226939047,
+    "theta": -6.8153700629715255
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 25.0
+   },
+   "name": "put/25/2-4"
+  },
+  {
+   "expected": {
+    "delta": -0.6990652260476165,
+    "gamma": 0.182438855170888,
+    "npv": 2.695343032336954,
+    "theta": -10.290013790905649
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 25.0
+   },
+   "name": "put/25/6-6"
+  },
+  {
+   "expected": {
+    "delta": -0.39698017938008945,
+    "gamma": 0.053137207119717075,
+    "npv": 2.5883736194481197,
+    "theta": -2.025687348822929
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 30.0
+   },
+   "name": "put/30/0-1"
+  },
+  {
+   "expected": {
+    "delta": -1.1918611139250561,
+    "gamma": 0.1710720330359905,
+    "npv": 7.0892961615159695,
+    "theta": -6.9871010596002625
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 30.0
+   },
+   "name": "put/30/0-3"
+  },
+  {
+   "expected": {
+    "delta": -1.5908585195723883,
+    "gamma": 0.2395545538425223,
+    "npv": 8.94343670749545,
+    "theta": -10.177305196577011
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 30.0
+   },
+   "name": "put/30/2-4"
+  },
+  {
+   "expected": {
+    "delta": -2.378052954477938,
+    "gamma": 0.4195060719892594,
+    "npv": 11.535798536901602,
+    "theta": -19.668029174771977
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 30.0
+   },
+   "name": "put/30/6-6"
+  },
+  {
+   "expected": {
+    "delta": -0.720698222662725,
+    "gamma": 0.06074167414422189,
+    "npv": 6.416059706020315,
+    "theta": -0.8476847217099439
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 1,
+    "min_rights": 0,
+    "strike": 36.0
+   },
+   "name": "put/36/0-1"
+  },
+  {
+   "expected": {
+    "delta": -2.1801716153564676,
+    "gamma": 0.16682409371521584,
+    "npv": 18.572569598444236,
+    "theta": -1.5135415662449572
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 3,
+    "min_rights": 0,
+    "strike": 36.0
+   },
+   "name": "put/36/0-3"
+  },
+  {
+   "expected": {
+    "delta": -2.9205755312878465,
+    "gamma": 0.21302831623025834,
+    "npv": 24.24897612287484,
+    "theta": -1.4076422657086876
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 4,
+    "min_rights": 2,
+    "strike": 36.0
+   },
+   "name": "put/36/2-4"
+  },
+  {
+   "expected": {
+    "delta": -4.440173946976849,
+    "gamma": 0.28696051932778727,
+    "npv": 34.594972811414934,
+    "theta": 0.037385671325030685
+   },
+   "inputs": {
+    "call": false,
+    "max_rights": 6,
+    "min_rights": 6,
+    "strike": 36.0
+   },
+   "name": "put/36/6-6"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/vanilla/fd_simple_bs_swing_engine"
+}

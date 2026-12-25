@@ -92,8 +92,10 @@ def main() -> None:
 
     declared = targets(args.probes)
     binaries = {p.name: p for p in args.probes.glob("*_probe") if os.access(p, os.X_OK)}
-    problems = [f"{n}: no binary, so it does not compile or was never built" for n in sorted(declared - binaries.keys())]
-    problems += [f"{n}: a binary without a target" for n in sorted(binaries.keys() - declared)]
+    missing = sorted(n for n in declared - binaries.keys() if args.pattern in n)
+    orphans = sorted(n for n in binaries.keys() - declared if args.pattern in n)
+    problems = [f"{n}: no binary, so it does not compile or was never built" for n in missing]
+    problems += [f"{n}: a binary without a target" for n in orphans]
     selected = [binaries[n] for n in sorted(declared & binaries.keys()) if args.pattern in n]
     if not selected:
         problems.append(f"no probe matches {args.pattern!r}")

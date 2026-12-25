@@ -1,0 +1,2219 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.3365515337996845
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/default"
+   },
+   "name": "heston/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 64,
+     "npv": 4.336551533799681
+    },
+    {
+     "evaluations": 64,
+     "npv": 2.290387617815642
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/order"
+   },
+   "name": "heston/order/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 440,
+     "npv": 4.336551533799394
+    },
+    {
+     "evaluations": 560,
+     "npv": 2.2903876178156253
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/tolerance"
+   },
+   "name": "heston/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 5.185477606250352
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.770125909350744
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates/default"
+   },
+   "name": "bates/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1120,
+     "npv": 5.185477593295587
+    },
+    {
+     "evaluations": 1090,
+     "npv": 2.770125889632226
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates/tolerance"
+   },
+   "name": "bates/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 5.099513069352092
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.721401172906736
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_det_jump/default"
+   },
+   "name": "bates_det_jump/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1120,
+     "npv": 5.099513057743138
+    },
+    {
+     "evaluations": 1090,
+     "npv": 2.721401155237654
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_det_jump/tolerance"
+   },
+   "name": "bates_det_jump/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 4.994982434646026
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.621544437021516
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_double_exp/default"
+   },
+   "name": "bates_double_exp/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1030,
+     "npv": 4.994982424160881
+    },
+    {
+     "evaluations": 1030,
+     "npv": 2.6215444207328638
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_double_exp/tolerance"
+   },
+   "name": "bates_double_exp/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 4.928269677438834
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.58728065739019
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_double_exp_det_jump/default"
+   },
+   "name": "bates_double_exp_det_jump/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 970,
+     "npv": 4.928269668042866
+    },
+    {
+     "evaluations": 1060,
+     "npv": 2.5872806427941395
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "bates_double_exp_det_jump/tolerance"
+   },
+   "name": "bates_double_exp_det_jump/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 4.3406469279365325
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.2914950394893214
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "hull_white/default"
+   },
+   "name": "hull_white/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 820,
+     "npv": 4.340646918602694
+    },
+    {
+     "evaluations": 910,
+     "npv": 2.2914949486472214
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "hull_white/tolerance"
+   },
+   "name": "hull_white/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": null
+    },
+    {
+     "evaluations": 288,
+     "npv": null
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "h1hw/default"
+   },
+   "name": "h1hw/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "error": "Interval contains no more machine number"
+    },
+    {
+     "error": "Interval contains no more machine number"
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "h1hw/tolerance"
+   },
+   "name": "h1hw/tolerance/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 4.336551535032925
+    },
+    {
+     "npv": 2.2903876148810265
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "cos/default"
+   },
+   "name": "cos/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 4.336548987045674
+    },
+    {
+     "npv": 2.2903875553221384
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "cos/terms"
+   },
+   "name": "cos/terms/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 4.251303543220113
+    },
+    {
+     "npv": 2.306056147784319
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "expansion/LPP2"
+   },
+   "name": "expansion/LPP2/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 4.244220575685553
+    },
+    {
+     "npv": 2.2548910705104768
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "expansion/LPP3"
+   },
+   "name": "expansion/LPP3/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 3.5053305122252474
+    },
+    {
+     "npv": 2.1464205318489515
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "expansion/Forde"
+   },
+   "name": "expansion/Forde/plain"
+  },
+  {
+   "expected": [
+    {
+     "npv": 4.336550021182497
+    },
+    {
+     "npv": 2.2871970302253746
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "pdf/default"
+   },
+   "name": "pdf/default/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 4.336551533799664
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.2903876178155897
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/Gatheral"
+   },
+   "name": "laguerre/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 400,
+     "npv": 4.336377066445991
+    },
+    {
+     "evaluations": 400,
+     "npv": 2.2901256118852835
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/Gatheral"
+   },
+   "name": "trapezoid/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1090,
+     "npv": 4.3365515337996925
+    },
+    {
+     "evaluations": 1630,
+     "npv": 2.29038761781894
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/Gatheral"
+   },
+   "name": "lobatto/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 488,
+     "npv": 4.3365515337997
+    },
+    {
+     "evaluations": 968,
+     "npv": 2.2903876178156217
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/Gatheral"
+   },
+   "name": "exp_sinh/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 4.336551533799664
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.290387617815586
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/BranchCorrection"
+   },
+   "name": "laguerre/BranchCorrection/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.3365515337996845
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.2903876178156355
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/AndersenPiterbarg"
+   },
+   "name": "laguerre/AndersenPiterbarg/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.336551534044038
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.2903876178555063
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/AndersenPiterbarg"
+   },
+   "name": "trapezoid/AndersenPiterbarg/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 470,
+     "npv": 4.336551533799599
+    },
+    {
+     "evaluations": 560,
+     "npv": 2.290387617815598
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/AndersenPiterbarg"
+   },
+   "name": "lobatto/AndersenPiterbarg/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 212,
+     "npv": 4.336551533799684
+    },
+    {
+     "evaluations": 484,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/AndersenPiterbarg"
+   },
+   "name": "exp_sinh/AndersenPiterbarg/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.3365515337996925
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.2903876178156355
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/AndersenPiterbargOptCV"
+   },
+   "name": "laguerre/AndersenPiterbargOptCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.336551534044045
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.2903876178555027
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/AndersenPiterbargOptCV"
+   },
+   "name": "trapezoid/AndersenPiterbargOptCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 470,
+     "npv": 4.336551533799606
+    },
+    {
+     "evaluations": 560,
+     "npv": 2.2903876178155813
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/AndersenPiterbargOptCV"
+   },
+   "name": "lobatto/AndersenPiterbargOptCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 182,
+     "npv": 4.3365515337996925
+    },
+    {
+     "evaluations": 422,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/AndersenPiterbargOptCV"
+   },
+   "name": "exp_sinh/AndersenPiterbargOptCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.33655154229542
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.2903876304211743
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/AsymptoticChF"
+   },
+   "name": "laguerre/AsymptoticChF/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 26.42198879385174
+    },
+    {
+     "evaluations": 200,
+     "npv": 49.03985554907399
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/AsymptoticChF"
+   },
+   "name": "trapezoid/AsymptoticChF/plain"
+  },
+  {
+   "expected": [
+    {
+     "error": "alpha must be equal to -0.5"
+    },
+    {
+     "error": "alpha must be equal to -0.5"
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/AsymptoticChF"
+   },
+   "name": "lobatto/AsymptoticChF/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 124,
+     "npv": 4.336551533799271
+    },
+    {
+     "evaluations": 212,
+     "npv": 2.2903876178156524
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/AsymptoticChF"
+   },
+   "name": "exp_sinh/AsymptoticChF/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.3365515337996845
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/AngledContour"
+   },
+   "name": "laguerre/AngledContour/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.336551534044038
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.2844968040828197
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/AngledContour"
+   },
+   "name": "trapezoid/AngledContour/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 470,
+     "npv": 4.336551533799599
+    },
+    {
+     "evaluations": 410,
+     "npv": 2.2903876178157776
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/AngledContour"
+   },
+   "name": "lobatto/AngledContour/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 212,
+     "npv": 4.336551533799684
+    },
+    {
+     "evaluations": 212,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/AngledContour"
+   },
+   "name": "exp_sinh/AngledContour/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.336551520822834
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.2903878491470437
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/AngledContourNoCV"
+   },
+   "name": "laguerre/AngledContourNoCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": -26.142756844782017
+    },
+    {
+     "evaluations": 200,
+     "npv": -24.195937192449254
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/AngledContourNoCV"
+   },
+   "name": "trapezoid/AngledContourNoCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "error": "max number of iterations reached"
+    },
+    {
+     "evaluations": 860,
+     "npv": 2.2903876178158145
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/AngledContourNoCV"
+   },
+   "name": "lobatto/AngledContourNoCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 108,
+     "npv": 4.336551533799162
+    },
+    {
+     "evaluations": 212,
+     "npv": 2.2903876178156253
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/AngledContourNoCV"
+   },
+   "name": "exp_sinh/AngledContourNoCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 4.3365515337996845
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "laguerre/OptimalCV"
+   },
+   "name": "laguerre/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.336551534044038
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.2844968040828197
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "trapezoid/OptimalCV"
+   },
+   "name": "trapezoid/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 470,
+     "npv": 4.336551533799599
+    },
+    {
+     "evaluations": 410,
+     "npv": 2.2903876178157776
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "lobatto/OptimalCV"
+   },
+   "name": "lobatto/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 244,
+     "npv": 4.336551533799684
+    },
+    {
+     "evaluations": 484,
+     "npv": 2.290387617815639
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "exp_sinh/OptimalCV"
+   },
+   "name": "exp_sinh/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 400,
+     "npv": 4.336552138857229
+    },
+    {
+     "evaluations": 400,
+     "npv": 2.2903880907343055
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_discrete_simpson/Gatheral"
+   },
+   "name": "integration_discrete_simpson/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.336526767797011
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.290767579349326
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_discrete_simpson/OptimalCV"
+   },
+   "name": "integration_discrete_simpson/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 402,
+     "npv": 4.3365521267711955
+    },
+    {
+     "evaluations": 402,
+     "npv": 2.290388081321826
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_discrete_simpson_odd/Gatheral"
+   },
+   "name": "integration_discrete_simpson_odd/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 201,
+     "npv": 4.336528262532314
+    },
+    {
+     "evaluations": 201,
+     "npv": 2.290758812419105
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_discrete_simpson_odd/OptimalCV"
+   },
+   "name": "integration_discrete_simpson_odd/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 270,
+     "npv": 4.336551533799671
+    },
+    {
+     "evaluations": 420,
+     "npv": 2.290387617815627
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_kronrod/Gatheral"
+   },
+   "name": "integration_kronrod/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 195,
+     "npv": 4.336551533799687
+    },
+    {
+     "evaluations": 195,
+     "npv": 2.290387617815632
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_kronrod/OptimalCV"
+   },
+   "name": "integration_kronrod/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1538,
+     "npv": 4.336551524007447
+    },
+    {
+     "evaluations": 1538,
+     "npv": 2.290387608277216
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_simpson/Gatheral"
+   },
+   "name": "integration_simpson/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1025,
+     "npv": 4.336551533799683
+    },
+    {
+     "evaluations": 4097,
+     "npv": 2.2903876195557595
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_simpson/OptimalCV"
+   },
+   "name": "integration_simpson/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 8194,
+     "npv": 4.3365511223389674
+    },
+    {
+     "evaluations": 16386,
+     "npv": 2.29038746327514
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_adaptive_trapezoid/Gatheral"
+   },
+   "name": "integration_adaptive_trapezoid/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 257,
+     "npv": 4.336551533799842
+    },
+    {
+     "evaluations": 16385,
+     "npv": 2.2903867606007156
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_adaptive_trapezoid/OptimalCV"
+   },
+   "name": "integration_adaptive_trapezoid/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 4.336551533799664
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.290387617815661
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_legendre/Gatheral"
+   },
+   "name": "integration_legendre/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 4.336552927242276
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.2903876897718733
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_legendre/OptimalCV"
+   },
+   "name": "integration_legendre/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 4.337591126581806
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.2919494630836184
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_chebyshev/Gatheral"
+   },
+   "name": "integration_chebyshev/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 4.336550893072359
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.2903858275833295
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_chebyshev/OptimalCV"
+   },
+   "name": "integration_chebyshev/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 4.334504450498422
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.2873121567770482
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_chebyshev2nd/Gatheral"
+   },
+   "name": "integration_chebyshev2nd/Gatheral/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 4.3365542348907695
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.290391233895692
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "integration_chebyshev2nd/OptimalCV"
+   },
+   "name": "integration_chebyshev2nd/OptimalCV/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.004752605561918
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/default"
+   },
+   "name": "heston/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 64,
+     "npv": 6.004752605561918
+    },
+    {
+     "evaluations": 64,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/order"
+   },
+   "name": "heston/order/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 350,
+     "npv": 6.004752605561982
+    },
+    {
+     "evaluations": 320,
+     "npv": 2.639648633306242
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/tolerance"
+   },
+   "name": "heston/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.672601474611646
+    },
+    {
+     "evaluations": 288,
+     "npv": 3.135983480330431
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates/default"
+   },
+   "name": "bates/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 850,
+     "npv": 6.672601466283709
+    },
+    {
+     "evaluations": 820,
+     "npv": 3.135983467643264
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates/tolerance"
+   },
+   "name": "bates/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.604399193734231
+    },
+    {
+     "evaluations": 288,
+     "npv": 3.08571461688668
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_det_jump/default"
+   },
+   "name": "bates_det_jump/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 820,
+     "npv": 6.604399180807867
+    },
+    {
+     "evaluations": 820,
+     "npv": 3.085714605504677
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_det_jump/tolerance"
+   },
+   "name": "bates_det_jump/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.541916640695902
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.990295112261464
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_double_exp/default"
+   },
+   "name": "bates_double_exp/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 790,
+     "npv": 6.541916628808799
+    },
+    {
+     "evaluations": 790,
+     "npv": 2.990295101720328
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_double_exp/tolerance"
+   },
+   "name": "bates_double_exp/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.487060656088225
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.954221749400025
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_double_exp_det_jump/default"
+   },
+   "name": "bates_double_exp_det_jump/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 790,
+     "npv": 6.487060645436209
+    },
+    {
+     "evaluations": 790,
+     "npv": 2.954221739944412
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "bates_double_exp_det_jump/tolerance"
+   },
+   "name": "bates_double_exp_det_jump/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.007664850295946
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.6410608009120935
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "hull_white/default"
+   },
+   "name": "hull_white/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 670,
+     "npv": 6.007664844226866
+    },
+    {
+     "evaluations": 670,
+     "npv": 2.641060742421095
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "hull_white/tolerance"
+   },
+   "name": "hull_white/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.0686469032352335
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.670803211770812
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "h1hw/default"
+   },
+   "name": "h1hw/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 730,
+     "npv": 6.068646890962555
+    },
+    {
+     "evaluations": 790,
+     "npv": 2.6708032008936513
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "h1hw/tolerance"
+   },
+   "name": "h1hw/tolerance/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 6.004752605561919
+    },
+    {
+     "npv": 2.639648633306082
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "cos/default"
+   },
+   "name": "cos/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 6.004752605326658
+    },
+    {
+     "npv": 2.6396486330940645
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "cos/terms"
+   },
+   "name": "cos/terms/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 5.987560391285878
+    },
+    {
+     "npv": 2.6483598449868464
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "expansion/LPP2"
+   },
+   "name": "expansion/LPP2/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 5.9916333600695175
+    },
+    {
+     "npv": 2.632171107157827
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "expansion/LPP3"
+   },
+   "name": "expansion/LPP3/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 5.793795343043815
+    },
+    {
+     "npv": 2.456080238327542
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "expansion/Forde"
+   },
+   "name": "expansion/Forde/changed"
+  },
+  {
+   "expected": [
+    {
+     "npv": 6.004753696732039
+    },
+    {
+     "npv": 2.63960330466288
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "pdf/default"
+   },
+   "name": "pdf/default/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.004752605561869
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.6396486333060327
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/Gatheral"
+   },
+   "name": "laguerre/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 400,
+     "npv": 6.004611711050728
+    },
+    {
+     "evaluations": 400,
+     "npv": 2.639454604343051
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/Gatheral"
+   },
+   "name": "trapezoid/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1000,
+     "npv": 6.004752605561912
+    },
+    {
+     "evaluations": 1180,
+     "npv": 2.639648633306102
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/Gatheral"
+   },
+   "name": "lobatto/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 424,
+     "npv": 6.004752605561912
+    },
+    {
+     "evaluations": 424,
+     "npv": 2.639648633306102
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/Gatheral"
+   },
+   "name": "exp_sinh/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 288,
+     "npv": 6.004752605561869
+    },
+    {
+     "evaluations": 288,
+     "npv": 2.639648633306038
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/BranchCorrection"
+   },
+   "name": "laguerre/BranchCorrection/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.004752605561918
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.6396486333060962
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/AndersenPiterbarg"
+   },
+   "name": "laguerre/AndersenPiterbarg/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/AndersenPiterbarg"
+   },
+   "name": "trapezoid/AndersenPiterbarg/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 440,
+     "npv": 6.004752605562886
+    },
+    {
+     "evaluations": 380,
+     "npv": 2.6396486333055287
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/AndersenPiterbarg"
+   },
+   "name": "lobatto/AndersenPiterbarg/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 212,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 212,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/AndersenPiterbarg"
+   },
+   "name": "exp_sinh/AndersenPiterbarg/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.0047526055619125
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.6396486333061
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/AndersenPiterbargOptCV"
+   },
+   "name": "laguerre/AndersenPiterbargOptCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 6.004752605561911
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.6396486333061033
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/AndersenPiterbargOptCV"
+   },
+   "name": "trapezoid/AndersenPiterbargOptCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 440,
+     "npv": 6.004752605562886
+    },
+    {
+     "evaluations": 350,
+     "npv": 2.6396486333055016
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/AndersenPiterbargOptCV"
+   },
+   "name": "lobatto/AndersenPiterbargOptCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 182,
+     "npv": 6.004752605561909
+    },
+    {
+     "evaluations": 182,
+     "npv": 2.6396486333061
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/AndersenPiterbargOptCV"
+   },
+   "name": "exp_sinh/AndersenPiterbargOptCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.0047524199994795
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.6396542982215383
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/AsymptoticChF"
+   },
+   "name": "laguerre/AsymptoticChF/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": -66.2040662973891
+    },
+    {
+     "evaluations": 200,
+     "npv": 8.949920937226013
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/AsymptoticChF"
+   },
+   "name": "trapezoid/AsymptoticChF/changed"
+  },
+  {
+   "expected": [
+    {
+     "error": "alpha must be equal to -0.5"
+    },
+    {
+     "error": "alpha must be equal to -0.5"
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/AsymptoticChF"
+   },
+   "name": "lobatto/AsymptoticChF/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 108,
+     "npv": 6.00475260556209
+    },
+    {
+     "evaluations": 108,
+     "npv": 2.6396486333071745
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/AsymptoticChF"
+   },
+   "name": "exp_sinh/AsymptoticChF/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.004752605561918
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/AngledContour"
+   },
+   "name": "laguerre/AngledContour/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.639043324124776
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/AngledContour"
+   },
+   "name": "trapezoid/AngledContour/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 440,
+     "npv": 6.004752605562886
+    },
+    {
+     "evaluations": 350,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/AngledContour"
+   },
+   "name": "lobatto/AngledContour/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 212,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 212,
+     "npv": 2.6396486333060962
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/AngledContour"
+   },
+   "name": "exp_sinh/AngledContour/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.004752592585154
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.639648864637511
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/AngledContourNoCV"
+   },
+   "name": "laguerre/AngledContourNoCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 4.256092378002955
+    },
+    {
+     "evaluations": 200,
+     "npv": 1.3759053649848987
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/AngledContourNoCV"
+   },
+   "name": "trapezoid/AngledContourNoCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 980,
+     "npv": 6.004752605562888
+    },
+    {
+     "evaluations": 920,
+     "npv": 2.6396486333061064
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/AngledContourNoCV"
+   },
+   "name": "lobatto/AngledContourNoCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 108,
+     "npv": 6.004752605561955
+    },
+    {
+     "evaluations": 108,
+     "npv": 2.639648633305877
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/AngledContourNoCV"
+   },
+   "name": "exp_sinh/AngledContourNoCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 144,
+     "npv": 6.004752605561918
+    },
+    {
+     "evaluations": 144,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "laguerre/OptimalCV"
+   },
+   "name": "laguerre/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.639043324124776
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "trapezoid/OptimalCV"
+   },
+   "name": "trapezoid/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 440,
+     "npv": 6.004752605562886
+    },
+    {
+     "evaluations": 350,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "lobatto/OptimalCV"
+   },
+   "name": "lobatto/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 212,
+     "npv": 6.004752605561916
+    },
+    {
+     "evaluations": 420,
+     "npv": 2.6396486333060962
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "exp_sinh/OptimalCV"
+   },
+   "name": "exp_sinh/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 400,
+     "npv": 6.0047527530321645
+    },
+    {
+     "evaluations": 400,
+     "npv": 2.6396488142502363
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_discrete_simpson/Gatheral"
+   },
+   "name": "integration_discrete_simpson/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 200,
+     "npv": 6.004752605561913
+    },
+    {
+     "evaluations": 200,
+     "npv": 2.6396552344886133
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_discrete_simpson/OptimalCV"
+   },
+   "name": "integration_discrete_simpson/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 402,
+     "npv": 6.004752750100394
+    },
+    {
+     "evaluations": 402,
+     "npv": 2.639648810654993
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_discrete_simpson_odd/Gatheral"
+   },
+   "name": "integration_discrete_simpson_odd/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 201,
+     "npv": 6.004752605561911
+    },
+    {
+     "evaluations": 201,
+     "npv": 2.6396551020916093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_discrete_simpson_odd/OptimalCV"
+   },
+   "name": "integration_discrete_simpson_odd/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 210,
+     "npv": 6.004752605561883
+    },
+    {
+     "evaluations": 240,
+     "npv": 2.6396486333060647
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_kronrod/Gatheral"
+   },
+   "name": "integration_kronrod/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 135,
+     "npv": 6.004752605561914
+    },
+    {
+     "evaluations": 135,
+     "npv": 2.639648633306093
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_kronrod/OptimalCV"
+   },
+   "name": "integration_kronrod/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1026,
+     "npv": 6.004752608918615
+    },
+    {
+     "evaluations": 1026,
+     "npv": 2.639648637428701
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_simpson/Gatheral"
+   },
+   "name": "integration_simpson/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 257,
+     "npv": 6.004752605561912
+    },
+    {
+     "evaluations": 1025,
+     "npv": 2.639648642534099
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_simpson/OptimalCV"
+   },
+   "name": "integration_simpson/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 6146,
+     "npv": 6.004752919127355
+    },
+    {
+     "evaluations": 12290,
+     "npv": 2.6396490841973304
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_adaptive_trapezoid/Gatheral"
+   },
+   "name": "integration_adaptive_trapezoid/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 129,
+     "npv": 6.004752605561912
+    },
+    {
+     "evaluations": 8193,
+     "npv": 2.639648277069733
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_adaptive_trapezoid/OptimalCV"
+   },
+   "name": "integration_adaptive_trapezoid/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 6.00475260556189
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.6396486333061038
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_legendre/Gatheral"
+   },
+   "name": "integration_legendre/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 6.00473269054082
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.6396497228972375
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_legendre/OptimalCV"
+   },
+   "name": "integration_legendre/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 6.00559265104603
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.640805511313326
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_chebyshev/Gatheral"
+   },
+   "name": "integration_chebyshev/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 6.004758113639798
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.6396440050806236
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_chebyshev/OptimalCV"
+   },
+   "name": "integration_chebyshev/OptimalCV/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 256,
+     "npv": 6.003098455110177
+    },
+    {
+     "evaluations": 256,
+     "npv": 2.6373706015762703
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_chebyshev2nd/Gatheral"
+   },
+   "name": "integration_chebyshev2nd/Gatheral/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 128,
+     "npv": 6.004731879854627
+    },
+    {
+     "evaluations": 128,
+     "npv": 2.63965478705019
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "integration_chebyshev2nd/OptimalCV"
+   },
+   "name": "integration_chebyshev2nd/OptimalCV/changed"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/vanilla/analytic_heston_family"
+}

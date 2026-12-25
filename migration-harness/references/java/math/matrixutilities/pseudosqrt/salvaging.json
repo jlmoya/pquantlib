@@ -1,0 +1,4810 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/None/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9980523247695482,
+      0.06238234543603035,
+      0.0
+     ],
+     [
+      0.8643347097553048,
+      0.5029170006195981,
+      0.0
+     ],
+     [
+      0.7397366914927147,
+      -0.6728964461634587,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Spectral/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9980523247695482,
+      0.06238234543603035,
+      0.0
+     ],
+     [
+      0.8643347097553048,
+      0.5029170006195981,
+      0.0
+     ],
+     [
+      0.7397366914927147,
+      -0.6728964461634587,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_3/3/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9980523247695482,
+      0.06238234543603035
+     ],
+     [
+      0.8643347097553048,
+      0.5029170006195981
+     ],
+     [
+      0.7397366914927147,
+      -0.6728964461634587
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.998035447618424,
+      0.06265177808404132,
+      8.990254665413036e-09
+     ],
+     [
+      0.8648172564875256,
+      0.5020867583210985,
+      1.467018385822492e-08
+     ],
+     [
+      0.7402010342152656,
+      -0.6723856251784768,
+      9.60798327603796e-09
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Hypersphere/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.8945756152343906,
+      0.44691662379912844,
+      0.0
+     ],
+     [
+      0.6966209560686039,
+      -0.7174393657766934,
+      1.0476579270314809e-08
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/LowerDiagonal/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.8945757927602975,
+      0.4469162684522518,
+      0.0
+     ],
+     [
+      0.6966210765237516,
+      -0.7174430808589083,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Higham/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9979973341303523,
+      0.06325599630635724
+     ],
+     [
+      0.864513503356372,
+      0.5026095925412608
+     ],
+     [
+      0.7406079946493279,
+      -0.6719373469762646
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      0.9999999999999999
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      0.9999999999999999
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Principal/bad_correlation_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      0.7
+     ],
+     [
+      0.9,
+      1.0,
+      0.3
+     ],
+     [
+      0.7,
+      0.3,
+      1.0
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_3/3/30"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/None/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/None/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/None/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999907819546256,
+      0.0006072239827764861,
+      0.0
+     ],
+     [
+      0.161245523096439,
+      -0.07999925800503246,
+      0.0
+     ],
+     [
+      0.11101269189284424,
+      0.1152223165827889,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Spectral/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999907819546256,
+      0.0006072239827764861,
+      0.0
+     ],
+     [
+      0.161245523096439,
+      -0.07999925800503246,
+      0.0
+     ],
+     [
+      0.11101269189284424,
+      0.1152223165827889,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999907819546256,
+      0.0006072239827764861
+     ],
+     [
+      0.161245523096439,
+      -0.07999925800503246
+     ],
+     [
+      0.11101269189284424,
+      0.1152223165827889
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999999999999998
+     ],
+     [
+      0.18000000000000002
+     ],
+     [
+      0.16
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Spectral/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999999999999998
+     ],
+     [
+      0.18000000000000002
+     ],
+     [
+      0.16
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Spectral/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999934102208924,
+      0.0005134108783940119,
+      4.443170348940946e-10
+     ],
+     [
+      0.16134810975383027,
+      -0.0797921517372851,
+      2.649463653247973e-09
+     ],
+     [
+      0.1111065542539511,
+      0.11513180968704444,
+      1.7019247411032253e-09
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Hypersphere/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.2,
+      0.0,
+      0.0
+     ],
+     [
+      0.16114121947216953,
+      0.08020914777643565,
+      0.0
+     ],
+     [
+      0.11140401301926697,
+      -0.11484400673610692,
+      4.510456829016226e-09
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/LowerDiagonal/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.032400000000000206,
+      0.9994749821781433,
+      0.0
+     ],
+     [
+      0.022400000000000003,
+      0.00791839729970289,
+      0.9997177296538279
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Higham/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.13660696922938836,
+      0.016774480702164144,
+      0.14511082921385868
+     ],
+     [
+      0.10772052297895306,
+      0.09904189607467309,
+      -0.1048188520785956
+     ],
+     [
+      0.07488632439046873,
+      -0.13215058513417138,
+      -0.050281818463353244
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.1985090099060502,
+      0.02437566380880068
+     ],
+     [
+      0.1325049541566188,
+      0.12182954126135558
+     ],
+     [
+      0.07888280312072131,
+      -0.13920310115732884
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.13660696922938836,
+      0.016774480702164144,
+      0.14511082921385868
+     ],
+     [
+      0.10772052297895306,
+      0.09904189607467309,
+      -0.1048188520785956
+     ],
+     [
+      0.07488632439046873,
+      -0.13215058513417138,
+      -0.050281818463353244
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Higham/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.19999999999999998
+     ],
+     [
+      0.18000000000000002
+     ],
+     [
+      0.16
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Higham/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Principal/bad_covariance_3"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_covariance_3/3/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_covariance_3/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Principal/bad_covariance_3/3/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      0.04,
+      0.0324,
+      0.0224
+     ],
+     [
+      0.0324,
+      0.0324,
+      0.00864
+     ],
+     [
+      0.0224,
+      0.00864,
+      0.0256
+     ]
+    ],
+    "maxRank": 3,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Principal/bad_covariance_3/3/30"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/None/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/None/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8793330252696202,
+      0.4705209430811913,
+      0.07337215270225902,
+      0.0
+     ],
+     [
+      0.9645065555448881,
+      -0.05044565087389717,
+      -0.25919556442741154,
+      0.0
+     ],
+     [
+      -0.04144600937981818,
+      -0.9816840529992903,
+      -0.1859533500461197,
+      0.0
+     ],
+     [
+      0.5702595964543592,
+      -0.7584651675410431,
+      0.3154910177463831,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Spectral/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8793330252696202,
+      0.4705209430811913,
+      0.07337215270225902,
+      0.0
+     ],
+     [
+      0.9645065555448881,
+      -0.05044565087389717,
+      -0.25919556442741154,
+      0.0
+     ],
+     [
+      -0.04144600937981818,
+      -0.9816840529992903,
+      -0.1859533500461197,
+      0.0
+     ],
+     [
+      0.5702595964543592,
+      -0.7584651675410431,
+      0.3154910177463831,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8817095577930352,
+      0.4717925981789143
+     ],
+     [
+      0.9986350485585215,
+      -0.052230640341848864
+     ],
+     [
+      -0.04218171869936236,
+      -0.9991099552139234
+     ],
+     [
+      0.6009510290611761,
+      -0.7992858441573412
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8817095577930352,
+      0.4717925981789143
+     ],
+     [
+      0.9986350485585215,
+      -0.052230640341848864
+     ],
+     [
+      -0.04218171869936236,
+      -0.9991099552139234
+     ],
+     [
+      0.6009510290611761,
+      -0.7992858441573412
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      -1.0
+     ],
+     [
+      1.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Spectral/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8793878840536743,
+      0.4712111413561952,
+      0.06809559193804808,
+      1.2158027268185849e-08
+     ],
+     [
+      0.9735243819830904,
+      -0.04377504014834145,
+      -0.22435245384094382,
+      1.2399310576990711e-08
+     ],
+     [
+      -0.04331672617265908,
+      -0.9834591977587668,
+      -0.17587401052277657,
+      2.8029905388313245e-09
+     ],
+     [
+      0.5730778185801106,
+      -0.7633607510920399,
+      0.2980975973463354,
+      2.063990744275067e-08
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Hypersphere/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Hypersphere/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.8201898238718325,
+      0.5720914724212313,
+      0.0,
+      0.0
+     ],
+     [
+      -0.5134904135826153,
+      0.8066790935513561,
+      0.29256868456127866,
+      0.0
+     ],
+     [
+      0.16455918243676715,
+      0.6807824844499747,
+      0.7137615038245358,
+      6.643156559523251e-09
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/LowerDiagonal/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.8202001443585782,
+      0.5720766759746174,
+      0.0,
+      0.0
+     ],
+     [
+      -0.5134893386358211,
+      0.8067108348717753,
+      0.2924830388378619,
+      0.0
+     ],
+     [
+      0.1645473285929388,
+      0.6808332220167411,
+      0.7137201301679328,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Higham/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8396704883171893,
+      0.5430961894997726
+     ],
+     [
+      0.9992092668421353,
+      0.039759791961259464
+     ],
+     [
+      0.03697707060414109,
+      -0.9993161142749256
+     ],
+     [
+      0.6654450409369924,
+      -0.7464468484040672
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.8396704883171893,
+      0.5430961894997726
+     ],
+     [
+      0.9992092668421353,
+      0.039759791961259464
+     ],
+     [
+      0.03697707060414109,
+      -0.9993161142749256
+     ],
+     [
+      0.6654450409369924,
+      -0.7464468484040672
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9999999999999999
+     ],
+     [
+      1.0000000000000002
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Higham/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Principal/bad_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.9,
+      -0.6,
+      0.2
+     ],
+     [
+      0.9,
+      1.0,
+      0.1,
+      0.5
+     ],
+     [
+      -0.6,
+      0.1,
+      1.0,
+      0.7
+     ],
+     [
+      0.2,
+      0.5,
+      0.7,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Principal/bad_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.5,
+      0.8660254037844386,
+      0.0,
+      0.0
+     ],
+     [
+      0.3,
+      0.0577350269189626,
+      0.9521904571390467,
+      0.0
+     ],
+     [
+      0.1,
+      0.4041451884327381,
+      0.5741148344514839,
+      0.7050239879106327
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/None/good_correlation_4"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.627951664177849,
+      0.6348591985708529,
+      0.3989690225044058,
+      0.20845676896690835
+     ],
+     [
+      0.7262677804852213,
+      0.4420932212184349,
+      -0.47672045739495633,
+      -0.22321805545905554
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366557,
+      0.4210406862555795,
+      -0.2521190622448022
+     ],
+     [
+      0.7590084068490838,
+      -0.5070003318296336,
+      -0.28837736920065804,
+      0.28930156375305793
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561624,
+      0.7109639961717221
+     ],
+     [
+      0.8541895807477148,
+      0.5199616910331408
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515483
+     ],
+     [
+      0.8315469706497677,
+      -0.5554544406188453
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/None/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561624,
+      0.7109639961717221
+     ],
+     [
+      0.8541895807477148,
+      0.5199616910331408
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515483
+     ],
+     [
+      0.8315469706497677,
+      -0.5554544406188453
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/None/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "None",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/None/good_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.627951664177849,
+      0.6348591985708529,
+      0.3989690225044058,
+      0.20845676896690835
+     ],
+     [
+      0.7262677804852213,
+      0.4420932212184349,
+      -0.47672045739495633,
+      -0.22321805545905554
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366557,
+      0.4210406862555795,
+      -0.2521190622448022
+     ],
+     [
+      0.7590084068490838,
+      -0.5070003318296336,
+      -0.28837736920065804,
+      0.28930156375305793
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Spectral/good_correlation_4"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.627951664177849,
+      0.6348591985708529,
+      0.3989690225044058,
+      0.20845676896690835
+     ],
+     [
+      0.7262677804852213,
+      0.4420932212184349,
+      -0.47672045739495633,
+      -0.22321805545905554
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366557,
+      0.4210406862555795,
+      -0.2521190622448022
+     ],
+     [
+      0.7590084068490838,
+      -0.5070003318296336,
+      -0.28837736920065804,
+      0.28930156375305793
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561624,
+      0.7109639961717221
+     ],
+     [
+      0.8541895807477148,
+      0.5199616910331408
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515483
+     ],
+     [
+      0.8315469706497677,
+      -0.5554544406188453
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Spectral/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561624,
+      0.7109639961717221
+     ],
+     [
+      0.8541895807477148,
+      0.5199616910331408
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515483
+     ],
+     [
+      0.8315469706497677,
+      -0.5554544406188453
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Spectral/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Spectral",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Spectral/good_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.627951664177849,
+      0.6348591985708529,
+      0.3989690225044058,
+      0.20845676896690835
+     ],
+     [
+      0.7262677804852213,
+      0.4420932212184349,
+      -0.47672045739495633,
+      -0.22321805545905554
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366557,
+      0.4210406862555795,
+      -0.2521190622448022
+     ],
+     [
+      0.7590084068490838,
+      -0.5070003318296336,
+      -0.28837736920065804,
+      0.28930156375305793
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Hypersphere/good_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Hypersphere/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Hypersphere/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Hypersphere",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Hypersphere/good_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.627951664177849,
+      0.6348591985708529,
+      0.3989690225044058,
+      0.20845676896690835
+     ],
+     [
+      0.7262677804852213,
+      0.4420932212184349,
+      -0.47672045739495633,
+      -0.22321805545905554
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366557,
+      0.4210406862555795,
+      -0.2521190622448022
+     ],
+     [
+      0.7590084068490838,
+      -0.5070003318296336,
+      -0.28837736920065804,
+      0.28930156375305793
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/LowerDiagonal/good_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "LowerDiagonal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/LowerDiagonal/good_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.5000000000000002,
+      0.8660254037844385,
+      0.0,
+      0.0
+     ],
+     [
+      0.3000000000000004,
+      0.057735026918962734,
+      0.9521904571390466,
+      0.0
+     ],
+     [
+      0.10000000000000009,
+      0.4041451884327383,
+      0.5741148344514838,
+      0.7050239879106326
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Higham/good_correlation_4"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.6279516641778492,
+      0.634859198570853,
+      0.39896902250440536,
+      0.20845676896690854
+     ],
+     [
+      0.7262677804852214,
+      0.44209322121843464,
+      -0.47672045739495633,
+      -0.2232180554590555
+     ],
+     [
+      0.7471351456150068,
+      -0.44827423878366535,
+      0.42104068625557983,
+      -0.25211906224480213
+     ],
+     [
+      0.7590084068490836,
+      -0.507000331829634,
+      -0.2883773692006578,
+      0.2893015637530576
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561625,
+      0.710963996171722
+     ],
+     [
+      0.8541895807477149,
+      0.5199616910331405
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515481
+     ],
+     [
+      0.8315469706497675,
+      -0.5554544406188459
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Higham/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.7032284096561625,
+      0.710963996171722
+     ],
+     [
+      0.8541895807477149,
+      0.5199616910331405
+     ],
+     [
+      0.857496393431642,
+      -0.5144899758515481
+     ],
+     [
+      0.8315469706497675,
+      -0.5554544406188459
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Higham/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      1.0
+     ],
+     [
+      0.9999999999999999
+     ],
+     [
+      1.0
+     ],
+     [
+      1.0
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Higham",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Higham/good_correlation_4/4/30"
+  },
+  {
+   "expected": {
+    "matrix": [
+     [
+      0.9536325686090952,
+      0.2597606309221527,
+      0.15201520904122265,
+      -0.0008455359824343991
+     ],
+     [
+      0.2597606309221527,
+      0.9421580452267286,
+      0.05079819669899063,
+      0.20562630096756926
+     ],
+     [
+      0.15201520904122265,
+      0.05079819669899063,
+      0.9348139329308911,
+      0.3169129694893591
+     ],
+     [
+      -0.0008455359824343991,
+      0.20562630096756926,
+      0.3169129694893591,
+      0.925895933239116
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "pseudoSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ]
+   },
+   "name": "pseudoSqrt/Principal/good_correlation_4"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/good_correlation_4/4/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 2,
+    "percentage": 1.0
+   },
+   "name": "rankReducedSqrt/Principal/good_correlation_4/2/100"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.75
+   },
+   "name": "rankReducedSqrt/Principal/good_correlation_4/4/75"
+  },
+  {
+   "expected": {
+    "throws": true
+   },
+   "inputs": {
+    "algorithm": "Principal",
+    "function": "rankReducedSqrt",
+    "matrix": [
+     [
+      1.0,
+      0.5,
+      0.3,
+      0.1
+     ],
+     [
+      0.5,
+      1.0,
+      0.2,
+      0.4
+     ],
+     [
+      0.3,
+      0.2,
+      1.0,
+      0.6
+     ],
+     [
+      0.1,
+      0.4,
+      0.6,
+      1.0
+     ]
+    ],
+    "maxRank": 4,
+    "percentage": 0.3
+   },
+   "name": "rankReducedSqrt/Principal/good_correlation_4/4/30"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "math/matrixutilities/pseudosqrt_salvaging"
+}

@@ -1,0 +1,1710 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "alpha": 0.2709984874438382,
+    "beta": 1.0,
+    "nu": 1.0075096232761103,
+    "rho": -0.342542767367121
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2717265436532465,
+    "vol_m": 0.2819273658634892,
+    "vol_p": 0.2645286831210286
+   },
+   "name": "guess/short/shift=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.27099848741013427,
+    "beta": 1.0,
+    "nu": 1.0075096743387695,
+    "rho": -0.34254279142265637
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.01,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2717265436532465,
+    "vol_m": 0.2819273082408093,
+    "vol_p": 0.264528711124417
+   },
+   "name": "guess/short/shift=0.010000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.27099848710682134,
+    "beta": 1.0,
+    "nu": 1.007510133868788,
+    "rho": -0.34254300790677655
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.1,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2717265436532465,
+    "vol_m": 0.281926789665427,
+    "vol_p": 0.2645289631458558
+   },
+   "name": "guess/short/shift=0.100000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2709990203815412,
+    "beta": 1.0,
+    "nu": 1.006154705787836,
+    "rho": -0.3417549840478515
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 547.7037469713529,
+    "vol_m": 553.9368948620254,
+    "vol_p": 546.4169241446319
+   },
+   "name": "guess/short/shift=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2709990203457525,
+    "beta": 1.0,
+    "nu": 1.0061547684285155,
+    "rho": -0.3417550159560031
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.01,
+    "type": "Normal",
+    "vol_0": 547.706463755812,
+    "vol_m": 553.9396010358729,
+    "vol_p": 546.419627332692
+   },
+   "name": "guess/short/shift=0.010000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.27099902002367854,
+    "beta": 1.0,
+    "nu": 1.006155332153025,
+    "rho": -0.3417553031083887
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 0.058,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.1,
+    "type": "Normal",
+    "vol_0": 547.7309148159447,
+    "vol_m": 553.9639566048205,
+    "vol_p": 546.4439560314976
+   },
+   "name": "guess/short/shift=0.100000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.26301402086413267,
+    "beta": 1.0,
+    "nu": 0.27923074307752427,
+    "rho": -0.45194185038630963
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2587873393596967,
+    "vol_m": 0.26211548339976687,
+    "vol_p": 0.2557916886726781
+   },
+   "name": "guess/long/shift=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.26301402087596626,
+    "beta": 1.0,
+    "nu": 0.27923074526193775,
+    "rho": -0.4519418509630284
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.01,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2587873393596967,
+    "vol_m": 0.2621154660248475,
+    "vol_p": 0.2557917027471099
+   },
+   "name": "guess/long/shift=0.010000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.263014020982367,
+    "beta": 1.0,
+    "nu": 0.2792307649218571,
+    "rho": -0.4519418561503646
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.1,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2587873393596967,
+    "vol_m": 0.26211530965872654,
+    "vol_p": 0.2557918294110566
+   },
+   "name": "guess/long/shift=0.100000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2630257489998696,
+    "beta": 1.0,
+    "nu": 0.2755590347174468,
+    "rho": -0.4519607807277128
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 515.2377384671765,
+    "vol_m": 508.7058439829796,
+    "vol_p": 521.9017987916458
+   },
+   "name": "guess/long/shift=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2630257490015316,
+    "beta": 1.0,
+    "nu": 0.27555903890771216,
+    "rho": -0.45196078111375415
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.01,
+    "type": "Normal",
+    "vol_0": 515.2402942099269,
+    "vol_m": 508.7083994406609,
+    "vol_p": 521.9043541677378
+   },
+   "name": "guess/long/shift=0.010000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.26302574901637443,
+    "beta": 1.0,
+    "nu": 0.2755590766192716,
+    "rho": -0.4519607845845432
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 4.239,
+    "forward": 2016.0,
+    "k_0": 2016.0,
+    "k_m": 1915.1999999999998,
+    "k_p": 2116.8,
+    "shift": 0.1,
+    "type": "Normal",
+    "vol_0": 515.2632958946799,
+    "vol_m": 508.73139855991076,
+    "vol_p": 521.927352552741
+   },
+   "name": "guess/long/shift=0.100000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009849831537642604,
+    "beta": 0.0,
+    "nu": 0.4465978833562,
+    "rho": 0.16005160032723575
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3619382716049383,
+    "vol_m": 0.36969929563371023,
+    "vol_p": 0.35513451590067363
+   },
+   "name": "guess/beta0/shift=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009895871422064245,
+    "beta": 0.0,
+    "nu": 0.4332523267289374,
+    "rho": 0.18363675603376434
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.01,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.268921875,
+    "vol_m": 0.272734763685833,
+    "vol_p": 0.26561637248580866
+   },
+   "name": "guess/beta0/shift=0.010000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009923558184289723,
+    "beta": 0.0,
+    "nu": 0.42533770371137875,
+    "rho": 0.19948052740671463
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.1,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.08183841602184798,
+    "vol_m": 0.08186854069980815,
+    "vol_p": 0.08190216646075307
+   },
+   "name": "guess/beta0/shift=0.100000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009926652841677352,
+    "beta": 0.0,
+    "nu": 0.4244566571177423,
+    "rho": 0.20100550993108157
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.010626666666666666,
+    "vol_m": 0.010568991854683284,
+    "vol_p": 0.01069631705999962
+   },
+   "name": "guess/beta0/shift=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009925851334501579,
+    "beta": 0.0,
+    "nu": 0.4246674007831833,
+    "rho": 0.20064322577901045
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.01,
+    "type": "Normal",
+    "vol_0": 0.010626666666666666,
+    "vol_m": 0.010568989343029949,
+    "vol_p": 0.010696320282871354
+   },
+   "name": "guess/beta0/shift=0.010000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.009924957135832427,
+    "beta": 0.0,
+    "nu": 0.4248735277644086,
+    "rho": 0.20002604996649523
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.1,
+    "type": "Normal",
+    "vol_0": 0.010626666666666666,
+    "vol_m": 0.010568986496290844,
+    "vol_p": 0.010696324129845482
+   },
+   "name": "guess/beta0/shift=0.100000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.0398373006195795,
+    "beta": 0.5,
+    "nu": 0.41530275407965,
+    "rho": -0.2969725811173251
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.24089915418425725,
+    "vol_m": 0.24743699806705963,
+    "vol_p": 0.23521047283745516
+   },
+   "name": "guess/beta05/shift=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.03982644476995309,
+    "beta": 0.5,
+    "nu": 0.4164503174489925,
+    "rho": -0.2976051437581933
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.01,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.20895,
+    "vol_m": 0.21349670602971252,
+    "vol_p": 0.20491408298879826
+   },
+   "name": "guess/beta05/shift=0.010000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.0397918668409425,
+    "beta": 0.5,
+    "nu": 0.4195657109037777,
+    "rho": -0.29914802552819125
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.1,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.11648561999487234,
+    "vol_m": 0.11758160606056822,
+    "vol_p": 0.1154605837270458
+   },
+   "name": "guess/beta05/shift=0.100000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.03988715646119654,
+    "beta": 0.5,
+    "nu": 0.4077095845455984,
+    "rho": -0.2924114375006556
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.007149994589635768,
+    "vol_m": 0.007156856412037139,
+    "vol_p": 0.007156128252030942
+   },
+   "name": "guess/beta05/shift=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.03986294072664662,
+    "beta": 0.5,
+    "nu": 0.4111831308326728,
+    "rho": -0.29458397545678816
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.01,
+    "type": "Normal",
+    "vol_0": 0.008291333333333335,
+    "vol_m": 0.008310597488527775,
+    "vol_p": 0.008283929485100079
+   },
+   "name": "guess/beta05/shift=0.010000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.03980237424333971,
+    "beta": 0.5,
+    "nu": 0.4182647539155916,
+    "rho": -0.29859977371396534
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 5.0,
+    "forward": 0.03,
+    "k_0": 0.03,
+    "k_m": 0.028499999999999998,
+    "k_p": 0.0315,
+    "shift": 0.1,
+    "type": "Normal",
+    "vol_0": 0.015106150586251723,
+    "vol_m": 0.015159923123096629,
+    "vol_p": 0.015059651648504204
+   },
+   "name": "guess/beta05/shift=0.100000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07546998813536963,
+    "beta": 0.7,
+    "nu": 0.6036796139449402,
+    "rho": 0.4933841955329934
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2392848574267223,
+    "vol_m": 0.23391586365559816,
+    "vol_p": 0.24518750262846464
+   },
+   "name": "guess/beta07/shift=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07558045653868513,
+    "beta": 0.7,
+    "nu": 0.6017930661752395,
+    "rho": 0.4943769023941236
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.01,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.2256689499898742,
+    "vol_m": 0.22108851955744613,
+    "vol_p": 0.23064477246566484
+   },
+   "name": "guess/beta07/shift=0.010000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07604751440029263,
+    "beta": 0.7,
+    "nu": 0.5936109073920682,
+    "rho": 0.4973422864371952
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.1,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.16858845158824462,
+    "vol_m": 0.16659476086312902,
+    "vol_p": 0.17067061868858927
+   },
+   "name": "guess/beta07/shift=0.100000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07563100806307424,
+    "beta": 0.7,
+    "nu": 0.597435620316477,
+    "rho": 0.4959307987527445
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.01180613418885997,
+    "vol_m": 0.011247984647787354,
+    "vol_p": 0.012399666519215105
+   },
+   "name": "guess/beta07/shift=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07572548014408201,
+    "beta": 0.7,
+    "nu": 0.5961411850130164,
+    "rho": 0.4963983039544615
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.01,
+    "type": "Normal",
+    "vol_0": 0.013379119215795312,
+    "vol_m": 0.012830635298137251,
+    "vol_p": 0.013959031941630664
+   },
+   "name": "guess/beta07/shift=0.010000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.07613581421219304,
+    "beta": 0.7,
+    "nu": 0.590170055229335,
+    "rho": 0.4980445680873683
+   },
+   "inputs": {
+    "beta": 0.7,
+    "expiry": 10.0,
+    "forward": 0.05,
+    "k_0": 0.05,
+    "k_m": 0.0475,
+    "k_p": 0.052500000000000005,
+    "shift": 0.1,
+    "type": "Normal",
+    "vol_0": 0.025111798973709097,
+    "vol_m": 0.024606611903185006,
+    "vol_p": 0.025634077924842215
+   },
+   "name": "guess/beta07/shift=0.100000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.8936614077069568,
+    "beta": 0.0,
+    "nu": 0.06018915209878306,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave/beta=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5777514673514089,
+    "beta": 0.0,
+    "nu": 0.06018915209878306,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave_long/beta=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.9305771942859781,
+    "beta": 0.0,
+    "nu": 0.7003706507573645,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.18,
+    "vol_p": 0.22
+   },
+   "name": "guess/concave_up/beta=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.9257281185510752,
+    "beta": 0.0,
+    "nu": 0.6649196074615072,
+    "rho": -0.2629368255458038
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.4,
+    "vol_p": 0.25
+   },
+   "name": "guess/skew/beta=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.3310412976735624,
+    "beta": 0.0,
+    "nu": 1.936929156738446,
+    "rho": 0.45370776515813976
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.8,
+    "vol_m": 0.9,
+    "vol_p": 0.85
+   },
+   "name": "guess/long/beta=0.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5290254251485053,
+    "beta": 0.5,
+    "nu": 0.21018915209878303,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave/beta=0.500000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 4.344823144697272,
+    "beta": 0.5,
+    "nu": 0.21018915209878303,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave_long/beta=0.500000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5108532260606652,
+    "beta": 0.5,
+    "nu": 0.5503706507573645,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.18,
+    "vol_p": 0.22
+   },
+   "name": "guess/concave_up/beta=0.500000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5091509468146109,
+    "beta": 0.5,
+    "nu": 0.7637735004937696,
+    "rho": -0.420722244579777
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.4,
+    "vol_p": 0.25
+   },
+   "name": "guess/skew/beta=0.500000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.17064096335017354,
+    "beta": 0.5,
+    "nu": 1.7824311197570142,
+    "rho": 0.26844519957562885
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.8,
+    "vol_m": 0.9,
+    "vol_p": 0.85
+   },
+   "name": "guess/long/beta=0.500000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.3221765754122782,
+    "beta": 1.0,
+    "nu": 0.360189152098783,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave/beta=1.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.29999999999999993,
+    "beta": 1.0,
+    "nu": 0.360189152098783,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.2,
+    "vol_p": 0.19
+   },
+   "name": "guess/concave_long/beta=1.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.29999999999999993,
+    "beta": 1.0,
+    "nu": 0.40037065075736455,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.18,
+    "vol_p": 0.22
+   },
+   "name": "guess/concave_up/beta=1.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.29074685342557655,
+    "beta": 1.0,
+    "nu": 0.8760759447958475,
+    "rho": -0.5340189453969255
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.3,
+    "vol_m": 0.4,
+    "vol_p": 0.25
+   },
+   "name": "guess/skew/beta=1.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.8006294426009142,
+    "beta": 1.0,
+    "nu": 1.7096580322721573,
+    "rho": 0.045722802394954284
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "ShiftedLognormal",
+    "vol_0": 0.8,
+    "vol_m": 0.9,
+    "vol_p": 0.85
+   },
+   "name": "guess/long/beta=1.000000/ShiftedLognormal"
+  },
+  {
+   "expected": {
+    "alpha": 0.9098365634476832,
+    "beta": 0.0,
+    "nu": 0.3601891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave/beta=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.8999999999999998,
+    "beta": 0.0,
+    "nu": 0.3601891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave_long/beta=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.9121850174807309,
+    "beta": 0.0,
+    "nu": 0.4003706507573644,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.54,
+    "vol_p": 0.66
+   },
+   "name": "guess/concave_up/beta=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.7859437879044492,
+    "beta": 0.0,
+    "nu": 0.8455494999858253,
+    "rho": -0.4742557376360443
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 1.2000000000000002,
+    "vol_p": 0.75
+   },
+   "name": "guess/skew/beta=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.3159451690544028,
+    "beta": 0.0,
+    "nu": 1.627721324532072,
+    "rho": 0.04647523555370202
+   },
+   "inputs": {
+    "beta": 0.0,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 2.4000000000000004,
+    "vol_m": 2.7,
+    "vol_p": 2.55
+   },
+   "name": "guess/long/beta=0.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5583047441567046,
+    "beta": 0.5,
+    "nu": 0.5101891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave/beta=0.500000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.519615242270663,
+    "beta": 0.5,
+    "nu": 0.5101891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave_long/beta=0.500000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.5155578601963859,
+    "beta": 0.5,
+    "nu": 0.2503706507573644,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.54,
+    "vol_p": 0.66
+   },
+   "name": "guess/concave_up/beta=0.500000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.4378968923224707,
+    "beta": 0.5,
+    "nu": 0.9556836611413777,
+    "rho": -0.5510004388239086
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 1.2000000000000002,
+    "vol_p": 0.75
+   },
+   "name": "guess/skew/beta=0.500000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.16959571268799023,
+    "beta": 0.5,
+    "nu": 1.7354529239739411,
+    "rho": -0.1796376075167223
+   },
+   "inputs": {
+    "beta": 0.5,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 2.4000000000000004,
+    "vol_m": 2.7,
+    "vol_p": 2.55
+   },
+   "name": "guess/long/beta=0.500000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.3596306371966242,
+    "beta": 1.0,
+    "nu": 0.6601891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave/beta=1.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.29999999999999993,
+    "beta": 1.0,
+    "nu": 0.6601891520987828,
+    "rho": -1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 400.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.6000000000000001,
+    "vol_p": 0.5700000000000001
+   },
+   "name": "guess/concave_long/beta=1.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2979988273978821,
+    "beta": 1.0,
+    "nu": 0.10037065075736447,
+    "rho": 1.0
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 2.0,
+    "forward": 3.0,
+    "k_0": 3.0,
+    "k_m": 2.8,
+    "k_p": 3.2,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 0.54,
+    "vol_p": 0.66
+   },
+   "name": "guess/concave_up/beta=1.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.2524433049999647,
+    "beta": 1.0,
+    "nu": 1.0692272597743027,
+    "rho": -0.6099335062272653
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 3.0,
+    "forward": 3.0,
+    "k_0": 2.9,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.5,
+    "type": "Normal",
+    "vol_0": 0.8999999999999999,
+    "vol_m": 1.2000000000000002,
+    "vol_p": 0.75
+   },
+   "name": "guess/skew/beta=1.000000/Normal"
+  },
+  {
+   "expected": {
+    "alpha": 0.09906845939344663,
+    "beta": 1.0,
+    "nu": 1.916840262969238,
+    "rho": -0.364742940724524
+   },
+   "inputs": {
+    "beta": 1.0,
+    "expiry": 30.0,
+    "forward": 3.1,
+    "k_0": 3.0,
+    "k_m": 2.0,
+    "k_p": 4.0,
+    "shift": 0.0,
+    "type": "Normal",
+    "vol_0": 2.4000000000000004,
+    "vol_m": 2.7,
+    "vol_p": 2.55
+   },
+   "name": "guess/long/beta=1.000000/Normal"
+  },
+  {
+   "expected": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     -6.0,
+     11.0,
+     -6.0
+    ]
+   },
+   "name": "cubic/0"
+  },
+  {
+   "expected": [
+    2.0,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     0.0,
+     0.0,
+     -8.0
+    ]
+   },
+   "name": "cubic/1"
+  },
+  {
+   "expected": [
+    -1.0,
+    -1.0,
+    2.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     0.0,
+     -3.0,
+     -2.0
+    ]
+   },
+   "name": "cubic/2"
+  },
+  {
+   "expected": [
+    -2.0,
+    1.0,
+    1.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     0.0,
+     -3.0,
+     2.0
+    ]
+   },
+   "name": "cubic/3"
+  },
+  {
+   "expected": [
+    -0.8731241087965866,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     2.0,
+     -4.0,
+     3.0,
+     7.0
+    ]
+   },
+   "name": "cubic/4"
+  },
+  {
+   "expected": [
+    -2.0,
+    1.0,
+    3.0
+   ],
+   "inputs": {
+    "coefficients": [
+     -1.0,
+     2.0,
+     5.0,
+     -6.0
+    ]
+   },
+   "name": "cubic/5"
+  },
+  {
+   "expected": [
+    -1.0,
+    -1.0,
+    -1.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     3.0,
+     3.0,
+     1.0
+    ]
+   },
+   "name": "cubic/6"
+  },
+  {
+   "expected": [
+    1.0,
+    2.0,
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     1.0,
+     -3.0,
+     2.0
+    ]
+   },
+   "name": "cubic/7"
+  },
+  {
+   "expected": [
+    -1.0,
+    -1.0,
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     1.0,
+     2.0,
+     1.0
+    ]
+   },
+   "name": "cubic/8"
+  },
+  {
+   "expected": [
+    "NaN",
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "name": "cubic/9"
+  },
+  {
+   "expected": [
+    -2.0,
+    2.0,
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     1.0,
+     0.0,
+     -4.0
+    ]
+   },
+   "name": "cubic/10"
+  },
+  {
+   "expected": [
+    "NaN",
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     1.0,
+     0.0,
+     4.0
+    ]
+   },
+   "name": "cubic/11"
+  },
+  {
+   "expected": [
+    2.5,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     0.0,
+     2.0,
+     -5.0
+    ]
+   },
+   "name": "cubic/12"
+  },
+  {
+   "expected": [
+    "NaN",
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "cubic/13"
+  },
+  {
+   "expected": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "inputs": {
+    "coefficients": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "name": "cubic/14"
+  },
+  {
+   "expected": [
+    0.0,
+    1.0,
+    2.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     -3.0,
+     2.0,
+     0.0
+    ]
+   },
+   "name": "cubic/15"
+  },
+  {
+   "expected": [
+    0.0,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "cubic/16"
+  },
+  {
+   "expected": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "name": "cubic/17"
+  },
+  {
+   "expected": [
+    0.0,
+    0.0,
+    2.0
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     -2.0,
+     0.0,
+     0.0
+    ]
+   },
+   "name": "cubic/18"
+  },
+  {
+   "expected": [
+    -4999.799911989756,
+    -0.7403758024288251,
+    0.5402877921849201
+   ],
+   "inputs": {
+    "coefficients": [
+     0.001,
+     5.0,
+     1.0,
+     -2.0
+    ]
+   },
+   "name": "cubic/19"
+  },
+  {
+   "expected": [
+    -1.5,
+    0.5,
+    1.0
+   ],
+   "inputs": {
+    "coefficients": [
+     4.0,
+     0.0,
+     -7.0,
+     3.0
+    ]
+   },
+   "name": "cubic/20"
+  },
+  {
+   "expected": [
+    -99999.9999899999,
+    -0.0031672816668171424,
+    0.0031572815668161323
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     100000.0,
+     1.0,
+     -1.0
+    ]
+   },
+   "name": "cubic/21"
+  },
+  {
+   "expected": [
+    1.339261137356945,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     3.0,
+     1.0,
+     1e-06,
+     -9.0
+    ]
+   },
+   "name": "cubic/22"
+  },
+  {
+   "expected": [
+    1.0464158883361312,
+    "NaN",
+    "NaN"
+   ],
+   "inputs": {
+    "coefficients": [
+     1.0,
+     -3.0,
+     3.0,
+     -1.0001
+    ]
+   },
+   "name": "cubic/23"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/volatility/sabr_guess"
+}

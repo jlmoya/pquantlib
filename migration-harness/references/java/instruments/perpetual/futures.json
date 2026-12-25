@@ -1,0 +1,673 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "npv": 9782.609713498308
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 0,
+    "max_t": 20.0,
+    "payoff": "Linear",
+    "rate": 0.25,
+    "target": false,
+    "unit": 2
+   },
+   "name": "continuous/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 9782.609713498308
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 0,
+    "max_t": 20.0,
+    "payoff": "Linear",
+    "rate": 0.25,
+    "target": false,
+    "unit": 2
+   },
+   "name": "continuous/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 11999.998269779504
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 0,
+    "max_t": 20.0,
+    "payoff": "Inverse",
+    "rate": 0.25,
+    "target": false,
+    "unit": 2
+   },
+   "name": "continuous/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 11999.998269779504
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 0,
+    "max_t": 20.0,
+    "payoff": "Inverse",
+    "rate": 0.25,
+    "target": false,
+    "unit": 2
+   },
+   "name": "continuous/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 9624.921759273595
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 60.0,
+    "payoff": "Linear",
+    "rate": 0.3,
+    "target": false,
+    "unit": 3
+   },
+   "name": "2Y/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 9578.534448364957
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 60.0,
+    "payoff": "Linear",
+    "rate": 0.3,
+    "target": false,
+    "unit": 3
+   },
+   "name": "2Y/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 13113.983577906774
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 60.0,
+    "payoff": "Inverse",
+    "rate": 0.3,
+    "target": false,
+    "unit": 3
+   },
+   "name": "2Y/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 13175.7098113488
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 60.0,
+    "payoff": "Inverse",
+    "rate": 0.3,
+    "target": false,
+    "unit": 3
+   },
+   "name": "2Y/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 9135.805877803527
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 3,
+    "max_t": 60.0,
+    "payoff": "Linear",
+    "rate": 0.05,
+    "target": false,
+    "unit": 2
+   },
+   "name": "3M/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 9131.710153430244
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 3,
+    "max_t": 60.0,
+    "payoff": "Linear",
+    "rate": 0.05,
+    "target": false,
+    "unit": 2
+   },
+   "name": "3M/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12956.241704637923
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 3,
+    "max_t": 60.0,
+    "payoff": "Inverse",
+    "rate": 0.05,
+    "target": false,
+    "unit": 2
+   },
+   "name": "3M/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12961.514758812345
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 3,
+    "max_t": 60.0,
+    "payoff": "Inverse",
+    "rate": 0.05,
+    "target": false,
+    "unit": 2
+   },
+   "name": "3M/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8635.586532663909
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Linear",
+    "rate": 0.02,
+    "target": false,
+    "unit": 1
+   },
+   "name": "2W/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8637.568702526349
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Linear",
+    "rate": 0.02,
+    "target": true,
+    "unit": 1
+   },
+   "name": "2W/Linear/FundingWithPreviousSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 8635.347525234589
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Linear",
+    "rate": 0.02,
+    "target": false,
+    "unit": 1
+   },
+   "name": "2W/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8637.327297680304
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Linear",
+    "rate": 0.02,
+    "target": true,
+    "unit": 1
+   },
+   "name": "2W/Linear/FundingWithCurrentSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 12379.709510072531
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Inverse",
+    "rate": 0.02,
+    "target": false,
+    "unit": 1
+   },
+   "name": "2W/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12382.456474187291
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Inverse",
+    "rate": 0.02,
+    "target": true,
+    "unit": 1
+   },
+   "name": "2W/Inverse/FundingWithPreviousSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 12380.05242271257
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Inverse",
+    "rate": 0.02,
+    "target": false,
+    "unit": 1
+   },
+   "name": "2W/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12382.802564859614
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 2,
+    "max_t": 10.0,
+    "payoff": "Inverse",
+    "rate": 0.02,
+    "target": true,
+    "unit": 1
+   },
+   "name": "2W/Inverse/FundingWithCurrentSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 8556.303850726734
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Linear",
+    "rate": 0.01,
+    "target": false,
+    "unit": 0
+   },
+   "name": "5D/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8664.699898259061
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Linear",
+    "rate": 0.01,
+    "target": true,
+    "unit": 0
+   },
+   "name": "5D/Linear/FundingWithPreviousSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 8556.238164931865
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Linear",
+    "rate": 0.01,
+    "target": false,
+    "unit": 0
+   },
+   "name": "5D/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8664.557053545735
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Linear",
+    "rate": 0.01,
+    "target": true,
+    "unit": 0
+   },
+   "name": "5D/Linear/FundingWithCurrentSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 12291.833896482787
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Inverse",
+    "rate": 0.01,
+    "target": false,
+    "unit": 0
+   },
+   "name": "5D/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12435.946227870596
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Inverse",
+    "rate": 0.01,
+    "target": true,
+    "unit": 0
+   },
+   "name": "5D/Inverse/FundingWithPreviousSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 12291.927660322088
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Inverse",
+    "rate": 0.01,
+    "target": false,
+    "unit": 0
+   },
+   "name": "5D/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12436.140956292587
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 5,
+    "max_t": 4.0,
+    "payoff": "Inverse",
+    "rate": 0.01,
+    "target": true,
+    "unit": 0
+   },
+   "name": "5D/Inverse/FundingWithCurrentSpot/TARGET"
+  },
+  {
+   "expected": {
+    "npv": 8485.671978390557
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 8,
+    "max_t": 1.5,
+    "payoff": "Linear",
+    "rate": 0.001,
+    "target": false,
+    "unit": 4
+   },
+   "name": "8H/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8485.668898505466
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 8,
+    "max_t": 1.5,
+    "payoff": "Linear",
+    "rate": 0.001,
+    "target": false,
+    "unit": 4
+   },
+   "name": "8H/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12212.727360633431
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 8,
+    "max_t": 1.5,
+    "payoff": "Inverse",
+    "rate": 0.001,
+    "target": false,
+    "unit": 4
+   },
+   "name": "8H/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12212.73164859509
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 8,
+    "max_t": 1.5,
+    "payoff": "Inverse",
+    "rate": 0.001,
+    "target": false,
+    "unit": 4
+   },
+   "name": "8H/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8394.2440381397
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 90,
+    "max_t": 0.2,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 5
+   },
+   "name": "90min/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8394.243820122772
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 90,
+    "max_t": 0.2,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 5
+   },
+   "name": "90min/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12086.052647143313
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 90,
+    "max_t": 0.2,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 5
+   },
+   "name": "90min/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12086.052959565928
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 90,
+    "max_t": 0.2,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 5
+   },
+   "name": "90min/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8374.458502075382
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 3600,
+    "max_t": 0.1,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 6
+   },
+   "name": "3600s/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8374.458405672298
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 3600,
+    "max_t": 0.1,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 6
+   },
+   "name": "3600s/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12057.947602923607
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 3600,
+    "max_t": 0.1,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 6
+   },
+   "name": "3600s/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12057.947742512231
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 3600,
+    "max_t": 0.1,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 6
+   },
+   "name": "3600s/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 8417.310025089599
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 7200000,
+    "max_t": 0.1,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 7
+   },
+   "name": "7200000ms/Linear/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 8417.309632973824
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 7200000,
+    "max_t": 0.1,
+    "payoff": "Linear",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 7
+   },
+   "name": "7200000ms/Linear/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 12118.711058740017
+   },
+   "inputs": {
+    "funding": "FundingWithPreviousSpot",
+    "length": 7200000,
+    "max_t": 0.1,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 7
+   },
+   "name": "7200000ms/Inverse/FundingWithPreviousSpot"
+  },
+  {
+   "expected": {
+    "npv": 12118.7116163083
+   },
+   "inputs": {
+    "funding": "FundingWithCurrentSpot",
+    "length": 7200000,
+    "max_t": 0.1,
+    "payoff": "Inverse",
+    "rate": 0.0005,
+    "target": false,
+    "unit": 7
+   },
+   "name": "7200000ms/Inverse/FundingWithCurrentSpot"
+  },
+  {
+   "expected": {
+    "npv": 9167.42719906035
+   },
+   "inputs": {},
+   "name": "defaults"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/perpetual_futures"
+}

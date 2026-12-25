@@ -1180,3 +1180,15 @@ add_executable(v143_experimental_lossmodels_probe v143_experimental_lossmodels/p
 target_link_libraries(v143_experimental_lossmodels_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_experimental_onefactormodels_probe v143_experimental_onefactormodels/probe.cpp)
 target_link_libraries(v143_experimental_onefactormodels_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+# --- probes copied unchanged from JQuantLib ---
+# java/common.hpp stands in for JQuantLib's: the document goes to stdout instead of a file.
+file(GLOB_RECURSE java_probes RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS java/*_probe.cpp)
+foreach(source ${java_probes})
+    string(REPLACE "/" "_" target ${source})
+    string(REPLACE ".cpp" "" target ${target})
+    add_executable(${target} ${source})
+    target_include_directories(${target} PRIVATE java ../third_party)
+    target_compile_definitions(${target} PRIVATE JQML_QL_COMMIT_SHA="")
+    target_link_libraries(${target} PRIVATE ${QUANTLIB_LIBRARY})
+endforeach()

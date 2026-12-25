@@ -1,0 +1,294 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "message": "double-boundary case r<q<0 for a call given"
+   },
+   "inputs": {
+    "phrase": "double-boundary case r<q<0 for a call given"
+   },
+   "name": "fails/bjerksund_stensland/call"
+  },
+  {
+   "expected": {
+    "message": "double-boundary case r<q<0 for a call given"
+   },
+   "inputs": {
+    "phrase": "double-boundary case r<q<0 for a call given"
+   },
+   "name": "fails/bjerksund_stensland/put"
+  },
+  {
+   "expected": {
+    "message": "can not calculate absolute accuracy from relative accuracy"
+   },
+   "inputs": {
+    "phrase": "can not calculate absolute accuracy from relative accuracy"
+   },
+   "name": "fails/gauss_lobatto/odd_function"
+  },
+  {
+   "expected": {
+    "message": "direction too large"
+   },
+   "inputs": {
+    "phrase": "direction too large"
+   },
+   "name": "fails/fdm_dupire/apply_direction"
+  },
+  {
+   "expected": {
+    "message": "direction too large"
+   },
+   "inputs": {
+    "phrase": "direction too large"
+   },
+   "name": "fails/fdm_dupire/solve_splitting"
+  },
+  {
+   "expected": {
+    "message": "direction too large"
+   },
+   "inputs": {
+    "phrase": "direction too large"
+   },
+   "name": "fails/fdm_zabr/apply_direction"
+  },
+  {
+   "expected": {
+    "message": "direction too large"
+   },
+   "inputs": {
+    "phrase": "direction too large"
+   },
+   "name": "fails/fdm_zabr/solve_splitting"
+  },
+  {
+   "expected": {
+    "message": "not implemented (yet?)"
+   },
+   "inputs": {
+    "phrase": "not implemented"
+   },
+   "name": "fails/pathwise_cash_rebate/suggested_numeraires"
+  },
+  {
+   "expected": {
+    "message": "BlackVolatilitySurfaceDelta: Error during calculating put strike at delta -1.5: Spot delta out of range."
+   },
+   "inputs": {
+    "phrase": "Error during calculating put strike at delta"
+   },
+   "name": "fails/delta_surface/put"
+  },
+  {
+   "expected": {
+    "message": "BlackVolatilitySurfaceDelta: Error during calculating atm strike: |PutDelta|=CallDelta=0.50 only possible for forward delta."
+   },
+   "inputs": {
+    "phrase": "Error during calculating atm strike"
+   },
+   "name": "fails/delta_surface/atm"
+  },
+  {
+   "expected": {
+    "message": "BlackVolatilitySurfaceDelta: Error during calculating call strike at delta 1.5: Spot delta out of range."
+   },
+   "inputs": {
+    "phrase": "Error during calculating call strike at delta"
+   },
+   "name": "fails/delta_surface/call"
+  },
+  {
+   "expected": {
+    "message": "could not bootstrap optionlet:\n type:    Put\n strike:  2.000000 %\n atm:     3.482521 %\n price:   8.40892e-07\n annuity: 0.490661\n expiry:  July 16th, 2026\n error:   maximum number of function evaluations (3) exceeded"
+   },
+   "inputs": {
+    "phrase": "could not bootstrap optionlet"
+   },
+   "name": "fails/optionlet_stripper/too_few_iterations"
+  },
+  {
+   "expected": {
+    "volatilities": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "max_iter": 3
+   },
+   "name": "optionlet_stripper/dont_throw/3"
+  },
+  {
+   "expected": {
+    "volatilities": [
+     [
+      0.0,
+      0.0,
+      0.20000000000003224
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "inputs": {
+    "max_iter": 5
+   },
+   "name": "optionlet_stripper/dont_throw/5"
+  },
+  {
+   "expected": {
+    "volatilities": [
+     [
+      0.2599995394756826,
+      0.23999980418456537,
+      0.20000000000003224
+     ],
+     [
+      0.24409890174865723,
+      0.21627951206689208,
+      0.1830537601030101
+     ],
+     [
+      0.2236407409673626,
+      0.1912883078040842,
+      0.16159382485854476
+     ],
+     [
+      0.2023449904151665,
+      0.16649639292690263,
+      0.1391131084265803
+     ],
+     [
+      0.17980540328870978,
+      0.14154462833019968,
+      0.1140692908186471
+     ]
+    ]
+   },
+   "inputs": {
+    "max_iter": 100
+   },
+   "name": "optionlet_stripper/dont_throw/100"
+  },
+  {
+   "expected": {
+    "price": 0.0036882679036588347,
+    "std_dev": 0.24999999999977263
+   },
+   "inputs": {
+    "discount": 0.97,
+    "displacement": 0.03,
+    "forward": -0.002,
+    "strike": -0.004
+   },
+   "name": "implied_std_dev/negative_forward/k-4"
+  },
+  {
+   "expected": {
+    "price": 0.0019335574200963885,
+    "std_dev": 0.25
+   },
+   "inputs": {
+    "discount": 0.97,
+    "displacement": 0.03,
+    "forward": -0.002,
+    "strike": 0.0
+   },
+   "name": "implied_std_dev/negative_forward/k0"
+  },
+  {
+   "expected": {
+    "price": 0.0002789574308133855,
+    "std_dev": 0.2500000000000002
+   },
+   "inputs": {
+    "discount": 0.97,
+    "displacement": 0.03,
+    "forward": -0.002,
+    "strike": 0.01
+   },
+   "name": "implied_std_dev/negative_forward/k10"
+  },
+  {
+   "expected": {
+    "limit": 30.036532693414113
+   },
+   "inputs": {
+    "c_inf": 0.5,
+    "epsilon": 1e-08,
+    "t": 1.0,
+    "v0": 0.0
+   },
+   "name": "heston_limit/v0_0"
+  },
+  {
+   "expected": {
+    "limit": 30.036532693414113
+   },
+   "inputs": {
+    "c_inf": 0.5,
+    "epsilon": 1e-08,
+    "t": 1.0,
+    "v0": 1e-20
+   },
+   "name": "heston_limit/v0_tiny"
+  },
+  {
+   "expected": {
+    "limit": 30.036532693414113
+   },
+   "inputs": {
+    "c_inf": 0.5,
+    "epsilon": 1e-08,
+    "t": 1.0,
+    "v0": 0.04
+   },
+   "name": "heston_limit/v0_0.04"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "errors/reported_failures"
+}

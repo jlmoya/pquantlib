@@ -1,0 +1,3714 @@
+{
+ "cases": [
+  {
+   "expected": 0.05001093182801419,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.000000000000256,
+    "strike": 70.0
+   },
+   "name": "1"
+  },
+  {
+   "expected": 0.050010886133636134,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 27.000000000000256,
+    "strike": 70.0
+   },
+   "name": "2"
+  },
+  {
+   "expected": 0.05001096387527326,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.000000000000256,
+    "strike": 70.0
+   },
+   "name": "3"
+  },
+  {
+   "expected": 0.05000037696658133,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.00000001703976,
+    "strike": 70.0
+   },
+   "name": "4"
+  },
+  {
+   "expected": 0.04999999846227965,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 27.00000001703976,
+    "strike": 70.0
+   },
+   "name": "5"
+  },
+  {
+   "expected": 0.05000000703199703,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.00000001703976,
+    "strike": 70.0
+   },
+   "name": "6"
+  },
+  {
+   "expected": 0.050000002310003566,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.8477095249886375,
+    "strike": 95.0
+   },
+   "name": "7"
+  },
+  {
+   "expected": 0.050000000000003375,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 4.8477095249886375,
+    "strike": 95.0
+   },
+   "name": "8"
+  },
+  {
+   "expected": 0.05000000257495829,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.8477095249886375,
+    "strike": 95.0
+   },
+   "name": "9"
+  },
+  {
+   "expected": 0.0500000002085097,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 5.143404381890093,
+    "strike": 95.0
+   },
+   "name": "10"
+  },
+  {
+   "expected": 0.04999999999999849,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 5.143404381890093,
+    "strike": 95.0
+   },
+   "name": "11"
+  },
+  {
+   "expected": 0.05000000004912675,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 5.143404381890093,
+    "strike": 95.0
+   },
+   "name": "12"
+  },
+  {
+   "expected": 0.04999976526440366,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "13"
+  },
+  {
+   "expected": 0.05000000000000005,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "14"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "15"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "16"
+  },
+  {
+   "expected": 0.04999999999999968,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "17"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "18"
+  },
+  {
+   "expected": 0.05000000006472294,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.5668563253478108,
+    "strike": 104.0
+   },
+   "name": "19"
+  },
+  {
+   "expected": 0.050000000000000044,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.5668563253478108,
+    "strike": 104.0
+   },
+   "name": "20"
+  },
+  {
+   "expected": 0.05000000002588356,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.5668563253478108,
+    "strike": 104.0
+   },
+   "name": "21"
+  },
+  {
+   "expected": 0.0500000000047125,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.9175654418310082,
+    "strike": 104.0
+   },
+   "name": "22"
+  },
+  {
+   "expected": 0.050000000005910206,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.9175654418310082,
+    "strike": 104.0
+   },
+   "name": "23"
+  },
+  {
+   "expected": 0.05000049264092499,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.9175654418310082,
+    "strike": 104.0
+   },
+   "name": "24"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.614955003828597e-21,
+    "strike": 160.0
+   },
+   "name": "25"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.614955003828597e-21,
+    "strike": 160.0
+   },
+   "name": "26"
+  },
+  {
+   "expected": 0.05000000133978588,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.614955003828597e-21,
+    "strike": 160.0
+   },
+   "name": "27"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.893459661474005e-15,
+    "strike": 160.0
+   },
+   "name": "28"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.893459661474005e-15,
+    "strike": 160.0
+   },
+   "name": "29"
+  },
+  {
+   "expected": 0.050000358682826374,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.893459661474005e-15,
+    "strike": 160.0
+   },
+   "name": "30"
+  },
+  {
+   "expected": 0.2500007880976325,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.64706620549496,
+    "strike": 70.0
+   },
+   "name": "31"
+  },
+  {
+   "expected": 0.2500000000024296,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 27.64706620549496,
+    "strike": 70.0
+   },
+   "name": "32"
+  },
+  {
+   "expected": 0.2500000055127729,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 27.64706620549496,
+    "strike": 70.0
+   },
+   "name": "33"
+  },
+  {
+   "expected": 0.2500002506065617,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 28.681358417597398,
+    "strike": 70.0
+   },
+   "name": "34"
+  },
+  {
+   "expected": 0.25000000000017875,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 28.681358417597398,
+    "strike": 70.0
+   },
+   "name": "35"
+  },
+  {
+   "expected": 0.2500000000265574,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 28.681358417597398,
+    "strike": 70.0
+   },
+   "name": "36"
+  },
+  {
+   "expected": 0.2500000690200244,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.161144524925827,
+    "strike": 95.0
+   },
+   "name": "37"
+  },
+  {
+   "expected": 0.25000000000001044,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 11.161144524925827,
+    "strike": 95.0
+   },
+   "name": "38"
+  },
+  {
+   "expected": 0.25000003196280146,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.161144524925827,
+    "strike": 95.0
+   },
+   "name": "39"
+  },
+  {
+   "expected": 0.25000000001835143,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 13.362381225900817,
+    "strike": 95.0
+   },
+   "name": "40"
+  },
+  {
+   "expected": 0.24999999999999922,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 13.362381225900817,
+    "strike": 95.0
+   },
+   "name": "41"
+  },
+  {
+   "expected": 0.2500000287954095,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 13.362381225900817,
+    "strike": 95.0
+   },
+   "name": "42"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "43"
+  },
+  {
+   "expected": 0.2500000000089571,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "44"
+  },
+  {
+   "expected": 0.2499999999999996,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "45"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "46"
+  },
+  {
+   "expected": 0.2500000000032232,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "47"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "48"
+  },
+  {
+   "expected": 0.2500000280910622,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.443486069903728,
+    "strike": 104.0
+   },
+   "name": "49"
+  },
+  {
+   "expected": 0.25000000000000167,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 7.443486069903728,
+    "strike": 104.0
+   },
+   "name": "50"
+  },
+  {
+   "expected": 0.25000002797137433,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.443486069903728,
+    "strike": 104.0
+   },
+   "name": "51"
+  },
+  {
+   "expected": 0.25000000001653744,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 9.659809962708671,
+    "strike": 104.0
+   },
+   "name": "52"
+  },
+  {
+   "expected": 0.24999999999999994,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 9.659809962708671,
+    "strike": 104.0
+   },
+   "name": "53"
+  },
+  {
+   "expected": 0.25000002233823815,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 9.659809962708671,
+    "strike": 104.0
+   },
+   "name": "54"
+  },
+  {
+   "expected": 0.2500000016038615,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.3293294627035751,
+    "strike": 160.0
+   },
+   "name": "55"
+  },
+  {
+   "expected": 0.2500000000000031,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.3293294627035751,
+    "strike": 160.0
+   },
+   "name": "56"
+  },
+  {
+   "expected": 0.25000000002142286,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.3293294627035751,
+    "strike": 160.0
+   },
+   "name": "57"
+  },
+  {
+   "expected": 0.250000000290274,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.8519839177826459,
+    "strike": 160.0
+   },
+   "name": "58"
+  },
+  {
+   "expected": 0.25,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.8519839177826459,
+    "strike": 160.0
+   },
+   "name": "59"
+  },
+  {
+   "expected": 0.2500000410000158,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.8519839177826459,
+    "strike": 160.0
+   },
+   "name": "60"
+  },
+  {
+   "expected": 1.2000000000029698,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 49.363118849759275,
+    "strike": 70.0
+   },
+   "name": "61"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 49.363118849759275,
+    "strike": 70.0
+   },
+   "name": "62"
+  },
+  {
+   "expected": 1.2000000001762254,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 49.363118849759275,
+    "strike": 70.0
+   },
+   "name": "63"
+  },
+  {
+   "expected": 1.2000000000432316,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 59.22062436225545,
+    "strike": 70.0
+   },
+   "name": "64"
+  },
+  {
+   "expected": 1.2,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 59.22062436225545,
+    "strike": 70.0
+   },
+   "name": "65"
+  },
+  {
+   "expected": 1.2000000000366378,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 59.22062436225545,
+    "strike": 70.0
+   },
+   "name": "66"
+  },
+  {
+   "expected": 1.2000004428430506,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 41.90061905201072,
+    "strike": 95.0
+   },
+   "name": "67"
+  },
+  {
+   "expected": 1.2000000000001314,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 41.90061905201072,
+    "strike": 95.0
+   },
+   "name": "68"
+  },
+  {
+   "expected": 1.2000000947651996,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 41.90061905201072,
+    "strike": 95.0
+   },
+   "name": "69"
+  },
+  {
+   "expected": 1.200000242535212,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 52.0526896156249,
+    "strike": 95.0
+   },
+   "name": "70"
+  },
+  {
+   "expected": 1.200000000001041,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 52.0526896156249,
+    "strike": 95.0
+   },
+   "name": "71"
+  },
+  {
+   "expected": 1.2000000305904204,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 52.0526896156249,
+    "strike": 95.0
+   },
+   "name": "72"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "73"
+  },
+  {
+   "expected": 1.2000000000000133,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "74"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "75"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "76"
+  },
+  {
+   "expected": 1.2000000000000042,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "77"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "78"
+  },
+  {
+   "expected": 1.2000003463190367,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 39.666729167840394,
+    "strike": 104.0
+   },
+   "name": "79"
+  },
+  {
+   "expected": 1.2000000000000905,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 39.666729167840394,
+    "strike": 104.0
+   },
+   "name": "80"
+  },
+  {
+   "expected": 1.2000000248789653,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 39.666729167840394,
+    "strike": 104.0
+   },
+   "name": "81"
+  },
+  {
+   "expected": 1.2000001056694196,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 49.82148024924788,
+    "strike": 104.0
+   },
+   "name": "82"
+  },
+  {
+   "expected": 1.2000000000003588,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 49.82148024924788,
+    "strike": 104.0
+   },
+   "name": "83"
+  },
+  {
+   "expected": 1.200000007700176,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 49.82148024924788,
+    "strike": 104.0
+   },
+   "name": "84"
+  },
+  {
+   "expected": 1.2000000000123037,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 29.288476938890636,
+    "strike": 160.0
+   },
+   "name": "85"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 29.288476938890636,
+    "strike": 160.0
+   },
+   "name": "86"
+  },
+  {
+   "expected": 1.20000000196838,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 29.288476938890636,
+    "strike": 160.0
+   },
+   "name": "87"
+  },
+  {
+   "expected": 1.200000000010573,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 38.88762495250213,
+    "strike": 160.0
+   },
+   "name": "88"
+  },
+  {
+   "expected": 1.2000000000000006,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 38.88762495250213,
+    "strike": 160.0
+   },
+   "name": "89"
+  },
+  {
+   "expected": 1.200000000364928,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 38.88762495250213,
+    "strike": 160.0
+   },
+   "name": "90"
+  },
+  {
+   "expected": 0.35000000081715976,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.008035004073749442,
+    "strike": -0.012
+   },
+   "name": "91"
+  },
+  {
+   "expected": 0.3500000000000014,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.008035004073749442,
+    "strike": -0.012
+   },
+   "name": "92"
+  },
+  {
+   "expected": 0.3500000009026145,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.027000015441709324,
+    "strike": -0.012
+   },
+   "name": "93"
+  },
+  {
+   "expected": 0.35000000000793285,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.027000015441709324,
+    "strike": -0.012
+   },
+   "name": "94"
+  },
+  {
+   "expected": 0.3499999999999993,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0022227258626455575,
+    "strike": -0.004
+   },
+   "name": "95"
+  },
+  {
+   "expected": 0.3499999999999993,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0022227258626455575,
+    "strike": -0.004
+   },
+   "name": "96"
+  },
+  {
+   "expected": 0.3500000576883666,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0190360195006288,
+    "strike": -0.004
+   },
+   "name": "97"
+  },
+  {
+   "expected": 0.3500000000000165,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0190360195006288,
+    "strike": -0.004
+   },
+   "name": "98"
+  },
+  {
+   "expected": 0.350000007271539,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.000984734555676171,
+    "strike": 0.0
+   },
+   "name": "99"
+  },
+  {
+   "expected": 0.35000000000000075,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.000984734555676171,
+    "strike": 0.0
+   },
+   "name": "100"
+  },
+  {
+   "expected": 0.3500001056227182,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.015213359595094355,
+    "strike": 0.0
+   },
+   "name": "101"
+  },
+  {
+   "expected": 0.3500000000000383,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.015213359595094355,
+    "strike": 0.0
+   },
+   "name": "102"
+  },
+  {
+   "expected": 0.350000023754224,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00010928297252668488,
+    "strike": 0.01
+   },
+   "name": "103"
+  },
+  {
+   "expected": 0.35000000000000187,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00010928297252668488,
+    "strike": 0.01
+   },
+   "name": "104"
+  },
+  {
+   "expected": 0.35000009504570373,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00744043469457354,
+    "strike": 0.01
+   },
+   "name": "105"
+  },
+  {
+   "expected": 0.35000000000000697,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": true,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00744043469457354,
+    "strike": 0.01
+   },
+   "name": "106"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-12,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 2,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": 110.0
+   },
+   "name": "107"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": -0.1,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": 110.0
+   },
+   "name": "108"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.0,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": 110.0
+   },
+   "name": "109"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": -0.1,
+    "strike": 110.0
+   },
+   "name": "110"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": -1.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": 110.0
+   },
+   "name": "111"
+  },
+  {
+   "expected": 0.30291112917037877,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": -1.0,
+    "forward": 100.0,
+    "guess": 0.3,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": 110.0
+   },
+   "name": "112"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 7.7339614465159965,
+    "strike": -5.0
+   },
+   "name": "113"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 120.0,
+    "strike": 110.0
+   },
+   "name": "114"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": true,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0,
+    "strike": 110.0
+   },
+   "name": "115"
+  },
+  {
+   "expected": {
+    "4": 0.3972874629344902,
+    "5": 0.41312741344929266,
+    "6": 0.40147687183393954
+   },
+   "inputs": {
+    "call": true,
+    "forward": 100.0,
+    "price": 12.0,
+    "strike": 110.0
+   },
+   "name": "defaults/call"
+  },
+  {
+   "expected": 0.0499578540339396,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.4886824659412273e-13,
+    "strike": 70.0
+   },
+   "name": "116"
+  },
+  {
+   "expected": 0.0499577953444561,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 2.4886824659412273e-13,
+    "strike": 70.0
+   },
+   "name": "117"
+  },
+  {
+   "expected": 0.049957909041980386,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.4886824659412273e-13,
+    "strike": 70.0
+   },
+   "name": "118"
+  },
+  {
+   "expected": 0.0500003784656613,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.7039761351922422e-08,
+    "strike": 70.0
+   },
+   "name": "119"
+  },
+  {
+   "expected": 0.049999999829157815,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.7039761351922422e-08,
+    "strike": 70.0
+   },
+   "name": "120"
+  },
+  {
+   "expected": 0.0500000084570047,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.7039761351922422e-08,
+    "strike": 70.0
+   },
+   "name": "121"
+  },
+  {
+   "expected": 0.050000002310001346,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.3477095249886215,
+    "strike": 95.0
+   },
+   "name": "122"
+  },
+  {
+   "expected": 0.0500000000000016,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.3477095249886215,
+    "strike": 95.0
+   },
+   "name": "123"
+  },
+  {
+   "expected": 0.050000002574958735,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.3477095249886215,
+    "strike": 95.0
+   },
+   "name": "124"
+  },
+  {
+   "expected": 0.0500000002085117,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.6434043818900996,
+    "strike": 95.0
+   },
+   "name": "125"
+  },
+  {
+   "expected": 0.049999999999998934,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.6434043818900996,
+    "strike": 95.0
+   },
+   "name": "126"
+  },
+  {
+   "expected": 0.05000000004912675,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.6434043818900996,
+    "strike": 95.0
+   },
+   "name": "127"
+  },
+  {
+   "expected": 0.04999976526440366,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "128"
+  },
+  {
+   "expected": 0.05000000000000005,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "129"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.795053275142847,
+    "strike": 100.0
+   },
+   "name": "130"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "131"
+  },
+  {
+   "expected": 0.05000000000000051,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "132"
+  },
+  {
+   "expected": 0.049999999999999954,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 2.2438165939285555,
+    "strike": 100.0
+   },
+   "name": "133"
+  },
+  {
+   "expected": 0.050000000064723604,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.166856325347815,
+    "strike": 104.0
+   },
+   "name": "134"
+  },
+  {
+   "expected": 0.05000000000000071,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 4.166856325347815,
+    "strike": 104.0
+   },
+   "name": "135"
+  },
+  {
+   "expected": 0.050000000025884894,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.166856325347815,
+    "strike": 104.0
+   },
+   "name": "136"
+  },
+  {
+   "expected": 0.0500000000047125,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.517565441831015,
+    "strike": 104.0
+   },
+   "name": "137"
+  },
+  {
+   "expected": 0.05000000000590854,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 4.517565441831015,
+    "strike": 104.0
+   },
+   "name": "138"
+  },
+  {
+   "expected": 0.05000049264092343,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 4.517565441831015,
+    "strike": 104.0
+   },
+   "name": "139"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "140"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "141"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "142"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "143"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "144"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.999999999999986,
+    "strike": 160.0
+   },
+   "name": "145"
+  },
+  {
+   "expected": 0.2500007880976338,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.6470662054949667,
+    "strike": 70.0
+   },
+   "name": "146"
+  },
+  {
+   "expected": 0.2500000000024327,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 0.6470662054949667,
+    "strike": 70.0
+   },
+   "name": "147"
+  },
+  {
+   "expected": 0.25000000551277557,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.6470662054949667,
+    "strike": 70.0
+   },
+   "name": "148"
+  },
+  {
+   "expected": 0.2500002506065617,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.6813584175974021,
+    "strike": 70.0
+   },
+   "name": "149"
+  },
+  {
+   "expected": 0.25000000000017875,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 1.6813584175974021,
+    "strike": 70.0
+   },
+   "name": "150"
+  },
+  {
+   "expected": 0.2500000000265574,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.6813584175974021,
+    "strike": 70.0
+   },
+   "name": "151"
+  },
+  {
+   "expected": 0.25000006902002453,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 6.661144524925827,
+    "strike": 95.0
+   },
+   "name": "152"
+  },
+  {
+   "expected": 0.25000000000001044,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 6.661144524925827,
+    "strike": 95.0
+   },
+   "name": "153"
+  },
+  {
+   "expected": 0.25000003196280146,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 6.661144524925827,
+    "strike": 95.0
+   },
+   "name": "154"
+  },
+  {
+   "expected": 0.2500000000183516,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.862381225900823,
+    "strike": 95.0
+   },
+   "name": "155"
+  },
+  {
+   "expected": 0.25,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 8.862381225900823,
+    "strike": 95.0
+   },
+   "name": "156"
+  },
+  {
+   "expected": 0.2500000287954101,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.862381225900823,
+    "strike": 95.0
+   },
+   "name": "157"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "158"
+  },
+  {
+   "expected": 0.2500000000089571,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "159"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 8.952880469420322,
+    "strike": 100.0
+   },
+   "name": "160"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "161"
+  },
+  {
+   "expected": 0.25000000000322276,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "162"
+  },
+  {
+   "expected": 0.25000000000000017,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.19110058677541,
+    "strike": 100.0
+   },
+   "name": "163"
+  },
+  {
+   "expected": 0.25000002809106237,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.043486069903722,
+    "strike": 104.0
+   },
+   "name": "164"
+  },
+  {
+   "expected": 0.2500000000000019,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 11.043486069903722,
+    "strike": 104.0
+   },
+   "name": "165"
+  },
+  {
+   "expected": 0.25000002797137433,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 11.043486069903722,
+    "strike": 104.0
+   },
+   "name": "166"
+  },
+  {
+   "expected": 0.25000000001653777,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 13.259809962708678,
+    "strike": 104.0
+   },
+   "name": "167"
+  },
+  {
+   "expected": 0.25,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 13.259809962708678,
+    "strike": 104.0
+   },
+   "name": "168"
+  },
+  {
+   "expected": 0.25000002233823826,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 13.259809962708678,
+    "strike": 104.0
+   },
+   "name": "169"
+  },
+  {
+   "expected": 0.25000000160386193,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 54.32932946270359,
+    "strike": 160.0
+   },
+   "name": "170"
+  },
+  {
+   "expected": 0.2500000000000049,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 54.32932946270359,
+    "strike": 160.0
+   },
+   "name": "171"
+  },
+  {
+   "expected": 0.250000000021422,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 54.32932946270359,
+    "strike": 160.0
+   },
+   "name": "172"
+  },
+  {
+   "expected": 0.25000000029027314,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 54.85198391778263,
+    "strike": 160.0
+   },
+   "name": "173"
+  },
+  {
+   "expected": 0.24999999999999778,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 54.85198391778263,
+    "strike": 160.0
+   },
+   "name": "174"
+  },
+  {
+   "expected": 0.2500000410000154,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 54.85198391778263,
+    "strike": 160.0
+   },
+   "name": "175"
+  },
+  {
+   "expected": 1.2000000000029698,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 22.363118849759264,
+    "strike": 70.0
+   },
+   "name": "176"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 22.363118849759264,
+    "strike": 70.0
+   },
+   "name": "177"
+  },
+  {
+   "expected": 1.2000000001762254,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 22.363118849759264,
+    "strike": 70.0
+   },
+   "name": "178"
+  },
+  {
+   "expected": 1.2000000000432314,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 32.220624362255435,
+    "strike": 70.0
+   },
+   "name": "179"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 32.220624362255435,
+    "strike": 70.0
+   },
+   "name": "180"
+  },
+  {
+   "expected": 1.2000000000366378,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 32.220624362255435,
+    "strike": 70.0
+   },
+   "name": "181"
+  },
+  {
+   "expected": 1.2000004428430506,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 37.40061905201071,
+    "strike": 95.0
+   },
+   "name": "182"
+  },
+  {
+   "expected": 1.20000000000013,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 37.40061905201071,
+    "strike": 95.0
+   },
+   "name": "183"
+  },
+  {
+   "expected": 1.2000000947651983,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 37.40061905201071,
+    "strike": 95.0
+   },
+   "name": "184"
+  },
+  {
+   "expected": 1.2000002425352125,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 47.55268961562491,
+    "strike": 95.0
+   },
+   "name": "185"
+  },
+  {
+   "expected": 1.2000000000010418,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 47.55268961562491,
+    "strike": 95.0
+   },
+   "name": "186"
+  },
+  {
+   "expected": 1.2000000305904208,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 47.55268961562491,
+    "strike": 95.0
+   },
+   "name": "187"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "188"
+  },
+  {
+   "expected": 1.2000000000000133,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "189"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 40.63443880498676,
+    "strike": 100.0
+   },
+   "name": "190"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "191"
+  },
+  {
+   "expected": 1.2000000000000042,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "192"
+  },
+  {
+   "expected": 1.2000000000000004,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 50.793048506233454,
+    "strike": 100.0
+   },
+   "name": "193"
+  },
+  {
+   "expected": 1.2000003463190365,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 43.266729167840396,
+    "strike": 104.0
+   },
+   "name": "194"
+  },
+  {
+   "expected": 1.2000000000000905,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 43.266729167840396,
+    "strike": 104.0
+   },
+   "name": "195"
+  },
+  {
+   "expected": 1.2000000248789653,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 43.266729167840396,
+    "strike": 104.0
+   },
+   "name": "196"
+  },
+  {
+   "expected": 1.2000001056694196,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.42148024924787,
+    "strike": 104.0
+   },
+   "name": "197"
+  },
+  {
+   "expected": 1.2000000000003588,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 53.42148024924787,
+    "strike": 104.0
+   },
+   "name": "198"
+  },
+  {
+   "expected": 1.2000000077001751,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 53.42148024924787,
+    "strike": 104.0
+   },
+   "name": "199"
+  },
+  {
+   "expected": 1.2000000000123034,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 83.28847693889064,
+    "strike": 160.0
+   },
+   "name": "200"
+  },
+  {
+   "expected": 1.1999999999999997,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 83.28847693889064,
+    "strike": 160.0
+   },
+   "name": "201"
+  },
+  {
+   "expected": 1.20000000196838,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 83.28847693889064,
+    "strike": 160.0
+   },
+   "name": "202"
+  },
+  {
+   "expected": 1.2000000000105728,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 92.88762495250212,
+    "strike": 160.0
+   },
+   "name": "203"
+  },
+  {
+   "expected": 1.2000000000000002,
+   "inputs": {
+    "accuracy": 1e-11,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 0.5,
+    "price": 92.88762495250212,
+    "strike": 160.0
+   },
+   "name": "204"
+  },
+  {
+   "expected": 1.2000000003649272,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.9,
+    "displacement": 25.0,
+    "forward": 100.0,
+    "guess": 0.4,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 92.88762495250212,
+    "strike": 160.0
+   },
+   "name": "205"
+  },
+  {
+   "expected": 0.3500000008171571,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 3.5004073749440574e-05,
+    "strike": -0.012
+   },
+   "name": "206"
+  },
+  {
+   "expected": 0.35000000000000187,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 3.5004073749440574e-05,
+    "strike": -0.012
+   },
+   "name": "207"
+  },
+  {
+   "expected": 0.3500000008949318,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.5441709315722204e-08,
+    "strike": -0.012
+   },
+   "name": "208"
+  },
+  {
+   "expected": 0.3500000000009429,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 1.5441709315722204e-08,
+    "strike": -0.012
+   },
+   "name": "209"
+  },
+  {
+   "expected": 0.3499999999999993,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0022227258626455575,
+    "strike": -0.004
+   },
+   "name": "210"
+  },
+  {
+   "expected": 0.3499999999999993,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0022227258626455575,
+    "strike": -0.004
+   },
+   "name": "211"
+  },
+  {
+   "expected": 0.3500000576883924,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 3.6019500628800603e-05,
+    "strike": -0.004
+   },
+   "name": "212"
+  },
+  {
+   "expected": 0.35000000000003606,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 3.6019500628800603e-05,
+    "strike": -0.004
+   },
+   "name": "213"
+  },
+  {
+   "expected": 0.35000000727153924,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.004984734555676171,
+    "strike": 0.0
+   },
+   "name": "214"
+  },
+  {
+   "expected": 0.34999999999999987,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.004984734555676171,
+    "strike": 0.0
+   },
+   "name": "215"
+  },
+  {
+   "expected": 0.3500001056227169,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00021335959509434792,
+    "strike": 0.0
+   },
+   "name": "216"
+  },
+  {
+   "expected": 0.3500000000000365,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.00021335959509434792,
+    "strike": 0.0
+   },
+   "name": "217"
+  },
+  {
+   "expected": 0.350000023754224,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.014109282972526683,
+    "strike": 0.01
+   },
+   "name": "218"
+  },
+  {
+   "expected": 0.35000000000000187,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": -0.004,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.014109282972526683,
+    "strike": 0.01
+   },
+   "name": "219"
+  },
+  {
+   "expected": 0.35000009504570373,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0024404346945735324,
+    "strike": 0.01
+   },
+   "name": "220"
+  },
+  {
+   "expected": 0.35000000000000697,
+   "inputs": {
+    "accuracy": 1e-10,
+    "call": false,
+    "discount": 1.0,
+    "displacement": 0.02,
+    "forward": 0.015,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0024404346945735324,
+    "strike": 0.01
+   },
+   "name": "221"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-12,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 2,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": 110.0
+   },
+   "name": "222"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": -0.1,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": 110.0
+   },
+   "name": "223"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.0,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": 110.0
+   },
+   "name": "224"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": -0.1,
+    "strike": 110.0
+   },
+   "name": "225"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": -1.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": 110.0
+   },
+   "name": "226"
+  },
+  {
+   "expected": 0.30291112917037855,
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": -1.0,
+    "forward": 100.0,
+    "guess": 0.3,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": 110.0
+   },
+   "name": "227"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 17.233961446515988,
+    "strike": -5.0
+   },
+   "name": "228"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 120.0,
+    "strike": 110.0
+   },
+   "name": "229"
+  },
+  {
+   "expected": "throws",
+   "inputs": {
+    "accuracy": 1e-06,
+    "call": false,
+    "discount": 0.95,
+    "displacement": 0.0,
+    "forward": 100.0,
+    "guess": null,
+    "max_iterations": 100,
+    "omega": 1.0,
+    "price": 0.0,
+    "strike": 110.0
+   },
+   "name": "230"
+  },
+  {
+   "expected": {
+    "4": 0.1350014254524814,
+    "5": 0.15383272810897708,
+    "6": 0.14954529918538695
+   },
+   "inputs": {
+    "call": false,
+    "forward": 100.0,
+    "price": 12.0,
+    "strike": 110.0
+   },
+   "name": "defaults/put"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/blackformula/implied_std_dev_li_rs"
+}
