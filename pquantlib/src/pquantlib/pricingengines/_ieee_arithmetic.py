@@ -74,6 +74,9 @@ def power(base: float, exponent: float) -> float:
             return -math.inf
         return math.inf
     except ValueError:
+        if base == 0.0 and exponent < 0.0:
+            odd = exponent == int(exponent) and int(exponent) % 2 != 0
+            return math.copysign(math.inf, base) if odd else math.inf
         return math.nan
 
 

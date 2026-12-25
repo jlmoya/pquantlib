@@ -1,6 +1,6 @@
 """SABR closed-form volatility — Hagan 2002 + Bachelier-vol variant.
 
-# C++ parity: ql/termstructures/volatility/sabr.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/termstructures/volatility/sabr.{hpp,cpp} (v1.43).
 
 Implements:
 
@@ -8,6 +8,8 @@ Implements:
 * :func:`sabr_normal_volatility` — Bachelier (normal) vol per Deloitte
   whitepaper (referenced in the C++ comment block).
 * :func:`shifted_sabr_volatility` — `sabr_volatility(K+shift, F+shift, ...)`.
+* :func:`sabr_floch_kennedy_volatility` — the expansion of Le Floc'h and Kennedy.
+* :func:`sabr_guess` — parameters for the start of a calibration.
 * :func:`validate_sabr_parameters` — input-bound checks shared by the
   fitter (``SabrInterpolation``) and the smile section (``SabrSmileSection``).
 
@@ -23,8 +25,7 @@ Hagan 2002 formula structure (lognormal arm):
 
 with ``d`` the standard correction factor; near-ATM the ``z / x(z)``
 factor is replaced by a Taylor expansion to avoid catastrophic
-cancellation. The branch threshold matches the C++ source
-(``z*z > QL_EPSILON * 10``).
+cancellation.
 
 Bachelier (normal) variant is provided for swap-rate models that prefer
 normal vols; both variants share the same ``z``, ``B``, ``x(z)`` path
@@ -38,15 +39,17 @@ Hagan paper / C++ source.
 
 from __future__ import annotations
 
-import math
+from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.cubic_roots import cubic_roots
+from pquantlib.pricingengines._ieee_arithmetic import div, log, power, sqrt
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
-# Threshold for switching between the (z / x(z)) closed form and its
-# Taylor expansion near ATM. Matches the C++ `m = 10` constant in
-# `sabr.cpp:69` (`if (std::fabs(z*z) > QL_EPSILON * m)`).
-_TAYLOR_BRANCH_THRESHOLD: float = 1.0e-15  # ~ QL_EPSILON (DBL_EPSILON) * 10
+# the (z / x(z)) form is precise enough once z^2 is a little more than epsilon
+_TAYLOR_BRANCH_THRESHOLD: Final = QL_EPSILON * 10
 
 
 # --- bounds ------------------------------------------------------------
@@ -70,16 +73,16 @@ def validate_sabr_parameters(
     qassert.require(alpha > 0.0, f"alpha must be positive: {alpha} not allowed")
     qassert.require(
         0.0 <= beta <= 1.0,
-        f"beta must be in [0, 1]: {beta} not allowed",
+        f"beta must be in (0.0, 1.0): {beta} not allowed",
     )
-    qassert.require(nu >= 0.0, f"nu must be non-negative: {nu} not allowed")
+    qassert.require(nu >= 0.0, f"nu must be non negative: {nu} not allowed")
     qassert.require(rho * rho < 1.0, f"rho square must be less than one: {rho} not allowed")
 
 
 # --- lognormal (shifted) -----------------------------------------------
 
 
-def _unsafe_sabr_lognormal_volatility(
+def unsafe_sabr_lognormal_volatility(
     strike: float,
     forward: float,
     expiry_time: float,
@@ -88,40 +91,37 @@ def _unsafe_sabr_lognormal_volatility(
     nu: float,
     rho: float,
 ) -> float:
-    """Closed-form Hagan 2002 lognormal SABR volatility — no input checks.
+    """Closed-form Hagan 2002 lognormal SABR volatility — no input checks, so the result can be NaN.
 
     # C++ parity: ``unsafeSabrLogNormalVolatility`` (sabr.cpp:37-76).
     """
     one_minus_beta = 1.0 - beta
-    A = (forward * strike) ** one_minus_beta  # noqa: N806
-    sqrt_a = math.sqrt(A)
-    # Use exact log when forward != strike; degenerate-friendly when equal.
-    if not math.isclose(forward, strike, abs_tol=1e-15, rel_tol=1e-12):
-        log_m = math.log(forward / strike)
+    A = power(forward * strike, one_minus_beta)  # noqa: N806
+    sqrt_a = sqrt(A)
+    if not close(forward, strike):
+        log_m = log(div(forward, strike))
     else:
-        epsilon = (forward - strike) / strike
+        epsilon = div(forward - strike, strike)
         log_m = epsilon - 0.5 * epsilon * epsilon
-    z = (nu / alpha) * sqrt_a * log_m
+    z = div(nu, alpha) * sqrt_a * log_m
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
-    tmp = (math.sqrt(B) + z - rho) / (1.0 - rho)
-    xx = math.log(tmp)
+    tmp = div(sqrt(B) + z - rho, 1.0 - rho)
+    xx = log(tmp)
     D = sqrt_a * (1.0 + C / 24.0 + C * C / 1920.0)  # noqa: N806
     d = 1.0 + expiry_time * (
-        one_minus_beta * one_minus_beta * alpha * alpha / (24.0 * A)
-        + 0.25 * rho * beta * nu * alpha / sqrt_a
+        div(one_minus_beta * one_minus_beta * alpha * alpha, 24.0 * A)
+        + div(0.25 * rho * beta * nu * alpha, sqrt_a)
         + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
     )
-    # Taylor-expansion branch near ATM to avoid catastrophic cancellation
-    # of (z / x(z)) when z is sub-epsilon.
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = z / xx
+        multiplier = div(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
-    return (alpha / D) * multiplier * d
+    return div(alpha, D) * multiplier * d
 
 
-def _unsafe_sabr_normal_volatility(
+def unsafe_sabr_normal_volatility(
     strike: float,
     forward: float,
     expiry_time: float,
@@ -130,42 +130,42 @@ def _unsafe_sabr_normal_volatility(
     nu: float,
     rho: float,
 ) -> float:
-    """Closed-form Bachelier SABR normal volatility — no input checks.
+    """Closed-form Bachelier SABR normal volatility — no input checks, so the result can be NaN.
 
     # C++ parity: ``unsafeSabrNormalVolatility`` (sabr.cpp:94-132).
     """
     one_minus_beta = 1.0 - beta
     minus_beta = -beta
-    A = (forward * strike) ** one_minus_beta  # noqa: N806
-    sqrt_a = math.sqrt(A)
-    if not math.isclose(forward, strike, abs_tol=1e-15, rel_tol=1e-12):
-        log_m = math.log(forward / strike)
+    A = power(forward * strike, one_minus_beta)  # noqa: N806
+    sqrt_a = sqrt(A)
+    if not close(forward, strike):
+        log_m = log(div(forward, strike))
     else:
-        epsilon = (forward - strike) / strike
+        epsilon = div(forward - strike, strike)
         log_m = epsilon - 0.5 * epsilon * epsilon
-    z = (nu / alpha) * sqrt_a * log_m
+    z = div(nu, alpha) * sqrt_a * log_m
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
     D = log_m * log_m  # noqa: N806
-    tmp = (math.sqrt(B) + z - rho) / (1.0 - rho)
-    xx = math.log(tmp)
+    tmp = div(sqrt(B) + z - rho, 1.0 - rho)
+    xx = log(tmp)
     E_1 = 1.0 + D / 24.0 + D * D / 1920.0  # noqa: N806
     E_2 = 1.0 + C / 24.0 + C * C / 1920.0  # noqa: N806
-    E = E_1 / E_2  # noqa: N806
+    E = div(E_1, E_2)  # noqa: N806
     d = 1.0 + expiry_time * (
-        minus_beta * (2 - beta) * alpha * alpha / (24.0 * A)
-        + 0.25 * rho * beta * nu * alpha / sqrt_a
+        div(minus_beta * (2 - beta) * alpha * alpha, 24.0 * A)
+        + div(0.25 * rho * beta * nu * alpha, sqrt_a)
         + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
     )
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = z / xx
+        multiplier = div(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
-    F_scale = alpha * (forward * strike) ** (beta / 2.0)  # noqa: N806
+    F_scale = alpha * power(forward * strike, beta / 2.0)  # noqa: N806
     return F_scale * E * multiplier * d
 
 
-def _unsafe_sabr_volatility(
+def unsafe_sabr_volatility(
     strike: float,
     forward: float,
     expiry_time: float,
@@ -180,15 +180,15 @@ def _unsafe_sabr_volatility(
     # C++ parity: ``unsafeSabrVolatility`` (sabr.cpp:134-147).
     """
     if volatility_type == VolatilityType.Normal:
-        return _unsafe_sabr_normal_volatility(
+        return unsafe_sabr_normal_volatility(
             strike, forward, expiry_time, alpha, beta, nu, rho
         )
-    return _unsafe_sabr_lognormal_volatility(
+    return unsafe_sabr_lognormal_volatility(
         strike, forward, expiry_time, alpha, beta, nu, rho
     )
 
 
-def _unsafe_shifted_sabr_volatility(
+def unsafe_shifted_sabr_volatility(
     strike: float,
     forward: float,
     expiry_time: float,
@@ -206,7 +206,7 @@ def _unsafe_shifted_sabr_volatility(
     Reduces to the unshifted formula with both strike and forward shifted
     by ``+shift``.
     """
-    return _unsafe_sabr_volatility(
+    return unsafe_sabr_volatility(
         strike + shift,
         forward + shift,
         expiry_time,
@@ -261,7 +261,7 @@ def sabr_volatility(
         f"expiry time must be non-negative: {expiry_time} not allowed",
     )
     validate_sabr_parameters(alpha, beta, nu, rho)
-    return _unsafe_sabr_volatility(
+    return unsafe_sabr_volatility(
         strike, forward, expiry_time, alpha, beta, nu, rho, volatility_type
     )
 
@@ -324,6 +324,225 @@ def shifted_sabr_volatility(
         f"expiry time must be non-negative: {expiry_time} not allowed",
     )
     validate_sabr_parameters(alpha, beta, nu, rho)
-    return _unsafe_shifted_sabr_volatility(
+    return unsafe_shifted_sabr_volatility(
         strike, forward, expiry_time, alpha, beta, nu, rho, shift, volatility_type
     )
+
+
+def sabr_floch_kennedy_volatility(
+    strike: float,
+    forward: float,
+    expiry_time: float,
+    alpha: float,
+    beta: float,
+    nu: float,
+    rho: float,
+) -> float:
+    """Lognormal volatility of the expansion of Le Floc'h and Kennedy.
+
+    # C++ parity: ``sabrFlochKennedyVolatility``. As in C++ nothing is checked,
+    # and ``beta = 1`` or ``nu = 0`` gives NaN away from the forward.
+    """
+    m = div(forward, strike)
+    if not (m > 1.0025 or m < 0.9975):
+        return _floch_kennedy_near_the_forward(strike, forward, expiry_time, alpha, beta, nu, rho)
+
+    def y(k: float) -> float:
+        return div(-1.0, 1.0 - beta) * (power(forward, 1.0 - beta) - power(k, 1.0 - beta))
+
+    def d_int(k: float) -> float:
+        scaled = div(nu, alpha) * y(k)
+        root = sqrt(1.0 + div(2.0 * rho * nu, alpha) * y(k) + scaled * scaled)
+        return div(1.0, nu) * log(div(root - rho - scaled, 1.0 - rho))
+
+    def d(k: float) -> float:
+        scaled = nu * y(k)
+        return sqrt(alpha * alpha + 2.0 * alpha * rho * nu * y(k) + scaled * scaled) * power(k, beta)
+
+    integral = d_int(strike)
+    omega0 = div(log(m), integral)
+    return (
+        omega0
+        * (
+            1.0
+            + div(
+                0.25 * rho * nu * alpha * (power(strike, beta) - power(forward, beta)),
+                strike - forward,
+            )
+            * expiry_time
+        )
+        - div(omega0, integral * integral)
+        * (log(omega0) + 0.5 * log(div(forward * strike, d(forward) * d(strike))))
+        * expiry_time
+    )
+
+
+def _floch_kennedy_near_the_forward(
+    k: float,
+    f: float,
+    t: float,
+    alpha: float,
+    beta: float,
+    nu: float,
+    rho: float,
+) -> float:
+    """# C++ parity: ``SabrFlochKennedyVolatility::taylorExpansion``."""
+    f2 = f * f
+    alpha2 = alpha * alpha
+    rho2 = rho * rho
+    b1 = -1 + beta
+    b1_cubed = power(b1, 3)
+    return (
+        (
+            alpha
+            * power(f, -3 + beta)
+            * (
+                alpha2 * (b1 * b1) * power(f, 2 * beta) * t
+                + 6 * alpha * beta * nu * power(f, 1 + beta) * rho * t
+                + f2 * (24 + nu * nu * (2 - 3 * rho2) * t)
+            )
+        )
+        / 24.0
+        + div(
+            3 * alpha2 * alpha * b1_cubed * power(f, 3 * beta) * t
+            + 3 * alpha2 * b1 * (-1 + 5 * beta) * nu * power(f, 1 + 2 * beta) * rho * t
+            + nu * f2 * f * rho * (24 + nu * nu * (-4 + 3 * rho2) * t)
+            + alpha * power(f, 2 + beta) * (24 * b1 + nu * nu * (2 * b1 + 3 * (1 + beta) * rho2) * t),
+            48.0 * f2 * f2,
+        )
+        * (k - f)
+        + div(
+            power(f, -5 - beta)
+            * (
+                alpha2 * alpha2 * b1_cubed * (-209 + 119 * beta) * power(f, 4 * beta) * t
+                + 30
+                * alpha2
+                * alpha
+                * b1
+                * (9 + beta * (-37 + 18 * beta))
+                * nu
+                * power(f, 1 + 3 * beta)
+                * rho
+                * t
+                - 30
+                * alpha
+                * nu
+                * power(f, 3 + beta)
+                * rho
+                * (24 + nu * nu * (-4 * (1 + beta) + 3 * (1 + 2 * beta) * rho2) * t)
+                + 10
+                * alpha2
+                * power(f, 2 + 2 * beta)
+                * (
+                    24 * (-4 + beta) * b1
+                    + nu * nu * (2 * b1 * (-7 + 4 * beta) + 3 * (-4 + beta * (-7 + 5 * beta)) * rho2) * t
+                )
+                + nu * nu * f2 * f2 * (480 - 720 * rho2 + nu * nu * (-64 + 75 * rho2 * (4 - 3 * rho2)) * t)
+            ),
+            2880 * alpha,
+        )
+        * (k - f)
+        * (k - f)
+    )
+
+
+def sabr_guess(
+    k_m: float,
+    vol_m: float,
+    k_0: float,
+    vol_0: float,
+    k_p: float,
+    vol_p: float,
+    forward: float,
+    expiry_time: float,
+    beta: float,
+    shift: float,
+    volatility_type: VolatilityType,
+) -> tuple[float, float, float, float]:
+    """First guess ``(alpha, beta, nu, rho)`` for a calibration, with the ``beta`` given.
+
+    # C++ parity: ``sabrGuess``, after Le Floc'h and Kennedy, "Explicit SABR
+    # Calibration through Simple Expansions".
+
+    ``k_0`` is the strike closest to the forward, ``k_m`` the one before and
+    ``k_p`` the one after it. The guess matches the volatility, the skew and the
+    curvature of these three.
+    """
+    f, b, t = forward, shift, expiry_time
+    z_m = log(div(k_m + b, f + b))
+    z_0 = log(div(k_0 + b, f + b))
+    z_p = log(div(k_p + b, f + b))
+
+    w_m = div(1.0, (z_m - z_0) * (z_m - z_p))
+    w_0 = div(1.0, (z_0 - z_m) * (z_0 - z_p))
+    w_p = div(1.0, (z_p - z_m) * (z_p - z_0))
+
+    sigma_0 = z_0 * z_p * w_m * vol_m + z_m * z_p * w_0 * vol_0 + z_m * z_0 * w_p * vol_p
+    sigma_1 = -(z_0 + z_p) * w_m * vol_m - (z_m + z_p) * w_0 * vol_0 - (z_m + z_0) * w_p * vol_p
+    sigma_2 = 2 * w_m * vol_m + 2 * w_0 * vol_0 + 2 * w_p * vol_p
+
+    if volatility_type == VolatilityType.ShiftedLognormal:
+        skew = 2 * sigma_1 + (1 - beta) * sigma_0
+        nu2 = (
+            3 * sigma_0 * sigma_2 - 0.5 * ((1 - beta) * (1 - beta)) * sigma_0 * sigma_0 + 1.5 * (skew * skew)
+        )
+        if nu2 > 0.0:
+            nu = sqrt(nu2)
+            rho = (1 / nu) * skew
+        else:
+            rho = _sign(skew)
+            nu = div(1.0, rho) * skew
+        alpha = sigma_0 * power(f + b, 1.0 - beta)
+        c1 = div((1 - beta) * (1 - beta) * t, 24 * power(f + b, 2 - 2 * beta))
+    elif volatility_type == VolatilityType.Normal:
+        inverse = div(1.0, f + b)
+        skew = 2 * sigma_1 - beta * sigma_0
+        nu2 = (inverse * inverse) * (
+            3 * sigma_0 * sigma_2
+            - 0.5 * (beta * beta + beta) * (sigma_0 * sigma_0)
+            - 3 * sigma_0 * (sigma_1 - 0.5 * beta * sigma_0)
+            + 1.5 * (skew * skew)
+        )
+        if nu2 > 0.0:
+            nu = sqrt(nu2)
+            rho = div(1.0, nu * (f + b)) * skew
+        else:
+            rho = _sign(inverse * skew)
+            nu = div(1.0, rho * (f + b)) * skew
+        alpha = sigma_0 * power(f + b, -beta)
+        c1 = div((beta * beta - 2 * beta) * t, 24 * power(f + b, 2 - 2 * beta))
+    else:
+        qassert.fail(f"unknown volatility type: {volatility_type}")
+
+    c2 = div(rho * beta * nu * t, 4 * power(f + b, 1 - beta))
+    c3 = 1 + ((2 - 3 * rho * rho) / 24) * nu * nu * t
+    root = _smallest_positive_root(c1, c2, c3, -alpha)
+    return (alpha if root is None else root), beta, nu, rho
+
+
+def _smallest_positive_root(c1: float, c2: float, c3: float, c4: float) -> float | None:
+    r1, r2, r3 = cubic_roots(c1, c2, c3, c4)
+    if r1 > 0.0:
+        return r1
+    # without a third root, C++ looks at the first one only
+    if not r3 > 0.0:
+        return None
+    return r2 if r2 > 0.0 else r3
+
+
+def _sign(x: float) -> float:
+    return 1.0 if x > 0.0 else -1.0 if x < 0.0 else 0.0
+
+
+__all__ = [
+    "sabr_floch_kennedy_volatility",
+    "sabr_guess",
+    "sabr_normal_volatility",
+    "sabr_volatility",
+    "shifted_sabr_volatility",
+    "unsafe_sabr_lognormal_volatility",
+    "unsafe_sabr_normal_volatility",
+    "unsafe_sabr_volatility",
+    "unsafe_shifted_sabr_volatility",
+    "validate_sabr_parameters",
+]
