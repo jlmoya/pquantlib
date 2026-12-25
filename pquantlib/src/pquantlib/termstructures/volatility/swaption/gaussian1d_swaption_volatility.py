@@ -19,18 +19,6 @@ The C++ smile section catches all exceptions and returns ``0.0`` on
 inversion failure (gaussian1dsmilesection.cpp:97-107). PQuantLib
 mirrors that defensive behavior — calibration loops can tolerate a
 0 vol at pathological strikes without halting.
-
-## Divergence from C++
-
-- C++ defaults its ``swaptionEngine`` argument to
-  ``Gaussian1dSwaptionEngine(model, 64, 7.0, true, false)``
-  (gaussian1dswaptionvolatility.hpp:44). PQuantLib requires the engine to be
-  passed explicitly, so the call site is always visible. An earlier revision
-  justified this by saying PQuantLib "doesn't carry
-  ``Gaussian1dSwaptionEngine`` in this cluster (a deferred Phase-10
-  carve-out)"; that stopped being true —
-  ``pquantlib/src/pquantlib/pricingengines/swaption/gaussian1d_swaption_engine.py``
-  has it — so the only remaining difference is the explicit argument.
 """
 
 from __future__ import annotations
@@ -120,11 +108,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
     # ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}
     # (v1.42.1).
 
-    The constructor signature mirrors C++ but takes the engine
-    argument explicitly (the C++ default
-    ``Gaussian1dSwaptionEngine(model, 64, 7.0, ...)`` is deferred —
-    L10-B carve-out). The volatility surface returns Black-implied vol
-    backed out of the swaption NPV from the engine.
+    The volatilities are those behind the prices of ``swaption_engine``, or of the model without one.
 
     Common usage in calibration:
 
@@ -140,7 +124,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
         swap_index_base: SwapIndex,
         day_counter: DayCounter,
         model: Gaussian1dModel,
-        swaption_engine: PricingEngine,
+        swaption_engine: PricingEngine | None = None,
     ) -> None:
         # C++ parity: gaussian1dswaptionvolatility.cpp:27-36.
         super().__init__(
@@ -151,7 +135,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
         )
         self._swap_index_base: SwapIndex = swap_index_base
         self._model: Gaussian1dModel = model
-        self._engine: PricingEngine = swaption_engine
+        self._engine: PricingEngine | None = swaption_engine
         # C++ parity: gaussian1dswaptionvolatility.hpp:68 — 100 Years.
         self._max_swap_tenor: Period = Period(100, TimeUnit.Years)
 
@@ -181,56 +165,20 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
         # ShiftedLognormal (the Black formula's lognormal branch).
         return VolatilityType.ShiftedLognormal
 
-    def smile_section(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self,
-        option_expiry: Period | Date | float,
-        swap_tenor: Period | float,
-        extrapolate: bool = False,
-    ) -> Gaussian1dSmileSection:
-        """Build a smile section at ``(fixing_date, tenor)``.
-
-        # C++ parity: gaussian1dswaptionvolatility.cpp:38-43 —
-        # ``swapIndexBase_->clone(tenor)``.
-        #
-        # An earlier revision ignored ``swap_tenor`` entirely, on the grounds
-        # that SwapIndex had no tenor-clone overload. It didn't, but the
-        # consequence was that asking for a 10y-tenor smile silently returned
-        # the base index's tenor. ``SwapIndex.clone_with_tenor`` now exists;
-        # a Period tenor is honoured, and a bare Time is rejected rather than
-        # quietly dropped (there is no Time -> Period inverse here).
-        """
-        _ = extrapolate
-        # Convert option_expiry to a fixing Date.
-        from pquantlib.time.date import Date as _Date  # noqa: PLC0415
-
-        if isinstance(option_expiry, Period):
-            fixing_date = self.option_date_from_tenor(option_expiry)
-        elif isinstance(option_expiry, _Date):
-            fixing_date = option_expiry
-        else:
-            # Time-overload: not used by the model callers; raise to
-            # surface incorrect usage.
-            raise TypeError(
-                "Gaussian1dSwaptionVolatility.smile_section requires a "
-                "Date or Period option_expiry; time-Float overload not "
-                "supported."
-            )
-        if isinstance(swap_tenor, Period):
-            swap_index = self._swap_index_base.clone_with_tenor(swap_tenor)
-        else:
-            raise TypeError(
-                "Gaussian1dSwaptionVolatility.smile_section requires a Period "
-                "swap_tenor; a bare time cannot be turned back into a tenor."
-            )
+    def smile_section_at_date(self, option_date: Date, swap_tenor: Period) -> Gaussian1dSmileSection:
+        """# C++ parity: gaussian1dswaptionvolatility.cpp:38-43."""
         return Gaussian1dSmileSection(
-            fixing_date=fixing_date,
-            swap_index=swap_index,
+            fixing_date=option_date,
+            swap_index=self._swap_index_base.clone_with_tenor(swap_tenor),
             model=self._model,
             day_counter=self.day_counter(),
             engine=self._engine,
         )
 
-    def _smile_section_from_times(
+    def _volatility_at_date(self, option_date: Date, swap_tenor: Period, strike: float) -> float:
+        return self.smile_section_at_date(option_date, swap_tenor).volatility(strike)
+
+    def smile_section_impl(
         self, option_time: float, swap_length: float
     ) -> Gaussian1dSmileSection:
         """Smile section addressed by (time, time) rather than (date, tenor).
@@ -247,15 +195,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
         #                  Months);
         #     d = indexBase_->fixingCalendar().adjust(d);
         #
-        # The ``365.25 * optionTime`` expression is only the SOLVER'S GUESS,
-        # not the answer. An earlier revision used it directly as the date, on
-        # the reasoning that PQuantLib "dispatches by Date, so no inversion is
-        # needed". Under Actual/365Fixed the true root is
-        # ``ref + 365 * optionTime``, so the guess is off by one day at
-        # optionTime = 4 and by five days at optionTime = 20 — pinned per day
-        # counter in tests/termstructures/volatility/swaption/
-        # test_gaussian1d_date_helper.py against
-        # migration-harness/references/v143/ts/datehelper.json.
+        # ``365.25 * optionTime`` is only the guess of the solver.
         """
         from pquantlib.time.date import Date as _Date  # noqa: PLC0415
 
@@ -269,7 +209,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
         tenor_months = int(ClosestRounding(0)(swap_length * 12.0))
         tenor = Period(tenor_months, TimeUnit.Months)
         d = self._swap_index_base.fixing_calendar().adjust(d)
-        return self.smile_section(d, tenor)
+        return self.smile_section_at_date(d, tenor)
 
     def _volatility_impl(
         self,
@@ -281,8 +221,8 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
 
         # C++ parity: ``volatilityImpl(Time, Time, Rate)``
         # (gaussian1dswaptionvolatility.cpp:67-71) — the smile section from
-        # :meth:`_smile_section_from_times`, evaluated at ``strike``.
+        # :meth:`smile_section_impl`, evaluated at ``strike``.
         """
-        return self._smile_section_from_times(
+        return self.smile_section_impl(
             option_time, swap_length
         ).volatility(strike)

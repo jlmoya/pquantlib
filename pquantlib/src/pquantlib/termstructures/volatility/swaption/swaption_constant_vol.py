@@ -11,6 +11,7 @@ import math
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
     SwaptionVolatilityStructure,
 )
@@ -75,8 +76,27 @@ class ConstantSwaptionVolatility(SwaptionVolatilityStructure):
         return self._volatility.value()
 
     def _shift_impl(self, option_time: float, swap_length: float) -> float:
-        _ = option_time, swap_length
+        super()._shift_impl(option_time, swap_length)  # as in C++ only for the check
         return self._shift
+
+    def smile_section_impl(self, option_time: float, swap_length: float) -> FlatSmileSection:
+        return FlatSmileSection(
+            volatility=self._volatility.value(),
+            exercise_time=option_time,
+            day_counter=self.day_counter(),
+            volatility_type=self._volatility_type,
+            shift=self._shift,
+        )
+
+    def smile_section_at_date(self, option_date: Date, swap_tenor: Period) -> FlatSmileSection:
+        return FlatSmileSection(
+            volatility=self._volatility.value(),
+            exercise_date=option_date,
+            day_counter=self.day_counter(),
+            reference_date=self.reference_date(),
+            volatility_type=self._volatility_type,
+            shift=self._shift,
+        )
 
 
 # Backwards-compatible alias: this class shipped as ``SwaptionConstantVolatility``

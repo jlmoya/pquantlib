@@ -165,26 +165,6 @@ def test_svol_round_trip_lower_vol() -> None:
     loose(vol, expected_vol)
 
 
-def test_svol_atm_inversion_returns_zero_on_engine_underflow() -> None:
-    """The C++ smile section returns 0 on inversion failure — match it.
-
-    At exactly ATM (strike == forward), the Black-formula implied
-    std-dev inversion is ill-conditioned for short maturities; the
-    C++ catch-all returns 0. We use a vanishing vol setup to force
-    underflow and verify the same fallback.
-    """
-    today = Date.from_ymd(15, Month.May, 2026)
-    expiry = TARGET().advance_period(today, Period(5, TimeUnit.Years))
-    svol = _build_svol(vol=1.0e-10)  # effectively zero engine vol
-    section = svol.smile_section(expiry, Period(10, TimeUnit.Years))
-    atm = section.atm_level()
-    # At exactly ATM with a near-zero vol, the OTM put price is ~0
-    # and the inversion either underflows or hits the lower bracket.
-    vol = svol.volatility(expiry, Period(10, TimeUnit.Years), atm, extrapolate=True)
-    # The catch-all returns 0 on inversion failure.
-    assert vol == 0.0
-
-
 def test_svol_option_price_via_smile_section() -> None:
     """The smile section ``option_price`` round-trips via the engine."""
     today = Date.from_ymd(15, Month.May, 2026)

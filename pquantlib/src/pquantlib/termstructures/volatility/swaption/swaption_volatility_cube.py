@@ -204,32 +204,6 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
     ) -> SmileSection:
         """Subclass: return the SmileSection at ``(option_time, swap_length)``."""
 
-    def smile_section(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self,
-        option_expiry: Period | Date | float,
-        swap_tenor: Period | float,
-        extrapolate: bool = False,
-    ) -> SmileSection:
-        """Return the smile section at ``(option_expiry, swap_tenor)``.
-
-        # C++ parity: SwaptionVolatilityStructure::smileSection (lifted
-        # via the ``using ::smileSection;`` declaration in the cube
-        # header).
-        """
-        self.check_swap_tenor(swap_tenor, extrapolate)
-        if isinstance(option_expiry, Period):
-            option_expiry = self.option_date_from_tenor(option_expiry)
-        if isinstance(option_expiry, Date):
-            self.check_range(option_expiry, extrapolate)
-            t = self.time_from_reference(option_expiry)
-        else:
-            self.check_time_range(option_expiry, extrapolate)
-            t = float(option_expiry)
-        length = (
-            self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
-        )
-        return self.smile_section_impl(t, length)
-
     # --- volatility dispatch -----------------------------------------------
 
     def _volatility_impl(
@@ -237,6 +211,9 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
     ) -> float:
         # C++ parity: SwaptionVolatilityCube::volatilityImpl
         return self.smile_section_impl(option_time, swap_length).volatility(strike)
+
+    def _volatility_at_date(self, option_date: Date, swap_tenor: Period, strike: float) -> float:
+        return self.smile_section_at_date(option_date, swap_tenor).volatility(strike)
 
     def _shift_impl(self, option_time: float, swap_length: float) -> float:
         # C++ parity: SwaptionVolatilityCube::shiftImpl

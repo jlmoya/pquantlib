@@ -1,4 +1,4 @@
-"""Tests for SwaptionVolatilityCube + Sabr / Interpolated subclasses (L9-C)."""
+"""Tests for SwaptionVolatilityCube + the SABR subclass (L9-C)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,6 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
-from pquantlib.termstructures.volatility.swaption.interpolated_swaption_volatility_cube import (
-    InterpolatedSwaptionVolatilityCube,
-)
 from pquantlib.termstructures.volatility.swaption.sabr_swaption_volatility_cube import (
     SabrSwaptionVolatilityCube,
 )
@@ -225,47 +222,6 @@ def test_sabr_swaption_vol_cube_recalibrate_idempotent_for_static_quotes() -> No
     tolerance.exact(beta0, beta1)
     tolerance.loose(nu0, nu1)
     tolerance.loose(rho0, rho1)
-
-
-# --- InterpolatedSwaptionVolatilityCube --------------------------------
-
-
-def test_interpolated_swaption_vol_cube_constructs() -> None:
-    atm = _atm_matrix()
-    cube = InterpolatedSwaptionVolatilityCube(
-        atm_vol_structure=atm,
-        option_tenors=_OPTION_TENORS,
-        swap_tenors=_SWAP_TENORS,
-        strike_spreads=_STRIKE_SPREADS,
-        vol_spreads=_vol_spreads(),
-        swap_index_base=_FakeSwapIndex(Period(5, TimeUnit.Years), _FORWARD),
-        short_swap_index_base=_FakeSwapIndex(Period(1, TimeUnit.Years), _FORWARD),
-    )
-    assert cube.strike_spreads() == _STRIKE_SPREADS
-
-
-def test_interpolated_swaption_vol_cube_spread_vol_inspector() -> None:
-    atm = _atm_matrix()
-    cube = InterpolatedSwaptionVolatilityCube(
-        atm_vol_structure=atm,
-        option_tenors=_OPTION_TENORS,
-        swap_tenors=_SWAP_TENORS,
-        strike_spreads=_STRIKE_SPREADS,
-        vol_spreads=_vol_spreads(),
-        swap_index_base=_FakeSwapIndex(Period(5, TimeUnit.Years), _FORWARD),
-        short_swap_index_base=_FakeSwapIndex(Period(1, TimeUnit.Years), _FORWARD),
-    )
-    # spread_vol(j, k, i) should equal the input quote at that cell.
-    s00_3 = cube.spread_vol(0, 0, 3)  # 4th strike spread (+50bp)
-    expected_v = sabr_volatility(
-        _FORWARD + _STRIKE_SPREADS[3], _FORWARD, _SLICE["expiry"],
-        _SLICE["alpha"], _SLICE["beta"], _SLICE["nu"], _SLICE["rho"],
-    )
-    atm_vol = sabr_volatility(
-        _FORWARD, _FORWARD, _SLICE["expiry"],
-        _SLICE["alpha"], _SLICE["beta"], _SLICE["nu"], _SLICE["rho"],
-    )
-    tolerance.tight(s00_3, expected_v - atm_vol)
 
 
 # --- SwaptionVolatilityCube base sanity checks ------------------------
