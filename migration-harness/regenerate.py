@@ -90,6 +90,7 @@ def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float
 
 def for_linux(rel: str, text: str, references: Path) -> str | None:
     """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
+    text = text.replace("-nan", "nan")  # in messages: only the C library of Linux prints the sign of a NaN
     mac = references / rel
     if rel in NOT_FOR_LINUX or not mac.exists():
         return None
