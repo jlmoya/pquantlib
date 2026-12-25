@@ -1069,14 +1069,12 @@ class ConvexMonotoneInterpolation(Interpolation):
     def _derivative(self, x: float) -> float:
         del x
         # C++ ``QL_FAIL`` (convexmonotoneinterpolation.hpp:216-218).
-        raise NotImplementedError("Convex-monotone spline derivative not implemented")
+        qassert.fail("Convex-monotone spline derivative not implemented")
 
     def _second_derivative(self, x: float) -> float:
         del x
         # C++ ``QL_FAIL`` (convexmonotoneinterpolation.hpp:219-222).
-        raise NotImplementedError(
-            "Convex-monotone spline second derivative not implemented"
-        )
+        qassert.fail("Convex-monotone spline second derivative not implemented")
 
     @property
     def quadraticity(self) -> float:

@@ -47,28 +47,12 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import divide
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
 from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.matrixutilities.qr_decomposition import qr_solve
 
 _DEFAULT_INV_PREC: float = 1.0e-10
-
-
-def _ieee_divide(numerator: float, denominator: float) -> float:
-    """``numerator / denominator`` with C++/IEEE-754 semantics at zero.
-
-    C++ evaluates ``res / gammaFunc(X)`` as a plain double division, so a
-    compactly-supported kernel evaluated where *every* node is out of support
-    gives ``0.0 / 0.0 == nan`` (and a non-zero numerator would give a signed
-    infinity). Python raises ``ZeroDivisionError`` instead, so the IEEE result
-    is spelled out. This is reachable: the C++ test-suite's Epanechnikov
-    kernel on a grid spaced by 10 has no support at all between the x pillars.
-    """
-    if denominator == 0.0:
-        if numerator == 0.0:
-            return math.nan
-        return math.copysign(math.inf, numerator)
-    return numerator / denominator
 
 
 class KernelInterpolation2D(Interpolation2D):
@@ -108,6 +92,11 @@ class KernelInterpolation2D(Interpolation2D):
 
     # ----- construction ---------------------------------------------------
 
+    def _check_sizes(self, xs: Array, ys: Array, z: Matrix) -> None:
+        # the rows of C++ are the columns here
+        qassert.require(z.shape[1] == xs.shape[0], "Z value matrix has wrong number of rows")
+        qassert.require(z.shape[0] == ys.shape[0], "Z value matrix has wrong number of columns")
+
     def set_inverse_result_precision(self, inv_prec: float) -> None:
         """Set the post-solve residual bound used by the *next* :meth:`update`.
 
@@ -140,7 +129,7 @@ class KernelInterpolation2D(Interpolation2D):
                 xk1 = float(ys[j])
                 # C++ computes ``1/gammaFunc(Xk)`` as a raw double division;
                 # see the 1-D class for why that matters.
-                tmp = _ieee_divide(1.0, self._gamma(xk0, xk1))
+                tmp = divide(1.0, self._gamma(xk0, xk1))
                 col = 0
                 for j_m in range(self._y_size):
                     for i_m in range(self._x_size):
@@ -173,7 +162,7 @@ class KernelInterpolation2D(Interpolation2D):
                     x, y, float(self._xs[i]), float(self._ys[j])
                 )
                 cnt += 1
-        return _ieee_divide(res, self._gamma(x, y))
+        return divide(res, self._gamma(x, y))
 
     # ----- inspectors (not in C++: the Impl members are private there) ----
 

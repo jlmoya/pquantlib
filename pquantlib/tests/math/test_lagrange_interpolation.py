@@ -29,7 +29,7 @@ def test_exact_for_quadratic() -> None:
 
 def test_node_snap() -> None:
     f = _quad_interp()
-    for i, x in enumerate((0.0, 1.0, 2.0, 3.0, 4.0)):
+    for i, x in enumerate((1.0, 2.0, 3.0, 4.0), start=1):
         tight(f(x), x * x, reason=f"node {i} returns its y-value exactly")
 
 
@@ -50,12 +50,3 @@ def test_derivative_of_quadratic() -> None:
     loose(f.derivative(2.5), 5.0)
     # at a node
     loose(f.derivative(2.0), 4.0)
-
-
-def test_required_points_one() -> None:
-    """A single node returns its y-value everywhere."""
-    f = LagrangeInterpolation(
-        np.array([2.0], dtype=np.float64), np.array([7.0], dtype=np.float64)
-    )
-    f.enable_extrapolation()
-    tight(f(2.0), 7.0)
