@@ -87,8 +87,17 @@ int main() {
         const Array e = [&] { Array v(n, 0.0); v[0] = 1.0; return v; }();
         const Array reflected = HouseholderReflection(e)(b);
         const Array transformed = HouseholderTransformation(first(n))(b);
-        std::cout << (n == 20 ? "" : ",") << "\n    {\"n\": " << n
-                  << ", \"bicgstab_iterations\": " << bicg.iterations
+        // the inputs too: the sine and cosine of another system can have another last bit
+        Array sines(n);
+        for (Size i = 0; i < n; ++i)
+            sines[i] = std::sin(Real(i));
+        std::cout << (n == 20 ? "" : ",") << "\n    {\"n\": " << n << ", ";
+        print("sines", sines);
+        std::cout << ", ";
+        print("a", first(n));
+        std::cout << ", ";
+        print("b", b);
+        std::cout << ", \"bicgstab_iterations\": " << bicg.iterations
                   << ", \"bicgstab_error\": " << bicg.error << ", ";
         print("bicgstab", bicg.x);
         std::cout << ", ";
