@@ -22,6 +22,14 @@ def exp(x: float) -> float:
         return math.inf
 
 
+def cosh(x: float) -> float:
+    """``std::cosh``."""
+    try:
+        return math.cosh(x)
+    except OverflowError:
+        return math.inf
+
+
 def power(base: float, exponent: float) -> float:
     """``std::pow``."""
     try:
@@ -52,4 +60,4 @@ def asin(x: float) -> float:
     return math.asin(x) if -1.0 <= x <= 1.0 else math.nan
 
 
-__all__ = ["asin", "divide", "exp", "log", "power", "sqrt"]
+__all__ = ["asin", "cosh", "divide", "exp", "log", "power", "sqrt"]

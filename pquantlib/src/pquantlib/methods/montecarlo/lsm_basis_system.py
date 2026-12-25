@@ -1,68 +1,31 @@
-"""LsmBasisSystem — polynomial basis for Longstaff-Schwartz regression.
+"""LsmBasisSystem: polynomial basis for the Longstaff-Schwartz regression.
 
-# C++ parity: ql/methods/montecarlo/lsmbasissystem.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/methods/montecarlo/lsmbasissystem.{hpp,cpp} (v1.43).
 
-C++ ships seven polynomial families via a ``PolynomialType`` enum and
-delegates evaluation to ``GaussianOrthogonalPolynomial::weightedValue
-(n, x) = sqrt(w(x)) * value(n, x)`` for the non-monomial cases —
-where ``w(x)`` is the orthogonality weight and ``value(n, x)`` is the
-three-term recurrence ``value(n, x) = (x - alpha(n-1)) * value(n-1, x)
-- beta(n-1) * value(n-2, x)`` rooted at ``value(0) = 1`` and
-``value(1) = x - alpha(0)``.
-
-The C++ ``AmericanPathPricer`` constructor restricts the allowed set
-to ``Monomial / Laguerre / Hermite / Hyperbolic / Chebyshev2nd``. The
-Python port:
-
-* Implements ``Monomial / Laguerre / Hermite / Chebyshev2nd`` (the
-  four allowed types whose orthogonality weights have closed-form
-  expressions in stdlib).
-* Defers ``Hyperbolic`` (Gauss-Hyperbolic recurrence with custom
-  ``w(x) = 1 / cosh(x)``) and ``Legendre / Chebyshev`` (1st-kind) —
-  documented as Phase 6 carve-outs in ``phase6-l6-A-design.md``.
-
-The recurrence coefficients ``alpha(i)`` / ``beta(i)`` and the
-weights ``w(x)`` are ported directly from the C++ implementations in
-``ql/math/integrals/gaussianorthogonalpolynomial.cpp``:
-
-* **Laguerre (s=0):**  ``alpha(i) = 2i+1``, ``beta(i) = i^2``,
-  ``w(x) = exp(-x)``.
-* **Hermite (mu=0):** ``alpha(i) = 0``, ``beta(i) = i // 2`` (rounding
-  via the C++ ``i % 2 ? i/2.0 + mu : i/2.0`` formula with mu=0),
-  ``w(x) = exp(-x^2)``.
-* **Chebyshev2nd (Gauss-Jacobi(alpha=0.5, beta=0.5)):**
-  ``w(x) = (1-x)^0.5 (1+x)^0.5 = sqrt(1-x^2)``,
-  recurrence per Gauss-Jacobi alpha(i) / beta(i) formulas with
-  ``alpha=beta=0.5`` (so the symmetric branch: alpha(i)=0,
-  beta(i) per Jacobi formula). See the C++ code for the explicit
-  expressions.
-
-The ``LsmBasisSystem`` class exposes the same two static-factory
-methods as the C++ original:
-
-* ``LsmBasisSystem.path_basis_system(order, polynomial_type)`` returns
-  ``order+1`` callables ``Real -> Real`` (basis functions of orders
-  0 through ``order``).
-* ``LsmBasisSystem.multi_path_basis_system(dim, order, polynomial_type)``
-  returns a list of ``ndarray -> Real`` callables (products of single-
-  variable basis functions, indexed by multi-orders summing to at
-  most ``order``).
-
-The multi-dimensional construction mirrors the C++ tuple-generation
-loop (``next_order_tuples``) bit-for-bit: at each order ``i`` we
-generate the multi-orders ``(o_1, ..., o_dim)`` with
-``sum(o_k) == i`` and emit ``product(basis[o_k](x_k) for k)``.
+Besides the monomials there are the six families of
+:mod:`~pquantlib.math.integrals.gaussian_orthogonal_polynomial`, each multiplied by the square root of its weight. Outside
+of the interval where the weight is defined the values are infinite or NaN, as in C++.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from enum import IntEnum
+from typing import Final
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.integrals.gaussian_orthogonal_polynomial import (
+    GaussChebyshev2ndPolynomial,
+    GaussChebyshevPolynomial,
+    GaussHermitePolynomial,
+    GaussHyperbolicPolynomial,
+    GaussLaguerrePolynomial,
+    GaussLegendrePolynomial,
+    OrthogonalPolynomialBase,
+)
 
 
 class PolynomialType(IntEnum):
@@ -80,131 +43,14 @@ class PolynomialType(IntEnum):
     Chebyshev2nd = 6
 
 
-# --- recurrence coefficients for the four supported families -----------------
-# Mirrors GaussianOrthogonalPolynomial::value(n, x) form:
-#   value(n, x) = (x - alpha(n-1)) * value(n-1, x)  -  beta(n-1) * value(n-2, x)
-# rooted at value(0) = 1, value(1) = x - alpha(0).
-# weightedValue(n, x) = sqrt(w(x)) * value(n, x).
-
-
-def _laguerre_alpha(i: int) -> float:
-    # C++ parity: GaussLaguerrePolynomial::alpha (with s_=0).
-    return 2.0 * i + 1.0
-
-
-def _laguerre_beta(i: int) -> float:
-    # C++ parity: GaussLaguerrePolynomial::beta (with s_=0).
-    return float(i * i)
-
-
-def _laguerre_w(x: float) -> float:
-    # C++ parity: GaussLaguerrePolynomial::w (with s_=0): x^s * exp(-x) = exp(-x).
-    return float(np.exp(-x))
-
-
-def _hermite_alpha(i: int) -> float:
-    # C++ parity: GaussHermitePolynomial::alpha (with mu_=0): always 0.
-    _ = i  # unused but kept for signature parity
-    return 0.0
-
-
-def _hermite_beta(i: int) -> float:
-    # C++ parity: GaussHermitePolynomial::beta (with mu_=0):
-    #   (i % 2) != 0 ? i/2.0 + mu : i/2.0
-    # NOTE: C++ ``i / 2.0`` is floating-point division (e.g. 1/2.0 = 0.5),
-    # not integer truncation. So for mu=0 the formula reduces to
-    # ``i / 2.0`` for all i. Using float division to mirror.
-    return i / 2.0
-
-
-def _hermite_w(x: float) -> float:
-    # C++ parity: GaussHermitePolynomial::w (with mu_=0):
-    #   |x|^(2*mu) * exp(-x^2) = exp(-x^2).
-    return float(np.exp(-x * x))
-
-
-def _jacobi_alpha(i: int, a: float, b: float) -> float:
-    # C++ parity: GaussJacobiPolynomial::alpha.
-    num = b * b - a * a
-    denom = (2.0 * i + a + b) * (2.0 * i + a + b + 2.0)
-    if abs(denom) < 1e-16:
-        # l'Hopital branch (C++ check)
-        # Should not trip for the cases we care about.
-        num = 2.0 * b
-        denom = 2.0 * (2.0 * i + a + b + 1.0)
-    return num / denom
-
-
-def _jacobi_beta(i: int, a: float, b: float) -> float:
-    # C++ parity: GaussJacobiPolynomial::beta.
-    num = 4.0 * i * (i + a) * (i + b) * (i + a + b)
-    s = 2.0 * i + a + b
-    denom = (s * s) * (s * s - 1.0)
-    if abs(denom) < 1e-16:
-        # l'Hopital branch (mirrors C++ default arg sequence).
-        num = 4.0 * i * (i + b) * (2.0 * i + 2.0 * a + b)
-        denom = 2.0 * (2.0 * i + a + b)
-        denom = denom * (denom - 1.0)
-    return num / denom
-
-
-def _chebyshev2nd_alpha(i: int) -> float:
-    # GaussChebyshev2ndPolynomial is GaussJacobiPolynomial(0.5, 0.5).
-    return _jacobi_alpha(i, 0.5, 0.5)
-
-
-def _chebyshev2nd_beta(i: int) -> float:
-    return _jacobi_beta(i, 0.5, 0.5)
-
-
-def _chebyshev2nd_w(x: float) -> float:
-    # C++ parity: GaussJacobiPolynomial::w with alpha=0.5, beta=0.5:
-    #   (1-x)^0.5 * (1+x)^0.5 = sqrt(1 - x^2).
-    return float(np.sqrt(max(1.0 - x * x, 0.0)))
-
-
-def _value(n: int, x: float, alpha_fn: Callable[[int], float], beta_fn: Callable[[int], float]) -> float:
-    """Three-term recurrence value of the orthogonal polynomial at ``x``.
-
-    # C++ parity: ``GaussianOrthogonalPolynomial::value(n, x)``
-    # (gaussianorthogonalpolynomial.cpp:32-42).
-    """
-    if n == 0:
-        return 1.0
-    if n == 1:
-        return x - alpha_fn(0)
-    prev2 = 1.0
-    prev1 = x - alpha_fn(0)
-    for k in range(1, n):
-        cur = (x - alpha_fn(k)) * prev1 - beta_fn(k) * prev2
-        prev2 = prev1
-        prev1 = cur
-    return prev1
-
-
-def _weighted_value_factory(
-    polynomial_type: PolynomialType,
-) -> Callable[[int, float], float]:
-    """Return ``f(n, x) = weightedValue(n, x)`` for the given family.
-
-    # C++ parity: ``GaussianOrthogonalPolynomial::weightedValue(n, x)``
-    # (gaussianorthogonalpolynomial.cpp:44-46).
-    """
-    if polynomial_type == PolynomialType.Laguerre:
-        a, b, w = _laguerre_alpha, _laguerre_beta, _laguerre_w
-    elif polynomial_type == PolynomialType.Hermite:
-        a, b, w = _hermite_alpha, _hermite_beta, _hermite_w
-    elif polynomial_type == PolynomialType.Chebyshev2nd:
-        a, b, w = _chebyshev2nd_alpha, _chebyshev2nd_beta, _chebyshev2nd_w
-    else:
-        raise NotImplementedError(
-            f"weighted value not implemented for {polynomial_type}"
-        )
-
-    def fn(n: int, x: float) -> float:
-        return float(np.sqrt(w(x))) * _value(n, x, a, b)
-
-    return fn
+_POLYNOMIALS: Final[dict[PolynomialType, type[OrthogonalPolynomialBase]]] = {
+    PolynomialType.Laguerre: GaussLaguerrePolynomial,
+    PolynomialType.Hermite: GaussHermitePolynomial,
+    PolynomialType.Hyperbolic: GaussHyperbolicPolynomial,
+    PolynomialType.Legendre: GaussLegendrePolynomial,
+    PolynomialType.Chebyshev: GaussChebyshevPolynomial,
+    PolynomialType.Chebyshev2nd: GaussChebyshev2ndPolynomial,
+}
 
 
 def _make_monomial(order: int) -> Callable[[float], float]:
@@ -220,14 +66,11 @@ def _make_monomial(order: int) -> Callable[[float], float]:
     return fn
 
 
-def _make_weighted(
-    polynomial_type: PolynomialType, order: int
-) -> Callable[[float], float]:
-    """Return ``x -> weightedValue(order, x)`` for one polynomial family."""
-    wv = _weighted_value_factory(polynomial_type)
+def _make_weighted(polynomial: OrthogonalPolynomialBase, order: int) -> Callable[[float], float]:
+    """Return ``x -> weightedValue(order, x)`` of ``polynomial``."""
 
     def fn(x: float) -> float:
-        return wv(order, x)
+        return polynomial.weighted_value(order, x)
 
     return fn
 
@@ -272,26 +115,15 @@ class LsmBasisSystem:
 
         # C++ parity: ``LsmBasisSystem::pathBasisSystem`` (lsmbasissystem.cpp:109-157).
 
-        Each callable evaluates basis function of order ``i`` (for
-        ``i in 0..order``) at the given point. For ``Monomial`` this
-        is ``x -> x^i``; for the orthogonal families it is the
-        weighted value ``sqrt(w(x)) * value(i, x)`` using the C++
-        recurrence coefficients.
+        For ``Monomial`` they are ``x -> x^i``, for the other families
+        ``sqrt(w(x)) * value(i, x)``.
         """
         qassert.require(order >= 0, "order must be nonneg")
         if polynomial_type == PolynomialType.Monomial:
             return [_make_monomial(i) for i in range(order + 1)]
-        if polynomial_type in (
-            PolynomialType.Laguerre,
-            PolynomialType.Hermite,
-            PolynomialType.Chebyshev2nd,
-        ):
-            return [_make_weighted(polynomial_type, i) for i in range(order + 1)]
-        # Hyperbolic / Legendre / Chebyshev (1st-kind) — Phase 6 carve-outs.
-        raise NotImplementedError(
-            f"polynomial type {polynomial_type.name} not ported "
-            "(see docs/migration/phase6-l6-A-design.md)"
-        )
+        qassert.require(polynomial_type in _POLYNOMIALS, "unknown regression type")
+        polynomial = _POLYNOMIALS[polynomial_type]()
+        return [_make_weighted(polynomial, i) for i in range(order + 1)]
 
     @staticmethod
     def multi_path_basis_system(
