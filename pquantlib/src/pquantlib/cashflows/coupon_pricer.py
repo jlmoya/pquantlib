@@ -123,15 +123,18 @@ class IborCouponPricer(FloatingRateCouponPricer):
     OptionletVolatilityStructure (deferred carve-out for L2-D).
     """
 
-    def __init__(self, use_indexed_coupons: bool = False) -> None:
+    def __init__(self, use_indexed_coupons: bool | None = None) -> None:
         """Construct an IborCouponPricer.
 
-        ``use_indexed_coupons`` mirrors the C++ ``Settings`` toggle of the
-        same name. Default ``False`` (== par-coupons mode) matches the
-        C++ default. Set to ``True`` to use the index's natural fixing
-        period (== "indexed coupons").
+        ``use_indexed_coupons`` selects the index's natural fixing period
+        instead of the par-coupon one; without it ``IborCoupon.Settings`` decides.
         """
         super().__init__()
+        if use_indexed_coupons is None:
+            # Local import: the coupon module imports this one.
+            from pquantlib.cashflows.ibor_coupon import IborCoupon  # noqa: PLC0415
+
+            use_indexed_coupons = not IborCoupon.Settings().using_at_par_coupons()
         self._coupon: FloatingRateCoupon | None = None
         self._gearing: float = 1.0
         self._spread: float = 0.0
@@ -252,7 +255,7 @@ class BlackIborCouponPricer(IborCouponPricer):
     def __init__(
         self,
         caplet_vol: OptionletVolatilityStructure | None = None,
-        use_indexed_coupons: bool = False,
+        use_indexed_coupons: bool | None = None,
     ) -> None:
         super().__init__(use_indexed_coupons)
         self._caplet_vol: OptionletVolatilityStructure | None = caplet_vol

@@ -87,11 +87,11 @@ class VanillaSwap(FixedVsFloatingSwap):
         # floating leg (``IborLeg::withIndexedCoupons``). It was accepted here
         # and dropped, so ``MakeVanillaSwap().withIndexedCoupons(true)`` and
         # ``.withAtParCoupons(true)`` produced identical swaps. In this port the
-        # flag lives on the coupon pricer (see ``IborLeg.build``); C++'s
-        # ``ext::nullopt`` means "library default", which here is at-par.
+        # flag lives on the coupon pricer (see ``IborLeg.build``); without it
+        # ``IborCoupon.Settings`` decides.
         set_coupon_pricer(
             self._legs[1],
-            IborCouponPricer(use_indexed_coupons=bool(use_indexed_coupons)),
+            IborCouponPricer(use_indexed_coupons=use_indexed_coupons),
         )
         for cf in self._legs[1]:
             cf.register_with(self)

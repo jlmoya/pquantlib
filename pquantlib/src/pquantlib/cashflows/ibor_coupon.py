@@ -3,8 +3,8 @@
 # C++ parity: ql/cashflows/iborcoupon.hpp + .cpp (v1.43).
 
 Par vs indexed coupons is a property of the attached ``IborCouponPricer``
-(C++ ``useIndexedCoupons_``), exactly as in v1.43 — C++ removed the old
-``IborCoupon::Settings`` global. The default is par coupons. The per-leg
+(C++ ``useIndexedCoupons_``). A pricer built without the flag takes it from
+:class:`IborCoupon.Settings`, whose default is par coupons. The per-leg
 override is ported too: :meth:`IborLeg.with_indexed_coupons` /
 :meth:`IborLeg.with_at_par_coupons` thread the flag into the default
 ``BlackIborCouponPricer`` that :meth:`IborLeg.build` attaches, exactly as
@@ -32,6 +32,7 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -86,6 +87,25 @@ class IborCoupon(FloatingRateCoupon):
         )
         # Cache the fixing date (C++ computes once in ctor).
         self._fixing_date_cached: Date = super().fixing_date()
+
+    class Settings(Singleton):
+        """Whether pricers built from now on use par or indexed coupons, unless they are told.
+
+        # C++ parity: ``IborCoupon::Settings`` (ql/cashflows/iborcoupon.hpp:107-134).
+        """
+
+        def __init__(self) -> None:
+            if not hasattr(self, "_using_at_par_coupons"):
+                self._using_at_par_coupons: bool = True
+
+        def create_at_par_coupons(self) -> None:
+            self._using_at_par_coupons = True
+
+        def create_indexed_coupons(self) -> None:
+            self._using_at_par_coupons = False
+
+        def using_at_par_coupons(self) -> bool:
+            return self._using_at_par_coupons
 
     def ibor_index(self) -> IborIndexProtocol:
         """Narrowed accessor returning the IborIndexProtocol-typed index.
@@ -438,10 +458,7 @@ class IborLeg:
             set_coupon_pricer(
                 leg,
                 BlackIborCouponPricer(
-                    None,
-                    # C++ ``ext::nullopt`` means "use the library default",
-                    # which in this port is at-par coupons (see module docstring).
-                    use_indexed_coupons=bool(self._use_indexed_coupons),
+                    None, use_indexed_coupons=self._use_indexed_coupons
                 ),
             )
         return leg
