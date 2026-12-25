@@ -1205,3 +1205,6 @@ endforeach()
 
 add_executable(v143_credit_basket_probe v143_credit_basket/probe.cpp)
 target_link_libraries(v143_credit_basket_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_credit_piecewise_probe v143_credit_piecewise/probe.cpp)
+target_link_libraries(v143_credit_piecewise_probe PRIVATE ${QUANTLIB_LIBRARY})

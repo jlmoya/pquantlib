@@ -33,7 +33,12 @@ The algorithm (mirroring C++ ``IterativeBootstrap::initialize`` +
    ``traits.guess``, and Brent-solve ``helper.quote_error() == 0``.
 5. After each pillar solve, ``traits.update_guess(data, level, i)``
    installs the solution.
-6. Repeat until ``improvement <= accuracy``.
+6. Repeat until the values stay the same within the accuracy; with a local
+   interpolation the first pass is enough, unless a helper reads the curve
+   beyond its pillar.
+
+A bootstrapper that is kept with its curve starts from the last solution when
+the market has changed, as in C++.
 
 The interpolation is extended ONE NODE AT A TIME on the first pass
 (iterativebootstrap.hpp:296-311) and stays scoped to nodes ``0..i`` for
@@ -51,9 +56,24 @@ from typing import Any, Protocol, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
+from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
+from pquantlib.math.interpolations.forward_flat import ForwardFlatInterpolation
+from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.math.interpolations.log_interpolation import LogLinearInterpolation
 from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.math.solvers1d.finite_difference_newton_safe import FiniteDifferenceNewtonSafe
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import ordinal
+
+# C++ parity: the interpolators with ``static const bool global = false``.
+_LOCAL_INTERPOLATIONS = (
+    BackwardFlatInterpolation,
+    ForwardFlatInterpolation,
+    LinearInterpolation,
+    LogLinearInterpolation,
+)
 
 
 @runtime_checkable
@@ -183,6 +203,8 @@ class IterativeBootstrap[TS, Traits]:
         self._traits: Traits = traits
         self._accuracy: float = accuracy
         self._valid_curve: bool = False
+        self._initialized: bool = False
+        self._loop_required: bool = getattr(curve, "_interpolator", None) not in _LOCAL_INTERPOLATIONS
         # C++ parity: ``firstAliveHelper_`` / ``alive_``
         # (iterativebootstrap.hpp:118). Filled in by ``_initialize``.
         self._first_alive_helper: int = 0
@@ -249,30 +271,28 @@ class IterativeBootstrap[TS, Traits]:
             )
             max_date = max(pillar, latest_relevant_date)
 
-            # C++ additionally sets ``loopRequired_`` when a pillar precedes
-            # its latest relevant date, so a *local* interpolator still gets a
-            # second pass. This port has no single-pass exit — the convergence
-            # check in ``calculate`` always compares against the previous
-            # pass — so the loop is unconditionally run. Nothing to force.
+            # C++ parity: iterativebootstrap.hpp:204-207.
+            if pillar < latest_relevant_date:
+                self._loop_required = True
 
         # C++ parity: iterativebootstrap.hpp:213-217 — every data slot is
         # seeded with ``Traits::initialValue(ts_)``, NOT with ``guess``.
         # Only ``data[0]`` is meaningful; the rest just have to be numbers
         # the interpolator's early checks will accept.
-        data: list[float] = [traits.initial_value(curve)] * len(dates)
+        data: list[float] = list(curve.data_live()) if self._valid_curve else []
+        if len(data) != len(dates):
+            data = [traits.initial_value(curve)] * len(dates)
+            self._valid_curve = False
 
         curve.bootstrap_install_grid(dates, times, data)
         # C++ parity: iterativebootstrap.hpp:209 — ``ts_->maxDate_ = maxDate``.
         curve.set_max_date(max_date)
-
-        # Wire helpers. C++ parity: iterativebootstrap.hpp:234-245.
-        for j in range(first_alive, n):
-            self._instruments[j].set_term_structure(curve)
+        self._initialized = True
 
     # -- main entry -------------------------------------------------------
 
-    def calculate(self) -> None:
-        """Run the iterative Brent loop until convergence (or maxIterations).
+    def calculate(self, moving: bool = False) -> None:
+        """Solve for the curve; ``moving`` if its reference date follows the evaluation date.
 
         # C++ parity: ``IterativeBootstrap::calculate`` at
         # iterativebootstrap.hpp:222-389.
@@ -283,92 +303,96 @@ class IterativeBootstrap[TS, Traits]:
         curve: Any = self._curve
         traits: Any = self._traits
 
-        self._initialize(curve, traits)
+        # The dates of a curve that does not move stay as they are, even if
+        # those of its helpers have changed.
+        if not self._initialized or moving:
+            self._initialize(curve, traits)
         alive = self._alive
         first_alive = self._first_alive_helper
 
-        # Steps 3-4 — outer iteration loop.
-        # C++ parity: iterativebootstrap.hpp:257-387.
-        max_iterations = traits.max_iterations()
-        brent = Brent()
+        # C++ parity: iterativebootstrap.hpp:234-245.
+        for j in range(first_alive, len(self._instruments)):
+            helper = self._instruments[j]
+            qassert.require(
+                helper.quote().is_valid(),
+                f"{ordinal(j + 1)} instrument (maturity: {helper.maturity_date()}, "
+                f"pillar: {helper.pillar_date()}) has an invalid quote",
+            )
+            helper.set_term_structure(curve)
 
-        for iteration in range(max_iterations):
-            # Snapshot the previous pass's solved values (defensive copy).
+        max_iterations = traits.max_iterations() - 1
+        valid_data = self._valid_curve
+        iteration = 0
+        while True:
             previous_data = list(curve.data_live())
-
-            # Per-pillar inner loop. C++ parity: iterativebootstrap.hpp:266.
             for i in range(1, alive + 1):
-                instrument = self._instruments[first_alive + i - 1]
-                # Live alias — trait update writes through.
-                live_data = curve.data_live()
-                valid_data = self._valid_curve or iteration > 0
+                try:
+                    self._solve(i, valid_data)
+                except LibraryException as e:
+                    if self._valid_curve:
+                        # The last solution may be a bad guess for this one.
+                        self._valid_curve = self._initialized = False
+                        self.calculate(moving)
+                        return
+                    helper = self._instruments[first_alive + i - 1]
+                    qassert.fail(
+                        f"{ordinal(iteration + 1)} iteration: failed at {ordinal(i)} alive instrument, "
+                        f"pillar {helper.pillar_date()}, maturity {helper.maturity_date()}, "
+                        f"reference date {curve.dates()[0]}: {e}"
+                    )
 
-                # Bracket first: C++ takes min/max BEFORE the guess
-                # (iterativebootstrap.hpp:274-280) so the guess can be
-                # clamped into it.
-                min_v = traits.min_value_after(i, curve, valid_data, first_alive)
-                max_v = traits.max_value_after(i, curve, valid_data, first_alive)
-                guess = traits.guess(i, curve, valid_data, first_alive)
+            if not self._loop_required:
+                break
+            if valid_data:
+                change = max(
+                    abs(new - old) for new, old in zip(curve.data_live()[1:], previous_data[1:], strict=True)
+                )
+                if change <= self._accuracy:
+                    break
+                if iteration == max_iterations:
+                    qassert.fail(
+                        f"convergence not reached after {iteration} iterations; "
+                        f"last improvement {change:g}, required accuracy {self._accuracy:g}"
+                    )
+            valid_data = True
+            iteration += 1
+        self._valid_curve = True
 
-                # C++ parity: iterativebootstrap.hpp:289-293 — a guess outside
-                # the bracket is pulled a FIFTH of the way in, not recentred.
-                if guess >= max_v:
-                    guess = max_v - (max_v - min_v) / 5.0
-                elif guess <= min_v:
-                    guess = min_v + (max_v - min_v) / 5.0
+    def _solve(self, i: int, valid_data: bool) -> None:
+        """Find the value at pillar ``i``.
 
-                # First pass: extend interpolation one node at a time so
-                # extrapolation never reaches an unsolved pillar. The extent
-                # stays at ``i`` for the whole of this pillar's root-find —
-                # C++ only calls ``interpolation_.update()`` inside ``error``
-                # (iterativebootstrap.hpp:296-317).
-                if not valid_data:
-                    curve.refresh_interpolation_through(i)
-                    extent = i
-                else:
-                    extent = len(live_data) - 1
+        # C++ parity: the pillar loop, iterativebootstrap.hpp:266-335.
+        """
+        curve: Any = self._curve
+        traits: Any = self._traits
+        first_alive = self._first_alive_helper
+        instrument = self._instruments[first_alive + i - 1]
 
-                # The error function the Brent solver drives to zero.
-                def error_fn(
-                    x: float,
-                    i: int = i,
-                    h: BootstrapHelper[TS] = instrument,
-                    c: Any = curve,
-                    t: Any = traits,
-                    up_to: int = extent,
-                ) -> float:
-                    # Live mutation — ``data_live`` returns the curve's
-                    # internal ``_data`` list, not a defensive copy.
-                    t.update_guess(c.data_live(), x, i)
-                    c.refresh_interpolation_through(up_to)
-                    return h.quote_error()
+        min_v = traits.min_value_after(i, curve, valid_data, first_alive)
+        max_v = traits.max_value_after(i, curve, valid_data, first_alive)
+        guess = traits.guess(i, curve, valid_data, first_alive)
+        # a guess outside the bracket is pulled a FIFTH of the way in, not recentred
+        if guess >= max_v:
+            guess = max_v - (max_v - min_v) / 5.0
+        elif guess <= min_v:
+            guess = min_v + (max_v - min_v) / 5.0
 
-                root = brent.solve(error_fn, self._accuracy, guess, min_v, max_v)
-                traits.update_guess(curve.data_live(), root, i)
+        # First pass: extend the interpolation one node at a time so that
+        # extrapolation never reaches an unsolved pillar.
+        extent = len(curve.data_live()) - 1 if valid_data else i
+        if not valid_data:
+            curve.refresh_interpolation_through(i)
 
-            # Refresh the full interpolation at end of pass.
-            curve.refresh_interpolation_through(len(curve.data_live()) - 1)
+        def error(x: float) -> float:
+            # ``data_live`` is the curve's own list, not a defensive copy.
+            traits.update_guess(curve.data_live(), x, i)
+            curve.refresh_interpolation_through(extent)
+            return instrument.quote_error()
 
-            # Single-pass convergence check.
-            # For non-global interpolators (Linear / BackwardFlat / ...) one
-            # pass suffices — no convergence loop. C++ checks
-            # ``interpolator_.global()`` which is ``false`` for these.
-            # # C++ parity: iterativebootstrap.hpp:363-374.
-            # PQuantLib LinearInterpolation is not global — break after pass 1.
-            improvement = 0.0
-            cur = curve.data_live()
-            for i in range(1, alive + 1):
-                improvement = max(improvement, abs(cur[i] - previous_data[i]))
-
-            if improvement <= self._accuracy:
-                self._valid_curve = True
-                return
-
-        # If we exit the loop without convergence, raise.
-        qassert.fail(
-            f"convergence not reached after {max_iterations} iterations; "
-            f"accuracy = {self._accuracy}",
-        )
+        # C++ parity: the solver leaves its last trial in the curve, and so
+        # does this one.
+        solver = FiniteDifferenceNewtonSafe() if valid_data else Brent()
+        solver.solve(error, self._accuracy, guess, min_v, max_v)
 
 
 __all__ = [

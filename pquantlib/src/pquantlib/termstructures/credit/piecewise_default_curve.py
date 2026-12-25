@@ -1,6 +1,6 @@
 """PiecewiseDefaultCurve — bootstrap default-probability curve.
 
-# C++ parity: ql/termstructures/credit/piecewisedefaultcurve.hpp (v1.42.1).
+# C++ parity: ql/termstructures/credit/piecewisedefaultcurve.hpp (v1.43).
 
 C++ ``PiecewiseDefaultCurve<Traits, Interpolator, Bootstrap>`` is the
 core piecewise bootstrap default-probability curve. It chains
@@ -9,13 +9,11 @@ HazardRate, DefaultDensity}) with a per-trait bootstrap iterator that
 solves for one pillar at a time given a list of ``BootstrapHelper``
 instances.
 
-L9-B wires the scaffold landed in L8-B with a real
-``IterativeBootstrap[DefaultProbabilityTermStructure, Traits]`` from
-L8-A. The traits class chooses which interpolated underlying curve
-type is built (SurvivalProbability → InterpolatedSurvivalProbability;
-HazardRate → InterpolatedHazardRate; DefaultDensity →
-InterpolatedDefaultDensity), and the bootstrap solves for the
-state variable directly (S(t) / h(t) / p(t)) at each pillar.
+The traits class chooses which interpolated underlying curve type is built
+(SurvivalProbability → InterpolatedSurvivalProbability; HazardRate →
+InterpolatedHazardRate; DefaultDensity → InterpolatedDefaultDensity), and the
+bootstrap solves for the state variable directly (S(t) / h(t) / p(t)) at each
+pillar.
 
 # C++ parity divergence: the C++ class supports arbitrary
    ``Bootstrap`` template parameters (``IterativeBootstrap`` vs
@@ -37,6 +35,8 @@ from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolatio
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import IterativeBootstrap
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.credit.default_probability_term_structure import (
@@ -69,7 +69,7 @@ def _instantiate(traits: Any) -> Any:
     return traits
 
 
-class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
+class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     """Piecewise-bootstrapped default-probability term structure.
 
     Inputs:
@@ -88,11 +88,11 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
     - ``interpolator``: optional override; default depends on the
       traits (LogLinear for SurvivalProbability, BackwardFlat for
       HazardRate, Linear for DefaultDensity).
-    - ``accuracy``: Brent inner tolerance. Default ``1e-12``.
+    - ``accuracy``: tolerance of the root search. Default ``1e-12``.
+    - ``jumps`` / ``jump_dates``: as for every default-probability curve.
 
-    The bootstrap is lazy: it triggers on the first
-    ``survival_probability`` / ``hazard_rate`` / ``default_density`` /
-    ``default_probability`` evaluation.
+    The bootstrap is lazy: it runs at the first question, and again after a
+    helper, its quote or the evaluation date has changed.
     """
 
     def __init__(
@@ -104,26 +104,66 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
         calendar: Calendar | None = None,
         interpolator: InterpolationFactory | None = None,
         accuracy: float = 1.0e-12,
+        jumps: list[Quote] | None = None,
+        jump_dates: list[Date] | None = None,
     ) -> None:
-        super().__init__(
+        DefaultProbabilityTermStructure.__init__(
+            self,
             reference_date=reference_date,
             calendar=calendar,
             day_counter=day_counter,
+            jumps=jumps,
+            jump_dates=jump_dates,
         )
-        qassert.require(
-            len(instruments) >= 1,
-            "PiecewiseDefaultCurve: at least one instrument is required",
+        self._set_up(traits, instruments, day_counter, calendar, interpolator, accuracy)
+
+    @classmethod
+    def with_settlement_days(
+        cls,
+        traits: Any,
+        settlement_days: int,
+        calendar: Calendar,
+        instruments: Sequence[BootstrapHelper[DefaultProbabilityTermStructure]],
+        day_counter: DayCounter,
+        interpolator: InterpolationFactory | None = None,
+        accuracy: float = 1.0e-12,
+        jumps: list[Quote] | None = None,
+        jump_dates: list[Date] | None = None,
+    ) -> PiecewiseDefaultCurve:
+        """A curve that starts some business days after the evaluation date and moves with it.
+
+        # C++ parity: ``PiecewiseDefaultCurve(Natural, Calendar, ...)``.
+        """
+        instance = cls.__new__(cls)
+        DefaultProbabilityTermStructure.__init__(
+            instance,
+            settlement_days=settlement_days,
+            calendar=calendar,
+            day_counter=day_counter,
+            jumps=jumps,
+            jump_dates=jump_dates,
         )
+        instance._set_up(traits, instruments, day_counter, calendar, interpolator, accuracy)
+        return instance
+
+    def _set_up(
+        self,
+        traits: Any,
+        instruments: Sequence[BootstrapHelper[DefaultProbabilityTermStructure]],
+        day_counter: DayCounter,
+        calendar: Calendar | None,
+        interpolator: InterpolationFactory | None,
+        accuracy: float,
+    ) -> None:
+        LazyObject.__init__(self)
+        qassert.require(len(instruments) > 0, "no bootstrap helpers given")
         self._traits: Any = _instantiate(traits)
         self._traits_class: type = traits if isinstance(traits, type) else type(traits)
         self._instruments: list[BootstrapHelper[DefaultProbabilityTermStructure]] = list(
             instruments
         )
-        # TermStructure already stores day_counter; keep a typed copy
-        # here for ``bootstrap_install_grid``.
         self._dc_stored: DayCounter = day_counter
         self._calendar_in: Calendar | None = calendar
-        self._accuracy: float = accuracy
         if interpolator is None:
             interpolator = self._default_interpolator()
         self._interpolator: InterpolationFactory = interpolator
@@ -133,7 +173,22 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
             | InterpolatedDefaultDensityCurve
             | None
         ) = None
-        self._bootstrap_done: bool = False
+        self._bootstrap: IterativeBootstrap[DefaultProbabilityTermStructure, Any] = IterativeBootstrap(
+            curve=self, instruments=self._instruments, traits=self._traits, accuracy=accuracy
+        )
+        for helper in self._instruments:
+            helper.register_with(self)
+
+    # ---- LazyObject and Observer ------------------------------------------
+
+    def update(self) -> None:
+        """# C++ parity: piecewisedefaultcurve.hpp:258-268."""
+        LazyObject.update(self)
+        if self._moving:
+            self._reference_date_cache_valid = False
+
+    def _perform_calculations(self) -> None:
+        self._bootstrap.calculate(self._moving)
 
     # ---- inspectors -------------------------------------------------------
 
@@ -144,25 +199,22 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
         return list(self._instruments)
 
     def max_date(self) -> Date:
-        u: Any = self._underlying
-        if u is not None and u._dates:
-            return u._dates[-1]
-        return max(h.latest_date() for h in self._instruments)
+        return self.dates()[-1]
 
     def dates(self) -> list[Date]:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return list(u._dates)
 
     def data(self) -> list[float]:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return list(u._data)
 
     def nodes(self) -> list[tuple[Date, float]]:
-        self._ensure_bootstrap()
+        self.calculate()
         return list(zip(self.dates(), self.data(), strict=True))
 
     # ---- traits → underlying class plumbing -------------------------------
@@ -223,9 +275,10 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
         return self.reference_date()
 
     def times(self) -> list[float]:
-        if self._underlying is None:
-            return []
-        return list(self._underlying.times())
+        self.calculate()
+        u: Any = self._underlying
+        assert u is not None
+        return list(u._times)
 
     def data_live(self) -> list[float]:
         u: Any = self._underlying
@@ -246,12 +299,6 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
             np.asarray(partial_t, dtype=np.float64),
             np.asarray(partial_d, dtype=np.float64),
         )
-        # Notify observers so downstream lazy instruments
-        # (CDS, swaps wired into helpers) invalidate their NPV cache.
-        # # C++ parity: InterpolatedCurve::setupInterpolation triggers
-        # the curve's Observable::notifyObservers via its parent
-        # TermStructure.
-        self.notify_observers()
 
     def bootstrap_install_grid(
         self, dates: list[Date], times: list[float], data: list[float],
@@ -275,38 +322,25 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure):
             np.asarray(data, dtype=np.float64),
         )
 
-    # ---- bootstrap trigger -----------------------------------------------
-
-    def _ensure_bootstrap(self) -> None:
-        # If the underlying is already allocated (we may be re-entrant
-        # mid-bootstrap from a helper engine call), bail out — the
-        # IterativeBootstrap is using the live interpolation as it
-        # solves, so a partial-progress query is meaningful.
-        if self._bootstrap_done or self._underlying is not None:
-            return
-        bootstrapper = IterativeBootstrap(
-            curve=self, instruments=self._instruments,
-            traits=self._traits, accuracy=self._accuracy,
-        )
-        bootstrapper.calculate()
-        self._bootstrap_done = True
-
     # ---- DefaultProbabilityTermStructure hooks ---------------------------
 
     def _survival_probability_impl(self, t: float) -> float:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return u._survival_probability_impl(t)
 
     def _default_density_impl(self, t: float) -> float:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return u._default_density_impl(t)
 
     def _hazard_rate_impl(self, t: float) -> float:
-        self._ensure_bootstrap()
+        if self._traits_class is not HazardRate:
+            # from the density and the survival probability of this curve, jumps included
+            return super()._hazard_rate_impl(t)
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return u._hazard_rate_impl(t)
