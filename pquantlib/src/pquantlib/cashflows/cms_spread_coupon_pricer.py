@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.coupon_pricer import CouponPricer
+from pquantlib.patterns.observer import observe, stop_observing
 
 if TYPE_CHECKING:
     from pquantlib.quotes.quote import Quote
@@ -29,13 +30,16 @@ class CmsSpreadCouponPricer(CouponPricer):
     def __init__(self, correlation: Quote | None = None) -> None:
         super().__init__()
         self._correlation: Quote | None = correlation
+        observe(self, correlation)
 
     def correlation(self) -> Quote | None:
         return self._correlation
 
     def set_correlation(self, correlation: Quote | None = None) -> None:
         """C++ parity: ``CmsSpreadCouponPricer::setCorrelation``."""
+        stop_observing(self, self._correlation)
         self._correlation = correlation
+        observe(self, correlation)
         self.update()
 
 

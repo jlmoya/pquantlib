@@ -39,6 +39,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 )
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import bachelier_black_formula
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -71,6 +72,8 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
         super().__init__(correlation)
         self._cms_pricer = cms_pricer
         self._coupon_discount_curve = coupon_discount_curve
+        observe(self, coupon_discount_curve)
+        observe(self, cms_pricer)
 
         qassert.require(
             integration_points >= 4,

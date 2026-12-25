@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING, overload
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.observer import Observable, observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -256,6 +256,7 @@ class BlackIborCouponPricer(IborCouponPricer):
     ) -> None:
         super().__init__(use_indexed_coupons)
         self._caplet_vol: OptionletVolatilityStructure | None = caplet_vol
+        observe(self, caplet_vol)
 
     # --- vol wiring ----------------------------------------------------
 
@@ -270,7 +271,9 @@ class BlackIborCouponPricer(IborCouponPricer):
 
         C++ parity: ``IborCouponPricer::setCapletVolatility``.
         """
+        stop_observing(self, self._caplet_vol)
         self._caplet_vol = caplet_vol
+        observe(self, caplet_vol)
         self.update()
 
     def initialize(self, coupon: FloatingRateCoupon) -> None:

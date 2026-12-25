@@ -60,6 +60,7 @@ from pquantlib.math.integrals.integrator import Integrator
 from pquantlib.math.integrals.kronrod import GaussKronrodNonAdaptive
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
@@ -279,10 +280,8 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
                 _DEFAULT_INTEGRATOR_REL_ACCURACY,
             )
         )
-        if self._mean_reversion is not None:
-            self._mean_reversion.register_with(self)
-        if self._coupon_discount_curve is not None:
-            self._coupon_discount_curve.register_with(self)  # type: ignore[attr-defined]
+        # C++ does not observe this mean reversion, only one given to setMeanReversion.
+        observe(self, coupon_discount_curve)
 
         # --- state filled by initialize() ---
         self._a: float = 0.0
@@ -328,10 +327,9 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
 
     def set_mean_reversion(self, mean_reversion: Quote) -> None:
         """# C++ parity: lineartsrpricer.hpp:172-177."""
-        if self._mean_reversion is not None:
-            self._mean_reversion.unregister_with(self)
+        stop_observing(self, self._mean_reversion)
         self._mean_reversion = mean_reversion
-        self._mean_reversion.register_with(self)
+        observe(self, mean_reversion)
         self.update()
 
     def _require_mean_reversion(self) -> Quote:

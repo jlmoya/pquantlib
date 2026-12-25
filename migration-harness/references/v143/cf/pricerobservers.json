@@ -1,0 +1,51 @@
+{
+  "cases": [
+    {"pricer": "black_ibor", "rate": 0.028969578725949505, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.028503792068435306},
+      {"step": "set_vol", "notified": 1, "rate": 0.028038051648653105},
+      {"step": "old_vol", "notified": 0, "rate": 0.028038051648653105},
+      {"step": "new_vol", "notified": 1, "rate": 0.027108401211056423}]},
+    {"pricer": "quanto_ibor", "rate": 0.028993023436460354, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.028537710527978849},
+      {"step": "fx_vol", "notified": 1, "rate": 0.028554497533303545},
+      {"step": "correlation", "notified": 1, "rate": 0.02857946206137588},
+      {"step": "set_vol", "notified": 1, "rate": 0.02813633001110287},
+      {"step": "old_vol", "notified": 0, "rate": 0.02813633001110287},
+      {"step": "new_vol", "notified": 1, "rate": 0.027249609057890294}]},
+    {"pricer": "black_compounding", "rate": 0.028531803581979376, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.027847318406409381},
+      {"step": "set_vol", "notified": 1, "rate": 0.027164200477895542},
+      {"step": "old_vol", "notified": 0, "rate": 0.027164200477895542},
+      {"step": "new_vol", "notified": 1, "rate": 0.025804970733995927}]},
+    {"pricer": "black_averaging", "rate": 0.028417988117234581, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.027738616764747929},
+      {"step": "set_vol", "notified": 1, "rate": 0.027059328864671269},
+      {"step": "old_vol", "notified": 0, "rate": 0.027059328864671269},
+      {"step": "new_vol", "notified": 1, "rate": 0.02570645128779573}]},
+    {"pricer": "linear_tsr", "rate": 0.029286132799231954, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.028834406315847008},
+      {"step": "mean_reversion", "notified": 0, "rate": 0.028834406315847008},
+      {"step": "set_vol", "notified": 1, "rate": 0.028385497443645206},
+      {"step": "old_vol", "notified": 0, "rate": 0.028385497443645206},
+      {"step": "new_vol", "notified": 1, "rate": 0.027499913049494996},
+      {"step": "set_mean_reversion", "notified": 1, "rate": 0.027501614888716122},
+      {"step": "old_mean_reversion", "notified": 0, "rate": 0.027501614888716122},
+      {"step": "new_mean_reversion", "notified": 1, "rate": 0.027503613517838282},
+      {"step": "discount", "notified": 2, "rate": 0.027503613517838282}]},
+    {"pricer": "analytic_hagan", "rate": 0.02928610877851107, "steps": [
+      {"step": "vol", "notified": 1, "rate": 0.028834350543629511},
+      {"step": "mean_reversion", "notified": 1, "rate": 0.028834350543629511},
+      {"step": "set_vol", "notified": 1, "rate": 0.028384994515237402},
+      {"step": "old_vol", "notified": 0, "rate": 0.028384994515237402},
+      {"step": "new_vol", "notified": 1, "rate": 0.027498813571993189},
+      {"step": "set_mean_reversion", "notified": 1, "rate": 0.027498813571993189},
+      {"step": "old_mean_reversion", "notified": 0, "rate": 0.027498813571993189},
+      {"step": "new_mean_reversion", "notified": 1, "rate": 0.027498813571993189}]},
+    {"pricer": "cms_spread", "rate": -0.00090147659809722627, "steps": [
+      {"step": "vol", "notified": 1, "rate": -0.00136455328192438},
+      {"step": "correlation", "notified": 1, "rate": -0.00094607917787743832},
+      {"step": "set_correlation", "notified": 1, "rate": -0.0016261455308509542},
+      {"step": "old_correlation", "notified": 0, "rate": -0.0016261455308509542},
+      {"step": "new_correlation", "notified": 1, "rate": -0.0014342576331450997}]}
+  ]
+}

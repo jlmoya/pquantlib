@@ -23,6 +23,7 @@ from abc import abstractmethod
 from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.coupon_pricer import CouponPricer
+from pquantlib.patterns.observer import observe, stop_observing
 
 if TYPE_CHECKING:
     from pquantlib.quotes.quote import Quote
@@ -40,6 +41,7 @@ class CmsCouponPricer(CouponPricer):
     def __init__(self, swaption_vol: SwaptionVolatilityStructure | None = None) -> None:
         super().__init__()
         self._swaption_vol: SwaptionVolatilityStructure | None = swaption_vol
+        observe(self, swaption_vol)
 
     def swaption_volatility(self) -> SwaptionVolatilityStructure | None:
         return self._swaption_vol
@@ -49,7 +51,9 @@ class CmsCouponPricer(CouponPricer):
     ) -> None:
         """C++ parity: ``CmsCouponPricer::setSwaptionVolatility`` — re-link the
         vol structure and notify observers."""
+        stop_observing(self, self._swaption_vol)
         self._swaption_vol = swaption_vol
+        observe(self, swaption_vol)
         self.update()
 
 

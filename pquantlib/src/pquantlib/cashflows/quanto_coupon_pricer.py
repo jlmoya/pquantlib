@@ -22,6 +22,7 @@ import math
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVolTermStructure,
@@ -41,10 +42,11 @@ class BlackIborQuantoCouponPricer(BlackIborCouponPricer):
         underlying_fx_correlation: Quote,
         caplet_volatility: OptionletVolatilityStructure,
     ) -> None:
-        super().__init__()
+        super().__init__(caplet_volatility)
         self._fx_rate_black_volatility: BlackVolTermStructure = fx_rate_black_volatility
         self._underlying_fx_correlation: Quote = underlying_fx_correlation
-        self._caplet_volatility: OptionletVolatilityStructure = caplet_volatility
+        observe(self, fx_rate_black_volatility)
+        observe(self, underlying_fx_correlation)
 
     # --- inspectors ------------------------------------------------------------
 
@@ -53,9 +55,6 @@ class BlackIborQuantoCouponPricer(BlackIborCouponPricer):
 
     def underlying_fx_correlation(self) -> Quote:
         return self._underlying_fx_correlation
-
-    def caplet_volatility(self) -> OptionletVolatilityStructure:
-        return self._caplet_volatility
 
     # --- quanto adjustment -----------------------------------------------------
 
@@ -79,18 +78,20 @@ class BlackIborQuantoCouponPricer(BlackIborCouponPricer):
         assert self._coupon is not None
 
         d1 = self._coupon.fixing_date()
-        reference_date = self._caplet_volatility.reference_date()
+        qassert.require(self._caplet_vol is not None, "missing optionlet volatility")
+        assert self._caplet_vol is not None
+        reference_date = self._caplet_vol.reference_date()
 
         if d1 > reference_date:
-            t1 = self._caplet_volatility.time_from_reference(d1)
+            t1 = self._caplet_vol.time_from_reference(d1)
             fxsigma = self._fx_rate_black_volatility.black_vol(d1, fixing, True)
-            sigma = self._caplet_volatility.volatility(d1, fixing)
+            sigma = self._caplet_vol.volatility(d1, fixing)
             rho = self._underlying_fx_correlation.value()
 
             # Hull 6th ed., p. 642 — generalised to shifted-lognormal / normal.
-            if self._caplet_volatility.volatility_type() == VolatilityType.ShiftedLognormal:
+            if self._caplet_vol.volatility_type() == VolatilityType.ShiftedLognormal:
                 d_quanto_adj = math.exp(sigma * fxsigma * rho * t1)
-                shift = self._caplet_volatility.displacement()
+                shift = self._caplet_vol.displacement()
                 fixing = (fixing + shift) * d_quanto_adj - shift
             else:
                 d_quanto_adj = sigma * fxsigma * rho * t1
