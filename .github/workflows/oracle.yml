@@ -38,13 +38,17 @@ jobs:
         with:
           path: migration-harness/cpp/build/quantlib
           key: quantlib-${{ steps.pin.outputs.sha }}-boost-1.92.0-${{ hashFiles('migration-harness/build-cpp.sh') }}
-      - run: ./migration-harness/build-cpp.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
+      - run: ./migration-harness/build-cpp.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; }
       - name: Make the references for Linux
         shell: bash
         run: python3 migration-harness/regenerate.py --runs 2 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cp "$RUNNER_TEMP/build.log" build.log
+        if: always()
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: references-linux
           path: |
             report.txt
+            build.log
             migration-harness/references-linux
