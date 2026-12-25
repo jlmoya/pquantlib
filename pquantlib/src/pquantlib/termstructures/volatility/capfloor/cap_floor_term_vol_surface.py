@@ -1,43 +1,18 @@
-"""CapFloorTermVolSurface — 2-D ATM cap/floor vol surface.
+"""CapFloorTermVolSurface — cap/floor volatilities by option tenor and strike.
 
 # C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolsurface.{hpp,cpp}
 # (v1.43).
 
-A grid of (option_tenor x strike) ATM cap/floor vols. Strikes form the
-x-axis, times form the y-axis.
+The surface goes through the pillars with a bicubic spline and extends it past them, also below the first tenor. C++
+has no choice of interpolation: the ``interpolator`` argument is an extension of this port.
 
-**The interpolation is a bicubic spline, and C++ gives no choice about it.**
-``CapFloorTermVolSurface::interpolate()`` (capfloortermvolsurface.cpp:186-193)
-is
-
-    interpolation_ = BicubicSpline(strikes_.begin(), strikes_.end(),
-                                   optionTimes_.begin(), optionTimes_.end(),
-                                   vols_);
-
-and the header declares no ``Interpolator`` template parameter at all.
-
-An earlier revision defaulted this port to ``BilinearInterpolation``
-"for backward compatibility with the L8-C landing", under a note claiming
-"C++ uses a templated ``Interpolator = Bilinear`` parameter so callers can
-substitute ``BicubicSpline``". That is not so in v1.43, and the note also said
-``BicubicSpline`` was pending when it had already landed
-(math/interpolations/bicubic_spline.py). Both interpolations pass through the
-pillars, so node-anchored tests could not see it; BETWEEN pillars the surface
-disagreed with C++ by up to 3.0e-3 relative, and the optionlet volatilities
-stripped off it by up to 1.6e-2. Measured on the ``euribor6m_holiday_evaldate``
-scenario of migration-harness/references/v143/ts/optionletstripper.json: at the
-48M cap length C++ reports 0.2043870577586211 where bilinear gives exactly the
-midpoint 0.20500000000000002.
-
-The default is now ``BicubicSpline``, matching C++. The ``interpolator`` kwarg
-stays -- it costs nothing and the surface is a natural place to experiment --
-but it is a PQuantLib extension with no C++ counterpart, not a mirror of a
-template parameter.
+The volatilities are numbers or quotes. The surface follows the quotes and, when built with settlement days, the
+evaluation date.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 
@@ -47,6 +22,10 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_volatility_structure import (
     CapFloorTermVolatilityStructure,
 )
@@ -54,6 +33,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 # Structural type for a 2-D interpolator: ``(xs, ys, z) -> callable
 # accepting (x, y[, *, allow_extrapolation])`` returning a float.
@@ -62,7 +42,7 @@ from pquantlib.time.period import Period
 _Interp2DFactory = Callable[[Array, Array, Matrix], Callable[..., float]]
 
 
-class CapFloorTermVolSurface(CapFloorTermVolatilityStructure):
+class CapFloorTermVolSurface(CapFloorTermVolatilityStructure, LazyObject):
     """Cap/floor smile volatility surface — 2-D interpolation in (t, K)."""
 
     def __init__(
@@ -71,68 +51,90 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure):
         business_day_convention: BusinessDayConvention,
         option_tenors: Sequence[Period],
         strikes: Sequence[float],
-        volatilities: Matrix | Sequence[Sequence[float]],
+        volatilities: Matrix | Sequence[Sequence[float | Quote]],
         calendar: Calendar,
         day_counter: DayCounter | None = None,
         reference_date: Date | None = None,
         settlement_days: int | None = None,
         interpolator: _Interp2DFactory = BicubicSpline,
     ) -> None:
-        dc = day_counter if day_counter is not None else Actual365Fixed()
-        super().__init__(
+        CapFloorTermVolatilityStructure.__init__(
+            self,
             business_day_convention=business_day_convention,
             reference_date=reference_date,
             calendar=calendar,
-            day_counter=dc,
+            day_counter=day_counter if day_counter is not None else Actual365Fixed(),
             settlement_days=settlement_days,
         )
-        n_tenors = len(option_tenors)
-        n_strikes = len(strikes)
-        qassert.require(n_tenors > 0, "empty option tenor vector")
-        qassert.require(n_strikes > 0, "empty strikes vector")
-
-        vols = np.ascontiguousarray(volatilities, dtype=np.float64)
-        qassert.require(
-            vols.shape == (n_tenors, n_strikes),
-            f"vol matrix shape {vols.shape} must be (n_tenors={n_tenors}, "
-            f"n_strikes={n_strikes})",
-        )
-        # Strikes must be strictly increasing.
-        for j in range(1, n_strikes):
-            qassert.require(
-                strikes[j - 1] < strikes[j],
-                f"non-increasing strikes at index {j}",
-            )
-        # Tenors must be strictly increasing.
-        for i in range(1, n_tenors):
-            qassert.require(
-                option_tenors[i - 1] < option_tenors[i],
-                f"non-increasing option tenors at index {i}",
-            )
-
+        LazyObject.__init__(self)
         self._option_tenors: list[Period] = list(option_tenors)
         self._strikes: list[float] = [float(s) for s in strikes]
-        self._vols: Matrix = vols.copy()
+        rows: Iterable[Iterable[float | Quote]] = volatilities
+        self._vol_quotes: list[list[Quote]] = [
+            [v if isinstance(v, Quote) else SimpleQuote(float(v)) for v in row] for row in rows
+        ]
+        self._interpolator: _Interp2DFactory = interpolator
+        self._evaluation_date: Date | None = None
+        self._option_dates: list[Date] = []
+        self._option_times: list[float] = []
+        self._interpolation: Callable[..., float]
 
-        ref = self.reference_date()
-        option_dates: list[Date] = []
-        option_times: list[float] = []
-        for p in self._option_tenors:
-            d = self.option_date_from_tenor(p)
-            option_dates.append(d)
-            option_times.append(dc.year_fraction(ref, d))
-        # Strict monotonicity on times follows from tenors.
-        self._option_dates: list[Date] = option_dates
-        self._option_times: list[float] = option_times
+        self._check_inputs()
+        self._initialize_option_dates_and_times()
+        for row in self._vol_quotes:
+            for quote in row:
+                quote.register_with(self)
+        self._perform_calculations()
 
-        # 2-D interpolator expects z[y, x] indexing — y = time (rows),
-        # x = strike (columns). Both BilinearInterpolation and
-        # BicubicSpline follow that convention. The input matrix
-        # already matches it, so we pass it through.
-        self._interpolation: Callable[..., float] = interpolator(
+    def _check_inputs(self) -> None:
+        # # C++ parity: checkInputs (capfloortermvolsurface.cpp:150-176).
+        tenors, strikes = self._option_tenors, self._strikes
+        qassert.require(len(tenors) > 0, "empty option tenor vector")
+        qassert.require(
+            len(tenors) == len(self._vol_quotes),
+            f"mismatch between number of option tenors ({len(tenors)}) and number of volatility rows "
+            f"({len(self._vol_quotes)})",
+        )
+        qassert.require(tenors[0] > Period(0, TimeUnit.Days), f"negative first option tenor: {tenors[0]}")
+        for i in range(1, len(tenors)):
+            qassert.require(
+                tenors[i] > tenors[i - 1],
+                f"non increasing option tenor: {tenors[i - 1]} is followed by {tenors[i]}",
+            )
+        for row in self._vol_quotes:
+            qassert.require(
+                len(strikes) == len(row),
+                f"mismatch between strikes ({len(strikes)}) and vol columns ({len(row)})",
+            )
+        for j in range(1, len(strikes)):
+            qassert.require(
+                strikes[j - 1] < strikes[j],
+                f"non increasing strikes: {strikes[j - 1]} is followed by {strikes[j]}",
+            )
+
+    def _initialize_option_dates_and_times(self) -> None:
+        self._option_dates = [self.option_date_from_tenor(p) for p in self._option_tenors]
+        self._option_times = [self.time_from_reference(d) for d in self._option_dates]
+
+    # --- LazyObject interface --------------------------------------------
+
+    def update(self) -> None:
+        """# C++ parity: ``update`` (capfloortermvolsurface.cpp:195-207)."""
+        if self._moving:
+            d = ObservableSettings().evaluation_date_or_today()
+            if self._evaluation_date != d:
+                self._evaluation_date = d
+                # As in C++ the old reference date is still in place here, so the pillars lag one change behind
+                self._initialize_option_dates_and_times()
+        CapFloorTermVolatilityStructure.update(self)
+        LazyObject.update(self)
+
+    def _perform_calculations(self) -> None:
+        # The interpolators expect z[y, x] with y = time (rows) and x = strike (columns).
+        self._interpolation = self._interpolator(
             np.asarray(self._strikes, dtype=np.float64),
-            np.asarray(option_times, dtype=np.float64),
-            vols,
+            np.asarray(self._option_times, dtype=np.float64),
+            np.asarray([[q.value() for q in row] for row in self._vol_quotes], dtype=np.float64),
         )
 
     # --- inspectors ------------------------------------------------------
@@ -141,9 +143,11 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure):
         return list(self._option_tenors)
 
     def option_dates(self) -> list[Date]:
+        self.calculate()
         return list(self._option_dates)
 
     def option_times(self) -> list[float]:
+        self.calculate()
         return list(self._option_times)
 
     def strikes(self) -> list[float]:
@@ -152,7 +156,8 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure):
     # --- TermStructure interface -----------------------------------------
 
     def max_date(self) -> Date:
-        return self._option_dates[-1]
+        self.calculate()
+        return self.option_date_from_tenor(self._option_tenors[-1])
 
     def min_strike(self) -> float:
         return self._strikes[0]
@@ -161,7 +166,5 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure):
         return self._strikes[-1]
 
     def _volatility_impl(self, t: float, strike: float) -> float:
-        # Clamp t to a non-negative range; the curve is anchored at t=0
-        # but the interpolation grid starts at the first tenor.
-        t_clamped = max(t, self._option_times[0])
-        return self._interpolation(strike, t_clamped, allow_extrapolation=True)
+        self.calculate()
+        return self._interpolation(strike, t, allow_extrapolation=True)

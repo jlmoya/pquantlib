@@ -1188,6 +1188,8 @@ add_executable(v143_pe_analyticcapfloor_probe v143_pe_analyticcapfloor/probe.cpp
 target_link_libraries(v143_pe_analyticcapfloor_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_inst_capfloorimplied_probe v143_inst_capfloorimplied/probe.cpp)
 target_link_libraries(v143_inst_capfloorimplied_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_ts_capfloortermvol_probe v143_ts_capfloortermvol/probe.cpp)
+target_link_libraries(v143_ts_capfloortermvol_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- probes copied unchanged from JQuantLib ---
 # java/common.hpp stands in for JQuantLib's: the document goes to stdout instead of a file.
