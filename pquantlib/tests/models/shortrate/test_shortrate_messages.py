@@ -313,14 +313,18 @@ def test_markov_functional_trace(name: str) -> None:
         smile_moneyness_checkpoints=inputs["checkpoints"],
         custom_smile_factory=_WaveFactory() if name.endswith("custom") else None,
     )
-    model = _markov(_expiries(), [_YEARS[2], _YEARS[1]], settings)
-    trace: str = _expected(name)["trace"]
+    expected: dict[str, str] = _expected(name)
+    actual = outcome(lambda: str(_markov(_expiries(), [_YEARS[2], _YEARS[1]], settings).model_outputs()))
+    if "message" in expected:  # C++ refuses this smile on this platform
+        assert actual == expected["message"]
+        return
+    trace = expected["trace"]
     if name.endswith("kahale"):
         # Rates come from digital prices, differences of two calls over 1e-5: rounding of the calls moves the
         # rates by up to 2.3e-11 (relative) and the premiums by up to 9.3e-13.
-        _check_trace(str(model.model_outputs()), trace, rel_tol=4e-11, abs_tol=1e-12)
+        _check_trace(actual, trace, rel_tol=4e-11, abs_tol=1e-12)
     else:
-        _check_trace(str(model.model_outputs()), trace)
+        _check_trace(actual, trace)
 
 
 def test_markov_functional_trace_of_old_outputs() -> None:
