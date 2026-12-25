@@ -93,8 +93,8 @@ def test_hsa_gaussian_boltzmann_no_local(cpp_ref: dict[str, Any]) -> None:
     )
 
 
-def test_hsa_with_levenberg_marquardt_local() -> None:
-    """The default local optimizer (LevenbergMarquardt) polishes to ~0."""
+def test_hsa_with_levenberg_marquardt_local(cpp_ref: dict[str, Any]) -> None:
+    """The default local optimizer (LevenbergMarquardt) polishes to the minimum."""
     hsa = HybridSimulatedAnnealing(
         SamplerGaussian(seed=5),
         ProbabilityBoltzmannDownhill(seed=6),
@@ -103,9 +103,7 @@ def test_hsa_with_levenberg_marquardt_local() -> None:
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-10.0, 10.0), np.array([3.0, -3.0]))
     hsa.minimize(problem, _ec())
-    tolerance.custom(
-        problem.function_value, 0.0, abs_tol=1e-6, rel_tol=0.0, reason="HSA+LM polish"
-    )
+    tolerance.tight(problem.function_value, float(cpp_ref["optimizers"]["sphere_min_value"]))
 
 
 def test_hsa_cauchy_sampler() -> None:

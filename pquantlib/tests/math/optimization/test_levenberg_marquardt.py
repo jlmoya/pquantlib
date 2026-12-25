@@ -104,4 +104,4 @@ def test_lm_with_positive_constraint() -> None:
     lm = LevenbergMarquardt()
     lm.minimize(problem, ec)
     # Minimum is at x=2, which is positive, so constraint shouldn't bind.
-    tolerance.loose(float(problem.current_value[0]), 2.0)
+    tolerance.tight(float(problem.current_value[0]), 2.0)
