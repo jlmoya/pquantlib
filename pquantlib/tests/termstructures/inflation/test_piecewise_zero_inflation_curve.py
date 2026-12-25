@@ -11,6 +11,7 @@ helper's implied quote within LOOSE tolerance (solver convergence).
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
@@ -20,6 +21,7 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.indexes.inflation.eu_hicp import EUHICP
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.inflation.inflation_helpers import (
     ZeroCouponInflationSwapHelper,
 )
@@ -36,6 +38,15 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+
+
+@pytest.fixture(autouse=True)
+def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """It decides which fixings must be known, and is the one of the probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2020)
+    yield
+    ObservableSettings().evaluation_date = None
+
 
 _HARNESS_REF = (
     Path(__file__).parents[4]

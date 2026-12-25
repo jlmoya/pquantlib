@@ -1208,3 +1208,6 @@ target_link_libraries(v143_credit_basket_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 add_executable(v143_credit_piecewise_probe v143_credit_piecewise/probe.cpp)
 target_link_libraries(v143_credit_piecewise_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_indexes_zerofixing_probe v143_indexes_zerofixing/probe.cpp)
+target_link_libraries(v143_indexes_zerofixing_probe PRIVATE ${QUANTLIB_LIBRARY})
