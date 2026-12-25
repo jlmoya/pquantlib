@@ -23,7 +23,9 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+from pquantlib import qassert
 from pquantlib.experimental.volatility.black_atm_vol_curve import BlackAtmVolCurve
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -76,6 +78,16 @@ class BlackVolSurface(BlackAtmVolCurve):
     def _atm_vol_impl(self, t: float) -> float:
         s = self._smile_section_impl(t)
         return s.volatility(s.atm_level())
+
+    def accept(self, visitor: object) -> None:
+        """Hand this surface to a visitor.
+
+        # C++ parity: ``BlackVolSurface::accept``; the ``isinstance`` check is the
+        # ``dynamic_cast``.
+        """
+        if not isinstance(visitor, Visitor):
+            qassert.fail("not a BlackVolSurface term structure visitor")
+        visitor.visit(self)
 
 
 __all__ = ["BlackVolSurface"]

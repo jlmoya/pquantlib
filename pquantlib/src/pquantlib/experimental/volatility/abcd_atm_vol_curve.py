@@ -32,11 +32,13 @@ from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.abcd_interpolation import AbcdInterpolation
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.quotes.quote import Quote
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import ordinal
 
 
 class AbcdAtmVolCurve(BlackAtmVolCurve):
@@ -101,8 +103,8 @@ class AbcdAtmVolCurve(BlackAtmVolCurve):
         for i in range(1, self._n_option_tenors):
             qassert.require(
                 self._option_tenors[i] > self._option_tenors[i - 1],
-                f"non increasing option tenor: {i} is {self._option_tenors[i - 1]}, "
-                f"{i + 1} is {self._option_tenors[i]}",
+                f"non increasing option tenor: {ordinal(i)} is {self._option_tenors[i - 1]}, "
+                f"{ordinal(i + 1)} is {self._option_tenors[i]}",
             )
         if len(self._inclusion) == 1:
             self._inclusion = [self._inclusion[0]] * self._n_option_tenors
@@ -220,6 +222,16 @@ class AbcdAtmVolCurve(BlackAtmVolCurve):
     def _atm_variance_impl(self, t: float) -> float:
         vol = self._atm_vol_impl(t)
         return vol * vol * t
+
+    def accept(self, visitor: object) -> None:
+        """Hand this curve to a visitor.
+
+        # C++ parity: ``AbcdAtmVolCurve::accept``; the ``isinstance`` check is the
+        # ``dynamic_cast``.
+        """
+        if not isinstance(visitor, Visitor):
+            qassert.fail("not a AbcdAtmVolCurve visitor")
+        visitor.visit(self)
 
 
 __all__ = ["AbcdAtmVolCurve"]

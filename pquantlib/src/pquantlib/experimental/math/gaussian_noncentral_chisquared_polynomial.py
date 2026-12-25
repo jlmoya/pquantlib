@@ -27,14 +27,13 @@ The weight ``w(x)`` is the non-central chi-squared pdf of Boost.
 from __future__ import annotations
 
 from collections.abc import Callable
-from math import isnan, nan
-from math import pow as _pow
 
 from pquantlib import qassert
-from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
     BoostNonCentralChiSquared,
 )
+from pquantlib.math.ieee import power as _pow
+from pquantlib.math.integrals.moment_based_gaussian_polynomial import MomentBasedGaussianPolynomial
 
 # Closed-form non-central chi-squared moments f_0 .. f_27 as polynomials in
 # (nu, lambda). Ported verbatim from the C++ moment_(n, ...) macro table.
@@ -4997,90 +4996,6 @@ _MOMENT_FNS: list[Callable[[float, float], float]] = [
 _MOMENTS = len(_MOMENT_FNS)
 
 
-class MomentBasedGaussianPolynomial:
-    """Gaussian orthogonal polynomial defined by the moments of a distribution.
-
-    # C++ parity: ql/math/integrals/momentbasedgaussianpolynomial.hpp.
-
-    Subclasses implement :meth:`moment` (the ``i``-th raw moment). The base
-    builds the three-term-recurrence coefficients ``alpha`` / ``beta`` lazily
-    via the modified-moment determinant recursion ``z(k, i)``.
-
-    This is the ``mp_real == Real`` (double-precision) specialization of the
-    C++ class template; it is ported under ``experimental.math`` because its
-    only concrete user in scope is the non-central chi-squared polynomial.
-    """
-
-    __slots__ = ("_b", "_c", "_z_tab")
-
-    def __init__(self) -> None:
-        self._z_tab: list[list[float]] = [[]]
-        self._b: list[float] = []
-        self._c: list[float] = []
-
-    def moment(self, i: int) -> float:
-        """The ``i``-th raw moment of the distribution. Override in subclasses."""
-        raise NotImplementedError
-
-    def mu_0(self) -> float:
-        """Zeroth moment (the total mass); must equal one."""
-        m0 = self.moment(0)
-        qassert.require(close_enough(m0, 1.0), "zero moment must by one.")
-        return self.moment(0)
-
-    def alpha(self, u: int) -> float:
-        """``alpha`` recurrence coefficient at index ``u``."""
-        return self._alpha(u)
-
-    def beta(self, u: int) -> float:
-        """``beta`` recurrence coefficient at index ``u``."""
-        return self._beta(u)
-
-    # ---- internal modified-moment recursion ----
-
-    def _z(self, k: int, i: int) -> float:
-        if k == -1:
-            return 0.0
-        rows = len(self._z_tab)
-        cols = len(self._z_tab[0])
-        if cols <= i:
-            for row in self._z_tab:
-                row.extend([nan] * (i + 1 - len(row)))
-        if rows <= k:
-            width = len(self._z_tab[0])
-            for _ in range(k + 1 - rows):
-                self._z_tab.append([nan] * width)
-        if isnan(self._z_tab[k][i]):
-            if k == 0:
-                self._z_tab[k][i] = self.moment(i)
-            else:
-                self._z_tab[k][i] = (
-                    self._z(k - 1, i + 1)
-                    - self._alpha(k - 1) * self._z(k - 1, i)
-                    - self._beta(k - 1) * self._z(k - 2, i)
-                )
-        return self._z_tab[k][i]
-
-    def _alpha(self, u: int) -> float:
-        if len(self._b) <= u:
-            self._b.extend([nan] * (u + 1 - len(self._b)))
-        if isnan(self._b[u]):
-            if u == 0:
-                self._b[u] = self.moment(1)
-            else:
-                self._b[u] = -self._z(u - 1, u) / self._z(u - 1, u - 1) + self._z(u, u + 1) / self._z(u, u)
-        return self._b[u]
-
-    def _beta(self, u: int) -> float:
-        if u == 0:
-            return 1.0
-        if len(self._c) <= u:
-            self._c.extend([nan] * (u + 1 - len(self._c)))
-        if isnan(self._c[u]):
-            self._c[u] = self._z(u, u) / self._z(u - 1, u - 1)
-        return self._c[u]
-
-
 class GaussNonCentralChiSquaredPolynomial(MomentBasedGaussianPolynomial):
     """Orthogonal polynomial of the non-central chi-squared distribution.
 
@@ -5098,7 +5013,7 @@ class GaussNonCentralChiSquaredPolynomial(MomentBasedGaussianPolynomial):
     def moment(self, i: int) -> float:
         qassert.require(
             i < _MOMENTS,
-            f"order ({i}) must be < {_MOMENTS}",
+            f"only moments up to {_MOMENTS} are supported.",
         )
         return _MOMENT_FNS[i](self._nu, self._lambda)
 

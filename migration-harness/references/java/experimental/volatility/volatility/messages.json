@@ -1,0 +1,199 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "a negative forward": "forward (-0.03) must be positive",
+    "a shift": "shift (0.01) must be zero, other shifts are not implemented yet",
+    "five parameters": [
+     null,
+     null,
+     0.23923347150977414,
+     0.14563524929413302,
+     0.1559811176439543
+    ],
+    "four parameters": [
+     null,
+     null,
+     0.23923347150977414,
+     0.14563524929413302,
+     0.1559811176439543
+    ],
+    "no parameter": "sabr expects 4 parameters (alpha,beta,nu,rho) but (0) given",
+    "three parameters": "sabr expects 4 parameters (alpha,beta,nu,rho) but (3) given",
+    "three parameters and a negative forward": "sabr expects 4 parameters (alpha,beta,nu,rho) but (3) given"
+   },
+   "inputs": {},
+   "name": "no-arbitrage SABR section"
+  },
+  {
+   "expected": {
+    "lognormal": [
+     null,
+     9.447047020429867,
+     0.5792217842741989,
+     0.4566992259722842,
+     0.08398276915611587,
+     0.05822203054701765,
+     0.08577395681341084,
+     0.13023460333500547,
+     0.18001471972239505,
+     0.2287045009761267
+    ],
+    "normal": [
+     null,
+     -0.0007862310027357093,
+     0.001107859453204623,
+     0.0022938723303368527,
+     0.002070920266649179,
+     0.05822203054701765,
+     0.08577395681341084,
+     0.13023460333500547,
+     0.021099480345256588,
+     0.1453100245535893
+    ]
+   },
+   "inputs": {},
+   "name": "no-arbitrage SABR section at far strikes"
+  },
+  {
+   "expected": {
+    "a forward of zero": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "a negative forward": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "five parameters": [
+     1.130098588473004,
+     1.130098588473004,
+     0.41507548160771485,
+     0.22360679774997896,
+     0.2860693191955442
+    ],
+    "four parameters": "svi expects 5 parameters (a,b,sigma,rho,m) but (4) given",
+    "no time and four parameters": "svi expects a strictly positive expiry time",
+    "six parameters": "svi expects 5 parameters (a,b,sigma,rho,m) but (6) given"
+   },
+   "inputs": {},
+   "name": "SVI section"
+  },
+  {
+   "expected": {
+    "a first tenor of zero": "negative first option tenor: 0M",
+    "a negative first tenor": "negative first option tenor: -3M",
+    "no tenor": "empty option tenor vector",
+    "one flag too few": "mismatch between number of option tenors (3) and number of inclusion's flags (2)",
+    "one volatility too few": "mismatch between number of option tenors (2) and number of volatilities (1)",
+    "six tenors": [
+     -1.7976931348623157e+308,
+     1.7976931348623157e+308
+    ],
+    "the second tenor before the first": "non increasing option tenor: 1st is 2Y, 2nd is 18M",
+    "the third tenor before the second": "non increasing option tenor: 2nd is 2Y, 3rd is 2Y"
+   },
+   "inputs": {},
+   "name": "abcd curve"
+  },
+  {
+   "expected": {
+    "a long second row": "mismatch between number of strikes (3) and number of columns (4) in the 2nd row",
+    "a short first row": "mismatch between number of strikes (3) and number of columns (2) in the 1st row",
+    "as it should be": [
+     -1.7976931348623157e+308,
+     1.7976931348623157e+308
+    ],
+    "one strike": "too few strikes (1)",
+    "the second spread before the first": "non increasing strike spreads: 1st is 0.01, 2nd is 0",
+    "the third spread before the second": "non increasing strike spreads: 2nd is 0, 3rd is -0.005"
+   },
+   "inputs": {},
+   "name": "SABR surface"
+  },
+  {
+   "expected": {
+    "an early date": "cannot have dates_[0] <= referenceDate_",
+    "one volatility too few": "size mismatch between date vector and vol matrix columns and/or between money-strike vector and vol matrix rows",
+    "too few and an early date": "size mismatch between date vector and vol matrix columns and/or between money-strike vector and vol matrix rows"
+   },
+   "inputs": {},
+   "name": "extended variance surface"
+  },
+  {
+   "expected": {
+    "SABR": "not a BlackVolSurface term structure visitor",
+    "abcd": "not a AbcdAtmVolCurve visitor",
+    "curve": "not a BlackAtmVolCurve visitor",
+    "equity": "not a EquityFXVolSurface term structure visitor",
+    "payoff": "not a path-payoff visitor",
+    "surface": "not a BlackVolSurface term structure visitor"
+   },
+   "inputs": {},
+   "name": "visitors"
+  },
+  {
+   "expected": {
+    "large": null,
+    "moment 27": 2.102145830328952e+39,
+    "moment 28": "only moments up to 28 are supported.",
+    "moment 30": "only moments up to 28 are supported.",
+    "recurrence": [
+     [
+      5.0,
+      1.0
+     ],
+     [
+      9.666666666666666,
+      12.0
+     ],
+     [
+      14.2034632034632,
+      34.22222222222223
+     ],
+     [
+      18.664787997173065,
+      66.16495193118574
+     ]
+    ],
+    "recurrence of a point": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      null,
+      0.0
+     ],
+     [
+      null,
+      null
+     ],
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "inputs": {},
+   "name": "moments"
+  },
+  {
+   "expected": {
+    "dynamics": "no defined process for generalized Hull-White model, use HWdynamics()",
+    "speeds": "mean reversion inputs inconsistent",
+    "volatilities": "volatility inputs inconsistent"
+   },
+   "inputs": {},
+   "name": "generalized Hull-White"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/volatility"
+}

@@ -59,6 +59,7 @@ from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.modified_bessel import modified_bessel_i_exponentially_weighted
 from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 # --- parameter bounds (C++ detail::NoArbSabrModel namespace) --------------
 
@@ -535,6 +536,8 @@ def no_arb_sabr_volatility(
     beta: float,
     nu: float,
     rho: float,
+    volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
+    model: NoArbSabrModel | None = None,
 ) -> float:
     """No-arbitrage SABR implied (lognormal) volatility at ``strike``.
 
@@ -549,16 +552,20 @@ def no_arb_sabr_volatility(
         expiry: option expiry ``tau`` in year fractions.
         alpha, beta, nu, rho: SABR parameters (see
             :class:`NoArbSabrModel` for bounds).
+        volatility_type: the closed form to fall back on. The inversion
+            gives a lognormal volatility for both types.
+        model: the model of these parameters, if there is one already.
     """
     from pquantlib.math.interpolations.sabr_formula import (  # noqa: PLC0415
-        sabr_volatility,
+        unsafe_sabr_volatility,
     )
     from pquantlib.payoffs import OptionType  # noqa: PLC0415
     from pquantlib.pricingengines.black_formula import (  # noqa: PLC0415
         black_formula_implied_std_dev,
     )
 
-    model = NoArbSabrModel(expiry, forward, alpha, beta, nu, rho)
+    if model is None:
+        model = NoArbSabrModel(expiry, forward, alpha, beta, nu, rho)
     implied_vol = 0.0
     try:
         option_type = OptionType.Call if strike >= forward else OptionType.Put
@@ -569,11 +576,11 @@ def no_arb_sabr_volatility(
         implied_vol = black_formula_implied_std_dev(
             option_type, strike, forward, price, 1.0
         ) / math.sqrt(expiry)
-    except (LibraryException, ValueError, ZeroDivisionError):
+    except (LibraryException, ValueError, ArithmeticError):
         implied_vol = 0.0
     if implied_vol == 0.0:
-        implied_vol = sabr_volatility(
-            strike, forward, expiry, alpha, beta, nu, rho
+        implied_vol = unsafe_sabr_volatility(
+            strike, forward, expiry, alpha, beta, nu, rho, volatility_type
         )
     return implied_vol
 

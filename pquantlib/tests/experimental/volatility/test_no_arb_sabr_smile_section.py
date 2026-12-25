@@ -5,6 +5,7 @@ Cross-validation reference: ``migration-harness/references/cluster/w6a.json``.
 
 from __future__ import annotations
 
+import sys
 from typing import Any
 
 import numpy as np
@@ -93,7 +94,7 @@ def test_smile_section_atm_and_strike_bounds(na: dict[str, Any]) -> None:
     )
     tolerance.exact(sec.atm_level(), na["forward"])
     tolerance.exact(sec.min_strike(), 0.0)
-    assert sec.max_strike() == float("inf")
+    tolerance.exact(sec.max_strike(), sys.float_info.max)
 
 
 def test_smile_section_rejects_nonzero_shift(na: dict[str, Any]) -> None:

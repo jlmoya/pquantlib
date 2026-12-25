@@ -73,7 +73,7 @@ def test_chisq_alias() -> None:
 
 def test_chisq_moment_out_of_range() -> None:
     p = GaussNonCentralChiSquaredPolynomial(4.0, 1.0)
-    with pytest.raises(LibraryException, match="must be <"):
+    with pytest.raises(LibraryException, match="only moments up to 28 are supported"):
         p.moment(28)
 
 

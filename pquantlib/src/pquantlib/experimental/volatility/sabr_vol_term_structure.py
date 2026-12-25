@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVolatilityTermStructure,
@@ -66,7 +67,7 @@ class SABRVolTermStructure(BlackVolatilityTermStructure):
         return 0.0
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def _black_vol_impl(self, t: float, strike: float) -> float:
         fwd = self._s0 * math.exp(self._r * t)
