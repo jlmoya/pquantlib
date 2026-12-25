@@ -138,6 +138,9 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
     calls it again when the evaluation date has moved, unless the dates were
     given to the helper and ``update_dates`` is off.
 
+    With ``update_dates=False`` the dates are fixed and the evaluation date is
+    not observed.
+
     Note: ``update()`` here both invalidates the helper's date cache
     (by re-running ``_initialize_dates``) AND forwards the notification
     to the helper's own observers — same dual responsibility as C++.
