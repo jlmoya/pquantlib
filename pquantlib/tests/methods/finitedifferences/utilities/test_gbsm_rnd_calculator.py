@@ -57,8 +57,7 @@ def test_cdf(ref: dict[str, Any]) -> None:
 
 
 def test_pdf(ref: dict[str, Any]) -> None:
-    # central-difference pdf -> LOOSE (finite-difference noise at 1e-3 step)
-    loose(_calc().pdf(100.0, 1.0), ref["rnd_pdf_t1_k100"])
+    tight(_calc().pdf(100.0, 1.0), ref["rnd_pdf_t1_k100"])
 
 
 def test_invcdf(ref: dict[str, Any]) -> None:

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import M_SQRT2
 from pquantlib.math.distributions.boost_erf import erfc_inv
 
@@ -58,20 +59,13 @@ _QL_MAX_REAL: Final[float] = sys.float_info.max
 _QL_MIN_REAL: Final[float] = -sys.float_info.max
 
 
-def _close_enough(a: float, b: float) -> bool:
-    # Mirrors ql/math/comparison.hpp ``close_enough`` (n=42 ULPs default).
-    # We use a generous 1e-12 here; only ``tail_value`` calls it on the
-    # boundary cases (x ~ 1.0), where exact equality covers the common path.
-    return math.isclose(a, b, abs_tol=1e-14, rel_tol=1e-12)
-
-
 def _tail_value(x: float) -> float:
     if x <= 0.0 or x >= 1.0:
-        if _close_enough(x, 1.0):
+        if close_enough(x, 1.0):
             return _QL_MAX_REAL
         if math.fabs(x) < _QL_EPSILON:
             return _QL_MIN_REAL
-        qassert.fail(f"InverseCumulativeNormal({x}) undefined: must be 0 < x < 1")
+        qassert.fail(f"InverseCumulativeNormal({x:g}) undefined: must be 0 < x < 1")
 
     if x < _X_LOW:
         # Lower-tail rational approximation.
