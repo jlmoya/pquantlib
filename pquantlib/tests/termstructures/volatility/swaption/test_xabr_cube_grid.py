@@ -91,8 +91,9 @@ _ATM_STRIKES: dict[tuple[int, str], float] = {
 class _TableStrikeCube(SabrSwaptionVolatilityCube):
     """SABR cube whose ATM strikes come from the probe's own table."""
 
-    def atm_strike(self, option_date: Date, swap_tenor: Period) -> float:
-        return _ATM_STRIKES[(option_date.serial, _period_str(swap_tenor))]
+    def atm_strike(self, option: Date | Period, swap_tenor: Period) -> float:
+        assert isinstance(option, Date)
+        return _ATM_STRIKES[(option.serial, _period_str(swap_tenor))]
 
 
 class _StubSwapIndex:
@@ -157,6 +158,7 @@ def _make_cube(
     *,
     backward_flat: bool,
     guess: list[list[list[SimpleQuote]]] | None = None,
+    is_atm_calibrated: bool = False,
 ) -> _TableStrikeCube:
     return _TableStrikeCube(
         atm_vol_structure=_atm_matrix(),
@@ -168,6 +170,8 @@ def _make_cube(
         short_swap_index_base=_StubSwapIndex(Period(1, _Y)),
         sabr_initial_guess=_guess_quotes() if guess is None else guess,
         is_parameter_fixed=(True, True, True, True),
+        is_atm_calibrated=is_atm_calibrated,
+        max_error_tolerance=1.0,  # the guess is not a fit; the probe has the same value
         backward_flat=backward_flat,
     )
 
@@ -419,7 +423,26 @@ def test_parameters_guess_cube_interpolates_like_cpp_between_pillars(
 
 @pytest.mark.parametrize(
     ("backward_flat", "block"),
-    [(False, "cube_bilinear_sparse"), (True, "cube_backwardflat_sparse")],
+    [(False, "cube_bilinear_dense"), (True, "cube_backwardflat_dense")],
+)
+def test_atm_calibrated_cube_matches_cpp(backward_flat: bool, block: str) -> None:
+    """The volatilities and parameters on the pillars of the ATM structure and the cube together."""
+    cube = _make_cube(backward_flat=backward_flat, is_atm_calibrated=True)
+    _assert_matrix_tight(
+        cube.vol_cube_atm_calibrated(), _REF[block]["vol_cube_atm_calibrated_browse"], "volatilities"
+    )
+    _assert_matrix_tight(cube.sparse_xabr_parameters(), _REF[block]["sparse_browse"], "sparse")
+    _assert_matrix_tight(cube.dense_xabr_parameters(), _REF[block]["dense_browse"], "dense")
+
+
+@pytest.mark.parametrize(
+    ("backward_flat", "block"),
+    [
+        (False, "cube_bilinear_sparse"),
+        (True, "cube_backwardflat_sparse"),
+        (False, "cube_bilinear_dense"),
+        (True, "cube_backwardflat_dense"),
+    ],
 )
 def test_smile_section_uses_interpolated_cube_parameters(
     backward_flat: bool, block: str
@@ -433,8 +456,8 @@ def test_smile_section_uses_interpolated_cube_parameters(
     outside the grid in one direction each. Every one of them is a value the
     nearest-grid-cell shortcut got wrong.
     """
-    cube = _make_cube(backward_flat=backward_flat)
     ref = _REF[block]
+    cube = _make_cube(backward_flat=backward_flat, is_atm_calibrated=ref["is_atm_calibrated"])
     queries = ref["smile_queries"]
     for i, query in enumerate(queries):
         section = cube.smile_section_impl(float(query[0]), float(query[1]))
@@ -529,7 +552,7 @@ def test_set_point_at_a_new_pillar_expands_and_shifts() -> None:
     ``vol_cube_atm_calibrated_browse``.
 
     This test replays exactly that loop, feeding the C++ VALUES in (they come
-    from ``spreadVolInterpolation``, which is not ported) so that the only
+    from ``spreadVolInterpolation``) so that the only
     thing under test is the grid mechanics: where ``expandLayers`` inserts the
     new row/column and where it shifts the existing entries to. All four
     (expandOptionTimes, expandSwapLengths) combinations occur:
@@ -812,6 +835,7 @@ def test_vol_spread_quote_move_invalidates_the_calculation() -> None:
         short_swap_index_base=_StubSwapIndex(Period(1, _Y)),
         sabr_initial_guess=_guess_quotes(),
         is_parameter_fixed=(True, True, True, True),
+        max_error_tolerance=1.0,
     )
     before_market = cube.market_vol_cube().copy()
     before_params = cube.sparse_xabr_parameters().copy()

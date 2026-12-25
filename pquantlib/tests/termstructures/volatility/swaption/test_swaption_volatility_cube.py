@@ -290,7 +290,7 @@ def test_swaption_vol_cube_rejects_unsorted_strike_spreads() -> None:
 
 def test_swaption_vol_cube_rejects_mismatched_spread_dim() -> None:
     atm = _atm_matrix()
-    with pytest.raises(LibraryException, match="vol-spreads"):
+    with pytest.raises(LibraryException, match=r"number of option tenors \* swap tenors \(4\) and number of rows \(1\)"):
         SabrSwaptionVolatilityCube(
             atm_vol_structure=atm,
             option_tenors=_OPTION_TENORS,

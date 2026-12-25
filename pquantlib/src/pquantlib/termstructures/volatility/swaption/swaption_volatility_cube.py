@@ -1,7 +1,7 @@
 """SwaptionVolatilityCube — abstract Xabr-style swaption vol cube.
 
 # C++ parity: ql/termstructures/volatility/swaption/swaptionvolcube.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
 
 Extends :class:`SwaptionVolatilityDiscrete` with a strike-spread
 dimension. The cube is the standard Xabr scaffolding: an ATM vol
@@ -17,11 +17,7 @@ The cube routes ``_volatility_impl(t, s, K)`` through the smile section
 via ``smile_section_impl(t, s).volatility(K)`` — matching the C++
 behaviour in ``swaptionvolcube.hpp:118-130``.
 
-This Python port keeps the API minimal: the C++ ``fillVolatilityCube``
-+ ``createSparseSmiles`` + ``spreadVolInterpolation`` machinery (which
-implements the "fit-then-densify" path of ``XabrSwaptionVolatilityCube``)
-is encapsulated by the concrete subclasses rather than this base. The
-base only ensures the grid sanity checks + Quote registration.
+The cube takes its reference date from the ATM structure and moves with it.
 """
 
 from __future__ import annotations
@@ -32,6 +28,7 @@ from typing import Protocol, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.patterns.observer import Observable
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_discrete import (
@@ -43,16 +40,15 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure 
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import ordinal
 
 
 @runtime_checkable
 class AtmSwapIndexProtocol(Protocol):
     """Anything that exposes ``tenor()`` and ``fixing(date) -> float``.
 
-    The cube uses the swap-index base solely to compute the ATM strike
-    at each option date — so it suffices to accept any object that
-    satisfies this protocol. In practice the user passes a fully-formed
-    :class:`SwapIndex`.
+    C++ takes a ``SwapIndex`` only, and asks it for the rate of each swap tenor.
+    Another object that satisfies this protocol answers for all tenors alike.
     """
 
     def tenor(self) -> Period: ...
@@ -94,51 +90,46 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
         short_swap_index_base: SwapIndex | AtmSwapIndexProtocol,
         vega_weighted_smile_fit: bool = False,
     ) -> None:
-        # The ATM structure may have either a fixed reference_date or
-        # a settlement_days mode; we forward both fields if available.
-        try:
-            settlement_days = atm_vol_structure.settlement_days()
-        except Exception:
-            settlement_days = None
         super().__init__(
             business_day_convention=atm_vol_structure.business_day_convention(),
             option_tenors=option_tenors,
             swap_tenors=swap_tenors,
             calendar=atm_vol_structure.calendar(),
             day_counter=atm_vol_structure.day_counter(),
-            reference_date=atm_vol_structure.reference_date(),
-            settlement_days=settlement_days,
+            settlement_days=0,
         )
-        qassert.require(
-            len(strike_spreads) > 0,
-            "empty strike-spread vector",
-        )
+        self._atm_vol: SwaptionVolatilityStructure = atm_vol_structure
         for i in range(1, len(strike_spreads)):
             qassert.require(
                 strike_spreads[i - 1] < strike_spreads[i],
-                f"non-increasing strike spreads at index {i}",
+                f"non increasing strike spreads: {ordinal(i)} is {strike_spreads[i - 1]:g}, "
+                f"{ordinal(i + 1)} is {strike_spreads[i]:g}",
             )
-        n_opt = len(option_tenors)
-        n_swap = len(swap_tenors)
+        n_cells = len(option_tenors) * len(swap_tenors)
         n_strikes = len(strike_spreads)
+        qassert.require(len(vol_spreads) > 0, "empty vol spreads matrix")
         qassert.require(
-            len(vol_spreads) == n_opt * n_swap,
-            f"vol-spreads outer dim {len(vol_spreads)} must equal "
-            f"n_option_tenors * n_swap_tenors = {n_opt} * {n_swap} = {n_opt * n_swap}",
+            len(vol_spreads) == n_cells,
+            "mismatch between number of option tenors * swap tenors "
+            f"({n_cells}) and number of rows ({len(vol_spreads)})",
         )
         for i, row in enumerate(vol_spreads):
             qassert.require(
                 len(row) == n_strikes,
-                f"vol-spreads row {i} has length {len(row)}; expected {n_strikes}",
+                f"mismatch between number of strikes ({n_strikes}) and number of columns "
+                f"({len(row)}) in the {ordinal(i + 1)} row",
             )
-        # Short-swap-index tenor must be no longer than the swap-index.
+        atm_vol_structure.register_with(self)
+        atm_vol_structure.enable_extrapolation()
+        for index in (swap_index_base, short_swap_index_base):
+            if isinstance(index, Observable):
+                index.register_with(self)
         qassert.require(
             short_swap_index_base.tenor() <= swap_index_base.tenor(),
-            f"short index tenor ({short_swap_index_base.tenor()}) must be "
-            f"<= swap-index tenor ({swap_index_base.tenor()})",
+            f"short index tenor ({short_swap_index_base.tenor()}) is not less or equal than "
+            f"index tenor ({swap_index_base.tenor()})",
         )
 
-        self._atm_vol: SwaptionVolatilityStructure = atm_vol_structure
         self._strike_spreads: list[float] = list(strike_spreads)
         # Flatten vol-spreads matrix into row-major list-of-lists for
         # quick ``(j*n_swap + k)`` indexing (mirrors C++).
@@ -174,17 +165,34 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
 
     # --- ATM strike --------------------------------------------------------
 
-    def atm_strike(self, option_date: Date, swap_tenor: Period) -> float:
-        """Compute the ATM swap rate at ``(option_date, swap_tenor)``.
+    def atm_strike(self, option: Date | Period, swap_tenor: Period) -> float:
+        """The swap rate at the option date (or tenor) for a swap of ``swap_tenor``.
 
-        # C++ parity: SwaptionVolatilityCube::atmStrike
-        #             (swaptionvolcube.cpp:89-144) — simplified: PQuantLib
-        #             reuses the existing SwapIndex's ``.fixing(date)``
-        #             rather than rebuilding a tenor-customised index.
+        # C++ parity: SwaptionVolatilityCube::atmStrike (swaptionvolcube.cpp:89-144).
         """
-        if swap_tenor > self._short_swap_index_base.tenor():
-            return self._swap_index_base.fixing(option_date)
-        return self._short_swap_index_base.fixing(option_date)
+        option_date = self.option_date_from_tenor(option) if isinstance(option, Period) else option
+        index = (
+            self._swap_index_base
+            if swap_tenor > self._short_swap_index_base.tenor()
+            else self._short_swap_index_base
+        )
+        if isinstance(index, SwapIndex):
+            # A plain SwapIndex, as in C++, also when the base is one of its subclasses.
+            index = SwapIndex.clone_with_tenor(index, swap_tenor)
+        return index.fixing(option_date)
+
+    # --- LazyObject interface ----------------------------------------------
+
+    def _required_number_of_strikes(self) -> int:
+        return 2
+
+    def _perform_calculations(self) -> None:
+        required = self._required_number_of_strikes()
+        qassert.require(
+            len(self._strike_spreads) >= required,
+            f"too few strikes ({len(self._strike_spreads)}) required are at least {required}",
+        )
+        super()._perform_calculations()
 
     # --- subclass hooks ----------------------------------------------------
 
@@ -208,12 +216,14 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
         # via the ``using ::smileSection;`` declaration in the cube
         # header).
         """
-        _ = extrapolate
+        self.check_swap_tenor(swap_tenor, extrapolate)
         if isinstance(option_expiry, Period):
-            t = self.time_from_reference(self.option_date_from_tenor(option_expiry))
-        elif isinstance(option_expiry, Date):
+            option_expiry = self.option_date_from_tenor(option_expiry)
+        if isinstance(option_expiry, Date):
+            self.check_range(option_expiry, extrapolate)
             t = self.time_from_reference(option_expiry)
         else:
+            self.check_time_range(option_expiry, extrapolate)
             t = float(option_expiry)
         length = (
             self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
@@ -231,12 +241,24 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
     def _shift_impl(self, option_time: float, swap_length: float) -> float:
         # C++ parity: SwaptionVolatilityCube::shiftImpl
         # Cube shifts come from the ATM structure.
-        return self._atm_vol.shift(option_time, swap_length, extrapolate=True)
+        return self._atm_vol.shift(option_time, swap_length)
 
     # --- TermStructure interface (delegate to ATM surface) ----------------
 
+    def reference_date(self) -> Date:
+        # C++ sets up the pillars before this override is in place, so from the evaluation date.
+        if not hasattr(self, "_atm_vol"):
+            return super().reference_date()
+        return self._atm_vol.reference_date()
+
+    def settlement_days(self) -> int:
+        return self._atm_vol.settlement_days()
+
     def max_date(self) -> Date:
         return self._atm_vol.max_date()
+
+    def max_time(self) -> float:
+        return self._atm_vol.max_time()
 
     def min_strike(self) -> float:
         return -float("inf")

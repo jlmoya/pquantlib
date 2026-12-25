@@ -1196,6 +1196,8 @@ add_executable(v143_ts_smilequotes_probe v143_ts_smilequotes/probe.cpp)
 target_link_libraries(v143_ts_smilequotes_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_sabrfit_probe v143_math_sabrfit/probe.cpp)
 target_link_libraries(v143_math_sabrfit_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_ts_xabrcalibration_probe v143_ts_xabrcalibration/probe.cpp)
+target_link_libraries(v143_ts_xabrcalibration_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- probes copied unchanged from JQuantLib ---
 # java/common.hpp stands in for JQuantLib's: the document goes to stdout instead of a file.

@@ -1,13 +1,13 @@
 """SwaptionVolatilityDiscrete — abstract base for grid-of-points swaption vol surfaces.
 
 # C++ parity: ql/termstructures/volatility/swaption/swaptionvoldiscrete.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
 
 Provides the pillar bookkeeping (option_tenors / option_dates /
 option_times / swap_tenors / swap_lengths) shared by the
-``SwaptionVolatilityMatrix`` family and the deferred SABR-cube
-variants. Subclasses fill the interpolation surface in their own
-``__init__`` and override ``_volatility_impl``.
+``SwaptionVolatilityMatrix`` family and the cubes. The pillars of a
+structure with a floating reference date move at its next calculation;
+until then the inspectors return the old ones, as in C++.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
     SwaptionVolatilityStructure,
 )
@@ -26,7 +27,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
 
-class SwaptionVolatilityDiscrete(SwaptionVolatilityStructure):
+class SwaptionVolatilityDiscrete(SwaptionVolatilityStructure, LazyObject):
     """Discrete-pillar swaption-volatility structure base."""
 
     def __init__(
@@ -40,6 +41,7 @@ class SwaptionVolatilityDiscrete(SwaptionVolatilityStructure):
         reference_date: Date | None = None,
         settlement_days: int | None = None,
     ) -> None:
+        LazyObject.__init__(self)
         super().__init__(
             business_day_convention=business_day_convention,
             reference_date=reference_date,
@@ -62,16 +64,28 @@ class SwaptionVolatilityDiscrete(SwaptionVolatilityStructure):
         self._option_tenors: list[Period] = list(option_tenors)
         self._swap_tenors: list[Period] = list(swap_tenors)
 
-        ref = self.reference_date()
-        self._option_dates: list[Date] = [
-            self.option_date_from_tenor(p) for p in self._option_tenors
-        ]
-        self._option_times: list[float] = [
-            day_counter.year_fraction(ref, d) for d in self._option_dates
-        ]
+        self._option_dates: list[Date] = []
+        self._option_times: list[float] = []
+        self._initialize_option_dates_and_times()
         self._swap_lengths: list[float] = [
             self.swap_length(p) for p in self._swap_tenors
         ]
+        self._cached_reference_date: Date = self.reference_date()
+
+    def _initialize_option_dates_and_times(self) -> None:
+        self._option_dates = [self.option_date_from_tenor(p) for p in self._option_tenors]
+        self._option_times = [self.time_from_reference(d) for d in self._option_dates]
+
+    # --- LazyObject interface --------------------------------------------
+
+    def _perform_calculations(self) -> None:
+        if self._moving and self._cached_reference_date != self.reference_date():
+            self._cached_reference_date = self.reference_date()
+            self._initialize_option_dates_and_times()
+
+    def update(self) -> None:
+        super().update()
+        LazyObject.update(self)
 
     # --- inspectors ------------------------------------------------------
 

@@ -42,8 +42,8 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
     OptionletStripper,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
-from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import long_date
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -52,13 +52,6 @@ if TYPE_CHECKING:
 
 # C++ initial guess for the implied-std-dev Newton solve.
 _FIRST_GUESS_STD_DEV: float = 0.14
-
-
-def _long_date(d: Date) -> str:
-    """The way C++ prints a date by default: July 16th, 2026."""
-    day = d.day_of_month()
-    suffix = "th" if day in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
-    return f"{d.month().name} {day}{suffix}, {d.year()}"
 
 
 class OptionletStripper1(OptionletStripper):
@@ -251,7 +244,7 @@ class OptionletStripper1(OptionletStripper):
                             f"\n atm:     {self._atm_optionlet_rate[i] * 100.0:.6f} %"
                             f"\n price:   {self._optionlet_prices[i][j]:g}"
                             f"\n annuity: {optionlet_annuity:g}"
-                            f"\n expiry:  {_long_date(self._optionlet_dates[i])}"
+                            f"\n expiry:  {long_date(self._optionlet_dates[i])}"
                             f"\n error:   {e}"
                         )
                     self._optionlet_std_devs[i][j] = 0.0
