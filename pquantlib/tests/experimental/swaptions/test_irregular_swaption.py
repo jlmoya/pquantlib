@@ -35,6 +35,7 @@ from pquantlib.instruments.irregular_swaption import (
     IrregularSwaption,
 )
 from pquantlib.instruments.swap import SwapType
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.pricingengines.swaption.hagan_irregular_swaption_engine import (
     HaganIrregularSwaptionEngine,
@@ -66,6 +67,12 @@ def _d(day: int, month: Month, year: int) -> Date:
 
 
 _TODAY = _d(15, Month.January, 2024)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The probe's evaluation date; conftest restores the previous one."""
+    ObservableSettings().evaluation_date = _TODAY
 
 
 def _curve(rate: float = 0.03) -> FlatForward:

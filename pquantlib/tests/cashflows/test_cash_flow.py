@@ -13,6 +13,7 @@ from pquantlib.cashflows.simple_cash_flow import (
 )
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -56,11 +57,12 @@ def test_simple_cash_flow_subclasses_keep_amount_and_date() -> None:
     assert isinstance(amo, SimpleCashFlow)
 
 
-def test_has_occurred_default_no_ref_date_returns_false() -> None:
-    d = Date.from_ymd(1, Month.July, 2026)
-    scf = SimpleCashFlow(100.0, d)
-    # No reference -> False (cannot determine without explicit ref).
+def test_has_occurred_without_ref_date_uses_the_evaluation_date() -> None:
+    scf = SimpleCashFlow(100.0, Date.from_ymd(1, Month.July, 2026))
+    ObservableSettings().evaluation_date = Date.from_ymd(1, Month.June, 2026)
     assert scf.has_occurred() is False
+    ObservableSettings().evaluation_date = Date.from_ymd(1, Month.August, 2026)
+    assert scf.has_occurred() is True
 
 
 def test_has_occurred_before_after_equal_ref_date() -> None:
