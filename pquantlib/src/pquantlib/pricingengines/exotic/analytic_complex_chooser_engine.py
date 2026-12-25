@@ -27,6 +27,7 @@ from pquantlib.instruments.complex_chooser_option import (
     ComplexChooserOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -127,7 +128,7 @@ class AnalyticComplexChooserEngine(GenericEngine[ComplexChooserOptionArguments, 
             vanilla_payoff = PlainVanillaPayoff(OptionType.Put, self._strike(OptionType.Put))
         # C++ comment: "QuantLib requires sigma * sqrt(t) rather than just
         # sigma/volatility".
-        vol = self._volatility(t) * math.sqrt(t)
+        vol = self._volatility(t) * ieee.sqrt(t)
         growth = self._dividend_discount(t)
         discount = self._risk_free_discount(t)
         return BlackScholesCalculator(vanilla_payoff, spot, growth, vol, discount)
@@ -184,38 +185,38 @@ class AnalyticComplexChooserEngine(GenericEngine[ComplexChooserOptionArguments, 
 
         b = self._risk_free_rate(choosing) - self._dividend_yield(choosing)
         v = self._volatility(choosing)
-        d1 = (math.log(s / i) + (b + math.pow(v, 2) / 2.0) * choosing) / (v * math.sqrt(choosing))
-        d2 = d1 - v * math.sqrt(choosing)
+        d1 = ieee.divide(ieee.log(s / i) + (b + math.pow(v, 2) / 2.0) * choosing, v * ieee.sqrt(choosing))
+        d2 = d1 - v * ieee.sqrt(choosing)
 
         b = self._risk_free_rate(choosing + tc) - self._dividend_yield(choosing + tc)
         v = self._volatility(tc)
-        y1 = (math.log(s / xc) + (b + math.pow(v, 2) / 2.0) * tc) / (v * math.sqrt(tc))
+        y1 = ieee.divide(ieee.log(s / xc) + (b + math.pow(v, 2) / 2.0) * tc, v * ieee.sqrt(tc))
 
         b = self._risk_free_rate(choosing + tp) - self._dividend_yield(choosing + tp)
         v = self._volatility(tp)
-        y2 = (math.log(s / xp) + (b + math.pow(v, 2) / 2.0) * tp) / (v * math.sqrt(tp))
+        y2 = ieee.divide(ieee.log(s / xp) + (b + math.pow(v, 2) / 2.0) * tp, v * ieee.sqrt(tp))
 
-        rho1 = math.sqrt(choosing / tc)
-        rho2 = math.sqrt(choosing / tp)
+        rho1 = ieee.sqrt(choosing / tc)
+        rho2 = ieee.sqrt(choosing / tp)
 
         b = self._risk_free_rate(choosing + tc) - self._dividend_yield(choosing + tc)
         r = self._risk_free_rate(choosing + tc)
         # NOTE: ``v`` here is still ``volatility(tp)`` from the y2 block —
         # C++ does not refresh it before the ``y1 - v*sqrt(tc)`` term. Kept
         # verbatim; with a flat vol surface the two are numerically equal.
-        value = s * math.exp((b - r) * tc) * BivariateCumulativeNormalDistributionDr78(rho1)(
+        value = s * ieee.exp((b - r) * tc) * BivariateCumulativeNormalDistributionDr78(rho1)(
             d1, y1
-        ) - xc * math.exp(-r * tc) * BivariateCumulativeNormalDistributionDr78(rho1)(
-            d2, y1 - v * math.sqrt(tc)
+        ) - xc * ieee.exp(-r * tc) * BivariateCumulativeNormalDistributionDr78(rho1)(
+            d2, y1 - v * ieee.sqrt(tc)
         )
 
         b = self._risk_free_rate(choosing + tp) - self._dividend_yield(choosing + tp)
         r = self._risk_free_rate(choosing + tp)
-        value -= s * math.exp((b - r) * tp) * BivariateCumulativeNormalDistributionDr78(rho2)(-d1, -y2)
+        value -= s * ieee.exp((b - r) * tp) * BivariateCumulativeNormalDistributionDr78(rho2)(-d1, -y2)
         value += (
             xp
-            * math.exp(-r * tp)
-            * BivariateCumulativeNormalDistributionDr78(rho2)(-d2, -y2 + v * math.sqrt(tp))
+            * ieee.exp(-r * tp)
+            * BivariateCumulativeNormalDistributionDr78(rho2)(-d2, -y2 + v * ieee.sqrt(tp))
         )
 
         results.value = value

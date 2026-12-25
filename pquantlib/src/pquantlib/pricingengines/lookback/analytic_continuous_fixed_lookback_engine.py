@@ -46,6 +46,7 @@ from pquantlib.instruments.lookback_option import (
     ContinuousFixedLookbackOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -115,7 +116,7 @@ class AnalyticContinuousFixedLookbackEngine(
         )
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         return (
@@ -162,15 +163,15 @@ class AnalyticContinuousFixedLookbackEngine(
         rf_discount = self._risk_free_discount()
         div_discount = self._dividend_discount()
 
-        lam = 2.0 * (self._risk_free_rate() - self._dividend_yield()) / (vol * vol)
+        lam = ieee.divide(2.0 * (self._risk_free_rate() - self._dividend_yield()), vol * vol)
         ss = underlying / denominator
-        d1 = math.log(ss) / std_dev + 0.5 * (lam + 1.0) * std_dev
+        d1 = ieee.divide(ieee.log(ss), std_dev) + 0.5 * (lam + 1.0) * std_dev
         n1 = self._f(eta * d1)
         n2 = self._f(eta * (d1 - std_dev))
         n3 = self._f(eta * (d1 - lam * std_dev))
         # C++ computes N4 = f_(eta*d1), i.e. literally the same value as N1.
         n4 = self._f(eta * d1)
-        pow_ss = ss ** (-lam)
+        pow_ss = ieee.power(ss, -lam)
         # `lam` is zero exactly when r == q; C++ divides by it unguarded, so
         # _cpp_divide reproduces the resulting NaN / infinity rather than hiding
         # it. The division is kept innermost, exactly where C++ has it, so the

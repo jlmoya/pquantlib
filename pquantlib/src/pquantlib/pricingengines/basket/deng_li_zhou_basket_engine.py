@@ -41,7 +41,6 @@ and therefore independent of the eigen-solver's column ordering and signs.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -53,6 +52,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
     SpreadBasketPayoff,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -231,7 +231,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
             f_arr: Array = np.zeros(m_count, dtype=np.float64)
             vol: Array = np.zeros(m_count, dtype=np.float64)
             for i in range(m_count):
-                vol[i] = math.sqrt(p[i][4])
+                vol[i] = ieee.sqrt(p[i][4])
                 f_arr[i] = p[i][0] * p[i][2] * p[i][3] / dr0
 
             s0 = 0.0
@@ -264,7 +264,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                         * float(f_arr[j])
                     )
                 n_rho[i + 1, 0] = n_rho[0, i + 1] = min(
-                    1.0, max(-1.0, rho_hat / (math.sqrt(v_s) * f0))
+                    1.0, max(-1.0, rho_hat / (ieee.sqrt(v_s) * f0))
                 )
         else:
             # C++ parity: denglizhoubasketengine.cpp:152-158.
@@ -316,7 +316,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         df_row = df_mat[i, :]
 
         psi = 1.0 / (1.0 + float(np.dot(d_row, d_row)))
-        sqrt_psi = math.sqrt(psi)
+        sqrt_psi = ieee.sqrt(psi)
 
         n_u_sqrt_psi = NormalDistribution()(u * sqrt_psi)
         j_0 = CumulativeNormalDistribution()(u * sqrt_psi)
@@ -355,7 +355,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
 
         r_sum = 0.0
         for i in range(1, int(mu.shape[0])):
-            r_sum += math.exp(float(mu[i]))
+            r_sum += ieee.exp(float(mu[i]))
 
         n = int(x.shape[0]) - 1
 
@@ -367,23 +367,23 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
 
         sig_xy = 1.0 - float(np.dot(sig10, sig11_inv10))
         qassert.require(sig_xy > 0.0, "approximation loses validity")
-        sq_sig_xy = math.sqrt(sig_xy)
+        sq_sig_xy = ieee.sqrt(sig_xy)
 
         a = -0.5 / sq_sig_xy
         e_mat: Matrix = np.zeros((n, n), dtype=np.float64)
         for i in range(1, n + 1):
             for j in range(i, n + 1):
                 diag = (
-                    float(nu[j]) ** 2 * math.exp(float(mu[j])) / (float(nu[0]) * (r_sum + k))
+                    ieee.divide(float(nu[j]) ** 2 * ieee.exp(float(mu[j])), float(nu[0]) * (r_sum + k))
                     if i == j
                     else 0.0
                 )
                 val = a * (
                     diag
-                    - float(nu[i])
-                    * float(nu[j])
-                    * math.exp(float(mu[i]) + float(mu[j]))
-                    / (float(nu[0]) * (r_sum + k) ** 2)
+                    - ieee.divide(
+                        float(nu[i]) * float(nu[j]) * ieee.exp(float(mu[i]) + float(mu[j])),
+                        float(nu[0]) * (r_sum + k) ** 2,
+                    )
                 )
                 e_mat[i - 1, j - 1] = val
                 e_mat[j - 1, i - 1] = val
@@ -399,11 +399,12 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                 acc += float(f_mat[i, j]) ** 2
             tr_f2 += float(f_mat[i, i]) ** 2 + 2.0 * acc
 
-        c = -(math.log(r_sum + k) - float(mu[0])) / (float(nu[0]) * sq_sig_xy)
+        c = ieee.divide(-(ieee.log(r_sum + k) - float(mu[0])), float(nu[0]) * sq_sig_xy)
 
-        d_vec: Array = (
-            sig11_inv10 - np.exp(mu[1:]) * nu[1:] / (float(nu[0]) * (r_sum + k))
-        ) / sq_sig_xy
+        with np.errstate(divide="ignore", invalid="ignore"):  # no volatility: NaN, as in C++
+            d_vec: Array = (
+                sig11_inv10 - np.exp(mu[1:]) * nu[1:] / np.float64(float(nu[0]) * (r_sum + k))
+            ) / sq_sig_xy
 
         e_sig10: Array = e_mat @ sig10
         e_sig11: Matrix = e_mat @ sig11
@@ -440,9 +441,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
 
         df_mat: Matrix = dm @ f_mat
 
-        npv = dr * math.exp(
-            float(mu[0]) + 0.5 * float(nu[0]) ** 2
-        ) * DengLiZhouBasketEngine._i_term(
+        npv = dr * ieee.exp(float(mu[0]) + 0.5 * float(nu[0]) ** 2) * DengLiZhouBasketEngine._i_term(
             float(c_vec[0]), tr_f2, dm, df_mat, 0
         ) - k * dr * DengLiZhouBasketEngine._i_term(
             float(c_vec[n + 1]), tr_f2, dm, df_mat, n + 1
@@ -451,7 +450,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         for kk in range(1, n + 1):
             npv -= (
                 dr
-                * math.exp(float(mu[kk]) + 0.5 * float(nu[kk]) ** 2)
+                * ieee.exp(float(mu[kk]) + 0.5 * float(nu[kk]) ** 2)
                 * DengLiZhouBasketEngine._i_term(
                     float(c_vec[kk]), tr_f2, dm, df_mat, kk
                 )

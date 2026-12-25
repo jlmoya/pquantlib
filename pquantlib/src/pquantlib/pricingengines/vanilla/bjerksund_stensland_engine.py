@@ -62,6 +62,7 @@ from typing import Final
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -106,87 +107,78 @@ def _sq(x: float) -> float:
 def _phi(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi(Real S, Real gamma, Real H, Real I, ...)``."""
     lambda_ = -r_t + gamma * b_t + 0.5 * gamma * (gamma - 1.0) * v
-    d = -(math.log(s / h) + (b_t + (gamma - 0.5) * v)) / math.sqrt(v)
-    kappa = 2.0 * b_t / v + (2.0 * gamma - 1.0)
-    return math.exp(lambda_) * (
+    d = ieee.divide(-(ieee.log(s / h) + (b_t + (gamma - 0.5) * v)), ieee.sqrt(v))
+    kappa = ieee.divide(2.0 * b_t, v) + (2.0 * gamma - 1.0)
+    return ieee.exp(lambda_) * (
         _CUM_NORMAL_DIST(d)
-        - math.pow(i / s, kappa) * _CUM_NORMAL_DIST(d - 2.0 * math.log(i / s) / math.sqrt(v))
+        - math.pow(i / s, kappa) * _CUM_NORMAL_DIST(d - ieee.divide(2.0 * ieee.log(i / s), ieee.sqrt(v)))
     )
 
 
 def _phi_s(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_S(...)`` — d(phi)/dS."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
-    p = math.pow(i / s, 2 * (gamma + b_t / v))
-    return math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0) * (
-        (
-            -(p / (math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * i))
-            - 1 / (math.exp(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)) * s)
-        )
-        / (_M_SQRT2 * _M_SQRTPI * sv)
-        + (
-            p
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
+    p = math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
+    return ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0) * (
+        ieee.divide(-(ieee.divide(p, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8.0 * v)) * i))
+            - ieee.divide(1, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh), 8.0 * v)) * s), _M_SQRT2 * _M_SQRTPI * sv)
+        + ieee.divide(p
             * (2 * b_t + (-1 + 2 * gamma) * v)
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
-        )
-        / (2.0 * i * v)
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv)), 2.0 * i * v)
     )
 
 
 def _phi_ss(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_SS(...)`` — d2(phi)/dS2."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
-    ex = math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v))
-    ey = math.exp(_sq(2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh) / (8.0 * v))
-    p = math.pow(i / s, 2 * (gamma + b_t / v))
-    return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
+    ex = ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8.0 * v))
+    ey = ieee.exp(ieee.divide(_sq(2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh), 8.0 * v))
+    p = math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
+    return ieee.divide(ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
         * (
-            (_M_SQRT2 * i * v * sv) / ey
-            + (2 * _M_SQRT2 * p * s * sv * (2 * b_t + (-1 + 2 * gamma) * v)) / ex
+            ieee.divide(_M_SQRT2 * i * v * sv, ey)
+            + ieee.divide(2 * _M_SQRT2 * p * s * sv * (2 * b_t + (-1 + 2 * gamma) * v), ex)
             - 2
-            * math.sqrt(_M_PI)
+            * ieee.sqrt(_M_PI)
             * p
             * s
             * (b_t + gamma * v)
             * (2 * b_t + (-1 + 2 * gamma) * v)
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
-            + (_M_SQRT2 * i * sv * (b_t + (-0.5 + gamma) * v + lsh)) / ey
-            - (p * s * sv * (2 * b_t - 3 * v + 2 * gamma * v + 4 * lis + 2 * lsh))
-            / (_M_SQRT2 * ex)
-        )
-    ) / (2.0 * i * _M_SQRTPI * _sq(s * v))
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv))
+            + ieee.divide(_M_SQRT2 * i * sv * (b_t + (-0.5 + gamma) * v + lsh), ey)
+            - ieee.divide(p * s * sv * (2 * b_t - 3 * v + 2 * gamma * v + 4 * lis + 2 * lsh), _M_SQRT2 * ex)
+        ), 2.0 * i * _M_SQRTPI * _sq(s * v))
 
 
 def _phi_gamma(
     s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float
 ) -> float:
     """# C++ parity: ``Real phi_gamma(...)`` — d(phi)/d(gamma)."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
-    p = math.pow(i / s, -1 + 2 * gamma + (2 * b_t) / v)
-    return math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2) * (
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
+    p = math.pow(i / s, -1 + 2 * gamma + ieee.divide(2 * b_t, v))
+    return ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2) * (
         (
             (
-                -math.exp(-_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh) / (8 * v))
-                + p / math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8 * v))
+                -ieee.exp(ieee.divide(-_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh), 8 * v))
+                + ieee.divide(p, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8 * v)))
             )
             * sv
         )
         / (_M_SQRT2 * _M_SQRTPI)
         + (
             (2 * b_t + (-1 + 2 * gamma) * v)
-            * math.erfc((2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+            * math.erfc(ieee.divide(2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh, 2.0 * _M_SQRT2 * sv))
         )
         / 4.0
         - (
             p
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv))
             * (2 * b_t + (-1 + 2 * gamma) * v + 4 * lis)
         )
         / 4.0
@@ -195,49 +187,42 @@ def _phi_gamma(
 
 def _phi_h(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_H(...)`` — d(phi)/dH."""
-    lsh = math.log(s / h)
-    return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+    lsh = ieee.log(s / h)
+    return ieee.divide(ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
         * (
-            i / math.exp(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh) / (8.0 * v))
-            - (math.pow(i / s, 2 * (gamma + b_t / v)) * s)
-            / math.exp(
-                _sq(2 * b_t - v + 2 * gamma * v + 4 * math.log(i / s) + 2 * lsh) / (8.0 * v)
-            )
-        )
-    ) / (h * i * math.sqrt(2 * _M_PI) * math.sqrt(v))
+            ieee.divide(i, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh), 8.0 * v)))
+            - ieee.divide(math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v))) * s, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * ieee.log(i / s) + 2 * lsh), 8.0 * v)))
+        ), h * i * ieee.sqrt(2 * _M_PI) * ieee.sqrt(v))
 
 
 def _phi_i(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_I(...)`` — d(phi)/dI."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
     return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
-        * math.pow(i / s, 2 * (gamma + b_t / v))
+        ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+        * math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
         * s
         * (
-            (2 * math.sqrt(2 / _M_PI))
-            / (math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v)) * sv)
-            + (1 - 2 * gamma - (2 * b_t) / v)
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+            ieee.divide(2 * ieee.sqrt(2 / _M_PI), ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8.0 * v)) * sv)
+            + (1 - 2 * gamma - ieee.divide(2 * b_t, v))
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv))
         )
     ) / (2.0 * i * i)
 
 
 def _phi_rt(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_rt(...)`` — d(phi)/d(rT)."""
-    lsh = math.log(s / h)
+    lsh = ieee.log(s / h)
     return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+        ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
         * (
-            -(i * math.erfc((2 * b_t - v + 2 * gamma * v + 2 * lsh) / (2.0 * math.sqrt(2 * v))))
-            + math.pow(i / s, 2 * (gamma + b_t / v))
+            -(i * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 2 * lsh, 2.0 * ieee.sqrt(2 * v))))
+            + math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
             * s
             * math.erfc(
-                (2 * b_t - v + 2 * gamma * v + 4 * math.log(i / s) + 2 * lsh)
-                / (2.0 * math.sqrt(2 * v))
+                ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * ieee.log(i / s) + 2 * lsh, 2.0 * ieee.sqrt(2 * v))
             )
         )
     ) / (2.0 * i)
@@ -245,73 +230,64 @@ def _phi_rt(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, 
 
 def _phi_bt(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_bt(...)`` — d(phi)/d(bT)."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
-    p = math.pow(i / s, 2 * (gamma + b_t / v))
-    return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
+    p = math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
+    return ieee.divide(ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
         * (
             _M_SQRT2
             * (
-                -(i / math.exp(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh) / (8.0 * v)))
-                + (p * s)
-                / math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v))
+                -(ieee.divide(i, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 2 * lsh), 8.0 * v))))
+                + ieee.divide(p * s, ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8.0 * v)))
             )
             * sv
             + gamma
             * i
-            * math.sqrt(_M_PI)
+            * ieee.sqrt(_M_PI)
             * v
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 2 * lsh, 2.0 * _M_SQRT2 * sv))
             - _M_SQRTPI
             * p
             * s
-            * math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+            * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv))
             * (gamma * v + 2 * lis)
-        )
-    ) / (2.0 * i * math.sqrt(_M_PI) * v)
+        ), 2.0 * i * ieee.sqrt(_M_PI) * v)
 
 
 def _phi_v(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, v: float) -> float:
     """# C++ parity: ``Real phi_v(...)`` — d(phi)/d(variance)."""
-    lsh = math.log(s / h)
-    lis = math.log(i / s)
-    sv = math.sqrt(v)
-    er = math.erfc((2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
-    p2 = math.pow(i / s, 2 * (gamma + b_t / v))
-    p1 = math.pow(i / s, -1 + 2 * gamma + (2 * b_t) / v)
+    lsh = ieee.log(s / h)
+    lis = ieee.log(i / s)
+    sv = ieee.sqrt(v)
+    er = math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh, 2.0 * _M_SQRT2 * sv))
+    p2 = math.pow(i / s, 2 * (gamma + ieee.divide(b_t, v)))
+    p1 = math.pow(i / s, -1 + 2 * gamma + ieee.divide(2 * b_t, v))
     return (
-        math.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
+        ieee.exp(b_t * gamma - r_t + ((-1 + gamma) * gamma * v) / 2.0)
         * (
             (
                 (-1 + gamma)
                 * gamma
                 * (
-                    i * math.erfc((2 * b_t - v + 2 * gamma * v + 2 * lsh) / (2.0 * _M_SQRT2 * sv))
+                    i * math.erfc(ieee.divide(2 * b_t - v + 2 * gamma * v + 2 * lsh, 2.0 * _M_SQRT2 * sv))
                     - p2 * s * er
                 )
             )
             / (2.0 * i)
-            + (2 * b_t * p1 * er * lis) / (v * v)
-            + (2 * b_t + v - 2 * gamma * v + 2 * lsh)
-            / (
-                2.0
-                * math.exp(math.pow(2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh, 2) / (8.0 * v))
+            + ieee.divide(2 * b_t * p1 * er * lis, v * v)
+            + ieee.divide(2 * b_t + v - 2 * gamma * v + 2 * lsh, 2.0
+                * ieee.exp(ieee.divide(math.pow(2 * b_t + (-1 + 2 * gamma) * v + 2 * lsh, 2), 8.0 * v))
                 * _M_SQRT2
                 * _M_SQRTPI
                 * v
-                * sv
-            )
-            - (p1 * (2 * b_t + v - 2 * gamma * v + 4 * lis + 2 * lsh))
-            / (
-                2.0
-                * math.exp(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh) / (8.0 * v))
+                * sv)
+            - ieee.divide(p1 * (2 * b_t + v - 2 * gamma * v + 4 * lis + 2 * lsh), 2.0
+                * ieee.exp(ieee.divide(_sq(2 * b_t - v + 2 * gamma * v + 4 * lis + 2 * lsh), 8.0 * v))
                 * _M_SQRT2
                 * _M_SQRTPI
                 * v
-                * sv
-            )
+                * sv)
         )
     ) / 2.0
 
@@ -362,7 +338,7 @@ class BjerksundStenslandApproximationEngine(
 
         forward_price = s * d_d / rf_d
         black = BlackCalculator.from_type_strike(
-            OptionType.Call, x, forward_price, math.sqrt(variance), rf_d
+            OptionType.Call, x, forward_price, ieee.sqrt(variance), rf_d
         )
 
         results.value = black.value()
@@ -427,21 +403,19 @@ class BjerksundStenslandApproximationEngine(
         assert args.exercise is not None
         european_results = self.european_call_results(s, x, rf_d, d_d, variance)
 
-        b_t = math.log(d_d / rf_d)
-        r_t = math.log(1.0 / rf_d)
+        b_t = ieee.log(d_d / rf_d)
+        r_t = ieee.log(1.0 / rf_d)
 
-        beta = (0.5 - b_t / variance) + math.sqrt(
-            _sq(b_t / variance - 0.5) + 2.0 * r_t / variance
-        )
+        beta = (0.5 - ieee.divide(b_t, variance)) + ieee.sqrt(_sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance))
 
-        b_infinity = beta / (beta - 1.0) * x
+        b_infinity = ieee.divide(beta, beta - 1.0) * x
         b0 = x if b_t == r_t else max(x, r_t / (r_t - b_t) * x)
-        ht = -(b_t + 2.0 * math.sqrt(variance)) * b0 / (b_infinity - b0)
+        ht = ieee.divide(-(b_t + 2.0 * ieee.sqrt(variance)) * b0, b_infinity - b0)
 
-        i = b0 + (b_infinity - b0) * (1 - math.exp(ht))
+        i = b0 + (b_infinity - b0) * (1 - ieee.exp(ht))
 
         fwd = s * d_d / rf_d
-        q = math.log(i / fwd) / math.sqrt(variance)
+        q = ieee.divide(ieee.log(i / fwd), ieee.sqrt(variance))
 
         if s >= i:
             results = self.immediate_exercise(s, x)
@@ -484,23 +458,21 @@ class BjerksundStenslandApproximationEngine(
             tq = qdc.year_fraction(ref_date, exercise_date)
 
             beta_dq = tq * (
-                1 / variance
-                - 1
-                / (2 * math.sqrt(_sq(b_t / variance - 0.5) + 2.0 * r_t / variance))
+                ieee.divide(1, variance)
+                - ieee.divide(ieee.divide(1, 2 * ieee.sqrt(_sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance)))
                 * 2
-                * (b_t / variance - 0.5)
-                / variance
+                * (ieee.divide(b_t, variance) - 0.5), variance)
             )
-            b_infinity_dq = -x / _sq(beta - 1.0) * beta_dq
-            b0_dq = 0.0 if d_d <= rf_d else x * math.log(rf_d) / _sq(math.log(d_d)) * tq
+            b_infinity_dq = ieee.divide(-x, _sq(beta - 1.0)) * beta_dq
+            b0_dq = 0.0 if d_d <= rf_d else x * ieee.log(rf_d) / _sq(ieee.log(d_d)) * tq
 
-            ht_dq = tq * b0 / (b_infinity - b0) - (b_t + 2.0 * math.sqrt(variance)) * (
+            ht_dq = ieee.divide(tq * b0, b_infinity - b0) - ieee.divide((b_t + 2.0 * ieee.sqrt(variance)) * (
                 b0_dq * (b_infinity - b0) - b0 * (b_infinity_dq - b0_dq)
-            ) / _sq(b_infinity - b0)
+            ), _sq(b_infinity - b0))
             i_dq = (
                 b0_dq
-                + (b_infinity_dq - b0_dq) * (1 - math.exp(ht))
-                - (b_infinity - b0) * math.exp(ht) * ht_dq
+                + (b_infinity_dq - b0_dq) * (1 - ieee.exp(ht))
+                - (b_infinity - b0) * ieee.exp(ht) * ht_dq
             )
 
             phi_h_s_beta_i_i = _phi_h(s, beta, i, i, r_t, b_t, variance)
@@ -523,7 +495,7 @@ class BjerksundStenslandApproximationEngine(
                     i_dq * math.pow(s / i, beta)
                     + (i - x)
                     * math.pow(s / i, beta)
-                    * (beta_dq * math.log(s / i) - beta * 1 / i * i_dq)
+                    * (beta_dq * ieee.log(s / i) - beta * 1 / i * i_dq)
                 )
                 * (1 - phi_s_beta_i_i)
                 - (i - x)
@@ -544,21 +516,20 @@ class BjerksundStenslandApproximationEngine(
             tr = rdc.year_fraction(ref_date, exercise_date)
 
             beta_dr = tr * (
-                -1 / variance
-                + 1
-                / (2 * math.sqrt(_sq(b_t / variance - 0.5) + 2.0 * r_t / variance))
+                ieee.divide(-1, variance)
+                + ieee.divide(1, 2 * ieee.sqrt(_sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance)))
                 * 2
-                * ((b_t / variance - 0.5) / variance + 1 / variance)
+                * (ieee.divide(ieee.divide(b_t, variance) - 0.5, variance) + ieee.divide(1, variance))
             )
-            b_infinity_dr = -x / _sq(beta - 1.0) * beta_dr
-            b0_dr = 0.0 if d_d <= rf_d else -x * tr / math.log(d_d)
-            ht_dr = -tr * b0 / (b_infinity - b0) - (b_t + 2.0 * math.sqrt(variance)) * (
+            b_infinity_dr = ieee.divide(-x, _sq(beta - 1.0)) * beta_dr
+            b0_dr = 0.0 if d_d <= rf_d else -x * tr / ieee.log(d_d)
+            ht_dr = ieee.divide(-tr * b0, b_infinity - b0) - ieee.divide((b_t + 2.0 * ieee.sqrt(variance)) * (
                 b0_dr * (b_infinity - b0) - b0 * (b_infinity_dr - b0_dr)
-            ) / _sq(b_infinity - b0)
+            ), _sq(b_infinity - b0))
             i_dr = (
                 b0_dr
-                + (b_infinity_dr - b0_dr) * (1 - math.exp(ht))
-                - (b_infinity - b0) * math.exp(ht) * ht_dr
+                + (b_infinity_dr - b0_dr) * (1 - ieee.exp(ht))
+                - (b_infinity - b0) * ieee.exp(ht) * ht_dr
             )
 
             results.rho = (
@@ -566,7 +537,7 @@ class BjerksundStenslandApproximationEngine(
                     i_dr * math.pow(s / i, beta)
                     + (i - x)
                     * math.pow(s / i, beta)
-                    * (beta_dr * math.log(s / i) - beta / i * i_dr)
+                    * (beta_dr * ieee.log(s / i) - beta / i * i_dr)
                 )
                 * (1 - phi_s_beta_i_i)
                 - (i - x)
@@ -611,30 +582,29 @@ class BjerksundStenslandApproximationEngine(
 
             vdc = process.black_volatility().day_counter()
             tv = vdc.year_fraction(ref_date, exercise_date)
-            variance_dv = 2 * math.sqrt(variance * tv)
+            variance_dv = 2 * ieee.sqrt(variance * tv)
 
             beta_dv = (
-                b_t / _sq(variance) * variance_dv
-                + -1
-                / (2 * math.sqrt(_sq(b_t / variance - 0.5) + 2.0 * r_t / variance))
+                ieee.divide(b_t, _sq(variance)) * variance_dv
+                + ieee.divide(-1, 2 * ieee.sqrt(_sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance)))
                 * (
-                    2 * (b_t / variance - 0.5) * b_t * variance_dv / _sq(variance)
-                    + 2 * r_t / _sq(variance) * variance_dv
+                    ieee.divide(2 * (ieee.divide(b_t, variance) - 0.5) * b_t * variance_dv, _sq(variance))
+                    + ieee.divide(2 * r_t, _sq(variance)) * variance_dv
                 )
             )
-            b_infinity_dv = -x / _sq(beta - 1.0) * beta_dv
-            ht_dv = -1 / math.sqrt(variance) * variance_dv * b0 / (b_infinity - b0) + (
-                b_t + 2 * math.sqrt(variance)
-            ) * b0 / _sq(b_infinity - b0) * b_infinity_dv
+            b_infinity_dv = ieee.divide(-x, _sq(beta - 1.0)) * beta_dv
+            ht_dv = ieee.divide(ieee.divide(-1, ieee.sqrt(variance)) * variance_dv * b0, b_infinity - b0) + ieee.divide((
+                b_t + 2 * ieee.sqrt(variance)
+            ) * b0, _sq(b_infinity - b0)) * b_infinity_dv
 
-            i_dv = b_infinity_dv * (1 - math.exp(ht)) - (b_infinity - b0) * math.exp(ht) * ht_dv
+            i_dv = b_infinity_dv * (1 - ieee.exp(ht)) - (b_infinity - b0) * ieee.exp(ht) * ht_dv
 
             results.vega = (
                 (
                     i_dv * math.pow(s / i, beta)
                     + (i - x)
                     * math.pow(s / i, beta)
-                    * (beta_dv * math.log(s / i) - beta / i * i_dv)
+                    * (beta_dv * ieee.log(s / i) - beta / i * i_dv)
                 )
                 * (1 - phi_s_beta_i_i)
                 - (i - x)
@@ -678,7 +648,7 @@ class BjerksundStenslandApproximationEngine(
                 + x * _phi_ss(s, 0.0, x, i, r_t, b_t, variance)
             )
 
-            vol = math.sqrt(variance / tv)
+            vol = ieee.sqrt(variance / tv)
 
             tomorrow: Date = ref_date + 1
             dtq = qdc.year_fraction(ref_date, exercise_date) - qdc.year_fraction(

@@ -73,7 +73,8 @@ class HouseholderTransformation:
 
         # C++ parity: ``getMatrix()`` (householder.cpp:32-42).
         """
-        y = self._v / _norm2(self._v)
+        with np.errstate(divide="ignore", invalid="ignore"):  # NaN for a null vector, as in C++
+            y = self._v / _norm2(self._v)
         n = int(y.shape[0])
 
         m: Matrix = np.zeros((n, n), dtype=np.float64)

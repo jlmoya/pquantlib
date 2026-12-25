@@ -52,6 +52,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import CashOrNothingPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -91,7 +92,7 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         residual_time = self._process.time(args.exercise.last_date())
         qassert.require(residual_time > 0.0, "expiration time must be > 0")
 
-        sigmaq = variance / residual_time
+        sigmaq = ieee.divide(variance, residual_time)
         r = (
             self._process.risk_free_rate()
             .zero_rate(residual_time, Compounding.Continuous, Frequency.NoFrequency)
@@ -104,8 +105,8 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         )
         b = r - q
 
-        alpha = -0.5 * (2 * b / sigmaq - 1)
-        beta = -0.25 * math.pow(2 * b / sigmaq - 1, 2) - 2 * r / sigmaq
+        alpha = -0.5 * (ieee.divide(2 * b, sigmaq) - 1)
+        beta = -0.25 * ieee.power(ieee.divide(2 * b, sigmaq) - 1, 2) - ieee.divide(2 * r, sigmaq)
         return residual_time, sigmaq, alpha, beta, r
 
     def payoff_at_expiry(
@@ -131,19 +132,17 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         barrier_lo = args.barrier_lo
         barrier_hi = args.barrier_hi
 
-        z = math.log(barrier_hi / barrier_lo)
-        factor = (2 * _PI * cash) / math.pow(z, 2)
-        lo_alpha = math.pow(spot / barrier_lo, alpha)
-        hi_alpha = math.pow(spot / barrier_hi, alpha)
+        z = ieee.log(ieee.divide(barrier_hi, barrier_lo))
+        factor = ieee.divide(2 * _PI * cash, ieee.power(z, 2))
+        lo_alpha = ieee.power(ieee.divide(spot, barrier_lo), alpha)
+        hi_alpha = ieee.power(ieee.divide(spot, barrier_hi), alpha)
 
         tot = 0.0
         term = 0.0
         for i in range(1, max_iteration):
-            term1 = (lo_alpha - math.pow(-1.0, i) * hi_alpha) / (
-                math.pow(alpha, 2) + math.pow(i * _PI / z, 2)
-            )
-            term2 = math.sin(i * _PI / z * math.log(spot / barrier_lo))
-            term3 = math.exp(-0.5 * (math.pow(i * _PI / z, 2) - beta) * variance)
+            term1 = ieee.divide(lo_alpha - ieee.power(-1.0, i) * hi_alpha, ieee.power(alpha, 2) + ieee.power(ieee.divide(i * _PI, z), 2))
+            term2 = math.sin(ieee.divide(i * _PI, z) * ieee.log(ieee.divide(spot, barrier_lo)))
+            term3 = ieee.exp(-0.5 * (ieee.power(ieee.divide(i * _PI, z), 2) - beta) * variance)
             term = factor * i * term1 * term2 * term3
             tot += term
 
@@ -183,21 +182,19 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         if barrier_type == DoubleBarrierType.KOKI:
             barrier_lo, barrier_hi = barrier_hi, barrier_lo
 
-        z = math.log(barrier_hi / barrier_lo)
-        log_s_l = math.log(spot / barrier_lo)
+        z = ieee.log(ieee.divide(barrier_hi, barrier_lo))
+        log_s_l = ieee.log(ieee.divide(spot, barrier_lo))
 
         tot = 0.0
         term = 0.0
         for i in range(1, max_iteration):
-            factor = math.pow(i * _PI / z, 2) - beta
-            term1 = (
-                beta - math.pow(i * _PI / z, 2) * math.exp(-0.5 * factor * variance)
-            ) / factor
-            term2 = math.sin(i * _PI / z * log_s_l)
-            term = (2.0 / (i * _PI)) * term1 * term2
+            factor = ieee.power(ieee.divide(i * _PI, z), 2) - beta
+            term1 = ieee.divide(beta - ieee.power(ieee.divide(i * _PI, z), 2) * ieee.exp(-0.5 * factor * variance), factor)
+            term2 = math.sin(ieee.divide(i * _PI, z) * log_s_l)
+            term = (ieee.divide(2.0, i * _PI)) * term1 * term2
             tot += term
-        tot += 1 - log_s_l / z
-        tot *= cash * math.pow(spot / barrier_lo, alpha)
+        tot += 1 - ieee.divide(log_s_l, z)
+        tot *= cash * ieee.power(ieee.divide(spot, barrier_lo), alpha)
 
         qassert.require(
             abs(term) < required_convergence, "serie did not converge sufficiently fast"

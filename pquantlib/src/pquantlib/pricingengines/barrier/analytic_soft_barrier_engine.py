@@ -33,14 +33,13 @@ Special cases handled:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.experimental.barrieroption.soft_barrier_option import (
     SoftBarrierOptionArguments,
 )
 from pquantlib.instruments.barrier_option import BarrierOption, BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -187,26 +186,22 @@ class AnalyticSoftBarrierEngine(
         # C++ parity: ``knockInValue`` (.cpp:107-161).
         """
         _ = option_type  # used via eta passed in
-        mu = (b + 0.5 * sigma * sigma) / (sigma * sigma)
-        sqrtT = math.sqrt(T)
-        lambda1 = math.exp(
-            -0.5 * sigma * sigma * T * (mu + 0.5) * (mu - 0.5)
-        )
-        lambda2 = math.exp(
-            -0.5 * sigma * sigma * T * (mu - 0.5) * (mu - 1.5)
-        )
+        mu = ieee.divide(b + 0.5 * sigma * sigma, sigma * sigma)
+        sqrtT = ieee.sqrt(T)
+        lambda1 = ieee.exp(-0.5 * sigma * sigma * T * (mu + 0.5) * (mu - 0.5))
+        lambda2 = ieee.exp(-0.5 * sigma * sigma * T * (mu - 0.5) * (mu - 1.5))
         SX = S * X
-        logU2_SX = math.log((U * U) / SX)
-        logL2_SX = math.log((L * L) / SX)
+        logU2_SX = ieee.log((U * U) / SX)
+        logL2_SX = ieee.log((L * L) / SX)
 
-        d1 = logU2_SX / (sigma * sqrtT) + mu * sigma * sqrtT
+        d1 = ieee.divide(logU2_SX, sigma * sqrtT) + mu * sigma * sqrtT
         d2 = d1 - (mu + 0.5) * sigma * sqrtT
-        d3 = logU2_SX / (sigma * sqrtT) + (mu - 1) * sigma * sqrtT
+        d3 = ieee.divide(logU2_SX, sigma * sqrtT) + (mu - 1) * sigma * sqrtT
         d4 = d3 - (mu - 0.5) * sigma * sqrtT
 
-        e1 = logL2_SX / (sigma * sqrtT) + mu * sigma * sqrtT
+        e1 = ieee.divide(logL2_SX, sigma * sqrtT) + mu * sigma * sqrtT
         e2 = e1 - (mu + 0.5) * sigma * sqrtT
-        e3 = logL2_SX / (sigma * sqrtT) + (mu - 1) * sigma * sqrtT
+        e3 = ieee.divide(logL2_SX, sigma * sqrtT) + (mu - 1) * sigma * sqrtT
         e4 = e3 - (mu - 0.5) * sigma * sqrtT
 
         N = self._cnd
@@ -223,33 +218,31 @@ class AnalyticSoftBarrierEngine(
 
         # term 1
         term1 = (
-            eta
+            ieee.divide(eta
             * S
-            * math.exp((b - r) * T)
-            * (S ** (-2.0 * mu))
-            * (SX ** (mu + 0.5))
-            / (2.0 * (mu + 0.5))
+            * ieee.exp((b - r) * T)
+            * (ieee.power(S, -2.0 * mu))
+            * (ieee.power(SX, mu + 0.5)), 2.0 * (mu + 0.5))
         )
         term1 *= (
-            ((U * U / SX) ** (mu + 0.5)) * Nd1
+            (ieee.power(U * U / SX, mu + 0.5)) * Nd1
             - lambda1 * Nd2
-            - ((L * L / SX) ** (mu + 0.5)) * Ne1
+            - (ieee.power(L * L / SX, mu + 0.5)) * Ne1
             + lambda1 * Ne2
         )
 
         # term 2
         term2 = (
-            eta
+            ieee.divide(eta
             * X
-            * math.exp(-r * T)
-            * (S ** (-2.0 * (mu - 1)))
-            * (SX ** (mu - 0.5))
-            / (2.0 * (mu - 0.5))
+            * ieee.exp(-r * T)
+            * (ieee.power(S, -2.0 * (mu - 1)))
+            * (ieee.power(SX, mu - 0.5)), 2.0 * (mu - 0.5))
         )
         term2 *= (
-            ((U * U / SX) ** (mu - 0.5)) * Nd3
+            (ieee.power(U * U / SX, mu - 0.5)) * Nd3
             - lambda2 * Nd4
-            - ((L * L / SX) ** (mu - 0.5)) * Ne3
+            - (ieee.power(L * L / SX, mu - 0.5)) * Ne3
             + lambda2 * Ne4
         )
 
@@ -374,7 +367,7 @@ class AnalyticSoftBarrierEngine(
         return self._process.black_volatility().black_vol_at_time(self._residual_time(), self._strike())
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         T = self._residual_time()

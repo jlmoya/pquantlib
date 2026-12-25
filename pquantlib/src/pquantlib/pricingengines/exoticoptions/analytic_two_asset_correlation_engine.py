@@ -24,13 +24,12 @@ quantiles.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.multi_asset_option import MultiAssetOptionResults
 from pquantlib.instruments.two_asset_correlation_option import (
     TwoAssetCorrelationOptionArguments,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -119,24 +118,20 @@ class AnalyticTwoAssetCorrelationEngine(
         x2 = self._arguments.x2
         assert x2 is not None
 
-        sqrt_t = math.sqrt(t)
-        y1 = (math.log(s1 / strike) + (b1 - 0.5 * sigma1 * sigma1) * t) / (
-            sigma1 * sqrt_t
-        )
-        y2 = (math.log(s2 / x2) + (b2 - 0.5 * sigma2 * sigma2) * t) / (
-            sigma2 * sqrt_t
-        )
+        sqrt_t = ieee.sqrt(t)
+        y1 = ieee.divide(ieee.log(s1 / strike) + (b1 - 0.5 * sigma1 * sigma1) * t, sigma1 * sqrt_t)
+        y2 = ieee.divide(ieee.log(s2 / x2) + (b2 - 0.5 * sigma2 * sigma2) * t, sigma2 * sqrt_t)
 
         if po.option_type() == OptionType.Call:
             self._results.value = (
-                s2 * math.exp((b2 - r) * t)
+                s2 * ieee.exp((b2 - r) * t)
                 * m(y2 + sigma2 * sqrt_t, y1 + rho * sigma2 * sqrt_t)
-                - x2 * math.exp(-r * t) * m(y2, y1)
+                - x2 * ieee.exp(-r * t) * m(y2, y1)
             )
         else:  # Put
             self._results.value = (
-                x2 * math.exp(-r * t) * m(-y2, -y1)
-                - s2 * math.exp((b2 - r) * t)
+                x2 * ieee.exp(-r * t) * m(-y2, -y1)
+                - s2 * ieee.exp((b2 - r) * t)
                 * m(-y2 - sigma2 * sqrt_t, -y1 - rho * sigma2 * sqrt_t)
             )
 

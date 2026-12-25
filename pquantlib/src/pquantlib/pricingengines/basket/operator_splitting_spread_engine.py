@@ -41,6 +41,7 @@ from enum import IntEnum
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_SQRT2, M_SQRTPI
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -112,19 +113,19 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
                 return call_price
             return call_price - df * (f1 - f2 - k)
 
-        vol1 = math.sqrt(variance1)
-        vol2 = math.sqrt(variance2)
-        sig2 = vol2 * f2 / (f2 + k)
-        sig_m = math.sqrt(variance1 + sig2 * (sig2 - 2 * rho * vol1))
+        vol1 = ieee.sqrt(variance1)
+        vol2 = ieee.sqrt(variance2)
+        sig2 = ieee.divide(vol2 * f2, f2 + k)
+        sig_m = ieee.sqrt(variance1 + sig2 * (sig2 - 2 * rho * vol1))
 
-        d1 = (math.log(f1) - math.log(f2 + k)) / sig_m + 0.5 * sig_m
+        d1 = ieee.divide(ieee.log(f1) - ieee.log(f2 + k), sig_m) + 0.5 * sig_m
         d2 = d1 - sig_m
 
         n_cum = CumulativeNormalDistribution()
 
         kirk_call_npv = df * (f1 * n_cum(d1) - (f2 + k) * n_cum(d2))
 
-        vs = vol2 / (sig_m * sig_m)
+        vs = ieee.divide(vol2, sig_m * sig_m)
         rs = _squared(rho * vol1 - sig2)
 
         o_plt = (
@@ -135,12 +136,11 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
             * NormalDistribution()(d2)
             * vs
             * (
-                -d2 * rs / sig2
-                - 0.5
+                ieee.divide(-d2 * rs, sig2)
+                - ieee.divide(0.5
                 * vs
                 * sig_m
-                * k
-                / (f2 + k)
+                * k, f2 + k)
                 * (rs * d1 * d2 + (1 - rho * rho) * variance1)
             )
         )
@@ -154,7 +154,7 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
         )
 
         r2 = f2 + k
-        r1 = f1 / r2
+        r1 = ieee.divide(f1, r2)
         vol12 = vol1 * vol1
         vol22 = vol2 * vol2
         vol23 = vol22 * vol2
@@ -169,10 +169,10 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
             r22 = r2 * r2
             r24 = r22 * r22
             kmr22 = _squared(k - r2)
-            ln_r1 = math.log(r1)
+            ln_r1 = ieee.log(r1)
 
             oo_plt = (
-                -0.0625
+                ieee.divide(-0.0625
                 * (
                     k2
                     * kmr22
@@ -202,20 +202,14 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
                             + 3 * k * (k - r2) * vol22 * ln_r1
                         )
                     )
-                )
-                / (
-                    math.exp(
-                        _squared(-(r22 * vol12) + kmr22 * vol22 + 2 * r22 * ln_r1)
-                        / (8 * r24 * vol12 - 8 * kmr22 * r22 * vol22)
-                    )
+                ), ieee.exp(ieee.divide(_squared(-(r22 * vol12) + kmr22 * vol22 + 2 * r22 * ln_r1), 8 * r24 * vol12 - 8 * kmr22 * r22 * vol22))
                     * M_SQRTPI
                     * M_SQRT2
                     * r22
                     * r24
                     * r2
                     * _squared(r22 * vol12 - kmr22 * vol22)
-                    * math.sqrt(vol12 - (kmr22 * vol22) / r22)
-                )
+                    * ieee.sqrt(vol12 - ieee.divide(kmr22 * vol22, r22)))
             )
 
             return call_put_parity_price(kirk_call_npv + 0.5 * o_plt + 0.125 * oo_plt)
@@ -229,16 +223,16 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
         f23 = f22 * f2_
         f24 = f22 * f22
 
-        i_r2 = 1.0 / r2
+        i_r2 = ieee.divide(1.0, r2)
         i_r22 = i_r2 * i_r2
         i_r23 = i_r22 * i_r2
         i_r24 = i_r22 * i_r22
         a = vol12 - 2 * f2_ * i_r2 * rho * vol1 * vol2 + f22 * i_r22 * vol22
         a2 = a * a
-        b = a / 2 + math.log(r1)
+        b = a / 2 + ieee.log(r1)
         b2 = b * b
-        c = math.sqrt(a)
-        d = b / c
+        c = ieee.sqrt(a)
+        d = ieee.divide(b, c)
         e = rho * vol1 - f2_ * i_r2 * vol2
         e2 = e * e
         f = d - c
@@ -250,34 +244,28 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
         )
         h = rho * rho
         j = 1 - h
-        iat = 1 / c
+        iat = ieee.divide(1, c)
         l = b * iat - c  # noqa: E741  (C++ local name)
-        m = f * (1 - (r2 * rho * vol1) / (f2_ * vol2)) - (
-            e * i_r2 * k * (d * l + (j * vol12) / (e * e)) * vol2
-        ) / (2.0 * c)
-        n = (iat * (1 - (r2 * rho * vol1) / (f2_ * vol2))) / r1 - (
-            e * i_r2 * k * ((f * iat) / r1 + b / (a * r1)) * vol2
-        ) / (2.0 * c)
-        o = df * math.exp(-0.5 * f * f)
-        p = d * l + (j * vol12) / (e * e)
-        q = (-2 * j * vol12 * (-(i_r2 * vol2) + f2_ * i_r22 * vol2)) / (e * e * e)
-        s = q - (b2 * g) / (2.0 * a2) - (b * f * g) / (2.0 * a * c) + (f * g) / (2.0 * c)
-        u = f * (-((rho * vol1) / (f2_ * vol2)) + (r2 * rho * vol1) / (f22 * vol2))
-        v = -0.5 * (b * g * (1 - (r2 * rho * vol1) / (f2_ * vol2))) / (a * c)
-        w = (3 * g * g) / (4.0 * a2 * c) - (
-            4 * i_r22 * rho * vol1 * vol2
+        m = f * (1 - ieee.divide(r2 * rho * vol1, f2_ * vol2)) - ieee.divide(e * i_r2 * k * (d * l + ieee.divide(j * vol12, e * e)) * vol2, 2.0 * c)
+        n = ieee.divide(iat * (1 - ieee.divide(r2 * rho * vol1, f2_ * vol2)), r1) - ieee.divide(e * i_r2 * k * (ieee.divide(f * iat, r1) + ieee.divide(b, a * r1)) * vol2, 2.0 * c)
+        o = df * ieee.exp(-0.5 * f * f)
+        p = d * l + ieee.divide(j * vol12, e * e)
+        q = ieee.divide(-2 * j * vol12 * (-(i_r2 * vol2) + f2_ * i_r22 * vol2), e * e * e)
+        s = q - ieee.divide(b2 * g, 2.0 * a2) - ieee.divide(b * f * g, 2.0 * a * c) + ieee.divide(f * g, 2.0 * c)
+        u = f * (-(ieee.divide(rho * vol1, f2_ * vol2)) + ieee.divide(r2 * rho * vol1, f22 * vol2))
+        v = ieee.divide(-0.5 * (b * g * (1 - ieee.divide(r2 * rho * vol1, f2_ * vol2))), a * c)
+        w = ieee.divide(3 * g * g, 4.0 * a2 * c) - ieee.divide(4 * i_r22 * rho * vol1 * vol2
             - 4 * f2_ * i_r23 * rho * vol1 * vol2
             + 2 * i_r22 * vol22
             - 8 * f2_ * i_r23 * vol22
-            + 6 * f22 * i_r24 * vol22
-        ) / (2.0 * a * c)
+            + 6 * f22 * i_r24 * vol22, 2.0 * a * c)
         x = (
             u
             + v
-            + (e * g * i_r2 * k * p * vol2) / (4.0 * a * c)
-            + (e * i_r22 * k * p * vol2) / (2.0 * c)
-            - (e * i_r2 * k * s * vol2) / (2.0 * c)
-            - (i_r2 * k * p * vol2 * (-(i_r2 * vol2) + f2_ * i_r22 * vol2)) / (2.0 * c)
+            + ieee.divide(e * g * i_r2 * k * p * vol2, 4.0 * a * c)
+            + ieee.divide(e * i_r22 * k * p * vol2, 2.0 * c)
+            - ieee.divide(e * i_r2 * k * s * vol2, 2.0 * c)
+            - ieee.divide(i_r2 * k * p * vol2 * (-(i_r2 * vol2) + f2_ * i_r22 * vol2), 2.0 * c)
         )
         y = (4 * i_r22 - 4 * f2_ * i_r23) * rho * vol1 * vol2 + (
             2 * i_r22 - 8 * f2_ * i_r23 + 6 * f22 * i_r24
@@ -290,8 +278,7 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
             + 6 * f22 * i_r24 * vol22
         )
 
-        oo_plt = (
-            k
+        oo_plt = ieee.divide(k
             * o
             * vol23
             * (
@@ -554,8 +541,7 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
                         )
                     )
                 )
-            )
-        ) / (16.0 * a2 * a2 * c * e2 * f23 * M_SQRT2 * M_SQRTPI * vol2)
+            ), 16.0 * a2 * a2 * c * e2 * f23 * M_SQRT2 * M_SQRTPI * vol2)
 
         return call_put_parity_price(kirk_call_npv + 0.5 * o_plt + 0.125 * oo_plt)
 

@@ -26,12 +26,14 @@ The engine accepts only ``PlainVanillaPayoff`` (mirrors the C++
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from pquantlib import qassert
 from pquantlib.instruments.holder_extensible_option import (
     HolderExtensibleOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -49,8 +51,6 @@ from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 
 _NEWTON_EPS = 0.001
-_NEWTON_MAX_ITERATIONS = 1000
-_NEWTON_DIVERGE_BOUND = 1e15
 
 
 class AnalyticHolderExtensibleOptionEngine(
@@ -124,49 +124,39 @@ class AnalyticHolderExtensibleOptionEngine(
         x2 = self._arguments.second_strike
         assert x2 is not None
         t = self._second_expiry_time() - self._first_expiry_time()
-        vol = self._volatility() * math.sqrt(t)
+        vol = self._volatility() * ieee.sqrt(t)
         growth = self._dividend_discount(t)
         discount = self._risk_free_discount(t)
         payoff = PlainVanillaPayoff(option_type, x2)
         return BlackScholesCalculator(payoff, spot, growth, vol, discount)
 
-    def _i1_call(self) -> float:
-        """Critical-spot solver for the call-extension I1 leg.
+    def _critical_spot(self, option_type: OptionType, excess: Callable[[float, float], float], slope: float) -> float:
+        """The spot at which ``excess(option value, spot)`` is zero, by Newton's method.
 
-        # C++ parity: ``AnalyticHolderExtensibleOptionEngine::I1Call`` —
-        # ``yi = ci - A`` (da/ds = 0).
+        # C++ parity: the loop that ``I1Call``, ``I2Call``, ``I1Put`` and ``I2Put`` have in common. As in C++ there is
+        # no limit: where no such spot exists the iteration ends with an infinity or NaN, or the calculator refuses.
         """
+        sv = self._process.x0()
+        bs = self._bs_calculator(sv, option_type)
+        yi = excess(bs.value(), sv)
+        di = bs.delta() - slope
+        while abs(yi) > _NEWTON_EPS:
+            sv = sv - ieee.divide(yi, di)
+            bs = self._bs_calculator(sv, option_type)
+            yi = excess(bs.value(), sv)
+            di = bs.delta() - slope
+        return sv
+
+    def _i1_call(self) -> float:
+        """# C++ parity: ``AnalyticHolderExtensibleOptionEngine::I1Call``."""
         a = self._arguments.premium
         assert a is not None
         if a == 0.0:
             return 0.0
-        sv = self._process.x0()
-        bs = self._bs_calculator(sv, OptionType.Call)
-        ci = bs.value()
-        dc = bs.delta()
-        yi = ci - a
-        di = dc - 0.0
-        for _ in range(_NEWTON_MAX_ITERATIONS):
-            if abs(yi) <= _NEWTON_EPS:
-                return sv
-            sv = sv - yi / di
-            if sv > _NEWTON_DIVERGE_BOUND:
-                return math.inf
-            bs = self._bs_calculator(sv, OptionType.Call)
-            ci = bs.value()
-            dc = bs.delta()
-            yi = ci - a
-            di = dc - 0.0
-        return math.inf
+        return self._critical_spot(OptionType.Call, lambda ci, _: ci - a, 0.0)
 
     def _i2_call(self) -> float:
-        """Critical-spot solver for the call-extension I2 leg.
-
-        # C++ parity: ``AnalyticHolderExtensibleOptionEngine::I2Call`` —
-        # ``yi = ci - A - Sv + X1`` (da/ds = 1).
-
-        Returns +inf when ``A < X1 - X2*exp(-r*(T2-t1))``.
-        """
+        """# C++ parity: ``AnalyticHolderExtensibleOptionEngine::I2Call``."""
         x1 = self._strike()
         x2 = self._arguments.second_strike
         a = self._arguments.premium
@@ -174,92 +164,25 @@ class AnalyticHolderExtensibleOptionEngine(
         assert a is not None
         t2 = self._second_expiry_time()
         t1 = self._first_expiry_time()
-        r = self._risk_free_rate()
-        val = x1 - x2 * math.exp(-r * (t2 - t1))
+        val = x1 - x2 * ieee.exp(-self._risk_free_rate() * (t2 - t1))
         if a < val:
             return math.inf
-        sv = self._process.x0()
-        bs = self._bs_calculator(sv, OptionType.Call)
-        ci = bs.value()
-        dc = bs.delta()
-        yi = ci - a - sv + x1
-        di = dc - 1.0
-        for _ in range(_NEWTON_MAX_ITERATIONS):
-            if abs(yi) <= _NEWTON_EPS:
-                return sv
-            sv = sv - yi / di
-            if sv > _NEWTON_DIVERGE_BOUND:
-                return math.inf
-            bs = self._bs_calculator(sv, OptionType.Call)
-            ci = bs.value()
-            dc = bs.delta()
-            yi = ci - a - sv + x1
-            di = dc - 1.0
-        return math.inf
+        return self._critical_spot(OptionType.Call, lambda ci, sv: ci - a - sv + x1, 1.0)
 
     def _i1_put(self) -> float:
-        """Put I1 — ``yi = pi - A + Sv - X1`` (da/ds = 1).
-
-        # C++ parity: ``AnalyticHolderExtensibleOptionEngine::I1Put``.
-
-        Note: the C++ algorithm has no convergence guard; when the
-        Haug formula admits no real critical spot, the iteration
-        runs Sv to +infinity. We detect that case explicitly and
-        return ``+inf``, mirroring the C++ infinity-arithmetic
-        behaviour.
-        """
+        """# C++ parity: ``AnalyticHolderExtensibleOptionEngine::I1Put``."""
         x1 = self._strike()
         a = self._arguments.premium
         assert a is not None
-        sv = self._process.x0()
-        bs = self._bs_calculator(sv, OptionType.Put)
-        pi = bs.value()
-        dc = bs.delta()
-        yi = pi - a + sv - x1
-        di = dc - 1.0
-        for _ in range(_NEWTON_MAX_ITERATIONS):
-            if abs(yi) <= _NEWTON_EPS:
-                return sv
-            sv = sv - yi / di
-            if sv > _NEWTON_DIVERGE_BOUND:
-                return math.inf
-            bs = self._bs_calculator(sv, OptionType.Put)
-            pi = bs.value()
-            dc = bs.delta()
-            yi = pi - a + sv - x1
-            di = dc - 1.0
-        return math.inf
+        return self._critical_spot(OptionType.Put, lambda pi, sv: pi - a + sv - x1, 1.0)
 
     def _i2_put(self) -> float:
-        """Put I2 — ``yi = pi - A`` (da/ds = 0).
-
-        Returns +inf when premium is 0.
-        # C++ parity: ``AnalyticHolderExtensibleOptionEngine::I2Put``.
-        """
+        """# C++ parity: ``AnalyticHolderExtensibleOptionEngine::I2Put``."""
         a = self._arguments.premium
         assert a is not None
         if a == 0.0:
             return math.inf
-        sv = self._process.x0()
-        bs = self._bs_calculator(sv, OptionType.Put)
-        pi = bs.value()
-        dc = bs.delta()
-        yi = pi - a
-        di = dc - 0.0
-        for _ in range(_NEWTON_MAX_ITERATIONS):
-            if abs(yi) <= _NEWTON_EPS:
-                return sv
-            if abs(di) < 1e-15:
-                return math.inf
-            sv = sv - yi / di
-            if sv > _NEWTON_DIVERGE_BOUND or sv <= 0:
-                return math.inf
-            bs = self._bs_calculator(sv, OptionType.Put)
-            pi = bs.value()
-            dc = bs.delta()
-            yi = pi - a
-            di = dc - 0.0
-        return math.inf
+        return self._critical_spot(OptionType.Put, lambda pi, _: pi - a, 0.0)
 
     @staticmethod
     def _m2(a: float, b: float, c: float, d: float, rho: float) -> float:
@@ -292,7 +215,7 @@ class AnalyticHolderExtensibleOptionEngine(
         """
         if math.isinf(ix):
             return -math.inf
-        return math.log(spot / ix)
+        return ieee.log(ieee.divide(spot, ix))
 
     def _y1(self, option_type: OptionType) -> float:
         spot = self._process.x0()
@@ -300,9 +223,7 @@ class AnalyticHolderExtensibleOptionEngine(
         b = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
         t1 = self._first_expiry_time()
-        return (
-            self._safe_log_div(spot, i2) + (b + vol * vol / 2.0) * t1
-        ) / (vol * math.sqrt(t1))
+        return ieee.divide(self._safe_log_div(spot, i2) + (b + vol * vol / 2.0) * t1, vol * ieee.sqrt(t1))
 
     def _y2(self, option_type: OptionType) -> float:
         spot = self._process.x0()
@@ -310,9 +231,7 @@ class AnalyticHolderExtensibleOptionEngine(
         b = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
         t1 = self._first_expiry_time()
-        return (
-            self._safe_log_div(spot, i1) + (b + vol * vol / 2.0) * t1
-        ) / (vol * math.sqrt(t1))
+        return ieee.divide(self._safe_log_div(spot, i1) + (b + vol * vol / 2.0) * t1, vol * ieee.sqrt(t1))
 
     def _z1(self) -> float:
         spot = self._process.x0()
@@ -321,7 +240,7 @@ class AnalyticHolderExtensibleOptionEngine(
         b = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
         t2 = self._second_expiry_time()
-        return (math.log(spot / x2) + (b + vol * vol / 2.0) * t2) / (vol * math.sqrt(t2))
+        return ieee.divide(ieee.log(ieee.divide(spot, x2)) + (b + vol * vol / 2.0) * t2, vol * ieee.sqrt(t2))
 
     def _z2(self) -> float:
         spot = self._process.x0()
@@ -329,7 +248,7 @@ class AnalyticHolderExtensibleOptionEngine(
         b = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
         t1 = self._first_expiry_time()
-        return (math.log(spot / x1) + (b + vol * vol / 2.0) * t1) / (vol * math.sqrt(t1))
+        return ieee.divide(ieee.log(ieee.divide(spot, x1)) + (b + vol * vol / 2.0) * t1, vol * ieee.sqrt(t1))
 
     # --- main ----------------------------------------------------------
 
@@ -354,7 +273,7 @@ class AnalyticHolderExtensibleOptionEngine(
 
         z1 = self._z1()
         z2 = self._z2()
-        rho = math.sqrt(t1 / t2)
+        rho = ieee.sqrt(ieee.divide(t1, t2))
 
         payoff = args.payoff
         assert isinstance(payoff, PlainVanillaPayoff)
@@ -370,47 +289,47 @@ class AnalyticHolderExtensibleOptionEngine(
         if payoff.option_type() == OptionType.Call:
             vanilla_call_payoff = PlainVanillaPayoff(OptionType.Call, x1)
             bsm_value = BlackScholesCalculator(
-                vanilla_call_payoff, s, growth, vol * math.sqrt(t1), discount
+                vanilla_call_payoff, s, growth, vol * ieee.sqrt(t1), discount
             ).value()
             result = (
                 bsm_value
-                + s * math.exp((b - r) * t2) * self._m2(y1, y2, minus_inf, z1, rho)
-                - x2 * math.exp(-r * t2) * self._m2(
-                    y1 - vol * math.sqrt(t1),
-                    y2 - vol * math.sqrt(t1),
+                + s * ieee.exp((b - r) * t2) * self._m2(y1, y2, minus_inf, z1, rho)
+                - x2 * ieee.exp(-r * t2) * self._m2(
+                    y1 - vol * ieee.sqrt(t1),
+                    y2 - vol * ieee.sqrt(t1),
                     minus_inf,
-                    z1 - vol * math.sqrt(t2),
+                    z1 - vol * ieee.sqrt(t2),
                     rho,
                 )
-                - s * math.exp((b - r) * t1) * self._n2(y1, z2)
-                + x1 * math.exp(-r * t1) * self._n2(
-                    y1 - vol * math.sqrt(t1), z2 - vol * math.sqrt(t1)
+                - s * ieee.exp((b - r) * t1) * self._n2(y1, z2)
+                + x1 * ieee.exp(-r * t1) * self._n2(
+                    y1 - vol * ieee.sqrt(t1), z2 - vol * ieee.sqrt(t1)
                 )
-                - a * math.exp(-r * t1) * self._n2(
-                    y1 - vol * math.sqrt(t1), y2 - vol * math.sqrt(t1)
+                - a * ieee.exp(-r * t1) * self._n2(
+                    y1 - vol * ieee.sqrt(t1), y2 - vol * ieee.sqrt(t1)
                 )
             )
         else:
             vanilla_put_payoff = PlainVanillaPayoff(OptionType.Put, x1)
             bsm_value = BlackScholesCalculator(
-                vanilla_put_payoff, s, growth, vol * math.sqrt(t1), discount
+                vanilla_put_payoff, s, growth, vol * ieee.sqrt(t1), discount
             ).value()
             result = (
                 bsm_value
-                - s * math.exp((b - r) * t2) * self._m2(y1, y2, minus_inf, -z1, rho)
-                + x2 * math.exp(-r * t2) * self._m2(
-                    y1 - vol * math.sqrt(t1),
-                    y2 - vol * math.sqrt(t1),
+                - s * ieee.exp((b - r) * t2) * self._m2(y1, y2, minus_inf, -z1, rho)
+                + x2 * ieee.exp(-r * t2) * self._m2(
+                    y1 - vol * ieee.sqrt(t1),
+                    y2 - vol * ieee.sqrt(t1),
                     minus_inf,
-                    -z1 + vol * math.sqrt(t2),
+                    -z1 + vol * ieee.sqrt(t2),
                     rho,
                 )
-                + s * math.exp((b - r) * t1) * self._n2(z2, y2)
-                - x1 * math.exp(-r * t1) * self._n2(
-                    z2 - vol * math.sqrt(t1), y2 - vol * math.sqrt(t1)
+                + s * ieee.exp((b - r) * t1) * self._n2(z2, y2)
+                - x1 * ieee.exp(-r * t1) * self._n2(
+                    z2 - vol * ieee.sqrt(t1), y2 - vol * ieee.sqrt(t1)
                 )
-                - a * math.exp(-r * t1) * self._n2(
-                    y1 - vol * math.sqrt(t1), y2 - vol * math.sqrt(t1)
+                - a * ieee.exp(-r * t1) * self._n2(
+                    y1 - vol * ieee.sqrt(t1), y2 - vol * ieee.sqrt(t1)
                 )
             )
 

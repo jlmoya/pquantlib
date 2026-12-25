@@ -21,11 +21,10 @@ Only ``PlainVanillaPayoff`` is supported on both legs (mirrors C++
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.compound_option import CompoundOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -158,10 +157,10 @@ class AnalyticCompoundOptionEngine(
         )
 
     def _std_dev_daughter(self) -> float:
-        return self._vol_daughter() * math.sqrt(self._residual_daughter())
+        return self._vol_daughter() * ieee.sqrt(self._residual_daughter())
 
     def _std_dev_mother(self) -> float:
-        return self._vol_mother() * math.sqrt(self._residual_mother())
+        return self._vol_mother() * ieee.sqrt(self._residual_mother())
 
     def _risk_free_discount_daughter(self) -> float:
         return self._process.risk_free_rate().discount(self._residual_daughter())
@@ -192,31 +191,29 @@ class AnalyticCompoundOptionEngine(
             / self._risk_free_discount_daughter()
         )
         sd = self._std_dev_daughter()
-        return math.log(forward / self._strike_daughter()) / sd + 0.5 * sd
+        return ieee.divide(ieee.log(forward / self._strike_daughter()), sd) + 0.5 * sd
 
     def _d_minus(self) -> float:
         return self._d_plus() - self._std_dev_daughter()
 
     def _d_plus_tau12(self, s: float) -> float:
         forward = s * self._dividend_discount_md() / self._risk_free_discount_md()
-        sd = self._vol_daughter() * math.sqrt(self._residual_mother_daughter())
-        return math.log(forward / self._strike_daughter()) / sd + 0.5 * sd
+        sd = self._vol_daughter() * ieee.sqrt(self._residual_mother_daughter())
+        return ieee.divide(ieee.log(forward / self._strike_daughter()), sd) + 0.5 * sd
 
     def _transform_x(self, x: float) -> float:
         sd = self._std_dev_mother()
         res_x = self._risk_free_discount_mother() * x / (
             self._spot() * self._dividend_discount_mother()
         )
-        res_x = res_x * math.exp(0.5 * sd * sd)
-        res_x = math.log(res_x)
-        return res_x / sd
+        res_x = res_x * ieee.exp(0.5 * sd * sd)
+        res_x = ieee.log(res_x)
+        return ieee.divide(res_x, sd)
 
     def _e(self, x: float) -> float:
         rtm = self._residual_mother()
         rtd = self._residual_daughter()
-        return (x * math.sqrt(rtd) + math.sqrt(rtm) * self._d_minus()) / math.sqrt(
-            rtd - rtm
-        )
+        return ieee.divide(x * ieee.sqrt(rtd) + ieee.sqrt(rtm) * self._d_minus(), ieee.sqrt(rtd - rtm))
 
     # --- main ----------------------------------------------------------
 
@@ -237,7 +234,7 @@ class AnalyticCompoundOptionEngine(
         help_date = self._process.risk_free_rate().reference_date()
         help_maturity = help_date + (self._maturity_daughter() - self._maturity_mother())
         help_vol = self._process.black_volatility().black_vol(help_maturity, self._strike_daughter())
-        help_std = help_vol * math.sqrt(self._process.time(help_maturity))
+        help_std = help_vol * ieee.sqrt(self._process.time(help_maturity))
         dividend_discount = self._process.dividend_yield().discount(help_maturity)
         risk_free_discount = self._process.risk_free_rate().discount(help_maturity)
 
@@ -265,7 +262,7 @@ class AnalyticCompoundOptionEngine(
         phi = self._type_daughter()  # -1 or +1
         w = self._type_mother()  # -1 or +1
 
-        rho = math.sqrt(self._residual_mother() / self._residual_daughter())
+        rho = ieee.sqrt(self._residual_mother() / self._residual_daughter())
         n2 = BivariateCumulativeNormalDistributionDr78(w * rho)
 
         dd_d = self._dividend_discount_daughter()
@@ -294,8 +291,8 @@ class AnalyticCompoundOptionEngine(
         n_t12 = self._n(phi * d_plus_t12)
         n_dp = self._n_pdf(d_plus)
         n_xm = self._n_pdf(x_msm)
-        inv_m_time = 1.0 / math.sqrt(rtm)
-        inv_d_time = 1.0 / math.sqrt(rtd)
+        inv_m_time = ieee.divide(1.0, ieee.sqrt(rtm))
+        inv_d_time = ieee.divide(1.0, ieee.sqrt(rtd))
 
         temp_res = (
             phi * w * spot * dd_d * n2_xmsm
@@ -303,12 +300,12 @@ class AnalyticCompoundOptionEngine(
             - w * str_m * rd_m * n_x
         )
         temp_delta = phi * w * dd_d * n2_xmsm
-        temp_gamma = (dd_d / (v_d * spot)) * (
+        temp_gamma = (ieee.divide(dd_d, v_d * spot)) * (
             inv_m_time * n_xm * n_t12 + w * inv_d_time * n_dp * ne_x
         )
         temp_vega = dd_d * spot * (
             (1.0 / inv_m_time) * n_xm * n_t12
-            + w * (1.0 / inv_d_time) * n_dp * ne_x
+            + w * (ieee.divide(1.0, inv_d_time)) * n_dp * ne_x
         )
         temp_theta = (
             phi * w * dd * spot * dd_d * n2_xmsm

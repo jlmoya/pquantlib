@@ -17,8 +17,6 @@ and ``rebateIn``.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
@@ -28,6 +26,7 @@ from pquantlib.instruments.double_barrier_option import (
 )
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -110,7 +109,7 @@ class SuoWangDoubleBarrierEngine(
     @staticmethod
     def _d(x: float, lambda_: float, sigma: float, t: float) -> float:
         """# C++ parity: ``SuoWangDoubleBarrierEngine::D`` (.cpp:166-168)."""
-        return (math.log(x) + lambda_ * t) / (sigma * math.sqrt(t))
+        return ieee.divide(ieee.log(x) + lambda_ * t, sigma * ieee.sqrt(t))
 
     def _triggered(self, underlying: float) -> bool:
         """# C++ parity: ``DoubleBarrierOption::engine::triggered``."""
@@ -168,7 +167,7 @@ class SuoWangDoubleBarrierEngine(
 
         f = self._f
         d = self._d
-        sqrt_t = math.sqrt(t)
+        sqrt_t = ieee.sqrt(t)
         lh = low / high
         vol_sq = vol * vol
         lam = vol_sq + mu
@@ -178,8 +177,8 @@ class SuoWangDoubleBarrierEngine(
         for n in range(-self._series, self._series):
             # # C++ parity note: the loop is ``n < series_``, i.e. the top
             # # index is excluded — the series is asymmetric by one term.
-            lh2n = lh ** (2.0 * n)
-            lh2nm1 = lh ** (2.0 * n - 1.0)
+            lh2n = ieee.power(lh, 2.0 * n)
+            lh2nm1 = ieee.power(lh, 2.0 * n - 1.0)
             d1 = d(s / high * lh2n, lam, vol, t)
             d2 = d1 - vol * sqrt_t
             g1 = d(high / s * lh2nm1, lam, vol, t)
@@ -197,8 +196,8 @@ class SuoWangDoubleBarrierEngine(
             k1_up = d((high * high) / (k_up * s) * lh2n, lam, vol, t)
             k2_up = k1_up - vol * sqrt_t
 
-            hs_pow = (high / s) ** (2.0 * mu / vol_sq)
-            lh_pow = lh ** (2.0 * n * mu / vol_sq)
+            hs_pow = ieee.power(high / s, ieee.divide(2.0 * mu, vol_sq))
+            lh_pow = ieee.power(lh, ieee.divide(2.0 * n * mu, vol_sq))
 
             if payoff.option_type() == OptionType.Call:
                 barrier_out += lh_pow * (
@@ -219,15 +218,15 @@ class SuoWangDoubleBarrierEngine(
                 # # (suowangdoublebarrierengine.cpp:110).
                 raise LibraryException("option type not recognized")
 
-            v1 = d(high / s * (high / low) ** (2.0 * n), -mu, vol, t)
-            v2 = d(high / s * (high / low) ** (2.0 * n), mu, vol, t)
-            v3 = d(s / low * (high / low) ** (2.0 * n), -mu, vol, t)
-            v4 = d(s / low * (high / low) ** (2.0 * n), mu, vol, t)
+            v1 = d(high / s * ieee.power(high / low, 2.0 * n), -mu, vol, t)
+            v2 = d(high / s * ieee.power(high / low, 2.0 * n), mu, vol, t)
+            v3 = d(s / low * ieee.power(high / low, 2.0 * n), -mu, vol, t)
+            v4 = d(s / low * ieee.power(high / low, 2.0 * n), mu, vol, t)
             rebate_in += dd * r_h * sgn * (
-                lh ** (2.0 * n * mu / vol_sq) * f(sgn * v1) - hs_pow * f(-sgn * v2)
+                ieee.power(lh, ieee.divide(2.0 * n * mu, vol_sq)) * f(sgn * v1) - hs_pow * f(-sgn * v2)
             ) + dd * r_l * sgn * (
-                (low / s) ** (2.0 * mu / vol_sq) * f(-sgn * v3)
-                - (high / low) ** (2.0 * n * mu / vol_sq) * f(sgn * v4)
+                ieee.power(low / s, ieee.divide(2.0 * mu, vol_sq)) * f(-sgn * v3)
+                - ieee.power(high / low, ieee.divide(2.0 * n * mu, vol_sq)) * f(sgn * v4)
             )
 
         # # C++ parity note: `rebateIn` is computed and published but never

@@ -31,13 +31,12 @@ The engine fills ``results.value`` only — no greeks, exactly as C++.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.lookback_option import (
     ContinuousPartialFloatingLookbackOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistribution,
 )
@@ -84,7 +83,7 @@ class AnalyticContinuousPartialFloatingLookbackEngine(
         return self._process.black_volatility().black_vol_at_time(self._residual_time(), self._minmax())
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         return (
@@ -143,27 +142,27 @@ class AnalyticContinuousPartialFloatingLookbackEngine(
 
         carry = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
-        x = 2.0 * carry / (vol * vol)
+        x = ieee.divide(2.0 * carry, vol * vol)
         s = self._underlying() / self._minmax()
 
-        ls = math.log(s)
+        ls = ieee.log(s)
         sd = self._std_deviation()
-        d1 = ls / sd + 0.5 * (x + 1.0) * sd
+        d1 = ieee.divide(ls, sd) + 0.5 * (x + 1.0) * sd
         d2 = d1 - sd
 
         # C++ declares these on one line each: ``Real e1 = 0, e2 = 0;`` and
         # ``Real n4 = 0, n5 = 0, n6 = 0, n7 = 0;``.
         e1 = e2 = 0.0
         if not full_lookback_period:
-            e1 = (carry + vol * vol / 2) * (t - t_lb) / (vol * math.sqrt(t - t_lb))
-            e2 = e1 - vol * math.sqrt(t - t_lb)
+            e1 = ieee.divide((carry + vol * vol / 2) * (t - t_lb), vol * ieee.sqrt(t - t_lb))
+            e2 = e1 - vol * ieee.sqrt(t - t_lb)
 
-        f1 = (ls + (carry + vol * vol / 2) * t_lb) / (vol * math.sqrt(t_lb))
-        f2 = f1 - vol * math.sqrt(t_lb)
+        f1 = ieee.divide(ls + (carry + vol * vol / 2) * t_lb, vol * ieee.sqrt(t_lb))
+        f2 = f1 - vol * ieee.sqrt(t_lb)
 
         lam = self._lambda()
-        l1 = math.log(lam) / vol
-        g1 = l1 / math.sqrt(t)
+        l1 = ieee.divide(ieee.log(lam), vol)
+        g1 = ieee.divide(l1, ieee.sqrt(t))
 
         n1 = self._cnd(eta * (d1 - g1))
         n2 = self._cnd(eta * (d2 - g1))
@@ -172,17 +171,17 @@ class AnalyticContinuousPartialFloatingLookbackEngine(
         cnbn2 = BivariateCumulativeNormalDistribution(0.0)
         cnbn3 = BivariateCumulativeNormalDistribution(-1.0)
         if not full_lookback_period:
-            cnbn1 = BivariateCumulativeNormalDistribution(math.sqrt(t_lb / t))
-            cnbn2 = BivariateCumulativeNormalDistribution(-math.sqrt(1 - t_lb / t))
-            cnbn3 = BivariateCumulativeNormalDistribution(-math.sqrt(t_lb / t))
+            cnbn1 = BivariateCumulativeNormalDistribution(ieee.sqrt(t_lb / t))
+            cnbn2 = BivariateCumulativeNormalDistribution(-ieee.sqrt(1 - t_lb / t))
+            cnbn3 = BivariateCumulativeNormalDistribution(-ieee.sqrt(t_lb / t))
 
         n3 = cnbn1(
-            eta * (-f1 + 2.0 * carry * math.sqrt(t_lb) / vol),
+            eta * (-f1 + ieee.divide(2.0 * carry * ieee.sqrt(t_lb), vol)),
             eta * (-d1 + x * sd - g1),
         )
         n4 = n5 = n6 = n7 = 0.0
         if not full_lookback_period:
-            g2 = l1 / math.sqrt(t - t_lb)
+            g2 = ieee.divide(l1, ieee.sqrt(t - t_lb))
             n4 = cnbn2(-eta * (d1 + g1), eta * (e1 + g2))
             n5 = cnbn2(-eta * (d1 - g1), eta * (e1 - g2))
             n6 = cnbn3(eta * -f2, eta * (d2 - g1))
@@ -191,8 +190,8 @@ class AnalyticContinuousPartialFloatingLookbackEngine(
             n4 = self._cnd(-eta * (d1 + g1))
 
         n8 = self._cnd(-eta * f1)
-        pow_s = s ** (-x)
-        pow_l = lam**x
+        pow_s = ieee.power(s, -x)
+        pow_l = ieee.power(lam, x)
 
         spot = self._underlying()
         div_disc = self._dividend_discount()
@@ -206,7 +205,7 @@ class AnalyticContinuousPartialFloatingLookbackEngine(
                 + spot * rf_disc * lam / x * (pow_s * n3 - div_disc / rf_disc * pow_l * n4)
                 + spot * div_disc * n5
                 + rf_disc * lam * minmax * n6
-                - math.exp(-carry * (t - t_lb))
+                - ieee.exp(-carry * (t - t_lb))
                 * div_disc
                 * (1 + 0.5 * vol * vol / carry)
                 * lam

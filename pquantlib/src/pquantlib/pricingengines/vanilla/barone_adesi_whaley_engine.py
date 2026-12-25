@@ -36,6 +36,7 @@ import math
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -91,76 +92,68 @@ class BaroneAdesiWhaleyApproximationEngine(
         # Seed value Si.
         # IEEE semantics: at zero variance C++ propagates +-inf/NaN through to
         # blackFormula, which is what raises. See ``_ieee_arithmetic``.
-        n = _div(2.0 * math.log(dividend_discount / risk_free_discount), variance)
-        m = _div(-2.0 * math.log(risk_free_discount), variance)
-        b_t = math.log(dividend_discount / risk_free_discount)
+        n = _div(2.0 * ieee.log(ieee.divide(dividend_discount, risk_free_discount)), variance)
+        m = _div(-2.0 * ieee.log(risk_free_discount), variance)
+        b_t = ieee.log(ieee.divide(dividend_discount, risk_free_discount))
 
         if payoff.option_type() == OptionType.Call:
-            qu = (-(n - 1.0) + math.sqrt((n - 1.0) * (n - 1.0) + 4.0 * m)) / 2.0
+            qu = (-(n - 1.0) + ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * m)) / 2.0
             su = _div(strike, 1.0 - _div(1.0, qu))
-            h = _div(-(b_t + 2.0 * math.sqrt(variance)) * strike, su - strike)
-            si = strike + (su - strike) * (1.0 - math.exp(h))
+            h = _div(-(b_t + 2.0 * ieee.sqrt(variance)) * strike, su - strike)
+            si = strike + (su - strike) * (1.0 - ieee.exp(h))
         else:
-            qu = (-(n - 1.0) - math.sqrt((n - 1.0) * (n - 1.0) + 4.0 * m)) / 2.0
+            qu = (-(n - 1.0) - ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * m)) / 2.0
             su = _div(strike, 1.0 - _div(1.0, qu))
-            h = _div((b_t - 2.0 * math.sqrt(variance)) * strike, strike - su)
-            si = su + (strike - su) * math.exp(h)
+            h = _div((b_t - 2.0 * ieee.sqrt(variance)) * strike, strike - su)
+            si = su + (strike - su) * ieee.exp(h)
 
         # Newton-Raphson on Si.
-        forward_si = si * dividend_discount / risk_free_discount
-        d1 = _div(math.log(forward_si / strike) + 0.5 * variance, math.sqrt(variance))
+        forward_si = ieee.divide(si * dividend_discount, risk_free_discount)
+        d1 = _div(ieee.log(ieee.divide(forward_si, strike)) + 0.5 * variance, ieee.sqrt(variance))
         cum_normal_dist = CumulativeNormalDistribution()
         # C++ ``close(riskFreeDiscount, 1.0, 1000)`` — the 1000-ulp overload.
         k = (
-            _div(-2.0 * math.log(risk_free_discount), variance * (1.0 - risk_free_discount))
+            _div(-2.0 * ieee.log(risk_free_discount), variance * (1.0 - risk_free_discount))
             if not close(risk_free_discount, 1.0, 1000)
             else _div(2.0, variance)
         )
         temp = (
-            black_formula(payoff.option_type(), strike, forward_si, math.sqrt(variance))
+            black_formula(payoff.option_type(), strike, forward_si, ieee.sqrt(variance))
             * risk_free_discount
         )
 
         if payoff.option_type() == OptionType.Call:
-            q = (-(n - 1.0) + math.sqrt((n - 1.0) * (n - 1.0) + 4 * k)) / 2
+            q = (-(n - 1.0) + ieee.sqrt((n - 1.0) * (n - 1.0) + 4 * k)) / 2
             lhs = si - strike
-            rhs = temp + (1 - dividend_discount * cum_normal_dist(d1)) * si / q
-            bi = dividend_discount * cum_normal_dist(d1) * (1 - 1 / q) + (
-                1 - dividend_discount * cum_normal_dist.derivative(d1) / math.sqrt(variance)
-            ) / q
-            while abs(lhs - rhs) / strike > tolerance:
-                si = (strike + rhs - bi * si) / (1 - bi)
-                forward_si = si * dividend_discount / risk_free_discount
-                d1 = _div(math.log(forward_si / strike) + 0.5 * variance, math.sqrt(variance))
+            rhs = temp + ieee.divide((1 - dividend_discount * cum_normal_dist(d1)) * si, q)
+            bi = dividend_discount * cum_normal_dist(d1) * (1 - ieee.divide(1, q)) + ieee.divide(1 - ieee.divide(dividend_discount * cum_normal_dist.derivative(d1), ieee.sqrt(variance)), q)
+            while ieee.divide(abs(lhs - rhs), strike) > tolerance:
+                si = ieee.divide(strike + rhs - bi * si, 1 - bi)
+                forward_si = ieee.divide(si * dividend_discount, risk_free_discount)
+                d1 = _div(ieee.log(ieee.divide(forward_si, strike)) + 0.5 * variance, ieee.sqrt(variance))
                 lhs = si - strike
                 temp2 = (
-                    black_formula(payoff.option_type(), strike, forward_si, math.sqrt(variance))
+                    black_formula(payoff.option_type(), strike, forward_si, ieee.sqrt(variance))
                     * risk_free_discount
                 )
-                rhs = temp2 + (1 - dividend_discount * cum_normal_dist(d1)) * si / q
-                bi = dividend_discount * cum_normal_dist(d1) * (1 - 1 / q) + (
-                    1 - dividend_discount * cum_normal_dist.derivative(d1) / math.sqrt(variance)
-                ) / q
+                rhs = temp2 + ieee.divide((1 - dividend_discount * cum_normal_dist(d1)) * si, q)
+                bi = dividend_discount * cum_normal_dist(d1) * (1 - ieee.divide(1, q)) + ieee.divide(1 - ieee.divide(dividend_discount * cum_normal_dist.derivative(d1), ieee.sqrt(variance)), q)
         else:
-            q = (-(n - 1.0) - math.sqrt((n - 1.0) * (n - 1.0) + 4 * k)) / 2
+            q = (-(n - 1.0) - ieee.sqrt((n - 1.0) * (n - 1.0) + 4 * k)) / 2
             lhs = strike - si
-            rhs = temp - (1 - dividend_discount * cum_normal_dist(-d1)) * si / q
-            bi = -dividend_discount * cum_normal_dist(-d1) * (1 - 1 / q) - (
-                1 + dividend_discount * cum_normal_dist.derivative(-d1) / math.sqrt(variance)
-            ) / q
-            while abs(lhs - rhs) / strike > tolerance:
-                si = (strike - rhs + bi * si) / (1 + bi)
-                forward_si = si * dividend_discount / risk_free_discount
-                d1 = _div(math.log(forward_si / strike) + 0.5 * variance, math.sqrt(variance))
+            rhs = temp - ieee.divide((1 - dividend_discount * cum_normal_dist(-d1)) * si, q)
+            bi = -dividend_discount * cum_normal_dist(-d1) * (1 - ieee.divide(1, q)) - ieee.divide(1 + ieee.divide(dividend_discount * cum_normal_dist.derivative(-d1), ieee.sqrt(variance)), q)
+            while ieee.divide(abs(lhs - rhs), strike) > tolerance:
+                si = ieee.divide(strike - rhs + bi * si, 1 + bi)
+                forward_si = ieee.divide(si * dividend_discount, risk_free_discount)
+                d1 = _div(ieee.log(ieee.divide(forward_si, strike)) + 0.5 * variance, ieee.sqrt(variance))
                 lhs = strike - si
                 temp2 = (
-                    black_formula(payoff.option_type(), strike, forward_si, math.sqrt(variance))
+                    black_formula(payoff.option_type(), strike, forward_si, ieee.sqrt(variance))
                     * risk_free_discount
                 )
-                rhs = temp2 - (1 - dividend_discount * cum_normal_dist(-d1)) * si / q
-                bi = -dividend_discount * cum_normal_dist(-d1) * (1 - 1 / q) - (
-                    1 + dividend_discount * cum_normal_dist.derivative(-d1) / math.sqrt(variance)
-                ) / q
+                rhs = temp2 - ieee.divide((1 - dividend_discount * cum_normal_dist(-d1)) * si, q)
+                bi = -dividend_discount * cum_normal_dist(-d1) * (1 - ieee.divide(1, q)) - ieee.divide(1 + ieee.divide(dividend_discount * cum_normal_dist.derivative(-d1), ieee.sqrt(variance)), q)
 
         return si
 
@@ -196,8 +189,8 @@ class BaroneAdesiWhaleyApproximationEngine(
         risk_free_discount = process.risk_free_rate().discount(last_date)
         spot = process.state_variable().value()
         qassert.require(spot > 0.0, "negative or null underlying given")
-        forward_price = spot * dividend_discount / risk_free_discount
-        black = BlackCalculator(payoff, forward_price, math.sqrt(variance), risk_free_discount)
+        forward_price = ieee.divide(spot * dividend_discount, risk_free_discount)
+        black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), risk_free_discount)
 
         if dividend_discount >= 1.0 and payoff.option_type() == OptionType.Call:
             # Early exercise never optimal: the European answer, full greeks.
@@ -232,27 +225,27 @@ class BaroneAdesiWhaleyApproximationEngine(
         sk = self.critical_price(
             payoff, risk_free_discount, dividend_discount, variance, tolerance
         )
-        forward_sk = sk * dividend_discount / risk_free_discount
-        d1 = _div(math.log(forward_sk / payoff.strike()) + 0.5 * variance, math.sqrt(variance))
-        n = _div(2.0 * math.log(dividend_discount / risk_free_discount), variance)
+        forward_sk = ieee.divide(sk * dividend_discount, risk_free_discount)
+        d1 = _div(ieee.log(ieee.divide(forward_sk, payoff.strike())) + 0.5 * variance, ieee.sqrt(variance))
+        n = _div(2.0 * ieee.log(ieee.divide(dividend_discount, risk_free_discount)), variance)
         k = (
-            _div(-2.0 * math.log(risk_free_discount), variance * (1.0 - risk_free_discount))
+            _div(-2.0 * ieee.log(risk_free_discount), variance * (1.0 - risk_free_discount))
             if not close(risk_free_discount, 1.0, 1000)
             else _div(2.0, variance)
         )
 
         if payoff.option_type() == OptionType.Call:
-            q = (-(n - 1.0) + math.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
-            a = (sk / q) * (1.0 - dividend_discount * cum_normal_dist(d1))
+            q = (-(n - 1.0) + ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
+            a = (ieee.divide(sk, q)) * (1.0 - dividend_discount * cum_normal_dist(d1))
             if spot < sk:
-                results.value = black.value() + a * math.pow(spot / sk, q)
+                results.value = black.value() + a * math.pow(ieee.divide(spot, sk), q)
             else:
                 results.value = spot - payoff.strike()
         else:
-            q = (-(n - 1.0) - math.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
-            a = -(sk / q) * (1.0 - dividend_discount * cum_normal_dist(-d1))
+            q = (-(n - 1.0) - ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
+            a = -(ieee.divide(sk, q)) * (1.0 - dividend_discount * cum_normal_dist(-d1))
             if spot > sk:
-                results.value = black.value() + a * math.pow(spot / sk, q)
+                results.value = black.value() + a * math.pow(ieee.divide(spot, sk), q)
             else:
                 results.value = payoff.strike() - spot
 

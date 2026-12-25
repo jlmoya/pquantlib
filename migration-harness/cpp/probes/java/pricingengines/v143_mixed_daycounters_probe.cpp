@@ -1,8 +1,8 @@
 // Every engine that prices with a Black-Scholes process, on a market in which the rates, the dividend yields and the
 // volatilities are not flat and have different day counters. C++ asks each curve by date; an engine that measures the
 // time once and uses it for all curves gives another price. Then the same options where the rates or the volatilities
-// end before the expiry (an engine that extrapolates on its own gives a price where C++ refuses), and where the
-// volatilities depend on the strike.
+// end before the expiry (an engine that extrapolates on its own gives a price where C++ refuses), where the
+// volatilities depend on the strike, and where there is almost or exactly no volatility.
 
 #include <ql/quantlib.hpp>
 #include <cmath>
@@ -39,8 +39,11 @@ namespace {
             const std::vector<Date> v =
                 shortVols ? std::vector<Date>{today + 2 * Months, today + 5 * Months, today + 8 * Months}
                           : std::vector<Date>{today + 3 * Months, today + 9 * Months, today + 24 * Months};
-            vol1 = vol(v, {0.22, 0.27, 0.30}, Business252(TARGET()), kind == "narrow_smile");
-            vol2 = vol(v, {0.30, 0.28, 0.33}, Actual360(), kind == "narrow_smile");
+            // almost or exactly no volatility: some formulas divide zero by zero, and C++ gives the price of the limit
+            // only where it takes std::max(0.0, NaN) = 0.0
+            const Real c = kind == "tiny_vols" ? 1.0e-6 : kind == "zero_vols" ? 0.0 : 1.0;
+            vol1 = vol(v, {0.22 * c, 0.27 * c, 0.30 * c}, Business252(TARGET()), kind == "narrow_smile");
+            vol2 = vol(v, {0.30 * c, 0.28 * c, 0.33 * c}, Actual360(), kind == "narrow_smile");
             p1 = ext::make_shared<GeneralizedBlackScholesProcess>(spot1, q1, r, vol1);
             p2 = ext::make_shared<GeneralizedBlackScholesProcess>(spot2, q2, r, vol2);
         }
@@ -288,6 +291,9 @@ namespace {
         price("single_factor_basket", BasketOption(mean, eu),
               ext::make_shared<SingleFactorBsmBasketEngine>(both));
         price("choi_basket", BasketOption(mean, eu), ext::make_shared<ChoiBasketEngine>(both, correlation, 10.0));
+        price("choi_zero_weight",
+              BasketOption(ext::make_shared<AverageBasketPayoff>(call, Array{1.0, 0.0}), eu),
+              ext::make_shared<ChoiBasketEngine>(both, correlation, 10.0));
         price("deng_li_zhou_basket",
               BasketOption(ext::make_shared<AverageBasketPayoff>(
                                ext::make_shared<PlainVanillaPayoff>(Option::Call, 4.0), Array{1.0, -1.0}), eu),
@@ -344,8 +350,9 @@ namespace {
 
 int main() {
     ReferenceWriter out("pricingengines/v143_mixed_daycounters", QL_VERSION, "v143_mixed_daycounters_probe");
-    // where the market ends too early only the price matters, or the refusal
-    for (const std::string market : {"", "smile", "narrow_smile", "short_rates", "short_vols"}) {
+    // in most markets only the price matters, or the refusal; a price that is not a number is null in the file
+    for (const std::string market :
+         {"", "smile", "narrow_smile", "short_rates", "short_vols", "tiny_vols", "zero_vols"}) {
         const bool priceOnly = !market.empty() && market != "smile";
         run(Market(market), [&](const std::string& name, const json& values) {
             out.addCase(market.empty() ? name : market + "/" + name, json::object(),

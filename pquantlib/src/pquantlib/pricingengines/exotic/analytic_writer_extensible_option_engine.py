@@ -17,13 +17,12 @@ and ``rho = sqrt(t1/t2)``. The put case uses the symmetric variant.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.writer_extensible_option import (
     WriterExtensibleOptionArguments,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistribution,
 )
@@ -103,28 +102,24 @@ class AnalyticWriterExtensibleOptionEngine(
         )
 
         b = risk_free - dividend
-        forward_price = spot * math.exp(b * t1)
+        forward_price = spot * ieee.exp(b * t1)
 
         volatility = self._process.black_volatility().black_vol(
             args.exercise.last_date(), payoff1.strike()
         )
-        std_dev = volatility * math.sqrt(t1)
-        discount = math.exp(-risk_free * t1)
+        std_dev = volatility * ieee.sqrt(t1)
+        discount = ieee.exp(-risk_free * t1)
 
         black = black_formula(
             option_type, payoff1.strike(), forward_price, std_dev, discount
         )
 
         # Step 2: bivariate-normal arguments.
-        ro = math.sqrt(t1 / t2)
-        z1 = (
-            math.log(spot / payoff2.strike())
-            + (b + volatility * volatility / 2.0) * t2
-        ) / (volatility * math.sqrt(t2))
-        z2 = (
-            math.log(spot / payoff1.strike())
-            + (b + volatility * volatility / 2.0) * t1
-        ) / (volatility * math.sqrt(t1))
+        ro = ieee.sqrt(t1 / t2)
+        z1 = ieee.divide(ieee.log(spot / payoff2.strike())
+            + (b + volatility * volatility / 2.0) * t2, volatility * ieee.sqrt(t2))
+        z2 = ieee.divide(ieee.log(spot / payoff1.strike())
+            + (b + volatility * volatility / 2.0) * t1, volatility * ieee.sqrt(t1))
 
         biv = BivariateCumulativeNormalDistribution(-ro)
 
@@ -132,22 +127,22 @@ class AnalyticWriterExtensibleOptionEngine(
         if option_type == OptionType.Call:
             bivariate1 = biv(z1, -z2)
             bivariate2 = biv(
-                z1 - volatility * math.sqrt(t2), -z2 + volatility * math.sqrt(t1)
+                z1 - volatility * ieee.sqrt(t2), -z2 + volatility * ieee.sqrt(t1)
             )
             result = (
                 black
-                + spot * math.exp((b - risk_free) * t2) * bivariate1
-                - payoff2.strike() * math.exp(-risk_free * t2) * bivariate2
+                + spot * ieee.exp((b - risk_free) * t2) * bivariate1
+                - payoff2.strike() * ieee.exp(-risk_free * t2) * bivariate2
             )
         else:
             bivariate1 = biv(-z1, z2)
             bivariate2 = biv(
-                -z1 + volatility * math.sqrt(t2), z2 - volatility * math.sqrt(t1)
+                -z1 + volatility * ieee.sqrt(t2), z2 - volatility * ieee.sqrt(t1)
             )
             result = (
                 black
-                - spot * math.exp((b - risk_free) * t2) * bivariate1
-                + payoff2.strike() * math.exp(-risk_free * t2) * bivariate2
+                - spot * ieee.exp((b - risk_free) * t2) * bivariate1
+                + payoff2.strike() * ieee.exp(-risk_free * t2) * bivariate2
             )
 
         results.reset()

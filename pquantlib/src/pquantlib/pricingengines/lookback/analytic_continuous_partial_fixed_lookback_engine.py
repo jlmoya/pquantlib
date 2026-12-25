@@ -25,13 +25,12 @@ The engine fills ``results.value`` only — no greeks, exactly as C++.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.lookback_option import (
     ContinuousPartialFixedLookbackOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistribution,
 )
@@ -84,7 +83,7 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         return self._process.black_volatility().black_vol_at_time(self._residual_time(), self._strike())
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         return (
@@ -133,22 +132,22 @@ class AnalyticContinuousPartialFixedLookbackEngine(
 
         carry = self._risk_free_rate() - self._dividend_yield()
         vol = self._volatility()
-        x = 2.0 * carry / (vol * vol)
+        x = ieee.divide(2.0 * carry, vol * vol)
         strike = self._strike()
         s = self._underlying() / strike
-        ls = math.log(s)
+        ls = ieee.log(s)
         sd = self._std_deviation()
-        d1 = ls / sd + 0.5 * (x + 1.0) * sd
+        d1 = ieee.divide(ls, sd) + 0.5 * (x + 1.0) * sd
         d2 = d1 - sd
 
         # C++ declares these on one line: ``Real e1 = 0, e2 = 0;``.
         e1 = e2 = 0.0
         if different_start_of_lookback:
-            e1 = (carry + vol * vol / 2) * (t - t_lb) / (vol * math.sqrt(t - t_lb))
-            e2 = e1 - vol * math.sqrt(t - t_lb)
+            e1 = ieee.divide((carry + vol * vol / 2) * (t - t_lb), vol * ieee.sqrt(t - t_lb))
+            e2 = e1 - vol * ieee.sqrt(t - t_lb)
 
-        f1 = (ls + (carry + vol * vol / 2) * t_lb) / (vol * math.sqrt(t_lb))
-        f2 = f1 - vol * math.sqrt(t_lb)
+        f1 = ieee.divide(ls + (carry + vol * vol / 2) * t_lb, vol * ieee.sqrt(t_lb))
+        f2 = f1 - vol * ieee.sqrt(t_lb)
 
         n1 = self._cnd(eta * d1)
         n2 = self._cnd(eta * d2)
@@ -157,13 +156,13 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         cnbn2 = BivariateCumulativeNormalDistribution(0.0)
         cnbn3 = BivariateCumulativeNormalDistribution(0.0)
         if different_start_of_lookback:
-            cnbn1 = BivariateCumulativeNormalDistribution(-math.sqrt(t_lb / t))
-            cnbn2 = BivariateCumulativeNormalDistribution(math.sqrt(1 - t_lb / t))
-            cnbn3 = BivariateCumulativeNormalDistribution(-math.sqrt(1 - t_lb / t))
+            cnbn1 = BivariateCumulativeNormalDistribution(-ieee.sqrt(t_lb / t))
+            cnbn2 = BivariateCumulativeNormalDistribution(ieee.sqrt(1 - t_lb / t))
+            cnbn3 = BivariateCumulativeNormalDistribution(-ieee.sqrt(1 - t_lb / t))
 
         n3 = cnbn1(
             eta * (d1 - x * sd),
-            eta * (-f1 + 2.0 * carry * math.sqrt(t_lb) / vol),
+            eta * (-f1 + ieee.divide(2.0 * carry * ieee.sqrt(t_lb), vol)),
         )
         n4 = cnbn2(eta * e1, eta * d1)
         n5 = cnbn3(-eta * e1, eta * d1)
@@ -171,8 +170,8 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         n7 = self._cnd(eta * f1)
         n8 = self._cnd(-eta * e2)
 
-        pow_s = s ** (-x)
-        carry_discount = math.exp(-carry * (t - t_lb))
+        pow_s = ieee.power(s, -x)
+        carry_discount = ieee.exp(-carry * (t - t_lb))
 
         spot = self._underlying()
         div_disc = self._dividend_discount()

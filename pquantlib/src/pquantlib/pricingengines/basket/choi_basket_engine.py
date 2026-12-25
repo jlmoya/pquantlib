@@ -315,7 +315,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
             for i in range(int(f.shape[0])):
                 quotes[i].set_value(float(f[i]))
             npv = option.npv()
-            d_store.append(float(option.additional_results()["d"]))
+            d_store.append(float(option.result("d")))
             return math.exp(-float(np.dot(z, z))) * npv
 
         results.value = ghq(bsm1d_pricer) * norm_factor
@@ -377,6 +377,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
 
 def _lround(x: float) -> int:
     """``std::lround`` — half away from zero, unlike Python's banker's rounding."""
+    qassert.require(math.isfinite(x), f"the order of the integration is {x}")  # C++: std::bad_alloc
     return math.floor(x + 0.5) if x >= 0.0 else -math.floor(-x + 0.5)
 
 

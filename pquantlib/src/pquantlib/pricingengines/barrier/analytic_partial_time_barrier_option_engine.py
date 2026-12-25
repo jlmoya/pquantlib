@@ -27,8 +27,6 @@ barrier type and a scale factor X_put/S).
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
@@ -39,6 +37,7 @@ from pquantlib.experimental.barrieroption.partial_time_barrier_option import (
 from pquantlib.instruments.barrier_option import BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -242,13 +241,13 @@ class AnalyticPartialTimeBarrierOptionEngine(
         HSMu = self._HS(S, barrier, 2 * mu_)
         HSMu1 = self._HS(S, barrier, 2 * (mu_ + 1))
 
-        result = S * math.exp((b - r) * T)
+        result = S * ieee.exp((b - r) * T)
         result *= self._M(
             self._d1(strike, b), eta * e1_, eta * rho_
         ) - HSMu1 * self._M(
             self._f1(barrier, strike, b), eta * e3_, eta * rho_
         )
-        result -= strike * math.exp(-r * T) * (
+        result -= strike * ieee.exp(-r * T) * (
             self._M(self._d2(strike, b), eta * e2_, eta * rho_)
             - HSMu * self._M(
                 self._f2(barrier, strike, b), eta * e4_, eta * rho_
@@ -329,10 +328,10 @@ class AnalyticPartialTimeBarrierOptionEngine(
         rho_ = self._rho()
         HSMu = self._HS(S, barrier, 2 * mu_)
         HSMu1 = self._HS(S, barrier, 2 * (mu_ + 1))
-        X1 = strike * math.exp(-r * T)
+        X1 = strike * ieee.exp(-r * T)
 
         if strike > barrier:
-            result = S * math.exp((b - r) * T)
+            result = S * ieee.exp((b - r) * T)
             result *= self._M(
                 self._d1(strike, b), e1_, rho_
             ) - HSMu1 * self._M(self._f1(barrier, strike, b), -e3_, -rho_)
@@ -342,7 +341,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
             )
             return result
 
-        S1 = S * math.exp((b - r) * T)
+        S1 = S * ieee.exp((b - r) * T)
         result = S1
         result *= self._M(-g1_, -e1_, rho_) - HSMu1 * self._M(
             -g3_, e3_, -rho_
@@ -395,7 +394,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
         rho_ = self._rho()
         HSMu = self._HS(S, barrier, 2 * mu_)
         HSMu1 = self._HS(S, barrier, 2 * (mu_ + 1))
-        X1 = strike * math.exp(-r * T)
+        X1 = strike * ieee.exp(-r * T)
 
         if strike >= barrier:
             raise LibraryException(
@@ -403,7 +402,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
             )
 
         if barrier_type == BarrierType.DownOut:
-            result = S * math.exp((b - r) * T)
+            result = S * ieee.exp((b - r) * T)
             result *= self._M(g1_, e1_, rho_) - HSMu1 * self._M(
                 g3_, -e3_, -rho_
             )
@@ -413,7 +412,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
             return result
 
         if barrier_type == BarrierType.UpOut:
-            result = S * math.exp((b - r) * T)
+            result = S * ieee.exp((b - r) * T)
             result *= self._M(-g1_, -e1_, rho_) - HSMu1 * self._M(
                 -g3_, e3_, -rho_
             )
@@ -422,7 +421,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
             )
             result -= (
                 S
-                * math.exp((b - r) * T)
+                * ieee.exp((b - r) * T)
                 * (
                     self._M(-self._d1(strike, b), -e1_, rho_)
                     - HSMu1
@@ -494,11 +493,11 @@ class AnalyticPartialTimeBarrierOptionEngine(
     def _mu(self, *, strike: float, b: float) -> float:
         """# C++ parity: ``mu(strike, b)`` (.cpp:304-307)."""
         vol = self._volatility(self._cover_event_time(), strike)
-        return (b - (vol * vol) / 2.0) / (vol * vol)
+        return ieee.divide(b - (vol * vol) / 2.0, vol * vol)
 
     def _rho(self) -> float:
         """# C++ parity: ``rho()`` (.cpp:300-302)."""
-        return math.sqrt(self._cover_event_time() / self._residual_time())
+        return ieee.sqrt(self._cover_event_time() / self._residual_time())
 
     def _M(self, a: float, b: float, rho: float) -> float:
         """Bivariate cumulative normal at (a, b) with correlation rho.
@@ -511,37 +510,33 @@ class AnalyticPartialTimeBarrierOptionEngine(
         """# C++ parity: ``d1(strike, b)`` (.cpp:309-313)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return (
-            math.log(self._underlying() / strike) + (b + vol * vol / 2.0) * T2
-        ) / (math.sqrt(T2) * vol)
+        return ieee.divide(ieee.log(self._underlying() / strike) + (b + vol * vol / 2.0) * T2, ieee.sqrt(T2) * vol)
 
     def _d2(self, strike: float, b: float) -> float:
         """# C++ parity: ``d2(strike, b)`` (.cpp:315-319)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return self._d1(strike, b) - vol * math.sqrt(T2)
+        return self._d1(strike, b) - vol * ieee.sqrt(T2)
 
     def _e1(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``e1(barrier, strike, b)`` (.cpp:321-325)."""
         T1 = self._cover_event_time()
         vol = self._volatility(T1, strike)
-        return (
-            math.log(self._underlying() / barrier)
-            + (b + vol * vol / 2.0) * T1
-        ) / (math.sqrt(T1) * vol)
+        return ieee.divide(ieee.log(self._underlying() / barrier)
+            + (b + vol * vol / 2.0) * T1, ieee.sqrt(T1) * vol)
 
     def _e2(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``e2(barrier, strike, b)`` (.cpp:327-331)."""
         T1 = self._cover_event_time()
         vol = self._volatility(T1, strike)
-        return self._e1(barrier, strike, b) - vol * math.sqrt(T1)
+        return self._e1(barrier, strike, b) - vol * ieee.sqrt(T1)
 
     def _e3(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``e3(barrier, strike, b)`` (.cpp:333-337)."""
         T1 = self._cover_event_time()
         vol = self._volatility(T1, strike)
         return self._e1(barrier, strike, b) + (
-            2.0 * math.log(barrier / self._underlying()) / (vol * math.sqrt(T1))
+            ieee.divide(2.0 * ieee.log(barrier / self._underlying()), vol * ieee.sqrt(T1))
         )
 
     def _e4(self, barrier: float, strike: float, b: float) -> float:
@@ -549,59 +544,55 @@ class AnalyticPartialTimeBarrierOptionEngine(
         t = self._cover_event_time()
         return self._e3(barrier, strike, b) - self._volatility(
             t, strike
-        ) * math.sqrt(t)
+        ) * ieee.sqrt(t)
 
     def _g1(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``g1(barrier, strike, b)`` (.cpp:344-348)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return (
-            math.log(self._underlying() / barrier)
-            + (b + vol * vol / 2.0) * T2
-        ) / (math.sqrt(T2) * vol)
+        return ieee.divide(ieee.log(self._underlying() / barrier)
+            + (b + vol * vol / 2.0) * T2, ieee.sqrt(T2) * vol)
 
     def _g2(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``g2(barrier, strike, b)`` (.cpp:350-354)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return self._g1(barrier, strike, b) - vol * math.sqrt(T2)
+        return self._g1(barrier, strike, b) - vol * ieee.sqrt(T2)
 
     def _g3(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``g3(barrier, strike, b)`` (.cpp:356-360)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
         return self._g1(barrier, strike, b) + (
-            2.0 * math.log(barrier / self._underlying()) / (vol * math.sqrt(T2))
+            ieee.divide(2.0 * ieee.log(barrier / self._underlying()), vol * ieee.sqrt(T2))
         )
 
     def _g4(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``g4(barrier, strike, b)`` (.cpp:362-366)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return self._g3(barrier, strike, b) - vol * math.sqrt(T2)
+        return self._g3(barrier, strike, b) - vol * ieee.sqrt(T2)
 
     def _f1(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``f1(barrier, strike, b)`` (.cpp:282-288)."""
         S = self._underlying()
         T = self._residual_time()
         sigma = self._volatility(T, strike)
-        return (
-            math.log(S / strike)
-            + 2 * math.log(barrier / S)
-            + (b + (sigma * sigma / 2.0)) * T
-        ) / (sigma * math.sqrt(T))
+        return ieee.divide(ieee.log(S / strike)
+            + 2 * ieee.log(barrier / S)
+            + (b + (sigma * sigma / 2.0)) * T, sigma * ieee.sqrt(T))
 
     def _f2(self, barrier: float, strike: float, b: float) -> float:
         """# C++ parity: ``f2(barrier, strike, b)`` (.cpp:290-293)."""
         T = self._residual_time()
         return self._f1(barrier, strike, b) - self._volatility(
             T, strike
-        ) * math.sqrt(T)
+        ) * ieee.sqrt(T)
 
     @staticmethod
     def _HS(S: float, H: float, power: float) -> float:
         """# C++ parity: ``HS(S, H, power) = pow(H/S, power)`` (.cpp:368-370)."""
-        return (H / S) ** power
+        return ieee.power(H / S, power)
 
 
 def _flip_barrier_type(bt: BarrierType) -> BarrierType:

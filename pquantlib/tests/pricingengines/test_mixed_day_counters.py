@@ -250,8 +250,9 @@ def _market(name: str = "") -> _Market:
     r = _zero(rate_dates, Actual360(), 0.02, 0.035, 0.045, 0.04)
     q1 = _zero(rate_dates, Actual365Fixed(), 0.01, 0.015, 0.025, 0.03)
     q2 = _zero(rate_dates, Thirty360(ThirtyConvention.European), 0.03, 0.02, 0.015, 0.01)
-    vol1 = _vol(name, vol_dates, Business252(TARGET()), 0.22, 0.27, 0.30)
-    vol2 = _vol(name, vol_dates, Actual360(), 0.30, 0.28, 0.33)
+    c = {"tiny_vols": 1.0e-6, "zero_vols": 0.0}.get(name, 1.0)
+    vol1 = _vol(name, vol_dates, Business252(TARGET()), 0.22 * c, 0.27 * c, 0.30 * c)
+    vol2 = _vol(name, vol_dates, Actual360(), 0.30 * c, 0.28 * c, 0.33 * c)
     return _Market(
         r=r,
         q2=q2,
@@ -555,6 +556,10 @@ def _basket_cases() -> dict[str, _Case]:
         ),
         "single_factor_basket": (mean, lambda m: SingleFactorBsmBasketEngine([m.p1, m.p2])),
         "choi_basket": (mean, lambda m: ChoiBasketEngine([m.p1, m.p2], matrix, 10.0)),
+        "choi_zero_weight": (
+            lambda: BasketOption(AverageBasketPayoff(call, [1.0, 0.0]), eu),
+            lambda m: ChoiBasketEngine([m.p1, m.p2], matrix, 10.0),
+        ),
         "deng_li_zhou_basket": (
             lambda: BasketOption(AverageBasketPayoff(on_four, [1.0, -1.0]), eu),
             lambda m: DengLiZhouBasketEngine([m.p1, m.p2], matrix),
@@ -631,7 +636,7 @@ def _evaluation_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunctio
 
 
 def test_all_cases_of_the_probe() -> None:
-    markets = ("", "smile/", "narrow_smile/", "short_rates/", "short_vols/")
+    markets = ("", "smile/", "narrow_smile/", "short_rates/", "short_vols/", "tiny_vols/", "zero_vols/")
     every = {market + name for market in markets for name in [*_CASES, *_VALUES]}
     assert every - {"smile/fd_local_vol", "narrow_smile/fd_local_vol"} == set(_REFERENCE)
 
@@ -669,8 +674,9 @@ def test_engine_matches_cpp(name: str) -> None:
             "dividendRho": instrument.dividend_rho,
         }
     for key, value in expected.items():
-        assert math.isfinite(value)
-        if option.startswith("fd_") and key in ("gamma", "theta"):
+        if value is None:
+            assert not math.isfinite(actual[key]()), f"C++ gives NaN or an infinity for {key}"
+        elif option.startswith("fd_") and key in ("gamma", "theta"):
             tolerance.custom(
                 actual[key](),
                 value,

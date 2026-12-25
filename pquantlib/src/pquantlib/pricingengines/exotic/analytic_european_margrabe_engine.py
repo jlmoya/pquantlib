@@ -23,14 +23,13 @@ exchange ratio is rate-independent).  It deliberately leaves ``delta``,
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise, Exercise
 from pquantlib.instruments.margrabe_option import (
     MargrabeOptionArguments,
     MargrabeOptionResults,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -97,12 +96,12 @@ class AnalyticEuropeanMargrabeEngine(GenericEngine[MargrabeOptionArguments, Marg
         forward1 = s1 * dividend_discount1 / risk_free_discount
         forward2 = s2 * dividend_discount2 / risk_free_discount
 
-        std_dev1 = math.sqrt(variance1)
-        std_dev2 = math.sqrt(variance2)
+        std_dev1 = ieee.sqrt(variance1)
+        std_dev2 = ieee.sqrt(variance2)
         variance = variance1 + variance2 - 2.0 * self._rho * std_dev1 * std_dev2
-        std_dev = math.sqrt(variance)
+        std_dev = ieee.sqrt(variance)
 
-        d1 = (math.log((quantity1 * forward1) / (quantity2 * forward2)) + 0.5 * variance) / std_dev
+        d1 = ieee.divide(ieee.log((quantity1 * forward1) / (quantity2 * forward2)) + 0.5 * variance, std_dev)
         d2 = d1 - std_dev
 
         cum = CumulativeNormalDistribution()
@@ -114,22 +113,20 @@ class AnalyticEuropeanMargrabeEngine(GenericEngine[MargrabeOptionArguments, Marg
 
         rfdc = self._process1.risk_free_rate().day_counter()
         t = rfdc.year_fraction(self._process1.risk_free_rate().reference_date(), last_date)
-        sqt = math.sqrt(t)
+        sqt = ieee.sqrt(t)
         # C++ divides by ``sqt*sqt`` rather than ``t`` — kept verbatim so
         # the floating-point result is identical.
-        q1 = -math.log(dividend_discount1) / (sqt * sqt)
-        q2 = -math.log(dividend_discount2) / (sqt * sqt)
+        q1 = -ieee.log(dividend_discount1) / (sqt * sqt)
+        q2 = -ieee.log(dividend_discount2) / (sqt * sqt)
 
         results.value = risk_free_discount * (quantity1 * forward1 * n_d1 - quantity2 * forward2 * n_d2)
 
         results.delta1 = risk_free_discount * (quantity1 * forward1 * n_d1) / s1
         results.delta2 = -risk_free_discount * (quantity2 * forward2 * n_d2) / s2
-        results.gamma1 = (risk_free_discount * (quantity1 * forward1 * nd1) / s1) / (quantity1 * s1 * std_dev)
+        results.gamma1 = ieee.divide(risk_free_discount * (quantity1 * forward1 * nd1) / s1, quantity1 * s1 * std_dev)
         # The double negation is C++ verbatim (it cancels, but the
         # rounding of the intermediate does not).
-        results.gamma2 = (-risk_free_discount * (quantity2 * forward2 * nd2) / s2) / (
-            -quantity2 * s2 * std_dev
-        )
+        results.gamma2 = ieee.divide(-risk_free_discount * (quantity2 * forward2 * nd2) / s2, -quantity2 * s2 * std_dev)
         vega = risk_free_discount * (quantity1 * forward1 * nd1) * sqt
         results.theta = -(
             (std_dev * vega / sqt) / (2.0 * t)

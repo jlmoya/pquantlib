@@ -45,8 +45,6 @@ Details a port gets wrong easily, all pinned by the probe:
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
@@ -55,6 +53,7 @@ from pquantlib.instruments.asian_option import DiscreteAveragingAsianOptionArgum
 from pquantlib.instruments.average_type import AverageType
 from pquantlib.instruments.basket_option import AverageBasketPayoff, BasketOption
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.matrix import Matrix
 from pquantlib.payoffs import PlainVanillaPayoff
 from pquantlib.pricingengines.basket.choi_basket_engine import ChoiBasketEngine
@@ -193,7 +192,7 @@ class ChoiAsianEngine(
             rho: Matrix = np.zeros((future_fixings, future_fixings), dtype=np.float64)
             for i in range(future_fixings):
                 for j in range(i, future_fixings):
-                    val = variances[min(i, j)] / math.sqrt(variances[i] * variances[j])
+                    val = ieee.divide(variances[min(i, j)], ieee.sqrt(variances[i] * variances[j]))
                     rho[i, j] = val
                     rho[j, i] = val
 
@@ -206,9 +205,7 @@ class ChoiAsianEngine(
             processes: list[GeneralizedBlackScholesProcess] = []
             for i, fixing_date in enumerate(fixing_dates):
                 # ... but volatilities at the ORIGINAL payoff strike.
-                sig = vol_ts.black_vol(fixing_date, payoff.strike()) * math.sqrt(
-                    fixing_times[i] / fixing_times[-1]
-                )
+                sig = vol_ts.black_vol(fixing_date, payoff.strike()) * ieee.sqrt(fixing_times[i] / fixing_times[-1])
                 processes.append(
                     GeneralizedBlackScholesProcess(
                         x0=SimpleQuote(
@@ -252,7 +249,7 @@ class ChoiAsianEngine(
                 / (past_fixings + future_fixings)
                 * q_ts.discount(last)
                 / r_ts.discount(last),
-                math.sqrt(vol_ts.black_variance(last, strike)),
+                ieee.sqrt(vol_ts.black_variance(last, strike)),
                 r_ts.discount(exercise_date),
             )
 

@@ -26,8 +26,7 @@ what makes put-call parity hold to round-off (pinned by the probe).
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -73,32 +72,26 @@ class BjerksundStenslandSpreadEngine(SpreadBlackScholesVanillaEngine):
         a = f2 + k
         b = f2 / a
 
-        sigma1 = math.sqrt(variance1)
-        sigma2 = math.sqrt(variance2)
+        sigma1 = ieee.sqrt(variance1)
+        sigma2 = ieee.sqrt(variance2)
 
-        stdev = math.sqrt(
-            variance1 + b * b * variance2 - 2 * self._rho * b * sigma1 * sigma2
-        )
+        stdev = ieee.sqrt(variance1 + b * b * variance2 - 2 * self._rho * b * sigma1 * sigma2)
 
-        lfa = math.log(f1 / a)
+        lfa = ieee.log(f1 / a)
 
-        d1 = (
-            lfa
+        d1 = ieee.divide(lfa
             + (
                 0.5 * variance1
                 + 0.5 * b * b * variance2
                 - b * self._rho * sigma1 * sigma2
-            )
-        ) / stdev
-        d2 = (
-            lfa
+            ), stdev)
+        d2 = ieee.divide(lfa
             + (
                 -0.5 * variance1
                 + variance2 * b * (0.5 * b - 1)
                 + self._rho * sigma1 * sigma2
-            )
-        ) / stdev
-        d3 = (lfa + (-0.5 * variance1 + 0.5 * b * b * variance2)) / stdev
+            ), stdev)
+        d3 = ieee.divide(lfa + (-0.5 * variance1 + 0.5 * b * b * variance2), stdev)
 
         phi = CumulativeNormalDistribution()
         return df * cp * (f1 * phi(cp * d1) - f2 * phi(cp * d2) - k * phi(cp * d3))

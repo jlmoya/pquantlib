@@ -45,6 +45,7 @@ from pquantlib.instruments.barrier_option import (
     BarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -96,7 +97,7 @@ def _fdiv(a: float, b: float) -> float:
         if a == 0.0 or math.isnan(a):
             return math.nan
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
-    return a / b
+    return ieee.divide(a, b)
 
 
 # ---------------------------------------------------------------------------
@@ -136,27 +137,24 @@ def _phid(z: float) -> float:
     if zabs > 37:
         p = 0.0
     else:
-        expntl = math.exp(-zabs * zabs / 2)
+        expntl = ieee.exp(-zabs * zabs / 2)
         if zabs < cutoff:
             p = (
-                expntl
+                ieee.divide(expntl
                 * (
                     (((((p6 * zabs + p5) * zabs + p4) * zabs + p3) * zabs + p2) * zabs + p1)
                     * zabs
                     + p0
-                )
-                / (
-                    (
+                ), (
                         (((((q7 * zabs + q6) * zabs + q5) * zabs + q4) * zabs + q3) * zabs + q2)
                         * zabs
                         + q1
                     )
                     * zabs
-                    + q0
-                )
+                    + q0)
             )
         else:
-            p = expntl / (zabs + 1 / (zabs + 2 / (zabs + 3 / (zabs + 4 / (zabs + 0.65))))) / rootpi
+            p = ieee.divide(ieee.divide(expntl, zabs + ieee.divide(1, zabs + ieee.divide(2, zabs + ieee.divide(3, zabs + ieee.divide(4, zabs + 0.65))))), rootpi)
     if z > 0:
         p = 1 - p
     return p
@@ -225,8 +223,8 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
             for i in range(1, lg + 1):
                 for is_ in (-1, 1):
                     sn = math.sin(asr * (is_ * _XL[i - 1][ng] + 1) / 2)
-                    bvn = bvn + _WL[i - 1][ng] * math.exp((sn * hk - hs) / (1.0 - sn * sn))
-            bvn = bvn * asr / (2 * twopi)
+                    bvn = bvn + _WL[i - 1][ng] * ieee.exp(ieee.divide(sn * hk - hs, 1.0 - sn * sn))
+            bvn = ieee.divide(bvn * asr, 2 * twopi)
         bvn = bvn + _phid(-h) * _phid(-k)
     else:
         if r < 0:
@@ -238,16 +236,16 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
             bs = _pow(h - k, 2)
             c = (4 - hk) / 8
             d = (12 - hk) / 16
-            asr = -(bs / as_ + hk) / 2
+            asr = -(ieee.divide(bs, as_) + hk) / 2
             if asr > -100:
                 bvn = (
                     aa
-                    * math.exp(asr)
+                    * ieee.exp(asr)
                     * (1 - c * (bs - as_) * (1 - d * bs / 5) / 3 + c * d * as_ * as_ / 5)
                 )
             if -hk < 100:
                 bb = _pow(bs, 0.5)
-                bvn = bvn - math.exp(-hk / 2) * _pow(twopi, 0.5) * _phid(-bb / aa) * bb * (
+                bvn = bvn - ieee.exp(-hk / 2) * _pow(twopi, 0.5) * _phid(ieee.divide(-bb, aa)) * bb * (
                     1 - c * bs * (1 - d * bs / 5) / 3
                 )
             aa = aa / 2
@@ -255,13 +253,13 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
                 for is_ in (-1, 1):
                     xs = _pow(aa * (is_ * _XL[i - 1][ng] + 1), 2)
                     rs = _pow(1 - xs, 2)
-                    asr = -(bs / xs + hk) / 2
+                    asr = -(ieee.divide(bs, xs) + hk) / 2
                     if asr > -100:
-                        bvn = bvn + aa * _WL[i - 1][ng] * math.exp(asr) * (
-                            math.exp(-hk * (1 - rs) / (2 * (1 + rs))) / rs
+                        bvn = bvn + aa * _WL[i - 1][ng] * ieee.exp(asr) * (
+                            ieee.divide(ieee.exp(ieee.divide(-hk * (1 - rs), 2 * (1 + rs))), rs)
                             - (1 + c * xs * (1 + d * xs))
                         )
-            bvn = -bvn / twopi
+            bvn = ieee.divide(-bvn, twopi)
         if r > 0:
             bvn = bvn + _phid(-max(h, k))
         else:
@@ -278,34 +276,34 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
 
 def _ff(p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``ff`` — the function F(p,tt,a,b,gm) (.cpp:386-399)."""
-    aa = -(b * p - b * tt + a) / _pow(2.0 * (tt - p), 0.5)
+    aa = ieee.divide(-(b * p - b * tt + a), _pow(2.0 * (tt - p), 0.5))
     caux = 2.0 * _pow(_PI, 0.5) * _phid(aa)
     aa = b * b - (1.0 - gm) * (1.0 - gm)
     aa = aa / 4.0
-    return math.exp(-0.5 * a * b) * math.exp(aa * (tt - p)) * caux
+    return ieee.exp(-0.5 * a * b) * ieee.exp(aa * (tt - p)) * caux
 
 
 def _v(p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``v`` — the function E(p,tt,a,b,gm) (.cpp:406-418)."""
-    aa = -(p * (a - b) + b * tt) / _pow(2.0 * p * tt * (tt - p), 0.5)
+    aa = ieee.divide(-(p * (a - b) + b * tt), _pow(2.0 * p * tt * (tt - p), 0.5))
     caux = _phid(aa)
     aa = (
-        math.exp(_pow(a - b, 2) / (4.0 * tt))
-        * math.exp(_pow(1.0 - gm, 2) * tt / 4.0)
+        ieee.exp(ieee.divide(_pow(a - b, 2), 4.0 * tt))
+        * ieee.exp(_pow(1.0 - gm, 2) * tt / 4.0)
         * _pow(tt, 0.5)
     )
-    return caux / aa
+    return ieee.divide(caux, aa)
 
 
 def _llold(p: float, tt: float, a: float, b: float, c: float, gm: float) -> float:
     """# C++ parity: ``llold`` — the function L(p,tt,a,b,c,gm) (.cpp:425-440)."""
-    xx = (-a + b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = (-a + b * tt + c) / _pow(2.0 * tt, 0.5)
-    rho = _pow((tt - p) / tt, 0.5)
+    xx = ieee.divide(-a + b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(-a + b * tt + c, _pow(2.0 * tt, 0.5))
+    rho = _pow(ieee.divide(tt - p, tt), 0.5)
     aa = b * b - (1.0 - gm) * (1.0 - gm)
     aa = aa / 4.0
     caux = _nd2(-xx, -yy, rho)
-    return 2.0 * _pow(_PI, 0.5) * math.exp(-a * b * 0.5) * math.exp(aa * (tt - p)) * caux
+    return 2.0 * _pow(_PI, 0.5) * ieee.exp(-a * b * 0.5) * ieee.exp(aa * (tt - p)) * caux
 
 
 # ---------------------------------------------------------------------------
@@ -315,48 +313,48 @@ def _llold(p: float, tt: float, a: float, b: float, c: float, gm: float) -> floa
 
 def _dvv(s: float, p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``dvv`` — D_E(s,p,tt,a,b,gm) (.cpp:455-484)."""
-    aa = (a * p + b * (tt - p)) / _pow(2.0 * p * tt * (tt - p), 0.5)
+    aa = ieee.divide(a * p + b * (tt - p), _pow(2.0 * p * tt * (tt - p), 0.5))
     caux = _phid(aa)
     aa = (
-        math.exp((a - b) * (a - b) / (4.0 * tt))
-        * math.exp(_pow(1.0 - gm, 2) * tt / 4.0)
+        ieee.exp(ieee.divide((a - b) * (a - b), 4.0 * tt))
+        * ieee.exp(_pow(1.0 - gm, 2) * tt / 4.0)
         * _pow(tt, 0.5)
     )
-    caux = -caux / aa
+    caux = ieee.divide(-caux, aa)
 
-    xx = (a * p + b * (tt - p)) / _pow(2.0 * tt * p * (tt - p), 0.5)
-    yy = (a * s + b * (tt - s)) / _pow(2.0 * tt * s * (tt - s), 0.5)
-    rho = _pow((s * (tt - p)) / (p * (tt - s)), 0.5)
-    caux1 = _nd2(-xx, -yy, rho) / aa
+    xx = ieee.divide(a * p + b * (tt - p), _pow(2.0 * tt * p * (tt - p), 0.5))
+    yy = ieee.divide(a * s + b * (tt - s), _pow(2.0 * tt * s * (tt - s), 0.5))
+    rho = _pow(ieee.divide(s * (tt - p), p * (tt - s)), 0.5)
+    caux1 = ieee.divide(_nd2(-xx, -yy, rho), aa)
 
     aa = (
-        math.exp((a + b) * (a + b) / (4.0 * tt))
-        * math.exp(_pow(1.0 - gm, 2) * tt / 4.0)
+        ieee.exp(ieee.divide((a + b) * (a + b), 4.0 * tt))
+        * ieee.exp(_pow(1.0 - gm, 2) * tt / 4.0)
         * _pow(tt, 0.5)
     )
-    xx = (a * p - b * (tt - p)) / _pow(2.0 * tt * p * (tt - p), 0.5)
-    yy = (a * s - b * (tt - s)) / _pow(2.0 * tt * s * (tt - s), 0.5)
-    rho = _pow((s * (tt - p)) / (p * (tt - s)), 0.5)
-    caux2 = _nd2(-xx, -yy, rho) / aa
-    return (caux + caux1 + caux2) / (2.0 * _pow(_PI, 0.5))
+    xx = ieee.divide(a * p - b * (tt - p), _pow(2.0 * tt * p * (tt - p), 0.5))
+    yy = ieee.divide(a * s - b * (tt - s), _pow(2.0 * tt * s * (tt - s), 0.5))
+    rho = _pow(ieee.divide(s * (tt - p), p * (tt - s)), 0.5)
+    caux2 = ieee.divide(_nd2(-xx, -yy, rho), aa)
+    return ieee.divide(caux + caux1 + caux2, 2.0 * _pow(_PI, 0.5))
 
 
 def _dff(s: float, p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``dff`` — D_F(s,p,tt,a,b,gm) (.cpp:491-516)."""
-    xx = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    caux = -_phid(xx) * math.exp(-0.5 * a * b)
+    xx = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    caux = -_phid(xx) * ieee.exp(-0.5 * a * b)
 
-    xx = (a + b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = (a + b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    rho = _pow((tt - p) / (tt - s), 0.5)
-    caux1 = math.exp(0.5 * a * b) * _nd2(-xx, -yy, rho)
+    xx = ieee.divide(a + b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(a + b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    rho = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    caux1 = ieee.exp(0.5 * a * b) * _nd2(-xx, -yy, rho)
 
-    xx = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = (a - b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    rho = _pow((tt - p) / (tt - s), 0.5)
-    caux2 = math.exp(-0.5 * a * b) * _nd2(-xx, -yy, rho)
+    xx = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(a - b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    rho = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    caux2 = ieee.exp(-0.5 * a * b) * _nd2(-xx, -yy, rho)
 
-    aa = math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
+    aa = ieee.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
     return (caux + caux1 + caux2) * aa
 
 
@@ -366,82 +364,78 @@ def _dll(s: float, p: float, tt: float, a: float, b: float, c: float, gm: float)
     limit = [0.0, 0.0, 0.0, 0.0]
     sigmarho = [0.0, 0.0, 0.0, 0.0]
 
-    limit[1] = (a + b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    limit[2] = (a + b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    limit[3] = (a + b * tt + c) / _pow(2.0 * tt, 0.5)
-    sigmarho[1] = _pow((tt - p) / (tt - s), 0.5)
-    sigmarho[2] = _pow((tt - p) / tt, 0.5)
-    sigmarho[3] = _pow((tt - s) / tt, 0.5)
-    caux = math.exp(0.5 * a * b) * _tvtl(0, limit, sigmarho, epsi)
+    limit[1] = ieee.divide(a + b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    limit[2] = ieee.divide(a + b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    limit[3] = ieee.divide(a + b * tt + c, _pow(2.0 * tt, 0.5))
+    sigmarho[1] = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    sigmarho[2] = _pow(ieee.divide(tt - p, tt), 0.5)
+    sigmarho[3] = _pow(ieee.divide(tt - s, tt), 0.5)
+    caux = ieee.exp(0.5 * a * b) * _tvtl(0, limit, sigmarho, epsi)
 
-    limit[1] = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    limit[2] = (-a + b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    limit[3] = (-a + b * tt + c) / _pow(2.0 * tt, 0.5)
-    sigmarho[1] = -_pow((tt - p) / (tt - s), 0.5)
-    sigmarho[2] = -_pow((tt - p) / tt, 0.5)
-    sigmarho[3] = _pow((tt - s) / tt, 0.5)
-    caux1 = -math.exp(-0.5 * a * b) * _tvtl(0, limit, sigmarho, epsi)
+    limit[1] = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    limit[2] = ieee.divide(-a + b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    limit[3] = ieee.divide(-a + b * tt + c, _pow(2.0 * tt, 0.5))
+    sigmarho[1] = -_pow(ieee.divide(tt - p, tt - s), 0.5)
+    sigmarho[2] = -_pow(ieee.divide(tt - p, tt), 0.5)
+    sigmarho[3] = _pow(ieee.divide(tt - s, tt), 0.5)
+    caux1 = -ieee.exp(-0.5 * a * b) * _tvtl(0, limit, sigmarho, epsi)
 
-    aa = math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
+    aa = ieee.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
     return (caux + caux1) * aa
 
 
 def _ddff(s: float, p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``ddff`` — d/da of D_F (.cpp:562-611)."""
-    xx = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    caux = _phid(xx) * math.exp(-0.5 * a * b)
+    xx = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    caux = _phid(xx) * ieee.exp(-0.5 * a * b)
 
-    xx = (a + b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = (a + b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    rho = _pow((tt - p) / (tt - s), 0.5)
-    caux1 = math.exp(0.5 * a * b) * _nd2(-xx, -yy, rho)
+    xx = ieee.divide(a + b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(a + b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    rho = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    caux1 = ieee.exp(0.5 * a * b) * _nd2(-xx, -yy, rho)
 
-    xx = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = (a - b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    rho = _pow((tt - p) / (tt - s), 0.5)
-    caux2 = -math.exp(-0.5 * a * b) * _nd2(-xx, -yy, rho)
+    xx = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(a - b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    rho = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    caux2 = -ieee.exp(-0.5 * a * b) * _nd2(-xx, -yy, rho)
 
     caux = 0.5 * b * (caux + caux1 + caux2)
 
-    xx = (a + b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = b * _pow(p - s, 0.5) / _pow(2.0, 0.5)
+    xx = ieee.divide(a + b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(b * _pow(p - s, 0.5), _pow(2.0, 0.5))
     caux1 = (
-        math.exp(-0.5 * xx * xx)
-        * math.exp(0.5 * a * b)
-        * _phid(yy)
-        / (2.0 * _pow(_PI * (tt - p), 0.5))
+        ieee.divide(ieee.exp(-0.5 * xx * xx)
+        * ieee.exp(0.5 * a * b)
+        * _phid(yy), 2.0 * _pow(_PI * (tt - p), 0.5))
     )
 
-    xx = (a + b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    yy = a * _pow(p - s, 0.5) / _pow(2.0 * (tt - p) * (tt - s), 0.5)
+    xx = ieee.divide(a + b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    yy = ieee.divide(a * _pow(p - s, 0.5), _pow(2.0 * (tt - p) * (tt - s), 0.5))
     caux2 = (
-        math.exp(-0.5 * xx * xx)
-        * math.exp(0.5 * a * b)
-        * _phid(yy)
-        / (2.0 * _pow(_PI * (tt - s), 0.5))
+        ieee.divide(ieee.exp(-0.5 * xx * xx)
+        * ieee.exp(0.5 * a * b)
+        * _phid(yy), 2.0 * _pow(_PI * (tt - s), 0.5))
     )
 
-    xx = (a - b * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    yy = b * _pow(p - s, 0.5) / _pow(2.0, 0.5)
+    xx = ieee.divide(a - b * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    yy = ieee.divide(b * _pow(p - s, 0.5), _pow(2.0, 0.5))
     caux3 = (
-        -math.exp(-0.5 * xx * xx)
-        * math.exp(-0.5 * a * b)
-        * _phid(yy)
-        / (2.0 * _pow(_PI * (tt - p), 0.5))
+        ieee.divide(-ieee.exp(-0.5 * xx * xx)
+        * ieee.exp(-0.5 * a * b)
+        * _phid(yy), 2.0 * _pow(_PI * (tt - p), 0.5))
     )
 
-    xx = (a - b * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    yy = a * _pow(p - s, 0.5) / _pow(2.0 * (tt - p) * (tt - s), 0.5)
+    xx = ieee.divide(a - b * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    yy = ieee.divide(a * _pow(p - s, 0.5), _pow(2.0 * (tt - p) * (tt - s), 0.5))
     caux4 = (
-        math.exp(-0.5 * xx * xx)
-        * math.exp(-0.5 * a * b)
-        * _phid(yy)
-        / (2.0 * _pow(_PI * (tt - s), 0.5))
+        ieee.divide(ieee.exp(-0.5 * xx * xx)
+        * ieee.exp(-0.5 * a * b)
+        * _phid(yy), 2.0 * _pow(_PI * (tt - s), 0.5))
     )
 
     # # C++ parity note: this factor uses (tt - p), while the sibling ``dff``
     # # uses (tt - s) for the same expression (.cpp:512 vs :606). Verbatim.
-    aa = math.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - p) / 4.0)
+    aa = ieee.exp((b * b - (1.0 - gm) * (1.0 - gm)) * (tt - p) / 4.0)
     return (caux + caux1 + caux2 + caux3 + caux4) * aa
 
 
@@ -451,80 +445,78 @@ def _ddll(s: float, p: float, tt: float, ax: float, bx: float, c: float, gm: flo
     limit = [0.0, 0.0, 0.0, 0.0]
     sigmarho = [0.0, 0.0, 0.0, 0.0]
 
-    limit[1] = (ax + bx * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    limit[2] = (ax + bx * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    limit[3] = (ax + bx * tt + c) / _pow(2.0 * tt, 0.5)
-    sigmarho[1] = _pow((tt - p) / (tt - s), 0.5)
-    sigmarho[2] = _pow((tt - p) / tt, 0.5)
-    sigmarho[3] = _pow((tt - s) / tt, 0.5)
+    limit[1] = ieee.divide(ax + bx * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    limit[2] = ieee.divide(ax + bx * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    limit[3] = ieee.divide(ax + bx * tt + c, _pow(2.0 * tt, 0.5))
+    sigmarho[1] = _pow(ieee.divide(tt - p, tt - s), 0.5)
+    sigmarho[2] = _pow(ieee.divide(tt - p, tt), 0.5)
+    sigmarho[3] = _pow(ieee.divide(tt - s, tt), 0.5)
 
     caux = 0.5 * bx * _tvtl(0, limit, sigmarho, epsi)
-    caux = caux + _derivn3(limit, sigmarho, 1) / _pow(2.0 * (tt - p), 0.5)
-    caux = caux + _derivn3(limit, sigmarho, 2) / _pow(2.0 * (tt - s), 0.5)
-    caux = caux + _derivn3(limit, sigmarho, 3) / _pow(2.0 * tt, 0.5)
-    caux = math.exp(0.5 * ax * bx) * caux
+    caux = caux + ieee.divide(_derivn3(limit, sigmarho, 1), _pow(2.0 * (tt - p), 0.5))
+    caux = caux + ieee.divide(_derivn3(limit, sigmarho, 2), _pow(2.0 * (tt - s), 0.5))
+    caux = caux + ieee.divide(_derivn3(limit, sigmarho, 3), _pow(2.0 * tt, 0.5))
+    caux = ieee.exp(0.5 * ax * bx) * caux
 
-    limit[1] = (ax - bx * (tt - p)) / _pow(2.0 * (tt - p), 0.5)
-    limit[2] = (-ax + bx * (tt - s)) / _pow(2.0 * (tt - s), 0.5)
-    limit[3] = (-ax + bx * tt + c) / _pow(2.0 * tt, 0.5)
-    sigmarho[1] = -_pow((tt - p) / (tt - s), 0.5)
-    sigmarho[2] = -_pow((tt - p) / tt, 0.5)
-    sigmarho[3] = _pow((tt - s) / tt, 0.5)
+    limit[1] = ieee.divide(ax - bx * (tt - p), _pow(2.0 * (tt - p), 0.5))
+    limit[2] = ieee.divide(-ax + bx * (tt - s), _pow(2.0 * (tt - s), 0.5))
+    limit[3] = ieee.divide(-ax + bx * tt + c, _pow(2.0 * tt, 0.5))
+    sigmarho[1] = -_pow(ieee.divide(tt - p, tt - s), 0.5)
+    sigmarho[2] = -_pow(ieee.divide(tt - p, tt), 0.5)
+    sigmarho[3] = _pow(ieee.divide(tt - s, tt), 0.5)
 
     caux1 = 0.5 * bx * _tvtl(0, limit, sigmarho, epsi)
-    caux1 = caux1 - _derivn3(limit, sigmarho, 1) / _pow(2.0 * (tt - p), 0.5)
-    caux1 = caux1 + _derivn3(limit, sigmarho, 2) / _pow(2.0 * (tt - s), 0.5)
-    caux1 = caux1 + _derivn3(limit, sigmarho, 3) / _pow(2.0 * tt, 0.5)
-    caux1 = math.exp(-0.5 * ax * bx) * caux1
+    caux1 = caux1 - ieee.divide(_derivn3(limit, sigmarho, 1), _pow(2.0 * (tt - p), 0.5))
+    caux1 = caux1 + ieee.divide(_derivn3(limit, sigmarho, 2), _pow(2.0 * (tt - s), 0.5))
+    caux1 = caux1 + ieee.divide(_derivn3(limit, sigmarho, 3), _pow(2.0 * tt, 0.5))
+    caux1 = ieee.exp(-0.5 * ax * bx) * caux1
 
-    aa = math.exp((bx * bx - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
+    aa = ieee.exp((bx * bx - (1.0 - gm) * (1.0 - gm)) * (tt - s) / 4.0)
     return (caux + caux1) * aa
 
 
 def _ddvv(s: float, p: float, tt: float, a: float, b: float, gm: float) -> float:
     """# C++ parity: ``ddvv`` — d/da of D_E (.cpp:681-738)."""
-    aa = (a * p + b * (tt - p)) / _pow(2.0 * p * tt * (tt - p), 0.5)
+    aa = ieee.divide(a * p + b * (tt - p), _pow(2.0 * p * tt * (tt - p), 0.5))
     caux = _phid(aa)
-    aa = math.exp(-(a - b) * (a - b) / (4.0 * tt)) / tt
+    aa = ieee.divide(ieee.exp(ieee.divide(-(a - b) * (a - b), 4.0 * tt)), tt)
     caux = 0.5 * aa * caux * (a - b)
 
-    xx = (a * p + b * (tt - p)) / _pow(2.0 * tt * p * (tt - p), 0.5)
-    yy = (a * s + b * (tt - s)) / _pow(2.0 * tt * s * (tt - s), 0.5)
-    rho = _pow((s * (tt - p)) / (p * (tt - s)), 0.5)
+    xx = ieee.divide(a * p + b * (tt - p), _pow(2.0 * tt * p * (tt - p), 0.5))
+    yy = ieee.divide(a * s + b * (tt - s), _pow(2.0 * tt * s * (tt - s), 0.5))
+    rho = _pow(ieee.divide(s * (tt - p), p * (tt - s)), 0.5)
     caux1 = -0.5 * aa * _nd2(-xx, -yy, rho) * (a - b)
 
-    aa = math.exp(-(a + b) * (a + b) / (4.0 * tt)) / tt
-    xx = (a * p - b * (tt - p)) / _pow(2.0 * tt * p * (tt - p), 0.5)
-    yy = (a * s - b * (tt - s)) / _pow(2.0 * tt * s * (tt - s), 0.5)
-    rho = _pow((s * (tt - p)) / (p * (tt - s)), 0.5)
+    aa = ieee.divide(ieee.exp(ieee.divide(-(a + b) * (a + b), 4.0 * tt)), tt)
+    xx = ieee.divide(a * p - b * (tt - p), _pow(2.0 * tt * p * (tt - p), 0.5))
+    yy = ieee.divide(a * s - b * (tt - s), _pow(2.0 * tt * s * (tt - s), 0.5))
+    rho = _pow(ieee.divide(s * (tt - p), p * (tt - s)), 0.5)
     caux2 = -0.5 * aa * _nd2(-xx, -yy, rho) * (a + b)
 
-    aa = -b * _pow((p - s) / _pow(2.0 * p * s, 0.5), 0.5)
-    aux = _pow(p / (_PI * tt * (tt - p)), 0.5) * _phid(aa)
+    aa = -b * _pow(ieee.divide(p - s, _pow(2.0 * p * s, 0.5)), 0.5)
+    aux = _pow(ieee.divide(p, _PI * tt * (tt - p)), 0.5) * _phid(aa)
 
-    xx = (a + b) * (a + b) / (4.0 * tt)
-    yy = _pow(a * p - b * (tt - p), 2) / (4.0 * p * tt * (tt - p))
-    caux3 = aux * math.exp(-xx) * math.exp(-yy) / 2.0
+    xx = ieee.divide((a + b) * (a + b), 4.0 * tt)
+    yy = ieee.divide(_pow(a * p - b * (tt - p), 2), 4.0 * p * tt * (tt - p))
+    caux3 = aux * ieee.exp(-xx) * ieee.exp(-yy) / 2.0
 
-    xx = (a - b) * (a - b) / (4.0 * tt)
-    yy = _pow(a * p + b * (tt - p), 2) / (4.0 * p * tt * (tt - p))
-    caux4 = aux * math.exp(-xx) * math.exp(-yy) / 2.0
+    xx = ieee.divide((a - b) * (a - b), 4.0 * tt)
+    yy = ieee.divide(_pow(a * p + b * (tt - p), 2), 4.0 * p * tt * (tt - p))
+    caux4 = aux * ieee.exp(-xx) * ieee.exp(-yy) / 2.0
 
-    aa = a * _pow((p - s) / _pow(2.0 * (tt - p) * (tt - s), 0.5), 0.5)
-    aux = _pow(s / (_PI * tt * (tt - s)), 0.5) * _phid(aa)
+    aa = a * _pow(ieee.divide(p - s, _pow(2.0 * (tt - p) * (tt - s), 0.5)), 0.5)
+    aux = _pow(ieee.divide(s, _PI * tt * (tt - s)), 0.5) * _phid(aa)
 
-    xx = (a + b) * (a + b) / (4.0 * tt)
-    yy = _pow(a * s - b * (tt - s), 2) / (4.0 * s * tt * (tt - s))
-    caux5 = aux * math.exp(-xx) * math.exp(-yy) / 2.0
+    xx = ieee.divide((a + b) * (a + b), 4.0 * tt)
+    yy = ieee.divide(_pow(a * s - b * (tt - s), 2), 4.0 * s * tt * (tt - s))
+    caux5 = aux * ieee.exp(-xx) * ieee.exp(-yy) / 2.0
 
-    xx = (a - b) * (a - b) / (4.0 * tt)
-    yy = _pow(a * s + b * (tt - s), 2) / (4.0 * s * tt * (tt - s))
-    caux6 = aux * math.exp(-xx) * math.exp(-yy) / 2.0
+    xx = ieee.divide((a - b) * (a - b), 4.0 * tt)
+    yy = ieee.divide(_pow(a * s + b * (tt - s), 2), 4.0 * s * tt * (tt - s))
+    caux6 = aux * ieee.exp(-xx) * ieee.exp(-yy) / 2.0
 
-    aux = math.exp((1.0 - gm) * (1.0 - gm) * tt / 4.0) * _pow(tt, 0.5)
-    return (caux + caux1 + caux2 + caux3 + caux4 + caux5 + caux6) / (
-        aux * 2.0 * _pow(_PI, 0.5)
-    )
+    aux = ieee.exp((1.0 - gm) * (1.0 - gm) * tt / 4.0) * _pow(tt, 0.5)
+    return ieee.divide(caux + caux1 + caux2 + caux3 + caux4 + caux5 + caux6, aux * 2.0 * _pow(_PI, 0.5))
 
 
 def _derivn3(limit: list[float], sigmarho: list[float], idx: int) -> float:
@@ -535,27 +527,27 @@ def _derivn3(limit: list[float], sigmarho: list[float], idx: int) -> float:
     """
     sc = _pow(2.0 * _PI, 0.5)
     if idx == 1:
-        aa = math.exp(-0.5 * _pow(limit[1], 2))
-        xx = (limit[3] - sigmarho[2] * limit[1]) / _pow(1.0 - _pow(sigmarho[2], 2), 0.5)
-        yy = (limit[2] - sigmarho[1] * limit[1]) / _pow(1.0 - _pow(sigmarho[1], 2), 0.5)
-        rho = (sigmarho[3] - sigmarho[1] * sigmarho[2]) / _pow(
+        aa = ieee.exp(-0.5 * _pow(limit[1], 2))
+        xx = ieee.divide(limit[3] - sigmarho[2] * limit[1], _pow(1.0 - _pow(sigmarho[2], 2), 0.5))
+        yy = ieee.divide(limit[2] - sigmarho[1] * limit[1], _pow(1.0 - _pow(sigmarho[1], 2), 0.5))
+        rho = ieee.divide(sigmarho[3] - sigmarho[1] * sigmarho[2], _pow(
             (1.0 - sigmarho[1] * sigmarho[1]) * (1.0 - sigmarho[2] * sigmarho[2]), 0.5
-        )
+        ))
     elif idx == 2:
-        aa = math.exp(-0.5 * limit[2] * limit[2])
-        xx = (limit[1] - sigmarho[1] * limit[2]) / _pow(1.0 - _pow(sigmarho[1], 2), 0.5)
-        yy = (limit[3] - sigmarho[3] * limit[2]) / _pow(1.0 - _pow(sigmarho[3], 2), 0.5)
-        rho = (sigmarho[2] - sigmarho[1] * sigmarho[3]) / _pow(
+        aa = ieee.exp(-0.5 * limit[2] * limit[2])
+        xx = ieee.divide(limit[1] - sigmarho[1] * limit[2], _pow(1.0 - _pow(sigmarho[1], 2), 0.5))
+        yy = ieee.divide(limit[3] - sigmarho[3] * limit[2], _pow(1.0 - _pow(sigmarho[3], 2), 0.5))
+        rho = ieee.divide(sigmarho[2] - sigmarho[1] * sigmarho[3], _pow(
             (1.0 - sigmarho[1] * sigmarho[1]) * (1.0 - sigmarho[3] * sigmarho[3]), 0.5
-        )
+        ))
     else:
-        aa = math.exp(-0.5 * limit[3] * limit[3])
-        xx = (limit[1] - sigmarho[2] * limit[3]) / _pow(1.0 - _pow(sigmarho[2], 2), 0.5)
-        yy = (limit[2] - sigmarho[3] * limit[3]) / _pow(1.0 - _pow(sigmarho[3], 2), 0.5)
-        rho = (sigmarho[1] - sigmarho[2] * sigmarho[3]) / _pow(
+        aa = ieee.exp(-0.5 * limit[3] * limit[3])
+        xx = ieee.divide(limit[1] - sigmarho[2] * limit[3], _pow(1.0 - _pow(sigmarho[2], 2), 0.5))
+        yy = ieee.divide(limit[2] - sigmarho[3] * limit[3], _pow(1.0 - _pow(sigmarho[3], 2), 0.5))
+        rho = ieee.divide(sigmarho[1] - sigmarho[2] * sigmarho[3], _pow(
             (1.0 - sigmarho[2] * sigmarho[2]) * (1.0 - sigmarho[3] * sigmarho[3]), 0.5
-        )
-    return aa * _nd2(-xx, -yy, rho) / sc
+        ))
+    return ieee.divide(aa * _nd2(-xx, -yy, rho), sc)
 
 
 # ---------------------------------------------------------------------------
@@ -626,16 +618,16 @@ def _pntgnd(
     result = 0.0
     dt = rr * (rr - _pow(ra - rb, 2) - 2 * ra * rb * (1 - r))
     if dt > 0:
-        bt = (bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb)) / _pow(dt, 0.5)
+        bt = ieee.divide(bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb), _pow(dt, 0.5))
         ft = _fdiv(_pow(ba - r * bb, 0.5), rr) + bb * bb
         if nuc < 1:
             if bt > -10 and ft < 100:
-                result = math.exp(-ft / 2)
+                result = ieee.exp(-ft / 2)
                 if bt < 10:
                     result = result * _phid(bt)
             else:
                 ft = _pow(1 + _fdiv(ft, float(nuc)), 0.5)
-                result = _studnt(nuc, _fdiv(bt, ft)) / _pow(ft, float(nuc))
+                result = ieee.divide(_studnt(nuc, _fdiv(bt, ft)), _pow(ft, float(nuc)))
     return result
 
 
@@ -787,20 +779,20 @@ def _studnt(nu: int, t: float) -> float:
     if nu < 1:
         return _phid(t)
     if nu == 1:
-        return (1 + 2.0 * math.atan(t) / _PI) / 2.0
+        return (1 + ieee.divide(2.0 * math.atan(t), _PI)) / 2.0
     if nu == 2:
-        return (1 + t / _pow(2.0 + t * t, 0.5)) / 2.0
+        return (1 + ieee.divide(t, _pow(2.0 + t * t, 0.5))) / 2.0
     tt = t * t
-    cssthe = 1 / (1 + tt / float(nu))
+    cssthe = ieee.divide(1, 1 + ieee.divide(tt, float(nu)))
     polyn = 1.0
     for j in range(nu - 2, 1, -2):
-        polyn = 1.0 + (j - 1.0) * cssthe * polyn / float(j)
+        polyn = 1.0 + ieee.divide((j - 1.0) * cssthe * polyn, float(j))
     if (nu - 2 * int(nu / 2)) == 1:
         rn = float(nu)
-        ts = t / _pow(rn, 0.5)
-        result = (1.0 + 2.0 * (math.atan(ts) + ts * cssthe * polyn) / _PI) / 2.0
+        ts = ieee.divide(t, _pow(rn, 0.5))
+        result = (1.0 + ieee.divide(2.0 * (math.atan(ts) + ts * cssthe * polyn), _PI)) / 2.0
     else:
-        snthe = t / _pow(nu + tt, 0.5)
+        snthe = ieee.divide(t, _pow(nu + tt, 0.5))
         result = (1 + snthe * polyn) / 2.0
     return max(zro, min(result, one))
 
@@ -829,8 +821,8 @@ def _bvtl(  # noqa: PLR0915 — transliteration
     hrk = dh - r * dk
     krh = dk - r * dh
     if (math.fabs(hrk) + ors) > 0:
-        xnhk = hrk * hrk / (hrk * hrk + ors * (nu + dk * dk))
-        xnkh = krh * krh / (krh * krh + ors * (nu + dh * dh))
+        xnhk = ieee.divide(hrk * hrk, hrk * hrk + ors * (nu + dk * dk))
+        xnkh = ieee.divide(krh * krh, krh * krh + ors * (nu + dh * dh))
     else:
         xnhk = 0.0
         xnkh = 0.0
@@ -838,32 +830,32 @@ def _bvtl(  # noqa: PLR0915 — transliteration
     hs = int(_sign(one, dh - r * dk))
     ks = int(_sign(one, dk - r * dh))
     if (nu - 2 * int(nu / 2)) == 0:
-        bvt = math.atan2(_pow(ors, 0.5), -r) / tpi
-        gmph = dh / _pow(16 * (nu + dh * dh), 0.5)
-        gmpk = dk / _pow(16 * (nu + dk * dk), 0.5)
-        btnckh = 2 * math.atan2(_pow(xnkh, 0.5), _pow(1 - xnkh, 0.5)) / _PI
-        btpdkh = 2 * _pow(xnkh * (1 - xnkh), 0.5) / _PI
-        btnchk = 2 * math.atan2(_pow(xnhk, 0.5), _pow(1 - xnhk, 0.5)) / _PI
-        btpdhk = 2 * _pow(xnhk * (1 - xnhk), 0.5) / _PI
+        bvt = ieee.divide(math.atan2(_pow(ors, 0.5), -r), tpi)
+        gmph = ieee.divide(dh, _pow(16 * (nu + dh * dh), 0.5))
+        gmpk = ieee.divide(dk, _pow(16 * (nu + dk * dk), 0.5))
+        btnckh = ieee.divide(2 * math.atan2(_pow(xnkh, 0.5), _pow(1 - xnkh, 0.5)), _PI)
+        btpdkh = ieee.divide(2 * _pow(xnkh * (1 - xnkh), 0.5), _PI)
+        btnchk = ieee.divide(2 * math.atan2(_pow(xnhk, 0.5), _pow(1 - xnhk, 0.5)), _PI)
+        btpdhk = ieee.divide(2 * _pow(xnhk * (1 - xnhk), 0.5), _PI)
         for j in range(1, nu // 2 + 1):
             bvt = bvt + gmph * (1 + ks * btnckh)
             bvt = bvt + gmpk * (1 + hs * btnchk)
             btnckh = btnckh + btpdkh
-            btpdkh = 2 * j * btpdkh * (1 - xnkh) / (2 * j + 1)
+            btpdkh = ieee.divide(2 * j * btpdkh * (1 - xnkh), 2 * j + 1)
             btnchk = btnchk + btpdhk
-            btpdhk = 2 * j * btpdhk * (1 - xnhk) / (2 * j + 1)
-            gmph = gmph * (2 * j - 1) / (2 * j * (1 + dh * dh / nu))
-            gmpk = gmpk * (2 * j - 1) / (2 * j * (1 + dk * dk / nu))
+            btpdhk = ieee.divide(2 * j * btpdhk * (1 - xnhk), 2 * j + 1)
+            gmph = ieee.divide(gmph * (2 * j - 1), 2 * j * (1 + ieee.divide(dh * dh, nu)))
+            gmpk = ieee.divide(gmpk * (2 * j - 1), 2 * j * (1 + ieee.divide(dk * dk, nu)))
     else:
         qhrk = _pow(dh * dh + dk * dk - 2 * r * dh * dk + nu * ors, 0.5)
         hkrn = dh * dk + r * nu
         hkn = dh * dk - nu
         hpk = dh + dk
-        bvt = math.atan2(-snu * (hkn * qhrk + hpk * hkrn), hkn * hkrn - nu * hpk * qhrk) / tpi
+        bvt = ieee.divide(math.atan2(-snu * (hkn * qhrk + hpk * hkrn), hkn * hkrn - nu * hpk * qhrk), tpi)
         if bvt < -eps:
             bvt = bvt + 1
-        gmph = dh / (tpi * snu * (1 + dh * dh / nu))
-        gmpk = dk / (tpi * snu * (1 + dk * dk / nu))
+        gmph = ieee.divide(dh, tpi * snu * (1 + ieee.divide(dh * dh, nu)))
+        gmpk = ieee.divide(dk, tpi * snu * (1 + ieee.divide(dk * dk, nu)))
         btnckh = _pow(xnkh, 0.5)
         btpdkh = btnckh
         btnchk = _pow(xnhk, 0.5)
@@ -871,12 +863,12 @@ def _bvtl(  # noqa: PLR0915 — transliteration
         for j in range(1, (nu - 1) // 2 + 1):
             bvt = bvt + gmph * (1 + ks * btnckh)
             bvt = bvt + gmpk * (1 + hs * btnchk)
-            btpdkh = (2 * j - 1) * btpdkh * (1 - xnkh) / (2 * j)
+            btpdkh = ieee.divide((2 * j - 1) * btpdkh * (1 - xnkh), 2 * j)
             btnckh = btnckh + btpdkh
-            btpdhk = (2 * j - 1) * btpdhk * (1 - xnhk) / (2 * j)
+            btpdhk = ieee.divide((2 * j - 1) * btpdhk * (1 - xnhk), 2 * j)
             btnchk = btnchk + btpdhk
-            gmph = 2 * j * gmph / ((2 * j + 1) * (1 + dh * dh / nu))
-            gmpk = 2 * j * gmpk / ((2 * j + 1) * (1 + dk * dk / nu))
+            gmph = ieee.divide(2 * j * gmph, (2 * j + 1) * (1 + ieee.divide(dh * dh, nu)))
+            gmpk = ieee.divide(2 * j * gmpk, (2 * j + 1) * (1 + ieee.divide(dk * dk, nu)))
     return bvt
 
 
@@ -915,7 +907,7 @@ def _tvtl(nu: int, limit: list[float], sigmarho: list[float], epsi: float) -> fl
 
     tvt = 0.0
     if (math.fabs(st.h1) + math.fabs(st.h2) + math.fabs(st.h3)) < eps:
-        tvt = (1 + (math.asin(r12) + math.asin(r13) + math.asin(st.r23)) / pt) / 8.0
+        tvt = (1 + ieee.divide(math.asin(r12) + math.asin(r13) + math.asin(st.r23), pt)) / 8.0
     elif nu < 1 and (math.fabs(r12) + math.fabs(r13)) < eps:
         tvt = _phid(st.h1) * _bvtl(nu, st.h2, st.h3, st.r23)
     elif nu < 1 and (math.fabs(r13) + math.fabs(st.r23)) < eps:
@@ -941,7 +933,7 @@ def _tvtl(nu: int, limit: list[float], sigmarho: list[float], epsi: float) -> fl
         st.rub = math.asin(r13)
         st.ar = math.asin(st.r23)
         st.ruc = _sign(pt, st.ar) - st.ar
-        tvt = tvt + _adonet(zro, one, eps) / (4.0 * pt)
+        tvt = tvt + ieee.divide(_adonet(zro, one, eps), 4.0 * pt)
     return max(zro, min(tvt, one))
 
 
@@ -973,7 +965,7 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
     if igm == 0:
         gm = 0.0
     elif igm == 1:
-        gm = integalpha(taumin, taumax) / (0.5 * integs(taumin, taumax))
+        gm = ieee.divide(integalpha(taumin, taumax), 0.5 * integs(taumin, taumax))
     else:
         gm = 0.0
 
@@ -982,18 +974,18 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
     # # ``xstar=min(0,log(kprice/hbarr))``. ``min`` agrees bit-for-bit: it
     # # returns its first argument whenever the comparison is false, so NaN
     # # and -0.0 propagate exactly as the ``if`` leaves them.
-    xstar = min(math.log(kprice / hbarr), 0.0)
+    xstar = min(ieee.log(ieee.divide(kprice, hbarr)), 0.0)
     sigmat = integs(taumin, taumax)
     disc = -integr(taumin, taumax)
 
     # Change of variable.
-    s0 = stock / hbarr
+    s0 = ieee.divide(stock, hbarr)
 
     # --- zero-th order term P_0 ------------------------------------------
-    d1 = (xstar - math.log(s0) + (1.0 - gm) * 0.5 * sigmat) / math.sqrt(sigmat)
-    d2 = (xstar + math.log(s0) + (1.0 - gm) * 0.5 * sigmat) / math.sqrt(sigmat)
-    d3 = (xstar - math.log(s0) - (1.0 + gm) * 0.5 * sigmat) / math.sqrt(sigmat)
-    d4 = (xstar + math.log(s0) - (1.0 + gm) * 0.5 * sigmat) / math.sqrt(sigmat)
+    d1 = ieee.divide(xstar - ieee.log(s0) + (1.0 - gm) * 0.5 * sigmat, ieee.sqrt(sigmat))
+    d2 = ieee.divide(xstar + ieee.log(s0) + (1.0 - gm) * 0.5 * sigmat, ieee.sqrt(sigmat))
+    d3 = ieee.divide(xstar - ieee.log(s0) - (1.0 + gm) * 0.5 * sigmat, ieee.sqrt(sigmat))
+    d4 = ieee.divide(xstar + ieee.log(s0) - (1.0 + gm) * 0.5 * sigmat, ieee.sqrt(sigmat))
 
     e1 = _phid(d1)
     e2 = _phid(d2)
@@ -1001,10 +993,10 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
     e4 = _phid(d4)
 
     v0 = kprice * e1 - kprice * _pow(s0, 1.0 - gm) * e2
-    v0 = v0 + math.exp(gm * 0.5 * sigmat) * (
+    v0 = v0 + ieee.exp(gm * 0.5 * sigmat) * (
         -hbarr * s0 * e3 + hbarr * _pow(s0, -gm) * e4
     )
-    v0 = v0 * math.exp(disc)
+    v0 = v0 * ieee.exp(disc)
 
     if iord == 0:
         return v0
@@ -1012,10 +1004,10 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
     # --- first order term P_1 --------------------------------------------
     npoint = 1000
     npoint2 = 100
-    dt = (taumax - taumin) / float(npoint)
+    dt = ieee.divide(taumax - taumin, float(npoint))
     tt = 0.5 * integs(taumin, taumax)
-    x = math.log(s0)
-    et = math.exp(0.5 * (1.0 - gm) * x)
+    x = ieee.log(s0)
+    et = ieee.exp(0.5 * (1.0 - gm) * x)
     dsqpi = _pow(_PI, 0.5)
 
     v1 = 0.0
@@ -1032,8 +1024,8 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
             - _v(p, tt, -x, -xstar, gm)
         )
         auxnew = ccaux * (
-            -kprice * math.exp(-xstar * 0.5 * (1.0 - gm))
-            + hbarr * math.exp(xstar * 0.5 * (1.0 + gm))
+            -kprice * ieee.exp(-xstar * 0.5 * (1.0 - gm))
+            + hbarr * ieee.exp(xstar * 0.5 * (1.0 + gm))
         )
         v1p = v1p + auxnew
 
@@ -1046,25 +1038,25 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
         b = -(gm + 1.0)
         c = xstar
         ccaux = _llold(p, tt, x, b, c, gm) - _llold(p, tt, -x, b, c, gm)
-        v1p = v1p + -math.exp(gm * p) * hbarr * ccaux
+        v1p = v1p + -ieee.exp(gm * p) * hbarr * ccaux
 
         b = gm + 1.0
         c = -xstar
         ccaux = _llold(p, tt, x, b, c, gm) - _llold(p, tt, -x, b, c, gm)
-        v1p = v1p + math.exp(gm * p) * hbarr * gm * ccaux
+        v1p = v1p + ieee.exp(gm * p) * hbarr * gm * ccaux
 
         # Function F(p,tt,a,b,c,gm)
         b = gm - 1.0
         v1p = v1p + -kprice * (1.0 - gm) * (_ff(p, tt, x, b, gm) - _ff(p, tt, -x, b, gm))
 
         b = gm + 1.0
-        v1p = v1p + -math.exp(gm * p) * gm * hbarr * (
+        v1p = v1p + -ieee.exp(gm * p) * gm * hbarr * (
             _ff(p, tt, x, b, gm) - _ff(p, tt, -x, b, gm)
         )
 
         v1 = v1 + (alpha(tmp) - gm * 0.5 * sigmaq(tmp)) * v1p
 
-    v1 = math.exp(disc) * et * v1 * dt / (dsqpi * 2.0)
+    v1 = ieee.divide(ieee.exp(disc) * et * v1 * dt, dsqpi * 2.0)
 
     if iord == 1:
         return v0 + v1
@@ -1075,7 +1067,7 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
         v2p = 0.0
         tmp = taumin + dt * float(2 * i - 1) * 0.5
         p = 0.5 * integs(tmp, taumax)
-        dtp = (taumax - tmp) / float(npoint2)
+        dtp = ieee.divide(taumax - tmp, float(npoint2))
 
         for j in range(1, npoint2 + 1):
             tmp1 = tmp + dtp * float(2 * j - 1) * 0.50
@@ -1089,25 +1081,23 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
             caux = _dll(s, p, tt, -x, -1.0 - gm, xstar, gm) - _dll(
                 s, p, tt, x, -1.0 - gm, xstar, gm
             )
-            v2pp = v2pp - math.exp(gm * s) * hbarr * caux
+            v2pp = v2pp - ieee.exp(gm * s) * hbarr * caux
 
             caux = _dll(s, p, tt, -x, 1.0 + gm, -xstar, gm) - _dll(
                 s, p, tt, x, 1.0 + gm, -xstar, gm
             )
-            v2pp = v2pp + math.exp(gm * s) * gm * hbarr * caux
+            v2pp = v2pp + ieee.exp(gm * s) * gm * hbarr * caux
 
             caux = _dvv(s, p, tt, -x, xstar, gm) - _dvv(s, p, tt, x, xstar, gm)
             caux = caux + (_dvv(s, p, tt, -x, -xstar, gm) - _dvv(s, p, tt, x, -xstar, gm))
-            caux2 = hbarr * math.exp(0.5 * (1.0 + gm) * xstar) - kprice * math.exp(
-                -0.5 * (1.0 - gm) * xstar
-            )
+            caux2 = hbarr * ieee.exp(0.5 * (1.0 + gm) * xstar) - kprice * ieee.exp(-0.5 * (1.0 - gm) * xstar)
             v2pp = v2pp + caux2 * caux
 
             caux = _dff(s, p, tt, -x, -1.0 + gm, gm) - _dff(s, p, tt, x, -1.0 + gm, gm)
             v2pp = v2pp - (1.0 - gm) * kprice * caux
 
             caux = _dff(s, p, tt, -x, 1.0 + gm, gm) - _dff(s, p, tt, x, 1.0 + gm, gm)
-            v2pp = v2pp - math.exp(gm * s) * gm * hbarr * caux
+            v2pp = v2pp - ieee.exp(gm * s) * gm * hbarr * caux
 
             v2pp = v2pp * 0.5 * (1.0 - gm)
 
@@ -1119,31 +1109,29 @@ def _barrier_upd(  # noqa: PLR0915 — one-to-one with the C++ body
             caux = -_ddll(s, p, tt, -x, -1.0 - gm, xstar, gm) + _ddll(
                 s, p, tt, x, -1.0 - gm, xstar, gm
             )
-            v2pp = v2pp - math.exp(gm * s) * hbarr * caux
+            v2pp = v2pp - ieee.exp(gm * s) * hbarr * caux
 
             caux = -_ddll(s, p, tt, -x, 1.0 + gm, -xstar, gm) + _ddll(
                 s, p, tt, x, 1.0 + gm, -xstar, gm
             )
-            v2pp = v2pp + math.exp(gm * s) * gm * hbarr * caux
+            v2pp = v2pp + ieee.exp(gm * s) * gm * hbarr * caux
 
             caux = -_ddvv(s, p, tt, -x, xstar, gm) + _ddvv(s, p, tt, x, xstar, gm)
             caux = caux + (-_dvv(s, p, tt, -x, -xstar, gm) + _dvv(s, p, tt, x, -xstar, gm))
-            caux2 = hbarr * math.exp(0.5 * (1.0 + gm) * xstar) - kprice * math.exp(
-                -0.5 * (1 - gm) * xstar
-            )
+            caux2 = hbarr * ieee.exp(0.5 * (1.0 + gm) * xstar) - kprice * ieee.exp(-0.5 * (1 - gm) * xstar)
             v2pp = v2pp + caux2 * caux
 
             caux = -_ddff(s, p, tt, -x, -1 + gm, gm) + _ddff(s, p, tt, x, -1 + gm, gm)
             v2pp = v2pp - (1.0 - gm) * kprice * caux
 
             caux = -_ddff(s, p, tt, -x, 1.0 + gm, gm) + _ddff(s, p, tt, x, 1.0 + gm, gm)
-            v2pp = v2pp - math.exp(gm * s) * gm * hbarr * caux
+            v2pp = v2pp - ieee.exp(gm * s) * gm * hbarr * caux
 
             v2p = v2p + (alpha(tmp1) - gm * 0.5 * sigmaq(tmp1)) * v2pp
 
         v2 = v2 + v2p * (alpha(tmp) - gm * 0.5 * sigmaq(tmp)) * dtp
 
-    v2 = math.exp(disc) * et * v2 * dt
+    v2 = ieee.exp(disc) * et * v2 * dt
     return v0 + v1 + v2
 
 

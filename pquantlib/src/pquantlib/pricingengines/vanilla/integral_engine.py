@@ -32,6 +32,7 @@ import math
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.integrals.segment import SegmentIntegral
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import Payoff, StrikedTypePayoff
@@ -57,11 +58,9 @@ class _Integrand:
         self._variance: float = variance
 
     def __call__(self, x: float, /) -> float:
-        temp = self._s0 * math.exp(x)
+        temp = self._s0 * ieee.exp(x)
         result = self._payoff(temp)
-        return result * math.exp(
-            -(x - self._drift) * (x - self._drift) / (2.0 * self._variance)
-        )
+        return result * ieee.exp(ieee.divide(-(x - self._drift) * (x - self._drift), 2.0 * self._variance))
 
 
 class IntegralEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
@@ -102,15 +101,14 @@ class IntegralEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         variance = process.black_volatility().black_variance(last_date, payoff.strike())
         dividend_discount = process.dividend_yield().discount(last_date)
         risk_free_discount = process.risk_free_rate().discount(last_date)
-        drift = math.log(dividend_discount / risk_free_discount) - 0.5 * variance
+        drift = ieee.log(dividend_discount / risk_free_discount) - 0.5 * variance
 
         f = _Integrand(args.payoff, process.state_variable().value(), drift, variance)
         integrator = SegmentIntegral(5000)
 
-        infinity = 10.0 * math.sqrt(variance)
+        infinity = 10.0 * ieee.sqrt(variance)
         results.value = (
-            process.risk_free_rate().discount(last_date)
-            / math.sqrt(2.0 * math.pi * variance)
+            ieee.divide(process.risk_free_rate().discount(last_date), ieee.sqrt(2.0 * math.pi * variance))
             * integrator(f, drift - infinity, drift + infinity)
         )
 

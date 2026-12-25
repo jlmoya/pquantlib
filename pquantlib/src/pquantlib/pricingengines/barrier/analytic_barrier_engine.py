@@ -23,7 +23,6 @@ the E/F helper terms.
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 from pquantlib import qassert
@@ -33,6 +32,7 @@ from pquantlib.instruments.barrier_option import (
     BarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -81,11 +81,9 @@ class AnalyticBarrierEngine(
         )
 
     def _std_deviation(self) -> float:
-        return math.sqrt(
-            self._process.black_volatility().black_variance(
+        return ieee.sqrt(self._process.black_volatility().black_variance(
                 self._exercise().last_date(), self._strike()
-            )
-        )
+            ))
 
     def _barrier(self) -> float:
         assert self._arguments.barrier is not None
@@ -121,7 +119,7 @@ class AnalyticBarrierEngine(
 
     def _mu(self) -> float:
         vol = self._volatility()
-        return (self._risk_free_rate() - self._dividend_yield()) / (vol * vol) - 0.5
+        return ieee.divide(self._risk_free_rate() - self._dividend_yield(), vol * vol) - 0.5
 
     def _mu_sigma(self) -> float:
         return (1.0 + self._mu()) * self._std_deviation()
@@ -145,7 +143,7 @@ class AnalyticBarrierEngine(
     def _term_A(self, phi: float) -> float:  # noqa: N802
         """A(phi) — vanilla-like term."""
         sd = self._std_deviation()
-        x1 = math.log(self._underlying() / self._strike()) / sd + self._mu_sigma()
+        x1 = ieee.divide(ieee.log(self._underlying() / self._strike()), sd) + self._mu_sigma()
         n1 = _PHI(phi * x1)
         n2 = _PHI(phi * (x1 - sd))
         return phi * (
@@ -156,7 +154,7 @@ class AnalyticBarrierEngine(
     def _term_B(self, phi: float) -> float:  # noqa: N802
         """B(phi) — vanilla-like term with barrier as strike."""
         sd = self._std_deviation()
-        x2 = math.log(self._underlying() / self._barrier()) / sd + self._mu_sigma()
+        x2 = ieee.divide(ieee.log(self._underlying() / self._barrier()), sd) + self._mu_sigma()
         n1 = _PHI(phi * x2)
         n2 = _PHI(phi * (x2 - sd))
         return phi * (
@@ -168,10 +166,10 @@ class AnalyticBarrierEngine(
         """C(eta, phi) — image term @ barrier-reflected strike."""
         sd = self._std_deviation()
         hs = self._barrier() / self._underlying()
-        pow_hs0 = hs ** (2.0 * self._mu())
+        pow_hs0 = ieee.power(hs, 2.0 * self._mu())
         pow_hs1 = pow_hs0 * hs * hs
         y1 = (
-            math.log(self._barrier() * hs / self._strike()) / sd + self._mu_sigma()
+            ieee.divide(ieee.log(self._barrier() * hs / self._strike()), sd) + self._mu_sigma()
         )
         n1 = _PHI(eta * y1)
         n2 = _PHI(eta * (y1 - sd))
@@ -188,9 +186,9 @@ class AnalyticBarrierEngine(
         """D(eta, phi) — image term @ barrier."""
         sd = self._std_deviation()
         hs = self._barrier() / self._underlying()
-        pow_hs0 = hs ** (2.0 * self._mu())
+        pow_hs0 = ieee.power(hs, 2.0 * self._mu())
         pow_hs1 = pow_hs0 * hs * hs
-        y2 = math.log(self._barrier() / self._underlying()) / sd + self._mu_sigma()
+        y2 = ieee.divide(ieee.log(self._barrier() / self._underlying()), sd) + self._mu_sigma()
         n1 = _PHI(eta * y2)
         n2 = _PHI(eta * (y2 - sd))
         term1 = 0.0 if n1 == 0.0 else pow_hs1 * n1
@@ -206,9 +204,9 @@ class AnalyticBarrierEngine(
         if rebate <= 0.0:
             return 0.0
         sd = self._std_deviation()
-        pow_hs0 = (self._barrier() / self._underlying()) ** (2.0 * self._mu())
-        x2 = math.log(self._underlying() / self._barrier()) / sd + self._mu_sigma()
-        y2 = math.log(self._barrier() / self._underlying()) / sd + self._mu_sigma()
+        pow_hs0 = ieee.power(self._barrier() / self._underlying(), 2.0 * self._mu())
+        x2 = ieee.divide(ieee.log(self._underlying() / self._barrier()), sd) + self._mu_sigma()
+        y2 = ieee.divide(ieee.log(self._barrier() / self._underlying()), sd) + self._mu_sigma()
         n1 = _PHI(eta * (x2 - sd))
         n2 = _PHI(eta * (y2 - sd))
         term2 = 0.0 if n2 == 0.0 else pow_hs0 * n2
@@ -221,12 +219,12 @@ class AnalyticBarrierEngine(
             return 0.0
         m = self._mu()
         vol = self._volatility()
-        lam = math.sqrt(m * m + 2.0 * self._risk_free_rate() / (vol * vol))
+        lam = ieee.sqrt(m * m + ieee.divide(2.0 * self._risk_free_rate(), vol * vol))
         hs = self._barrier() / self._underlying()
-        pow_hs_plus = hs ** (m + lam)
-        pow_hs_minus = hs ** (m - lam)
+        pow_hs_plus = ieee.power(hs, m + lam)
+        pow_hs_minus = ieee.power(hs, m - lam)
         sigma_sqrt_t = self._std_deviation()
-        z = math.log(self._barrier() / self._underlying()) / sigma_sqrt_t + lam * sigma_sqrt_t
+        z = ieee.divide(ieee.log(self._barrier() / self._underlying()), sigma_sqrt_t) + lam * sigma_sqrt_t
         n1 = _PHI(eta * z)
         n2 = _PHI(eta * (z - 2.0 * lam * sigma_sqrt_t))
         term1 = 0.0 if n1 == 0.0 else pow_hs_plus * n1

@@ -59,6 +59,7 @@ from pquantlib.payoffs import (
     StrikedTypePayoff,
 )
 from pquantlib.pricingengines._ieee_arithmetic import div as _div
+from pquantlib.pricingengines._ieee_arithmetic import power as _power
 from pquantlib.pricingengines._ieee_arithmetic import sqrt as _sqrt
 
 # C++ ``QL_EPSILON`` is ``DBL_EPSILON``.
@@ -159,8 +160,8 @@ class AmericanPayoffAtHit:
             self._forward: float = 1.0
             self._x: float = 1.0
         else:
-            self._forward = math.pow(self._strike / spot, self._mu_plus_lambda)
-            self._x = math.pow(self._strike / spot, self._mu_minus_lambda)
+            self._forward = _power(self._strike / spot, self._mu_plus_lambda)
+            self._x = _power(self._strike / spot, self._mu_minus_lambda)
 
         # K_ depends on the concrete binary payoff. C++ uses two successive
         # dynamic_pointer_casts; neither matches a PlainVanillaPayoff, which

@@ -32,14 +32,13 @@ The C++ implementation has the following structure:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.barrier_option import BarrierType
 from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.instruments.two_asset_barrier_option import (
     TwoAssetBarrierOptionArguments,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistributionDr78,
 )
@@ -151,9 +150,9 @@ class AnalyticTwoAssetBarrierEngine(
         r = self._risk_free_rate()
         b1 = r - self._div_yield_1()
         mu1 = b1 - 0.5 * v1 * v1
-        d1 = (math.log(s1 / strike) + (mu1 + v1 * v1) * t) / (v1 * math.sqrt(t))
-        d2 = d1 - v1 * math.sqrt(t)
-        return s1 * nd(d1) - strike * math.exp(-r * t) * nd(d2)
+        d1 = ieee.divide(ieee.log(s1 / strike) + (mu1 + v1 * v1) * t, v1 * ieee.sqrt(t))
+        d2 = d1 - v1 * ieee.sqrt(t)
+        return s1 * nd(d1) - strike * ieee.exp(-r * t) * nd(d2)
 
     def _vanilla_put(self) -> float:
         nd = CumulativeNormalDistribution()
@@ -164,9 +163,9 @@ class AnalyticTwoAssetBarrierEngine(
         r = self._risk_free_rate()
         b1 = r - self._div_yield_1()
         mu1 = b1 - 0.5 * v1 * v1
-        d1 = (math.log(s1 / strike) + (mu1 + v1 * v1) * t) / (v1 * math.sqrt(t))
-        d2 = d1 - v1 * math.sqrt(t)
-        return strike * math.exp(-r * t) * nd(-d2) - s1 * nd(-d1)
+        d1 = ieee.divide(ieee.log(s1 / strike) + (mu1 + v1 * v1) * t, v1 * ieee.sqrt(t))
+        d2 = d1 - v1 * ieee.sqrt(t)
+        return strike * ieee.exp(-r * t) * nd(-d2) - s1 * nd(-d1)
 
     def _a(self, eta: float, phi: float) -> float:
         """Heynen-Kat A helper.
@@ -189,30 +188,28 @@ class AnalyticTwoAssetBarrierEngine(
         mu1 = b1 - 0.5 * sigma1 * sigma1
         mu2 = b2 - 0.5 * sigma2 * sigma2
 
-        sqrt_t = math.sqrt(t)
-        d1 = (math.log(s1 / x) + (mu1 + sigma1 * sigma1) * t) / (sigma1 * sqrt_t)
+        sqrt_t = ieee.sqrt(t)
+        d1 = ieee.divide(ieee.log(s1 / x) + (mu1 + sigma1 * sigma1) * t, sigma1 * sqrt_t)
         d2 = d1 - sigma1 * sqrt_t
-        d3 = d1 + (2.0 * rho * math.log(h / s2)) / (sigma2 * sqrt_t)
-        d4 = d2 + (2.0 * rho * math.log(h / s2)) / (sigma2 * sqrt_t)
+        d3 = d1 + ieee.divide(2.0 * rho * ieee.log(h / s2), sigma2 * sqrt_t)
+        d4 = d2 + ieee.divide(2.0 * rho * ieee.log(h / s2), sigma2 * sqrt_t)
 
-        e1 = (math.log(h / s2) - (mu2 + rho * sigma1 * sigma2) * t) / (sigma2 * sqrt_t)
+        e1 = ieee.divide(ieee.log(h / s2) - (mu2 + rho * sigma1 * sigma2) * t, sigma2 * sqrt_t)
         e2 = e1 + rho * sigma1 * sqrt_t
-        e3 = e1 - (2.0 * math.log(h / s2)) / (sigma2 * sqrt_t)
-        e4 = e2 - (2.0 * math.log(h / s2)) / (sigma2 * sqrt_t)
+        e3 = e1 - ieee.divide(2.0 * ieee.log(h / s2), sigma2 * sqrt_t)
+        e4 = e2 - ieee.divide(2.0 * ieee.log(h / s2), sigma2 * sqrt_t)
 
         m = self._bivariate_m
-        exp_drift_b = math.exp(
-            (2.0 * (mu2 + rho * sigma1 * sigma2) * math.log(h / s2)) / (sigma2 * sigma2)
-        )
-        exp_drift_a = math.exp((2.0 * mu2 * math.log(h / s2)) / (sigma2 * sigma2))
+        exp_drift_b = ieee.exp(ieee.divide(2.0 * (mu2 + rho * sigma1 * sigma2) * ieee.log(h / s2), sigma2 * sigma2))
+        exp_drift_a = ieee.exp(ieee.divide(2.0 * mu2 * ieee.log(h / s2), sigma2 * sigma2))
 
         w = (
-            eta * s1 * math.exp((b1 - r) * t)
+            eta * s1 * ieee.exp((b1 - r) * t)
             * (
                 m(eta * d1, phi * e1, -eta * phi * rho)
                 - exp_drift_b * m(eta * d3, phi * e3, -eta * phi * rho)
             )
-            - eta * x * math.exp(-r * t)
+            - eta * x * ieee.exp(-r * t)
             * (
                 m(eta * d2, phi * e2, -eta * phi * rho)
                 - exp_drift_a * m(eta * d4, phi * e4, -eta * phi * rho)

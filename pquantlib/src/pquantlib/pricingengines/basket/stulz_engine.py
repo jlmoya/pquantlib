@@ -19,8 +19,6 @@ evaluate the joint integral over the two log-normal underlyings.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise, Exercise
 from pquantlib.instruments.basket_option import (
@@ -29,6 +27,7 @@ from pquantlib.instruments.basket_option import (
     MaxBasketPayoff,
     MinBasketPayoff,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.bivariate_normal_distribution import (
     BivariateCumulativeNormalDistribution,
 )
@@ -58,24 +57,24 @@ def _euro_two_asset_min_basket_call(
     # C++ parity: ``euroTwoAssetMinBasketCall`` (anonymous-namespace
     # function in ``stulzengine.cpp``).
     """
-    std_dev1 = math.sqrt(variance1)
-    std_dev2 = math.sqrt(variance2)
+    std_dev1 = ieee.sqrt(variance1)
+    std_dev2 = ieee.sqrt(variance2)
 
     variance = variance1 + variance2 - 2.0 * rho * std_dev1 * std_dev2
-    std_dev = math.sqrt(variance)
+    std_dev = ieee.sqrt(variance)
 
-    mod_rho_1 = (rho * std_dev2 - std_dev1) / std_dev
-    mod_rho_2 = (rho * std_dev1 - std_dev2) / std_dev
+    mod_rho_1 = ieee.divide(rho * std_dev2 - std_dev1, std_dev)
+    mod_rho_2 = ieee.divide(rho * std_dev1 - std_dev2, std_dev)
 
-    d1_v = (math.log(forward1 / forward2) + 0.5 * variance) / std_dev
+    d1_v = ieee.divide(ieee.log(forward1 / forward2) + 0.5 * variance, std_dev)
 
     if strike != 0.0:
         biv_c_norm = BivariateCumulativeNormalDistribution(rho)
         biv_c_norm_mod_2 = BivariateCumulativeNormalDistribution(mod_rho_2)
         biv_c_norm_mod_1 = BivariateCumulativeNormalDistribution(mod_rho_1)
 
-        d1_1 = (math.log(forward1 / strike) + 0.5 * variance1) / std_dev1
-        d1_2 = (math.log(forward2 / strike) + 0.5 * variance2) / std_dev2
+        d1_1 = ieee.divide(ieee.log(forward1 / strike) + 0.5 * variance1, std_dev1)
+        d1_2 = ieee.divide(ieee.log(forward2 / strike) + 0.5 * variance2, std_dev2)
         alfa = biv_c_norm_mod_1(d1_1, -d1_v)
         beta = biv_c_norm_mod_2(d1_2, d1_v - std_dev)
         gamma = biv_c_norm(d1_1 - std_dev1, d1_2 - std_dev2)
@@ -102,11 +101,11 @@ def _euro_two_asset_max_basket_call(
     # C++ parity: ``euroTwoAssetMaxBasketCall``.
     """
     black1 = (
-        black_formula(OptionType.Call, strike, forward1, math.sqrt(variance1))
+        black_formula(OptionType.Call, strike, forward1, ieee.sqrt(variance1))
         * risk_free_discount
     )
     black2 = (
-        black_formula(OptionType.Call, strike, forward2, math.sqrt(variance2))
+        black_formula(OptionType.Call, strike, forward2, ieee.sqrt(variance2))
         * risk_free_discount
     )
     return (

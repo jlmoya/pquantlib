@@ -25,13 +25,12 @@ the running extremum (min for Call, max for Put).
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.lookback_option import (
     ContinuousFloatingLookbackOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -78,7 +77,7 @@ class AnalyticContinuousFloatingLookbackEngine(
         )
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         return self._process.risk_free_rate().zero_rate(
@@ -107,25 +106,24 @@ class AnalyticContinuousFloatingLookbackEngine(
     def _term_A(self, eta: float) -> float:  # noqa: N802
         """Conze-Viswanathan ``A(eta)`` closed form."""
         vol = self._volatility()
-        lam = 2.0 * (self._risk_free_rate() - self._dividend_yield()) / (vol * vol)
+        lam = ieee.divide(2.0 * (self._risk_free_rate() - self._dividend_yield()), vol * vol)
         s = self._underlying() / self._minmax()
         sd = self._std_deviation()
-        d1 = math.log(s) / sd + 0.5 * (lam + 1.0) * sd
+        d1 = ieee.divide(ieee.log(s), sd) + 0.5 * (lam + 1.0) * sd
         n1 = self._cnd(eta * d1)
         n2 = self._cnd(eta * (d1 - sd))
         n3 = self._cnd(eta * (-d1 + lam * sd))
         n4 = self._cnd(eta * -d1)
-        pow_s = s ** (-lam)
+        pow_s = ieee.power(s, -lam)
         return eta * (
             (
                 self._underlying() * self._dividend_discount() * n1
                 - self._minmax() * self._risk_free_discount() * n2
             )
             + (
-                self._underlying()
+                ieee.divide(self._underlying()
                 * self._risk_free_discount()
-                * (pow_s * n3 - self._dividend_discount() * n4 / self._risk_free_discount())
-                / lam
+                * (pow_s * n3 - self._dividend_discount() * n4 / self._risk_free_discount()), lam)
             )
         )
 

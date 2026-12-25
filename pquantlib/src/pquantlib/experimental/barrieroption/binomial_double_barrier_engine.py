@@ -24,8 +24,6 @@ that prices the same option without the barrier, so we can apply the
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
@@ -37,6 +35,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.binomial_distribution import (
     peizer_pratt_method2_inversion as _peizer_pratt_method2_inversion,
 )
@@ -154,7 +153,7 @@ class BinomialDoubleBarrierEngine(
         )
 
         dt = maturity / n_steps
-        discount = math.exp(-r * dt)
+        discount = ieee.exp(-r * dt)
 
         # Terminal underlyings and payoffs.
         prices: npt.NDArray[np.float64] = _terminal_prices(
@@ -423,26 +422,26 @@ def _build_tree_coefficients(
     dt = maturity / n_steps
     drift_per_step = (r - q - 0.5 * sigma * sigma) * dt
     variance_per_step = sigma * sigma * dt
-    sqrt_variance_per_step = math.sqrt(variance_per_step)
+    sqrt_variance_per_step = ieee.sqrt(variance_per_step)
 
     if tree_builder == TreeBuilder.CoxRossRubinstein:
         dx = sqrt_variance_per_step
-        pu = 0.5 + 0.5 * drift_per_step / dx
+        pu = 0.5 + ieee.divide(0.5 * drift_per_step, dx)
         pd = 1.0 - pu
         qassert.require(0.0 <= pu <= 1.0, "negative probability")
-        up = math.exp(dx)
-        down = math.exp(-dx)
+        up = ieee.exp(dx)
+        down = ieee.exp(-dx)
         return n_steps, up, down, pu, pd
 
     if tree_builder == TreeBuilder.JarrowRudd:
         log_up = drift_per_step + sqrt_variance_per_step
         log_down = drift_per_step - sqrt_variance_per_step
-        return n_steps, math.exp(log_up), math.exp(log_down), 0.5, 0.5
+        return n_steps, ieee.exp(log_up), ieee.exp(log_down), 0.5, 0.5
 
     if tree_builder == TreeBuilder.Tian:
-        qq = math.exp(variance_per_step)
-        rr = math.exp(drift_per_step) * math.sqrt(qq)
-        disc = math.sqrt(qq * qq + 2 * qq - 3)
+        qq = ieee.exp(variance_per_step)
+        rr = ieee.exp(drift_per_step) * ieee.sqrt(qq)
+        disc = ieee.sqrt(qq * qq + 2 * qq - 3)
         up = 0.5 * rr * qq * (qq + 1.0 + disc)
         down = 0.5 * rr * qq * (qq + 1.0 - disc)
         pu = (rr - down) / (up - down)
@@ -455,13 +454,13 @@ def _build_tree_coefficients(
         variance = sigma * sigma * maturity
         drift_full = (r - q - 0.5 * sigma * sigma) * maturity
         drift_per_odd_step = drift_full / odd
-        ermqdt = math.exp(drift_per_odd_step + 0.5 * variance / odd)
+        ermqdt = ieee.exp(drift_per_odd_step + 0.5 * variance / odd)
         d2 = (
-            math.log(x0 / strike) + drift_per_odd_step * odd
-        ) / math.sqrt(variance)
+            ieee.log(x0 / strike) + drift_per_odd_step * odd
+        ) / ieee.sqrt(variance)
         pu = _ppmi(d2, odd)
         pd = 1.0 - pu
-        pdash = _ppmi(d2 + math.sqrt(variance), odd)
+        pdash = _ppmi(d2 + ieee.sqrt(variance), odd)
         up = ermqdt * pdash / pu
         down = (ermqdt - pu * up) / (1.0 - pu)
         return odd, up, down, pu, pd
@@ -476,9 +475,9 @@ def _terminal_prices(
 
     # C++ parity: ``BinomialTree<T>::underlying(n, j)``.
     """
-    ln_up = math.log(up)
-    ln_down = math.log(down)
-    ln_s0 = math.log(s0)
+    ln_up = ieee.log(up)
+    ln_down = ieee.log(down)
+    ln_s0 = ieee.log(s0)
     return np.exp(
         np.array(
             [ln_s0 + j * ln_up + (n - j) * ln_down for j in range(n + 1)],

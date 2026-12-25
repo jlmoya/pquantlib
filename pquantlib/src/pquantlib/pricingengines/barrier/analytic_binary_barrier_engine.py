@@ -27,8 +27,6 @@ The engine handles three branches:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise, Exercise
@@ -38,6 +36,7 @@ from pquantlib.instruments.barrier_option import (
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -184,12 +183,8 @@ class AnalyticBinaryBarrierEngine(
         strike = payoff.strike()
         qassert.require(barrier > 0.0, "positive barrier value required")
 
-        std_dev = math.sqrt(variance)
-        mu = (
-            math.log(dividend_discount / discount) / variance - 0.5
-            if variance > 0.0
-            else -0.5
-        )
+        std_dev = ieee.sqrt(variance)
+        mu = ieee.divide(ieee.log(dividend_discount / discount), variance) - 0.5
         cash_payoff = 0.0
 
         # Branch on payoff subtype.
@@ -206,21 +201,21 @@ class AnalyticBinaryBarrierEngine(
             mu += 1.0
             cash_payoff = spot * dividend_discount / discount
 
-        log_s_x = math.log(spot / strike)
-        log_s_h = math.log(spot / barrier)
-        log_h_s = math.log(barrier / spot)
-        log_h2_sx = math.log(barrier * barrier / (spot * strike))
-        h_s_2mu = (barrier / spot) ** (2.0 * mu)
+        log_s_x = ieee.log(spot / strike)
+        log_s_h = ieee.log(spot / barrier)
+        log_h_s = ieee.log(barrier / spot)
+        log_h2_sx = ieee.log(barrier * barrier / (spot * strike))
+        h_s_2mu = ieee.power(barrier / spot, 2.0 * mu)
 
         eta = 1.0 if bt in (BarrierType.DownIn, BarrierType.DownOut) else -1.0
         phi = 1.0 if opt_type == OptionType.Call else -1.0
         _ = eta, phi  # both used below via x1/x2/y1/y2
 
         if variance >= QL_EPSILON:
-            x1 = phi * (log_s_x / std_dev + mu * std_dev)
-            x2 = phi * (log_s_h / std_dev + mu * std_dev)
-            y1 = eta * (log_h2_sx / std_dev + mu * std_dev)
-            y2 = eta * (log_h_s / std_dev + mu * std_dev)
+            x1 = phi * (ieee.divide(log_s_x, std_dev) + mu * std_dev)
+            x2 = phi * (ieee.divide(log_s_h, std_dev) + mu * std_dev)
+            y1 = eta * (ieee.divide(log_h2_sx, std_dev) + mu * std_dev)
+            y2 = eta * (ieee.divide(log_h_s, std_dev) + mu * std_dev)
 
             cnd = CumulativeNormalDistribution()
             cum_x1 = cnd(x1)

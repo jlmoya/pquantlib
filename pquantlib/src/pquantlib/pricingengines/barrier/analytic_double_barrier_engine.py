@@ -27,7 +27,6 @@ accepts those enum members; only this analytic engine refuses them.
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 from pquantlib import qassert
@@ -37,6 +36,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -111,7 +111,7 @@ class AnalyticDoubleBarrierEngine(
         return self._arguments.barrier_hi
 
     def _std_deviation(self) -> float:
-        return self._volatility() * math.sqrt(self._residual_time())
+        return self._volatility() * ieee.sqrt(self._residual_time())
 
     def _risk_free_rate(self) -> float:
         return self._process.risk_free_rate().zero_rate(
@@ -182,30 +182,28 @@ class AnalyticDoubleBarrierEngine(
         vol_sq = self._volatility_squared()
         T = self._residual_time()  # noqa: N806
         b = self._cost_of_carry()
-        mu1 = 2.0 * b / vol_sq + 1.0
-        bsigma = (b + vol_sq / 2.0) * T / sd
+        mu1 = ieee.divide(2.0 * b, vol_sq) + 1.0
+        bsigma = ieee.divide((b + vol_sq / 2.0) * T, sd)
 
         acc1 = 0.0
         acc2 = 0.0
         for n in range(-self._series, self._series + 1):
-            L2n = L ** (2.0 * n)  # noqa: N806
-            U2n = U ** (2.0 * n)  # noqa: N806
-            d1 = math.log(S * U2n / (K * L2n)) / sd + bsigma
-            d2 = math.log(S * U2n / (U * L2n)) / sd + bsigma
-            d3 = math.log(L ** (2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma
-            d4 = math.log(L ** (2.0 * n + 2.0) / (U * S * U2n)) / sd + bsigma
+            L2n = ieee.power(L, 2.0 * n)  # noqa: N806
+            U2n = ieee.power(U, 2.0 * n)  # noqa: N806
+            d1 = ieee.divide(ieee.log(S * U2n / (K * L2n)), sd) + bsigma
+            d2 = ieee.divide(ieee.log(S * U2n / (U * L2n)), sd) + bsigma
+            d3 = ieee.divide(ieee.log(ieee.power(L, 2.0 * n + 2.0) / (K * S * U2n)), sd) + bsigma
+            d4 = ieee.divide(ieee.log(ieee.power(L, 2.0 * n + 2.0) / (U * S * U2n)), sd) + bsigma
 
-            acc1 += (U**n / L**n) ** mu1 * (_PHI(d1) - _PHI(d2)) - (
-                L ** (n + 1) / (U**n * S)
-            ) ** mu1 * (_PHI(d3) - _PHI(d4))
+            acc1 += ieee.power(ieee.divide(ieee.power(U, n), ieee.power(L, n)), mu1) * (_PHI(d1) - _PHI(d2)) - ieee.power(ieee.divide(ieee.power(L, n + 1), ieee.power(U, n) * S), mu1) * (_PHI(d3) - _PHI(d4))
 
-            acc2 += (U**n / L**n) ** (mu1 - 2.0) * (
+            acc2 += ieee.power(ieee.divide(ieee.power(U, n), ieee.power(L, n)), mu1 - 2.0) * (
                 _PHI(d1 - sd) - _PHI(d2 - sd)
-            ) - (L ** (n + 1) / (U**n * S)) ** (mu1 - 2.0) * (
+            ) - ieee.power(ieee.divide(ieee.power(L, n + 1), ieee.power(U, n) * S), mu1 - 2.0) * (
                 _PHI(d3 - sd) - _PHI(d4 - sd)
             )
 
-        rend = math.exp(-self._dividend_yield() * T)
+        rend = ieee.exp(-self._dividend_yield() * T)
         kov = S * rend * acc1 - K * self._risk_free_discount() * acc2
         return max(0.0, kov)
 
@@ -222,33 +220,31 @@ class AnalyticDoubleBarrierEngine(
         vol_sq = self._volatility_squared()
         T = self._residual_time()  # noqa: N806
         b = self._cost_of_carry()
-        mu1 = 2.0 * b / vol_sq + 1.0
-        bsigma = (b + vol_sq / 2.0) * T / sd
+        mu1 = ieee.divide(2.0 * b, vol_sq) + 1.0
+        bsigma = ieee.divide((b + vol_sq / 2.0) * T, sd)
 
         acc1 = 0.0
         acc2 = 0.0
         for n in range(-self._series, self._series + 1):
-            L2n = L ** (2.0 * n)  # noqa: N806
-            U2n = U ** (2.0 * n)  # noqa: N806
-            y1 = math.log(S * U2n / (L ** (2.0 * n + 1.0))) / sd + bsigma
-            y2 = math.log(S * U2n / (K * L2n)) / sd + bsigma
-            y3 = math.log(L ** (2.0 * n + 2.0) / (L * S * U2n)) / sd + bsigma
-            y4 = math.log(L ** (2.0 * n + 2.0) / (K * S * U2n)) / sd + bsigma
+            L2n = ieee.power(L, 2.0 * n)  # noqa: N806
+            U2n = ieee.power(U, 2.0 * n)  # noqa: N806
+            y1 = ieee.divide(ieee.log(ieee.divide(S * U2n, ieee.power(L, 2.0 * n + 1.0))), sd) + bsigma
+            y2 = ieee.divide(ieee.log(S * U2n / (K * L2n)), sd) + bsigma
+            y3 = ieee.divide(ieee.log(ieee.power(L, 2.0 * n + 2.0) / (L * S * U2n)), sd) + bsigma
+            y4 = ieee.divide(ieee.log(ieee.power(L, 2.0 * n + 2.0) / (K * S * U2n)), sd) + bsigma
 
-            acc1 += (U**n / L**n) ** (mu1 - 2.0) * (
+            acc1 += ieee.power(ieee.divide(ieee.power(U, n), ieee.power(L, n)), mu1 - 2.0) * (
                 _PHI(y1 - sd) - _PHI(y2 - sd)
-            ) - (L ** (n + 1) / (U**n * S)) ** (mu1 - 2.0) * (
+            ) - ieee.power(ieee.divide(ieee.power(L, n + 1), ieee.power(U, n) * S), mu1 - 2.0) * (
                 _PHI(y3 - sd) - _PHI(y4 - sd)
             )
 
-            acc2 += (U**n / L**n) ** mu1 * (_PHI(y1) - _PHI(y2)) - (
-                L ** (n + 1) / (U**n * S)
-            ) ** mu1 * (_PHI(y3) - _PHI(y4))
+            acc2 += ieee.power(ieee.divide(ieee.power(U, n), ieee.power(L, n)), mu1) * (_PHI(y1) - _PHI(y2)) - ieee.power(ieee.divide(ieee.power(L, n + 1), ieee.power(U, n) * S), mu1) * (_PHI(y3) - _PHI(y4))
 
         # rend kept for parity with C++ but unused in put final
         # combination (C++ computes it but the put formula multiplies S
         # by rend below):
-        rend = math.exp(-self._dividend_yield() * T)
+        rend = ieee.exp(-self._dividend_yield() * T)
         kov = K * self._risk_free_discount() * acc1 - S * rend * acc2
         return max(0.0, kov)
 

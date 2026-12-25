@@ -43,6 +43,7 @@ from pquantlib.instruments.margrabe_option import (
     MargrabeOptionArguments,
     MargrabeOptionResults,
 )
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -65,17 +66,17 @@ _CUM = CumulativeNormalDistribution()
 def _phi(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, variance: float) -> float:
     """# C++ parity: anonymous-namespace ``phi`` in bjerksundstenslandengine.cpp."""
     lambda_ = -r_t + gamma * b_t + 0.5 * gamma * (gamma - 1.0) * variance
-    d = -(math.log(s / h) + (b_t + (gamma - 0.5) * variance)) / math.sqrt(variance)
-    kappa = 2.0 * b_t / variance + (2.0 * gamma - 1.0)
-    return math.exp(lambda_) * (
-        _CUM(d) - math.pow(i / s, kappa) * _CUM(d - 2.0 * math.log(i / s) / math.sqrt(variance))
+    d = ieee.divide(-(ieee.log(s / h) + (b_t + (gamma - 0.5) * variance)), ieee.sqrt(variance))
+    kappa = ieee.divide(2.0 * b_t, variance) + (2.0 * gamma - 1.0)
+    return ieee.exp(lambda_) * (
+        _CUM(d) - math.pow(i / s, kappa) * _CUM(d - ieee.divide(2.0 * ieee.log(i / s), ieee.sqrt(variance)))
     )
 
 
 def _european_call_value(s: float, x: float, rf_d: float, d_d: float, variance: float) -> float:
     """# C++ parity: value branch of ``europeanCallResults``."""
     forward_price = s * d_d / rf_d
-    black = BlackCalculator.from_type_strike(OptionType.Call, x, forward_price, math.sqrt(variance), rf_d)
+    black = BlackCalculator.from_type_strike(OptionType.Call, x, forward_price, ieee.sqrt(variance), rf_d)
     return black.value()
 
 
@@ -83,14 +84,14 @@ def _american_call_approximation_value(s: float, x: float, rf_d: float, d_d: flo
     """# C++ parity: value branch of ``americanCallApproximation``."""
     european = _european_call_value(s, x, rf_d, d_d, variance)
 
-    b_t = math.log(d_d / rf_d)
-    r_t = math.log(1.0 / rf_d)
+    b_t = ieee.log(d_d / rf_d)
+    r_t = ieee.log(1.0 / rf_d)
 
-    beta = (0.5 - b_t / variance) + math.sqrt((b_t / variance - 0.5) ** 2 + 2.0 * r_t / variance)
+    beta = (0.5 - ieee.divide(b_t, variance)) + ieee.sqrt((ieee.divide(b_t, variance) - 0.5) ** 2 + ieee.divide(2.0 * r_t, variance))
     b_infinity = beta / (beta - 1.0) * x
     b0 = x if b_t == r_t else max(x, r_t / (r_t - b_t) * x)
-    ht = -(b_t + 2.0 * math.sqrt(variance)) * b0 / (b_infinity - b0)
-    i = b0 + (b_infinity - b0) * (1.0 - math.exp(ht))
+    ht = -(b_t + 2.0 * ieee.sqrt(variance)) * b0 / (b_infinity - b0)
+    i = b0 + (b_infinity - b0) * (1.0 - ieee.exp(ht))
 
     fwd = s * d_d / rf_d
 
@@ -103,7 +104,7 @@ def _american_call_approximation_value(s: float, x: float, rf_d: float, d_d: flo
     # where the logarithm is always well defined, so no case is lost.
     if s >= i:
         value = max(0.0, s - x)
-    elif math.log(i / fwd) / math.sqrt(variance) > 12.5:
+    elif ieee.divide(ieee.log(i / fwd), ieee.sqrt(variance)) > 12.5:
         # Run-away exercise boundary: C++ falls back to the European
         # results wholesale.
         value = european
@@ -191,9 +192,9 @@ class AnalyticAmericanMargrabeEngine(GenericEngine[MargrabeOptionArguments, Marg
         strike = quantity2 * s2
 
         dividend_discount1 = self._process1.dividend_yield().discount(last_date)
-        q1 = -math.log(dividend_discount1) / t
+        q1 = -ieee.log(dividend_discount1) / t
         dividend_discount2 = self._process2.dividend_yield().discount(last_date)
-        q2 = -math.log(dividend_discount2) / t
+        q2 = -ieee.log(dividend_discount2) / t
 
         # The synthetic single-asset process: asset-1 yield becomes the
         # dividend yield, asset-2 yield becomes the risk-free rate.
@@ -202,8 +203,8 @@ class AnalyticAmericanMargrabeEngine(GenericEngine[MargrabeOptionArguments, Marg
 
         variance1 = self._process1.black_volatility().black_variance(last_date, s1)
         variance2 = self._process2.black_volatility().black_variance(last_date, s2)
-        variance = variance1 + variance2 - 2.0 * self._rho * math.sqrt(variance1) * math.sqrt(variance2)
-        volatility = math.sqrt(variance / t)
+        variance = variance1 + variance2 - 2.0 * self._rho * ieee.sqrt(variance1) * ieee.sqrt(variance2)
+        volatility = ieee.sqrt(variance / t)
         vol_ts = BlackConstantVol(
             reference_date=today,
             calendar=NullCalendar(),
