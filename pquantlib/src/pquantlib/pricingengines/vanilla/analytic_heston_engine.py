@@ -67,6 +67,7 @@ import cmath
 import math
 from collections.abc import Callable
 from enum import IntEnum
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -221,6 +222,12 @@ def _integrand3(c_inf: float, f: Callable[[float], float]) -> Callable[[float], 
     return g
 
 
+@lru_cache(maxsize=16)
+def _gauss_laguerre(order: int) -> GaussLaguerreIntegration:
+    """The rule does not depend on the model, and engines are built by the hundred for one forward-starting option."""
+    return GaussLaguerreIntegration(order)
+
+
 class Integration:
     """Quadrature strategy for the Heston Fourier integral.
 
@@ -255,7 +262,7 @@ class Integration:
         )
         return cls(
             _Algorithm.GaussLaguerre,
-            gaussian_quadrature=GaussLaguerreIntegration(integration_order),
+            gaussian_quadrature=_gauss_laguerre(integration_order),
         )
 
     @classmethod
