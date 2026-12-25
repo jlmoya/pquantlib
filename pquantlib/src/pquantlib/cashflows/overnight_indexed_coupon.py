@@ -29,6 +29,7 @@ from pquantlib.cashflows.overnight_indexed_coupon_pricer import (
 )
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.closeness import close_enough
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -345,23 +346,6 @@ class OvernightLeg:
 
     # C++ parity: ``OvernightLeg`` (overnightindexedcoupon.hpp:210-266,
     # .cpp:419-687).
-
-    **Setters deliberately not exposed.** Seven C++ setters configure coupon
-    machinery this port does not have; rather than accept the argument and
-    drop it, they are absent, and the reason is recorded here:
-
-    - ``withTelescopicValueDates`` — the value-date stub optimisation is not
-      ported (this port always builds the full daily series), so the flag
-      would have nothing to switch.
-    - ``withLookbackDays`` / ``withLockoutDays`` / ``withObservationShift`` —
-      need the coupon's lookback / lockout / observation-shift fixing-date
-      machinery (C++ overnightindexedcoupon.cpp:141-176), a deferred carve-out.
-    - ``compoundingSpreadDaily`` — needs ``OvernightIndexedCoupon::
-      effectiveSpread`` / ``effectiveIndexFixing``, a deferred carve-out.
-    - ``withRoundingPrecision`` — needs ``ClosestRounding`` inside
-      ``OvernightIndexedCoupon::amount()``, a deferred carve-out.
-    - ``withDailyCapFloor`` — needs ``BlackOvernightIndexedCouponPricer``;
-      ``CappedFlooredOvernightIndexedCoupon`` does not port the daily variant.
     """
 
     def __init__(self, schedule: Schedule, overnight_index: OvernightIndexProtocol) -> None:
@@ -376,10 +360,17 @@ class OvernightLeg:
         self._payment_lag: int = 0
         self._gearings: list[float] = []
         self._spreads: list[float] = []
+        self._telescopic_value_dates: bool = False
         self._averaging_method: RateAveraging = RateAveraging.Compound
+        self._lookback_days: int | None = None
+        self._lockout_days: int = 0
+        self._apply_observation_shift: bool = False
+        self._compound_spread_daily: bool = False
+        self._rounding_precision: int | None = None
         self._caps: list[float] = []
         self._floors: list[float] = []
         self._naked_option: bool = False
+        self._daily_cap_floor: bool = False
         self._in_arrears: bool = True
         self._last_recent_period: Period | None = None
         self._last_recent_period_calendar: Calendar | None = None
@@ -423,6 +414,11 @@ class OvernightLeg:
         self._spreads = cfv.as_float_list(spreads)
         return self
 
+    def with_telescopic_value_dates(self, telescopic_value_dates: bool) -> OvernightLeg:
+        """# C++ parity: ``withTelescopicValueDates`` (.cpp:475-478)."""
+        self._telescopic_value_dates = telescopic_value_dates
+        return self
+
     def with_averaging_method(self, averaging_method: RateAveraging) -> OvernightLeg:
         """# C++ parity: ``withAveragingMethod`` (.cpp:480-483).
 
@@ -430,6 +426,34 @@ class OvernightLeg:
         averaged daily fixings.
         """
         self._averaging_method = averaging_method
+        return self
+
+    def with_lookback_days(self, lookback_days: int | None) -> OvernightLeg:
+        """``None``, the default, stands for the index's own fixing days.
+
+        # C++ parity: ``withLookbackDays`` (.cpp:485-488).
+        """
+        self._lookback_days = lookback_days
+        return self
+
+    def with_lockout_days(self, lockout_days: int) -> OvernightLeg:
+        """# C++ parity: ``withLockoutDays`` (.cpp:489-492)."""
+        self._lockout_days = lockout_days
+        return self
+
+    def with_observation_shift(self, apply_observation_shift: bool = True) -> OvernightLeg:
+        """# C++ parity: ``withObservationShift`` (.cpp:497-500)."""
+        self._apply_observation_shift = apply_observation_shift
+        return self
+
+    def compounding_spread_daily(self, compound_spread_daily: bool = True) -> OvernightLeg:
+        """# C++ parity: ``compoundingSpreadDaily`` (.cpp:502-505)."""
+        self._compound_spread_daily = compound_spread_daily
+        return self
+
+    def with_rounding_precision(self, rounding_precision: int) -> OvernightLeg:
+        """# C++ parity: ``withRoundingPrecision`` (.cpp:493-496)."""
+        self._rounding_precision = rounding_precision
         return self
 
     def with_caps(self, caps: float | Sequence[float]) -> OvernightLeg:
@@ -445,6 +469,11 @@ class OvernightLeg:
     def with_naked_option(self, naked_option: bool = True) -> OvernightLeg:
         """# C++ parity: ``withNakedOption`` (.cpp:527-530)."""
         self._naked_option = naked_option
+        return self
+
+    def with_daily_cap_floor(self, daily_cap_floor: bool = True) -> OvernightLeg:
+        """# C++ parity: ``withDailyCapFloor`` (.cpp:532-535)."""
+        self._daily_cap_floor = daily_cap_floor
         return self
 
     def in_arrears(self, in_arrears: bool = True) -> OvernightLeg:
@@ -571,7 +600,7 @@ class OvernightLeg:
             # C++ parity: .cpp:615-621 — the stub reference periods use the
             # *payment* adjustment here, not the schedule's own convention.
             ref_start, ref_end = start, end
-            if schedule.has_is_regular() and schedule.has_tenor():
+            if schedule.has_is_regular():
                 if i == 0 and not schedule.is_regular_at(1):
                     ref_start = calendar.adjust(
                         end - schedule.tenor, self._payment_adjustment
@@ -584,7 +613,7 @@ class OvernightLeg:
 
             gearing = cfv.get(self._gearings, i, 1.0)
             nominal = cfv.get(self._notionals, i, 1.0)
-            if gearing == 0.0:
+            if close_enough(gearing, 0.0):
                 cashflows.append(
                     FixedRateCoupon.from_rate(
                         payment_date,
@@ -610,9 +639,15 @@ class OvernightLeg:
                 ref_start,
                 ref_end,
                 day_counter,
-                averaging_method=self._averaging_method,
-                rate_computation_start_date=rate_start,
-                rate_computation_end_date=rate_end,
+                self._telescopic_value_dates,
+                self._averaging_method,
+                self._lookback_days,
+                self._lockout_days,
+                self._apply_observation_shift,
+                self._compound_spread_daily,
+                rate_start,
+                rate_end,
+                rounding_precision=self._rounding_precision,
             )
             if self._coupon_pricer is not None:
                 coupon.set_pricer(self._coupon_pricer)
@@ -622,7 +657,7 @@ class OvernightLeg:
                 cashflows.append(coupon)
             else:
                 capped = CappedFlooredOvernightIndexedCoupon(
-                    coupon, cap, floor, self._naked_option
+                    coupon, cap, floor, self._naked_option, self._daily_cap_floor
                 )
                 if self._coupon_pricer is not None:
                     capped.set_pricer(self._coupon_pricer)
@@ -630,11 +665,8 @@ class OvernightLeg:
         return cashflows
 
 
-# The default pricer (CompoundingOvernightIndexedCouponPricer) and the
-# arithmetic-average / base variants now live in
-# ``overnight_indexed_coupon_pricer`` (the full-fidelity port with
-# past-fixing handling). It is imported above and attached in __init__.
-# It is re-exported here for backwards-compatible imports.
+# CompoundingOvernightIndexedCouponPricer is re-exported for backwards-compatible
+# imports; it lives in ``overnight_indexed_coupon_pricer``.
 __all__ = [
     "CompoundingOvernightIndexedCouponPricer",
     "OvernightIndexedCoupon",

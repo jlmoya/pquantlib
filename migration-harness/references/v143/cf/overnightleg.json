@@ -1,0 +1,89 @@
+{
+  "fixings": [[44470, 0.01], [44473, 0.014999999999999999], [44474, 0.013000000000000001], [44475, 0.010999999999999999], [44476, 0.016], [44477, 0.014], [44481, 0.012], [44482, 0.01], [44483, 0.014999999999999999], [44484, 0.013000000000000001], [44487, 0.010999999999999999], [44488, 0.016], [44489, 0.014], [44490, 0.012], [44491, 0.01], [44494, 0.014999999999999999], [44495, 0.013000000000000001], [44496, 0.010999999999999999], [44497, 0.016], [44498, 0.014], [44501, 0.012], [44502, 0.01], [44503, 0.014999999999999999], [44504, 0.013000000000000001], [44505, 0.010999999999999999], [44508, 0.016], [44509, 0.014], [44510, 0.012], [44512, 0.01], [44515, 0.014999999999999999], [44516, 0.013000000000000001], [44517, 0.010999999999999999], [44518, 0.016], [44519, 0.014], [44522, 0.012]],
+  "default": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019546007324503054, "amount": 3854.9070001103246},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021550083437604728, "amount": 5387.520859401182},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021550640858815497, "amount": 5447.5231059783619},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021551198300681446, "amount": 5507.5284546185912}
+  ],
+  "telescopic": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 21, "daily_cap_floor": null, "rate": 0.019546007324503054, "amount": 3854.9070001103246},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021550083437604728, "amount": 5387.520859401182},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021550640858815497, "amount": 5447.5231059783619},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021551198300681446, "amount": 5507.5284546185912}
+  ],
+  "averaged": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019514882667077484, "amount": 3848.7685260069484},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021501111165298015, "amount": 5375.2777913245036},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021501178328019916, "amount": 5435.0200773605893},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021501099087044683, "amount": 5494.7253222447525}
+  ],
+  "averaged_telescopic": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 21, "daily_cap_floor": null, "rate": 0.019514084507042076, "amount": 3848.6111111110763},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021500000000000474, "amount": 5375.0000000001182},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021500000000000109, "amount": 5434.7222222222499},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": true, "n_fixings": 9, "daily_cap_floor": null, "rate": 0.021500000000000619, "amount": 5494.4444444446017}
+  ],
+  "lookback": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 3, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019008656476543276, "amount": 3748.9294717627017},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 3, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021549698864319511, "amount": 5387.4247160798777},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 3, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021550199144176125, "amount": 5447.4114503334094},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 3, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021550822045868053, "amount": 5507.4323006107243}
+  ],
+  "lockout": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 4, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019546070146265491, "amount": 3854.9193899579163},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 4, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021550046218367258, "amount": 5387.5115545918143},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 4, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021550604046535679, "amount": 5447.5138006520747},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 4, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021551125475038537, "amount": 5507.5098436209591}
+  ],
+  "lookback_shift": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 3, "lockout": 0, "shift": true, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019220911901648628, "amount": 3790.7909583807013},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 3, "lockout": 0, "shift": true, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021550083437604728, "amount": 5387.520859401182},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 3, "lockout": 0, "shift": true, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021550640858815497, "amount": 5447.5231059783619},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 3, "lockout": 0, "shift": true, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021551198300680578, "amount": 5507.5284546183693}
+  ],
+  "compounded_spread": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": true, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.018448830784070978, "amount": 3638.5194046362208},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": true, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.020050083437604727, "amount": 5012.520859401182},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": true, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.020050640858815496, "amount": 5068.356439311694},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": true, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.020051198300681444, "amount": 5124.1951212852573}
+  ],
+  "rounding": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": null, "rate": 0.019546007324503054, "amount": 3845.833333333333},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": null, "rate": 0.021550083437604728, "amount": 5400},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": null, "rate": 0.021550640858815497, "amount": 5460},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": null, "rate": 0.021551198300681446, "amount": 5520}
+  ],
+  "daily_caps": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": true, "rate": 0.019138494698158565, "amount": 3774.5364543590504},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": true, "rate": 0.020121365245758527, "amount": 5030.3413114396317},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": true, "rate": 0.019399042958122167, "amount": 4903.64696996977},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": true, "rate": 0.018831401987621881, "amount": 4812.4693968367028}
+  ],
+  "period_caps": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 48, "daily_cap_floor": false, "rate": 0.01944755712064275, "amount": 3835.4904321267645},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 62, "daily_cap_floor": false, "rate": 0.019576605392633395, "amount": 4894.1513481583488},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 61, "daily_cap_floor": false, "rate": 0.018823555112850679, "amount": 4758.1764313039221},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 0, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 64, "daily_cap_floor": false, "rate": 0.018248947220546662, "amount": 4663.6198452508133}
+  ],
+  "last_days": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "rate_start": 44568, "rate_end": 44575, "fixing_days": 2, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 5, "daily_cap_floor": null, "rate": 0.02150357185631328, "amount": 4240.9822272173415},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "rate_start": 44658, "rate_end": 44665, "fixing_days": 2, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 5, "daily_cap_floor": null, "rate": 0.02150357185631328, "amount": 5375.8929640783199},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "rate_start": 44749, "rate_end": 44756, "fixing_days": 2, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 5, "daily_cap_floor": null, "rate": 0.021503571856267605, "amount": 5435.625108112089},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "rate_start": 44841, "rate_end": 44848, "fixing_days": 2, "lockout": 0, "shift": false, "compound_spread": false, "simple": false, "n_fixings": 4, "daily_cap_floor": null, "rate": 0.021503174961830289, "amount": 5495.2558235788511}
+  ],
+  "everything": [
+    {"payment": 44580, "ref_start": 44483, "ref_end": 44575, "rate_start": 44504, "rate_end": 44575, "fixing_days": 3, "lockout": 2, "shift": true, "compound_spread": true, "simple": false, "n_fixings": 22, "daily_cap_floor": null, "rate": 0.01827206607766305, "amount": 3603.25},
+    {"payment": 44670, "ref_start": 44575, "ref_end": 44665, "rate_start": 44575, "rate_end": 44665, "fixing_days": 3, "lockout": 2, "shift": true, "compound_spread": true, "simple": false, "n_fixings": 10, "daily_cap_floor": null, "rate": 0.020117087584657689, "amount": 5030},
+    {"payment": 44760, "ref_start": 44665, "ref_end": 44756, "rate_start": 44665, "rate_end": 44756, "fixing_days": 3, "lockout": 2, "shift": true, "compound_spread": true, "simple": false, "n_fixings": 10, "daily_cap_floor": null, "rate": 0.020116863293494259, "amount": 5085.8888888888878},
+    {"payment": 44852, "ref_start": 44756, "ref_end": 44848, "rate_start": 44756, "rate_end": 44848, "fixing_days": 3, "lockout": 2, "shift": true, "compound_spread": true, "simple": false, "n_fixings": 10, "daily_cap_floor": null, "rate": 0.020133049744400826, "amount": 5144.3333333333321}
+  ],
+  "tiny_gearing": [
+    {"payment": 44575, "ref_start": 44483, "ref_end": 44575, "daily_cap_floor": null, "rate": 0.0015, "amount": 295.83333333338402},
+    {"payment": 44665, "ref_start": 44575, "ref_end": 44665, "daily_cap_floor": null, "rate": 0.0015, "amount": 375.00000000001421},
+    {"payment": 44756, "ref_start": 44665, "ref_end": 44756, "daily_cap_floor": null, "rate": 0.0015, "amount": 379.16666666659717},
+    {"payment": 44848, "ref_start": 44756, "ref_end": 44848, "daily_cap_floor": null, "rate": 0.0015, "amount": 383.33333333340215}
+  ],
+  "error_averaged_lookback": "Cannot price an overnight coupon with simple averaging with lookback or lockout.",
+  "error_irregular_without_tenor": "full interface (tenor) not available"
+}
