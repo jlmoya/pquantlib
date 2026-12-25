@@ -19,8 +19,10 @@ Concrete variants build their own underlying:
 
 * :class:`CappedFlooredIborCoupon` — IborCoupon underlying.
 * :class:`CappedFlooredCmsCoupon` — CmsCoupon underlying (W12-A).
-* :class:`CappedFlooredOvernightIndexedCoupon` — OvernightIndexedCoupon
-  underlying (W12-C).
+
+:class:`CappedFlooredOvernightIndexedCoupon` wraps an existing
+OvernightIndexedCoupon. As in C++ it is a class of its own and not a kind of
+:class:`CappedFlooredCoupon`.
 
 # C++ parity divergences:
 # - The C++ ``LazyObject`` deferred-calculation cache (``performCalculations`` /
@@ -28,12 +30,6 @@ Concrete variants build their own underlying:
 #   FloatingRateCoupon's port). Observer wiring (``registerWith(underlying_)``)
 #   is omitted — consistent with the rest of the cashflows port.
 # - ``accept`` / ``AcyclicVisitor`` Visitability is not ported.
-# - The overnight variant's ``dailyCapFloor`` / ``compoundSpreadDaily`` /
-#   effective-volatility machinery (which needs ``BlackOvernightIndexedCouponPricer``,
-#   not in this port) is a documented carve-out — the non-daily / non-compound
-#   ``effective_cap`` / ``effective_floor`` path is ported, and ``rate()``
-#   delegates cap/floor to the underlying pricer (so the uncapped path works;
-#   the capped path works once a vol-aware overnight pricer is wired).
 """
 
 from __future__ import annotations
@@ -42,11 +38,14 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+from pquantlib.cashflows.overnight_indexed_coupon_pricer import OvernightIndexedCouponPricer
+from pquantlib.math.closeness import close_enough
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.coupon_pricer import FloatingRateCouponPricer
     from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
+    from pquantlib.cashflows.rate_averaging import RateAveraging
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.swap_index import SwapIndex
     from pquantlib.termstructures.protocols import IborIndexProtocol
@@ -305,21 +304,16 @@ class CappedFlooredCmsCoupon(CappedFlooredCoupon):
         super().__init__(underlying, cap, floor)
 
 
-class CappedFlooredOvernightIndexedCoupon(CappedFlooredCoupon):
-    """Capped/floored compounded overnight-indexed coupon.
+class CappedFlooredOvernightIndexedCoupon(FloatingRateCoupon):
+    """Overnight-indexed coupon with a cap and/or floor.
 
-    # C++ parity: ql/cashflows/overnightindexedcoupon.hpp:144-208 + .cpp:274-396.
+    ``daily_cap_floor`` limits each daily rate instead of the rate of the whole
+    period. ``naked_option`` leaves the option only, without the coupon itself.
 
-    Wraps an :class:`~pquantlib.cashflows.overnight_indexed_coupon.OvernightIndexedCoupon`.
-    Unlike the base ``CappedFlooredCoupon`` it supports a ``naked_option`` flag
-    (strip the swaplet, keep only the optionality).
+    The coupon needs a pricer of its own, a Black one if there is a cap or a
+    floor; the underlying keeps the one it has. ``set_coupon_pricer`` sets both.
 
-    # C++ parity divergence: ``daily_cap_floor`` and ``compound_spread_daily``
-    # are NOT ported (they require ``BlackOvernightIndexedCouponPricer`` +
-    # ``OvernightIndexedCoupon.effectiveSpread`` — both deferred). The
-    # non-daily ``effective_cap``/``effective_floor`` = ``(cap-spread)/gearing``
-    # path is ported. Cap/floor pricing delegates to the underlying pricer's
-    # ``caplet_rate``/``floorlet_rate``; the uncapped path always works.
+    # C++ parity: ql/cashflows/overnightindexedcoupon.hpp:144-208 + .cpp:268-425.
     """
 
     def __init__(
@@ -328,54 +322,172 @@ class CappedFlooredOvernightIndexedCoupon(CappedFlooredCoupon):
         cap: float | None = None,
         floor: float | None = None,
         naked_option: bool = False,
+        daily_cap_floor: bool = False,
     ) -> None:
-        super().__init__(underlying, cap, floor)
+        # C++ does not copy the underlying's ex-coupon date.
+        super().__init__(
+            underlying.date(),
+            underlying.nominal(),
+            underlying.accrual_start_date(),
+            underlying.accrual_end_date(),
+            underlying.fixing_days(),
+            underlying.index(),
+            underlying.gearing(),
+            underlying.spread(),
+            underlying.reference_period_start(),
+            underlying.reference_period_end(),
+            underlying.day_counter(),
+        )
+        qassert.require(
+            not underlying.compound_spread_daily() or close_enough(underlying.gearing(), 1.0),
+            "CappedFlooredOvernightIndexedCoupon: if include spread = true, only a gearing 1.0 is "
+            "allowed - scale the notional in this case instead.",
+        )
+        self._underlying: OvernightIndexedCoupon = underlying
         self._naked_option: bool = naked_option
+        self._daily_cap_floor: bool = daily_cap_floor
+        # A negative gearing turns a cap on the coupon into a floor on the
+        # fixings. The daily limits are on the fixings to begin with.
+        swapped = not daily_cap_floor and self._gearing <= 0.0
+        self._cap: float | None = floor if swapped else cap
+        self._floor: float | None = cap if swapped else floor
+        # C++ compares with the level it was given, not with the stored one, so
+        # nothing is checked when the two have been swapped.
+        if not swapped and cap is not None and floor is not None:
+            qassert.require(cap >= floor, f"cap level ({cap}) less than floor level ({floor})")
+
+    # --- inspectors ----------------------------------------------------
+
+    def underlying(self) -> OvernightIndexedCoupon:
+        """# C++ parity: ``underlying()`` (overnightindexedcoupon.hpp:193)."""
+        return self._underlying
 
     def naked_option(self) -> bool:
-        """# C++ parity: ``CappedFlooredOvernightIndexedCoupon::nakedOption``."""
+        """# C++ parity: ``nakedOption()`` (overnightindexedcoupon.hpp:194)."""
         return self._naked_option
+
+    def daily_cap_floor(self) -> bool:
+        """# C++ parity: ``dailyCapFloor()`` (overnightindexedcoupon.hpp:195)."""
+        return self._daily_cap_floor
+
+    def compound_spread_daily(self) -> bool:
+        """# C++ parity: ``compoundSpreadDaily()`` (overnightindexedcoupon.hpp:196)."""
+        return self._underlying.compound_spread_daily()
+
+    def averaging_method(self) -> RateAveraging:
+        """# C++ parity: ``averagingMethod()`` (overnightindexedcoupon.hpp:198)."""
+        return self._underlying.averaging_method()
+
+    def is_capped(self) -> bool:
+        """Whether the fixings are capped, after the swap for a negative gearing."""
+        return self._cap is not None
+
+    def is_floored(self) -> bool:
+        """Whether the fixings are floored, after the swap for a negative gearing."""
+        return self._floor is not None
+
+    def cap(self) -> float | None:
+        """# C++ parity: ``cap()`` (overnightindexedcoupon.cpp:337)."""
+        return self._cap if self._gearing > 0.0 else self._floor
+
+    def floor(self) -> float | None:
+        """# C++ parity: ``floor()`` (overnightindexedcoupon.cpp:339)."""
+        return self._floor if self._gearing > 0.0 else self._cap
+
+    def effective_cap(self) -> float | None:
+        """The cap as a strike for the index fixings; ``None`` if uncapped.
+
+        # C++ parity: ``effectiveCap()`` (overnightindexedcoupon.cpp:348-385).
+        """
+        if self._cap is None:
+            return None
+        underlying = self._underlying
+        if self._daily_cap_floor:
+            return self._cap - underlying.spread() if underlying.compound_spread_daily() else self._cap
+        if underlying.compound_spread_daily():
+            return self._cap / self.gearing() - underlying.effective_spread()
+        return (self._cap - underlying.effective_spread()) / self.gearing()
+
+    def effective_floor(self) -> float | None:
+        """The floor as a strike for the index fixings; ``None`` if unfloored.
+
+        # C++ parity: ``effectiveFloor()`` (overnightindexedcoupon.cpp:387-403).
+        """
+        if self._floor is None:
+            return None
+        underlying = self._underlying
+        if self._daily_cap_floor:
+            return self._floor - underlying.spread() if underlying.compound_spread_daily() else self._floor
+        if underlying.compound_spread_daily():
+            return self._floor - underlying.effective_spread()
+        return (self._floor - underlying.effective_spread()) / self.gearing()
+
+    def effective_caplet_volatility(self) -> float | None:
+        """The volatility the cap was priced with; ``None`` if none was needed.
+
+        # C++ parity: ``effectiveCapletVolatility()`` (overnightindexedcoupon.cpp:405-408).
+        """
+        self.rate()
+        return self._overnight_pricer().effective_caplet_volatility()
+
+    def effective_floorlet_volatility(self) -> float | None:
+        """# C++ parity: ``effectiveFloorletVolatility()`` (overnightindexedcoupon.cpp:410-413)."""
+        self.rate()
+        return self._overnight_pricer().effective_floorlet_volatility()
 
     def fixing_date(self) -> Date:
         """The underlying's fixing date — the last of its daily fixings.
 
-        # C++ parity: ``CappedFlooredOvernightIndexedCoupon::fixingDate``
-        (overnightindexedcoupon.hpp:170). Unlike the plain
-        :class:`CappedFlooredCoupon`, which inherits ``FloatingRateCoupon``'s
-        accrual-start-minus-fixing-days computation, the overnight variant
-        delegates: an overnight coupon is only fully determined by its last
-        daily fixing.
+        # C++ parity: ``fixingDate()`` (overnightindexedcoupon.hpp:170).
         """
         return self._underlying.fixing_date()
 
-    def rate(self) -> float:
-        """``swapletRate + floorletRate - capletRate`` with naked-option support.
+    # --- pricing ---------------------------------------------------------
 
-        # C++ parity: ql/cashflows/overnightindexedcoupon.cpp:317-335.
+    def set_pricer(self, pricer: FloatingRateCouponPricer | None) -> None:
+        """Set this coupon's pricer; the underlying keeps its own.
 
-        When ``naked_option`` is set the swaplet rate is dropped; and a
-        cap-only naked option flips the caplet sign (so the result is a long
-        call rather than a short cap).
+        # C++ parity: ``setPricer`` (overnightindexedcoupon.cpp:423-427).
         """
-        underlying_pricer = self._underlying.pricer()
-        qassert.require(underlying_pricer is not None, "underlying coupon pricer not set")
-        assert underlying_pricer is not None
-        swaplet_rate = 0.0 if self._naked_option else self._underlying.rate()
-        if self._naked_option:
-            # Still need the pricer initialized against the underlying.
-            underlying_pricer.initialize(self._underlying)
-        floorlet_rate = 0.0
-        if self._is_floored:
-            eff_floor = self.effective_floor()
-            assert eff_floor is not None
-            floorlet_rate = underlying_pricer.floorlet_rate(eff_floor)
-        caplet_rate = 0.0
-        if self._is_capped:
-            eff_cap = self.effective_cap()
-            assert eff_cap is not None
-            sign = -1.0 if (self._naked_option and not self._is_floored) else 1.0
-            caplet_rate = sign * underlying_pricer.caplet_rate(eff_cap)
-        return swaplet_rate + floorlet_rate - caplet_rate
+        qassert.require(
+            isinstance(pricer, OvernightIndexedCouponPricer),
+            "The pricer is required to be an instance of OvernightIndexedCouponPricer",
+        )
+        super().set_pricer(pricer)
+
+    def _overnight_pricer(self) -> OvernightIndexedCouponPricer:
+        pricer = self._pricer
+        qassert.require(
+            isinstance(pricer, OvernightIndexedCouponPricer),
+            "coupon pricer not an instance of OvernightIndexedCouponPricer",
+        )
+        assert isinstance(pricer, OvernightIndexedCouponPricer)
+        return pricer
+
+    def rate(self) -> float:
+        """``swaplet rate + floorlet rate - caplet rate``.
+
+        A naked cap is a long position in the caplet, so its sign changes.
+
+        # C++ parity: ``performCalculations`` (overnightindexedcoupon.cpp:314-335).
+        """
+        qassert.require(self._underlying.pricer() is not None, "underlying coupon pricer not set")
+        rate = 0.0 if self._naked_option else self._underlying.rate()
+        pricer = self._overnight_pricer()
+        if self.is_capped() or self.is_floored():
+            pricer.initialize(self)
+        effective_floor = self.effective_floor()
+        if effective_floor is not None:
+            rate += pricer.floorlet_rate(effective_floor, self._daily_cap_floor)
+        effective_cap = self.effective_cap()
+        if effective_cap is not None:
+            caplet_rate = pricer.caplet_rate(effective_cap, self._daily_cap_floor)
+            rate -= -caplet_rate if self._naked_option and effective_floor is None else caplet_rate
+        return rate
+
+    def convexity_adjustment(self) -> float:
+        """# C++ parity: ``convexityAdjustment()`` (overnightindexedcoupon.cpp:346)."""
+        return self._underlying.convexity_adjustment()
 
 
 __all__ = [

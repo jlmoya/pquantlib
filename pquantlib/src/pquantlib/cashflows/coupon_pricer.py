@@ -49,8 +49,10 @@ from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from pquantlib.cashflows.capped_floored_coupon import CappedFlooredOvernightIndexedCoupon
     from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+    from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
     from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
         OptionletVolatilityStructure,
     )
@@ -371,11 +373,45 @@ def set_coupon_pricer(leg: Iterable[CashFlow], pricer: FloatingRateCouponPricer)
     """Attach a single pricer to every floating coupon in ``leg``.
 
     C++ parity: ql/cashflows/couponpricer.cpp ``setCouponPricer(leg, pricer)``.
-    Non-FloatingRateCoupon entries are skipped silently.
+    Non-FloatingRateCoupon entries are skipped silently. An overnight coupon
+    takes only a pricer for its averaging method.
     """
-    # Local import to avoid a cycle with floating_rate_coupon.py.
+    # Local imports to avoid a cycle with the coupon modules.
+    from pquantlib.cashflows.capped_floored_coupon import (  # noqa: PLC0415
+        CappedFlooredOvernightIndexedCoupon,
+    )
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon  # noqa: PLC0415
 
     for cf in leg:
-        if isinstance(cf, FloatingRateCoupon):
+        if isinstance(cf, OvernightIndexedCoupon | CappedFlooredOvernightIndexedCoupon):
+            _set_overnight_pricer(cf, pricer)
+        elif isinstance(cf, FloatingRateCoupon):
             cf.set_pricer(pricer)
+
+
+def _set_overnight_pricer(
+    coupon: OvernightIndexedCoupon | CappedFlooredOvernightIndexedCoupon,
+    pricer: FloatingRateCouponPricer,
+) -> None:
+    """# C++ parity: ``PricerSetter::visit`` for the overnight coupons (couponpricer.cpp:340-374)."""
+    from pquantlib.cashflows.capped_floored_coupon import (  # noqa: PLC0415
+        CappedFlooredOvernightIndexedCoupon,
+    )
+    from pquantlib.cashflows.overnight_indexed_coupon_pricer import (  # noqa: PLC0415
+        ArithmeticAveragedOvernightIndexedCouponPricer,
+        CompoundingOvernightIndexedCouponPricer,
+    )
+    from pquantlib.cashflows.rate_averaging import RateAveraging  # noqa: PLC0415
+
+    capped = isinstance(coupon, CappedFlooredOvernightIndexedCoupon)
+    kind = "capped-floored overnight indexed coupon" if capped else "overnight indexed coupon"
+    if coupon.averaging_method() == RateAveraging.Compound:
+        compatible = isinstance(pricer, CompoundingOvernightIndexedCouponPricer)
+    else:
+        kind = f"arithmetic averaged {kind}"
+        compatible = isinstance(pricer, ArithmeticAveragedOvernightIndexedCouponPricer)
+    qassert.require(compatible, f"pricer not compatible with {kind}")
+    coupon.set_pricer(pricer)
+    if capped:
+        _set_overnight_pricer(coupon.underlying(), pricer)

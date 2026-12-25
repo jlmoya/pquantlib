@@ -49,16 +49,8 @@ C++ comments the whole file as "highly experimental and ad-hoc" pending a
 market best practice; the port reproduces it as written rather than
 improving it.
 
-Python divergences from C++:
-
-- ``swaplet_price`` / ``caplet_price`` / ``floorlet_price`` raise, exactly as
-  the C++ ``QL_FAIL("... not provided")`` (cpp:365-373, 608-618).
-- The lockout (rate-cutoff) and compound-spread-daily branches of
-  :func:`_optionlet_rate_local` are written out but are dead code in this
-  port: ``OvernightIndexedCoupon.lockout_days()`` is fixed at 0 and
-  ``compound_spread_daily()`` at ``False`` (both are deferred carve-outs of
-  the coupon, not of these pricers). They are kept so that the day a lockout
-  coupon lands, the pricer is already right.
+``swaplet_price`` / ``caplet_price`` / ``floorlet_price`` raise, exactly as
+the C++ ``QL_FAIL("... not provided")`` (cpp:365-373, 608-618).
 """
 
 from __future__ import annotations
