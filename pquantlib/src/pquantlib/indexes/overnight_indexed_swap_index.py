@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.overnight_index import OvernightIndex
@@ -73,6 +74,15 @@ class OvernightIndexedSwapIndex(SwapIndex):
         """Mirror C++ ``OvernightIndexedSwapIndex::underlyingSwap`` via ``make_ois``."""
         return self._make_swap(fixing_date, self._averaging_method)
 
+    def maturity_date(self, value_date: Date) -> Date:
+        """The maturity of the vanilla swap on the overnight index.
+
+        It can be later than the one of ``underlying_swap``, which C++ does not
+        look at here: its last coupon ends on the following business day, even
+        in the next month.
+        """
+        return super().underlying_swap(self.fixing_date(value_date)).maturity_date()
+
     def forecast_fixing(self, fixing_date: Date) -> float:
         """The fair rate against a compounded leg, whatever the averaging method.
 
@@ -85,6 +95,7 @@ class OvernightIndexedSwapIndex(SwapIndex):
         return self._make_swap(fixing_date, RateAveraging.Compound).fair_rate()
 
     def _make_swap(self, fixing_date: Date, averaging_method: RateAveraging) -> OvernightIndexedSwap:
+        qassert.require(fixing_date != Date(), "null fixing date")
         # Local import: instruments/ pulls in the L3 swap stack, which would
         # invert the module import order if hoisted (same reason SwapIndex
         # defers its MakeVanillaSwap import).

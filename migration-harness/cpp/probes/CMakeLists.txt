@@ -1003,6 +1003,8 @@ add_executable(v143_inst_inflationswaps_probe v143_inst_inflationswaps/probe.cpp
 target_link_libraries(v143_inst_inflationswaps_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_inst_xccyovernight_probe v143_inst_xccyovernight/probe.cpp)
 target_link_libraries(v143_inst_xccyovernight_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_inst_swapindexproducts_probe v143_inst_swapindexproducts/probe.cpp)
+target_link_libraries(v143_inst_swapindexproducts_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_inst_swapengine_probe v143_inst_swapengine/probe.cpp)
 target_link_libraries(v143_inst_swapengine_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_inst_misc_probe v143_inst_misc/probe.cpp)

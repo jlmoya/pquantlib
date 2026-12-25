@@ -38,11 +38,6 @@ Following the house convention for nested C++ types (cf. ``RateAveraging``,
 #   objects directly (project-wide convention — see ``CmsCouponPricer``); an
 #   *empty* handle is spelled ``None``. Dereferencing an empty handle raises in
 #   C++, and ``None`` raises a ``LibraryException`` here, at the same points.
-# - ``OvernightIndexedSwapIndex``: C++ ``initialize`` dynamic_casts the swap
-#   index to ``OvernightIndexedSwapIndex`` to pick up its own
-#   ``underlyingSwap``. PQuantLib has no ``OvernightIndexedSwapIndex`` yet, so
-#   the branch is unreachable and only ``SwapIndex.underlying_swap`` is called
-#   — which is exactly what the C++ else-branch does.
 #
 # KNOWN UPSTREAM DEFECTS, REPRODUCED DELIBERATELY (see ``_optionlet_price``
 # and ``_strike_from_price``): in v1.43 the ``PriceThreshold`` strategy is
@@ -437,9 +432,8 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
 
         if self._fixing_date > today:
             self._swap_tenor = swap_index.tenor()
-            # # C++ parity divergence: C++ additionally dynamic_casts the index
-            # # to OvernightIndexedSwapIndex; PQuantLib has no such class, so
-            # # only the plain SwapIndex branch exists.
+            # An overnight index answers with its overnight swap; C++ has to
+            # cast for that, because underlyingSwap is not virtual.
             swap = swap_index.underlying_swap(self._fixing_date)
             self._swap_rate_value = swap.fair_rate()
             self._annuity = 1.0e4 * abs(swap.fixed_leg_bps())

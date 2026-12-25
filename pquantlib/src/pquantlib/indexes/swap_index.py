@@ -1,29 +1,16 @@
 """SwapIndex — swap-rate index referencing an IborIndex.
 
-# C++ parity: ql/indexes/swapindex.hpp + .cpp (v1.42.1)
+# C++ parity: ql/indexes/swapindex.hpp + .cpp (v1.43).
 
-C++ ``SwapIndex`` stores both inspectors (fixed_leg_tenor, fixed_leg_convention,
-fixed_leg_day_counter, ibor_index, discount handle) and a swap-construction
-helper (``underlyingSwap`` → ``MakeVanillaSwap``). The construction side
-depends on L3's ``VanillaSwap`` instrument and ``MakeVanillaSwap`` builder.
-
-PQuantLib L2-C carve-outs (port in L3):
-- ``underlying_swap(fixing_date)`` — defers to L3 ``MakeVanillaSwap``.
-- ``forecast_fixing`` — full par-swap calculation needs ``VanillaSwap.fair_rate()``.
-
-What's ported in L2-C:
-- All inspectors (family_name / tenor / fixing_days / currency / calendar /
-  day_counter / fixed_leg_tenor / fixed_leg_convention / fixed_leg_day_counter /
-  ibor_index / discounting_term_structure / exogenous_discount).
-- ``maturity_date(value_date)`` — by C++ falls through to ``underlyingSwap``;
-  we approximate as ``calendar.advance(value_date, tenor)``.
-- The base class plumbing so L3 can subclass and add the full swap engine.
+C++ keeps the last underlying swap and returns it again for the same fixing
+date; here every call builds one.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
@@ -40,11 +27,7 @@ if TYPE_CHECKING:
 
 
 class SwapIndex(InterestRateIndex):
-    """Swap-rate index: fixed-vs-IBOR par-swap quote.
-
-    Concrete forecast / underlying-swap functionality is deferred to L3
-    (depends on ``VanillaSwap`` + ``MakeVanillaSwap``).
-    """
+    """Swap-rate index: fixed-vs-IBOR par-swap quote."""
 
     def __init__(
         self,
@@ -79,19 +62,11 @@ class SwapIndex(InterestRateIndex):
     # --- InterestRateIndex interface ------------------------------------------
 
     def maturity_date(self, value_date: Date) -> Date:
-        """C++ defers to ``underlyingSwap(...)->maturityDate()``; we approximate.
+        """The maturity of the swap that starts on ``value_date``.
 
-        Since L2-C doesn't yet have ``VanillaSwap``, we return
-        ``calendar.advance(value_date, tenor, fixed_leg_convention)``. The
-        full swap-driven calculation lands when L3 adds ``VanillaSwap``.
+        # C++ parity: ``SwapIndex::maturityDate`` (swapindex.cpp:112-115).
         """
-        return self._fixing_calendar.advance(
-            value_date,
-            self._tenor.length,
-            self._tenor.units,
-            self._fixed_leg_convention,
-            False,
-        )
+        return self.underlying_swap(self.fixing_date(value_date)).maturity_date()
 
     def forecast_fixing(self, fixing_date: Date) -> float:
         """Par-swap rate at ``fixing_date`` — drives the underlying vanilla swap.
@@ -102,7 +77,7 @@ class SwapIndex(InterestRateIndex):
         return self.underlying_swap(fixing_date).fair_rate()
 
     def underlying_swap(self, fixing_date: Date) -> FixedVsFloatingSwap:
-        """Build the underlying VanillaSwap for a given fixing date.
+        """The swap behind the fixing, with a fixed rate of zero.
 
         # C++ parity: ql/indexes/swapindex.cpp ``SwapIndex::underlyingSwap`` —
         # delegates to ``MakeVanillaSwap`` with effective date = value_date(fixing_date).
@@ -120,17 +95,14 @@ class SwapIndex(InterestRateIndex):
         # the L3 swap stack which would invert the dependency order on
         # module import.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
-        from pquantlib.time.time_unit import TimeUnit  # noqa: PLC0415
 
-        # Spot date from the fixing date (fixing_days business days forward).
-        eff_date = self._fixing_calendar.advance(
-            fixing_date, self._fixing_days, TimeUnit.Days,
-        )
+        qassert.require(fixing_date != Date(), "null fixing date")
         return make_vanilla_swap(
             swap_tenor=self._tenor,
             ibor_index=self._ibor_index,
-            fixed_rate=None,
-            effective_date=eff_date,
+            fixed_rate=0.0,
+            effective_date=self.value_date(fixing_date),
+            fixed_leg_calendar=self._fixing_calendar,
             fixed_leg_tenor=self._fixed_leg_tenor,
             fixed_leg_convention=self._fixed_leg_convention,
             fixed_leg_termination_convention=self._fixed_leg_convention,
