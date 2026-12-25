@@ -9,6 +9,11 @@ QL_SRC="$HARNESS_DIR/cpp/quantlib"
 QL_BUILD="$HARNESS_DIR/cpp/build/quantlib"
 PROBES_BUILD="$HARNESS_DIR/cpp/build/probes"
 
+# On ARM, clang fuses a*b+c into one operation with one rounding. Python rounds
+# twice, so a library built that way differs from the port in the last digits,
+# and results that stop on a tolerance differ by much more.
+CXX_FLAGS="-ffp-contract=off"
+
 if [ ! -d "$QL_SRC" ]; then
   echo "ERROR: QuantLib submodule not initialized."
   echo "Run: git submodule update --init --recursive"
@@ -21,6 +26,7 @@ echo "=== Building QuantLib v1.43 ==="
 cd "$QL_BUILD"
 cmake "$QL_SRC" \
   -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="$CXX_FLAGS" \
   -DQL_BUILD_EXAMPLES=OFF \
   -DQL_BUILD_BENCHMARK=OFF \
   -DQL_BUILD_TEST_SUITE=OFF
@@ -39,6 +45,7 @@ echo "=== Building probes ==="
 cd "$PROBES_BUILD"
 cmake "$HARNESS_DIR/cpp/probes" \
   -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="$CXX_FLAGS" \
   -DQUANTLIB_BUILD_DIR="$QL_BUILD" \
   -DQUANTLIB_SRC_DIR="$QL_SRC"
 
