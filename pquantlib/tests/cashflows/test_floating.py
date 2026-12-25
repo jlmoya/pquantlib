@@ -1,5 +1,5 @@
 """Tests for FloatingRateCoupon + IborCoupon + OvernightIndexedCoupon + legs +
-pricers (IborCouponPricer / BlackIborCouponPricer / CompoundingOvernightIndexedCouponPricer).
+pricers (BlackIborCouponPricer / BlackIborCouponPricer / CompoundingOvernightIndexedCouponPricer).
 """
 
 from __future__ import annotations
@@ -9,7 +9,6 @@ import pytest
 from pquantlib.cashflows.coupon_pricer import (
     BlackIborCouponPricer,
     CouponPricer,
-    IborCouponPricer,
     set_coupon_pricer,
 )
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
@@ -170,7 +169,7 @@ def test_ibor_coupon_gearing_and_spread() -> None:
     d2 = Date.from_ymd(1, Month.April, 2026)
     idx = _FlatIborIndex(0.05, fixing_days=0)
     ic = IborCoupon(d2, 100_000.0, d1, d2, 0, idx, gearing=2.0, spread=0.01)
-    ic.set_pricer(IborCouponPricer())
+    ic.set_pricer(BlackIborCouponPricer())
     # rate = 2.0 * 0.05 + 0.01 = 0.11
     tolerance.tight(ic.rate(), 0.11)
 
@@ -362,26 +361,13 @@ def test_overnight_leg_payment_lag_shifts_by_business_days() -> None:
 # --- Pricers ---------------------------------------------------------------
 
 
-def test_pricer_caplet_floorlet_raise_on_base() -> None:
-    p = IborCouponPricer()
-    with pytest.raises(LibraryException, match="caplet pricing"):
-        p.caplet_price(0.05)
-    with pytest.raises(LibraryException, match="caplet pricing"):
-        p.caplet_rate(0.05)
-    with pytest.raises(LibraryException, match="floorlet pricing"):
-        p.floorlet_price(0.03)
-    with pytest.raises(LibraryException, match="floorlet pricing"):
-        p.floorlet_rate(0.03)
-
-
-def test_black_pricer_inherits_swaplet_behavior() -> None:
+def test_black_pricer_needs_no_volatility_for_a_plain_coupon() -> None:
     d1 = Date.from_ymd(1, Month.January, 2026)
     d2 = Date.from_ymd(1, Month.April, 2026)
     idx = _FlatIborIndex(0.035, fixing_days=0)
     ic = IborCoupon(d2, 100_000.0, d1, d2, 0, idx)
     bp = BlackIborCouponPricer()
     ic.set_pricer(bp)
-    # No cap/floor vol → equivalent to plain IborCouponPricer
     tolerance.tight(ic.rate(), 0.035)
 
 
@@ -404,7 +390,7 @@ def test_set_coupon_pricer_attaches_to_all_coupons() -> None:
         payment_adjustment=BusinessDayConvention.Unadjusted,
         payment_calendar=NullCalendar(),
     )
-    pricer = IborCouponPricer()
+    pricer = BlackIborCouponPricer()
     set_coupon_pricer(leg, pricer)
     for cf in leg:
         assert isinstance(cf, FloatingRateCoupon)
@@ -412,6 +398,5 @@ def test_set_coupon_pricer_attaches_to_all_coupons() -> None:
 
 
 def test_pricer_is_a_coupon_pricer() -> None:
-    assert isinstance(IborCouponPricer(), CouponPricer)
     assert isinstance(BlackIborCouponPricer(), CouponPricer)
     assert isinstance(CompoundingOvernightIndexedCouponPricer(), CouponPricer)

@@ -13,27 +13,19 @@ The C++ hierarchy:
 ``CmsCouponPricer`` and ``MeanRevertingPricer`` live in
 :mod:`pquantlib.cashflows.cms_coupon_pricer`. The free functions
 ``setCouponPricer`` and ``setCouponPricers`` are at the end of this module.
-
-.. note:: This docstring used to say that ``OptionletVolatilityStructure``
-   was not ported and that the cap / floor machinery in
-   ``BlackIborCouponPricer`` was therefore "stubbed out". Both halves of
-   that claim are stale. The optionlet vol structures were ported in
-   Phase 8 (:mod:`pquantlib.termstructures.volatility.optionlet`), and
-   ``BlackIborCouponPricer.caplet_rate`` / ``floorlet_rate`` /
-   ``caplet_price`` / ``floorlet_price`` below are full Black / Bachelier
-   implementations, not stubs. Only the abstract ``IborCouponPricer`` base
-   still raises from those four methods, which is correct — the C++ base
-   declares them pure virtual.
 """
 
 from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from enum import Enum
 from typing import TYPE_CHECKING, overload
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable, observe, stop_observing
 from pquantlib.payoffs import OptionType
@@ -41,15 +33,18 @@ from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
     black_formula,
 )
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
     from pquantlib.cashflows.capped_floored_coupon import CappedFlooredOvernightIndexedCoupon
     from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+    from pquantlib.cashflows.ibor_coupon import IborCoupon
     from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
+    from pquantlib.quotes.quote import Quote
     from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
         OptionletVolatilityStructure,
     )
@@ -104,149 +99,14 @@ CouponPricer = FloatingRateCouponPricer
 
 
 # -----------------------------------------------------------------------
-# IborCouponPricer — base for IBOR-style coupons
+# Pricers of Ibor coupons
 # -----------------------------------------------------------------------
 
 
 class IborCouponPricer(FloatingRateCouponPricer):
-    """Base pricer for plain (non-capped / non-floored) IBOR coupons.
+    """Base of the pricers of Ibor coupons, capped or floored ones included.
 
-    The C++ class is abstract (capletPrice / capletRate / ... are pure
-    virtual). Here, we make it instantiable and provide a trivial
-    implementation: swaplet_rate = gearing * indexFixing + spread (no
-    convexity adjustment, no cap/floor handling).
-
-    Cap / floor methods raise LibraryException — they require an
-    OptionletVolatilityStructure (deferred carve-out for L2-D).
-    """
-
-    def __init__(self, use_indexed_coupons: bool | None = None) -> None:
-        """Construct an IborCouponPricer.
-
-        ``use_indexed_coupons`` selects the index's natural fixing period
-        instead of the par-coupon one; without it ``IborCoupon.Settings`` decides.
-        """
-        super().__init__()
-        if use_indexed_coupons is None:
-            # Local import: the coupon module imports this one.
-            from pquantlib.cashflows.ibor_coupon import IborCoupon  # noqa: PLC0415
-
-            use_indexed_coupons = not IborCoupon.Settings().using_at_par_coupons()
-        self._coupon: FloatingRateCoupon | None = None
-        self._gearing: float = 1.0
-        self._spread: float = 0.0
-        self._accrual_period: float = 0.0
-        # ``None`` marks "no forecast curve" — set by BlackIborCouponPricer when
-        # the index has no forwarding term structure (C++ Null<Real> discount_).
-        self._discount: float | None = 1.0
-        self._use_indexed_coupons: bool = use_indexed_coupons
-
-    # --- pricer wiring -------------------------------------------------
-
-    def initialize(self, coupon: FloatingRateCoupon) -> None:
-        """Capture per-coupon state needed by the rate / price methods.
-
-        C++ parity: ql/cashflows/couponpricer.cpp ``IborCouponPricer::initialize``.
-        """
-        self._coupon = coupon
-        self._gearing = coupon.gearing()
-        self._spread = coupon.spread()
-        self._accrual_period = coupon.accrual_period()
-
-    def uses_indexed_coupons(self) -> bool:
-        """Whether this pricer forecasts over the index's natural period.
-
-        C++ parity: ``IborCouponPricer::useIndexedCoupon()``
-        (couponpricer.hpp). ``IborCoupon``'s cached-data accessors read the
-        flag from here, exactly as C++ does.
-        """
-        return self._use_indexed_coupons
-
-    def _adjusted_fixing(self, fixing: float | None = None) -> float:
-        """Par-coupon-aware fixing (no convexity adjustment in the plain pricer).
-
-        C++ parity: ``BlackIborCouponPricer::adjustedFixing``
-        (couponpricer.cpp) — when no fixing is supplied it asks the coupon,
-        and ``IborCoupon::indexFixing`` is where the recorded-fixing /
-        par-span-forecast split lives. Here simplified: no Black-vol
-        adjustment.
-
-        C++ gates that split on ``IborCoupon::hasFixed()``
-        (iborcoupon.cpp:93-108, declared public at iborcoupon.hpp:60). This
-        pricer used to inline the par-coupon forecast and therefore had to ask
-        the question itself; the forecast now lives on the coupon, so
-        ``has_fixed`` lives there too, next to ``index_fixing`` which consults
-        it. Nothing is decided here any more.
-        """
-        if fixing is None:
-            qassert.require(self._coupon is not None, "coupon not set")
-            assert self._coupon is not None
-            fixing = self._coupon.index_fixing()
-        return fixing
-
-    # --- CouponPricer interface ----------------------------------------
-
-    def swaplet_rate(self) -> float:
-        """gearing * (adjusted) fixing + spread.
-
-        C++ parity: ql/cashflows/couponpricer.hpp:215-217 (BlackIborCouponPricer
-        inline; simplified — no Black-vol adjustment).
-        """
-        return self._gearing * self._adjusted_fixing() + self._spread
-
-    def swaplet_price(self) -> float:
-        qassert.require(self._discount is not None, "no forecast curve provided")
-        assert self._discount is not None
-        return self.swaplet_rate() * self._accrual_period * self._discount
-
-    def caplet_price(self, effective_cap: float) -> float:
-        del effective_cap
-        msg = "caplet pricing requires OptionletVolatilityStructure (deferred carve-out)"
-        raise LibraryException(msg)
-
-    def caplet_rate(self, effective_cap: float) -> float:
-        del effective_cap
-        msg = "caplet pricing requires OptionletVolatilityStructure (deferred carve-out)"
-        raise LibraryException(msg)
-
-    def floorlet_price(self, effective_floor: float) -> float:
-        del effective_floor
-        msg = "floorlet pricing requires OptionletVolatilityStructure (deferred carve-out)"
-        raise LibraryException(msg)
-
-    def floorlet_rate(self, effective_floor: float) -> float:
-        del effective_floor
-        msg = "floorlet pricing requires OptionletVolatilityStructure (deferred carve-out)"
-        raise LibraryException(msg)
-
-
-# -----------------------------------------------------------------------
-# BlackIborCouponPricer — Black-vol pricer (without cap/floor handling)
-# -----------------------------------------------------------------------
-
-
-class BlackIborCouponPricer(IborCouponPricer):
-    """Black-formula IBOR coupon pricer with cap/floor (optionlet) support.
-
-    C++ parity: ql/cashflows/couponpricer.hpp:111-146 + couponpricer.cpp:120-236.
-
-    For plain swaplets the behaviour matches ``IborCouponPricer`` (par-coupon
-    adjusted forecast). When an :class:`OptionletVolatilityStructure
-    <pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure.OptionletVolatilityStructure>`
-    is supplied, ``caplet_rate`` / ``floorlet_rate`` price the embedded
-    optionlet via the Black (ShiftedLognormal) or Bachelier (Normal) formula —
-    this is what drives ``CappedFlooredIborCoupon`` and the ``DigitalCoupon``
-    call/put-spread replication (W12-B).
-
-    # C++ parity divergences:
-    # - The C++ ``timingAdjustment_`` (Black76 / BivariateLognormal) +
-    #   ``adjustedFixing`` convexity correction is NOT ported. The base
-    #   ``IborCouponPricer._adjusted_fixing`` (par-coupon span) is used as the
-    #   Black forward, matching the C++ Black76 default for non-in-arrears
-    #   coupons whose pay date differs from the index maturity (the common
-    #   capped/floored case). In-arrears convexity is a deferred carve-out.
-    # - C++ stores ``Handle<OptionletVolatilityStructure>``; we thread the
-    #   structure directly (no relinkable-Handle indirection).
+    # C++ parity: ``IborCouponPricer`` (couponpricer.hpp:86-109, couponpricer.cpp:36-115).
     """
 
     def __init__(
@@ -254,117 +114,189 @@ class BlackIborCouponPricer(IborCouponPricer):
         caplet_vol: OptionletVolatilityStructure | None = None,
         use_indexed_coupons: bool | None = None,
     ) -> None:
-        super().__init__(use_indexed_coupons)
+        """``use_indexed_coupons`` selects the natural period of the index for the forecast of the fixing instead of
+        the period of the coupon; without it ``IborCoupon.Settings`` decides.
+        """
+        super().__init__()
+        if use_indexed_coupons is None:
+            # Local import: the coupon module imports this one.
+            from pquantlib.cashflows.ibor_coupon import IborCoupon  # noqa: PLC0415
+
+            use_indexed_coupons = not IborCoupon.Settings().using_at_par_coupons()
+        self._use_indexed_coupons: bool = use_indexed_coupons
         self._caplet_vol: OptionletVolatilityStructure | None = caplet_vol
+        self._coupon: IborCoupon | None = None
+        self._gearing: float = 1.0
+        self._spread: float = 0.0
+        self._accrual_period: float = 0.0
         observe(self, caplet_vol)
 
-    # --- vol wiring ----------------------------------------------------
+    def uses_indexed_coupons(self) -> bool:
+        return self._use_indexed_coupons
 
     def caplet_volatility(self) -> OptionletVolatilityStructure | None:
-        """C++ parity: ql/cashflows/couponpricer.hpp ``capletVolatility()``."""
         return self._caplet_vol
 
-    def set_caplet_volatility(
-        self, caplet_vol: OptionletVolatilityStructure | None = None
-    ) -> None:
-        """Re-link the optionlet vol surface and notify observers.
-
-        C++ parity: ``IborCouponPricer::setCapletVolatility``.
-        """
+    def set_caplet_volatility(self, caplet_vol: OptionletVolatilityStructure | None = None) -> None:
         stop_observing(self, self._caplet_vol)
         self._caplet_vol = caplet_vol
         observe(self, caplet_vol)
         self.update()
 
     def initialize(self, coupon: FloatingRateCoupon) -> None:
-        """Capture per-coupon state + the payment-date discount.
-
-        C++ parity: ql/cashflows/couponpricer.cpp:120-136 — beyond the base
-        ``IborCouponPricer::initialize`` this additionally caches the discount
-        to the coupon's payment date (needed by ``caplet_price`` /
-        ``floorlet_price``).
-        """
-        super().initialize(coupon)
-        # Local import — see ``_par_coupon_fixing`` for the cycle note.
         from pquantlib.cashflows.ibor_coupon import IborCoupon  # noqa: PLC0415
 
-        self._discount = 1.0
-        if isinstance(coupon, IborCoupon):
-            idx = coupon.ibor_index()
-            get_ts = getattr(idx, "forecast_term_structure", None)
-            ts = get_ts() if get_ts is not None else None
-            if ts is None:
-                # Discount unknown — flagged; checked lazily in *_price.
-                self._discount = None
-            else:
-                payment_date = coupon.date()
-                if payment_date > ts.reference_date():
-                    self._discount = ts.discount(payment_date)
+        if not isinstance(coupon, IborCoupon):
+            raise LibraryException("IborCouponPricer: expected IborCoupon")
+        self._coupon = coupon
+        self._gearing = coupon.gearing()
+        self._spread = coupon.spread()
+        self._accrual_period = coupon.accrual_period()
+        qassert.require(self._accrual_period != 0.0, "null accrual period")
 
-    # --- optionlet pricing ---------------------------------------------
+
+class TimingAdjustment(Enum):
+    """What ``BlackIborCouponPricer`` corrects when a coupon is not paid at the end of the index period.
+
+    ``Black76`` corrects only coupons in arrears. ``BivariateLognormal`` corrects every time of payment.
+    """
+
+    Black76 = 0
+    BivariateLognormal = 1
+
+
+class BlackIborCouponPricer(IborCouponPricer):
+    """Caplets and floorlets by the Black formula, or Bachelier's for normal volatilities, with a timing adjustment.
+
+    # C++ parity: ``BlackIborCouponPricer`` (couponpricer.hpp:111-160, couponpricer.cpp:117-256).
+    """
+
+    def __init__(
+        self,
+        caplet_vol: OptionletVolatilityStructure | None = None,
+        timing_adjustment: TimingAdjustment = TimingAdjustment.Black76,
+        correlation: Quote | float | None = 1.0,
+        use_indexed_coupons: bool | None = None,
+    ) -> None:
+        """``correlation`` is the one between the index and the forward rate from its period to the payment."""
+        super().__init__(caplet_vol, use_indexed_coupons)
+        self._timing_adjustment: TimingAdjustment = timing_adjustment
+        self._correlation: Quote | None = (
+            SimpleQuote(correlation) if isinstance(correlation, (int, float)) else correlation
+        )
+        # None: the index has no curve
+        self._discount: float | None = None
+        observe(self, self._correlation)
+
+    def initialize(self, coupon: FloatingRateCoupon) -> None:
+        super().initialize(coupon)
+        assert self._coupon is not None
+        index = self._coupon.ibor_index()
+        curve = index.forecast_term_structure() if isinstance(index, IborIndex) else None
+        if curve is None:
+            self._discount = None
+        else:
+            payment_date = coupon.date()
+            self._discount = curve.discount(payment_date) if payment_date > curve.reference_date() else 1.0
+
+    def _adjusted_fixing(self, fixing: float | None = None) -> float:
+        """The fixing, corrected for a payment at another time than the end of the index period.
+
+        # C++ parity: ``BlackIborCouponPricer::adjustedFixing`` (couponpricer.cpp:190-256).
+        """
+        coupon = self._coupon
+        assert coupon is not None
+        if fixing is None:
+            fixing = coupon.index_fixing()
+
+        # Black's method has only the standard adjustment for coupons in arrears
+        if not coupon.is_in_arrears() and self._timing_adjustment is TimingAdjustment.Black76:
+            return fixing
+        payment, index_end = coupon.date(), coupon.fixing_maturity_date()
+        if payment == index_end:
+            return fixing
+
+        volatility = self._caplet_vol
+        if volatility is None:
+            raise LibraryException("missing optionlet volatility")
+        fixing_date = coupon.fixing_date()
+        if fixing_date <= volatility.reference_date():
+            return fixing  # no variance has accumulated
+        tau = coupon.spanning_time_index_maturity()
+        variance = volatility.black_variance(fixing_date, fixing)
+        shift = volatility.displacement()
+        shifted_lognormal = volatility.volatility_type() == VolatilityType.ShiftedLognormal
+
+        if shifted_lognormal:
+            adjustment = divide((fixing + shift) * (fixing + shift) * variance * tau, 1.0 + fixing * tau)
+        else:
+            adjustment = divide(variance * tau, 1.0 + fixing * tau)
+
+        if self._timing_adjustment is TimingAdjustment.BivariateLognormal:
+            if self._correlation is None:
+                raise LibraryException("no correlation given")
+            index = coupon.ibor_index()
+            start = index_end if payment >= index_end else coupon.fixing_value_date()
+            tau2 = index.day_counter().year_fraction(start, payment)
+            if payment >= index_end:
+                adjustment = 0.0
+            # a payment before the index period gets only the adjustment for coupons in arrears
+            if tau2 > 0.0:
+                assert isinstance(index, IborIndex)
+                curve = index.forecast_term_structure()
+                assert curve is not None
+                fixing2 = (curve.discount(start) / curve.discount(payment) - 1.0) / tau2
+                correlation = self._correlation.value()
+                if shifted_lognormal:
+                    adjustment -= divide(
+                        correlation * tau2 * variance * (fixing + shift) * (fixing2 + shift), 1.0 + fixing2 * tau2
+                    )
+                else:
+                    adjustment -= divide(correlation * tau2 * variance, 1.0 + fixing2 * tau2)
+        return fixing + adjustment
 
     def _optionlet_rate(self, option_type: OptionType, eff_strike: float) -> float:
-        """Optionlet (caplet/floorlet) rate via Black / Bachelier.
-
-        C++ parity: ql/cashflows/couponpricer.cpp:138-168
-        ``BlackIborCouponPricer::optionletRate``.
-        """
-        qassert.require(self._coupon is not None, "coupon not set")
-        assert self._coupon is not None
-        fixing_date = self._coupon.fixing_date()
-        today = ObservableSettings().evaluation_date_or_today()
-        if fixing_date <= today:
-            # the amount is determined — intrinsic value
+        coupon = self._coupon
+        assert coupon is not None
+        fixing_date = coupon.fixing_date()
+        if fixing_date <= ObservableSettings().evaluation_date_or_today():
+            # the amount is determined
             if option_type == OptionType.Call:
-                a = self._coupon.index_fixing()
-                b = eff_strike
+                a, b = coupon.index_fixing(), eff_strike
             else:
-                a = eff_strike
-                b = self._coupon.index_fixing()
+                a, b = eff_strike, coupon.index_fixing()
             return max(a - b, 0.0)
-        # not yet determined — use the Black/Bachelier model
-        qassert.require(self._caplet_vol is not None, "missing optionlet volatility")
-        assert self._caplet_vol is not None
-        std_dev = math.sqrt(self._caplet_vol.black_variance(fixing_date, eff_strike))
-        shift = self._caplet_vol.displacement()
-        shifted_ln = self._caplet_vol.volatility_type() == VolatilityType.ShiftedLognormal
-        forward = self._adjusted_fixing()
-        if shifted_ln:
-            return black_formula(option_type, eff_strike, forward, std_dev, 1.0, shift)
-        return bachelier_black_formula(option_type, eff_strike, forward, std_dev, 1.0)
+        volatility = self._caplet_vol
+        if volatility is None:
+            raise LibraryException("missing optionlet volatility")
+        std_dev = math.sqrt(volatility.black_variance(fixing_date, eff_strike))
+        if volatility.volatility_type() == VolatilityType.ShiftedLognormal:
+            shift = volatility.displacement()
+            return black_formula(option_type, eff_strike, self._adjusted_fixing(), std_dev, 1.0, shift)
+        return bachelier_black_formula(option_type, eff_strike, self._adjusted_fixing(), std_dev, 1.0)
+
+    def _price(self, rate: Callable[[], float]) -> float:
+        if self._discount is None:
+            raise LibraryException("no forecast curve provided")
+        return rate() * self._accrual_period * self._discount
+
+    def swaplet_rate(self) -> float:
+        return self._gearing * self._adjusted_fixing() + self._spread
+
+    def swaplet_price(self) -> float:
+        return self._price(self.swaplet_rate)
 
     def caplet_rate(self, effective_cap: float) -> float:
-        """``gearing * optionletRate(Call, effCap)``.
-
-        C++ parity: ql/cashflows/couponpricer.hpp:224-226 — the gearing scales
-        the (raw-fixing) optionlet rate up to the geared-coupon convention.
-        """
         return self._gearing * self._optionlet_rate(OptionType.Call, effective_cap)
 
-    def floorlet_rate(self, effective_floor: float) -> float:
-        """``gearing * optionletRate(Put, effFloor)``.
+    def caplet_price(self, effective_cap: float) -> float:
+        return self._price(lambda: self.caplet_rate(effective_cap))
 
-        C++ parity: ql/cashflows/couponpricer.hpp:235-237.
-        """
+    def floorlet_rate(self, effective_floor: float) -> float:
         return self._gearing * self._optionlet_rate(OptionType.Put, effective_floor)
 
-    def caplet_price(self, effective_cap: float) -> float:
-        """``capletRate * accrualPeriod * discount``.
-
-        C++ parity: ql/cashflows/couponpricer.hpp:219-222.
-        """
-        qassert.require(self._discount is not None, "no forecast curve provided")
-        assert self._discount is not None
-        return self.caplet_rate(effective_cap) * self._accrual_period * self._discount
-
     def floorlet_price(self, effective_floor: float) -> float:
-        """``floorletRate * accrualPeriod * discount``.
-
-        C++ parity: ql/cashflows/couponpricer.hpp:229-232.
-        """
-        qassert.require(self._discount is not None, "no forecast curve provided")
-        assert self._discount is not None
-        return self.floorlet_rate(effective_floor) * self._accrual_period * self._discount
+        return self._price(lambda: self.floorlet_rate(effective_floor))
 
 
 # -----------------------------------------------------------------------

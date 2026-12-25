@@ -16,7 +16,7 @@ from typing import cast
 import pytest
 
 from pquantlib.cashflows.cash_flow import CashFlow
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_360 import Actual360
@@ -85,9 +85,9 @@ def _five_year_cap_leg() -> list[CashFlow]:
         fixing_days=2,
     )
     # The cap engine path needs IborCoupon.adjusted_fixing(), which
-    # delegates to a pricer. Attach the default IborCouponPricer (the
+    # delegates to a pricer. Attach the default BlackIborCouponPricer (the
     # same plain-IBOR pricer VanillaSwap wires on its floating leg).
-    set_coupon_pricer(leg, IborCouponPricer())
+    set_coupon_pricer(leg, BlackIborCouponPricer())
     return leg
 
 

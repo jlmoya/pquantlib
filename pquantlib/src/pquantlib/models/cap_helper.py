@@ -26,7 +26,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -143,7 +143,7 @@ class CapHelper(BlackCalibrationHelper):
             payment_adjustment=self._index.business_day_convention(),
             fixing_days=0,
         )
-        set_coupon_pricer(floating_leg, IborCouponPricer())
+        set_coupon_pricer(floating_leg, BlackIborCouponPricer())
 
         # Fixed schedule (matches C++ caphelper.cpp:126-129; Unadjusted BDC).
         fixed_period = Period.from_frequency(self._fixed_leg_frequency)

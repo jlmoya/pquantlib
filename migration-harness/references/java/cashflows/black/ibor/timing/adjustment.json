@@ -1,0 +1,462 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "capletPrice": 0.002267999351503936,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.0028129997985663763,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.021907067930783335,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "on_time_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002267999351503936,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.0028129997985663763,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.021907067930783335,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "on_time_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0018349586146017552,
+    "capletRate": 0.003913079859270707,
+    "floorletPrice": 0.00247985154120001,
+    "floorletRate": 0.005288324784347919,
+    "swapletPrice": 0.021907067930783335,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "on_time_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0016761580248074411,
+    "capletRate": 0.0035744349521760026,
+    "floorletPrice": 0.0025761567354828005,
+    "floorletRate": 0.005493697217868949,
+    "swapletPrice": 0.021907067930783335,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "on_time_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0022510992396678735,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.002792038588344218,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.021743826306492325,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "late_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002239020589872583,
+    "capletRate": 0.004810595155748939,
+    "floorletPrice": 0.002802076593303464,
+    "floorletRate": 0.006020335921319163,
+    "swapletPrice": 0.021715948564935365,
+    "swapletRate": 0.04665729178261649
+   },
+   "inputs": {},
+   "name": "late_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0018161791118656593,
+    "capletRate": 0.0039021090190200286,
+    "floorletPrice": 0.002466416798853834,
+    "floorletRate": 0.005299161945312553,
+    "swapletPrice": 0.02173055586587214,
+    "swapletRate": 0.04668867595632299
+   },
+   "inputs": {},
+   "name": "late_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0016593309997432553,
+    "capletRate": 0.003565116687740332,
+    "floorletPrice": 0.0025628268687129274,
+    "floorletRate": 0.005506301538904216,
+    "swapletPrice": 0.021730392254282124,
+    "swapletRate": 0.04668832443247998
+   },
+   "inputs": {},
+   "name": "late_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002285026340811697,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.0028341183749280327,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.02207153509042978,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "within_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002297230453668337,
+    "capletRate": 0.004862377999510823,
+    "floorletPrice": 0.0028240380668009095,
+    "floorletRate": 0.005977432757722057,
+    "swapletPrice": 0.022099622123936975,
+    "swapletRate": 0.046776637599132184
+   },
+   "inputs": {},
+   "name": "within_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0018607814848472534,
+    "capletRate": 0.0039385787087100185,
+    "floorletPrice": 0.002486635198674797,
+    "floorletRate": 0.0052632770314959415,
+    "swapletPrice": 0.022102756694454474,
+    "swapletRate": 0.04678327231298854
+   },
+   "inputs": {},
+   "name": "within_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0016989365545210502,
+    "capletRate": 0.003596013500550842,
+    "floorletPrice": 0.002581785235277904,
+    "floorletRate": 0.005464674085018719,
+    "swapletPrice": 0.02210301492981512,
+    "swapletRate": 0.04678381890069998
+   },
+   "inputs": {},
+   "name": "within_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0023021811601228897,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.0028553954988543816,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.0222372369861298,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "at_start_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.00232690021867557,
+    "capletRate": 0.00488847758794198,
+    "floorletPrice": 0.0028350407533256346,
+    "floorletRate": 0.005956006653101277,
+    "swapletPrice": 0.022294045225822533,
+    "swapletRate": 0.04683653366667784
+   },
+   "inputs": {},
+   "name": "at_start_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0018800024517111112,
+    "capletRate": 0.003949610635086332,
+    "floorletPrice": 0.0025001740615935787,
+    "floorletRate": 0.005252500630650441,
+    "swapletPrice": 0.022282264559449132,
+    "swapletRate": 0.04681178420682769
+   },
+   "inputs": {},
+   "name": "at_start_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0017161545773665254,
+    "capletRate": 0.0036053901759807243,
+    "floorletPrice": 0.0025951988120151044,
+    "floorletRate": 0.005452133755873064,
+    "swapletPrice": 0.022282692057772457,
+    "swapletRate": 0.04681268231838215
+   },
+   "inputs": {},
+   "name": "at_start_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002313942765494866,
+    "capletRate": 0.00483654645537344,
+    "floorletPrice": 0.002869983419049442,
+    "floorletRate": 0.005998769001278878,
+    "swapletPrice": 0.022350844729310194,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "early_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002338788111160351,
+    "capletRate": 0.00488847758794198,
+    "floorletPrice": 0.0028495246832316145,
+    "floorletRate": 0.005956006653101277,
+    "swapletPrice": 0.02240794319642235,
+    "swapletRate": 0.04683653366667784
+   },
+   "inputs": {},
+   "name": "early_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0018896071897388496,
+    "capletRate": 0.003949610635086332,
+    "floorletPrice": 0.002512947192215561,
+    "floorletRate": 0.005252500630650441,
+    "swapletPrice": 0.02239610234384323,
+    "swapletRate": 0.04681178420682769
+   },
+   "inputs": {},
+   "name": "early_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0017249222335553281,
+    "capletRate": 0.0036053901759807243,
+    "floorletPrice": 0.0026084574142560832,
+    "floorletRate": 0.005452133755873064,
+    "swapletPrice": 0.02239653202621126,
+    "swapletRate": 0.04681268231838215
+   },
+   "inputs": {},
+   "name": "early_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002715715488818483,
+    "capletRate": 0.005791308587693391,
+    "floorletPrice": 0.0031785689561679843,
+    "floorletRate": 0.006778351328857354,
+    "swapletPrice": 0.021979501160785293,
+    "swapletRate": 0.046871652921585086
+   },
+   "inputs": {},
+   "name": "arrears_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002715715488818483,
+    "capletRate": 0.005791308587693391,
+    "floorletPrice": 0.0031785689561679843,
+    "floorletRate": 0.006778351328857354,
+    "swapletPrice": 0.021979501160785293,
+    "swapletRate": 0.046871652921585086
+   },
+   "inputs": {},
+   "name": "arrears_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002218461622601093,
+    "capletRate": 0.004730906422022717,
+    "floorletPrice": 0.0028132344384850403,
+    "floorletRate": 0.005999269374820058,
+    "swapletPrice": 0.02196483624906834,
+    "swapletRate": 0.04684037975268582
+   },
+   "inputs": {},
+   "name": "arrears_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0020364630374345087,
+    "capletRate": 0.00434279140277162,
+    "floorletPrice": 0.002920126579958399,
+    "floorletRate": 0.006227218649852886,
+    "swapletPrice": 0.02196536132427457,
+    "swapletRate": 0.04684149948432323
+   },
+   "inputs": {},
+   "name": "arrears_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0026954791975490324,
+    "capletRate": 0.005791308587693391,
+    "floorletPrice": 0.0031548836888850578,
+    "floorletRate": 0.006778351328857354,
+    "swapletPrice": 0.021815719796618758,
+    "swapletRate": 0.046871652921585086
+   },
+   "inputs": {},
+   "name": "arrears_late_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.00267939203342852,
+    "capletRate": 0.005756744888664487,
+    "floorletPrice": 0.003167214445287991,
+    "floorletRate": 0.006804844286218701,
+    "swapletPrice": 0.021780879309278564,
+    "swapletRate": 0.046796797209949045
+   },
+   "inputs": {},
+   "name": "arrears_late_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002195109148192338,
+    "capletRate": 0.004716250257991227,
+    "floorletPrice": 0.0027985391064752146,
+    "floorletRate": 0.006012735536991982,
+    "swapletPrice": 0.02178457963810569,
+    "swapletRate": 0.04680474746463226
+   },
+   "inputs": {},
+   "name": "arrears_late_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0020155338638352467,
+    "capletRate": 0.0043304279940389245,
+    "floorletPrice": 0.0029057673016464882,
+    "floorletRate": 0.006243118159904791,
+    "swapletPrice": 0.02178489736556573,
+    "swapletRate": 0.0468054301105119
+   },
+   "inputs": {},
+   "name": "arrears_late_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0026550213888743342,
+    "capletRate": 0.005791308587693391,
+    "floorletPrice": 0.0031075304461696627,
+    "floorletRate": 0.006778351328857354,
+    "swapletPrice": 0.02148827663978231,
+    "swapletRate": 0.046871652921585086
+   },
+   "inputs": {},
+   "name": "arrears_very_late_black"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002607403911302509,
+    "capletRate": 0.005687442190254338,
+    "floorletPrice": 0.003144277739941381,
+    "floorletRate": 0.006858506961081799,
+    "swapletPrice": 0.021384833957888583,
+    "swapletRate": 0.0466460168892369
+   },
+   "inputs": {},
+   "name": "arrears_very_late_bivariate"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0021397139163983536,
+    "capletRate": 0.004667285782017239,
+    "floorletPrice": 0.0027773254952625915,
+    "floorletRate": 0.0060580864089962855,
+    "swapletPrice": 0.0214028159091142,
+    "swapletRate": 0.046685240312819384
+   },
+   "inputs": {},
+   "name": "arrears_very_late_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0019664101227928753,
+    "capletRate": 0.004289264063475538,
+    "floorletPrice": 0.002886620392464017,
+    "floorletRate": 0.006296487681169103,
+    "swapletPrice": 0.02140261552745294,
+    "swapletRate": 0.046684803227061616
+   },
+   "inputs": {},
+   "name": "arrears_very_late_normal"
+  },
+  {
+   "expected": {
+    "capletPrice": "missing optionlet volatility",
+    "capletRate": "missing optionlet volatility",
+    "floorletPrice": "missing optionlet volatility",
+    "floorletRate": "missing optionlet volatility",
+    "swapletPrice": 0.021907067930783335,
+    "swapletRate": 0.04671718785016215
+   },
+   "inputs": {},
+   "name": "no_volatility_in_advance"
+  },
+  {
+   "expected": {
+    "capletPrice": "missing optionlet volatility",
+    "capletRate": "missing optionlet volatility",
+    "floorletPrice": "missing optionlet volatility",
+    "floorletRate": "missing optionlet volatility",
+    "swapletPrice": "missing optionlet volatility",
+    "swapletRate": "missing optionlet volatility"
+   },
+   "inputs": {},
+   "name": "no_volatility_in_arrears"
+  },
+  {
+   "expected": {
+    "capletPrice": "no correlation given",
+    "capletRate": "no correlation given",
+    "floorletPrice": "no correlation given",
+    "floorletRate": "no correlation given",
+    "swapletPrice": "no correlation given",
+    "swapletRate": "no correlation given"
+   },
+   "inputs": {},
+   "name": "no_correlation"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.002715715488818483,
+    "capletRate": 0.005791308587693391,
+    "floorletPrice": 0.0031785689561679843,
+    "floorletRate": 0.006778351328857354,
+    "swapletPrice": 0.021979501160785293,
+    "swapletRate": 0.046871652921585086
+   },
+   "inputs": {},
+   "name": "no_correlation_black"
+  },
+  {
+   "expected": {
+    "capletPrice": "no forecast curve provided",
+    "capletRate": "null term structure set to this instance of Euribor6M Actual/360",
+    "floorletPrice": "no forecast curve provided",
+    "floorletRate": "null term structure set to this instance of Euribor6M Actual/360",
+    "swapletPrice": "no forecast curve provided",
+    "swapletRate": "null term structure set to this instance of Euribor6M Actual/360"
+   },
+   "inputs": {},
+   "name": "no_curve"
+  },
+  {
+   "expected": {
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "swapletPrice": 0.024519444444444444,
+    "swapletRate": 0.0485
+   },
+   "inputs": {},
+   "name": "fixed_in_arrears"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/black_ibor_timing_adjustment"
+}

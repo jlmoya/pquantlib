@@ -16,7 +16,7 @@ from typing import cast
 import pytest
 
 from pquantlib.cashflows.cash_flow import CashFlow
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.indexes.ibor.euribor import Euribor
@@ -166,7 +166,7 @@ def _five_year_cap_setup() -> tuple[list[CashFlow], YieldTermStructureProtocol]:
         payment_adjustment=BusinessDayConvention.ModifiedFollowing,
         fixing_days=2,
     )
-    set_coupon_pricer(leg, IborCouponPricer())
+    set_coupon_pricer(leg, BlackIborCouponPricer())
     return leg, curve
 
 

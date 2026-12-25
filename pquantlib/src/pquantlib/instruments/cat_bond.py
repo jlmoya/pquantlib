@@ -171,11 +171,11 @@ class FloatingCatBond(CatBond):
         # the caller, so we attach the standard IBOR pricer here to mirror
         # the C++ FloatingCatBond's ready-to-price coupons.
         from pquantlib.cashflows.coupon_pricer import (  # noqa: PLC0415
-            IborCouponPricer,
+            BlackIborCouponPricer,
             set_coupon_pricer,
         )
 
-        set_coupon_pricer(self._cashflows, IborCouponPricer())
+        set_coupon_pricer(self._cashflows, BlackIborCouponPricer())
         self._add_redemptions_to_cashflows([redemption])
 
         qassert.require(len(self._cashflows) > 0, "bond with no cashflows!")

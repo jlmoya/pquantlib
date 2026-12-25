@@ -293,7 +293,7 @@ def _safe_fixing_date(c: FloatingRateCoupon) -> int | None:
         return None
 
 
-def _assert_coupon(cf: Coupon, r: dict[str, Any], where: str, compare_rates: bool) -> None:
+def _assert_coupon(cf: Coupon, r: dict[str, Any], where: str) -> None:
     tolerance.exact(cf.nominal(), r["nominal"], reason=f"{where}.nominal")
     assert cf.accrual_start_date().serial_number() == r["accrual_start"]
     assert cf.accrual_end_date().serial_number() == r["accrual_end"]
@@ -306,8 +306,7 @@ def _assert_coupon(cf: Coupon, r: dict[str, Any], where: str, compare_rates: boo
     assert (None if ex == Date() else ex.serial_number()) == r["ex_coupon_date"], (
         f"{where}: ex-coupon date"
     )
-    if compare_rates:
-        _assert_maybe(_safe_rate(cf), r["rate"], f"{where}.rate")
+    _assert_maybe(_safe_rate(cf), r["rate"], f"{where}.rate")
 
 
 def _assert_floating(cf: FloatingRateCoupon, r: dict[str, Any], where: str) -> None:
@@ -367,16 +366,8 @@ def _assert_cpi_cashflow(cf: CPICashFlow, r: dict[str, Any], where: str) -> None
     tolerance.tight(cf.index_fixing(), r["index_fixing"], reason=f"{where}.index_fixing")
 
 
-def _assert_leg(
-    leg: list[CashFlow], ref: list[dict[str, Any]], *, compare_rates: bool = True
-) -> None:
-    """Assert every emitted field of every coupon against the C++ listing.
-
-    ``compare_rates=False`` restricts the comparison to structure (dates,
-    nominals, accruals, gearings, strikes, ...) for the one leg whose *rate*
-    depends on a documented carve-out; see
-    ``test_digital_ibor_in_arrears_rate_needs_convexity_adjustment``.
-    """
+def _assert_leg(leg: list[CashFlow], ref: list[dict[str, Any]]) -> None:
+    """Assert every emitted field of every coupon against the C++ listing."""
     assert len(leg) == len(ref), f"leg size {len(leg)} != C++ {len(ref)}"
     for i, (cf, r) in enumerate(zip(leg, ref, strict=True)):
         where = f"coupon[{i}]"
@@ -384,10 +375,9 @@ def _assert_leg(
             f"{where}: type {type(cf).__name__} != C++ {r['type']}"
         )
         assert cf.date().serial_number() == r["payment_date"], f"{where}: payment date"
-        if compare_rates:
-            _assert_maybe(_safe_amount(cf), r["amount"], f"{where}.amount")
+        _assert_maybe(_safe_amount(cf), r["amount"], f"{where}.amount")
         if isinstance(cf, Coupon):
-            _assert_coupon(cf, r, where, compare_rates)
+            _assert_coupon(cf, r, where)
         if isinstance(cf, FloatingRateCoupon):
             _assert_floating(cf, r, where)
         if isinstance(cf, CappedFlooredCoupon):
@@ -1092,15 +1082,9 @@ _CPI_BUILDERS: dict[str, Callable[[EUHICP], list[CashFlow]]] = {
 }
 
 
-# Legs whose *rate* depends on a carve-out this port has not landed. The
-# structure is still cross-validated; the rate is covered by an explicitly
-# skipped test that names the missing piece.
-_STRUCTURE_ONLY = {"digital_ibor_in_arrears"}
-
-
 @pytest.mark.parametrize("key", sorted(_BUILDERS))
 def test_leg_matches_cpp(key: str, cpp: dict[str, Any]) -> None:
-    _assert_leg(_BUILDERS[key](), cpp[key], compare_rates=key not in _STRUCTURE_ONLY)
+    _assert_leg(_BUILDERS[key](), cpp[key])
 
 
 @pytest.mark.parametrize("key", sorted(_CPI_BUILDERS))
@@ -1111,19 +1095,6 @@ def test_cpi_leg_matches_cpp(key: str, cpp: dict[str, Any], seeded_eu_hicp: EUHI
 def test_reference_covers_every_builder(cpp: dict[str, Any]) -> None:
     """No reference key may go unasserted, and no builder unreferenced."""
     assert set(cpp) == set(_BUILDERS) | set(_CPI_BUILDERS)
-
-
-@pytest.mark.skip(
-    reason="BlackIborCouponPricer's in-arrears timing adjustment (C++ "
-    "timingAdjustment_ / adjustedFixing, couponpricer.cpp) is a documented "
-    "carve-out; the C++ rate is pinned in v143/cf/legs "
-    "['digital_ibor_in_arrears'] so the gap is measurable once it lands. "
-    "Everything else about this leg IS cross-validated."
-)
-def test_digital_ibor_in_arrears_rate_needs_convexity_adjustment(
-    cpp: dict[str, Any],
-) -> None:
-    _assert_leg(_digital_ibor_in_arrears(), cpp["digital_ibor_in_arrears"])
 
 
 # ===========================================================================

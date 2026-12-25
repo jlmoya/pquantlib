@@ -17,7 +17,7 @@ Python); the single-nominal ergonomics is preserved via the
 
 from __future__ import annotations
 
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.day_counter import DayCounter
@@ -75,7 +75,7 @@ class VanillaSwap(FixedVsFloatingSwap):
             payment_adjustment=self.payment_convention(),
             spreads=spread,
         )
-        # Auto-attach a default IborCouponPricer to each floating coupon.
+        # Auto-attach a default BlackIborCouponPricer to each floating coupon.
         # Python divergence: in C++ the pricer wiring happens via the
         # global PricerCleaner / setCouponPricer registry; in PQuantLib
         # we attach the default plain-IBOR pricer at construction time so
@@ -91,7 +91,7 @@ class VanillaSwap(FixedVsFloatingSwap):
         # ``IborCoupon.Settings`` decides.
         set_coupon_pricer(
             self._legs[1],
-            IborCouponPricer(use_indexed_coupons=use_indexed_coupons),
+            BlackIborCouponPricer(use_indexed_coupons=use_indexed_coupons),
         )
         for cf in self._legs[1]:
             cf.register_with(self)
