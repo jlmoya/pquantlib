@@ -128,9 +128,7 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         assert args.exercise is not None
         last_date = args.exercise.last_date()
 
-        variance = process.black_volatility().black_variance(
-            last_date, payoff.strike(), extrapolate=True
-        )
+        variance = process.black_volatility().black_variance(last_date, payoff.strike())
 
         voldc = process.black_volatility().day_counter()
         volcal = process.black_volatility().calendar()
