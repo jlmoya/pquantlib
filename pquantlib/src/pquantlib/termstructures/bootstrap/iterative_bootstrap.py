@@ -40,6 +40,10 @@ The algorithm (mirroring C++ ``IterativeBootstrap::initialize`` +
 A curve that keeps its bootstrapper starts the next calculation from the
 solution it has, and from scratch should that fail.
 
+A pillar that cannot be found is tried again with wider bounds if there may be
+more than one attempt, and gets the value with the smallest error with
+``dont_throw``.
+
 The interpolation is extended ONE NODE AT A TIME on the first pass
 (iterativebootstrap.hpp:296-311) and stays scoped to nodes ``0..i`` for
 the whole of pillar ``i``'s root-find, because ``error()`` only calls
@@ -51,17 +55,61 @@ the not-yet-solved node ``i``.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any, Protocol, runtime_checkable
+
+import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.math.solvers1d.finite_difference_newton_safe import FiniteDifferenceNewtonSafe
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
+
+
+class Bootstrapper(Protocol):
+    """What makes the nodes of a curve, e.g. an :class:`IterativeBootstrap`."""
+
+    def calculate(self) -> None: ...
+
+
+type BootstrapFactory = Callable[[Any, Sequence[BootstrapHelper[Any]], Any], Bootstrapper]
+"""Makes the bootstrapper of a curve from the curve, its helpers and its traits.
+
+The ``Bootstrap`` object that C++ passes to the constructor of a curve. For the defaults it is the class of the
+bootstrapper itself, otherwise for example ``functools.partial(IterativeBootstrap, max_attempts=5)``.
+"""
+
+
+def _of_interpolator(interpolator: Any, name: str, default: Any) -> Any:
+    """An attribute of an interpolator, which can be a class, a factory or the ``interpolate`` of a factory."""
+    return getattr(getattr(interpolator, "__self__", interpolator), name, default)
+
+
+def interpolate_nodes(
+    interpolator: Callable[[Array, Array], Interpolation], times: Sequence[float], data: Sequence[float]
+) -> Interpolation:
+    """Interpolate the nodes found so far: linearly while a global interpolation cannot work on so few.
+
+    # C++ parity: iterativebootstrap.hpp:296-311.
+    """
+    x, y = np.asarray(times, dtype=np.float64), np.asarray(data, dtype=np.float64)
+    try:
+        return interpolator(x, y)
+    except LibraryException:
+        if not _of_interpolator(interpolator, "global_", True):
+            raise
+        try:
+            interpolator(x, np.ones_like(y))
+        except LibraryException:
+            return LinearInterpolation(x, y)  # it is not the data that it refuses
+        raise
 
 
 @runtime_checkable
@@ -83,6 +131,7 @@ class BootstrapCurveProtocol(Protocol):
 
     def reference_date(self) -> Date: ...
     def base_date(self) -> Date: ...
+    def accuracy(self) -> float: ...
     def day_counter(self) -> DayCounter: ...
     def times(self) -> list[float]: ...
     def dates(self) -> list[Date]: ...
@@ -172,6 +221,20 @@ class IterativeBootstrap[TS, Traits]:
     structural contract is enforced at runtime via duck-typed method
     lookups; the parameters ``TS`` and ``Traits`` carry the binding type
     for the caller's convenience.
+
+    Args:
+        curve: see :class:`BootstrapCurveProtocol`.
+        instruments: the helpers, one for each node after the first.
+        traits: see :class:`BootstrapTraitsProtocol`.
+        accuracy: of the search and of the convergence loop; ``None`` for that of the curve.
+        min_value: lower bound of every node; ``None`` for that of the traits.
+        max_value: upper bound of every node; ``None`` for that of the traits.
+        max_attempts: attempts for each node in each iteration; more than one means retries with wider bounds.
+        max_factor: how much a retry moves the upper bound.
+        min_factor: how much a retry moves the lower bound.
+        dont_throw: whether a node that cannot be found gets the value with the smallest error.
+        dont_throw_steps: the number of steps between the bounds in the search for that value.
+        max_evaluations: the most evaluations in one search.
     """
 
     def __init__(
@@ -179,8 +242,22 @@ class IterativeBootstrap[TS, Traits]:
         curve: TS,
         instruments: Sequence[BootstrapHelper[TS]],
         traits: Traits,
-        accuracy: float = 1.0e-12,
+        accuracy: float | None = None,
+        min_value: float | None = None,
+        max_value: float | None = None,
+        max_attempts: int = 1,
+        max_factor: float = 2.0,
+        min_factor: float = 2.0,
+        dont_throw: bool = False,
+        dont_throw_steps: int = 10,
+        max_evaluations: int = 100,
     ) -> None:
+        qassert.require(
+            max_factor >= 1.0, f"Expected that maxFactor would be at least 1.0 but got {max_factor:g}"
+        )
+        qassert.require(
+            min_factor >= 1.0, f"Expected that minFactor would be at least 1.0 but got {min_factor:g}"
+        )
         qassert.require(
             len(instruments) > 0,
             "no bootstrap helpers given",
@@ -189,12 +266,23 @@ class IterativeBootstrap[TS, Traits]:
         # Defensive copy — caller may pass a sequence that mutates.
         self._instruments: list[BootstrapHelper[TS]] = list(instruments)
         self._traits: Traits = traits
-        self._accuracy: float = accuracy
+        self._accuracy: float | None = accuracy
+        self._min_value: float | None = min_value
+        self._max_value: float | None = max_value
+        self._max_attempts: int = max_attempts
+        self._max_factor: float = max_factor
+        self._min_factor: float = min_factor
+        self._dont_throw: bool = dont_throw
+        self._dont_throw_steps: int = dont_throw_steps
+        self._first_solver: Brent = Brent()
+        self._first_solver.set_max_evaluations(max_evaluations)
+        self._solver: FiniteDifferenceNewtonSafe = FiniteDifferenceNewtonSafe()
+        self._solver.set_max_evaluations(max_evaluations)
         self._initialized: bool = False
         self._valid_curve: bool = False
         # C++ parity: ``loopRequired_(Interpolator::global)``. An interpolator
         # that does not say whether it is global counts as such.
-        self._loop_required: bool = getattr(getattr(curve, "_interpolator", None), "global_", True)
+        self._loop_required: bool = _of_interpolator(getattr(curve, "_interpolator", None), "global_", True)
         # C++ parity: ``firstAliveHelper_`` / ``alive_``
         # (iterativebootstrap.hpp:118). Filled in by ``_initialize``.
         self._first_alive_helper: int = 0
@@ -223,6 +311,11 @@ class IterativeBootstrap[TS, Traits]:
             first_alive += 1
         self._first_alive_helper = first_alive
         self._alive = n - first_alive
+        required: int = _of_interpolator(getattr(curve, "_interpolator", None), "required_points", 2)
+        qassert.require(
+            self._alive >= required - 1,
+            f"not enough alive instruments: {self._alive} provided, {required - 1} required",
+        )
 
         dates: list[Date] = [first_date]
         times: list[float] = [curve.time_from_reference(first_date)]
@@ -299,6 +392,7 @@ class IterativeBootstrap[TS, Traits]:
             self._initialize(curve, traits)
         alive = self._alive
         first_alive = self._first_alive_helper
+        accuracy: float = curve.accuracy() if self._accuracy is None else self._accuracy
 
         # C++ parity: iterativebootstrap.hpp:234-245.
         for j in range(first_alive, len(self._instruments)):
@@ -312,8 +406,6 @@ class IterativeBootstrap[TS, Traits]:
 
         # C++ parity: iterativebootstrap.hpp:257-387.
         max_iterations = traits.max_iterations() - 1
-        first_solver = Brent()
-        solver = FiniteDifferenceNewtonSafe()
         # There might be a valid curve state to use as guess.
         valid_data = self._valid_curve
         iteration = 0
@@ -322,60 +414,11 @@ class IterativeBootstrap[TS, Traits]:
             previous_data = list(curve.data_live()) if self._loop_required and valid_data else []
 
             for i in range(1, alive + 1):
-                helper = self._instruments[first_alive + i - 1]
-
-                # Bracket first: C++ takes min/max BEFORE the guess
-                # (iterativebootstrap.hpp:274-280) so the guess can be
-                # clamped into it.
-                min_v = traits.min_value_after(i, curve, valid_data, first_alive)
-                max_v = traits.max_value_after(i, curve, valid_data, first_alive)
-                guess = traits.guess(i, curve, valid_data, first_alive)
-
-                # C++ parity: iterativebootstrap.hpp:289-293 — a guess outside
-                # the bracket is pulled a FIFTH of the way in, not recentred.
-                if guess >= max_v:
-                    guess = max_v - (max_v - min_v) / 5.0
-                elif guess <= min_v:
-                    guess = min_v + (max_v - min_v) / 5.0
-
-                # First pass: extend interpolation one node at a time so
-                # extrapolation never reaches an unsolved pillar. The extent
-                # stays at ``i`` for the whole of this pillar's root-find —
-                # C++ only calls ``interpolation_.update()`` inside ``error``
-                # (iterativebootstrap.hpp:296-317).
-                extent = alive if valid_data else i
-                if not valid_data:
-                    curve.refresh_interpolation_through(extent)
-
-                def error_fn(
-                    x: float,
-                    i: int = i,
-                    h: BootstrapHelper[TS] = helper,
-                    c: Any = curve,
-                    t: Any = traits,
-                    up_to: int = extent,
-                ) -> float:
-                    # Live mutation — ``data_live`` returns the curve's
-                    # internal ``_data`` list, not a defensive copy.
-                    t.update_guess(c.data_live(), x, i)
-                    c.refresh_interpolation_through(up_to)
-                    return h.quote_error()
-
-                try:
-                    (solver if valid_data else first_solver).solve(
-                        error_fn, self._accuracy, guess, min_v, max_v
-                    )
-                except (LibraryException, ArithmeticError, ValueError) as e:
-                    if self._valid_curve:
-                        # The previous solution might have been a bad guess.
-                        self._valid_curve = self._initialized = False
-                        self.calculate()
-                        return
-                    raise LibraryException(
-                        f"{ordinal(iteration + 1)} iteration: failed at {ordinal(i)} alive "
-                        f"instrument, pillar {helper.pillar_date()}, maturity {helper.maturity_date()}, "
-                        f"reference date {traits.initial_date(curve)}: {e}"
-                    ) from e
+                if not self._solve(curve, traits, iteration, i, accuracy, valid_data):
+                    # The previous solution might have been a bad guess.
+                    self._valid_curve = self._initialized = False
+                    self.calculate()
+                    return
 
             if not self._loop_required:
                 break
@@ -383,22 +426,96 @@ class IterativeBootstrap[TS, Traits]:
             if valid_data:
                 data = curve.data_live()
                 change = max(abs(data[i] - previous_data[i]) for i in range(1, alive + 1))
-                if change <= self._accuracy:
+                if change <= accuracy:
                     break
-            qassert.require(
-                iteration != max_iterations,
-                f"convergence not reached after {iteration} iterations; last improvement "
-                f"{change}, required accuracy {self._accuracy}",
-            )
+            if iteration == max_iterations:
+                if self._dont_throw:
+                    break
+                qassert.fail(
+                    f"convergence not reached after {iteration} iterations; last improvement "
+                    f"{change:g}, required accuracy {accuracy:g}"
+                )
             valid_data = True
             iteration += 1
 
         self._valid_curve = True
 
+    def _solve(
+        self, curve: Any, traits: Any, iteration: int, i: int, accuracy: float, valid_data: bool
+    ) -> bool:
+        """Find the value of node ``i``; False if that failed with the last solution as a guess.
+
+        The data keep the last value tried, which is not always the one the solver returns.
+
+        # C++ parity: iterativebootstrap.hpp:262-363.
+        """
+        first_alive = self._first_alive_helper
+        helper = self._instruments[first_alive + i - 1]
+        # First pass: extend the interpolation one node at a time so that
+        # extrapolation never reaches an unsolved pillar.
+        extent = self._alive if valid_data else i
+
+        def error(x: float) -> float:
+            # ``data_live`` is the list of the curve itself, not a copy.
+            traits.update_guess(curve.data_live(), x, i)
+            curve.refresh_interpolation_through(extent)
+            return helper.quote_error()
+
+        low, high = self._min_value, self._max_value
+        if low is None:
+            low = traits.min_value_after(i, curve, valid_data, first_alive)
+        if high is None:
+            high = traits.max_value_after(i, curve, valid_data, first_alive)
+        attempt = 1
+        while True:
+            guess = traits.guess(i, curve, valid_data, first_alive)
+            # A guess outside of the bounds is pulled in by a FIFTH of their distance, not recentred.
+            if guess >= high:
+                guess = high - (high - low) / 5.0
+            elif guess <= low:
+                guess = low + (high - low) / 5.0
+            try:
+                (self._solver if valid_data else self._first_solver).solve(error, accuracy, guess, low, high)
+                return True
+            except (LibraryException, ArithmeticError, ValueError) as e:
+                if self._valid_curve:
+                    return False
+                if attempt < self._max_attempts:
+                    # A negative minimum grows, a positive one shrinks towards 0; the maximum does the opposite.
+                    low = low * self._min_factor if low < 0.0 else low / self._min_factor
+                    high = high * self._max_factor if high > 0.0 else high / self._max_factor
+                    attempt += 1
+                    continue
+                if not self._dont_throw:
+                    raise LibraryException(
+                        f"{ordinal(iteration + 1)} iteration: failed at {ordinal(i)} alive "
+                        f"instrument, pillar {helper.pillar_date()}, maturity {helper.maturity_date()}, "
+                        f"reference date {traits.initial_date(curve)}: {e}"
+                    ) from e
+            curve.data_live()[i] = self._smallest_error(error, low, high)
+            curve.refresh_interpolation_through(extent)
+            return True
+
+    def _smallest_error(self, error: Callable[[float], float], low: float, high: float) -> float:
+        """# C++ parity: ``detail::dontThrowFallback`` (iterativebootstrap.hpp:40-75)."""
+        qassert.require(low < high, "Expected xMin to be less than xMax")
+        step = (high - low) / self._dont_throw_steps
+        x = result = low
+        smallest = abs(error(x))
+        for _ in range(self._dont_throw_steps):
+            x += step
+            size = abs(error(x))
+            if size < smallest:
+                result, smallest = x, size
+        return result
+
 
 __all__ = [
     "BootstrapCurveProtocol",
+    "BootstrapFactory",
     "BootstrapTraitsProtocol",
+    "Bootstrapper",
     "IterativeBootstrap",
     "TransformingBootstrapTraitsProtocol",
+    "interpolate_nodes",
 ]

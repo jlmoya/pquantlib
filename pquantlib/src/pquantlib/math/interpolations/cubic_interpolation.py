@@ -61,6 +61,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close
+from pquantlib.math.ieee import divide
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.matrix import Matrix, inverse, matrix_product
 
@@ -146,7 +147,7 @@ def _solve_tridiagonal(
     bet = diagonal[0]
     qassert.require(
         not close(bet, 0.0),
-        f"diagonal's first element ({bet}) cannot be close to zero",
+        f"diagonal's first element ({bet:g}) cannot be close to zero",
     )
     result[0] = rhs[0] / bet
     for j in range(1, n):
@@ -624,7 +625,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                 if s[i - 1] * s[i] < 0.0:
                     tmp[i] = 0.0
                 else:
-                    tmp[i] = 2.0 / (1.0 / s[i - 1] + 1.0 / s[i])
+                    tmp[i] = divide(2.0, divide(1.0, s[i - 1]) + divide(1.0, s[i]))
             tmp[0] = (3.0 * s[0] - tmp[1]) / 2.0
             tmp[n - 1] = (3.0 * s[n - 2] - tmp[n - 2]) / 2.0
         elif self._da == DerivativeApprox.Harmonic:

@@ -6,12 +6,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.termstructures.bootstrap.iterative_bootstrap import BootstrapFactory
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
-from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import InterpolationFactory
 from pquantlib.termstructures.inflation.piecewise_inflation_curve import PiecewiseInflationCurve
 from pquantlib.termstructures.inflation.seasonality import Seasonality
 from pquantlib.termstructures.inflation.zero_inflation_term_structure import ZeroInflationTermStructure
@@ -41,9 +42,9 @@ class PiecewiseZeroInflationCurve(PiecewiseInflationCurve[ZeroInflationTermStruc
         instruments: Sequence[BootstrapHelper[ZeroInflationTermStructure]],
         seasonality: Seasonality | None = None,
         accuracy: float = 1.0e-14,
-        interpolator: InterpolationFactory = LinearInterpolation,
+        interpolator: Any = LinearInterpolation,
         *,
-        bootstrap: GlobalBootstrap | None = None,
+        bootstrap: GlobalBootstrap | BootstrapFactory | None = None,
     ) -> None:
         ZeroInflationTermStructure.__init__(
             self,

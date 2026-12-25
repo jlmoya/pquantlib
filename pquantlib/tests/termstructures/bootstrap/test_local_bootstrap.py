@@ -62,6 +62,9 @@ class _FakeCurve:
     def reference_date(self) -> Date:
         return self._today
 
+    def accuracy(self) -> float:
+        return 1e-12
+
     def base_date(self) -> Date:
         return self._dates[0] if self._dates else self._today
 

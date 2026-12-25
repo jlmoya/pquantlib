@@ -75,7 +75,7 @@ def _helpers(case: dict[str, Any]) -> list[BootstrapHelper[Any]]:
     return [*deposits, *swaps]
 
 
-def _curve(case: dict[str, Any]) -> PiecewiseYieldCurve:
+def _curve(case: dict[str, Any], *, accuracy_of_curve: float | None = None) -> PiecewiseYieldCurve:
     return PiecewiseYieldCurve(
         ForwardRate,
         _TODAY,
@@ -84,11 +84,12 @@ def _curve(case: dict[str, Any]) -> PiecewiseYieldCurve:
         interpolator=ConvexMonotone(
             case["quadraticity"], case["monotonicity"], case["force_positive_interpolation"]
         ),
+        accuracy=1e-12 if accuracy_of_curve is None else accuracy_of_curve,
         bootstrap=partial(
             LocalBootstrap,
             localisation=case["localisation"],
             force_positive=case["force_positive"],
-            accuracy=case["accuracy"],
+            accuracy=case["accuracy"] if accuracy_of_curve is None else None,
         ),
     )
 
@@ -119,3 +120,12 @@ def test_local_bootstrap(case: dict[str, Any]) -> None:
         tolerance.tight(curve.discount(t, beyond), case["discounts"][i], reason=reason)
         zero = curve.zero_rate(t, Compounding.Continuous, extrapolate=beyond)
         tolerance.tight(zero.rate(), case["zeros"][i], reason=reason)
+
+
+@pytest.mark.parametrize(
+    "case", [c for c in _REF["cases"] if c["accuracy"] is not None and "data" in c], ids=lambda c: c["name"]
+)
+def test_without_its_own_accuracy_it_takes_that_of_the_curve(case: dict[str, Any]) -> None:
+    curve = _curve(case, accuracy_of_curve=case["accuracy"])
+    for actual, expected in zip(curve.data(), case["data"], strict=True):
+        tolerance.tight(actual, expected)

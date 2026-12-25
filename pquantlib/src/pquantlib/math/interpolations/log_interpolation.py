@@ -94,7 +94,7 @@ class LogInterpolation(Interpolation):
         log_y = np.empty(int(ys.shape[0]), dtype=np.float64)
         for i in range(int(ys.shape[0])):
             yi = float(ys[i])
-            qassert.require(yi > 0.0, f"invalid value ({yi}) at index {i}")
+            qassert.require(yi > 0.0, f"invalid value ({yi:g}) at index {i}")
             log_y[i] = math.log(yi)
         self._log_y = log_y
         self._inner = self._factory.interpolate(self._xs, log_y)

@@ -38,9 +38,6 @@ from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
-# C++ ``PiecewiseYieldCurve::accuracy_``, the accuracy of a bootstrap without its own.
-_CURVE_ACCURACY: float = 1.0e-12
-
 
 class LocalInterpolator(Protocol):
     """An interpolation that can grow by one node at a time."""
@@ -79,7 +76,7 @@ class LocalBootstrap[TS, Traits]:
         traits: see :class:`BootstrapTraitsProtocol`.
         localisation: the number of helpers fitted together.
         force_positive: keep the values of the curve positive.
-        accuracy: tolerance of the optimizer; 1e-12, as in ``PiecewiseYieldCurve``, if None.
+        accuracy: tolerance of the optimizer; that of the curve if None.
     """
 
     def __init__(
@@ -111,7 +108,7 @@ class LocalBootstrap[TS, Traits]:
         self._traits: Traits = traits
         self._localisation: int = localisation
         self._force_positive: bool = force_positive
-        self._accuracy: float = accuracy if accuracy is not None else _CURVE_ACCURACY
+        self._accuracy: float | None = accuracy
 
     def calculate(self) -> None:
         """Fit the curve.
@@ -132,8 +129,9 @@ class LocalBootstrap[TS, Traits]:
         times = [curve.time_from_reference(d) for d in dates]
         curve.bootstrap_install_grid(dates, times, [traits.initial_value(curve)] * (n + 1))
 
-        solver = LevenbergMarquardt(self._accuracy, self._accuracy, self._accuracy)
-        end_criteria = EndCriteria(100, 10, 0.0, self._accuracy, 0.0)
+        accuracy: float = curve.accuracy() if self._accuracy is None else self._accuracy
+        solver = LevenbergMarquardt(accuracy, accuracy, accuracy)
+        end_criteria = EndCriteria(100, 10, 0.0, accuracy, 0.0)
         constraint = PositiveConstraint() if self._force_positive else NoConstraint()
 
         localisation = self._localisation
@@ -164,7 +162,7 @@ class LocalBootstrap[TS, Traits]:
                     helper=instruments[i],
                     last_residual=float(np.max(np.abs(errors(problem.current_value)))),
                     curve=self._curve,
-                    accuracy=self._accuracy,
+                    accuracy=accuracy,
                 )
 
     def _check_instruments(self) -> None:

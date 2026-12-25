@@ -22,13 +22,14 @@ The C++ ``Bootstrap`` template parameter is the ``bootstrap`` argument: nothing 
 ``IterativeBootstrap``, a :class:`~pquantlib.termstructures.global_bootstrap.GlobalBootstrap`,
 or a callable that makes the bootstrapper from the curve, its helpers and its traits.
 Such a callable is :class:`LocalBootstrap` itself for its defaults, or for example
-``functools.partial(LocalBootstrap, localisation=3)``.
+``functools.partial(LocalBootstrap, localisation=3)`` or
+``functools.partial(IterativeBootstrap, max_attempts=5)``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 
@@ -40,7 +41,12 @@ from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.bootstrap.iterative_bootstrap import IterativeBootstrap
+from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
+    BootstrapFactory,
+    Bootstrapper,
+    IterativeBootstrap,
+    interpolate_nodes,
+)
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap, MultiCurveBootstrapContributor
 from pquantlib.termstructures.multi_curve import MultiCurveBootstrapProvider
@@ -67,15 +73,6 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
 InterpolationFactory = Callable[[Array, Array], Interpolation]
-
-
-class Bootstrapper(Protocol):
-    """What makes the nodes of the curve, e.g. an :class:`IterativeBootstrap`."""
-
-    def calculate(self) -> None: ...
-
-
-BootstrapFactory = Callable[["PiecewiseYieldCurve", Sequence[BootstrapHelper[Any]], Any], Bootstrapper]
 
 
 def _instantiate_traits(traits: Any) -> Any:
@@ -107,7 +104,7 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
       and :class:`LogLinearInterpolation` for ``Discount``. Pass an
       explicit factory to override (e.g. a CubicNaturalSpline from
       L9-A).
-    - ``accuracy``: Brent inner tolerance of the iterative bootstrap.
+    - ``accuracy``: of the bootstrap, unless that has its own.
       Default ``1e-12``.
     - ``jumps`` / ``jump_dates``: factors on the discount factors after
       these dates.
@@ -176,11 +173,7 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
             self._bootstrap = bootstrap
             bootstrap.setup(self)
         else:
-            self._bootstrap = (
-                IterativeBootstrap(self, self._instruments, self._traits, accuracy)
-                if bootstrap is None
-                else bootstrap(self, self._instruments, self._traits)
-            )
+            self._bootstrap = (bootstrap or IterativeBootstrap)(self, self._instruments, self._traits)
             for helper in self._instruments:
                 helper.register_with(self)
 
@@ -189,6 +182,10 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
     def set_max_date(self, d: Date) -> None:
         """C++ parity: ``ts_->maxDate_ = maxDate`` (iterativebootstrap.hpp:209)."""
         self._max_date = d
+
+    def accuracy(self) -> float:
+        """C++ ``accuracy_``."""
+        return self._accuracy
 
     def base_date(self) -> Date:
         # The earliest date on the bootstrap grid is the reference date.
@@ -236,11 +233,8 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
         """
         u: Any = self._underlying
         assert u is not None
-        partial_t = u._times[: up_to + 1]
-        partial_d = u._data[: up_to + 1]
-        u._interpolation = self._interpolator(
-            np.asarray(partial_t, dtype=np.float64),
-            np.asarray(partial_d, dtype=np.float64),
+        u._interpolation = interpolate_nodes(
+            self._interpolator, u._times[: up_to + 1], u._data[: up_to + 1]
         )
 
     def bootstrap_install_grid(

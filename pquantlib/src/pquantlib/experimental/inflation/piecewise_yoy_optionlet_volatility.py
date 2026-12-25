@@ -19,18 +19,21 @@ calls through.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
-import numpy as np
-
-from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.inflation.yoy_inflation_optionlet_volatility_structure2 import (
     InterpolatedYoYOptionletVolatilityCurve,
-    Interpolation1DFactory,
 )
 from pquantlib.experimental.inflation.yoy_optionlet_helpers import YoYOptionletHelper
 from pquantlib.math.interpolations.linear import LinearInterpolation
-from pquantlib.termstructures.bootstrap.iterative_bootstrap import IterativeBootstrap
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
+    BootstrapFactory,
+    Bootstrapper,
+    IterativeBootstrap,
+    interpolate_nodes,
+)
 from pquantlib.termstructures.volatility.inflation.yoy_optionlet_volatility_surface import (
     YoYOptionletVolatilitySurface,
 )
@@ -92,8 +95,12 @@ class YoYInflationVolatilityTraits:
         return 25
 
 
-class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCurve):
-    """Piecewise (bootstrapped) flat-smile YoY optionlet vol curve."""
+class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCurve, LazyObject):
+    """Piecewise (bootstrapped) flat-smile YoY optionlet vol curve.
+
+    It is bootstrapped when it is needed, and again after a helper, its quote or the evaluation date has changed.
+    ``bootstrap`` makes the bootstrapper, for example ``functools.partial(IterativeBootstrap, max_attempts=5)``.
+    """
 
     def __init__(
         self,
@@ -109,16 +116,12 @@ class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCur
         base_yoy_volatility: float,
         instruments: Sequence[YoYOptionletHelper],
         accuracy: float = 1.0e-12,
-        interpolator: Interpolation1DFactory = LinearInterpolation,
+        interpolator: Any = LinearInterpolation,
+        *,
+        bootstrap: BootstrapFactory | None = None,
     ) -> None:
-        qassert.require(
-            len(instruments) > 0,
-            "no helpers provided to piecewise YoY optionlet vol curve",
-        )
-        # Seed the surface with no data (just the base vol level) — the
-        # bootstrap fills the pillars. This mirrors the data-less
-        # `InterpolatedYoYOptionletVolatilityCurve.for_bootstrap` path
-        # (the C++ piecewise curve uses the protected base constructor).
+        # Only the volatility at the base date is known so far, as with the
+        # protected constructor of the base class in C++.
         YoYOptionletVolatilitySurface.__init__(
             self,
             settlement_days=settlement_days,
@@ -129,20 +132,57 @@ class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCur
             frequency=frequency,
             index_is_interpolated=index_is_interpolated,
         )
-        self._interpolator = interpolator
+        LazyObject.__init__(self)
+        self._interpolator = getattr(interpolator, "interpolate", interpolator)
         self._dates = []
         self._min_strike = min_strike
         self._max_strike = max_strike
         self._times = []
         self._data = []
-        self._nodes = []
-        self._interpolation = None  # type: ignore[assignment]
         self._set_base_level(base_yoy_volatility)
 
         self._instruments: list[YoYOptionletHelper] = list(instruments)
-        self._traits: YoYInflationVolatilityTraits = YoYInflationVolatilityTraits()
         self._accuracy: float = accuracy
-        self._bootstrap()
+        self._bootstrap: Bootstrapper = (bootstrap or IterativeBootstrap)(
+            self, self._instruments, YoYInflationVolatilityTraits()
+        )
+        for helper in self._instruments:
+            helper.register_with(self)
+
+    # -- LazyObject and Observer --------------------------------------------
+
+    def _perform_calculations(self) -> None:
+        self._bootstrap.calculate()
+
+    def update(self) -> None:
+        YoYOptionletVolatilitySurface.update(self)
+        LazyObject.update(self)
+
+    # -- what the bootstrap finds -------------------------------------------
+
+    def base_date(self) -> Date:
+        self.calculate()
+        return super().base_date()
+
+    def max_date(self) -> Date:
+        self.calculate()
+        return super().max_date()
+
+    def times(self) -> list[float]:
+        self.calculate()
+        return super().times()
+
+    def dates(self) -> list[Date]:
+        self.calculate()
+        return super().dates()
+
+    def data(self) -> list[float]:
+        self.calculate()
+        return super().data()
+
+    def nodes(self) -> list[tuple[Date, float]]:
+        self.calculate()
+        return list(zip(self._dates, self._data, strict=True))
 
     # -- IterativeBootstrap curve protocol ---------------------------------
 
@@ -153,11 +193,8 @@ class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCur
         return self._data
 
     def refresh_interpolation_through(self, up_to: int) -> None:
-        partial_times = self._times[: up_to + 1]
-        partial_data = self._data[: up_to + 1]
-        self._interpolation = self._interpolator(
-            np.asarray(partial_times, dtype=np.float64),
-            np.asarray(partial_data, dtype=np.float64),
+        self._interpolation = interpolate_nodes(
+            self._interpolator, self._times[: up_to + 1], self._data[: up_to + 1]
         )
 
     def set_max_date(self, d: Date) -> None:
@@ -175,22 +212,10 @@ class PiecewiseYoYOptionletVolatilityCurve(InterpolatedYoYOptionletVolatilityCur
         self._dates = list(dates)
         self._times = list(times)
         self._data = list(data)
-        self._nodes = list(zip(self._dates, self._data, strict=True))
 
-    # -- bootstrap ---------------------------------------------------------
-
-    def _bootstrap(self) -> None:
-        bootstrapper: IterativeBootstrap[
-            YoYOptionletVolatilitySurface, YoYInflationVolatilityTraits
-        ] = IterativeBootstrap(
-            curve=self,
-            instruments=self._instruments,
-            traits=self._traits,
-            accuracy=self._accuracy,
-        )
-        bootstrapper.calculate()
-        self.refresh_interpolation_through(len(self._data) - 1)
-        self._nodes = list(zip(self._dates, self._data, strict=True))
+    def accuracy(self) -> float:
+        """C++ ``accuracy_``."""
+        return self._accuracy
 
     # -- inspectors --------------------------------------------------------
 

@@ -162,8 +162,8 @@ class TermStructure(Observable, Extrapolator, ABC):
 
     def check_time_range(self, t: float, extrapolate: bool) -> None:
         """Raise unless ``t`` is within the curve's valid time range."""
-        qassert.require(t >= 0.0, f"negative time ({t}) given")
+        qassert.require(t >= 0.0, f"negative time ({t:g}) given")
         qassert.require(
             extrapolate or self.allows_extrapolation() or t <= self.max_time(),
-            f"time ({t}) is past max curve time ({self.max_time()})",
+            f"time ({t:g}) is past max curve time ({self.max_time():g})",
         )
