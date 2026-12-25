@@ -1,41 +1,34 @@
 """Bootstrap helpers for default-probability term structures.
 
-# C++ parity: ql/termstructures/credit/defaultprobabilityhelpers.{hpp,cpp}
-   (v1.42.1).
+# C++ parity: ql/termstructures/credit/defaultprobabilityhelpers.{hpp,cpp} (v1.43).
 
-Provides:
+- ``CdsHelper`` — base class. Builds the schedule from the evaluation date and
+  a credit-default swap on it, priced with the midpoint or the ISDA engine.
+- ``SpreadCdsHelper`` — quotes the running spread.
+- ``UpfrontCdsHelper`` — quotes the upfront, given a running spread.
 
-- ``CdsHelper`` base — wraps a CDS instrument + a discount curve. Builds
-  the schedule + the CDS at construction; ``implied_quote`` re-prices via
-  the configured engine and reads ``fair_spread()`` / ``fair_upfront()``.
-- ``SpreadCdsHelper`` — running-spread-quoted CDS helper.
-- ``UpfrontCdsHelper`` — upfront-quoted CDS helper.
-
-The helpers subclass ``BootstrapHelper[DefaultProbabilityTermStructure]``;
-``set_term_structure`` records the curve being bootstrapped and (re)builds
-the pricing engine bound to it. ``implied_quote()`` re-prices and returns
-either ``fair_spread()`` (Spread variant) or ``fair_upfront()`` (Upfront
-variant).
-
-# C++ parity divergence: the C++ helpers also wire into Settings-driven
-   ``RelativeDateBootstrapHelper`` machinery to re-initialize dates when
-   the global evaluation date moves. The Python port supports a manual
-   ``initialize_dates(evaluation_date)`` plus auto-registration with
-   ``ObservableSettings`` for parity with the existing
-   ``DepositRateHelper``-style relative-date helpers.
+When the evaluation date moves, the dates and the swap follow.
 """
 
 from __future__ import annotations
 
+from abc import abstractmethod
+
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.claim import Claim
 from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwap,
     PricingModel,
     ProtectionSide,
+    cds_maturity,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.credit.isda_cds_engine import (
+    AccrualBias,
+    ForwardsInCouponPeriod,
+    IsdaCdsEngine,
+    NumericalFix,
+)
 from pquantlib.pricingengines.credit.midpoint_cds_engine import MidPointCdsEngine
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
@@ -54,13 +47,14 @@ from pquantlib.time.time_unit import TimeUnit
 
 
 class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
-    """Abstract base for CDS bootstrap helpers.
-
-    Concrete subclasses implement ``implied_quote()`` (reading fair_spread
-    for SpreadCdsHelper or fair_upfront for UpfrontCdsHelper) and supply
-    upfront semantics via ``_reset_engine``.
+    """Base class for CDS bootstrap helpers.
 
     # C++ parity: defaultprobabilityhelpers.hpp:48-128.
+
+    ``settlement_days`` is the number of calendar days from the evaluation date
+    to the start of protection: 1 before the 2009 Big Bang, 0 since then.
+    ``start_date`` fixes the start of the schedule and the date from which the
+    maturity is counted, for example for an off-the-run index.
     """
 
     def __init__(
@@ -99,56 +93,43 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         self._model: PricingModel = model
         self._explicit_start_date: Date | None = start_date
 
-        # Filled by initialize_dates / set_term_structure.
-        self._schedule: Schedule | None = None
         self._swap: CreditDefaultSwap | None = None
-        self._protection_start: Date | None = None
-        self._start_date: Date | None = None
+        self._swap_is_stale: bool = False
 
-        # Eagerly initialize against the current evaluation date.
         self._initialize_dates()
         discount_curve.register_with(self)
 
     def _initialize_dates(self) -> None:
-        """C++ parity: defaultprobabilityhelpers.cpp:75-108.
+        """C++ parity: defaultprobabilityhelpers.cpp:75-108."""
+        self._evaluation_date: Date = ObservableSettings().evaluation_date_or_today()
+        self._protection_start: Date = self._evaluation_date + self._settlement_days
 
-        Builds the schedule + the CDS instrument from the current
-        evaluation date. Called both at construction and on Settings-
-        driven evaluation-date moves.
-        """
-        evaluation_date = ObservableSettings().evaluation_date_or_today()
-        protection_start: Date = evaluation_date + self._settlement_days
-        self._protection_start = protection_start
         explicit_start = self._explicit_start_date
-        has_explicit_start = explicit_start is not None and explicit_start != Date()
-        start: Date = (
-            explicit_start if has_explicit_start and explicit_start is not None
-            else protection_start
+        has_start = explicit_start is not None and explicit_start != Date()
+
+        start_date = (
+            explicit_start if has_start and explicit_start is not None else self._protection_start
         )
-        # The CDS-specific rules (CDS / CDS2015 / OldCDS) anchor to CDS IMM
-        # dates via ``cds_maturity``; that's deferred (see L8-B carve-out).
-        # For non-CDS rules, adjust the start date.
-        if self._rule not in (
-            DateGeneration.OldCDS,
-            DateGeneration.CDS,
-            DateGeneration.CDS2015,
-        ):
-            start = self._calendar.adjust(start, self._payment_convention)
-            ref: Date = (
-                explicit_start if has_explicit_start and explicit_start is not None
-                else protection_start
+        if self._rule not in (DateGeneration.CDS, DateGeneration.CDS2015):
+            start_date = self._calendar.adjust(start_date, self._payment_convention)
+
+        if self._rule in (DateGeneration.CDS2015, DateGeneration.CDS, DateGeneration.OldCDS):
+            ref_date = (
+                explicit_start if has_start and explicit_start is not None
+                else self._evaluation_date
             )
+            end_date = cds_maturity(ref_date, self._tenor, self._rule)
         else:
-            # CDS / CDS2015 / OldCDS: cdsMaturity is deferred — fall back
-            # to ref + tenor.
-            ref = (
-                explicit_start if has_explicit_start and explicit_start is not None
-                else evaluation_date
+            ref_date = (
+                explicit_start + self._settlement_days
+                if has_start and explicit_start is not None
+                else self._protection_start
             )
-        end: Date = ref + self._tenor
-        self._schedule = Schedule.from_rule(
-            effective_date=start,
-            termination_date=end,
+            end_date = ref_date + self._tenor
+
+        self._schedule: Schedule = Schedule.from_rule(
+            effective_date=start_date,
+            termination_date=end_date,
             tenor=Period.from_frequency(self._frequency),
             calendar=self._calendar,
             convention=self._payment_convention,
@@ -156,80 +137,93 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
             rule=self._rule,
             end_of_month=False,
         )
-        self._earliest_date = self._schedule.date(0)
+        self._earliest_date = self._schedule.dates[0]
         self._latest_date = self._calendar.adjust(
-            self._schedule.dates[-1], self._payment_convention,
+            self._schedule.dates[-1], self._payment_convention
         )
         if self._model == PricingModel.ISDA:
             self._latest_date = self._latest_date + 1
-        self._start_date = start
 
     def set_term_structure(self, ts: DefaultProbabilityTermStructure) -> None:
-        """C++ parity: defaultprobabilityhelpers.cpp:60-68.
-
-        Records the curve being bootstrapped and rebuilds the engine.
-        """
+        """C++ parity: defaultprobabilityhelpers.cpp:60-68."""
         super().set_term_structure(ts)
-        self._reset_engine(ts)
+        self._reset_engine()
 
-    def _reset_engine(self, ts: DefaultProbabilityTermStructure) -> None:
-        """Rebuild the CDS instrument + bound pricing engine.
+    def update(self) -> None:
+        """C++ parity: defaultprobabilityhelpers.cpp:70-73.
 
-        # C++ parity: SpreadCdsHelper::resetEngine
-        # (defaultprobabilityhelpers.cpp:137-157). UpfrontCdsHelper has its
-        # own override taking the upfront cash settlement date into account.
+        C++ builds a new swap here. A discount curve that bootstraps notifies at
+        every step in this port, so the swap is only marked, and built on demand.
         """
-        assert self._schedule is not None
-        assert self._protection_start is not None
-        # 100 notional / 1% running spread are conventional; the actual
-        # quote is read via ``implied_quote()`` and isn't dependent on
-        # them.
-        self._swap = CreditDefaultSwap(
-            ProtectionSide.Buyer, 100.0, 0.01, self._schedule,
-            self._payment_convention, self._day_counter,
-            self._settles_accrual, self._pays_at_default_time,
-            self._protection_start, claim=self._make_claim(),
-            last_period_day_counter=self._last_period_day_counter,
-            rebates_accrual=self._rebates_accrual,
-            trade_date=ObservableSettings().evaluation_date_or_today(),
-        )
-        # Midpoint engine for both Midpoint + ISDA models in this stage
-        # (ISDA engine deferred — see L8-B carve-out).
-        self._swap.set_pricing_engine(
-            MidPointCdsEngine(ts, self._recovery_rate, self._discount_curve),
-        )
+        super().update()
+        self._swap_is_stale = True
 
-    def _make_claim(self) -> Claim | None:
-        """Subclass hook for non-default claims (deferred — returns None)."""
-        return None
+    @abstractmethod
+    def _make_swap(self) -> CreditDefaultSwap:
+        """The swap that the quote refers to, without a pricing engine."""
+
+    def _reset_engine(self) -> None:
+        """Build the swap and its engine.
+
+        # C++ parity: resetEngine (defaultprobabilityhelpers.cpp:137-157, 195-217).
+        """
+        swap = self._make_swap()
+        # Before set_term_structure there is no curve to price with. C++ sets an
+        # engine with an empty handle; here the swap goes without an engine.
+        if self._term_structure is not None:
+            swap.set_pricing_engine(self._make_engine(self._term_structure))
+        self._swap = swap
+        self._swap_is_stale = False
+
+    def _make_engine(
+        self, probability: DefaultProbabilityTermStructure
+    ) -> IsdaCdsEngine | MidPointCdsEngine:
+        if self._model == PricingModel.ISDA:
+            return IsdaCdsEngine(
+                probability, self._recovery_rate, self._discount_curve, False,
+                NumericalFix.Taylor, AccrualBias.HalfDayBias, ForwardsInCouponPeriod.Piecewise,
+            )
+        if self._model == PricingModel.Midpoint:
+            return MidPointCdsEngine(probability, self._recovery_rate, self._discount_curve)
+        qassert.fail(f"unknown CDS pricing model: {self._model}")
 
     def swap(self) -> CreditDefaultSwap | None:
+        """The swap, ``None`` until a term structure is set."""
+        if self._swap_is_stale:
+            self._reset_engine()
         return self._swap
+
+    def _recalculated_swap(self) -> CreditDefaultSwap:
+        # The curve under construction may change without notifying the swap.
+        swap = self.swap()
+        if swap is None:
+            qassert.fail("term structure not set")
+        swap.recalculate()
+        return swap
 
 
 class SpreadCdsHelper(CdsHelper):
     """Spread-quoted CDS bootstrap helper.
 
-    # C++ parity: defaultprobabilityhelpers.cpp:110-130.
+    # C++ parity: defaultprobabilityhelpers.cpp:110-157.
     """
 
     def implied_quote(self) -> float:
-        qassert.require(
-            self._swap is not None,
-            "SpreadCdsHelper: set_term_structure must be called before implied_quote",
+        return self._recalculated_swap().fair_spread()
+
+    def _make_swap(self) -> CreditDefaultSwap:
+        return CreditDefaultSwap(
+            ProtectionSide.Buyer, 100.0, 0.01, self._schedule, self._payment_convention,
+            self._day_counter, self._settles_accrual, self._pays_at_default_time,
+            self._protection_start, None, self._last_period_day_counter, self._rebates_accrual,
+            self._evaluation_date,
         )
-        assert self._swap is not None
-        return self._swap.fair_spread()
 
 
 class UpfrontCdsHelper(CdsHelper):
-    """Upfront-quoted CDS bootstrap helper.
+    """Upfront-quoted CDS bootstrap helper; the upfront is a fraction of the notional.
 
     # C++ parity: defaultprobabilityhelpers.cpp:159-225.
-
-    The upfront is quoted in fractional units (e.g. 0.05 == 5% upfront on
-    notional). The helper stores the running spread that accompanies the
-    upfront quote and re-prices the CDS with a midpoint engine.
     """
 
     def __init__(
@@ -253,54 +247,40 @@ class UpfrontCdsHelper(CdsHelper):
         rebates_accrual: bool = True,
         model: PricingModel = PricingModel.Midpoint,
     ) -> None:
+        # The base constructor calls _initialize_dates, which needs these.
+        self._upfront_settlement_days: int = upfront_settlement_days
+        self._running_spread: float = running_spread
         super().__init__(
             upfront, tenor, settlement_days, calendar, frequency,
             payment_convention, rule, day_counter, recovery_rate,
             discount_curve, settles_accrual, pays_at_default_time,
             start_date, last_period_day_counter, rebates_accrual, model,
         )
-        self._upfront_settlement_days: int = upfront_settlement_days
-        self._running_spread: float = running_spread
-        # Rebuild the swap with explicit upfront semantics.
-        self._upfront_date = self._compute_upfront_date()
 
-    def _compute_upfront_date(self) -> Date:
-        return self._calendar.advance(
-            ObservableSettings().evaluation_date_or_today(),
-            self._upfront_settlement_days,
-            TimeUnit.Days,
+    def _initialize_dates(self) -> None:
+        super()._initialize_dates()
+        self._upfront_date: Date = self._calendar.advance(
+            self._evaluation_date, self._upfront_settlement_days, TimeUnit.Days,
             self._payment_convention,
         )
 
-    def _reset_engine(self, ts: DefaultProbabilityTermStructure) -> None:
-        """Rebuild a CDS with explicit upfront flow.
-
-        # C++ parity: UpfrontCdsHelper::resetEngine
-        # (defaultprobabilityhelpers.cpp:195-217).
-        """
-        assert self._schedule is not None
-        assert self._protection_start is not None
-        upfront_date = self._compute_upfront_date()
-        self._swap = CreditDefaultSwap.with_upfront(
-            ProtectionSide.Buyer, 100.0, 0.01, self._running_spread,
-            self._schedule, self._payment_convention, self._day_counter,
-            self._settles_accrual, self._pays_at_default_time,
-            self._protection_start, upfront_date=upfront_date,
-            last_period_day_counter=self._last_period_day_counter,
-            rebates_accrual=self._rebates_accrual,
-            trade_date=ObservableSettings().evaluation_date_or_today(),
-        )
-        self._swap.set_pricing_engine(
-            MidPointCdsEngine(ts, self._recovery_rate, self._discount_curve),
-        )
-
     def implied_quote(self) -> float:
-        qassert.require(
-            self._swap is not None,
-            "UpfrontCdsHelper: set_term_structure must be called before implied_quote",
+        # The upfront may be paid on the evaluation date; it still counts.
+        settings = ObservableSettings()
+        saved = settings.include_todays_cash_flows
+        settings.include_todays_cash_flows = True
+        try:
+            return self._recalculated_swap().fair_upfront()
+        finally:
+            settings.include_todays_cash_flows = saved
+
+    def _make_swap(self) -> CreditDefaultSwap:
+        return CreditDefaultSwap.with_upfront(
+            ProtectionSide.Buyer, 100.0, 0.01, self._running_spread, self._schedule,
+            self._payment_convention, self._day_counter, self._settles_accrual,
+            self._pays_at_default_time, self._protection_start, self._upfront_date, None,
+            self._last_period_day_counter, self._rebates_accrual, self._evaluation_date,
         )
-        assert self._swap is not None
-        return self._swap.fair_upfront()
 
 
 __all__ = ["CdsHelper", "SpreadCdsHelper", "UpfrontCdsHelper"]
