@@ -16,15 +16,8 @@ C++ design:
 * ``SpreadBasketPayoff`` — 2-asset spread, accumulate = ``a[0] - a[1]``.
 * ``BasketOption`` — wraps a ``BasketPayoff`` + ``Exercise``.
 
-The Python port simplifies:
-
-* ``MultiAssetOption`` is not a separate class — the Python
-  ``BasketOption`` inherits directly from ``Option``. Its results
-  carrier does mirror ``MultiAssetOption::results`` (``Instrument::results``
-  + ``Greeks``), because ``Fd2dBlackScholesVanillaEngine`` fills
-  ``delta``, ``gamma`` and ``theta`` there. Analytic basket engines fill
-  ``value`` only, so the Greek accessors raise the C++ "delta not
-  provided" style error unless an engine supplied them.
+Most basket engines fill ``value`` only; the Greeks then raise "delta not
+provided" and the like, as in C++.
 """
 
 from __future__ import annotations

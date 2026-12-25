@@ -65,10 +65,8 @@ class AmericanPathPricer(EarlyExercisePathPricer[Path, float]):
     exercise value at any time is ``payoff(path[t] * scaling)`` (the
     rescaling factor improves numerical stability of the regression).
 
-    The C++ constructor restricts ``polynomialType`` to
-    ``Monomial / Laguerre / Hermite / Hyperbolic / Chebyshev2nd`` —
-    we mirror this check and additionally guard against the four C++
-    types not yet ported (Hyperbolic / Legendre / Chebyshev).
+    The constructor takes the polynomials ``Monomial``, ``Laguerre``,
+    ``Hermite``, ``Hyperbolic`` and ``Chebyshev2nd`` only, as in C++.
     """
 
     __slots__ = ("_basis", "_payoff", "_scaling")

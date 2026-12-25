@@ -26,8 +26,6 @@ Both partial-time variants are strictly cheaper than the corresponding
 full-window lookback, and both collapse onto it in the degenerate corner
 (``lambda_ == 1`` with the window running to expiry, respectively a
 window starting at inception).
-
-Discrete-monitoring lookbacks remain deferred.
 """
 
 from __future__ import annotations

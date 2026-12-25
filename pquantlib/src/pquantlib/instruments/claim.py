@@ -31,9 +31,7 @@ class Claim(Observable, ABC):
     default date given the notional and recovery rate.
 
     # C++ parity: ql/instruments/claim.hpp — base class is Observable +
-    # Observer. We inherit only Observable; Observer ``update`` is a
-    # no-op for the standalone Claim hierarchy and concrete
-    # ``FaceValueAccrualClaim`` (deferred) would re-add it.
+    # Observer. ``update`` is all an observer needs in this port.
     """
 
     @abstractmethod

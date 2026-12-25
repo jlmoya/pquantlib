@@ -1,5 +1,5 @@
 """Digital (binary) option — convenience wrapper over CashOrNothing /
-AssetOrNothing payoffs from L3-A.
+AssetOrNothing payoffs.
 
 # C++ parity: there is no separate ``DigitalOption`` class in C++
 # QuantLib v1.42.1 — binary options are constructed by combining a
@@ -8,10 +8,7 @@ AssetOrNothing payoffs from L3-A.
 # module exports a small ``DigitalOption`` alias for documentation
 # purposes only.
 
-The L5-E carve-out documents that the engine side (analytic binary
-European) is already covered by ``AnalyticEuropeanEngine`` from L3-D
-because the payoff dispatch in ``BlackCalculator`` routes Cash/Asset-
-OrNothing correctly. For American-style binary touches see the
+``AnalyticEuropeanEngine`` prices them. For American-style binary touches see the
 ``AnalyticBinaryBarrierEngine`` (one-touch / no-touch).
 """
 

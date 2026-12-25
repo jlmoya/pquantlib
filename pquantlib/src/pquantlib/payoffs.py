@@ -30,9 +30,7 @@ Concrete payoffs:
 * ``PercentageStrikePayoff(option_type, moneyness)`` — payoff =
   ``price * max(1 - moneyness, 0)`` (Call) used by cliquet ratchet
   options; moneyness expresses strike as a percentage of forward.
-
-C++ ``NullPayoff`` is deferred (rarely used in vanilla path, expanded
-in later phases).
+* ``NullPayoff()`` — a placeholder without any value.
 """
 
 from __future__ import annotations

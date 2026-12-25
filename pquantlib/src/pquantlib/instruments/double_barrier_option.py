@@ -11,10 +11,6 @@ C++ design:
 * ``DoubleBarrierOption`` — one-asset option with a lower and an upper
   barrier. ``rebate`` is paid at expiry if/when the option is knocked
   out (or never knocked in, for KI variants).
-
-C++'s ``impliedVolatility`` helper is deferred — it requires the
-``ImpliedVolatilityHelper`` plumbing carved out in Phase 3 for
-``VanillaOption``.
 """
 
 from __future__ import annotations
