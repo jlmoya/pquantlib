@@ -1,6 +1,8 @@
 """Tests for RandomDefaultLatentModel + RandomLossLatentModel.
 
-Cross-validation: at rho=0 (independence) the MC default-count
+Neither class exists in C++. Every path is compared with the same simulation
+written with the C++ generator, copulas and inverse distributions (reference
+v143/experimental/onefactormodels). The older checks are statistical: at rho=0 (independence) the MC default-count
 distribution should approach the binomial(prob_uniform, n) distribution;
 at high rho the default count distribution concentrates at 0 and n. We
 exercise both regimes with enough MC paths to keep the test stable.
@@ -24,7 +26,13 @@ from pquantlib.experimental.credit.random_loss_latent_model import (
     RandomLossLatentModel,
     constant_recovery_draw,
 )
+from pquantlib.math.distributions.cumulative_normal_distribution import (
+    CumulativeNormalDistribution,
+)
+from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.testing import tolerance
+
+from . import _onefactor_fixture as fixture
 
 # -----------------------------------------------------------------------------
 # RandomDefaultLatentModel
@@ -188,3 +196,47 @@ def test_random_loss_latent_model_deterministic_seed() -> None:
     losses1 = m1.simulate_loss_distribution(p, n_paths=100)
     losses2 = m2.simulate_loss_distribution(p, n_paths=100)
     assert losses1 == losses2
+
+
+# -----------------------------------------------------------------------------
+# Path by path against C++
+# -----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_default_counts_match_cpp(tag: str) -> None:
+    model = RandomDefaultLatentModel(fixture.copula(tag), len(fixture.POOL), fixture.seed(tag))
+    counts = model.simulate_default_counts(fixture.POOL, fixture.PATHS)
+    expected = fixture.REF[f"{tag}_default_counts"]
+    assert counts == expected
+    tolerance.exact(
+        model.prob_at_least_n_events_mc(2, fixture.POOL, fixture.PATHS),
+        sum(1 for c in expected if c >= 2) / fixture.PATHS,
+    )
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_constant_recovery_losses_match_cpp(tag: str) -> None:
+    model = RandomLossLatentModel(
+        fixture.copula(tag),
+        fixture.NOTIONALS,
+        constant_recovery_draw(fixture.RECOVERIES),
+        fixture.seed(tag),
+    )
+    losses = model.simulate_loss_distribution(fixture.POOL, fixture.PATHS)
+    fixture.check(losses, f"{tag}_constant_losses")
+
+
+@pytest.mark.parametrize("tag", fixture.COPULAS)
+def test_random_recovery_losses_match_cpp(tag: str) -> None:
+    phi = CumulativeNormalDistribution()
+
+    def draw(i_name: int, m: float, u_rr: float) -> float:
+        del i_name
+        return phi(0.25 * m + 0.5 * InverseCumulativeNormal.standard_value(u_rr))
+
+    model = RandomLossLatentModel(
+        fixture.copula(tag), fixture.NOTIONALS, draw, fixture.seed(tag)
+    )
+    losses = model.simulate_loss_distribution(fixture.POOL, fixture.PATHS)
+    fixture.check(losses, f"{tag}_random_recovery_losses")

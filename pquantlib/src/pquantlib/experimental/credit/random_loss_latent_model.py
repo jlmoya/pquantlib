@@ -24,6 +24,7 @@ from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
 from pquantlib.experimental.credit.random_default_latent_model import (
     RandomLM,
     Root,
+    factor_inverters,
 )
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
@@ -287,17 +288,16 @@ class RandomLossLatentModel:
         self._copula.calculate()
         rng = MersenneTwisterUniformRng(self._seed)
         thresholds = [self._copula.inverse_cumulative_y(p) for p in probs]
+        inverse_m, inverse_z = factor_inverters(self._copula)
         rho = self._copula.correlation()
         sqrt_rho = float(np.sqrt(rho))
         sqrt_1mr = float(np.sqrt(1.0 - rho))
         losses: list[float] = [0.0] * n_paths
         for path in range(n_paths):
-            u_m = rng.next().value
-            m = self._copula.inverse_cumulative_y(u_m)
+            m = inverse_m(rng.next().value)
             total = 0.0
             for i in range(self._n):
-                u_z = rng.next().value
-                z_i = self._copula.inverse_cumulative_y(u_z)
+                z_i = inverse_z(rng.next().value)
                 y_i = sqrt_rho * m + sqrt_1mr * z_i
                 if y_i < thresholds[i]:
                     u_rr = rng.next().value

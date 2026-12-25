@@ -24,11 +24,18 @@ from typing import TYPE_CHECKING, NamedTuple, Protocol, cast
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
+from pquantlib.experimental.credit.one_factor_copula import (
+    OneFactorCopula,
+    OneFactorGaussianCopula,
+    OneFactorGaussianStudentCopula,
+    OneFactorStudentCopula,
+    OneFactorStudentGaussianCopula,
+)
 from pquantlib.math.beta import incomplete_beta_function
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
+from pquantlib.math.distributions.student_t_distribution import InverseCumulativeStudent
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
@@ -721,6 +728,33 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
 # ---------------------------------------------------------------------------
 
 
+def _unit_student_inverse(n: int) -> Callable[[float], float]:
+    """Inverse distribution of a Student-t variable scaled to unit variance."""
+    inverse = InverseCumulativeStudent(n)
+    scale = math.sqrt((n - 2.0) / n)
+    return lambda u: scale * inverse(u)
+
+
+def factor_inverters(
+    copula: OneFactorCopula,
+) -> tuple[Callable[[float], float], Callable[[float], float]]:
+    """Inverse distributions of the common factor M and of the idiosyncratic Z.
+
+    ``OneFactorCopula`` inverts only the distribution of Y, which is theirs in
+    the Gaussian case alone.
+    """
+    gaussian = InverseCumulativeNormal.standard_value
+    if isinstance(copula, OneFactorGaussianCopula):
+        return gaussian, gaussian
+    if isinstance(copula, OneFactorStudentCopula):
+        return _unit_student_inverse(copula.nm()), _unit_student_inverse(copula.nz())
+    if isinstance(copula, OneFactorGaussianStudentCopula):
+        return gaussian, _unit_student_inverse(copula.nz())
+    if isinstance(copula, OneFactorStudentGaussianCopula):
+        return _unit_student_inverse(copula.nm()), gaussian
+    qassert.fail(f"cannot draw the factors of a {type(copula).__name__}")
+
+
 class RandomDefaultLatentModel:
     """Monte-Carlo default-event sampler.
 
@@ -738,7 +772,7 @@ class RandomDefaultLatentModel:
 
     Each draw selects:
 
-      1. A common factor draw ``m`` from ``F_Y``.
+      1. A common factor draw ``m`` from ``F_M``.
       2. Per-name idiosyncratic draws ``z_i`` from ``F_Z``.
       3. Builds ``y_i = sqrt(rho) m + sqrt(1 - rho) z_i``.
       4. Marks name ``i`` defaulted iff ``y_i < F_Y^-1(p_i)``.
@@ -781,18 +815,16 @@ class RandomDefaultLatentModel:
         rng = MersenneTwisterUniformRng(self._seed)
         # Pre-compute the per-name default thresholds.
         thresholds = [self._copula.inverse_cumulative_y(p) for p in probs]
+        inverse_m, inverse_z = factor_inverters(self._copula)
         rho = self._copula.correlation()
         sqrt_rho = float(np.sqrt(rho))
         sqrt_1mr = float(np.sqrt(1.0 - rho))
         counts: list[int] = [0] * n_paths
         for path in range(n_paths):
-            # Draw uniform for M -> inverse_cumulative_y -> m.
-            u_m = rng.next().value
-            m = self._copula.inverse_cumulative_y(u_m)
+            m = inverse_m(rng.next().value)
             count = 0
             for i in range(self._n):
-                u_z = rng.next().value
-                z_i = self._copula.inverse_cumulative_y(u_z)
+                z_i = inverse_z(rng.next().value)
                 y_i = sqrt_rho * m + sqrt_1mr * z_i
                 if y_i < thresholds[i]:
                     count += 1
@@ -816,4 +848,5 @@ __all__ = [
     "RandomDefaultLatentModel",
     "RandomLM",
     "Root",
+    "factor_inverters",
 ]

@@ -520,6 +520,14 @@ class OneFactorStudentCopula(_TabulatedYCopula):
         self._scale_z: float = float(np.sqrt((nz - 2.0) / nz))
         self._setup_quadrature(post_divisor=self._scale_z)
 
+    def nz(self) -> int:
+        """Degrees of freedom of ``Z``."""
+        return self._nz
+
+    def nm(self) -> int:
+        """Degrees of freedom of ``M``."""
+        return self._nm
+
     def density(self, m: float) -> float:
         # # C++ parity: onefactorstudentcopula.hpp:80-82.
         return self._density(m / self._scale_m) / self._scale_m
@@ -575,6 +583,10 @@ class OneFactorGaussianStudentCopula(_TabulatedYCopula):
         self._scale_z: float = float(np.sqrt((nz - 2.0) / nz))
         self._setup_quadrature(post_divisor=self._scale_z)
 
+    def nz(self) -> int:
+        """Degrees of freedom of ``Z``."""
+        return self._nz
+
     def density(self, m: float) -> float:
         # # C++ parity: onefactorstudentcopula.hpp:134-136.
         return self._density(m)
@@ -628,6 +640,10 @@ class OneFactorStudentGaussianCopula(_TabulatedYCopula):
         # # C++ parity: onefactorstudentcopula.cpp:201.
         self._scale_m: float = float(np.sqrt((nm - 2.0) / nm))
         self._setup_quadrature(post_divisor=None)
+
+    def nm(self) -> int:
+        """Degrees of freedom of ``M``."""
+        return self._nm
 
     def density(self, m: float) -> float:
         # # C++ parity: onefactorstudentcopula.hpp:187-189.
