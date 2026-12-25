@@ -26,6 +26,7 @@ Python port keeps the same lifecycle; ``set_pricing_engine``,
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from typing import Any
 
 from pquantlib import qassert
@@ -57,6 +58,14 @@ class InstrumentResults(PricingEngineResults):
         self.error_estimate = None
         self.valuation_date = Date()
         self.additional_results = {}
+
+
+def deep_update_flows(flows: Iterable[object]) -> None:
+    """Tell each cash flow that its inputs may have changed: C++ calls their ``deepUpdate``."""
+    for flow in flows:
+        update = getattr(flow, "deep_update", None) or getattr(flow, "update", None)
+        if callable(update):
+            update()
 
 
 class Instrument(LazyObject, ABC):

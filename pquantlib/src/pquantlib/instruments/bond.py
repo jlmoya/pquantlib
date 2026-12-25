@@ -44,7 +44,7 @@ from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.simple_cash_flow import AmortizingPayment, Redemption
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -268,14 +268,9 @@ class Bond(Instrument):
     def deep_update(self) -> None:
         """Cascade ``update`` to every cashflow.
 
-        # C++ parity: bond.cpp:356-361. Python observers don't have a
-        # separate ``deep_update`` hook on every Observable, so we emulate
-        # by calling ``update`` on each cashflow that supports it.
+        # C++ parity: bond.cpp:356-361.
         """
-        for cf in self._cashflows:
-            update = getattr(cf, "update", None)
-            if callable(update):
-                update()
+        deep_update_flows(self._cashflows)
         self.update()
 
     # ------------------------------------------------------------------

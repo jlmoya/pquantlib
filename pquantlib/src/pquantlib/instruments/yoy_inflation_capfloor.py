@@ -12,49 +12,31 @@ Three concrete shapes (mirroring C++):
 ``YoYInflationCapFloor`` takes a leg of YoY-inflation cashflows + cap/floor
 strike vectors. Each strike vector is repeated up to leg length if shorter
 (matches C++).
-
-Coupon seam: the YoY leg is typed as ``Sequence[YoYInflationCouponLike]``
-where ``YoYInflationCouponLike`` is a Protocol exposing the methods the
-engine reads. L7-C will provide ``YoYInflationCoupon`` concretes that
-structurally satisfy this Protocol.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from enum import IntEnum
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.cashflows.cash_flows import CashFlows
+from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
+from pquantlib.instruments.cap_floor import check_lengths, repeat_last
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.math import ieee
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import ordinal
+
+if TYPE_CHECKING:
+    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 # Sentinel for "not applicable" cap/floor rates (mirrors CapFloor.NULL_RATE
 # from L4-E). Engines compare against this via math.isnan.
 NULL_RATE: float = float("nan")
-
-
-@runtime_checkable
-class YoYInflationCouponLike(Protocol):
-    """Structural API the YoY cap/floor engine needs from a leg cashflow.
-
-    The L7-C ``YoYInflationCoupon`` will satisfy this Protocol at merge
-    time; until then, tests use a lightweight scaffold (see
-    ``_ScaffoldYoYInflationCoupon`` below).
-    """
-
-    def accrual_start_date(self) -> Date: ...
-    def accrual_end_date(self) -> Date: ...
-    def fixing_date(self) -> Date: ...
-    def date(self) -> Date: ...
-    def accrual_period(self) -> float: ...
-    def nominal(self) -> float: ...
-    def gearing(self) -> float: ...
-    def spread(self) -> float: ...
-    def has_occurred(self, ref_date: Date | None = None) -> bool: ...
-    def register_with(self, observer: object) -> None: ...
 
 
 class YoYInflationCapFloorType(IntEnum):
@@ -66,6 +48,9 @@ class YoYInflationCapFloorType(IntEnum):
     Cap = 0
     Floor = 1
     Collar = 2
+
+    def __str__(self) -> str:
+        return f"YoYInflation{self.name}"
 
 
 class YoYInflationCapFloorArguments(PricingEngineArguments):
@@ -87,38 +72,22 @@ class YoYInflationCapFloorArguments(PricingEngineArguments):
         self.nominals: list[float] = []
 
     def validate(self) -> None:
-        # # C++ parity: YoYInflationCapFloor::arguments::validate
-        # # (inflationcapfloor.cpp:181-212).
-        n = len(self.start_dates)
-        qassert.require(
-            len(self.pay_dates) == n,
-            f"number of start dates ({n}) differs from pay dates ({len(self.pay_dates)})",
-        )
-        qassert.require(
-            len(self.accrual_times) == n,
-            f"number of start dates ({n}) differs from accrual times "
-            f"({len(self.accrual_times)})",
-        )
-        qassert.require(
-            self.type == YoYInflationCapFloorType.Floor or len(self.cap_rates) == n,
-            f"number of start dates ({n}) differs from cap rates ({len(self.cap_rates)})",
-        )
-        qassert.require(
-            self.type == YoYInflationCapFloorType.Cap or len(self.floor_rates) == n,
-            f"number of start dates ({n}) differs from floor rates "
-            f"({len(self.floor_rates)})",
-        )
-        qassert.require(
-            len(self.gearings) == n,
-            f"number of start dates ({n}) differs from gearings ({len(self.gearings)})",
-        )
-        qassert.require(
-            len(self.spreads) == n,
-            f"number of start dates ({n}) differs from spreads ({len(self.spreads)})",
-        )
-        qassert.require(
-            len(self.nominals) == n,
-            f"number of start dates ({n}) differs from nominals ({len(self.nominals)})",
+        # # C++ parity: YoYInflationCapFloor::arguments::validate (inflationcapfloor.cpp:181-212).
+        check_lengths(
+            len(self.start_dates),
+            {
+                "pay dates": len(self.pay_dates),
+                "accrual times": len(self.accrual_times),
+                "cap rates": (
+                    None if self.type == YoYInflationCapFloorType.Floor else len(self.cap_rates)
+                ),
+                "floor rates": (
+                    None if self.type == YoYInflationCapFloorType.Cap else len(self.floor_rates)
+                ),
+                "gearings": len(self.gearings),
+                "spreads": len(self.spreads),
+                "nominals": len(self.nominals),
+            },
         )
 
 
@@ -140,7 +109,7 @@ class YoYInflationCapFloor(Instrument):
     def __init__(
         self,
         type_: YoYInflationCapFloorType,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_leg: Sequence[CashFlow],
         cap_rates: Sequence[float] | None = None,
         floor_rates: Sequence[float] | None = None,
     ) -> None:
@@ -148,20 +117,18 @@ class YoYInflationCapFloor(Instrument):
         # # (inflationcapfloor.cpp:44-67).
         super().__init__()
         self._type: YoYInflationCapFloorType = type_
-        self._yoy_leg: list[YoYInflationCouponLike] = list(yoy_leg)
-        self._cap_rates: list[float] = list(cap_rates) if cap_rates is not None else []
-        self._floor_rates: list[float] = (
-            list(floor_rates) if floor_rates is not None else []
+        self._yoy_leg: list[CashFlow] = list(yoy_leg)
+        n = len(self._yoy_leg)
+        self._cap_rates: list[float] = (
+            list(cap_rates or [])
+            if type_ == YoYInflationCapFloorType.Floor
+            else repeat_last(cap_rates, n, "no cap rates given")
         )
-
-        if type_ in (YoYInflationCapFloorType.Cap, YoYInflationCapFloorType.Collar):
-            qassert.require(len(self._cap_rates) > 0, "no cap rates given")
-            while len(self._cap_rates) < len(self._yoy_leg):
-                self._cap_rates.append(self._cap_rates[-1])
-        if type_ in (YoYInflationCapFloorType.Floor, YoYInflationCapFloorType.Collar):
-            qassert.require(len(self._floor_rates) > 0, "no floor rates given")
-            while len(self._floor_rates) < len(self._yoy_leg):
-                self._floor_rates.append(self._floor_rates[-1])
+        self._floor_rates: list[float] = (
+            list(floor_rates or [])
+            if type_ == YoYInflationCapFloorType.Cap
+            else repeat_last(floor_rates, n, "no floor rates given")
+        )
 
         # # C++ parity: registerWith every leg cashflow.
         for cf in self._yoy_leg:
@@ -171,7 +138,7 @@ class YoYInflationCapFloor(Instrument):
     def from_strikes(
         cls,
         type_: YoYInflationCapFloorType,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_leg: Sequence[CashFlow],
         strikes: Sequence[float],
     ) -> YoYInflationCapFloor:
         """Single-strike-vector constructor (Cap or Floor only).
@@ -203,7 +170,7 @@ class YoYInflationCapFloor(Instrument):
         """
         qassert.require(
             isinstance(args, YoYInflationCapFloorArguments),
-            "wrong argument type (expected YoYInflationCapFloorArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, YoYInflationCapFloorArguments)
 
@@ -220,6 +187,8 @@ class YoYInflationCapFloor(Instrument):
         args.floor_rates = [NULL_RATE] * n
 
         for i, coupon in enumerate(self._yoy_leg):
+            qassert.require(isinstance(coupon, YoYInflationCoupon), "non-YoYInflationCoupon given")
+            assert isinstance(coupon, YoYInflationCoupon)
             args.start_dates[i] = coupon.accrual_start_date()
             args.fixing_dates[i] = coupon.fixing_date()
             args.pay_dates[i] = coupon.date()
@@ -233,12 +202,12 @@ class YoYInflationCapFloor(Instrument):
                 YoYInflationCapFloorType.Cap,
                 YoYInflationCapFloorType.Collar,
             ):
-                args.cap_rates[i] = (self._cap_rates[i] - spread) / gearing
+                args.cap_rates[i] = ieee.divide(self._cap_rates[i] - spread, gearing)
             if self._type in (
                 YoYInflationCapFloorType.Floor,
                 YoYInflationCapFloorType.Collar,
             ):
-                args.floor_rates[i] = (self._floor_rates[i] - spread) / gearing
+                args.floor_rates[i] = ieee.divide(self._floor_rates[i] - spread, gearing)
 
     # --- inspectors ----------------------------------------------------
 
@@ -251,48 +220,39 @@ class YoYInflationCapFloor(Instrument):
     def floor_rates(self) -> list[float]:
         return list(self._floor_rates)
 
-    def yoy_leg(self) -> list[YoYInflationCouponLike]:
+    def yoy_leg(self) -> list[CashFlow]:
         return list(self._yoy_leg)
 
     def start_date(self) -> Date:
-        """Earliest accrual start date in the leg.
+        """The first accrual start date of the leg.
 
         # C++ parity: YoYInflationCapFloor::startDate (inflationcapfloor.cpp:101-103).
         """
-        qassert.require(len(self._yoy_leg) > 0, "empty leg")
-        d: Date | None = None
-        for cf in self._yoy_leg:
-            sd = cf.accrual_start_date()
-            d = sd if d is None else min(d, sd)
-        assert d is not None
-        return d
+        return CashFlows.start_date(self._yoy_leg)
 
     def maturity_date(self) -> Date:
-        """Latest accrual end date in the leg.
+        """The last accrual end date of the leg.
 
-        # C++ parity: YoYInflationCapFloor::maturityDate
-        # (inflationcapfloor.cpp:105-107) delegates to
-        # ``CashFlows::maturityDate``, which takes ``accrualEndDate()`` for a
-        # Coupon. Using the payment date is wrong whenever the payment
-        # adjustment moves it off the accrual end.
+        # C++ parity: YoYInflationCapFloor::maturityDate (inflationcapfloor.cpp:105-107).
         """
-        qassert.require(len(self._yoy_leg) > 0, "empty leg")
-        d: Date | None = None
-        for cf in self._yoy_leg:
-            ed = cf.accrual_end_date()
-            d = ed if d is None else max(d, ed)
-        assert d is not None
-        return d
+        return CashFlows.maturity_date(self._yoy_leg)
 
-    def last_yoy_inflation_coupon(self) -> YoYInflationCouponLike | None:
-        """Last coupon in the leg.
+    def last_yoy_inflation_coupon(self) -> YoYInflationCoupon | None:
+        """The last cash flow if it is a year-on-year inflation coupon.
 
-        # C++ parity: YoYInflationCapFloor::lastYoYInflationCoupon
-        # (inflationcapfloor.cpp:109-115).
+        # C++ parity: YoYInflationCapFloor::lastYoYInflationCoupon (inflationcapfloor.cpp:109-115).
         """
-        if not self._yoy_leg:
-            return None
-        return self._yoy_leg[-1]
+        last = self._yoy_leg[-1] if self._yoy_leg else None
+        return last if isinstance(last, YoYInflationCoupon) else None
+
+    def atm_rate(self, discount_curve: YieldTermStructureProtocol) -> float:
+        """The strike at which the leg is worth the same as a fixed one.
+
+        # C++ parity: YoYInflationCapFloor::atmRate (inflationcapfloor.cpp:214-217).
+        """
+        return CashFlows.atm_rate(
+            self._yoy_leg, discount_curve, False, discount_curve.reference_date()
+        )
 
     def optionlet(self, n: int) -> YoYInflationCapFloor:
         """Return the n-th period as a new YoYInflationCapFloor.
@@ -300,8 +260,8 @@ class YoYInflationCapFloor(Instrument):
         # C++ parity: YoYInflationCapFloor::optionlet (inflationcapfloor.cpp:117-131).
         """
         qassert.require(
-            n < len(self._yoy_leg),
-            f"optionlet {n + 1} does not exist; only {len(self._yoy_leg)}",
+            0 <= n < len(self._yoy_leg),
+            f"{ordinal(n + 1)} optionlet does not exist, only {len(self._yoy_leg)}",
         )
         single = [self._yoy_leg[n]]
         cap: list[float] | None = None
@@ -318,7 +278,7 @@ class YoYInflationCap(YoYInflationCapFloor):
 
     def __init__(
         self,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_leg: Sequence[CashFlow],
         strikes: Sequence[float],
     ) -> None:
         super().__init__(
@@ -334,7 +294,7 @@ class YoYInflationFloor(YoYInflationCapFloor):
 
     def __init__(
         self,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_leg: Sequence[CashFlow],
         strikes: Sequence[float],
     ) -> None:
         super().__init__(
@@ -353,7 +313,7 @@ class YoYInflationCollar(YoYInflationCapFloor):
 
     def __init__(
         self,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_leg: Sequence[CashFlow],
         cap_rates: Sequence[float],
         floor_rates: Sequence[float],
     ) -> None:
@@ -365,17 +325,13 @@ class YoYInflationCollar(YoYInflationCapFloor):
         )
 
 
-# Re-export CashFlow type for convenience (instrument users may construct
-# the leg with mixed CashFlow types).
 __all__ = [
     "NULL_RATE",
-    "CashFlow",
     "YoYInflationCap",
     "YoYInflationCapFloor",
     "YoYInflationCapFloorArguments",
     "YoYInflationCapFloorResults",
     "YoYInflationCapFloorType",
     "YoYInflationCollar",
-    "YoYInflationCouponLike",
     "YoYInflationFloor",
 ]

@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
-from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
 from pquantlib.math.ieee import divide
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
@@ -233,6 +233,15 @@ class Swap(Instrument):
                 if not cf.has_occurred():
                     return False
         return True
+
+    def deep_update(self) -> None:
+        """Tell the cash flows and then the observers of a change.
+
+        # C++ parity: Swap::deepUpdate (swap.cpp:162-169).
+        """
+        for leg in self._legs:
+            deep_update_flows(leg)
+        self.update()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy legs + payer multipliers into the engine's argument carrier.

@@ -26,18 +26,17 @@ Two C++ details worth spelling out, because both are easy to get wrong:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
 from pquantlib.cashflows.yoy_inflation_coupon_pricer import YoYInflationCouponPricer
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
-from pquantlib.instruments.make_cap_floor import atm_rate_of_leg
 from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloor,
     YoYInflationCapFloorType,
-    YoYInflationCouponLike,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -48,8 +47,6 @@ from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.inflation.cpi import InterpolationType
@@ -73,7 +70,7 @@ def yoy_inflation_leg(
     fixing_days: int = 0,
     gearing: float = 1.0,
     spread: float = 0.0,
-) -> list[YoYInflationCouponLike]:
+) -> list[CashFlow]:
     """Build a YoY swaplet leg over ``schedule``.
 
     # C++ parity: ``yoyInflationLeg::operator Leg()`` (yoyinflationcoupon.cpp,
@@ -84,7 +81,7 @@ def yoy_inflation_leg(
     """
     n = schedule.size() - 1
     qassert.require(n > 0, "schedule too short for a YoY leg")
-    leg: list[YoYInflationCouponLike] = []
+    leg: list[CashFlow] = []
     for i in range(n):
         start = schedule.date(i)
         end = schedule.date(i + 1)
@@ -112,11 +109,7 @@ def yoy_inflation_leg(
             ref_period_start=ref_start,
             ref_period_end=ref_end,
         )
-        # YoYInflationCoupon structurally satisfies YoYInflationCouponLike;
-        # the Protocol types register_with(observer: object) (broader) while
-        # the concrete narrows it to Observer — an accepted contravariance
-        # mismatch under pyright, so we cast.
-        leg.append(cast(YoYInflationCouponLike, coupon))
+        leg.append(coupon)
         # C++ parity: with no caps or floors the builder attaches a plain
         # YoYInflationCouponPricer to the whole leg (yoyinflationcoupon.cpp,
         # tail of ``operator Leg()``). Without it ``rate()`` — and therefore
@@ -302,16 +295,11 @@ class MakeYoYInflationCapFloor:
             # ATM on the forecasting curve.
             qassert.require(
                 self._nominal_term_structure is not None,
-                "no strike given: call with_strike or with_atm_strike",
+                "empty Handle cannot be dereferenced",
             )
             assert self._nominal_term_structure is not None
             ts = self._nominal_term_structure
-            strike = atm_rate_of_leg(
-                cast("Sequence[CashFlow]", leg),
-                ts,
-                False,
-                ts.reference_date(),
-            )
+            strike = CashFlows.atm_rate(leg, ts, False, ts.reference_date())
 
         cap_floor = YoYInflationCapFloor.from_strikes(self._cap_floor_type, leg, [strike])
         if self._engine is not None:
