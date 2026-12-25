@@ -1,0 +1,754 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.07148261085810238,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -1.6875577438821125,
+     "premium": 5.320768805549643,
+     "protection": -7.606848919860707,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.058109939908321265,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -0.27763053028967577,
+     "premium": 5.401722519667774,
+     "protection": -6.277875420386401,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 40,
+    "detachment": 0.2,
+    "end": 25,
+    "nominals": [
+     100.0,
+     50.0,
+     75.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": 1,
+    "step": [
+     10,
+     3
+    ],
+    "student": false,
+    "upfront": 0.01
+   },
+   "name": "later start"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.02175339378072146,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -5.7877241162881266,
+     "premium": -8.65187852718429,
+     "protection": 3.764154410896165,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.0259507264565243,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -5.040366097810498,
+     "premium": -8.608089741932627,
+     "protection": 4.467723644122129,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.1,
+    "buckets": 40,
+    "detachment": 0.4,
+    "end": 24,
+    "nominals": [
+     100.0,
+     50.0,
+     75.0
+    ],
+    "premium": 0.05,
+    "seller": false,
+    "start": 0,
+    "step": [
+     10,
+     3
+    ],
+    "student": false,
+    "upfront": 0.01
+   },
+   "name": "start today"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.014165562516080586,
+     "nominal": 250.0,
+     "nominals": [
+      100.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "npv": 3.994569753285088,
+     "premium": 5.5736465168145,
+     "protection": -1.5790767635294118,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.01792129028087269,
+     "nominal": 250.0,
+     "nominals": [
+      100.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "npv": 3.566502881625145,
+     "premium": 5.558987429439182,
+     "protection": -1.9924845478140372,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.1,
+    "buckets": 40,
+    "detachment": 0.4,
+    "end": 15,
+    "nominals": [
+     100.0,
+     50.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -9,
+    "step": [
+     1,
+     2
+    ],
+    "student": false,
+    "upfront": 0.01
+   },
+   "name": "running"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.021944000585881637,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -16.49514149285754,
+     "premium": -29.396816790202884,
+     "protection": 12.901675297345344,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.021943984169235563,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -16.495151694544624,
+     "premium": -29.39681776992921,
+     "protection": 12.901666075384584,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 40,
+    "detachment": 1.0,
+    "end": 15,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": false,
+    "start": -9,
+    "step": [
+     45,
+     0
+    ],
+    "student": false,
+    "upfront": 0.01
+   },
+   "name": "running, bought"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": null,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -9.245936110577484,
+     "premium": 0.0,
+     "protection": -9.245936110577484,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": null,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -8.67257335671853,
+     "premium": 0.0,
+     "protection": -8.67257335671853,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": 12,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.0,
+    "seller": true,
+    "start": 0,
+    "step": [
+     10,
+     3
+    ],
+    "student": false,
+    "upfront": 0.0
+   },
+   "name": "no premium"
+  },
+  {
+   "expected": [
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    },
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": 0,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -24,
+    "step": [
+     10,
+     3
+    ],
+    "student": false,
+    "upfront": 0.0
+   },
+   "name": "last date today"
+  },
+  {
+   "expected": [
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    },
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": -1,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -24,
+    "step": [
+     10,
+     3
+    ],
+    "student": false,
+    "upfront": 0.0
+   },
+   "name": "ended"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.07105058023489408,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -1.642552825253625,
+     "premium": 5.323072263746209,
+     "protection": -7.564147459428785,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.05683211881762238,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -0.14148870661932045,
+     "premium": 5.415677748018152,
+     "protection": -6.155688825066424,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 40,
+    "detachment": 0.2,
+    "end": 25,
+    "nominals": [
+     100.0,
+     50.0,
+     75.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": 1,
+    "step": [
+     10,
+     3
+    ],
+    "student": true,
+    "upfront": 0.01
+   },
+   "name": "later start"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.021495538172609664,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -5.833711958446315,
+     "premium": -8.654280140987336,
+     "protection": 3.72056818254102,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.025400730199180856,
+     "nominal": 300.0,
+     "nominals": [
+      100.0,
+      50.0,
+      75.0,
+      75.0
+     ],
+     "npv": -5.136912349444348,
+     "premium": -8.611866091454592,
+     "protection": 4.374953742010245,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.1,
+    "buckets": 40,
+    "detachment": 0.4,
+    "end": 24,
+    "nominals": [
+     100.0,
+     50.0,
+     75.0
+    ],
+    "premium": 0.05,
+    "seller": false,
+    "start": 0,
+    "step": [
+     10,
+     3
+    ],
+    "student": true,
+    "upfront": 0.01
+   },
+   "name": "start today"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.01394540220830167,
+     "nominal": 250.0,
+     "nominals": [
+      100.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "npv": 4.019525160483868,
+     "premium": 5.5742199423583285,
+     "protection": -1.5546947818744608,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.0176300570458318,
+     "nominal": 250.0,
+     "nominals": [
+      100.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "npv": 3.5991739876261573,
+     "premium": 5.559438261479389,
+     "protection": -1.960264273853232,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.1,
+    "buckets": 40,
+    "detachment": 0.4,
+    "end": 15,
+    "nominals": [
+     100.0,
+     50.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -9,
+    "step": [
+     1,
+     2
+    ],
+    "student": true,
+    "upfront": 0.01
+   },
+   "name": "running"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.022010567237246936,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -16.454066278908797,
+     "premium": -29.39335430335166,
+     "protection": 12.939288024442865,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": 0.02201299534394614,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -16.45312496833,
+     "premium": -29.394222730389668,
+     "protection": 12.94109776205967,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 40,
+    "detachment": 1.0,
+    "end": 15,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": false,
+    "start": -9,
+    "step": [
+     45,
+     0
+    ],
+    "student": true,
+    "upfront": 0.01
+   },
+   "name": "running, bought"
+  },
+  {
+   "expected": [
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": null,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -9.186330363108715,
+     "premium": 0.0,
+     "protection": -9.186330363108715,
+     "size": 4
+    },
+    {
+     "error": 0,
+     "expired": false,
+     "fair premium": null,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": -8.417559951980651,
+     "premium": 0.0,
+     "protection": -8.417559951980651,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": 12,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.0,
+    "seller": true,
+    "start": 0,
+    "step": [
+     10,
+     3
+    ],
+    "student": true,
+    "upfront": 0.0
+   },
+   "name": "no premium"
+  },
+  {
+   "expected": [
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    },
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": 0,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -24,
+    "step": [
+     10,
+     3
+    ],
+    "student": true,
+    "upfront": 0.0
+   },
+   "name": "last date today"
+  },
+  {
+   "expected": [
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    },
+    {
+     "expired": true,
+     "nominal": 400.0,
+     "nominals": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "npv": 0.0,
+     "size": 4
+    }
+   ],
+   "inputs": {
+    "attachment": 0.0,
+    "buckets": 20,
+    "detachment": 0.3,
+    "end": -1,
+    "nominals": [
+     100.0
+    ],
+    "premium": 0.05,
+    "seller": true,
+    "start": -24,
+    "step": [
+     10,
+     3
+    ],
+    "student": true,
+    "upfront": 0.0
+   },
+   "name": "ended"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/credit/cdo_cases"
+}
