@@ -62,6 +62,9 @@ class SettlementType(IntEnum):
     Physical = 0
     Cash = 1
 
+    def __str__(self) -> str:
+        return "Delivery" if self is SettlementType.Physical else "Cash"
+
 
 class SwaptionPriceType(IntEnum):
     """Whether a price is paid today or at the exercise date.
@@ -83,6 +86,9 @@ class SettlementMethod(IntEnum):
     PhysicalCleared = 1
     CollateralizedCashPrice = 2
     ParYieldCurve = 3
+
+    def __str__(self) -> str:
+        return self.name
 
 
 def check_settlement_type_and_method_consistency(
@@ -133,7 +139,7 @@ class _NullSwaptionPayoff(Payoff):
         return 0.0
 
 
-_NULL_SWAPTION_PAYOFF: _NullSwaptionPayoff = _NullSwaptionPayoff()
+NULL_SWAPTION_PAYOFF: _NullSwaptionPayoff = _NullSwaptionPayoff()
 
 
 class SwaptionArguments(FixedVsFloatingSwapArguments, OptionArguments):
@@ -188,10 +194,7 @@ class Swaption(Option):
         settlement_method: SettlementMethod = SettlementMethod.PhysicalOTC,
     ) -> None:
         # # C++ parity: Swaption::Swaption (swaption.cpp:133-151).
-        check_settlement_type_and_method_consistency(
-            settlement_type, settlement_method
-        )
-        super().__init__(_NULL_SWAPTION_PAYOFF, exercise)
+        super().__init__(NULL_SWAPTION_PAYOFF, exercise)
         self._swap: FixedVsFloatingSwap = swap
         self._settlement_type: SettlementType = settlement_type
         self._settlement_method: SettlementMethod = settlement_method
@@ -226,7 +229,7 @@ class Swaption(Option):
         self._swap.setup_arguments(args)
         qassert.require(
             isinstance(args, SwaptionArguments),
-            "wrong argument type (expected SwaptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, SwaptionArguments)
         args.swap = self._swap
@@ -335,6 +338,7 @@ class _ImpliedSwaptionVolHelper:
 
 
 __all__ = [
+    "NULL_SWAPTION_PAYOFF",
     "SettlementMethod",
     "SettlementType",
     "Swaption",

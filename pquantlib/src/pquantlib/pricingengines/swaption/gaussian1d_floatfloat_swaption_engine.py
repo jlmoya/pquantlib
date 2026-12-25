@@ -1,81 +1,83 @@
-"""Gaussian1d float-float swaption engine.
+"""Gaussian1dFloatFloatSwaptionEngine — float-float swaptions in a one-factor Gaussian model.
 
-# C++ parity: ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.{hpp,cpp}
-# @ v1.43.
+# C++ parity: ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.{hpp,cpp}.
 
-Backward-induction state-grid engine for a :class:`FloatFloatSwaption`
-under a :class:`Gaussian1dModel`. The algorithm walks events (coupon
-fixing dates + exercise dates) in reverse, propagating the option and
-underlying NPV through a cubic-spline-interpolated state grid.
+The engine goes back through the fixing dates of both legs and the exercise dates. Between two of them it
+rolls the values of the option and of the underlying back on the grid of the model's states; at a fixing
+date the coupon, estimated in the model, joins the underlying; at an exercise date the option is worth at
+least what exercise gives.
 
-Algorithm (matches gaussian1dfloatfloatswaptionengine.cpp:25-691):
-
-1. Aggregate event dates from both legs' fixing dates + the exercise
-   schedule.
-2. Build the standardized state grid ``z = model.y_grid(stddevs,
-   integration_points)``.
-3. Walk events in reverse:
-   a. Roll back the option NPV and underlying NPV via state-grid
-      interpolation + Gaussian-shifted-polynomial-integral integration.
-   b. At a coupon fixing date, add the coupon contribution to the
-      underlying NPV.
-   c. At an exercise date, take ``max(continuation, exercise)``.
-4. The result is the option NPV at ``y=0, t=0`` times the model's
-   ``N(0, 0)``.
-
-Carve-outs (Phase 11 W1-B):
-
-- ``BasketGeneratingEngine`` calibration-basket method is **not** ported
-  (depends on BlackCalibrationHelper + SwapIndex.clone(Period); both
-  scheduled for later waves).
-- The ``probabilities`` enum / additional ``probabilities`` result are
-  not surfaced.
-- The ``oas`` Handle<Quote> Z-spread is not surfaced (always 1.0).
-- CMS / SwapSpreadIndex dispatch is replaced by IborIndex-only
-  evaluation (matches FloatFloatSwap's W1-B carve-out scope).
+All coupons whose fixing date is on or after the exercise date are part of what is exercised into. Cash
+settled swaptions with a par yield curve are refused.
 """
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
 from pquantlib.instruments.float_float_swaption import (
     FloatFloatSwaptionArguments,
     FloatFloatSwaptionResults,
 )
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SettlementMethod
-from pquantlib.math.array import Array
-from pquantlib.math.interpolations.cubic_interpolation import CubicInterpolation
-from pquantlib.models.shortrate.gaussian1d_model import (
-    EXTRAPOLATION_BOUND,
-    Gaussian1dModel,
-    payoff_interpolation,
+from pquantlib.math import ieee
+from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
+from pquantlib.patterns.observer import observe
+from pquantlib.payoffs import OptionType
+from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
+from pquantlib.pricingengines.swaption.basket_generating_engine import BasketGeneratingEngine
+from pquantlib.pricingengines.swaption.gaussian1d_roll_back import (
+    ExerciseProbabilities,
+    Probabilities,
+    RollBack,
 )
-from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.rebated_exercise import RebatedExercise
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
+    from pquantlib.indexes.interest_rate_index import InterestRateIndex
+    from pquantlib.quotes.quote import Quote
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
-# # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:140 — Option::Call vs Put.
-# We use ints (1 = Call/Payer, -1 = Put/Receiver).
-_OPTION_CALL: int = 1
-_OPTION_PUT: int = -1
+@dataclass(frozen=True, slots=True)
+class _Leg:
+    """The arguments of one leg."""
+
+    index: InterestRateIndex | None
+    fixing_dates: list[Date]
+    pay_dates: list[Date]
+    accrual_times: list[float]
+    nominals: list[float]
+    spreads: list[float]
+    gearings: list[float]
+    capped_rates: list[float | None]
+    floored_rates: list[float | None]
+    coupons: list[float | None]
+    is_redemption_flow: list[bool]
 
 
 class Gaussian1dFloatFloatSwaptionEngine(
-    GenericEngine[FloatFloatSwaptionArguments, FloatFloatSwaptionResults]
+    GenericModelEngine[Gaussian1dModel, FloatFloatSwaptionArguments, FloatFloatSwaptionResults],
+    BasketGeneratingEngine,
 ):
-    """Gaussian1d engine for FloatFloatSwaption.
+    """# C++ parity: ``class Gaussian1dFloatFloatSwaptionEngine`` (gaussian1dfloatfloatswaptionengine.hpp:57-153).
 
-    # C++ parity: ``class Gaussian1dFloatFloatSwaptionEngine``
-    # (gaussian1dfloatfloatswaptionengine.hpp:57-153).
+    ``include_todays_exercise`` lets the option be exercised on the reference date. ``oas`` is a spread, with
+    continuous compounding and the day counter of the model's curve, for all discounting.
     """
+
+    Probabilities = Probabilities
 
     def __init__(
         self,
@@ -84,295 +86,241 @@ class Gaussian1dFloatFloatSwaptionEngine(
         stddevs: float = 7.0,
         extrapolate_payoff: bool = True,
         flat_payoff_extrapolation: bool = False,
+        oas: Quote | None = None,
         discount_curve: YieldTermStructureProtocol | None = None,
         include_todays_exercise: bool = False,
+        probabilities: Probabilities = Probabilities.None_,
     ) -> None:
-        super().__init__(FloatFloatSwaptionArguments(), FloatFloatSwaptionResults())
-        self._model: Gaussian1dModel = model
-        self._integration_points: int = int(integration_points)
-        self._stddevs: float = float(stddevs)
-        self._extrapolate_payoff: bool = bool(extrapolate_payoff)
-        self._flat_payoff_extrapolation: bool = bool(flat_payoff_extrapolation)
+        GenericModelEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
+            self, FloatFloatSwaptionArguments(), FloatFloatSwaptionResults(), model
+        )
+        BasketGeneratingEngine.__init__(self, model, oas, discount_curve)
+        self._integration_points: int = integration_points
+        self._stddevs: float = stddevs
+        self._extrapolate_payoff: bool = extrapolate_payoff
+        self._flat_payoff_extrapolation: bool = flat_payoff_extrapolation
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
-        self._include_todays_exercise: bool = bool(include_todays_exercise)
+        self._include_todays_exercise: bool = include_todays_exercise
+        self._probabilities: Probabilities = probabilities
+        observe(self, oas)
+        observe(self, discount_curve)
 
     def calculate(self) -> None:
-        # # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:27-52.
+        """# C++ parity: ``calculate`` (gaussian1dfloatfloatswaptionengine.cpp:27-56)."""
         args = self._arguments
-        results = self._results
-        results.reset()
+        qassert.require(
+            args.settlement_method != SettlementMethod.ParYieldCurve,
+            "cash settled (ParYieldCurve) swaptions not priced with Gaussian1dFloatFloatSwaptionEngine",
+        )
+        settlement = self._onefactormodel.term_structure.reference_date()
+        assert args.exercise is not None
+        if args.exercise.dates()[-1] <= settlement:
+            self._results.value = 0.0
+            return
+        value, underlying_value = self._npvs(
+            settlement, 0.0, self._include_todays_exercise, self._probabilities
+        )
+        self._results.value = value
+        self._results.additional_results["underlyingValue"] = underlying_value
+
+    # --- BasketGeneratingEngine hooks ---------------------------------
+
+    def underlying_npv(self, expiry: Date, y: float) -> float:
+        """# C++ parity: ``underlyingNpv`` (gaussian1dfloatfloatswaptionengine.cpp:58-63)."""
+        return self._npvs(expiry, y, True, Probabilities.None_)[1]
+
+    def underlying_type(self) -> SwapType:
+        """# C++ parity: ``underlyingType`` (gaussian1dfloatfloatswaptionengine.cpp:65-67)."""
+        swap = self._arguments.swap
+        assert swap is not None
+        return swap.type()
+
+    def underlying_last_date(self) -> Date:
+        """# C++ parity: ``underlyingLastDate`` (gaussian1dfloatfloatswaptionengine.cpp:70-74)."""
+        return max(self._arguments.leg1_pay_dates[-1], self._arguments.leg2_pay_dates[-1])
+
+    def initial_guess(self, expiry: Date) -> npt.NDArray[np.float64]:
+        """The average nominal and the weighted maturity of the first leg, and a rate of 3%.
+
+        # C++ parity: ``initialGuess`` (gaussian1dfloatfloatswaptionengine.cpp:77-107).
+        """
+        args = self._arguments
+        first = bisect_right(args.leg1_reset_dates, expiry - 1)
+        nominals = args.nominal1[first:]
+        average = ieee.divide(sum(nominals), len(args.leg1_reset_dates) - first)
+        weighted = sum(t * n for t, n in zip(args.leg1_accrual_times[first:], nominals, strict=True))
+        return np.array([average, ieee.divide(weighted, average), 0.03], dtype=np.float64)
+
+    # --- the values of the option and of the underlying ----------------
+
+    def _npvs(
+        self, expiry: Date, y: float, include_exercise_on_expiry: bool, probabilities: Probabilities
+    ) -> tuple[float, float]:
+        """The value of the option and that of the underlying in the state ``y`` at ``expiry``.
+
+        # C++ parity: ``npvs`` (gaussian1dfloatfloatswaptionengine.cpp:110-691).
+        """
+        args = self._arguments
+        model = self._onefactormodel
+        curve = self._discount_curve
+        exercise = args.exercise
+        assert exercise is not None
+        exercise_dates = exercise.dates()
+        leg1, leg2 = self._legs()
+
+        # Only what happens on or after the expiry is part of the deal that is exercised into.
+        last_gone = expiry - 1 if include_exercise_on_expiry else expiry
+        events = sorted({d for d in (*exercise_dates, *leg1.fixing_dates, *leg2.fixing_dates) if d > last_gone})
+        exercises_left = len(exercise_dates) - bisect_right(exercise_dates, last_gone)
+
+        option_type = OptionType.Call if args.type == SwapType.Payer else OptionType.Put
+        sign = float(option_type)
+        roll_back = RollBack(
+            model,
+            self._integration_points,
+            self._stddevs,
+            self._extrapolate_payoff,
+            self._flat_payoff_extrapolation,
+            option_type,
+            self._oas,
+        )
+        states = roll_back.states
+        exercised = ExerciseProbabilities(probabilities, model, curve, exercises_left)
 
         qassert.require(
-            args.settlement_method != int(SettlementMethod.ParYieldCurve),
-            "cash settled (ParYieldCurve) swaptions not priced with "
-            "Gaussian1dFloatFloatSwaptionEngine",
+            isinstance(args.index1, (IborIndex, SwapIndex, SwapSpreadIndex)),
+            "index1 must be ibor or swap or swap spread index",
+        )
+        qassert.require(
+            isinstance(args.index2, (IborIndex, SwapIndex, SwapSpreadIndex)),
+            "index2 must be ibor or swap or swap spread index",
         )
 
-        settlement = self._model.term_structure.reference_date()
-        qassert.require(args.exercise is not None, "exercise not set")
-        # Help pyright narrow.
-        from pquantlib.exercise import Exercise  # noqa: PLC0415
-        exercise = args.exercise
-        assert isinstance(exercise, Exercise)
+        # The first row is the option, the second the underlying, the others are the probabilities.
+        later = np.zeros((2 + exercised.count, states.size), dtype=np.float64)
+        time1: float | None = None
+        time0 = 0.0
+        # The expiry comes last, but only once if something happens on it.
+        dates = [*reversed(events)] if events and events[0] == expiry else [*reversed(events), expiry]
+        for event in dates:
+            happens = event in events
+            is_exercise = event in exercise_dates
+            time0 = max(model.term_structure.time_from_reference(event), 0.0)
+            expected = roll_back.between(later, time1, time0)
+            now = np.zeros_like(later)
+            for k in range(states.size if event > expiry else 1):
+                state = float(states[k]) if event > expiry else y
+                now[:, k] = expected(state)
+                if not happens:
+                    continue
+                if event in leg1.fixing_dates:
+                    now[1, k] -= self._coupons(leg1, event, time0, state)
+                if event in leg2.fixing_dates:
+                    now[1, k] += self._coupons(leg2, event, time0, state)
+                if is_exercise:
+                    value = sign * float(now[1, k])
+                    if isinstance(exercise, RebatedExercise):
+                        j = exercise_dates.index(event)
+                        payment = exercise.rebate_payment_date(j)
+                        value += (
+                            exercise.rebate(j)
+                            * model.zerobond_date(payment, event)
+                            * self._spread_factor(event, payment)
+                            / model.numeraire(time0, state, curve)
+                        )
+                    exercised.at_exercise_date(
+                        now[2:, k], exercises_left - 1, time0, float(states[k]), value >= now[0, k]
+                    )
+                    now[0, k] = max(float(now[0, k]), value)
+            if is_exercise:
+                exercises_left -= 1
+            later = now
+            time1 = time0
 
-        # Last exercise date <= settlement → expired.
-        if exercise.dates()[-1] <= settlement:
-            results.value = 0.0
-            return
+        numeraire = model.numeraire(time0, y, curve)
+        if exercised.count > 0:
+            self._results.additional_results["probabilities"] = exercised.today(later[2:, 0])
+        return float(later[0, 0]) * numeraire, float(later[1, 0]) * numeraire * sign
 
-        option_npv, underlying_npv = self._npvs(
-            settlement, 0.0, self._include_todays_exercise
-        )
-        results.value = option_npv
-        results.additional_results["underlyingValue"] = underlying_npv
-
-    # ------------------------------------------------------------------
-    # Internal: backward-induction pair (option NPV, underlying NPV)
-    # ------------------------------------------------------------------
-    def _npvs(  # noqa: PLR0915
-        self,
-        expiry: Date,
-        y: float,
-        include_exercise_on_expiry: bool,
-    ) -> tuple[float, float]:
-        # # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:104-691.
+    def _legs(self) -> tuple[_Leg, _Leg]:
         args = self._arguments
-        from pquantlib.exercise import Exercise  # noqa: PLC0415
-        exercise = args.exercise
-        assert isinstance(exercise, Exercise)
-
-        # Aggregate event dates.
-        events_set: set[Date] = set(exercise.dates())
-        for d in args.leg1_fixing_dates:
-            events_set.add(d)
-        for d2 in args.leg2_fixing_dates:
-            events_set.add(d2)
-        events = sorted(events_set)
-        # Filter events with date > expiry - (1 if include_today else 0).
-        # In QuantLib, comparing a Date with Date() (the past) means:
-        # we want events strictly after ``expiry`` minus 1 day if
-        # include_today, else after ``expiry``.
-        cutoff = expiry - 1 if include_exercise_on_expiry else expiry
-        events = [d for d in events if d > cutoff]
-        idx = len(events) - 1
-
-        type_payer_receiver = args.type
-        option_call_put = (
-            _OPTION_CALL if type_payer_receiver == SwapType.Payer else _OPTION_PUT
-        )
-
-        z = self._model.y_grid(self._stddevs, self._integration_points)
-        z_size = int(z.size)
-
-        npv0 = np.zeros(z_size, dtype=np.float64)
-        npv1 = np.zeros(z_size, dtype=np.float64)
-        npv0a = np.zeros(z_size, dtype=np.float64)
-        npv1a = np.zeros(z_size, dtype=np.float64)
-
-        event1_time: float | None = None
-
-        while idx >= -1:
-            if idx == -1:
-                event0 = expiry
-                is_event_date = False
-            else:
-                event0 = events[idx]
-                is_event_date = True
-                if event0 == expiry:
-                    idx = -1  # avoid double roll back
-
-            is_exercise = event0 in set(exercise.dates())
-            is_leg1_fixing = event0 in set(args.leg1_fixing_dates)
-            is_leg2_fixing = event0 in set(args.leg2_fixing_dates)
-
-            event0_time = max(
-                self._model.term_structure.time_from_reference(event0), 0.0
-            )
-
-            outer_k_count = z_size if event0 > expiry else 1
-            payoff = payoff_interpolation(z, npv1)
-            payoff_a = payoff_interpolation(z, npv1a)
-            for k in range(outer_k_count):
-                price = 0.0
-                pricea = 0.0
-                if event1_time is not None:
-                    yg = self._model.y_grid(
-                        self._stddevs, self._integration_points,
-                        event1_time, event0_time, float(z[k]) if event0 > expiry else y,
-                    )
-                    price = self._roll_back(z, payoff, yg, option_call_put)
-                    pricea = self._roll_back(z, payoff_a, yg, option_call_put)
-
-                npv0[k] = price
-                npv0a[k] = pricea
-
-                # Event-date updates.
-                if is_event_date:
-                    zk = float(z[k]) if event0 > expiry else y
-
-                    if is_leg1_fixing:
-                        self._add_leg_contribution(
-                            event0, event0_time, zk, k, npv0a,
-                            args.leg1_fixing_dates,
-                            args.leg1_pay_dates,
-                            args.leg1_accrual_times,
-                            args.leg1_spreads,
-                            args.leg1_gearings,
-                            args.leg1_capped_rates,
-                            args.leg1_floored_rates,
-                            args.nominal1,
-                            args.leg1_is_redemption_flow,
-                            args.leg1_coupons,
-                            args.index1,
-                            sign=-1.0,
-                        )
-
-                    if is_leg2_fixing:
-                        self._add_leg_contribution(
-                            event0, event0_time, zk, k, npv0a,
-                            args.leg2_fixing_dates,
-                            args.leg2_pay_dates,
-                            args.leg2_accrual_times,
-                            args.leg2_spreads,
-                            args.leg2_gearings,
-                            args.leg2_capped_rates,
-                            args.leg2_floored_rates,
-                            args.nominal2,
-                            args.leg2_is_redemption_flow,
-                            args.leg2_coupons,
-                            args.index2,
-                            sign=+1.0,
-                        )
-
-                    if is_exercise:
-                        # # C++ parity: cpp:591-649 (rebate skipped).
-                        exercise_value = (
-                            float(option_call_put) * npv0a[k]
-                            # No rebated exercise / OAS in W1-B port.
-                        )
-                        npv0[k] = max(npv0[k], exercise_value)
-
-            # Swap the buffers.
-            npv1 = npv0.copy()
-            npv1a = npv0a.copy()
-            npv0[:] = 0.0
-            npv0a[:] = 0.0
-
-            event1_time = event0_time
-            idx -= 1
-
-        assert event1_time is not None
-        numeraire_factor = self._model.numeraire(event1_time, y, self._discount_curve)
         return (
-            float(npv1[0]) * numeraire_factor,
-            float(npv1a[0]) * numeraire_factor * float(option_call_put),
+            _Leg(
+                args.index1,
+                args.leg1_fixing_dates,
+                args.leg1_pay_dates,
+                args.leg1_accrual_times,
+                args.nominal1,
+                args.leg1_spreads,
+                args.leg1_gearings,
+                args.leg1_capped_rates,
+                args.leg1_floored_rates,
+                args.leg1_coupons,
+                args.leg1_is_redemption_flow,
+            ),
+            _Leg(
+                args.index2,
+                args.leg2_fixing_dates,
+                args.leg2_pay_dates,
+                args.leg2_accrual_times,
+                args.nominal2,
+                args.leg2_spreads,
+                args.leg2_gearings,
+                args.leg2_capped_rates,
+                args.leg2_floored_rates,
+                args.leg2_coupons,
+                args.leg2_is_redemption_flow,
+            ),
         )
 
-    def _roll_back(
-        self, z: Array, payoff: CubicInterpolation, yg: Array, option_call_put: int
-    ) -> float:
-        """The expected value of ``payoff``, read at the states ``yg`` of the grid ``z``.
+    def _spread_factor(self, start: Date, end: Date) -> float:
+        """What the spread takes off a payment on ``end`` as seen from ``start``."""
+        if self._oas is None:
+            return 1.0
+        day_counter = self._onefactormodel.term_structure.day_counter()
+        return ieee.exp(-self._oas.value() * day_counter.year_fraction(start, end))
 
-        # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:227-333.
+    def _coupons(self, leg: _Leg, event: Date, time: float, y: float) -> float:
+        """The value, over the numeraire, of all the flows that fix on ``event``.
+
+        # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:430-589. The spread is that of the first flow
+        # for all of them.
         """
-        p = np.array([payoff(float(v), allow_extrapolation=True) for v in yg], dtype=np.float64)
-        spline = payoff_interpolation(z, p)
-        a = spline.a_coefficients()
-        b = spline.b_coefficients()
-        c = spline.c_coefficients()
-
-        def integral(i: int, x0: float, x1: float, flat: bool = False) -> float:
-            return Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                0.0,
-                0.0 if flat else c[i],
-                0.0 if flat else b[i],
-                0.0 if flat else a[i],
-                float(p[i]),
-                float(z[i]),
-                x0,
-                x1,
-            )
-
-        lowest, highest = float(z[0]), float(z[-1])
-        last = z.size - 2
-        price = 0.0
-        for i in range(z.size - 1):
-            price += integral(i, float(z[i]), float(z[i + 1]))
-        if self._extrapolate_payoff:
-            if self._flat_payoff_extrapolation:
-                price += integral(last, highest, EXTRAPOLATION_BOUND, flat=True)
-                price += integral(0, -EXTRAPOLATION_BOUND, lowest, flat=True)
-            elif option_call_put == _OPTION_CALL:
-                price += integral(last, highest, EXTRAPOLATION_BOUND)
+        model = self._onefactormodel
+        curve = self._discount_curve
+        first = leg.fixing_dates.index(event)
+        spread = self._spread_factor(event, leg.pay_dates[first])
+        numeraire = model.numeraire(time, y, curve)
+        value = 0.0
+        j = first
+        while j < len(leg.fixing_dates) and leg.fixing_dates[j] == event:
+            if leg.is_redemption_flow[j]:
+                amount = leg.coupons[j]
+                assert amount is not None
             else:
-                price += integral(0, -EXTRAPOLATION_BOUND, lowest)
-        return price
-
-    # ------------------------------------------------------------------
-    # Internal helper: add per-leg coupon contribution at an event date.
-    # ------------------------------------------------------------------
-    def _add_leg_contribution(
-        self,
-        event0: Date,
-        event0_time: float,
-        zk: float,
-        k: int,
-        npv_underlying: np.ndarray,
-        fixing_dates: list[Date],
-        pay_dates: list[Date],
-        accrual_times: list[float],
-        spreads: list[float],
-        gearings: list[float],
-        capped: list[float],
-        floored: list[float],
-        nominal: list[float],
-        is_redemption: list[bool],
-        coupons: list[float],
-        ibor_index: object | None,
-        sign: float,
-    ) -> None:
-        """# C++ parity: gaussian1dfloatfloatswaptionengine.cpp:430-589.
-
-        Handles the IborIndex-only case (CMS / CMS-spread are W1-B
-        carve-outs). Multiple coupons can share the same fixing date
-        (rare but allowed by the schedule); the inner ``done`` loop
-        consumes all of them.
-        """
-        # Locate the first coupon whose fixing date matches ``event0``.
-        j = fixing_dates.index(event0)
-        done = False
-        while not done:
-            amount: float
-            if is_redemption[j]:
-                amount = coupons[j]
-            else:
-                est_fixing = 0.0
-                if ibor_index is not None:
-                    # # C++ parity: cpp:455-458.
-                    from pquantlib.indexes.ibor_index import IborIndex  # noqa: PLC0415
-                    assert isinstance(ibor_index, IborIndex)
-                    est_fixing = self._model.forward_rate(
-                        fixing_dates[j], event0, zk, ibor_index
-                    )
-                rate = spreads[j] + gearings[j] * est_fixing
-                cap = capped[j]
-                floor = floored[j]
-                import math  # noqa: PLC0415
-                if not math.isnan(cap):
+                rate = leg.spreads[j] + leg.gearings[j] * self._fixing(leg.index, event, y)
+                cap, floor = leg.capped_rates[j], leg.floored_rates[j]
+                if cap is not None:
                     rate = min(cap, rate)
-                if not math.isnan(floor):
+                if floor is not None:
                     rate = max(floor, rate)
-                amount = rate * nominal[j] * accrual_times[j]
-            disc_pay = self._model.zerobond_date(
-                pay_dates[j], event0, zk, self._discount_curve
-            )
-            num = self._model.numeraire(event0_time, zk, self._discount_curve)
-            npv_underlying[k] += sign * amount * disc_pay / num
-            if j < len(fixing_dates) - 1:
-                j += 1
-                done = event0 != fixing_dates[j]
-            else:
-                done = True
+                amount = rate * leg.nominals[j] * leg.accrual_times[j]
+            value += amount * model.zerobond_date(leg.pay_dates[j], event, y, curve) / numeraire * spread
+            j += 1
+        return value
+
+    def _fixing(self, index: InterestRateIndex | None, event: Date, y: float) -> float:
+        """The model's estimate of the fixing on ``event`` in the state ``y``."""
+        model = self._onefactormodel
+        if isinstance(index, IborIndex):
+            return model.forward_rate(event, event, y, index)
+        if isinstance(index, SwapIndex):
+            return model.swap_rate(event, index.tenor(), event, y, index)
+        assert isinstance(index, SwapSpreadIndex)
+        first, second = index.swap_index1(), index.swap_index2()
+        return index.gearing1() * model.swap_rate(
+            event, first.tenor(), event, y, first
+        ) + index.gearing2() * model.swap_rate(event, second.tenor(), event, y, second)
 
 
 __all__ = ["Gaussian1dFloatFloatSwaptionEngine"]

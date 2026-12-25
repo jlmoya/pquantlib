@@ -73,6 +73,9 @@ from pquantlib.pricingengines.swaption.fd_hull_white_swaption_engine import (
     FdHullWhiteSwaptionEngine,
 )
 from pquantlib.pricingengines.swaption.g2_swaption_engine import G2SwaptionEngine
+from pquantlib.pricingengines.swaption.gaussian1d_floatfloat_swaption_engine import (
+    Gaussian1dFloatFloatSwaptionEngine,
+)
 from pquantlib.pricingengines.swaption.gaussian1d_jamshidian_swaption_engine import (
     Gaussian1dJamshidianSwaptionEngine,
 )
@@ -247,6 +250,10 @@ def _listeners() -> dict[str, tuple[Observable, dict[str, Observable]]]:
             Gaussian1dNonstandardSwaptionEngine(gsr, 64, 7.0, True, False, oas, curve),
             by_gsr,
         ),
+        "Gaussian1dFloatFloatSwaptionEngine": (
+            Gaussian1dFloatFloatSwaptionEngine(gsr, 64, 7.0, True, False, oas, curve),
+            by_gsr,
+        ),
         "Gaussian1dCapFloorEngine": (
             Gaussian1dCapFloorEngine(gsr, 64, 7.0, True, False, curve),
             {"model": gsr, "curve": curve},
@@ -346,10 +353,7 @@ def _evaluation_date():  # pyright: ignore[reportUnusedFunction]
     settings.evaluation_date = before
 
 
-_LATER = {"swaption keeps its results", "Gaussian1dFloatFloatSwaptionEngine"}
-
-
-@pytest.mark.parametrize("name", [n for n in _CASES if n not in _LATER])
+@pytest.mark.parametrize("name", [n for n in _CASES if n != "swaption keeps its results"])
 def test_inputs_reach_the_listener(name: str) -> None:
     listener, subjects = _listeners()[name]
     assert _heard(listener, subjects) == _CASES[name]

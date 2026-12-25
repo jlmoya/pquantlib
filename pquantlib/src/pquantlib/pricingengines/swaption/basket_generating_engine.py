@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from bisect import bisect_right
 from enum import IntEnum
 from typing import TYPE_CHECKING
 
@@ -41,6 +42,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math import ieee
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
@@ -51,6 +53,7 @@ from pquantlib.models.calibration_helper import CalibrationErrorType
 from pquantlib.models.swaption_helper import SwaptionHelper
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.rebated_exercise import RebatedExercise
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -289,16 +292,9 @@ class BasketGeneratingEngine(ABC):
         )
 
         result: list[SwaptionHelper] = []
-        today = ObservableSettings().evaluation_date
+        today = ObservableSettings().evaluation_date_or_today()
         dates = exercise.dates()
-        min_idx_alive = 0
-        while min_idx_alive < len(dates) and dates[min_idx_alive] <= today:
-            min_idx_alive += 1
-
-        # RebatedExercise is not ported; C++ dynamic_pointer_casts to it and
-        # falls back to rebate = 0 / rebateDate = expiry when the cast fails,
-        # which is the branch every non-rebated exercise takes.
-        rebate = 0.0
+        min_idx_alive = bisect_right(dates, today)
 
         helper_curve = (
             standard_swap_base.discounting_term_structure()
@@ -310,7 +306,11 @@ class BasketGeneratingEngine(ABC):
 
         for i in range(min_idx_alive, len(dates)):
             expiry = exercise.date(i)
+            rebate = 0.0
             rebate_date = expiry
+            if isinstance(exercise, RebatedExercise):
+                rebate = exercise.rebate(i)
+                rebate_date = exercise.rebate_payment_date(i)
 
             if basket_type == CalibrationBasketType.Naive:
                 # # C++ parity: basketgeneratingengine.cpp:74-104.
@@ -352,7 +352,7 @@ class BasketGeneratingEngine(ABC):
                 z_spread_dsc = (
                     1.0
                     if self._oas is None
-                    else math.exp(
+                    else ieee.exp(
                         -self._oas.value()
                         * model.term_structure.day_counter().year_fraction(
                             expiry, rebate_date
@@ -428,7 +428,7 @@ class BasketGeneratingEngine(ABC):
                         EndCriteriaType.Unknown,
                         EndCriteriaType.MaxIterations,
                     ),
-                    f"optimizer returns error ({ret})",
+                    f"optimizer returns error ({ret.name.rstrip('_')})",
                 )
                 solution = problem.current_value.copy()
 
