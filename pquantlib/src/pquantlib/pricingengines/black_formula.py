@@ -13,6 +13,8 @@ Module-level free functions (matches C++ — no class wrapper):
   other closed-form approximations.
 * ``black_formula_implied_std_dev_li_rs`` — implied std dev by successive
   over-relaxation.
+* ``black_formula_cash_itm_probability`` / ``..._asset_...`` — N(d2) and
+  N(d1), with ``bachelier_black_formula_asset_itm_probability``.
 * ``black_formula_std_dev_derivative`` — derivative wrt std dev
   (Black vega without ``sqrt(T)``).
 * ``black_formula_vol_derivative`` — Black vega (derivative wrt vol).
@@ -589,6 +591,55 @@ def black_formula_implied_std_dev_li_rs(
     return vk
 
 
+def black_formula_cash_itm_probability(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    std_dev: float,
+    displacement: float = 0.0,
+) -> float:
+    """Probability of ending in the money under the forward measure, N(d2) for a call.
+
+    # C++ parity: ``blackFormulaCashItmProbability``.
+    """
+    _check_parameters(strike, forward, displacement)
+    sign = int(option_type)
+    if std_dev == 0.0:
+        return 1.0 if forward * sign > strike * sign else 0.0
+
+    forward = forward + displacement
+    strike = strike + displacement
+    if strike == 0.0:
+        return 1.0 if option_type == OptionType.Call else 0.0
+    d2 = math.log(forward / strike) / std_dev - 0.5 * std_dev
+    return _PHI(sign * d2)
+
+
+def black_formula_asset_itm_probability(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    std_dev: float,
+    displacement: float = 0.0,
+) -> float:
+    """Probability of ending in the money under the asset measure, N(d1) for a call.
+
+    # C++ parity: ``blackFormulaAssetItmProbability``.
+    """
+    _check_parameters(strike, forward, displacement)
+    sign = int(option_type)
+    if std_dev == 0.0:
+        # C++ has the comparison this way round: 1 for an option out of the money
+        return 1.0 if forward * sign < strike * sign else 0.0
+
+    forward = forward + displacement
+    strike = strike + displacement
+    if strike == 0.0:
+        return 1.0 if option_type == OptionType.Call else 0.0
+    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    return _PHI(sign * d1)
+
+
 # --- Bachelier (normal) variant -----------------------------------------
 
 
@@ -785,13 +836,33 @@ def bachelier_black_formula_implied_vol_choi(
     return math.sqrt(math.pi / (2 * ttm)) * straddle_premium * _choi_h(eta)
 
 
+def bachelier_black_formula_asset_itm_probability(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    std_dev: float,
+) -> float:
+    """Probability of ending in the money in the Bachelier model.
+
+    # C++ parity: ``bachelierBlackFormulaAssetItmProbability``.
+    """
+    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev}) must be non-negative")
+    d = (forward - strike) * int(option_type)
+    if std_dev == 0.0:
+        return max(d, 0.0)  # the intrinsic value and not a probability, as in C++
+    return _PHI(d / std_dev)
+
+
 __all__ = [
     "bachelier_black_formula",
+    "bachelier_black_formula_asset_itm_probability",
     "bachelier_black_formula_forward_derivative",
     "bachelier_black_formula_implied_vol",
     "bachelier_black_formula_implied_vol_choi",
     "bachelier_black_formula_std_dev_derivative",
     "black_formula",
+    "black_formula_asset_itm_probability",
+    "black_formula_cash_itm_probability",
     "black_formula_forward_derivative",
     "black_formula_implied_std_dev",
     "black_formula_implied_std_dev_approximation",
