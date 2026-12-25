@@ -96,10 +96,10 @@ class AnalyticTwoAssetCorrelationEngine(
         t = self._p2.time(last_date)
 
         sigma1 = self._p1.black_volatility().black_vol_at_time(
-            self._p1.time(last_date), strike, extrapolate=True
+            self._p1.time(last_date), strike
         )
         sigma2 = self._p2.black_volatility().black_vol_at_time(
-            self._p2.time(last_date), strike, extrapolate=True
+            self._p2.time(last_date), strike
         )
 
         s1 = self._p1.state_variable().value()

@@ -572,13 +572,12 @@ def test_adapter_inspectors_delegate_to_the_risk_free_curve() -> None:
     )
 
 
-def test_adapter_calendar_and_settlement_days_throw_like_cpp() -> None:
+def test_adapter_has_no_calendar_and_no_settlement_days_like_cpp() -> None:
     """The delegation faithfully forwards the curve's *absence* of metadata.
 
     The reference curves are ``FlatForward``s on an explicit reference date, so
-    C++ leaves ``calendar_`` empty and ``settlementDays_`` Null and both
-    accessors throw. This port raises instead of inventing a NullCalendar,
-    which would silently change what the adapter reports.
+    C++ leaves ``calendar_`` empty and ``settlementDays_`` Null; asking for the
+    settlement days throws.
     """
     expected = _REF["noopt_adapters"]["cubic_call"]
     assert expected["vol_adapter_calendar_empty"] is True
@@ -588,8 +587,7 @@ def test_adapter_calendar_and_settlement_days_throw_like_cpp() -> None:
 
     ah = _interpl(frozen=True)
     for adapter in (AndreasenHugeVolatilityAdapter(ah), AndreasenHugeLocalVolAdapter(ah)):
-        with pytest.raises(LibraryException, match="calendar not provided"):
-            adapter.calendar()
+        assert adapter.calendar().empty()
         with pytest.raises(LibraryException, match="settlement days not provided"):
             adapter.settlement_days()
 

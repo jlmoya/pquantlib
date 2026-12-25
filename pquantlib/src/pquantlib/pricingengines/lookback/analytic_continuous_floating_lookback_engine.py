@@ -74,7 +74,7 @@ class AnalyticContinuousFloatingLookbackEngine(
 
     def _volatility(self) -> float:
         return self._process.black_volatility().black_vol_at_time(
-            self._residual_time(), self._minmax(), extrapolate=True
+            self._residual_time(), self._minmax()
         )
 
     def _std_deviation(self) -> float:

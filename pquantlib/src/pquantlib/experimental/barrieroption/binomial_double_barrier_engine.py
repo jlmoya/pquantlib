@@ -138,7 +138,7 @@ class BinomialDoubleBarrierEngine(
             result_day_counter=process.dividend_yield().day_counter(),
         ).rate()
         v = process.black_volatility().black_vol(
-            maturity_date, payoff.strike(), extrapolate=True
+            maturity_date, s0
         )
 
         # Tree-builder dispatch — same logic as BinomialVanillaEngine.

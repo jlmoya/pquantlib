@@ -105,7 +105,7 @@ class AnalyticBinaryBarrierEngine(
         qassert.require(spot > 0.0, "negative or null underlying given")
 
         variance = self._process.black_volatility().black_variance(
-            ex.last_date(), payoff.strike(), extrapolate=True
+            ex.last_date(), payoff.strike()
         )
         assert args.barrier is not None
         barrier = args.barrier

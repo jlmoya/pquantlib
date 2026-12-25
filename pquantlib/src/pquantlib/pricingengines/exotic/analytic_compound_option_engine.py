@@ -149,12 +149,12 @@ class AnalyticCompoundOptionEngine(
 
     def _vol_daughter(self) -> float:
         return self._process.black_volatility().black_vol(
-            self._maturity_daughter(), self._strike_daughter(), extrapolate=True
+            self._maturity_daughter(), self._strike_daughter()
         )
 
     def _vol_mother(self) -> float:
         return self._process.black_volatility().black_vol(
-            self._maturity_mother(), self._strike_mother(), extrapolate=True
+            self._maturity_mother(), self._strike_mother()
         )
 
     def _std_dev_daughter(self) -> float:
@@ -233,16 +233,13 @@ class AnalyticCompoundOptionEngine(
         )
         qassert.require(self._spot() > 0.0, "negative or null underlying given")
 
-        # Mother-to-daughter residual: use process.time on a helper date
-        # to mirror C++ exactly (different from passing time directly
-        # because day-counter rounding can drift). We use a residual
-        # time-based proxy: vol at K_d times sqrt(T_D - T_M).
-        rt_md = self._residual_mother_daughter()
-        vol_helper = self._vol_daughter()
-        help_std = vol_helper * math.sqrt(rt_md)
-
-        dividend_discount = self._dividend_discount_md()
-        risk_free_discount = self._risk_free_discount_md()
+        # The solver looks at the daughter as if it began at the reference date of the risk-free curve.
+        help_date = self._process.risk_free_rate().reference_date()
+        help_maturity = help_date + (self._maturity_daughter() - self._maturity_mother())
+        help_vol = self._process.black_volatility().black_vol(help_maturity, self._strike_daughter())
+        help_std = help_vol * math.sqrt(self._process.time(help_maturity))
+        dividend_discount = self._process.dividend_yield().discount(help_maturity)
+        risk_free_discount = self._process.risk_free_rate().discount(help_maturity)
 
         helper = _ImpliedSpotHelper(
             dividend_discount=dividend_discount,

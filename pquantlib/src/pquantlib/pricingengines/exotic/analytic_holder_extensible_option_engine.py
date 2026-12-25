@@ -95,20 +95,20 @@ class AnalyticHolderExtensibleOptionEngine(
         return self._process.time(self._arguments.second_expiry_date)
 
     def _volatility(self) -> float:
-        return self._process.black_volatility().black_vol(
-            self._first_expiry_date(), self._strike(), extrapolate=True
+        return self._process.black_volatility().black_vol_at_time(
+            self._first_expiry_time(), self._strike()
         )
 
     def _risk_free_rate(self) -> float:
         return self._process.risk_free_rate().zero_rate(
-            self._first_expiry_date(),
+            self._first_expiry_time(),
             Compounding.Continuous,
             Frequency.NoFrequency,
         ).rate()
 
     def _dividend_yield(self) -> float:
         return self._process.dividend_yield().zero_rate(
-            self._first_expiry_date(),
+            self._first_expiry_time(),
             Compounding.Continuous,
             Frequency.NoFrequency,
         ).rate()

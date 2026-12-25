@@ -120,10 +120,10 @@ class SpreadBlackScholesVanillaEngine(
         )
 
         variance1 = self._process1.black_volatility().black_variance(
-            maturity_date, f1, extrapolate=True
+            maturity_date, f1
         )
         variance2 = self._process2.black_volatility().black_variance(
-            maturity_date, f2, extrapolate=True
+            maturity_date, f2
         )
 
         df = self._process1.risk_free_rate().discount(maturity_date)

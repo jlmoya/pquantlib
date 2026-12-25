@@ -106,7 +106,7 @@ class AnalyticWriterExtensibleOptionEngine(
         forward_price = spot * math.exp(b * t1)
 
         volatility = self._process.black_volatility().black_vol(
-            args.exercise.last_date(), payoff1.strike(), extrapolate=True
+            args.exercise.last_date(), payoff1.strike()
         )
         std_dev = volatility * math.sqrt(t1)
         discount = math.exp(-risk_free * t1)

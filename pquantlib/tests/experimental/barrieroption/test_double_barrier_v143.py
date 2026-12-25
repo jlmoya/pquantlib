@@ -1263,7 +1263,7 @@ class TestQuantoTermStructure:
         ts = self._build()
         with pytest.raises(LibraryException, match="settlement days not provided"):
             ts.settlement_days()
-        with pytest.raises(LibraryException, match="calendar not provided"):
+        with pytest.raises(LibraryException, match="no calendar implementation provided"):
             ts.calendar().name()
 
 

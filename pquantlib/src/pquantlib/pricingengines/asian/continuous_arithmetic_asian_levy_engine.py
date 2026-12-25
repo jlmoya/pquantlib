@@ -121,7 +121,7 @@ class ContinuousArithmeticAsianLevyEngine(
 
         strike = payoff.strike()
         volatility = self._process.black_volatility().black_vol(
-            maturity, strike, extrapolate=True
+            maturity, strike
         )
 
         risk_free_rate = self._process.risk_free_rate().zero_rate(

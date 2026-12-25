@@ -193,8 +193,8 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
         self.local_volatility()
         if self._is_strike_independent and not self._force_discretization:
             return self._black_vol_ts.black_variance_at_time(
-                t0 + dt, 0.01, extrapolate=True
-            ) - self._black_vol_ts.black_variance_at_time(t0, 0.01, extrapolate=True)
+                t0 + dt, 0.01
+            ) - self._black_vol_ts.black_variance_at_time(t0, 0.01)
         return super().variance_1d(t0, x0, dt)
 
     def evolve_1d(self, t0: float, x0: float, dt: float, dw: float) -> float:
@@ -274,7 +274,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
             if isinstance(black_ts, BlackConstantVol):
                 # C++ parity: cast → LocalConstantVol with the constant
                 # Black vol evaluated at (0.0, x0).
-                vol = black_ts.black_vol_at_time(0.0, self._x0_quote.value(), extrapolate=True)
+                vol = black_ts.black_vol_at_time(0.0, self._x0_quote.value())
                 ref = black_ts.reference_date()
                 dc: DayCounter = black_ts.day_counter()
                 self._local_vol_cached = LocalConstantVol(

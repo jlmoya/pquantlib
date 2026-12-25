@@ -174,7 +174,7 @@ class FdmBlackScholesOp:
 
         # Constant vol: forward variance per unit time, one scalar.
         vc = self._vol_ts.black_forward_variance_at_time(
-            t1, t2, self._strike, extrapolate=True
+            t1, t2, self._strike
         ) / (t2 - t1)
         a_scalar: Array = np.array([r - q - 0.5 * vc], dtype=np.float64)
         if quanto is not None:

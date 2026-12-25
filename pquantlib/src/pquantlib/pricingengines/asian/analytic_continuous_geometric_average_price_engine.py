@@ -92,10 +92,10 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
 
         # Black volatility + variance + risk-free discount at maturity.
         volatility = process.black_volatility().black_vol(
-            exercise, payoff.strike(), extrapolate=True
+            exercise, payoff.strike()
         )
         variance = process.black_volatility().black_variance(
-            exercise, payoff.strike(), extrapolate=True
+            exercise, payoff.strike()
         )
         risk_free_discount = process.risk_free_rate().discount(exercise)
 

@@ -138,7 +138,7 @@ class FdmBlackScholesMesher(Fdm1dMesher):
 
         # Grid boundaries from sigma * sqrt(T) * norminv(1-eps) * scale.
         norm_inv_eps = InverseCumulativeNormal()(1.0 - eps)
-        vol_at_strike = process.black_volatility().black_vol_at_time(maturity, strike, extrapolate=True)
+        vol_at_strike = process.black_volatility().black_vol_at_time(maturity, strike)
         sigma_sqrt_t = vol_at_strike * math.sqrt(maturity)
         x_min = math.log(mi) - sigma_sqrt_t * norm_inv_eps * scale_factor
         x_max = math.log(ma) + sigma_sqrt_t * norm_inv_eps * scale_factor

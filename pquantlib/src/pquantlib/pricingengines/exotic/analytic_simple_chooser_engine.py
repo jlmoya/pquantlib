@@ -86,7 +86,7 @@ class AnalyticSimpleChooserEngine(
         assert args.exercise is not None
         maturity = args.exercise.last_date()
         volatility = self._process.black_volatility().black_vol(
-            maturity, strike, extrapolate=True
+            maturity, strike
         )
 
         today = self._process.risk_free_rate().reference_date()

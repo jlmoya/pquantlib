@@ -40,7 +40,7 @@ from pquantlib.instruments.barrier_option import BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.math.distributions.bivariate_normal_distribution import (
-    BivariateCumulativeNormalDistribution,
+    BivariateCumulativeNormalDistributionDr78,
 )
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -456,7 +456,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
 
     def _volatility(self, t: float, strike: float) -> float:
         return self._process.black_volatility().black_vol_at_time(
-            t, strike, extrapolate=True
+            t, strike
         )
 
     @property
@@ -503,14 +503,9 @@ class AnalyticPartialTimeBarrierOptionEngine(
     def _M(self, a: float, b: float, rho: float) -> float:
         """Bivariate cumulative normal at (a, b) with correlation rho.
 
-        # C++ parity: ``M(a, b, rho)`` =
-        #   ``BivariateCumulativeNormalDistributionDr78(rho)(a, b)`` (.cpp:295-298).
-        # The Python port uses ``BivariateCumulativeNormalDistribution``
-        # (Drezner-1978 high-precision) which matches.
+        # C++ parity: ``M(a, b, rho)`` (.cpp:295-298).
         """
-        # Use BivariateCumulativeNormalDistribution which is the Drezner
-        # variant ported under that name.
-        return BivariateCumulativeNormalDistribution(rho)(a, b)
+        return BivariateCumulativeNormalDistributionDr78(rho)(a, b)
 
     def _d1(self, strike: float, b: float) -> float:
         """# C++ parity: ``d1(strike, b)`` (.cpp:309-313)."""

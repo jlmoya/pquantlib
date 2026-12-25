@@ -371,13 +371,7 @@ class AnalyticSoftBarrierEngine(
         return self._process.time(args.exercise.last_date())
 
     def _volatility(self) -> float:
-        return self._process.black_volatility().black_vol(
-            self._arguments.exercise.last_date()  # type: ignore[union-attr]
-            if self._arguments.exercise is not None
-            else None,
-            self._strike(),
-            extrapolate=True,
-        )
+        return self._process.black_volatility().black_vol_at_time(self._residual_time(), self._strike())
 
     def _std_deviation(self) -> float:
         return self._volatility() * math.sqrt(self._residual_time())
@@ -396,7 +390,7 @@ class AnalyticSoftBarrierEngine(
 
     def _risk_free_discount(self) -> float:
         return self._process.risk_free_rate().discount(
-            self._residual_time(), extrapolate=True
+            self._residual_time()
         )
 
     def _dividend_yield(self) -> float:
@@ -413,7 +407,7 @@ class AnalyticSoftBarrierEngine(
 
     def _dividend_discount(self) -> float:
         return self._process.dividend_yield().discount(
-            self._residual_time(), extrapolate=True
+            self._residual_time()
         )
 
 

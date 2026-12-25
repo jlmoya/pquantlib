@@ -77,13 +77,13 @@ class AnalyticBarrierEngine(
 
     def _volatility(self) -> float:
         return self._process.black_volatility().black_vol(
-            self._exercise().last_date(), self._strike(), extrapolate=True
+            self._exercise().last_date(), self._strike()
         )
 
     def _std_deviation(self) -> float:
         return math.sqrt(
             self._process.black_volatility().black_variance(
-                self._exercise().last_date(), self._strike(), extrapolate=True
+                self._exercise().last_date(), self._strike()
             )
         )
 

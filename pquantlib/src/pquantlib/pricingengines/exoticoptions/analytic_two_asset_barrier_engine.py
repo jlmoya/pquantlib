@@ -114,12 +114,12 @@ class AnalyticTwoAssetBarrierEngine(
     def _vol1(self) -> float:
         # C++ uses ``black_vol(t, strike)`` with the *option*-strike.
         return self._process1.black_volatility().black_vol_at_time(
-            self._residual_time(), self._strike(), extrapolate=True
+            self._residual_time(), self._strike()
         )
 
     def _vol2(self) -> float:
         return self._process2.black_volatility().black_vol_at_time(
-            self._residual_time(), self._strike(), extrapolate=True
+            self._residual_time(), self._strike()
         )
 
     def _risk_free_rate(self) -> float:

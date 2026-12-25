@@ -96,14 +96,7 @@ class AnalyticDoubleBarrierEngine(
         return self._process.time(self._exercise().last_date())
 
     def _volatility(self) -> float:
-        # C++ passes ``residualTime()`` here; the Python BlackVolTermStructure
-        # ``black_vol`` overload binds ``Date`` (the time-typed overload
-        # isn't exposed). The Python port matches the C++ NPV exactly by
-        # passing the last_date directly — both routes resolve to the
-        # same black variance via the day-counter's ``year_fraction``.
-        return self._process.black_volatility().black_vol(
-            self._exercise().last_date(), self._strike(), extrapolate=True
-        )
+        return self._process.black_volatility().black_vol_at_time(self._residual_time(), self._strike())
 
     def _volatility_squared(self) -> float:
         v = self._volatility()
@@ -122,23 +115,23 @@ class AnalyticDoubleBarrierEngine(
 
     def _risk_free_rate(self) -> float:
         return self._process.risk_free_rate().zero_rate(
-            self._exercise().last_date(),
+            self._residual_time(),
             Compounding.Continuous,
             Frequency.NoFrequency,
         ).rate()
 
     def _risk_free_discount(self) -> float:
-        return self._process.risk_free_rate().discount(self._exercise().last_date())
+        return self._process.risk_free_rate().discount(self._residual_time())
 
     def _dividend_yield(self) -> float:
         return self._process.dividend_yield().zero_rate(
-            self._exercise().last_date(),
+            self._residual_time(),
             Compounding.Continuous,
             Frequency.NoFrequency,
         ).rate()
 
     def _dividend_discount(self) -> float:
-        return self._process.dividend_yield().discount(self._exercise().last_date())
+        return self._process.dividend_yield().discount(self._residual_time())
 
     def _cost_of_carry(self) -> float:
         return self._risk_free_rate() - self._dividend_yield()

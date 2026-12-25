@@ -157,7 +157,7 @@ class ContinuousArithmeticAsianVecerEngine(
         )
 
         sigma = self._process.black_volatility().black_vol(
-            maturity, x_strike, extrapolate=True
+            maturity, x_strike
         )
         r = self._process.risk_free_rate().zero_rate(
             maturity, Compounding.Continuous, Frequency.NoFrequency

@@ -89,7 +89,7 @@ class FdmCIREquityPart:
     def set_time(self, t1: float, t2: float) -> None:
         """# C++ parity: fdmcirop.cpp:42-49."""
         q = self._qTS.forward_rate(t1, t2, Compounding.Continuous).rate()
-        v = self._sigma1.black_forward_variance_at_time(t1, t2, self._strike, extrapolate=True) / (t2 - t1)
+        v = self._sigma1.black_forward_variance_at_time(t1, t2, self._strike) / (t2 - t1)
         locations = self._mesher.locations(1)
         size = self._mesher.layout().size()
         self._map_t.axpyb(
@@ -160,7 +160,7 @@ class FdmCIRMixedPart:
     def set_time(self, t1: float, t2: float) -> None:
         """# C++ parity: fdmcirop.cpp:88-92 (build then ``swap``)."""
         v = math.sqrt(
-            self._sigma1.black_forward_variance_at_time(t1, t2, self._strike, extrapolate=True) / (t2 - t1)
+            self._sigma1.black_forward_variance_at_time(t1, t2, self._strike) / (t2 - t1)
         )
         size = self._mesher.layout().size()
         self._map_t = self._dy_map.mult(np.full(size, v, dtype=np.float64))
