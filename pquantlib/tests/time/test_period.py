@@ -40,6 +40,11 @@ def _p(pair: list[Any]) -> Period:
     return Period(int(pair[0]), _u(str(pair[1])))
 
 
+def _fields(p: Period) -> tuple[int, TimeUnit]:
+    """Length and unit: ``12M == 1Y``, so ``==`` alone does not check the unit."""
+    return p.length, p.units
+
+
 # --- Frequency → Period -----------------------------------------------------
 
 
@@ -72,7 +77,7 @@ def test_normalized_matches_cpp(cpp: dict[str, Any]) -> None:
     for case in cpp["normalize"]:
         src = _p(case["in"])
         expected = _p(case["out"])
-        assert src.normalized() == expected, f"{src} normalized"
+        assert _fields(src.normalized()) == _fields(expected), f"{src} normalized"
 
 
 # --- addition ---------------------------------------------------------------
@@ -83,7 +88,7 @@ def test_addition_matches_cpp(cpp: dict[str, Any]) -> None:
         a = _p(case["a"])
         b = _p(case["b"])
         expected = _p(case["result"])
-        assert a + b == expected, f"{a} + {b}"
+        assert _fields(a + b) == _fields(expected), f"{a} + {b}"
 
 
 # --- multiplication ---------------------------------------------------------
@@ -94,24 +99,24 @@ def test_mul_matches_cpp(cpp: dict[str, Any]) -> None:
         a = _p(case["a"])
         k = int(case["k"])
         expected = _p(case["result"])
-        assert a * k == expected, f"{a} * {k}"
+        assert _fields(a * k) == _fields(expected), f"{a} * {k}"
         # rmul commutativity
-        assert k * a == expected, f"{k} * {a}"
+        assert _fields(k * a) == _fields(expected), f"{k} * {a}"
 
 
 # --- division ---------------------------------------------------------------
 
 
 def test_floordiv_preserves_units_when_divisible() -> None:
-    assert Period(24, TimeUnit.Months) // 2 == Period(12, TimeUnit.Months)
-    assert Period(2, TimeUnit.Years) // 2 == Period(1, TimeUnit.Years)
+    assert _fields(Period(24, TimeUnit.Months) // 2) == (12, TimeUnit.Months)
+    assert _fields(Period(2, TimeUnit.Years) // 2) == (1, TimeUnit.Years)
 
 
 def test_floordiv_converts_units_when_needed() -> None:
     # 1 year / 2 → 6 months (Years → Months)
-    assert Period(1, TimeUnit.Years) // 2 == Period(6, TimeUnit.Months)
+    assert _fields(Period(1, TimeUnit.Years) // 2) == (6, TimeUnit.Months)
     # 1 week / 7 → 1 day (Weeks → Days)
-    assert Period(1, TimeUnit.Weeks) // 7 == Period(1, TimeUnit.Days)
+    assert _fields(Period(1, TimeUnit.Weeks) // 7) == (1, TimeUnit.Days)
 
 
 def test_floordiv_by_zero_raises() -> None:
@@ -171,16 +176,15 @@ def test_compare_matches_cpp(cpp: dict[str, Any]) -> None:
 # --- equality / hashing -----------------------------------------------------
 
 
-def test_equality_is_field_by_field() -> None:
+def test_equality_is_by_duration() -> None:
+    # The full table of relations is in test_period_v143.py.
     assert Period(12, TimeUnit.Months) == Period(12, TimeUnit.Months)
-    # Same duration, different units, NOT equal at the Period level — equality
-    # only after normalize().
-    assert Period(12, TimeUnit.Months) != Period(1, TimeUnit.Years)
-    assert Period(12, TimeUnit.Months).normalized() == Period(1, TimeUnit.Years)
+    assert Period(12, TimeUnit.Months) == Period(1, TimeUnit.Years)
+    assert Period(12, TimeUnit.Months) != Period(2, TimeUnit.Years)
 
 
 def test_hashable() -> None:
-    s = {Period(1, TimeUnit.Years), Period(12, TimeUnit.Months), Period(1, TimeUnit.Years)}
+    s = {Period(1, TimeUnit.Years), Period(12, TimeUnit.Months), Period(13, TimeUnit.Months)}
     assert len(s) == 2
 
 

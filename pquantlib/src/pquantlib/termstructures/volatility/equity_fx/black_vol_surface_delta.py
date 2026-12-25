@@ -232,13 +232,9 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
         )
 
         # C++ parity: cpp:51 — a zero switch tenor means "never switch".
-        # The test is on the length, not on ``Period(0, Days)`` equality:
-        # C++'s ``operator==`` treats every zero-length period as equal
-        # regardless of unit (period.cpp ``operator<`` zero branch), whereas
-        # this port's frozen-dataclass ``__eq__`` compares the unit too.
         self._switch_time: float = (
             QL_MAX_REAL
-            if self._switch_tenor.length == 0
+            if self._switch_tenor == Period(0, TimeUnit.Days)
             else self.time_from_reference(self.option_date_from_tenor(self._switch_tenor))
         )
 

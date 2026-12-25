@@ -2,8 +2,9 @@
 
 # C++ parity: ql/time/period.hpp + ql/time/period.cpp (v1.42.1).
 
-The Python port is a ``@dataclass(frozen=True, slots=True)`` over
-``(length: int, units: TimeUnit)``. Mutation operations on the C++
+The Python port is a frozen, slotted dataclass over
+``(length: int, units: TimeUnit)``. Its relations are the C++ ones, not the
+field-by-field ones a dataclass would generate. Mutation operations on the C++
 class (``+=``, ``-=``, ``*=``, ``normalize()``) become methods that
 return new ``Period`` instances; classmethod ``from_frequency`` mirrors
 the C++ ``explicit Period(Frequency)`` constructor.
@@ -21,12 +22,30 @@ from pquantlib.time.time_unit import TimeUnit
 _DAYS_PER_WEEK: Final[int] = 7
 _MONTHS_PER_YEAR: Final[int] = 12
 
+_SHORT_UNITS: Final[dict[TimeUnit, str]] = {
+    TimeUnit.Hours: "h",
+    TimeUnit.Minutes: "m",
+    TimeUnit.Seconds: "s",
+    TimeUnit.Days: "D",
+    TimeUnit.Weeks: "W",
+    TimeUnit.Months: "M",
+    TimeUnit.Years: "Y",
+}
+_LONG_UNITS: Final[dict[TimeUnit, str]] = {
+    TimeUnit.Days: "day",
+    TimeUnit.Weeks: "week",
+    TimeUnit.Months: "month",
+    TimeUnit.Years: "year",
+}
+# The units period.cpp converts between; it knows the shorter ones only when printing.
+_CALENDAR_UNITS: Final[frozenset[TimeUnit]] = frozenset(_LONG_UNITS)
+
 
 def _unknown_unit(u: TimeUnit) -> NoReturn:
     qassert.fail(f"unknown time unit ({int(u)})")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False)
 class Period:
     """A signed integer length of one ``TimeUnit``."""
 
@@ -109,12 +128,13 @@ class Period:
     def __add__(self, other: Period) -> Period:
         if self.length == 0:
             return Period(other.length, other.units)
-        if other.length == 0:
-            return self
         if self.units == other.units:
             return Period(self.length + other.length, self.units)
-        # Mixed-unit addition: only adjacent unit pairs are well-defined.
         a, b = self.units, other.units
+        if a not in _CALENDAR_UNITS:
+            _unknown_unit(a)
+        if b not in _CALENDAR_UNITS:
+            _unknown_unit(b)
         if a == TimeUnit.Years and b == TimeUnit.Months:
             return Period(self.length * _MONTHS_PER_YEAR + other.length, TimeUnit.Months)
         if a == TimeUnit.Months and b == TimeUnit.Years:
@@ -123,7 +143,8 @@ class Period:
             return Period(self.length * _DAYS_PER_WEEK + other.length, TimeUnit.Days)
         if a == TimeUnit.Days and b == TimeUnit.Weeks:
             return Period(self.length + other.length * _DAYS_PER_WEEK, TimeUnit.Days)
-        qassert.fail(f"impossible addition between {self} and {other}")
+        qassert.require(other.length == 0, f"impossible addition between {self} and {other}")
+        return self
 
     def __sub__(self, other: Period) -> Period:
         return self + (-other)
@@ -184,14 +205,56 @@ class Period:
             return False
         qassert.fail(f"undecidable comparison between {self} and {other}")
 
+    def __eq__(self, other: object) -> bool:
+        """``!(p1 < p2 || p2 < p1)``, so ``60M == 5Y``; raises when undecidable."""
+        if not isinstance(other, Period):
+            return NotImplemented
+        return not (self < other or other < self)
+
+    def __hash__(self) -> int:
+        # Equal periods must hash alike: months and years on one scale, days and weeks on another.
+        if self.length == 0:
+            return hash((0, TimeUnit.Days))
+        if self.units == TimeUnit.Years:
+            return hash((self.length * _MONTHS_PER_YEAR, TimeUnit.Months))
+        if self.units == TimeUnit.Weeks:
+            return hash((self.length * _DAYS_PER_WEEK, TimeUnit.Days))
+        return hash((self.length, self.units))
+
+    # Negations, as in period.hpp: ``self < other or self == other`` differs for negative periods.
     def __le__(self, other: Period) -> bool:
-        return self < other or self == other
+        return not other < self
 
     def __gt__(self, other: Period) -> bool:
         return other < self
 
     def __ge__(self, other: Period) -> bool:
-        return other < self or self == other
+        return not self < other
+
+    # --- text ------------------------------------------------------------------
+
+    def __str__(self) -> str:
+        """The short format, as C++ ``operator<<``."""
+        return short_period(self)
+
+
+# --- formatting --------------------------------------------------------------
+
+
+def short_period(p: Period) -> str:
+    """``p`` in short format, e.g. ``2W`` (mirrors C++ ``io::short_period``)."""
+    suffix = _SHORT_UNITS.get(p.units)
+    if suffix is None:
+        _unknown_unit(p.units)
+    return f"{p.length}{suffix}"
+
+
+def long_period(p: Period) -> str:
+    """``p`` in long format, e.g. ``2 weeks`` (mirrors C++ ``io::long_period``)."""
+    name = _LONG_UNITS.get(p.units)
+    if name is None:
+        _unknown_unit(p.units)
+    return f"{p.length} {name}" if p.length == 1 else f"{p.length} {name}s"
 
 
 # --- free-function extractors -----------------------------------------------

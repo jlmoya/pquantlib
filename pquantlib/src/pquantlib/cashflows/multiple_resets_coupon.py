@@ -413,11 +413,7 @@ class MultipleResetsLeg:
                 end, self._payment_lag, TimeUnit.Days, self._payment_adjustment
             )
             ex_coupon_date: Date | None = None
-            # C++ tests ``exCouponPeriod_ != Period()``; a C++ Period compares
-            # equal to the default one iff its length is zero (period.cpp
-            # operator< short-circuits on zero length), whereas Python's
-            # dataclass __eq__ also compares the unit — so test the length.
-            if self._ex_coupon_period.length != 0:
+            if self._ex_coupon_period != Period():
                 ex_cal = self._ex_coupon_calendar if self._ex_coupon_calendar is not None else calendar
                 ex_coupon_date = ex_cal.advance_period(
                     payment_date,

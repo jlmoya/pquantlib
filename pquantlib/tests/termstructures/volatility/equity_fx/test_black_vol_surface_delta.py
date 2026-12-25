@@ -479,9 +479,7 @@ def test_zero_switch_tenor_in_months_is_also_never() -> None:
     """A zero-length tenor is zero whatever the unit — C++ ``operator==``.
 
     # C++ parity: ql/time/period.cpp ``operator<`` treats every zero-length
-    # Period as equal, so ``Period(0, Months) == 0 * Days`` there. This port's
-    # frozen-dataclass ``__eq__`` would say otherwise, so the class tests
-    # ``length == 0`` instead; this pins that choice.
+    # Period as equal, so ``Period(0, Months) == 0 * Days``.
     """
     months = _surface(switch_tenor=Period(0, TimeUnit.Months))
     default = _surface()

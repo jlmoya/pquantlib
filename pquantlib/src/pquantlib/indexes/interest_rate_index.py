@@ -24,23 +24,8 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.index import Index
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
-from pquantlib.time.period import Period
+from pquantlib.time.period import Period, short_period
 from pquantlib.time.time_unit import TimeUnit
-
-
-def _short_period(p: Period) -> str:
-    """C++ parity: ql/time/period.cpp ``io::short_period_holder`` operator<<."""
-    n = p.length
-    u = p.units
-    if u == TimeUnit.Days:
-        return f"{n}D"
-    if u == TimeUnit.Weeks:
-        return f"{n}W"
-    if u == TimeUnit.Months:
-        return f"{n}M"
-    if u == TimeUnit.Years:
-        return f"{n}Y"
-    qassert.fail(f"unknown time unit ({int(u)})")
 
 
 class InterestRateIndex(Index):
@@ -72,7 +57,7 @@ class InterestRateIndex(Index):
 
         # Build name. C++ idiom: if tenor is 1 day, special-case ``ON``/``TN``/``SN``.
         suffix = ""
-        if tenor.length == 1 and tenor.units == TimeUnit.Days:
+        if tenor == Period(1, TimeUnit.Days):
             if fixing_days == 0:
                 suffix = "ON"
             elif fixing_days == 1:
@@ -80,9 +65,9 @@ class InterestRateIndex(Index):
             elif fixing_days == 2:
                 suffix = "SN"
             else:
-                suffix = _short_period(tenor)
+                suffix = short_period(tenor)
         else:
-            suffix = _short_period(tenor)
+            suffix = short_period(tenor)
         self._name: str = f"{family_name}{suffix} {day_counter.name()}"
 
     # --- Index interface -------------------------------------------------------

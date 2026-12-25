@@ -61,27 +61,6 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
-def _period_le(a: Period, b: Period) -> bool:
-    """C++-style ``Period::operator<=`` modulo normalized equality.
-
-    # C++ parity: ``operator<=(Period, Period)`` is ``!(rhs < lhs)``
-    # (ql/time/period.hpp), and ``operator==`` is ``!(lhs<rhs) && !(rhs<lhs)``
-    # — so C++ treats ``60M`` and ``5Y`` as equal.
-
-    PQuantLib's :class:`Period` is a ``@dataclass(frozen=True)``, so its
-    ``__eq__`` compares ``(length, units)`` field-by-field and reports
-    ``60M != 5Y``. ``Period.__le__`` is ``self < other or self == other``, so
-    it inherits that gap. Normalizing both operands first restores the C++
-    answer for the multiple-of-12 case the tenor walk actually produces.
-
-    DIVERGENCE (pre-existing, not introduced here): the real fix belongs in
-    ``pquantlib/src/pquantlib/time/period.py`` — ``Period.__eq__`` should be
-    ``not (self < other) and not (other < self)``. Flagged for a separate
-    ``align(time)`` commit; kept local so this refactor moves no numbers.
-    """
-    return a.normalized() < b.normalized() or a.normalized() == b.normalized()
-
-
 class OptionletStripper(StrippedOptionletBase):
     """Abstract ``StrippedOptionletBase`` holding the shared stripper state."""
 
@@ -131,11 +110,11 @@ class OptionletStripper(StrippedOptionletBase):
         self._optionlet_tenors: list[Period] = [index_tenor]
         self._cap_lengths: list[Period] = [self._optionlet_tenors[-1] + index_tenor]
         qassert.require(
-            _period_le(self._cap_lengths[-1], max_cap_floor_tenor),
+            max_cap_floor_tenor >= self._cap_lengths[-1],
             f"too short ({max_cap_floor_tenor}) capfloor term vol termVolSurface",
         )
         next_cap_floor_length = self._cap_lengths[-1] + index_tenor
-        while _period_le(next_cap_floor_length, max_cap_floor_tenor):
+        while next_cap_floor_length <= max_cap_floor_tenor:
             self._optionlet_tenors.append(self._cap_lengths[-1])
             self._cap_lengths.append(next_cap_floor_length)
             next_cap_floor_length = next_cap_floor_length + index_tenor

@@ -8,14 +8,11 @@ from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
-from pquantlib.indexes.interest_rate_index import (
-    InterestRateIndex,
-    _short_period,  # pyright: ignore[reportPrivateUsage]
-)
+from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
-from pquantlib.time.period import Period
+from pquantlib.time.period import Period, short_period
 from pquantlib.time.time_unit import TimeUnit
 
 
@@ -31,10 +28,10 @@ class _ConcreteIRI(InterestRateIndex):
 
 
 def test_short_period_letters() -> None:
-    assert _short_period(Period(3, TimeUnit.Months)) == "3M"
-    assert _short_period(Period(1, TimeUnit.Years)) == "1Y"
-    assert _short_period(Period(1, TimeUnit.Weeks)) == "1W"
-    assert _short_period(Period(1, TimeUnit.Days)) == "1D"
+    assert short_period(Period(3, TimeUnit.Months)) == "3M"
+    assert short_period(Period(1, TimeUnit.Years)) == "1Y"
+    assert short_period(Period(1, TimeUnit.Weeks)) == "1W"
+    assert short_period(Period(1, TimeUnit.Days)) == "1D"
 
 
 def test_name_uses_short_period_for_non_daily_tenors() -> None:

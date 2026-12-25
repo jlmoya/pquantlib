@@ -643,9 +643,7 @@ def cds_maturity(
         "cdsMaturity expects a tenor that is a multiple of 3 months.",
     )
     if rule == DateGeneration.OldCDS:
-        # C++ tests ``tenor != 0 * Months``; a C++ Period compares equal to any
-        # other zero-length Period regardless of unit, so test the length.
-        qassert.require(tenor.length != 0, "A tenor of 0M is not supported for OldCDS.")
+        qassert.require(tenor != Period(0, TimeUnit.Months), "A tenor of 0M is not supported for OldCDS.")
 
     anchor_date = previous_twentieth(trade_date, rule)
     if rule == DateGeneration.CDS2015 and anchor_date in (

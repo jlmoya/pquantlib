@@ -74,23 +74,6 @@ _YEAR_DAYS: int = 365
 _MONTHS_PER_YEAR: int = 12
 
 
-def _at_most(p: Period, q: Period) -> bool:
-    """``p <= q`` with C++ semantics — ``!(q < p)`` (period.hpp:174-176).
-
-    ``Period.__le__`` is ``self < other or self == other`` and ``Period.__eq__``
-    is the frozen-dataclass field-wise comparison, so ``Period(12, Months)`` is
-    neither less than nor equal to ``Period(1, Years)`` in this port even though
-    C++ says both. The currency switch below compares an inferred
-    months-expressed tenor against ``1 * Years``, so it needs the C++ spelling.
-    """
-    return not q < p
-
-
-def _at_least(p: Period, q: Period) -> bool:
-    """``p >= q`` with C++ semantics — ``!(p < q)`` (period.hpp:178-180)."""
-    return not p < q
-
-
 def _default_fixed_tenor(ccy: Currency, tenor: Period) -> Period:
     """Currency-driven default fixed-leg tenor.
 
@@ -98,16 +81,16 @@ def _default_fixed_tenor(ccy: Currency, tenor: Period) -> Period:
     ``MakeVanillaSwap::operator ext::shared_ptr<VanillaSwap>()``.
     """
     if ccy in (EURCurrency(), USDCurrency(), CHFCurrency(), SEKCurrency()) or (
-        ccy == GBPCurrency() and _at_most(tenor, _ONE_YEAR)
+        ccy == GBPCurrency() and tenor <= _ONE_YEAR
     ):
         return _ONE_YEAR
     if (
-        (ccy == GBPCurrency() and not _at_most(tenor, _ONE_YEAR))
+        (ccy == GBPCurrency() and tenor > _ONE_YEAR)
         or ccy == JPYCurrency()
-        or (ccy == AUDCurrency() and _at_least(tenor, _FOUR_YEARS))
+        or (ccy == AUDCurrency() and tenor >= _FOUR_YEARS)
     ):
         return _SIX_MONTHS
-    if ccy == HKDCurrency() or (ccy == AUDCurrency() and not _at_least(tenor, _FOUR_YEARS)):
+    if ccy == HKDCurrency() or (ccy == AUDCurrency() and tenor < _FOUR_YEARS):
         return _THREE_MONTHS
     qassert.fail(f"unknown fixed leg default tenor for {ccy.code}")
 
