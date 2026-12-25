@@ -1,0 +1,44 @@
+name: clock
+on:
+  push:
+    branches: ['clock/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        date: ['2028-02-29 10:00:00', '2031-06-15 23:30:00']
+        shard:
+          - name: curves
+            paths: pquantlib/tests/termstructures pquantlib/tests/cashflows pquantlib/tests/indexes
+          - name: pricing
+            paths: pquantlib/tests/pricingengines pquantlib/tests/instruments
+          - name: math
+            paths: >-
+              pquantlib/tests/math pquantlib/tests/methods pquantlib/tests/processes
+              pquantlib/tests/patterns pquantlib/tests/time pquantlib/tests/quotes
+              pquantlib/tests/currencies pquantlib/tests/daycounters pquantlib/tests/legacy
+              pquantlib/tests/testing pquantlib/tests/test_*.py
+          - name: models
+            paths: >-
+              pquantlib/tests/experimental pquantlib/tests/models
+              pquantlib-contrib/tests pquantlib-helpers/tests pquantlib-samples/tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq faketime
+      - name: Test on ${{ matrix.date }}
+        shell: bash
+        env:
+          FAKETIME_DONT_FAKE_MONOTONIC: '1'
+          NO_FAKE_STAT: '1'
+          DAY: ${{ matrix.date }}
+        run: |
+          fake() { faketime -f "@$DAY" "$@"; }
+          fake .venv/bin/python -c 'import datetime, os; d = str(datetime.date.today()); print("today is", d); assert d == os.environ["DAY"][:10]'
+          fake .venv/bin/python -m pytest -q --no-showlocals ${{ matrix.shard.paths }}
