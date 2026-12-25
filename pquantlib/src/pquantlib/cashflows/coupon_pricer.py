@@ -10,12 +10,9 @@ The C++ hierarchy:
       -> CmsCouponPricer (abstract)
             -> ...
 
-Python port carve-outs:
-- The MeanRevertingPricer mix-in is NOT ported. ``CmsCouponPricer`` lives
-  in :mod:`pquantlib.cashflows.cms_coupon_pricer`.
-- ``setCouponPricer`` / ``setCouponPricers`` free functions: simple
-  variant ``set_coupon_pricer`` is provided for the most common case
-  (one pricer applied to every floating coupon in the leg).
+``CmsCouponPricer`` and ``MeanRevertingPricer`` live in
+:mod:`pquantlib.cashflows.cms_coupon_pricer`. The free functions
+``setCouponPricer`` and ``setCouponPricers`` are at the end of this module.
 
 .. note:: This docstring used to say that ``OptionletVolatilityStructure``
    was not ported and that the cap / floor machinery in
@@ -33,7 +30,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
@@ -47,7 +44,7 @@ from pquantlib.pricingengines.black_formula import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Sequence
 
     from pquantlib.cashflows.capped_floored_coupon import CappedFlooredOvernightIndexedCoupon
     from pquantlib.cashflows.cash_flow import CashFlow
@@ -375,22 +372,136 @@ class BlackIborCouponPricer(IborCouponPricer):
 def set_coupon_pricer(leg: Iterable[CashFlow], pricer: FloatingRateCouponPricer) -> None:
     """Attach a single pricer to every floating coupon in ``leg``.
 
+    A coupon refuses a pricer that is not meant for its kind. Cash flows
+    without a pricer are left alone.
+
     C++ parity: ql/cashflows/couponpricer.cpp ``setCouponPricer(leg, pricer)``.
-    Non-FloatingRateCoupon entries are skipped silently. An overnight coupon
-    takes only a pricer for its averaging method.
     """
+    for cf in leg:
+        _set_pricer(cf, pricer)
+
+
+@overload
+def set_coupon_pricers(leg: Sequence[CashFlow], pricers: Sequence[FloatingRateCouponPricer], /) -> None: ...
+
+
+@overload
+def set_coupon_pricers(
+    leg: Sequence[CashFlow],
+    p1: FloatingRateCouponPricer,
+    p2: FloatingRateCouponPricer,
+    /,
+    *others: FloatingRateCouponPricer,
+) -> None: ...
+
+
+def set_coupon_pricers(
+    leg: Sequence[CashFlow],
+    pricers: Sequence[FloatingRateCouponPricer] | FloatingRateCouponPricer,
+    /,
+    *others: FloatingRateCouponPricer,
+) -> None:
+    """Attach several pricers to the coupons of ``leg``.
+
+    Given a sequence, each cash flow takes the pricer at its own position, and
+    those after the end of the sequence take the last one. Given two or more
+    pricers, each coupon takes the first that it accepts; one that accepts none
+    of them keeps what it has.
+
+    C++ parity: the overloads of ``setCouponPricers`` (couponpricer.cpp).
+    """
+    if isinstance(pricers, FloatingRateCouponPricer):
+        for cf in leg:
+            for pricer in (pricers, *others):
+                try:
+                    _set_pricer(cf, pricer)
+                except LibraryException:
+                    continue
+                break
+        return
+    qassert.require(len(leg) > 0, "no cashflows")
+    qassert.require(
+        len(leg) >= len(pricers),
+        f"mismatch between leg size ({len(leg)}) and number of pricers ({len(pricers)})",
+    )
+    for i, cf in enumerate(leg):
+        _set_pricer(cf, pricers[min(i, len(pricers) - 1)])
+
+
+def _set_pricer(cf: CashFlow, pricer: FloatingRateCouponPricer) -> None:
+    """# C++ parity: ``PricerSetter`` (couponpricer.cpp:245-441)."""
     # Local imports to avoid a cycle with the coupon modules.
     from pquantlib.cashflows.capped_floored_coupon import (  # noqa: PLC0415
+        CappedFlooredCmsCoupon,
+        CappedFlooredCoupon,
+        CappedFlooredIborCoupon,
         CappedFlooredOvernightIndexedCoupon,
     )
+    from pquantlib.cashflows.cms_coupon import CmsCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.cms_coupon_pricer import CmsCouponPricer  # noqa: PLC0415
+    from pquantlib.cashflows.cms_spread_coupon import CmsSpreadCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.cms_spread_coupon_pricer import CmsSpreadCouponPricer  # noqa: PLC0415
+    from pquantlib.cashflows.digital_cms_coupon import DigitalCmsCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.digital_ibor_coupon import DigitalIborCoupon  # noqa: PLC0415
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.ibor_coupon import IborCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.multiple_resets_coupon import (  # noqa: PLC0415
+        MultipleResetsCoupon,
+        MultipleResetsPricer,
+    )
     from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon  # noqa: PLC0415
+    from pquantlib.cashflows.range_accrual import (  # noqa: PLC0415
+        RangeAccrualFloatersCoupon,
+        RangeAccrualPricer,
+    )
+    from pquantlib.cashflows.stripped_capped_floored_coupon import (  # noqa: PLC0415
+        StrippedCappedFlooredCoupon,
+    )
+    from pquantlib.experimental.coupons.cms_spread_coupon import (  # noqa: PLC0415
+        CappedFlooredCmsSpreadCoupon,
+    )
+    from pquantlib.experimental.coupons.digital_cms_spread_coupon import (  # noqa: PLC0415
+        DigitalCmsSpreadCoupon,
+    )
 
-    for cf in leg:
-        if isinstance(cf, OvernightIndexedCoupon | CappedFlooredOvernightIndexedCoupon):
-            _set_overnight_pricer(cf, pricer)
-        elif isinstance(cf, FloatingRateCoupon):
-            cf.set_pricer(pricer)
+    if not isinstance(cf, FloatingRateCoupon):
+        return
+    if isinstance(cf, OvernightIndexedCoupon | CappedFlooredOvernightIndexedCoupon):
+        _set_overnight_pricer(cf, pricer)
+        return
+    if isinstance(cf, StrippedCappedFlooredCoupon):
+        # its underlying coupon has to accept the pricer first
+        _set_pricer(cf.underlying(), pricer)
+
+    by_underlying: tuple[tuple[type, type, str], ...] = (
+        (IborCoupon, IborCouponPricer, "Ibor"),
+        (CmsCoupon, CmsCouponPricer, "CMS"),
+        (CmsSpreadCoupon, CmsSpreadCouponPricer, "CMS spread"),
+    )
+    by_coupon: tuple[tuple[tuple[type, ...], type, str], ...] = (
+        ((IborCoupon, CappedFlooredIborCoupon, DigitalIborCoupon), IborCouponPricer, "Ibor"),
+        ((CmsCoupon, CappedFlooredCmsCoupon, DigitalCmsCoupon), CmsCouponPricer, "CMS"),
+        (
+            (CmsSpreadCoupon, CappedFlooredCmsSpreadCoupon, DigitalCmsSpreadCoupon),
+            CmsSpreadCouponPricer,
+            "CMS spread",
+        ),
+        ((RangeAccrualFloatersCoupon,), RangeAccrualPricer, "range-accrual"),
+        ((MultipleResetsCoupon,), MultipleResetsPricer, "multiple-resets"),
+    )
+    for coupon_types, pricer_type, kind in by_coupon:
+        if isinstance(cf, coupon_types):
+            qassert.require(isinstance(pricer, pricer_type), f"pricer not compatible with {kind} coupon")
+            break
+    else:
+        if isinstance(cf, CappedFlooredCoupon):
+            # built directly from its underlying coupon
+            for coupon_type, pricer_type, kind in by_underlying:
+                if isinstance(cf.underlying(), coupon_type):
+                    qassert.require(
+                        isinstance(pricer, pricer_type), f"pricer not compatible with {kind} Coupon"
+                    )
+    cf.set_pricer(pricer)
 
 
 def _set_overnight_pricer(
@@ -404,11 +515,16 @@ def _set_overnight_pricer(
     from pquantlib.cashflows.overnight_indexed_coupon_pricer import (  # noqa: PLC0415
         ArithmeticAveragedOvernightIndexedCouponPricer,
         CompoundingOvernightIndexedCouponPricer,
+        OvernightIndexedCouponPricer,
     )
     from pquantlib.cashflows.rate_averaging import RateAveraging  # noqa: PLC0415
 
     capped = isinstance(coupon, CappedFlooredOvernightIndexedCoupon)
     kind = "capped-floored overnight indexed coupon" if capped else "overnight indexed coupon"
+    if capped:
+        qassert.require(
+            isinstance(pricer, OvernightIndexedCouponPricer), f"pricer not compatible with {kind}"
+        )
     if coupon.averaging_method() == RateAveraging.Compound:
         compatible = isinstance(pricer, CompoundingOvernightIndexedCouponPricer)
     else:
