@@ -1,11 +1,11 @@
 # (C) Copyright John Maddock 2006, 2008.
 # (C) Copyright Matt Borland 2024.
 #
-# Python port of bracket_and_solve_root and toms748_solve in Boost.Math (boost/math/tools/toms748_solve.hpp) and of
-# boost/math/distributions/detail/generic_quantile.hpp.
+# Python port of bracket_and_solve_root and toms748_solve in Boost.Math (boost/math/tools/toms748_solve.hpp), of
+# halley_iterate (boost/math/tools/roots.hpp) and of boost/math/distributions/detail/generic_quantile.hpp.
 # Use, modification and distribution are subject to the Boost Software License, Version 1.0. The licence text is in
 # LICENSE.TXT and at http://www.boost.org/LICENSE_1_0.txt
-"""Boost's quantile of a distribution that has none in closed form.
+"""Boost's root finders, and its quantile of a distribution that has none in closed form.
 
 Near a probability of one the rounding of the distribution function decides which argument is the root, so the port
 takes the same steps as Boost.
@@ -13,6 +13,7 @@ takes the same steps as Boost.
 
 from __future__ import annotations
 
+import math
 import sys
 from collections.abc import Callable
 from typing import Final
@@ -20,6 +21,7 @@ from typing import Final
 from pquantlib import qassert
 
 type _Function = Callable[[float], float]
+type _WithDerivatives = Callable[[float], tuple[float, float, float]]
 
 _EPSILON: Final = sys.float_info.epsilon
 _MIN_NORMAL: Final = sys.float_info.min
@@ -27,6 +29,9 @@ _MAX: Final = sys.float_info.max
 # eps_tolerance for three binary digits less than a double has
 _TOLERANCE: Final = 2.0**-49
 _MAX_ITERATIONS: Final = 200
+# float constants, which Boost widens to double
+_FLOAT_0_9: Final = 0.8999999761581421
+_FLOAT_0_99: Final = 0.9900000095367432
 
 
 def generic_quantile(cdf: _Function, p: float, guess: float) -> float:
@@ -198,5 +203,146 @@ def _toms748(f: _Function, a: float, b: float, fa: float, fb: float, count: int)
         return s.b, s.b
     return s.a, s.b
 
+def halley_iterate(f: _WithDerivatives, guess: float, low: float, high: float, digits: int) -> float:
+    """A root of f between ``low`` and ``high`` by Halley's method. f returns its value and two derivatives."""
+    bracket = _Range(low, high, _MAX_ITERATIONS)
+    result = guess
+    factor = math.ldexp(1.0, 1 - digits)
+    delta = delta1 = max(10000000.0 * guess, 10000000.0)
+    f0 = 0.0
+    at_high = at_low = 0.0
+    small_step_taken = False
+    while True:
+        last_f0 = f0
+        delta2 = delta1
+        delta1 = delta
+        f0, f1, f2 = f(result)
+        bracket.count -= 1
+        if f0 == 0.0:
+            break
+        delta = (
+            _without_derivative(f, last_f0, f0, delta, result, bracket)
+            if f1 == 0.0
+            else _halley_step(f0, f1, f2, result)
+        )
+        previous_is_large = abs(delta2) > 1.0 or abs(_MAX * delta2) > abs(delta)
+        convergence = abs(delta / delta2) if previous_is_large else _MAX
+        if 0.8 < convergence < 2.0:
+            # the last two steps did not converge
+            delta = _step_without_convergence(f, result, f0, delta, bracket)
+            delta1 = delta * 3.0
+        guess = result
+        result -= delta
+        if result < bracket.low or result > bracket.high:
+            up = result > bracket.high
+            bound = bracket.high if up else bracket.low
+            if not small_step_taken and bound != 0.0 and 1.0 / 3.0 < result / bound < 3.0:
+                delta = _FLOAT_0_99 * (guess - bound)
+                result = guess - delta
+                small_step_taken = True
+            else:
+                if math.nextafter(bracket.low, bracket.high) >= bracket.high:
+                    return (bracket.low + bracket.high) / 2.0
+                delta = _towards(f, guess, f0, bracket, up=up)
+                lowest = math.nextafter(bracket.low, math.inf)
+                result = min(max(guess - delta, lowest), math.nextafter(bracket.high, -math.inf))
+                # Boost leaves its loop here only if the tolerance is met, as at the end of a normal step
+                if bracket.count > 0 and abs(result * factor) < abs(delta):
+                    continue
+                break
+        if delta > 0.0:
+            bracket.high = guess
+            at_high = f0
+        else:
+            bracket.low = guess
+            at_low = f0
+        qassert.require(at_high * at_low <= 0.0, f"There appears to be no root to be found near {guess}")
+        if bracket.count <= 0 or abs(result * factor) >= abs(delta):
+            break
+    return result
 
-__all__ = ["generic_quantile"]
+
+class _Range:
+    """The limits of the search and the number of function calls that are left."""
+
+    __slots__ = ("count", "high", "low")
+
+    def __init__(self, low: float, high: float, count: int) -> None:
+        self.low: float = low
+        self.high: float = high
+        self.count: int = count
+
+
+def _halley_step(f0: float, f1: float, f2: float, x: float) -> float:
+    if f2 == 0.0:
+        return f0 / f1
+    denominator = 2.0 * f0
+    numerator = 2.0 * f1 - f0 * (f2 / f1)
+    if abs(numerator) < 1.0 and abs(denominator) >= abs(numerator) * _MAX:
+        delta = f0 / f1
+    else:
+        delta = denominator / numerator
+    if delta * f1 / f0 < 0.0:
+        # Newton's and Halley's method disagree about the direction; Newton is right
+        delta = f0 / f1
+        if abs(delta) > 2.0 * abs(x):
+            delta = math.copysign(2.0 * abs(x), delta)
+    return delta
+
+
+def _step_without_convergence(f: _WithDerivatives, x: float, f0: float, delta: float, bracket: _Range) -> float:
+    low, high = bracket.low, bracket.high
+    if abs(1000.0 * low) < abs(high) if abs(low) < 1.0 else abs(high / low) > 1000.0:
+        return _towards(f, x, f0, bracket, up=delta <= 0.0)
+    delta = (x - low) / 2.0 if delta > 0.0 else (x - high) / 2.0
+    return math.copysign(abs(x) * _FLOAT_0_9, delta) if x != 0.0 and abs(delta) > x else delta
+
+
+def _without_derivative(
+    f: _WithDerivatives, last_f0: float, f0: float, delta: float, x: float, bracket: _Range
+) -> float:
+    if last_f0 == 0.0:
+        # the first iteration: take one of the limits as the one before
+        guess = bracket.high if x == bracket.low else bracket.low
+        last_f0 = f(guess)[0]
+        delta = guess - x
+    crossed = _sign(last_f0) * _sign(f0) < 0
+    return (x - bracket.low) / 2.0 if (delta < 0.0) == crossed else (x - bracket.high) / 2.0
+
+
+def _towards(f: _WithDerivatives, guess: float, f0: float, bracket: _Range, *, up: bool) -> float:
+    """Growing steps from the guess to one of the limits until f changes its sign; returns the step to the middle."""
+    if bracket.count < 2:
+        return guess - (bracket.high + bracket.low) / 2.0
+    start = guess
+    exponent = abs(math.frexp(bracket.high / guess if up else guess / bracket.low)[1])
+    multiplier = 2.0 if exponent < 64 else math.ldexp(1.0, exponent // 32)
+    grow = 8.0 if exponent > 1024 else 2.0
+    away = (abs(bracket.low) < abs(bracket.high)) == up
+    value = f0
+    while True:
+        bracket.count -= 1
+        if bracket.count == 0 or (value < 0.0) != (f0 < 0.0):
+            break
+        if up:
+            bracket.low = guess
+        else:
+            bracket.high = guess
+        guess = guess * multiplier if away else guess / multiplier
+        if guess > bracket.high if up else guess < bracket.low:
+            guess = bracket.high if up else bracket.low
+            value = -value
+            break
+        multiplier *= grow
+        value = f(guess)[0]
+    if bracket.count:
+        if up:
+            bracket.high = guess
+        else:
+            bracket.low = guess
+        if multiplier > 16.0:
+            return (start - guess) + _towards(f, guess, value, bracket, up=not up)
+    return start - (bracket.high + bracket.low) / 2.0
+
+
+__all__ = ["generic_quantile", "halley_iterate"]

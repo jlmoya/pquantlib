@@ -17,19 +17,25 @@ from __future__ import annotations
 
 import math
 import sys
-from collections.abc import Sequence
 from typing import Final
 
 from pquantlib import qassert
-from pquantlib.math.distributions.boost_erf import erfc, erfc_inv
+from pquantlib.math.distributions._boost_polynomial import polynomial, rational
+from pquantlib.math.distributions.boost_erf import erfc
+from pquantlib.math.distributions.boost_root_finding import halley_iterate
 
 _EPSILON: Final = sys.float_info.epsilon
 _ROOT_EPSILON: Final = math.sqrt(_EPSILON)
 _MIN_NORMAL: Final = sys.float_info.min
+_MAX: Final = sys.float_info.max
 _EULER: Final = 0.57721566490153286061
 _LOG_MAX: Final = 709.0
 _LOG_MIN: Final = -708.0
 _MAX_TERMS: Final = 1000000
+# a float constant, which Boost widens to double
+_FLOAT_0_15: Final = 0.15000000596046448
+_QUANTILE_P: Final = (3.31125922108741, 11.6616720288968, 4.28342155967104, 0.213623493715853)
+_QUANTILE_Q: Final = (1.0, 6.61053765625462, 6.40691597760039, 1.27364489782223, 0.03611708101884203)
 
 # Lanczos approximation with 13 terms.
 _G: Final = 6.02468004077673
@@ -256,8 +262,12 @@ def lgamma(z: float) -> float:
         return math.log(tgamma(z))
     result = (math.log(z + _G - 0.5) - 1.0) * (z - 0.5)
     if result * _EPSILON < 20.0:
-        result += math.log(_lanczos(_LANCZOS_SCALED, z))
+        result += math.log(_lanczos_scaled(z))
     return result
+
+
+def _lanczos_scaled(z: float) -> float:
+    return rational(_LANCZOS_SCALED, _LANCZOS_DENOMINATOR, z)
 
 
 def gamma_p(a: float, x: float) -> float:
@@ -283,12 +293,12 @@ def gamma_p_derivative(a: float, x: float) -> float:
 
 def gamma_p_inv(a: float, p: float) -> float:
     """The x for which ``gamma_p(a, x)`` is p."""
-    return _inverse(a, p, 1.0 - p, False)
+    return _inverse(a, p, False)
 
 
 def gamma_q_inv(a: float, q: float) -> float:
     """The x for which ``gamma_q(a, x)`` is q."""
-    return _inverse(a, 1.0 - q, q, True)
+    return _inverse(a, q, True)
 
 
 def beta(x: float, y: float) -> float:
@@ -299,7 +309,7 @@ def beta(x: float, y: float) -> float:
     agh = a + _G - 0.5
     bgh = b + _G - 0.5
     cgh = c + _G - 0.5
-    result = _lanczos(_LANCZOS_SCALED, a) * (_lanczos(_LANCZOS_SCALED, b) / _lanczos(_LANCZOS_SCALED, c))
+    result = _lanczos_scaled(a) * (_lanczos_scaled(b) / _lanczos_scaled(c))
     ambh = a - 0.5 - b
     if abs(b * ambh) < cgh * 100.0 and a > 100.0:
         result *= math.exp(ambh * math.log1p(-b / cgh))
@@ -315,7 +325,7 @@ def tgamma(z: float) -> float:
     if z == math.floor(z) and z <= 23.0:
         return float(math.factorial(int(z) - 1))
     zgh = z + _G - 0.5
-    total = _lanczos(_LANCZOS, z)
+    total = rational(_LANCZOS, _LANCZOS_DENOMINATOR, z)
     if z * math.log(zgh) > _LOG_MAX:
         half = math.pow(zgh, z / 2.0 - 0.25)
         return total * (half / math.exp(zgh)) * half
@@ -343,8 +353,7 @@ def _incomplete(a: float, x: float, upper: bool) -> float:
     if x > 1000.0 and (a < x or abs(a - 50.0) / x < 1.0):
         return _complement_if(not upper, _regularised_prefix(a, x) / x * _large_argument_series(a, x))
     if x < 1.1:
-        lower = -0.4 / math.log(x) < a if x < 0.5 else x * 0.75 < a
-        return _lower_series(a, x, upper) if lower else _small_upper_part(a, x, not upper)
+        return _lower_series(a, x, upper) if _uses_lower_series(a, x) else _small_upper_part(a, x, not upper)
     if a > 20.0:
         sigma = abs((x - a) / a)
         if 20.0 / a > sigma * sigma if a > 200.0 else sigma < 0.4:
@@ -386,23 +395,25 @@ def _regularised_prefix(a: float, x: float) -> float:
             prefix = math.pow(x * math.exp(amx / a) / agh, a)
         else:
             prefix = math.exp(alx + amx)
-    return prefix * math.sqrt(agh / math.e) / _lanczos(_LANCZOS_SCALED, a)
+    return prefix * (math.sqrt(agh / math.e) / _lanczos_scaled(a))
 
 
 def _lower_series(a: float, x: float, upper: bool) -> float:
     prefix = _regularised_prefix(a, x)
-    if upper and prefix < 1.0e-290:
-        return 1.0
+    if prefix == 0.0:
+        return 1.0 if upper else 0.0
     # for the upper function the one that it is subtracted from is part of the sum
-    total = -a / prefix if upper else 0.0
+    total = 1.0 / prefix * -a if upper else 0.0
     term = 1.0
-    for i in range(1, _MAX_TERMS):
+    shape = a
+    for _ in range(_MAX_TERMS):
         total += term
         if abs(term) <= abs(_EPSILON * total):
             break
-        term *= x / (a + i)
-    result = prefix * total / a
-    return -result if upper else min(result, 1.0)
+        shape += 1.0
+        term *= x / shape
+    result = prefix * (total / a)
+    return min(-result if upper else result, 1.0)
 
 
 def _small_upper_part(a: float, x: float, lower: bool) -> float:
@@ -414,12 +425,14 @@ def _small_upper_part(a: float, x: float, lower: bool) -> float:
     p = powm1 + 1.0
     total = ((gamma if lower else 0.0) - start) / p
     power = -x
-    for n in range(1, _MAX_TERMS):
-        term = power / (a + n)
+    shape = a + 1.0
+    for n in range(2, _MAX_TERMS):
+        term = power / shape
         total += term
         if abs(term) <= abs(_EPSILON * total):
             break
-        power *= -x / (n + 1)
+        power = power * -x / n
+        shape += 1.0
     return (p * total if lower else -p * total) / gamma
 
 
@@ -462,7 +475,7 @@ def _large_argument_series(a: float, x: float) -> float:
 def _upper_fraction(a: float, x: float) -> float:
     """Continued fraction by Lentz's method."""
     tiny = 16.0 * _MIN_NORMAL
-    b = x - a + 3.0
+    b = x - a + 1.0 + 2.0
     f = tiny if b == 0.0 else b
     c = f
     d = 0.0
@@ -487,8 +500,8 @@ def _temme(a: float, x: float) -> float:
     phi = -_log1pmx((x - a) / a)
     y = a * phi
     z = -math.sqrt(2.0 * phi) if x < a else math.sqrt(2.0 * phi)
-    powers = [_polynomial(c, z) for c in _TEMME]
-    correction = _polynomial(powers, 1.0 / a) * math.exp(-y) / math.sqrt(2.0 * math.pi * a)
+    powers = [polynomial(c, z) for c in _TEMME]
+    correction = polynomial(powers, 1.0 / a) * (math.exp(-y) / math.sqrt(2.0 * math.pi * a))
     return (-correction if x < a else correction) + erfc(math.sqrt(y)) / 2.0
 
 
@@ -512,7 +525,7 @@ def _lgamma_small(z: float, zm1: float, zm2: float) -> float:
 
 
 def _small(i: int, factor: float, x: float) -> float:
-    return factor * _SMALL_Y[i] + factor * (_polynomial(_SMALL_P[i], x) / _polynomial(_SMALL_Q[i], x))
+    return factor * _SMALL_Y[i] + factor * (polynomial(_SMALL_P[i], x) / polynomial(_SMALL_Q[i], x))
 
 
 def _tgamma1pm1(z: float) -> float:
@@ -546,75 +559,159 @@ def _log1pmx(x: float) -> float:
     return total
 
 
-def _inverse(a: float, p: float, q: float, upper: bool) -> float:
-    """Halley's method within a bracket.
-
-    Boost begins closer to the solution; from there on the steps are the same, and the last one leaves only rounding.
-    """
+def _inverse(a: float, probability: float, upper: bool) -> float:
     qassert.require(a > 0.0, "shape of the incomplete gamma function must be positive")
-    qassert.require(0.0 <= p <= 1.0, "probability must be between zero and one")
-    qassert.require(q > 0.0, "the quantile of this probability is infinite")
-    if p == 0.0:
+    qassert.require(0.0 <= probability <= 1.0, "probability must be between zero and one")
+    qassert.require(probability != (0.0 if upper else 1.0), "the quantile of this probability is infinite")
+    if probability == (1.0 if upper else 0.0):
         return 0.0
+    p, q = (1.0 - probability, probability) if upper else (probability, 1.0 - probability)
+    guess = max(_first_guess(a, p, q), _MIN_NORMAL)
+    digits = 25
+    if a < 0.125 and abs(gamma_p_derivative(a, guess)) > 1.0 / _ROOT_EPSILON:
+        # slow convergence where the density is large
+        digits = 53 if upper else 51
 
-    # solve for the probability that was given, or for its complement if that is the smaller one
-    given = q if upper else p
-    use_upper = (given > 0.9) != upper
-    target = 1.0 - given if given > 0.9 else given
+    # near a probability of one, solve for its complement
+    target = 1.0 - probability if probability > 0.9 else probability
+    use_upper = (probability > 0.9) != upper
 
-    low = 0.0
-    high = sys.float_info.max
-    x = max(_first_guess(a, p, q), _MIN_NORMAL)
-    for _ in range(400):
-        f = (_incomplete(a, x, use_upper) - target) * (-1.0 if use_upper else 1.0)
-        if f == 0.0:
-            return x
-        if f > 0.0:
-            high = x
-        else:
-            low = x
-        f1 = gamma_p_derivative(a, x)
-        divisor = 2.0 * f1 - f * ((a - x - 1.0) / x)
-        step = 2.0 * f / divisor if divisor != 0.0 else math.copysign(math.inf, f)
-        if abs(step) <= math.ldexp(x, -20):
-            # converges with the third power, so what remains is rounding
-            return x - step
-        guess = x - step
-        if not low < guess < high or step * f < 0.0:
-            guess = 2.0 * x if high == sys.float_info.max else x / 2.0 if low == 0.0 else 0.5 * (low + high)
-        x = guess
-        if high - low <= math.ulp(low):
-            return x
-    qassert.fail("no convergence in the inverse of the incomplete gamma function")
+    def function(x: float) -> tuple[float, float, float]:
+        f1 = _derivative_of_method(a, x)
+        ratio = (a - x - 1.0) / x
+        f2 = -_MAX / 2.0 if abs(ratio) > 1.0 and _MAX / abs(ratio) < f1 else f1 * ratio
+        f = _incomplete(a, x, use_upper) - target
+        return (f, -f1, -f2) if use_upper else (f, f1, f2)
+
+    root = halley_iterate(function, guess, _MIN_NORMAL, _MAX, digits)
+    return 0.0 if root == _MIN_NORMAL else root
+
+
+def _derivative_of_method(a: float, x: float) -> float:
+    """The density as the incomplete gamma function returns it on the side, from what it has at hand."""
+    is_small = a < 30.0 and a <= x + 1.0 and x < _LOG_MAX
+    if is_small and a == math.floor(a) and x > 0.6:
+        prefix = math.exp(-x) * math.pow(x, a) / math.factorial(int(a) - 1)
+    elif is_small and a == 0.5 and x > 0.2:
+        prefix = math.sqrt(x) * math.exp(-x) / math.sqrt(math.pi)
+    elif x < 1.1 and not (x < _ROOT_EPSILON and a > 1.0) and not _uses_lower_series(a, x):
+        prefix = (_powm1(x, a) + 1.0) / ((_tgamma1pm1(a) + 1.0) / a * math.exp(x))
+    else:
+        prefix = _regularised_prefix(a, x)
+    return _MAX / 2.0 if x < 1.0 and _MAX * x < prefix else prefix / x
+
+
+def _uses_lower_series(a: float, x: float) -> bool:
+    """For x below 1.1."""
+    return -0.4 / math.log(x) < a if x < 0.5 else x * 0.75 < a
 
 
 def _first_guess(a: float, p: float, q: float) -> float:
-    # the first term of the series, exact for small x
-    small = math.exp(min((math.log(p) + lgamma(a + 1.0)) / a, _LOG_MAX))
-    if small < 0.1 * (a + 1.0):
-        return small / max(1.0 - small / (a + 1.0), 0.5)
-    # Wilson and Hilferty
-    s = math.sqrt(2.0) * erfc_inv(2.0 * q) if q < 0.5 else -math.sqrt(2.0) * erfc_inv(2.0 * p)
-    root = 1.0 - 1.0 / (9.0 * a) + s / (3.0 * math.sqrt(a))
-    return a * root * root * root if root > 0.0 else small
+    """Approximations of DiDonato and Morris."""
+    if a == 1.0:
+        return -math.log(q)
+    if a < 1.0:
+        return _first_guess_small(a, p, q)
+    s = _normal_quantile(p, q)
+    s2 = s * s
+    s3 = s2 * s
+    s4 = s2 * s2
+    s5 = s4 * s
+    root = math.sqrt(a)
+    w = a + s * root + (s * s - 1.0) / 3.0
+    w += (s3 - 7.0 * s) / (36.0 * root)
+    w -= (3.0 * s4 + 7.0 * s2 - 16.0) / (810.0 * a)
+    w += (9.0 * s5 + 256.0 * s3 - 433.0 * s) / (38880.0 * a * root)
+    if a >= 500.0 and abs(1.0 - w / a) < 1.0e-6:
+        return w
+    if p > 0.5:
+        if w < 3.0 * a:
+            return w
+        lb = math.log(q) + lgamma(a)
+        if lb < -max(2.0, a * (a - 1.0)) * 2.3:
+            return _far_tail(a, -lb)
+        u = -lb + (a - 1.0) * math.log(w) - math.log(1.0 + (1.0 - a) / (1.0 + w))
+        return -lb + (a - 1.0) * math.log(u) - math.log(1.0 + (1.0 - a) / (1.0 + u))
+
+    z = w
+    ap1 = a + 1.0
+    ap2 = a + 2.0
+    if w < _FLOAT_0_15 * ap1:
+        v = math.log(p) + lgamma(ap1)
+        z = math.exp((v + w) / a)
+        for _ in range(2):
+            z = math.exp((v + z - math.log1p(z / ap1 * (1.0 + z / ap2))) / a)
+        z = math.exp((v + z - math.log1p(z / ap1 * (1.0 + z / ap2 * (1.0 + z / (a + 3.0))))) / a)
+    if z <= 0.01 * ap1 or z > 0.7 * ap1:
+        return z
+    ls = math.log(_series_of_didonato(a, z))
+    v = math.log(p) + lgamma(ap1)
+    z = math.exp((v + z - ls) / a)
+    return z * (1.0 - (a * math.log(z) - z - v + ls) / (a - z))
 
 
-def _lanczos(numerator: Sequence[float], z: float) -> float:
-    if z <= 1.0:
-        return _polynomial(numerator, z) / _polynomial(_LANCZOS_DENOMINATOR, z)
-    r = 1.0 / z
-    n = numerator[0]
-    d = _LANCZOS_DENOMINATOR[0]
-    for i in range(1, len(numerator)):
-        n = n * r + numerator[i]
-        d = d * r + _LANCZOS_DENOMINATOR[i]
-    return n / d
+def _first_guess_small(a: float, p: float, q: float) -> float:
+    g = tgamma(a)
+    b = q * g
+    if b > 0.6 or (b >= 0.45 and a >= 0.3):
+        # the first form is unstable for p near one
+        u = math.pow(p * g * a, 1.0 / a) if b * q > 1.0e-8 and q > 1.0e-5 else math.exp(-q / a - _EULER)
+        return u / (1.0 - u / (a + 1.0))
+    if a < 0.3 and b >= 0.35:
+        t = math.exp(-_EULER - b)
+        u = t * math.exp(t)
+        return t * math.exp(u)
+    y = -math.log(b)
+    if b > 0.1 or a >= 0.3:
+        u = y - (1.0 - a) * math.log(y)
+        if b > 0.15 or a >= 0.3:
+            return y - (1.0 - a) * math.log(u) - math.log(1.0 + (1.0 - a) / (1.0 + u))
+        ratio = (u * u + 2.0 * (3.0 - a) * u + (2.0 - a) * (3.0 - a)) / (u * u + (5.0 - a) * u + 2.0)
+        return y - (1.0 - a) * math.log(u) - math.log(ratio)
+    return _far_tail(a, y)
 
 
-def _polynomial(c: Sequence[float], x: float) -> float:
-    total = c[-1]
-    for i in range(len(c) - 2, -1, -1):
-        total = total * x + c[i]
+def _far_tail(a: float, y: float) -> float:
+    am1 = a - 1.0
+    a2 = a * a
+    a3 = a2 * a
+    c1 = am1 * math.log(y)
+    p2 = c1 * c1
+    p3 = p2 * c1
+    p4 = p2 * p2
+    c2 = am1 * (1.0 + c1)
+    c3 = am1 * (-(p2 / 2.0) + (a - 2.0) * c1 + (3.0 * a - 5.0) / 2.0)
+    c4 = am1 * (
+        p3 / 3.0
+        - (3.0 * a - 5.0) * p2 / 2.0
+        + (a2 - 6.0 * a + 7.0) * c1
+        + (11.0 * a2 - 46.0 * a + 47.0) / 6.0
+    )
+    c5 = am1 * (
+        -(p4 / 4.0)
+        + (11.0 * a - 17.0) * p3 / 6.0
+        + (-3.0 * a2 + 13.0 * a - 13.0) * p2
+        + (2.0 * a3 - 25.0 * a2 + 72.0 * a - 61.0) * c1 / 2.0
+        + (25.0 * a3 - 195.0 * a2 + 477.0 * a - 379.0) / 12.0
+    )
+    y2 = y * y
+    return y + c1 + c2 / y + c3 / y2 + c4 / (y2 * y) + c5 / (y2 * y2)
+
+
+def _normal_quantile(p: float, q: float) -> float:
+    t = math.sqrt(-2.0 * math.log(p if p < 0.5 else q))
+    s = t - polynomial(_QUANTILE_P, t) / polynomial(_QUANTILE_Q, t)
+    return -s if p < 0.5 else s
+
+
+def _series_of_didonato(a: float, x: float) -> float:
+    partial = x / (a + 1.0)
+    total = 1.0 + partial
+    for i in range(2, 101):
+        partial *= x / (a + i)
+        total += partial
+        if partial < 1.0e-4:
+            break
     return total
 
 

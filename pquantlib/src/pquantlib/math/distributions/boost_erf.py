@@ -16,6 +16,7 @@ import math
 from typing import Final, NamedTuple
 
 from pquantlib import qassert
+from pquantlib.math.distributions._boost_polynomial import polynomial
 
 
 class _Rational(NamedTuple):
@@ -26,7 +27,7 @@ class _Rational(NamedTuple):
     q: tuple[float, ...]
 
     def ratio(self, x: float) -> float:
-        return _polynomial(self.p, x) / _polynomial(self.q, x)
+        return polynomial(self.p, x) / polynomial(self.q, x)
 
 
 # For z below 0.5, 1.5, 2.5, 4.5 and 28.
@@ -356,19 +357,6 @@ def _erf_inv(p: float, q: float) -> float:
     x = math.sqrt(-math.log(q))
     i = 2 if x < 3.0 else 3 if x < 6.0 else 4 if x < 18.0 else 5 if x < 44.0 else 6
     return _INVERSE[i].y * x + _INVERSE[i].ratio(x - _INVERSE_SHIFT[i]) * x
-
-
-def _polynomial(a: tuple[float, ...], x: float) -> float:
-    """Even and odd powers apart, in Boost's order of operations."""
-    x2 = x * x
-    top = len(a) - 1
-    first = a[top]
-    second = a[top - 1]
-    for i in range(top - 2, -1, -2):
-        first = first * x2 + a[i]
-    for i in range(top - 3, -1, -2):
-        second = second * x2 + a[i]
-    return first + second * x if top % 2 == 0 else first * x + second
 
 
 __all__ = ["erfc", "erfc_inv"]

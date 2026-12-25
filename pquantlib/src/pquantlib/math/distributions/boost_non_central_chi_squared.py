@@ -16,7 +16,7 @@ import sys
 from typing import Final, final
 
 from pquantlib import qassert
-from pquantlib.math.distributions.boost_gamma import gamma_p, gamma_p_derivative, gamma_p_inv, gamma_q, lgamma
+from pquantlib.math.distributions.boost_gamma import gamma_p, gamma_p_derivative, gamma_p_inv, gamma_q, tgamma
 from pquantlib.math.distributions.boost_root_finding import generic_quantile
 
 _EPSILON: Final = sys.float_info.epsilon
@@ -96,9 +96,11 @@ class BoostNonCentralChiSquared:
         guess = -(ncp * ncp) / (k + 3.0 * ncp) + c * (2.0 * gamma_p_inv(0.5 * (k + 2.0 * ncp) / (c * c), p))
         if guess >= 0.005:
             return guess
-        # with logarithms, because Python's power raises an exception where Boost's becomes infinite
-        logarithm = (k / 2.0 - 1.0) * math.log(2.0) + ncp / 2.0 + math.log(p) + math.log(k) + lgamma(k / 2.0)
-        return max(math.exp(min(logarithm * 2.0 / k, 700.0)), sys.float_info.min)
+        try:
+            factor = math.pow(2.0, k / 2.0 - 1.0) * math.exp(ncp / 2.0) * p * k * tgamma(k / 2.0)
+            return max(math.pow(factor, 2.0 / k), sys.float_info.min)
+        except OverflowError:
+            qassert.fail("no starting value for the quantile of the chi-squared distribution")
 
     def _cdf(self, x: float, upper: bool) -> float:
         qassert.require(x >= 0.0, "argument of the chi-squared distribution must not be negative")
