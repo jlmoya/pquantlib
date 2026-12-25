@@ -1,0 +1,122 @@
+{
+  "fixings": [[44470, 0.01], [44473, 0.014999999999999999], [44474, 0.013000000000000001], [44475, 0.010999999999999999], [44476, 0.016], [44477, 0.014], [44481, 0.012], [44482, 0.01], [44483, 0.014999999999999999], [44484, 0.013000000000000001], [44487, 0.010999999999999999], [44488, 0.016], [44489, 0.014], [44490, 0.012], [44491, 0.01], [44494, 0.014999999999999999], [44495, 0.013000000000000001], [44496, 0.010999999999999999], [44497, 0.016], [44498, 0.014], [44501, 0.012], [44502, 0.01], [44503, 0.014999999999999999], [44504, 0.013000000000000001], [44505, 0.010999999999999999], [44508, 0.016], [44509, 0.014], [44510, 0.012], [44512, 0.01], [44515, 0.014999999999999999], [44516, 0.013000000000000001], [44517, 0.010999999999999999], [44518, 0.016], [44519, 0.014], [44522, 0.012]],
+  "default": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019732212843360054, "fair_rate": 0.020006163581408984, "fair_spread": 0.0099430394628800562, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500934519308313,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 123, 0.019314123714834926, 0.0097107122010697822], [44869, 127, 0.020102571426934907, 0.010274647618211175], [45050, 122, 0.020100893451887352, 0.010106282541087808], [45236, 127, 0.02010369018063779, 0.010386906593329526]]
+  },
+  "telescopic": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": true, "simple": false, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": true, "simple": false, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019732212843360054, "fair_rate": 0.020006163581408984, "fair_spread": 0.0099430394628800562, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500934519308313,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 21, 0.019314123714834926, 0.0097107122010697822], [44869, 9, 0.020102571426934907, 0.010274647618211175], [45050, 9, 0.020100893451887352, 0.010106282541087808], [45236, 9, 0.02010369018063779, 0.010386906593329526]]
+  },
+  "averaged": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": true, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": true, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019928624354621935, "fair_rate": 0.019906686420390018, "fair_spread": 0.010042010998558476, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039304523008046433,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 123, 0.019221995138125527, 0.009664392000002001], [44869, 127, 0.020001117204999641, 0.010222793238110928], [45050, 122, 0.020001151071270425, 0.010056134288610963], [45236, 127, 0.020001117139255453, 0.010333910521948653]]
+  },
+  "averaged_telescopic": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": true, "simple": true, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": true, "simple": true, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.01993079990967013, "fair_rate": 0.019905584560125082, "fair_spread": 0.010043107258256747, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039302347452998238,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 21, 0.019220994475138264, 0.0096638888888889597], [44869, 9, 0.019999999999999952, 0.010222222222222197], [45050, 9, 0.020000000000000292, 0.010055555555555703], [45236, 9, 0.019999999999999699, 0.010333333333333179]]
+  },
+  "lookback": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019838598512653488, "fair_rate": 0.019952282094084634, "fair_spread": 0.009996647079849659, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039394548850014879,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 123, 0.019101796644661037, 0.0096039588685656874], [44869, 127, 0.020102184096490235, 0.01027444964931723], [45050, 122, 0.020100481167890798, 0.010106075253856206], [45236, 127, 0.020103300934357849, 0.010386705482751557]]
+  },
+  "lookback_shift": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": true},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": true,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019801739192410649, "fair_rate": 0.019970950350905681, "fair_spread": 0.0099780737105748182, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039431408170257719,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 123, 0.019174578355523202, 0.0096405518954158324], [44869, 127, 0.02010369018063822, 0.010275219425659534], [45050, 122, 0.020100893451886911, 0.010106282541087586], [45236, 127, 0.020102571426935344, 0.010386328570583263]]
+  },
+  "lockout": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": null, "lockout": 4, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": null, "lockout": 4, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -0.019732227946018074, "fair_rate": 0.02000615593231788, "fair_spread": 0.0099430470730921434, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.059233147362668367, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500919416650293,
+    "fixed_leg": [[44869, 0.030416666666666758], [45236, 0.030583333333333407]],
+    "overnight_leg": [[44685, 123, 0.019314105121514893, 0.0097107028527616546], [44869, 127, 0.020102595830156524, 0.01027466009096889], [45050, 122, 0.02010087485128563, 0.010106273189118609], [45236, 127, 0.020103672075020999, 0.01038689723876085]]
+  },
+  "everything": {
+    "inputs": {"make": false, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": 0.029999999999999999, "spread": 0.0015, "lag": 2, "adjustment": 1, "target": true, "telescopic": true, "simple": false, "lookback": 5, "lockout": 2, "shift": true},
+    "payment_frequency": 2, "payment_lag": 2, "payment_calendar": "TARGET", "telescopic": true, "simple": false, "lookback": 5, "lockout": 2, "shift": true,
+    "fixed_rate": 0.029999999999999999, "npv": -0.016877691189537872, "fair_rate": 0.021450473883623911, "fair_spread": 0.010006065572168762, "fixed_leg_bps": -0.00019741083844646896, "fixed_leg_npv": -0.059223251533940854, "overnight_leg_bps": 0.00019841948132589608, "overnight_leg_npv": 0.042345560344402983,
+    "fixed_leg": [[44873, 0.030416666666666758], [45238, 0.030583333333333407]],
+    "overnight_leg": [[44687, 22, 0.02056309946813931, 0.010338669454814486], [44873, 10, 0.021602583628545502, 0.011041320521256589], [45054, 10, 0.021600893451886472, 0.010860449207754032], [45238, 10, 0.021603672075021431, 0.011161897238761074]]
+  },
+  "make_default": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": 6.9388939039072284e-18, "fair_rate": 0.020006163581409078, "fair_spread": -3.4965006947258829e-18, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500934519308313,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 123, 0.019314123714834926, 0.0097107122010697822], [44869, 127, 0.020102571426934907, 0.010274647618211175], [45050, 122, 0.020100893451887352, 0.010106282541087808], [45236, 127, 0.02010369018063779, 0.010386906593329526]]
+  },
+  "make_telescopic": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": true, "simple": false, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": true, "simple": false, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": 6.9388939039072284e-18, "fair_rate": 0.020006163581409078, "fair_spread": -3.4965006947258829e-18, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500934519308313,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 21, 0.019314123714834926, 0.0097107122010697822], [44869, 9, 0.020102571426934907, 0.010274647618211175], [45050, 9, 0.020100893451887352, 0.010106282541087808], [45236, 9, 0.02010369018063779, 0.010386906593329526]]
+  },
+  "make_averaged": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": true, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": true, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": -0.00019641151126187362, "fair_rate": 0.019906686420390108, "fair_spread": 9.8971535678416594e-05, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039304523008046433,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 123, 0.019221995138125527, 0.009664392000002001], [44869, 127, 0.020001117204999641, 0.010222793238110928], [45050, 122, 0.020001151071270425, 0.010056134288610963], [45236, 127, 0.020001117139255453, 0.010333910521948653]]
+  },
+  "make_averaged_telescopic": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": true, "simple": true, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": true, "simple": true, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": -0.00019858706631006862, "fair_rate": 0.019905584560125176, "fair_spread": 0.00010006779537668708, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039302347452998238,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 21, 0.019220994475138264, 0.0096638888888889597], [44869, 9, 0.019999999999999952, 0.010222222222222197], [45050, 9, 0.020000000000000292, 0.010055555555555703], [45236, 9, 0.019999999999999699, 0.010333333333333179]]
+  },
+  "make_lookback": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": -0.00010638566929342674, "fair_rate": 0.019952282094084728, "fair_spread": 5.3607616969599064e-05, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039394548850014879,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 123, 0.019101796644661037, 0.0096039588685656874], [44869, 127, 0.020102184096490235, 0.01027444964931723], [45050, 122, 0.020100481167890798, 0.010106075253856206], [45236, 127, 0.020103300934357849, 0.010386705482751557]]
+  },
+  "make_lookback_shift": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": true},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": 3, "lockout": 0, "shift": true,
+    "fixed_rate": 0.020006163581409074, "npv": -6.9526349050587355e-05, "fair_rate": 0.019970950350905774, "fair_spread": 3.5034247694758113e-05, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039431408170257719,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 123, 0.019174578355523202, 0.0096405518954158324], [44869, 127, 0.02010369018063822, 0.010275219425659534], [45050, 122, 0.020100893451886911, 0.010106282541087586], [45236, 127, 0.020102571426935344, 0.010386328570583263]]
+  },
+  "make_lockout": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": null, "lockout": 4, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": null, "lockout": 4, "shift": false,
+    "fixed_rate": 0.020006163581409074, "npv": -1.510265801307753e-08, "fair_rate": 0.020006155932317974, "fair_spread": 7.6102120836864463e-09, "fixed_leg_bps": -0.00019744382454222733, "fixed_leg_npv": -0.039500934519308306, "overnight_leg_bps": 0.00019845252467342125, "overnight_leg_npv": 0.039500919416650293,
+    "fixed_leg": [[44869, 0.02028402696448417], [45236, 0.020395172317714261]],
+    "overnight_leg": [[44685, 123, 0.019314105121514893, 0.0097107028527616546], [44869, 127, 0.020102595830156524, 0.01027466009096889], [45050, 122, 0.02010087485128563, 0.010106273189118609], [45236, 127, 0.020103672075020999, 0.01038689723876085]]
+  },
+  "make_everything": {
+    "inputs": {"make": true, "fixed_nominals": [1], "overnight_nominals": [1], "fixed_rate": null, "spread": 0.0015, "lag": 2, "adjustment": 1, "target": true, "telescopic": true, "simple": false, "lookback": 5, "lockout": 2, "shift": true},
+    "payment_frequency": 2, "payment_lag": 2, "payment_calendar": "TARGET", "telescopic": true, "simple": false, "lookback": 5, "lockout": 2, "shift": true,
+    "fixed_rate": 0.021513827852686195, "npv": -0.00012506760151471258, "fair_rate": 0.021450473883624043, "fair_spread": 0.0015630319163617277, "fixed_leg_bps": -0.00019741083844646896, "fixed_leg_npv": -0.042470627945917695, "overnight_leg_bps": 0.00019841948132589608, "overnight_leg_npv": 0.042345560344402983,
+    "fixed_leg": [[44873, 0.021812631017306794], [45238, 0.021932152283155038]],
+    "overnight_leg": [[44687, 22, 0.02056309946813931, 0.010338669454814486], [44873, 10, 0.021602583628545502, 0.011041320521256589], [45054, 10, 0.021600893451886472, 0.010860449207754032], [45238, 10, 0.021603672075021431, 0.011161897238761074]]
+  },
+  "own_nominals": {
+    "inputs": {"make": false, "fixed_nominals": [1000, 500], "overnight_nominals": [1000, 750, 500, 250], "fixed_rate": 0.029999999999999999, "spread": 0, "lag": 0, "adjustment": 0, "target": false, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false},
+    "payment_frequency": 2, "payment_lag": 0, "payment_calendar": null, "telescopic": false, "simple": false, "lookback": null, "lockout": 0, "shift": false,
+    "fixed_rate": 0.029999999999999999, "npv": -19.94915954879238, "fair_rate": 0.016561806722990943, "fair_spread": 0.016054447239956613, "fixed_leg_bps": -0.1484512027589506, "fixed_leg_npv": -44.535360827685309, "overnight_leg_bps": 0.12425939835002563, "overnight_leg_npv": 24.586201278892929,
+    "fixed_leg": [[44869, 30.416666666666757], [45236, 15.291666666666703]],
+    "overnight_leg": [[44685, 123, 0.019314123714834926, 9.7107122010697822], [44869, 127, 0.020102571426934907, 7.7059857136583805], [45050, 122, 0.020100893451887352, 5.0531412705439038], [45236, 127, 0.02010369018063779, 2.5967266483323814]]
+  }
+}

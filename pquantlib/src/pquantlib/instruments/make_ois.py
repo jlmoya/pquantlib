@@ -17,11 +17,6 @@ Python divergences from C++:
   (0) or ``Corra`` (1), falling back to 2. PQuantLib has no ``Corra`` index yet,
   so only the ``Sonia`` branch exists; everything else takes the 2-day default,
   exactly as C++ does for a non-Sonia non-Corra index.
-- ``with_averaging_method`` / ``with_lookback_days`` / ``with_lockout_days`` /
-  ``with_observation_shift`` are part of the C++ surface but
-  :class:`~pquantlib.instruments.overnight_indexed_swap.OvernightIndexedSwap`
-  cannot yet carry them to its leg. Rather than accept and silently drop them,
-  :meth:`MakeOIS.build` rejects any non-default value with an explicit message.
 """
 
 from __future__ import annotations
@@ -282,7 +277,7 @@ class MakeOIS:
         self._averaging_method = averaging_method
         return self
 
-    def with_lookback_days(self, lookback_days: int) -> MakeOIS:
+    def with_lookback_days(self, lookback_days: int | None) -> MakeOIS:
         self._lookback_days = lookback_days
         return self
 
@@ -376,53 +371,6 @@ class MakeOIS:
             return Frequency.Once, DateGeneration.Zero
         return frequency, rule
 
-    def _check_unsupported(self) -> None:
-        """Reject the C++ setters this port cannot yet carry to the instrument.
-
-        ``OvernightIndexedSwap`` builds its leg through ``overnight_leg``, which
-        exposes neither the averaging method nor the lookback / lockout /
-        observation-shift modifiers. Accepting them silently would reproduce
-        exactly the class of defect this module is tested against.
-        """
-        qassert.require(
-            self._averaging_method == RateAveraging.Compound,
-            "MakeOIS: only RateAveraging.Compound is supported; "
-            "OvernightIndexedSwap cannot carry an averaging method to its leg",
-        )
-        qassert.require(
-            self._lookback_days is None,
-            "MakeOIS: lookback days are not supported; "
-            "OvernightIndexedSwap cannot carry them to its leg",
-        )
-        qassert.require(
-            self._lockout_days == 0,
-            "MakeOIS: lockout days are not supported; "
-            "OvernightIndexedSwap cannot carry them to its leg",
-        )
-        qassert.require(
-            not self._apply_observation_shift,
-            "MakeOIS: the observation shift is not supported; "
-            "OvernightIndexedSwap cannot carry it to its leg",
-        )
-
-    def _make_swap(
-        self, fixed_schedule: Schedule, overnight_schedule: Schedule, fixed_rate: float
-    ) -> OvernightIndexedSwap:
-        return OvernightIndexedSwap(
-            self._type,
-            self._nominal,
-            fixed_schedule,
-            fixed_rate,
-            self._fixed_day_count,
-            self._overnight_index,
-            spread=self._overnight_spread,
-            payment_lag=self._payment_lag,
-            payment_adjustment=self._payment_adjustment,
-            payment_calendar=self._payment_calendar,
-            telescopic_value_dates=self._telescopic_value_dates,
-            overnight_schedule=overnight_schedule,
-        )
-
     def build(self) -> OvernightIndexedSwap:
         """Construct the swap.
 
@@ -434,7 +382,6 @@ class MakeOIS:
             "cannot set both an explicit effective date and settlement days; "
             "use one or the other",
         )
-        self._check_unsupported()
 
         start_date = self._start_date()
         fixed_eom, overnight_eom, maturity_eom = self._end_of_month_flags(start_date)
@@ -470,7 +417,23 @@ class MakeOIS:
 
         used_fixed_rate = self._fixed_rate
         if used_fixed_rate is None:
-            temp = self._make_swap(fixed_schedule, overnight_schedule, 0.0)
+            # As in C++, this swap has none of the averaging method, lookback,
+            # lockout and observation shift, so with one of them set the rate is
+            # not quite the fair rate of the swap returned.
+            temp = OvernightIndexedSwap(
+                self._type,
+                self._nominal,
+                fixed_schedule,
+                0.0,
+                self._fixed_day_count,
+                self._overnight_index,
+                self._overnight_spread,
+                self._payment_lag,
+                self._payment_adjustment,
+                self._payment_calendar,
+                self._telescopic_value_dates,
+                overnight_schedule=overnight_schedule,
+            )
             if self._engine is None:
                 discount = self._overnight_index.forecast_term_structure()
                 qassert.require(
@@ -485,7 +448,24 @@ class MakeOIS:
                 temp.set_pricing_engine(self._engine)
             used_fixed_rate = temp.fair_rate()
 
-        ois = self._make_swap(fixed_schedule, overnight_schedule, used_fixed_rate)
+        ois = OvernightIndexedSwap(
+            self._type,
+            self._nominal,
+            fixed_schedule,
+            used_fixed_rate,
+            self._fixed_day_count,
+            self._overnight_index,
+            self._overnight_spread,
+            self._payment_lag,
+            self._payment_adjustment,
+            self._payment_calendar,
+            self._telescopic_value_dates,
+            self._averaging_method,
+            self._lookback_days,
+            self._lockout_days,
+            self._apply_observation_shift,
+            overnight_schedule=overnight_schedule,
+        )
         if self._engine is None:
             discount = self._overnight_index.forecast_term_structure()
             if discount is not None:
@@ -541,11 +521,14 @@ def make_ois(
     pricing_engine: PricingEngine | None = None,
     telescopic_value_dates: bool = False,
     averaging_method: RateAveraging = RateAveraging.Compound,
+    lookback_days: int | None = None,
+    lockout_days: int = 0,
+    apply_observation_shift: bool = False,
     evaluation_date: Date | None = None,
 ) -> OvernightIndexedSwap:
     """Keyword-argument façade over :class:`MakeOIS`.
 
-    Every keyword maps to the identically-named chained setter, so the class is
+    Every keyword maps to the chained setter of the same meaning, so the class is
     the single implementation. Leaving all four end-of-month keywords at
     ``None`` keeps the C++ "default end-of-month" behaviour, in which the flags
     follow whether the start date is the calendar end of month.
@@ -561,6 +544,8 @@ def make_ois(
     builder.with_overnight_leg_spread(overnight_leg_spread)
     builder.with_telescopic_value_dates(telescopic_value_dates)
     builder.with_averaging_method(averaging_method)
+    builder.with_lookback_days(lookback_days).with_lockout_days(lockout_days)
+    builder.with_observation_shift(apply_observation_shift)
     if settlement_days is not None:
         builder.with_settlement_days(settlement_days)
     if effective_date is not None:

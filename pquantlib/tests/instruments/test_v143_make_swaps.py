@@ -488,6 +488,10 @@ OIS_CASES: dict[str, Callable[[], MakeOIS]] = {
     # C++ produces bit-identical results with and without the telescopic
     # optimisation when every fixing is forecast, which is the case here.
     "ois_telescopic_value_dates": lambda: ois_base().with_telescopic_value_dates(True),
+    "ois_averaging_simple": lambda: ois_base().with_averaging_method(RateAveraging.Simple),
+    "ois_lookback_days": lambda: ois_base().with_lookback_days(2),
+    "ois_lockout_days": lambda: ois_base().with_lockout_days(2),
+    "ois_observation_shift": lambda: ois_base().with_lookback_days(2).with_observation_shift(),
     # per-index default settlement days: Sonia 0, everything else 2
     "ois_sonia_default_spot": lambda: MakeOIS(Period(2, _YEARS), Sonia(fwd_curve())),
 }
@@ -526,45 +530,7 @@ def test_make_ois_default_settlement_days_is_not_sonia_for_a_clone() -> None:
     assert plain.start_date() != sonia.start_date()
 
 
-# --- the four MakeOIS setters this port cannot yet honour -------------------
-#
-# OvernightIndexedSwap builds its leg through ``overnight_leg``, which exposes
-# neither an averaging method nor the lookback / lockout / observation-shift
-# modifiers. C++ reference values for all four are in the probe
-# (ois_averaging_simple, ois_lookback_days, ois_lockout_days,
-# ois_observation_shift) and each differs from ois_base, so they cannot be
-# silently accepted: MakeOIS rejects them instead.
-
-
-OIS_UNSUPPORTED: list[tuple[str, Callable[[MakeOIS], MakeOIS], str]] = [
-    (
-        "ois_averaging_simple",
-        lambda b: b.with_averaging_method(RateAveraging.Simple),
-        r"only RateAveraging\.Compound is supported",
-    ),
-    ("ois_lookback_days", lambda b: b.with_lookback_days(2), "lookback days"),
-    ("ois_lockout_days", lambda b: b.with_lockout_days(2), "lockout days"),
-    (
-        "ois_observation_shift",
-        lambda b: b.with_observation_shift(True),
-        "observation shift",
-    ),
-]
-
-
-@pytest.mark.parametrize(("ref_key", "setter", "message"), OIS_UNSUPPORTED)
-def test_make_ois_rejects_unsupported_setters(
-    ref_key: str, setter: Callable[[MakeOIS], MakeOIS], message: str, cpp: dict[str, Any]
-) -> None:
-    # The C++ reference really is different from the baseline, i.e. the setter
-    # is not a no-op that could safely be ignored.
-    assert cpp[ref_key]["npv"] != cpp["ois_base"]["npv"]
-    with pytest.raises(LibraryException, match=message):
-        setter(ois_base()).build()
-
-
-def test_make_ois_averaging_method_compound_is_accepted(cpp: dict[str, Any]) -> None:
-    """Setting the averaging method back to its default is not rejected."""
+def test_make_ois_averaging_method_back_to_compound(cpp: dict[str, Any]) -> None:
     swap = (
         ois_base()
         .with_averaging_method(RateAveraging.Simple)
@@ -973,18 +939,15 @@ FACADE_OIS_CASES: dict[str, Callable[[], OvernightIndexedSwap]] = {
     "ois_fixed_leg_rule_zero": lambda: make_ois(
         Period(2, _YEARS), sofr(), fixed_rule=DateGeneration.Zero
     ),
+    "ois_averaging_simple": lambda: make_ois(
+        Period(2, _YEARS), sofr(), averaging_method=RateAveraging.Simple
+    ),
 }
 
 
 @pytest.mark.parametrize("key", sorted(FACADE_OIS_CASES))
 def test_make_ois_facade(key: str, cpp: dict[str, Any]) -> None:
     _check_swap(FACADE_OIS_CASES[key](), cpp[key])
-
-
-def test_make_ois_facade_rejects_unsupported_averaging_method() -> None:
-    """The façade's ``averaging_method`` reaches the builder's guard."""
-    with pytest.raises(LibraryException, match=r"only RateAveraging\.Compound is supported"):
-        make_ois(Period(2, _YEARS), sofr(), averaging_method=RateAveraging.Simple)
 
 
 # --- with_evaluation_date (PQuantLib-only) ---------------------------------

@@ -1,28 +1,10 @@
-"""OvernightIndexedSwap — fixed vs compounded overnight rate.
+"""OvernightIndexedSwap — fixed vs overnight rate.
 
-# C++ parity: ql/instruments/overnightindexedswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/overnightindexedswap.{hpp,cpp} (v1.43).
 
-OIS swap: fixed leg vs compounded overnight rate leg (Sofr, Eonia,
-Sonia, etc.). Mirrors ``FixedVsFloatingSwap`` design but builds the
+OIS swap: fixed leg vs overnight-rate leg (Sofr, Eonia, Sonia, etc.), either
+compounded or averaged. Mirrors ``FixedVsFloatingSwap`` design but builds the
 floating leg from ``OvernightLeg`` instead of ``IborLeg``.
-
-The C++ class accepts a ``RateAveraging::Type`` (Compound or Simple) +
-lookback / lockout / observation-shift modifiers. This port takes none of
-them: they are NOT constructor parameters here, so there is nothing to
-plumb through and nothing that can be silently dropped.
-(An earlier version of this docstring claimed they were "accepted at the
-constructor level for parity" and "propagated to the underlying
-OvernightLeg" — neither was true. ``MakeOIS`` exposes the corresponding
-C++ setters and rejects any non-default value with an explicit message
-rather than accepting and ignoring it.)
-
-``telescopic_value_dates`` IS accepted here and is likewise not carried to
-the leg: ``overnight_leg`` has no such setter. In C++ it is a pure
-optimisation that leaves the result unchanged whenever every fixing is
-forecast off the curve — pinned as such in
-``v143/inst/makeswaps['ois_telescopic_value_dates']``, which is bit-identical
-to ``ois_base``. It would diverge only once historical fixings enter the
-first accrual period.
 """
 
 from __future__ import annotations
@@ -31,6 +13,7 @@ from typing import cast
 
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.overnight_leg import overnight_leg
+from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.fixed_vs_floating_swap import (
     FixedVsFloatingSwap,
@@ -40,15 +23,19 @@ from pquantlib.instruments.swap import SwapType
 from pquantlib.termstructures.protocols import IborIndexProtocol, OvernightIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.schedule import Schedule
 
 
 class OvernightIndexedSwap(FixedVsFloatingSwap):
-    """OIS — fixed-rate leg vs compounded overnight-rate leg.
+    """OIS — fixed-rate leg vs overnight-rate leg.
 
-    Two-schedule constructor mirrors the C++ four-argument-fixed-and-overnight
-    variant; the single-schedule sugar (C++ ctor 1) is reproduced by
-    passing the same schedule for both legs.
+    The arguments are those of the C++ constructor with one schedule and one
+    set of nominals. ``overnight_nominals`` and ``overnight_schedule`` stand for
+    the constructor that takes them separately; left out, the overnight leg
+    shares those of the fixed leg.
+
+    ``lookback_days=None`` stands for the index's own fixing days.
     """
 
     def __init__(
@@ -64,6 +51,12 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         payment_adjustment: BusinessDayConvention = BusinessDayConvention.Following,
         payment_calendar: Calendar | None = None,
         telescopic_value_dates: bool = False,
+        averaging_method: RateAveraging = RateAveraging.Compound,
+        lookback_days: int | None = None,
+        lockout_days: int = 0,
+        apply_observation_shift: bool = False,
+        *,
+        overnight_nominals: list[float] | None = None,
         overnight_schedule: Schedule | None = None,
     ) -> None:
         # Normalize nominals: accept scalar or list.
@@ -71,8 +64,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             [float(nominal)] if isinstance(nominal, int | float) else list(nominal)
         )
 
-        # The C++ class accepts either a single schedule (sugar) or two
-        # explicit schedules. Default the overnight schedule to the fixed.
+        ov_nominals = nominals_list if overnight_nominals is None else list(overnight_nominals)
         ov_sched = overnight_schedule if overnight_schedule is not None else schedule
 
         super().__init__(
@@ -81,7 +73,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             fixed_schedule=schedule,
             fixed_rate=fixed_rate,
             fixed_day_count=fixed_day_count,
-            floating_nominals=nominals_list,
+            floating_nominals=ov_nominals,
             floating_schedule=ov_sched,
             # The base class wants an IborIndexProtocol — overnight indexes
             # satisfy the same call surface (``fixing_calendar``, ``day_counter``,
@@ -104,17 +96,25 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             payment_lag=payment_lag,
         )
         self._overnight_index: OvernightIndexProtocol = overnight_index
+        self._telescopic_value_dates: bool = telescopic_value_dates
+        self._averaging_method: RateAveraging = averaging_method
+        self._lookback_days: int | None = lookback_days
+        self._lockout_days: int = lockout_days
+        self._apply_observation_shift: bool = apply_observation_shift
 
-        # Build the overnight floating leg now.
-        # C++ parity: overnightindexedswap.cpp:154-167 — ``withPaymentLag``.
         self._legs[1] = overnight_leg(
             ov_sched,
             overnight_index,
-            nominals_list,
+            ov_nominals,
             payment_adjustment=payment_adjustment,
             payment_calendar=payment_calendar,
             payment_lag=payment_lag,
             spreads=spread,
+            telescopic_value_dates=telescopic_value_dates,
+            averaging_method=averaging_method,
+            lookback_days=lookback_days,
+            lockout_days=lockout_days,
+            apply_observation_shift=apply_observation_shift,
         )
         for cf in self._legs[1]:
             cf.register_with(self)
@@ -151,6 +151,13 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
 
     # --- inspectors ---------------------------------------------------------
 
+    def payment_frequency(self) -> Frequency:
+        """The higher of the two legs' frequencies.
+
+        # C++ parity: ``paymentFrequency()`` (overnightindexedswap.hpp:118-121).
+        """
+        return max(self.fixed_schedule().tenor.frequency(), self.floating_schedule().tenor.frequency())
+
     def overnight_nominals(self) -> list[float]:
         return self.floating_nominals()
 
@@ -162,6 +169,30 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
 
     def overnight_leg(self):  # type: ignore[no-untyped-def]
         return self.floating_leg()
+
+    def payment_lag(self) -> int:
+        return self._payment_lag
+
+    def payment_calendar(self) -> Calendar | None:
+        """The calendar given to the constructor, or ``None``."""
+        return self._payment_calendar
+
+    def telescopic_value_dates(self) -> bool:
+        return self._telescopic_value_dates
+
+    def averaging_method(self) -> RateAveraging:
+        return self._averaging_method
+
+    def lookback_days(self) -> int | None:
+        return self._lookback_days
+
+    def lockout_days(self) -> int:
+        return self._lockout_days
+
+    def apply_observation_shift(self) -> bool:
+        return self._apply_observation_shift
+
+    # --- results ------------------------------------------------------------
 
     def overnight_leg_bps(self) -> float:
         return self.floating_leg_bps()
