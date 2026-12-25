@@ -55,6 +55,14 @@ def log(x: float) -> float:
     return math.log(x)
 
 
+def exp(x: float) -> float:
+    """``std::exp``: infinity rather than an OverflowError."""
+    try:
+        return math.exp(x)
+    except OverflowError:
+        return math.inf
+
+
 def power(base: float, exponent: float) -> float:
     """``std::pow``: infinities instead of OverflowError / ValueError."""
     try:
@@ -69,4 +77,4 @@ def power(base: float, exponent: float) -> float:
         return math.nan
 
 
-__all__ = ["div", "log", "power", "sqrt"]
+__all__ = ["div", "exp", "log", "power", "sqrt"]

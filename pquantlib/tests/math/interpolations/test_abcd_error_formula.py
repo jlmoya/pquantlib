@@ -30,9 +30,7 @@ class never called it.
 
 Every C++ case below fixes ALL model parameters, so C++ short-circuits the
 optimisation entirely (xabrinterpolation.hpp:161-168, abcdcalibration.cpp:117-122)
-and no ``LevenbergMarquardt`` runs. That matters: these PQuantLib fitters call
-``scipy.optimize.least_squares`` where C++ runs ``LevenbergMarquardt``, so a
-fitted parameter could not be pinned TIGHT. Nothing here is fitted.
+and no ``LevenbergMarquardt`` runs. test_abcd_fits.py compares the fits.
 
 No evaluation date is involved — every quantity is a pure function of its
 arguments, and the probe sets none.
@@ -52,7 +50,7 @@ from pquantlib.math.interpolations.abcd_calibration import (
     AbcdParametersTransformation,
 )
 from pquantlib.math.interpolations.sabr_interpolation import SabrInterpolation
-from pquantlib.models.marketmodels.models.abcd_function import (
+from pquantlib.termstructures.volatility.abcd import (
     AbcdFunction,
     AbcdSquared,
 )

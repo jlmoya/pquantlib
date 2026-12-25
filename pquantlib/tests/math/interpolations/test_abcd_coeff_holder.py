@@ -18,12 +18,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from pquantlib.math.interpolations.abcd_interpolation import (
-    NULL_REAL,
-    Abcd,
-    AbcdCoeffHolder,
-    AbcdInterpolation,
-)
+from pquantlib.math.interpolations.abcd_interpolation import Abcd, AbcdCoeffHolder, AbcdInterpolation
+from pquantlib.math.optimization.end_criteria import NULL_REAL
 from pquantlib.testing import reference_reader, tolerance
 
 
@@ -87,16 +83,16 @@ def test_a_null_parameter_cannot_be_fixed(cpp: dict[str, Any]) -> None:
 def test_validation_sees_the_original_arguments() -> None:
     """C++ validates ``(a, b, c, d)`` as passed, not as defaulted.
 
-    A Null ``c`` therefore validates as +3.4e38 (passes ``c >= 0``) and only
+    A Null ``c`` therefore validates as +3.4e38 (passes ``c > 0``) and only
     *then* becomes 0.54, whereas an explicit negative ``c`` is rejected. That
     asymmetry is the reason the check is worth pinning at all.
     """
     _ = AbcdCoeffHolder(-0.06, 0.17, NULL_REAL, 0.17, False, False, False, False)
-    with pytest.raises(Exception, match="c parameter must be non-negative"):
+    with pytest.raises(Exception, match=r"c \(-1.0\) must be positive"):
         AbcdCoeffHolder(-0.06, 0.17, -1.0, 0.17, False, False, False, False)
-    with pytest.raises(Exception, match="d parameter must be non-negative"):
+    with pytest.raises(Exception, match=r"d \(-1.0\) must be non negative"):
         AbcdCoeffHolder(-0.06, 0.17, 0.54, -1.0, False, False, False, False)
-    with pytest.raises(Exception, match="a\\+d must be non-negative"):
+    with pytest.raises(Exception, match=r"a\+d \(-1.0\+0.17\) must be non negative"):
         AbcdCoeffHolder(-1.0, 0.17, 0.54, 0.17, False, False, False, False)
 
 
@@ -107,17 +103,16 @@ def test_interpolation_exposes_its_holder() -> None:
     interp = AbcdInterpolation(times, vols)
     holder = interp.coeffs
     assert isinstance(holder, AbcdCoeffHolder)
-    tolerance.exact(holder.a, -0.06)
-    tolerance.exact(holder.b, 0.17)
-    tolerance.exact(holder.c, 0.54)
-    tolerance.exact(holder.d, 0.17)
+    # the fit replaces the start values
+    assert (holder.a, holder.b, holder.c, holder.d) == (interp.a(), interp.b(), interp.c(), interp.d())
+    assert holder.a != -0.06
 
 
 def test_null_arguments_flow_through_the_interpolation() -> None:
     """Passing Null to ``AbcdInterpolation`` picks up the holder's defaults."""
     times = np.array([0.5, 1.0, 2.0, 3.0, 5.0], dtype=np.float64)
     vols = np.array([0.20, 0.21, 0.20, 0.19, 0.18], dtype=np.float64)
-    interp = AbcdInterpolation(times, vols, a=NULL_REAL, c_is_fixed=True)
+    interp = AbcdInterpolation(times, vols, a=NULL_REAL, c_is_fixed=True, update=False)
     tolerance.exact(interp.coeffs.a, -0.06)
     assert interp.coeffs.a_is_fixed is False
     assert interp.coeffs.c_is_fixed is True

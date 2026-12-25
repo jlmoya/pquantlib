@@ -16,11 +16,11 @@ from __future__ import annotations
 import math
 
 from pquantlib import qassert
-from pquantlib.models.marketmodels.models.abcd_function import AbcdFunction
 from pquantlib.models.marketmodels.models.piecewise_constant_variance import (
     PiecewiseConstantVariance,
 )
 from pquantlib.models.marketmodels.utilities import check_increasing_times
+from pquantlib.termstructures.volatility.abcd import AbcdFunction
 
 
 class PiecewiseConstantAbcdVariance(PiecewiseConstantVariance):

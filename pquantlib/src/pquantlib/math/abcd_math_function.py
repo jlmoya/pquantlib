@@ -2,12 +2,7 @@
 
 # C++ parity: ql/math/abcdmathfunction.{hpp,cpp} (v1.43).
 
-Rebonato's parameterisation of an instantaneous volatility. PQuantLib already
-had ``abcd_value`` (the bare ``operator()``) in
-:mod:`pquantlib.math.interpolations.abcd_interpolation` and ``AbcdFunction``
-(the covariance integrals) in the market-models package; neither is this
-class, which owns the derivative and primitive coefficient vectors and the
-rolling-window coefficient transforms.
+Rebonato's parameterisation of an instantaneous volatility.
 
 Two behaviours are easy to lose in translation and are transcribed
 deliberately: ``operator()``, ``derivative`` and ``primitive`` all clamp to
@@ -18,11 +13,11 @@ exactly 0 for ``t < 0`` rather than evaluating the formula, and
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.pricingengines._ieee_arithmetic import div, exp
 
 
 class AbcdMathFunction:
@@ -86,7 +81,7 @@ class AbcdMathFunction:
         zero_first_derivative = 1.0 / c - a / b
         if zero_first_derivative >= 0.0:
             # ... is a minimum: must have f(zeroFirstDerivative) >= 0
-            bound = -(d * c) / math.exp(c * a / b - 1.0)
+            bound = div(-(d * c), exp(c * a / b - 1.0))
             qassert.require(
                 b >= bound,
                 f"b ({b}) less than {bound}: negative function value at "
@@ -95,17 +90,17 @@ class AbcdMathFunction:
 
     def __call__(self, t: float) -> float:
         # C++ parity: abcdmathfunction.hpp:105-108 — clamped at t < 0.
-        return 0.0 if t < 0 else (self._a + self._b * t) * math.exp(-self._c * t) + self._d
+        return 0.0 if t < 0 else (self._a + self._b * t) * exp(-self._c * t) + self._d
 
     def derivative(self, t: float) -> float:
         # C++ parity: abcdmathfunction.hpp:110-113.
-        return 0.0 if t < 0 else (self._da + self._db * t) * math.exp(-self._c * t)
+        return 0.0 if t < 0 else (self._da + self._db * t) * exp(-self._c * t)
 
     def primitive(self, t: float) -> float:
         # C++ parity: abcdmathfunction.hpp:115-118.
         if t < 0:
             return 0.0
-        return (self._pa + self._pb * t) * math.exp(-self._c * t) + self._d * t + self._k
+        return (self._pa + self._pb * t) * exp(-self._c * t) + self._d * t + self._k
 
     def definite_integral(self, t1: float, t2: float) -> float:
         # C++ parity: abcdmathfunction.cpp:118-121.
@@ -155,7 +150,7 @@ class AbcdMathFunction:
         # C++ parity: abcdmathfunction.cpp:123-135.
         """
         dt = t2 - t
-        expcdt = math.exp(-self._c * dt)
+        expcdt = exp(-self._c * dt)
         return [
             self._diacplusbcc - (self._diacplusbcc + self._dibc * dt) * expcdt,
             self._dibc * (1.0 - expcdt),
@@ -169,7 +164,7 @@ class AbcdMathFunction:
         # C++ parity: abcdmathfunction.cpp:121-133.
         """
         dt = t2 - t
-        expcdt = math.exp(-self._c * dt)
+        expcdt = exp(-self._c * dt)
         result = [0.0, 0.0, 0.0, 0.0]
         result[1] = self._b * self._c / (1.0 - expcdt)
         result[0] = self._a * self._c - self._b + result[1] * dt * expcdt
