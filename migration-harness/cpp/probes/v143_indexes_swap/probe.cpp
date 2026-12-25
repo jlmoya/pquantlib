@@ -16,7 +16,7 @@
 // fixing calendar, and the two disagree whenever the fixed leg's roll differs
 // from a plain tenor advance.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/indexes/swap.json.
 
 #include <iomanip>

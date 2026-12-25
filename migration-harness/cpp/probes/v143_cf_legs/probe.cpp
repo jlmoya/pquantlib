@@ -33,7 +33,7 @@
 // forward curve drives every forecast; the CPI leg lives entirely in the past
 // against a seeded EUHICP ramp, so no inflation term structure is needed.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/legs.json.
 
 #include <exception>

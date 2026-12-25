@@ -17,7 +17,7 @@
 // valid entries. That is easy to get backwards in a port and only shows up as
 // silently missing history.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/indexes/equity.json.
 
 #include <iomanip>

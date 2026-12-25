@@ -130,7 +130,7 @@
 //    pins the 144-node Gauss-Laguerre value alongside the converged one so the
 //    size of the quadrature gap is a recorded number rather than a guess.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/pe/hybrid.json. Nothing else may be printed.
 
 #include <cmath>

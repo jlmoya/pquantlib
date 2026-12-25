@@ -396,7 +396,7 @@ pquantlib/                    # repo root
 │   ├── cpp/probes/           # one-off C++ probes emitting reference JSONs
 │   ├── references/           # JSON reference value files consumed by pytest
 │   ├── build-cpp.sh          # builds QuantLib + all probes
-│   └── generate-references.sh # runs all probes, emits JSONs
+│   └── regenerate.py         # runs the probes, compares with or replaces the JSONs
 ├── docs/migration/           # per-phase design / plan / progress / completion docs
 ├── pyproject.toml            # workspace root (members = the 5 packages above)
 ├── .python-version           # 3.14

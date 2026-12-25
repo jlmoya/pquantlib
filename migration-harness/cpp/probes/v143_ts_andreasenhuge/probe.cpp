@@ -27,7 +27,7 @@
 // AndreasenHugeVolatilityAdapter::blackVarianceImpl depends on, and every
 // inspector of both adapters.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/andreasenhuge.json.
 
 #include <iomanip>

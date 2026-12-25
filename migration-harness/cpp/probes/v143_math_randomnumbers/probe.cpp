@@ -12,7 +12,7 @@
 //   * an off-by-one in a direction-number / lag recurrence only shows up much
 //     later — so every sequence is also sampled after a deep skip (10000).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/randomnumbers.json.
 
 #include <cmath>

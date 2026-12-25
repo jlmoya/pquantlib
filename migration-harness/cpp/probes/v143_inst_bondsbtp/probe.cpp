@@ -47,7 +47,7 @@
 // evaluation date) and emitted, so the Python side replays exactly the same
 // history.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/bondsbtp.json.
 
 #include <ql/cashflows/coupon.hpp>

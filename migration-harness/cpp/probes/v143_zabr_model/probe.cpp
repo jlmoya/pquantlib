@@ -55,7 +55,7 @@
 // C++ test-suite's ZabrTests::testConsistency and differ only in gamma, so any
 // discrepancy between them is attributable to the gamma machinery alone.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/zabr/model.json.
 
 #include <iomanip>

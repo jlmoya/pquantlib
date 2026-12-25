@@ -51,7 +51,7 @@
 // testGaussianCopulaSpreadEngineSVI, so the sections here are the same objects
 // the spread-engine probe drives its setups D and E with.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/piecewise/black/variance/surface.json. Nothing else may be
 // printed.
 

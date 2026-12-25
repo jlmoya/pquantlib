@@ -24,7 +24,7 @@
 // Failing cases are pinned as {"raises": true} rather than by message: QL_FAIL
 // text carries file/line context that is not portable across ports.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/currencies/exchangerate.json.
 
 #include <iomanip>

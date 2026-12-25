@@ -22,7 +22,7 @@
 // quantities a curve user actually reads, and they amplify the difference:
 // the forward rate past tMax is constant iff the flat-forward branch is taken.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/discountcurve.json.
 
 #include <iomanip>

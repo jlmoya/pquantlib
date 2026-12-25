@@ -59,7 +59,7 @@
 // Every date is emitted BOTH as a serial number and as an ISO string, so a
 // date bug cannot hide behind a plausible-looking serial.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/ratehelpers.json.
 
 #include <iomanip>

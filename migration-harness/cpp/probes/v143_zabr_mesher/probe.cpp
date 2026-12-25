@@ -39,7 +39,7 @@
 // constructor arguments ZabrModel uses, so a mismatch there localises a
 // ZabrModel price discrepancy to the mesher rather than to the PDE.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/zabr/mesher.json.
 
 #include <iomanip>

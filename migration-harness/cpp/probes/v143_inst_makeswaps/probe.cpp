@@ -30,7 +30,7 @@
 // Where the C++ QL_REQUIRE / QL_FAIL branches are reachable from the builder
 // surface they are probed as {"raises": true}.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/makeswaps.json.
 
 #include <ql/cashflows/coupon.hpp>

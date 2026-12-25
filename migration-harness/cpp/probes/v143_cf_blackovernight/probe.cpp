@@ -52,7 +52,7 @@
 //   past_*  evaluation date 1-Mar-2024, coupon 1-Feb-2024..1-Mar-2024 with a
 //           complete SOFR fixing history -> intrinsic branch.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/blackovernight.json.
 
 #include <cmath>

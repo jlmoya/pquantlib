@@ -77,7 +77,7 @@
 //     invalid quote; the recompute after an element moves; and the
 //     "invalid MultiCompositeQuote" failure.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/quotes/tail.json.
 
 #include <iomanip>

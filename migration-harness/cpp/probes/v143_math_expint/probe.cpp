@@ -95,7 +95,7 @@
 //   Complex numbers: a two-element JSON array [re, im].
 //   A guard that throws is recorded as the string "raises".
 //
-// Emits ONE JSON object on stdout and nothing else; generate-references.sh
+// Emits ONE JSON object on stdout and nothing else; regenerate.py
 // redirects it to references/v143/math/expint.json.
 
 #include <cmath>

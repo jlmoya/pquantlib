@@ -47,7 +47,7 @@
 // overnight deposit fixing today matures before the curve's reference date and
 // must be dropped, together with its instrument weight.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/globalbootstrap.json.
 
 #include <cmath>

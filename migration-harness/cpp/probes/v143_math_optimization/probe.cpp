@@ -41,7 +41,7 @@
 //   J  EndCriteria checkers (the statStateIterations in-out counter) + ctor
 //   K  CostFunction::jacobian / valuesAndJacobian / SimpleCostFunction
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/optimization.json.
 
 #include <ql/errors.hpp>

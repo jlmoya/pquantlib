@@ -68,7 +68,7 @@
 // value is emitted as "evaluation_date_serial" and the pytest module MUST pin
 // the same date, or every date-derived number below drifts with the wall clock.
 //
-// Emits JSON on stdout; redirect to references/v143/legacy/lmm_swaption.json.
+// Emits JSON on stdout; redirect to references/v143/legacy/lmmswaption.json.
 
 #include <algorithm>
 #include <cmath>

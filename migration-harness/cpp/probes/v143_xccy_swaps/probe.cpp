@@ -43,7 +43,7 @@
 // therefore leaves every one of those knobs at its C++ default and exercises
 // the payment-lag path instead.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/xccy/swaps.json.
 
 #include <iomanip>

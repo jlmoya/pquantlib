@@ -72,7 +72,7 @@
 // GaussHermiteIntegration keeps the classical weights will be off by exp(x^2)
 // factors and will not reproduce any copula case below.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/spread/engines.json. Nothing else may be printed.
 
 #include <cstddef>

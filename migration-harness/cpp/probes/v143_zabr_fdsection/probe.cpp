@@ -42,7 +42,7 @@
 // fdRefinement = 1: the C++ test-suite itself drops fdRefinement to 2 "to
 // speed up the test", and each grid point here is a full 100x100 PDE solve.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/zabr/fdsection.json.
 
 #include <iomanip>

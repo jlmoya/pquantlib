@@ -67,7 +67,7 @@ static std::ostream& kv(std::ostream& os, const std::string& key, Real v, bool c
 
 int main() {
     // Harness contract: a probe prints its JSON to stdout and
-    // generate-references.sh redirects that into the reference path. This
+    // regenerate.py redirects that into the reference path. This
     // probe used to open the file itself AND log to stdout, so the
     // generator's redirect overwrote the JSON with the log line, corrupting
     // the reference and erroring every test that loaded cluster/w8d.

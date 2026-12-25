@@ -39,7 +39,7 @@
 // the structure the class is documented to be used with (an asset-dependent
 // implied vol term structure "doesn't make financial sense" per the header).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/eqfx/impliedvol.json.
 
 #include <iomanip>

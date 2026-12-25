@@ -50,7 +50,7 @@
 // The cost functions and canonical setups mirror test-suite/optimizers.cpp
 // @ v1.43 (testLBFGSB / testLBFGSBActiveBounds / testLBFGSBCoverage).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/lbfgsb.json.
 
 #include <ql/errors.hpp>

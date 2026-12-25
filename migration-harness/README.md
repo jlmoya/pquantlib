@@ -7,23 +7,18 @@ C++ ground-truth infrastructure for PQuantLib.
 ```
 migration-harness/
 ├── cpp/
-│   ├── quantlib/          # git submodule → QuantLib v1.42.1 @ 099987f0
+│   ├── quantlib/          # git submodule → QuantLib, the pinned release
 │   ├── probes/            # one-off C++ probes emitting reference values
 │   └── build/             # cmake build directory (gitignored)
 ├── references/            # JSON reference value files (committed)
 ├── build-cpp.sh           # one-time C++ submodule + probes build
-└── generate-references.sh # rebuild + run all probes, regenerate JSONs
+└── regenerate.py          # run the probes, compare with or replace the JSONs
 ```
 
 ## One-time setup
 
 ```bash
-# 1. Initialize the QuantLib submodule (pinned to v1.42.1 @ 099987f0)
-cd /Users/josemoya/Projects/PycharmProjects/pquantlib
-git submodule add https://github.com/lballabio/QuantLib.git migration-harness/cpp/quantlib
-cd migration-harness/cpp/quantlib
-git checkout 099987f0ca2c11c505dc4348cdb9ce01a598e1e5
-cd ../../..
+# 1. Initialize the QuantLib submodule
 git submodule update --init --recursive
 
 # 2. Build QuantLib + all probes
@@ -36,7 +31,7 @@ When porting a class that needs cross-validation:
 
 1. Write a small C++ probe under `migration-harness/cpp/probes/<topic>/<class>_probe.cpp`
 2. Add it to `migration-harness/cpp/probes/CMakeLists.txt` (one line per probe)
-3. Run `./migration-harness/generate-references.sh <topic>/<class>_probe`
+3. Run `./migration-harness/build-cpp.sh`, then `./migration-harness/regenerate.py --write <topic>_<class>`
 4. The probe emits a JSON to `migration-harness/references/<topic>/<class>.json`
 5. The pytest test loads the JSON via `pquantlib.testing.reference_reader.load("<topic>/<class>")` and compares via tolerance helpers
 

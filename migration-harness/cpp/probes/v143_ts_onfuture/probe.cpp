@@ -26,7 +26,7 @@
 // to first of next month, simple average), plus a case with a non-zero
 // convexity adjustment.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/onfuture.json.
 
 #include <iomanip>

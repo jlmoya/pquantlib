@@ -19,7 +19,7 @@
 // the sources mean and what the Python string literals hold. Output is pure
 // ASCII and so is unambiguously loadable as UTF-8 JSON.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/currencies/all.json.
 
 #include <cstdio>

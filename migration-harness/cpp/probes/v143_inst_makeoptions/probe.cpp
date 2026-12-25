@@ -38,7 +38,7 @@
 // fixing (which makes the ATM strike exactly 2.5% by construction, and
 // therefore a meaningful check of atmRate rather than of the interpolator).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/makeoptions.json.
 
 #include <exception>

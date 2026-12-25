@@ -63,7 +63,7 @@
 // evaluation date is pinned so index fixings are always forecast, never looked
 // up in a fixing history.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/rangeaccrual.json.
 
 #include <ql/cashflows/cashflows.hpp>

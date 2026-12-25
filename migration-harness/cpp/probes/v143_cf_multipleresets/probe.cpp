@@ -60,7 +60,7 @@
 // Failing branches are pinned as {"raises": true} rather than by message text
 // (QL_FAIL messages carry file/line and are not part of the port contract).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/multipleresets.json.
 
 #include <ql/cashflows/cashflows.hpp>

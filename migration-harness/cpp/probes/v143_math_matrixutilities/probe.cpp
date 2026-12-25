@@ -26,7 +26,7 @@
 //   frobenius_cost_function    value() (== DotProduct, NOT the CostFunction
 //                              default rms) and values()
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/matrixutilities.json.
 
 #include <cmath>

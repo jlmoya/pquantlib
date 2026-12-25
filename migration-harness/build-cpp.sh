@@ -37,7 +37,7 @@ echo "=== Checking probe registration ==="
 # Every declared probe must have a source and vice versa. The if(EXISTS) guard
 # on the foreach blocks means a declared area whose source was never written
 # produces no CMake target at all -- invisible to the target-vs-binary check
-# below, and invisible to the orphan guard in generate-references.sh.
+# below, and invisible to the orphan guard in regenerate.py.
 "$HARNESS_DIR/check_probe_registration.py" || exit 1
 
 echo ""
@@ -54,7 +54,7 @@ cmake "$HARNESS_DIR/cpp/probes" \
 # WHY THIS EXISTS. This script runs under `set -e`, so a single probe that
 # failed to compile used to abort the entire build. Every probe later in the
 # build order was then silently absent -- for reasons having nothing to do
-# with its own health -- and generate-references.sh would happily run the
+# with its own health -- and regenerate.py would happily run the
 # partial set and emit a reference tree that looked complete.
 #
 # Measured on 2026-08-11: 107 binaries existed, 2 probes were actually
@@ -97,4 +97,4 @@ echo "=== Build complete ==="
 echo "QuantLib library: $QL_BUILD/ql/libQuantLib.dylib (or .so on Linux)"
 echo "Probe binaries:    $PROBES_BUILD/<topic>_<class>_probe"
 echo ""
-echo "Next: ./migration-harness/generate-references.sh"
+echo "Next: ./migration-harness/regenerate.py"

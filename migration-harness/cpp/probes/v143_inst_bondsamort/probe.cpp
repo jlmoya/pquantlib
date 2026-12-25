@@ -60,7 +60,7 @@
 //   literal (date, zero-rate) nodes rather than a bootstrap, so the curve is
 //   reproducible node-for-node on both sides.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/bondsamort.json.
 
 #include <ql/cashflows/cashflows.hpp>

@@ -39,7 +39,7 @@
 // Mirrors test-suite/interpolations.cpp @ v1.43 (testFlatExtrapolation) for
 // the natural-spline data, and extends it.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/flatextrapolation.json.
 
 #include <ql/math/interpolations/cubicinterpolation.hpp>

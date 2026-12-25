@@ -48,7 +48,7 @@
 //  * IncrementalStatistics — mean/variance/skewness/kurtosis/downside on a
 //    weighted set, to pin the boost-accumulator formulas exactly.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/statistics.json.
 
 #include <cmath>

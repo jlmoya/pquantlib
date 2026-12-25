@@ -8,7 +8,7 @@ families through ``foreach(area ...)`` loops, and three of those loops wrap the
 ``add_executable`` in ``if(EXISTS .../probe.cpp)``. That guard means a declared
 area whose source was never written produces **no CMake target at all** -- so it
 is invisible to a check that compares targets against binaries, and invisible to
-the orphan-binary guard in generate-references.sh. It simply disappears.
+the orphan-binary guard in regenerate.py. It simply disappears.
 
 Measured on 2026-08-29: two areas (v143_experimental_crediteng and
 v143_ts_spreadcurve) had been declared in guarded loops and never written. No
@@ -71,7 +71,7 @@ def main() -> int:
     missing = sorted(p for p in declared if not (PROBES / p).is_file())
     on_disk = {
         str(p.relative_to(PROBES))
-        for p in PROBES.rglob("*.cpp")
+        for p in PROBES.rglob("*probe.cpp")
         if "build" not in p.parts
     }
     unregistered = sorted(on_disk - set(declared))

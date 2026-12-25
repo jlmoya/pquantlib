@@ -32,7 +32,7 @@
 //
 // Curves, index and schedule are built inline from literal tables.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/etrs.json.
 
 #include <exception>

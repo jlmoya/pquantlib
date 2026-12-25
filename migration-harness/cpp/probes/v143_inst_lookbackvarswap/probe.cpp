@@ -115,7 +115,7 @@
 // Actual365Fixed the residual time is exactly 1.0 and no day-count rounding
 // noise leaks into the reference values.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/lookbackvarswap.json. Nothing else may be printed.
 
 #include <algorithm>

@@ -18,7 +18,7 @@
 // mid-bootstrap PiecewiseYieldCurve), and every i satisfies 1 <= i <= n-1
 // where n = number of nodes.  Nothing here reads past the end.
 //
-// Emits one JSON object on stdout; generate-references.sh redirects it to
+// Emits one JSON object on stdout; regenerate.py redirects it to
 // references/v143/ts/traits.json.
 
 #include <algorithm>

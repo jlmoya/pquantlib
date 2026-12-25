@@ -28,7 +28,7 @@
 // Legs are built inline from literal tables (no market fixture, no index) so a
 // mismatch localises to the yield machinery.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/irr.json.
 
 #include <exception>

@@ -27,7 +27,7 @@
 // the strike == 0 ATM short-circuit (cpp:219-227), time extrapolation past the
 // last pillar (cpp:216-217) and every constructor precondition.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/blackvoldelta.json.
 
 #include <iomanip>

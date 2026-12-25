@@ -52,7 +52,7 @@
 //     a Python re-implementation can be compared against a bound derived from
 //     the stopping criterion rather than from luck.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/integrals.json.
 
 #include <cmath>

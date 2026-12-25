@@ -6,7 +6,7 @@
 // harness, which writes its references through a `ReferenceWriter` that
 // serialises a {test_group, cpp_version, cpp_commit, cases:[{name, inputs,
 // expected}]} document straight to a file. PQuantLib's convention is
-// different: probes print to stdout, generate-references.sh redirects, and the
+// different: probes print to stdout, regenerate.py redirects, and the
 // document is a flat object keyed by case name.
 //
 // Rather than fork the 600-line probe body — the thing that actually has to

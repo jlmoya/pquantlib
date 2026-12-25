@@ -28,7 +28,7 @@
 // (2 kappa theta < sigma^2) where the density has a spike at the origin and
 // the Fourier integrand is hardest — that is where a weaker quadrature shows.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/eqfx/hestonblackvol.json.
 
 #include <iomanip>

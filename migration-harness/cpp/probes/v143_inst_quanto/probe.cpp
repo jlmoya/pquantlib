@@ -56,7 +56,7 @@
 //     triggered (BarrierOption::engine::triggered uses strict < / >,
 //     barrieroption.cpp:126-136).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/quanto.json.
 
 #include <iomanip>

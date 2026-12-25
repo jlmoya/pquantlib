@@ -34,7 +34,7 @@
 // asymmetric parameter vector (1, 2, 3, ...)/10 and pins the surface it
 // produces — under transposition every off-diagonal query changes.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/eqfx/gridlocalvol.json.
 
 #include <iomanip>

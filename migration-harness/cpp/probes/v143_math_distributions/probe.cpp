@@ -21,7 +21,7 @@
 //     resolve — the last one discriminates between "same nodes and weights"
 //     and "some other quadrature that happens to be accurate".
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/distributions.json.
 
 #include <cmath>

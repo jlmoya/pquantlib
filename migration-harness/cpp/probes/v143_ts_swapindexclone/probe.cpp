@@ -17,7 +17,7 @@
 // a metadata-only check would pass on an index that had the right tenor
 // recorded but built the wrong swap.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/swapindexclone.json.
 
 #include <iomanip>

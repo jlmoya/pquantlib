@@ -29,7 +29,7 @@
 // The two QL_REQUIRE branches (illegal type1 / type2) are only reachable via
 // the base class, and are pinned as {"raises": true}.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/inst/stickyratchet.json.
 
 #include <exception>

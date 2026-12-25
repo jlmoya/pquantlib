@@ -14,7 +14,7 @@
 // everywhere, so a port that keeps the operation order reproduces the numbers
 // and the evaluation counts, not only the solution.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/levenbergmarquardt.json.
 
 #include <ql/math/matrix.hpp>

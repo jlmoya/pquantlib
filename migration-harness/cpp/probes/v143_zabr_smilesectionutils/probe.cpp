@@ -57,7 +57,7 @@
 //    re-runs the scan until it is stable — so the two cases must differ in
 //    grid length, not just in the reported indices.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/zabr/smilesectionutils.json.
 
 #include <exception>

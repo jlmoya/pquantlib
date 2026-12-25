@@ -40,7 +40,7 @@
 // the overwrite. Both are pinned at the same points, together with points
 // where the calculation succeeds and the two must agree bit for bit.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/eqfx/localvol.json.
 
 #include <iomanip>

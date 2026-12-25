@@ -60,7 +60,7 @@
 //    pinned as {"raises": true} rather than by message text (messages are not
 //    part of the contract; the raise is).
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/cf/equitycashflow.json.
 
 #include <iomanip>

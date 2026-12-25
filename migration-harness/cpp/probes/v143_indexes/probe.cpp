@@ -14,7 +14,7 @@
 // they are captured explicitly — together with valueDate/maturityDate for a
 // sample fixing, which is where a wrong calendar or convention actually bites.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/indexes.json.
 
 #include <iomanip>

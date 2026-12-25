@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Run the C++ probes and compare what they print with the committed references.
+
+    regenerate.py                 compare only; exit 1 if anything is wrong or has moved
+    regenerate.py --write         also replace the references that changed
+    regenerate.py heston          only the probes whose name contains "heston"
+
+A probe prints one JSON document. The name of its target says where that belongs: v143_math_halton_probe writes
+references/v143/math/halton.json.
+
+Every probe runs several times, and nothing in the repository changes unless --write is given. A reference that could
+not be trusted is reported: a target without a binary, a binary without a target, a reference no probe writes, and a
+probe that fails, prints no JSON or prints something else from one run to the next.
+"""
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+HARNESS = Path(__file__).resolve().parent
+
+# Written by the programs in java/, for classes that exist in JQuantLib and not in C++.
+FROM_JAVA = {"cluster/ws1.json", "cluster/ws2_java.json"}
+
+
+def targets(build: Path) -> set[str]:
+    """The probe targets of the configured build."""
+    done = subprocess.run(["make", "help"], cwd=build, capture_output=True, text=True, check=True)
+    names = {line.removeprefix("... ").strip() for line in done.stdout.splitlines()}
+    return {n for n in names if n.endswith("_probe")}
+
+
+def run_probe(binary: Path, runs: int, timeout: int) -> tuple[str, str | None]:
+    """Return (output, problem or None)."""
+    first = ""
+    for i in range(runs):
+        try:
+            done = subprocess.run([str(binary)], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return "", f"still running after {timeout} s"
+        if done.returncode != 0:
+            return "", f"exit code {done.returncode}: {done.stderr.strip()[-200:]}"
+        if i == 0:
+            first = done.stdout
+            try:
+                json.loads(first)
+            except ValueError as e:
+                return "", f"prints no JSON: {e}"
+        elif done.stdout != first:
+            return "", "gives different output from one run to the next"
+    return first, None
+
+
+def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float | None]]:
+    """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in sorted(old.keys() | new.keys()):
+            if key in old and key in new:
+                yield from differences(old[key], new[key], f"{path}/{key}")
+            else:
+                yield f"{path}/{key}", None
+    elif isinstance(old, list) and isinstance(new, list):
+        if len(old) != len(new):
+            yield path, None
+        else:
+            for i, (a, b) in enumerate(zip(old, new, strict=True)):
+                yield from differences(a, b, f"{path}[{i}]")
+    elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (old, new)):
+        if old != new and not (math.isnan(old) and math.isnan(new)):
+            yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
+    elif old != new:
+        yield path, None
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("pattern", nargs="?", default="", help="part of a probe name")
+    parser.add_argument("--write", action="store_true", help="replace the references that changed")
+    parser.add_argument("--runs", type=int, default=3, help="runs per probe (default 3)")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
+    parser.add_argument("--timeout", type=int, default=600, help="seconds allowed for one run")
+    parser.add_argument("--probes", type=Path, default=HARNESS / "cpp/build/probes", help="folder of the built probes")
+    parser.add_argument("--references", type=Path, default=HARNESS / "references")
+    args = parser.parse_args()
+
+    declared = targets(args.probes)
+    binaries = {p.name: p for p in args.probes.glob("*_probe") if os.access(p, os.X_OK)}
+    problems = [f"{n}: no binary, so it does not compile or was never built" for n in sorted(declared - binaries.keys())]
+    problems += [f"{n}: a binary without a target" for n in sorted(binaries.keys() - declared)]
+    selected = [binaries[n] for n in sorted(declared & binaries.keys()) if args.pattern in n]
+    if not selected:
+        problems.append(f"no probe matches {args.pattern!r}")
+
+    produced: dict[str, str] = {}
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(lambda b: run_probe(b, args.runs, args.timeout), selected))
+    for binary, (text, problem) in zip(selected, results, strict=True):
+        if problem:
+            problems.append(f"{binary.name}: {problem}")
+        else:
+            produced[binary.name.removesuffix("_probe").replace("_", "/") + ".json"] = text
+
+    if not args.pattern:
+        committed = {str(p.relative_to(args.references)) for p in args.references.rglob("*.json")}
+        problems += [f"{r}: no probe writes this reference" for r in sorted(committed - produced.keys() - FROM_JAVA)]
+
+    moved: list[tuple[float, str, str]] = []
+    for rel, text in sorted(produced.items()):
+        target = args.references / rel
+        old = target.read_text() if target.exists() else None
+        if old == text:
+            continue
+        found = [] if old is None else list(differences(json.loads(old), json.loads(text)))
+        numbers = [(path, size) for path, size in found if size is not None]
+        worst = max(numbers, key=lambda d: d[1], default=None)
+        note = "new" if old is None else f"{len(found)} values"
+        if worst:
+            note += f", largest move {worst[1]:.1e} at {worst[0]}"
+        if len(numbers) < len(found):
+            note += f", not a number: {next(path for path, size in found if size is None)}"
+        moved.append((worst[1] if worst else 0.0, rel, note))
+        if args.write:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+
+    print(f"{len(selected)} probes, {args.runs} runs each; {len(produced)} references, {len(moved)} changed")
+    for _, rel, note in sorted(moved, reverse=True):
+        print(f"  {rel}: {note}")
+    for p in problems:
+        print(f"PROBLEM {p}")
+    if problems or (moved and not args.write):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -13,7 +13,7 @@
 // Region equality is also probed: C++ compares name() and ignores code(), so a
 // CustomRegion that shadows a built-in name compares equal to it.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/indexes/inflation.json.
 
 #include <iomanip>

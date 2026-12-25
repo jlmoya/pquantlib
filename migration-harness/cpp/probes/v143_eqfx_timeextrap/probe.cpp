@@ -41,7 +41,7 @@
 // blackVariance / blackVol, so the wiring (curve delegates past t_last,
 // interpolates at or before it) is pinned end-to-end.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/eqfx/timeextrap.json.
 
 #include <iomanip>

@@ -20,7 +20,7 @@
 // and a helper that reports the wrong one is otherwise silent: at an accrual
 // boundary the two coincide.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/bondhelper.json.
 
 #include <iomanip>

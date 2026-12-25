@@ -53,7 +53,7 @@
 //                            standing \bug note that it "cannot interpolate
 //                            at the grid points on the boundary surface".
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/math/interp/kernel.json.
 
 #include <cmath>

@@ -27,7 +27,7 @@
 //   * forward-start swaps;
 //   * every Pillar::Choice.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/ts/swaphelper.json.
 
 #include <iomanip>
