@@ -62,6 +62,7 @@ from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.constant_loss_latent_model import (
     ConstantLossModel,
 )
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.default_probability_key import (
     DefaultProbKey,
     NorthAmericaCorpDefaultKey,
@@ -79,7 +80,6 @@ from pquantlib.experimental.credit.pool import Pool
 from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPolicy
 from pquantlib.instruments.credit_default_swap import ProtectionSide
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import Observable
 from pquantlib.pricingengines.credit.integral_ntd_engine import IntegralNtdEngine
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
@@ -113,12 +113,11 @@ def cpp_ref() -> dict[str, Any]:
     return reference_reader.load("v143/experimental/cdsntd")
 
 
-class _AnalyticNtdLossModel(Observable):
+class _AnalyticNtdLossModel(DefaultLossModel):
     """Mirror of the probe's ``AnalyticNtdLossModel``.
 
     probe.cpp, ``class AnalyticNtdLossModel : public DefaultLossModel``.
-    Only the two hooks ``Basket`` forwards to are implemented; the rest of
-    the C++ ``DefaultLossModel`` surface is ``QL_FAIL`` there and absent here.
+    Only two of the statistics are implemented.
     """
 
     def __init__(self, t_origin: Date, lambda_: float, recovery: float) -> None:
@@ -128,20 +127,16 @@ class _AnalyticNtdLossModel(Observable):
         self._recovery = recovery
         self._dc = Actual365Fixed()
 
-    def set_basket(self, basket: object) -> None:
-        del basket  # C++ resetModel() is a no-op: nothing is cached.
+    def reset_model(self) -> None:
+        """Nothing is read from the basket, as in the probe."""
 
-    def expected_tranche_loss(self, d: Date) -> float:
-        del d
-        raise LibraryException("expectedTrancheLoss Not implemented for this model.")
-
-    def prob_at_least_n_events(self, n: int, d: Date) -> float:
+    def prob_at_least_n_events(self, n: int, d: Date, /) -> float:
         t = self._dc.year_fraction(self._t_origin, d)
         if t <= 0.0:
             return 0.0
         return 1.0 - math.exp(-float(n) * self._lambda * t)
 
-    def expected_recovery(self, d: Date, i_name: int, key: DefaultProbKey) -> float:
+    def expected_recovery(self, d: Date, i_name: int, key: DefaultProbKey, /) -> float:
         del d, i_name, key
         return self._recovery
 

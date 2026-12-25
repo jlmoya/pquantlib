@@ -1,6 +1,6 @@
 """InflationIndex / ZeroInflationIndex / YoYInflationIndex abstracts.
 
-# C++ parity: ql/indexes/inflationindex.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/indexes/inflationindex.{hpp,cpp} (v1.43).
 
 C++ structure:
 
@@ -34,10 +34,8 @@ Python divergences from C++:
   This is not on the C++ class but is the natural ``Index.maturityDate``
   semantics for inflation indexes (the period during which the fixing is
   available).
-- Forecasting paths (``forecastFixing`` / ``zeroInflation_->zeroRate``) are
-  *not* implemented at the abstract level; they hook in once L7-B lands
-  the curve types. Concrete ``fixing()`` on the abstract raises if no
-  term-structure is set and no past fixing is registered.
+- ``past_fixing`` raises when nothing is stored, as for the other indexes;
+  C++ returns its null value there.
 """
 
 from __future__ import annotations
@@ -211,6 +209,25 @@ class InflationIndex(Index):
     def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
         """Inflation fixing on ``fixing_date``. Concrete classes implement."""
 
+    def add_fixing(self, fixing_date: Date, fixing: float, force_overwrite: bool = False) -> None:
+        """Store the fixing for each day of the inflation period of ``fixing_date``.
+
+        # C++ parity: ``InflationIndex::addFixing`` (inflationindex.cpp:135-151).
+        """
+        start, end = inflation_period(fixing_date, self._frequency)
+        days = [start + i for i in range(end - start + 1)]
+        self.add_fixings(days, [fixing] * len(days), force_overwrite)
+
+    def last_fixing_date(self) -> Date:
+        """First day of the last period with a stored fixing.
+
+        # C++ parity: ``lastFixingDate`` of the zero and of the year-on-year index.
+        """
+        fixings = self.time_series()
+        qassert.require(not fixings.empty(), f"no fixings stored for {self.name()}")
+        start, _ = inflation_period(fixings.last_date(), self._frequency)
+        return start
+
     # ---- inspectors ---------------------------------------------------
 
     def family_name(self) -> str:
@@ -336,43 +353,54 @@ class ZeroInflationIndex(InflationIndex):
         return self._is_unpublished(latest_needed_date)
 
     def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
-        """Look up a past fixing or forecast via the zero-inflation curve.
+        """A past fixing, or a forecast if the date is too recent for one.
 
-        # C++ parity: ``ZeroInflationIndex::fixing`` (inflationindex.cpp:200ff).
-        # If the period start has a stored fixing, return it; otherwise
-        # forecast via the zero-inflation term-structure handle.
-        # Forecast formula:
-        #   I(T) = I(baseDate) * (1 + Z1)^t1
-        # where Z1 = ts.zero_rate(periodStart), t1 = inflation_year_fraction(
-        # frequency, indexInterpolated=False, ts.day_counter, baseDate,
-        # periodStart).
+        # C++ parity: ``ZeroInflationIndex::fixing`` (inflationindex.cpp:165-177),
+        # which ignores ``forecastTodaysFixing`` as well.
         """
         del forecast_todays_fixing
-        start, _ = inflation_period(fixing_date, self.frequency())
-        history = self.time_series()
-        value = history[start]
-        if value is not None:
-            return value
-        # No past fixing → forecast.
-        qassert.require(
-            self._zero_inflation_ts is not None,
-            f"Missing {self.name()} fixing for {start} and no zero-inflation "
-            "term structure to forecast from.",
+        if self.needs_forecast(fixing_date):
+            return self._forecast_fixing(fixing_date)
+        return self.past_fixing(fixing_date)
+
+    def past_fixing(self, fixing_date: Date) -> float:
+        """The value stored for the period of ``fixing_date``.
+
+        # C++ parity: ``ZeroInflationIndex::pastFixing`` (inflationindex.cpp:179-183).
+        """
+        start, _ = inflation_period(fixing_date, self._frequency)
+        value = self.time_series()[start]
+        qassert.require(value is not None, f"Missing {self.name()} fixing for {start}")
+        assert value is not None
+        return value
+
+    def clone(self, ts: object | None) -> ZeroInflationIndex:
+        """The same index, with the same history, on another curve.
+
+        # C++ parity: ``ZeroInflationIndex::clone`` (inflationindex.cpp:245-249).
+        """
+        return ZeroInflationIndex(
+            family_name=self._family_name,
+            region=self._region,
+            revised=self._revised,
+            frequency=self._frequency,
+            availability_lag=self._availability_lag,
+            currency=self._currency,
+            ts=ts,
         )
-        return self._forecast_fixing(fixing_date)
 
     def _forecast_fixing(self, fixing_date: Date) -> float:
-        """Forecast ``I(T)`` via the zero-inflation curve.
+        """Grow the fixing at the base date of the curve to ``fixing_date``.
 
-        # C++ parity: ``ZeroInflationIndex::forecastFixing`` (inflationindex.cpp:219-237).
-        # The ts slot is typed ``object`` to avoid a hard circular import;
-        # we cast to the local ``_ZeroInflationTSLike`` Protocol for the
-        # call site, which captures the structural methods we need.
+        # C++ parity: ``ZeroInflationIndex::forecastFixing`` (inflationindex.cpp:222-242).
         """
-        qassert.require(self._zero_inflation_ts is not None, "no zero TS")
+        qassert.require(self._zero_inflation_ts is not None, "empty Handle cannot be dereferenced")
         ts = cast(_ZeroInflationTSLike, self._zero_inflation_ts)
         base_date = ts.base_date()
-        # Base-date fixing must exist (recurses via fixing() above).
+        qassert.require(
+            not self.needs_forecast(base_date),
+            f"{self.name()} index fixing at base date {base_date} is not available",
+        )
         base_fixing = self.fixing(base_date)
         period_start, _ = inflation_period(fixing_date, self.frequency())
         z1 = ts.zero_rate(period_start, False)
@@ -453,6 +481,11 @@ class YoYInflationIndex(InflationIndex):
         instance._ratio = True
         instance._underlying = underlying
         return instance
+
+    def last_fixing_date(self) -> Date:
+        if self._ratio:
+            return self._underlying_required().last_fixing_date()
+        return super().last_fixing_date()
 
     def ratio(self) -> bool:
         """Return True iff this YoY index is built as a ratio of an underlying."""

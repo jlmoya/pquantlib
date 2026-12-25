@@ -104,3 +104,13 @@ def test_failure_to_pay_default_values() -> None:
     # Default ``grace_period`` is a null Period(0, Days) ≡ Period().
     assert ftp.grace_period == Period()
     assert ftp.amount_required == 1.0e6
+
+
+def test_failure_to_pay_equality_ignores_grace_period_and_amount() -> None:
+    """Equality indexes the curves, defaulttype.hpp:151-162."""
+    mine = FailureToPay(Period(30, TimeUnit.Days), 1.0e6)
+    other = FailureToPay(Period(0, TimeUnit.Weeks), 10.0)
+    assert mine == other
+    assert hash(mine) == hash(other)
+    assert mine == DefaultType(AtomicDefault.FailureToPay, Restructuring.NoRestructuring)
+    assert mine != DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)

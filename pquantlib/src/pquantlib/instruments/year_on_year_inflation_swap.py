@@ -1,20 +1,14 @@
 """YearOnYearInflationSwap — periodic YoY-rate vs fixed-rate inflation swap.
 
-# C++ parity: ql/instruments/yearonyearinflationswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/yearonyearinflationswap.{hpp,cpp} (v1.43).
 
 The swap exchanges a periodic fixed leg (annual or other tenor) against a
-YoY-rate leg whose coupons pay ``N * accrual * (gearing * YoY(T_i) + spread)``.
-
-Cashflow seam: this cluster does not have L7-C's ``YoYInflationCoupon`` yet.
-The constructor accepts a YoY leg of any ``YoYInflationCouponLike`` (Protocol
-from ``yoy_inflation_capfloor``). Users can construct YoY coupons via a
-scaffolding stub today; L7-C's production type will satisfy the same
-Protocol at merge time.
+YoY-rate leg whose coupons pay ``N * accrual * (YoY(T_i) + spread)``.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
@@ -22,8 +16,8 @@ from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
+from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.swap import Swap, SwapType
-from pquantlib.instruments.yoy_inflation_capfloor import YoYInflationCouponLike
 from pquantlib.pricingengines.pricing_engine import PricingEngineResults
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -38,12 +32,9 @@ class YearOnYearInflationSwap(Swap):
 
     # C++ parity: ``YearOnYearInflationSwap`` (yearonyearinflationswap.hpp:47-115).
 
-    Constructor takes:
-    - the fixed leg's schedule + rate + day-counter,
-    - the YoY leg's pre-built coupon sequence (since L7-D doesn't yet have
-      a YoY leg builder; L7-C will provide ``yoy_inflation_leg``),
-    - the YoY index (forecast curve sits on it),
-    - observation_lag, interpolation, spread, yoy_day_count, payment cal/conv.
+    Both legs are built from their schedules. ``payment_calendar`` moves the
+    payments of the year-on-year leg only; those of the fixed leg are moved by
+    the calendar of its schedule.
 
     ``Type`` (Payer / Receiver) refers to the fixed leg.
     """
@@ -56,7 +47,7 @@ class YearOnYearInflationSwap(Swap):
         fixed_schedule: Schedule,
         fixed_rate: float,
         fixed_day_count: DayCounter,
-        yoy_leg: Sequence[YoYInflationCouponLike],
+        yoy_schedule: Schedule,
         yoy_index: YoYInflationIndex,
         observation_lag: Period,
         interpolation: InterpolationType,
@@ -73,6 +64,7 @@ class YearOnYearInflationSwap(Swap):
         self._fixed_schedule: Schedule = fixed_schedule
         self._fixed_rate: float = fixed_rate
         self._fixed_day_count: DayCounter = fixed_day_count
+        self._yoy_schedule: Schedule = yoy_schedule
         self._yoy_index: YoYInflationIndex = yoy_index
         self._observation_lag: Period = observation_lag
         self._interpolation: InterpolationType = interpolation
@@ -81,8 +73,7 @@ class YearOnYearInflationSwap(Swap):
         self._payment_calendar: Calendar = payment_calendar
         self._payment_convention: BusinessDayConvention = payment_convention
 
-        # Build the fixed leg via the existing FixedRateLeg helper.
-        fixed_leg: list[CashFlow] = fixed_rate_leg(
+        fixed_leg = fixed_rate_leg(
             fixed_schedule,
             nominals=[nominal],
             rates=[fixed_rate],
@@ -90,28 +81,30 @@ class YearOnYearInflationSwap(Swap):
             compounding=Compounding.Simple,
             frequency=Frequency.Annual,
             payment_adjustment=payment_convention,
-            payment_calendar=payment_calendar,
+        )
+        yoy_leg = cast(
+            list[CashFlow],
+            yoy_inflation_leg(
+                yoy_schedule,
+                payment_calendar,
+                yoy_index,
+                observation_lag,
+                interpolation,
+                notional=nominal,
+                payment_day_counter=yoy_day_count,
+                payment_adjustment=payment_convention,
+                spread=spread,
+            ),
         )
 
-        # The YoY leg comes in pre-built (subagent-friendly seam: L7-C will
-        # add a yoy_inflation_leg builder that matches the C++ signature).
-        yoy_leg_list: list[CashFlow] = []
-        for cf in yoy_leg:
-            # We registered_with these as the engine reads them; we also
-            # store as CashFlow for the Swap leg array.
-            yoy_leg_list.append(cf)  # type: ignore[arg-type]
-
-        self._legs = [fixed_leg, yoy_leg_list]
+        self._legs = [fixed_leg, yoy_leg]
         # # C++ parity: payer multipliers (yearonyearinflationswap.cpp:71-77).
         if type_ == SwapType.Payer:
             self._payer = [-1.0, +1.0]
         else:
             self._payer = [+1.0, -1.0]
 
-        # Register observers (cashflows + index updates).
-        for cf in fixed_leg:
-            cf.register_with(self)
-        for cf in yoy_leg_list:
+        for cf in yoy_leg:
             cf.register_with(self)
 
         self._fair_rate: float | None = None
@@ -133,6 +126,9 @@ class YearOnYearInflationSwap(Swap):
 
     def fixed_day_count(self) -> DayCounter:
         return self._fixed_day_count
+
+    def yoy_schedule(self) -> Schedule:
+        return self._yoy_schedule
 
     def yoy_inflation_index(self) -> YoYInflationIndex:
         return self._yoy_index

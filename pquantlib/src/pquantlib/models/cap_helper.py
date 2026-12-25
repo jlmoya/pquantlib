@@ -19,7 +19,6 @@ Divergences from C++:
   ``DiscountingSwapEngine``) to compute the ATM fair rate. PQuantLib
   mirrors via :class:`Swap.from_legs` with the leg order swapped to
   match — first leg paid, second leg received.
-- ``addTimesTo`` is deferred (Phase 5; same reasoning as SwaptionHelper).
 """
 
 from __future__ import annotations
@@ -32,8 +31,9 @@ from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.indexes.ibor_index import IborIndex
-from pquantlib.instruments.cap_floor import Cap
+from pquantlib.instruments.cap_floor import Cap, CapFloorArguments
 from pquantlib.instruments.swap import Swap
+from pquantlib.methods.lattices.discretized_cap_floor import DiscretizedCapFloor
 from pquantlib.models.calibration_helper import (
     BlackCalibrationHelper,
     CalibrationErrorType,
@@ -89,6 +89,10 @@ class CapHelper(BlackCalibrationHelper):
         self._cap: Cap | None = None
         # C++ parity: caphelper.cpp:47-48.
         self._index.register_with(self)
+        # The protocol does not declare ``register_with``.
+        register = getattr(term_structure, "register_with", None)
+        if register is not None:
+            register(self)
 
     # --- LazyObject hooks ----------------------------------------------
 
@@ -223,12 +227,17 @@ class CapHelper(BlackCalibrationHelper):
         return value
 
     def add_times_to(self, times: list[float]) -> None:
-        """Append calibration times — deferred (Phase 5).
+        """Append the times a lattice needs to price the cap.
 
-        # C++ parity: caphelper.cpp:51-61 (v1.42.1). Same DiscretizedCapFloor
-        # dependency as SwaptionHelper.add_times_to — deferred.
+        # C++ parity: caphelper.cpp:51-61.
         """
-        del times
+        self.calculate()
+        assert self._cap is not None
+        args = CapFloorArguments()
+        self._cap.setup_arguments(args)
+        times += DiscretizedCapFloor(
+            args, self._term_structure.reference_date(), self._term_structure.day_counter()
+        ).mandatory_times()
 
     # --- inspectors ----------------------------------------------------
 

@@ -72,6 +72,7 @@ def test_homogeneous_loss_distribution_matches_cpp(cpp_ref: dict[str, Any]) -> N
     f = fx.build_fixture()
     model = HomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     _assert_distribution(
         model.loss_distrib(f.calc_date), "homog_loss_distrib_5y", cpp_ref
     )
@@ -81,6 +82,7 @@ def test_homogeneous_expected_tranche_loss_matches_cpp(cpp_ref: dict[str, Any]) 
     f = fx.build_fixture()
     model = HomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     tolerance.tight(
         model.expected_tranche_loss(f.calc_date),
         cpp_ref["homog_expected_tranche_loss_5y"],
@@ -97,6 +99,7 @@ def test_homogeneous_percentile_and_shortfall_match_cpp(
     f = fx.build_fixture()
     model = HomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     for q, expected in zip(QUANTILES, cpp_ref["homog_percentile_5y"], strict=True):
         tolerance.tight(model.percentile(f.calc_date, q), expected)
     for q, expected in zip(
@@ -112,6 +115,7 @@ def test_homogeneous_alternate_integration_grid_matches_cpp(
     f = fx.build_fixture()
     model = HomogeneousPoolLossModel(f.latent_model, 40, 4.0, -4.0, 20)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     _assert_distribution(
         model.loss_distrib(f.calc_date), "homog_alt_grid_loss_distrib_5y", cpp_ref
     )
@@ -130,6 +134,7 @@ def test_inhomogeneous_loss_distribution_matches_cpp(cpp_ref: dict[str, Any]) ->
     f = fx.build_fixture()
     model = InhomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     _assert_distribution(
         model.loss_distrib(f.calc_date), "inhomog_loss_distrib_5y", cpp_ref
     )
@@ -141,6 +146,7 @@ def test_inhomogeneous_expected_tranche_loss_matches_cpp(
     f = fx.build_fixture()
     model = InhomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     tolerance.tight(
         model.expected_tranche_loss(f.calc_date),
         cpp_ref["inhomog_expected_tranche_loss_5y"],
@@ -157,6 +163,7 @@ def test_inhomogeneous_percentile_and_shortfall_match_cpp(
     f = fx.build_fixture()
     model = InhomogeneousPoolLossModel(f.latent_model, N_BUCKETS)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     for q, expected in zip(QUANTILES, cpp_ref["inhomog_percentile_5y"], strict=True):
         tolerance.tight(model.percentile(f.calc_date, q), expected)
     for q, expected in zip(
@@ -171,6 +178,7 @@ def test_inhomogeneous_alternate_integration_grid_matches_cpp(
     f = fx.build_fixture()
     model = InhomogeneousPoolLossModel(f.latent_model, 40, 4.0, -4.0, 20)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     _assert_distribution(
         model.loss_distrib(f.calc_date), "inhomog_alt_grid_loss_distrib_5y", cpp_ref
     )

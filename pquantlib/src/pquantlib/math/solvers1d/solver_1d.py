@@ -125,7 +125,7 @@ class Solver1D(ABC):
         guess: float,
         step: float,
     ) -> float:
-        qassert.require(accuracy > 0.0, f"accuracy ({accuracy}) must be positive")
+        qassert.require(accuracy > 0.0, f"accuracy ({accuracy:g}) must be positive")
         # Floor the accuracy to QL_EPSILON to match C++ behavior.
         accuracy = max(accuracy, QL_EPSILON)
 
@@ -176,8 +176,8 @@ class Solver1D(ABC):
 
         qassert.fail(
             f"unable to bracket root in {self._max_evaluations} function evaluations "
-            f"(last bracket attempt: f[{self._x_min},{self._x_max}] -> "
-            f"[{self._fx_min},{self._fx_max}])"
+            f"(last bracket attempt: f[{self._x_min:g},{self._x_max:g}] -> "
+            f"[{self._fx_min:g},{self._fx_max:g}])"
         )
 
     def _solve_bracketed(
@@ -188,7 +188,7 @@ class Solver1D(ABC):
         x_min: float,
         x_max: float,
     ) -> float:
-        qassert.require(accuracy > 0.0, f"accuracy ({accuracy}) must be positive")
+        qassert.require(accuracy > 0.0, f"accuracy ({accuracy:g}) must be positive")
         accuracy = max(accuracy, QL_EPSILON)
 
         self._x_min = x_min
@@ -196,15 +196,15 @@ class Solver1D(ABC):
 
         qassert.require(
             self._x_min < self._x_max,
-            f"invalid range: xMin_ ({self._x_min}) >= xMax_ ({self._x_max})",
+            f"invalid range: xMin_ ({self._x_min:g}) >= xMax_ ({self._x_max:g})",
         )
         qassert.require(
             not self._lower_bound_enforced or self._x_min >= self._lower_bound,
-            f"xMin_ ({self._x_min}) < enforced low bound ({self._lower_bound})",
+            f"xMin_ ({self._x_min:g}) < enforced low bound ({self._lower_bound:g})",
         )
         qassert.require(
             not self._upper_bound_enforced or self._x_max <= self._upper_bound,
-            f"xMax_ ({self._x_max}) > enforced hi bound ({self._upper_bound})",
+            f"xMax_ ({self._x_max:g}) > enforced hi bound ({self._upper_bound:g})",
         )
 
         self._fx_min = f(self._x_min)
@@ -219,11 +219,11 @@ class Solver1D(ABC):
 
         qassert.require(
             self._fx_min * self._fx_max < 0.0,
-            f"root not bracketed: f[{self._x_min},{self._x_max}] -> [{self._fx_min},{self._fx_max}]",
+            f"root not bracketed: f[{self._x_min:g},{self._x_max:g}] -> [{self._fx_min:e},{self._fx_max:e}]",
         )
 
-        qassert.require(guess > self._x_min, f"guess ({guess}) < xMin_ ({self._x_min})")
-        qassert.require(guess < self._x_max, f"guess ({guess}) > xMax_ ({self._x_max})")
+        qassert.require(guess > self._x_min, f"guess ({guess:g}) < xMin_ ({self._x_min:g})")
+        qassert.require(guess < self._x_max, f"guess ({guess:g}) > xMax_ ({self._x_max:g})")
 
         self._root = guess
 

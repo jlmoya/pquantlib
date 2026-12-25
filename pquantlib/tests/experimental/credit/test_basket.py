@@ -25,7 +25,6 @@ from pquantlib.experimental.credit.default_type import (
 from pquantlib.experimental.credit.issuer import Issuer
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.instruments.claim import FaceValueClaim
-from pquantlib.patterns.observer import Observable
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.testing import reference_reader, tolerance
@@ -151,19 +150,18 @@ def test_basket_senior_tranche() -> None:
     tolerance.tight(basket.tranche_notional(), 2_500_000.0)
 
 
-class _StubLossModel(Observable):
+class _StubLossModel(DefaultLossModel):
     """A trivial DefaultLossModel for wiring tests."""
 
     def __init__(self, etl: float) -> None:
         super().__init__()
         self._etl = etl
-        self._basket: Basket | None = None
+        self.resets = 0
 
-    def set_basket(self, basket: object) -> None:
-        assert isinstance(basket, Basket)
-        self._basket = basket
+    def reset_model(self) -> None:
+        self.resets += 1
 
-    def expected_tranche_loss(self, d: Date) -> float:
+    def expected_tranche_loss(self, d: Date, /) -> float:
         del d
         return self._etl
 
@@ -171,11 +169,33 @@ class _StubLossModel(Observable):
 def test_basket_loss_model_wiring() -> None:
     basket = _make_5_issuer_basket()
     model = _StubLossModel(etl=12345.0)
-    # Verify the stub satisfies the Protocol structurally.
-    assert isinstance(model, DefaultLossModel)
     basket.set_loss_model(model)
     today = Date.from_ymd(15, Month.January, 2024)
+    assert model.resets == 0  # lazy
     tolerance.tight(basket.expected_tranche_loss(today), 12345.0)
+    assert model.resets == 1
+    assert model.basket() is basket
+    basket.recalculate()  # the same basket again
+    assert model.resets == 1
+
+
+def test_basket_without_its_model_again() -> None:
+    basket = _make_5_issuer_basket()
+    basket.set_loss_model(_StubLossModel(etl=12345.0))
+    basket.set_loss_model(None)
+    with pytest.raises(LibraryException, match="Basket has no default loss model assigned"):
+        basket.expected_tranche_loss(Date.from_ymd(15, Month.January, 2024))
+
+
+def test_basket_that_is_gone_from_its_model() -> None:
+    """The model does not keep the basket alive, so it cannot answer to the settings any more."""
+    basket = _make_5_issuer_basket()
+    model = _StubLossModel(etl=12345.0)
+    basket.set_loss_model(model)
+    basket.recalculate()
+    del basket
+    with pytest.raises(LibraryException, match="No portfolio basket set"):
+        model.basket()
 
 
 def test_basket_expected_tranche_loss_without_model_raises() -> None:

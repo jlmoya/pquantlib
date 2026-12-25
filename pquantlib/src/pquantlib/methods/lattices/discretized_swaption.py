@@ -28,17 +28,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pquantlib.instruments.swaption import SwaptionArguments
+from pquantlib.instruments.swaption import Swaption, SwaptionArguments
+from pquantlib.instruments.vanilla_swap import VanillaSwap
 from pquantlib.methods.lattices.discretized_asset import CouponAdjustment
 from pquantlib.methods.lattices.discretized_option import DiscretizedOption
 from pquantlib.methods.lattices.discretized_swap import DiscretizedSwap
 from pquantlib.time.date import Date as _Date
+from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
-    from pquantlib.instruments.fixed_vs_floating_swap import (
-        FixedVsFloatingSwapArguments,
-    )
     from pquantlib.time.date import Date
 
 
@@ -134,7 +133,7 @@ class DiscretizedSwaption(DiscretizedOption):
     def _prepare_swaption_with_snapped_dates(
         cls,
         args: SwaptionArguments,
-    ) -> tuple[FixedVsFloatingSwapArguments, list[CouponAdjustment], list[CouponAdjustment]]:
+    ) -> tuple[SwaptionArguments, list[CouponAdjustment], list[CouponAdjustment]]:
         """Snap coupon dates to exercise dates if within one week.
 
         # C++ parity: ``DiscretizedSwaption::prepareSwaptionWithSnappedDates``
@@ -177,41 +176,23 @@ class DiscretizedSwaption(DiscretizedOption):
                     if cls._within_previous_week(exercise_d, d_un):
                         floating_adj[j] = CouponAdjustment.Post
 
-        # # C++ parity: discretizedswaption.cpp:113-124 — re-build the
-        # # snapped Swaption.
-        # PQuantLib divergence: the C++ source rebuilds a VanillaSwap +
-        # SnappedSwaption and calls ``setupArguments``. We take the
-        # simpler path: copy the existing ``args`` and rewrite the
-        # fixed/floating pay-date vectors. The reset-date vectors stay
-        # in lock-step with pay because the C++ Schedule(dates) ctor
-        # treats consecutive entries as one period.
+        # The swap is built anew, so its coupons accrue between the moved dates.
+        snapped_swap = VanillaSwap(
+            swap.swap_type(),
+            swap.nominal(),
+            Schedule(fixed_dates),
+            swap.fixed_rate(),
+            swap.fixed_day_count(),
+            Schedule(float_dates),
+            swap.ibor_index(),
+            swap.spread(),
+            swap.floating_day_count(),
+            swap.payment_convention(),
+        )
         snapped = SwaptionArguments()
-        snapped.swap_type = args.swap_type
-        snapped.nominal = args.nominal
-        snapped.fixed_pay_dates = [
-            fixed_dates[j + 1] for j in range(n_fixed)
-        ] if len(fixed_dates) > n_fixed else list(args.fixed_pay_dates)
-        snapped.fixed_reset_dates = [
-            fixed_dates[j] for j in range(n_fixed)
-        ] if len(fixed_dates) > n_fixed else list(args.fixed_reset_dates)
-        snapped.fixed_coupons = list(args.fixed_coupons)
-        snapped.fixed_nominals = list(args.fixed_nominals)
-        snapped.floating_pay_dates = [
-            float_dates[j + 1] for j in range(n_float)
-        ] if len(float_dates) > n_float else list(args.floating_pay_dates)
-        snapped.floating_reset_dates = [
-            float_dates[j] for j in range(n_float)
-        ] if len(float_dates) > n_float else list(args.floating_reset_dates)
-        snapped.floating_fixing_dates = list(args.floating_fixing_dates)
-        snapped.floating_accrual_times = list(args.floating_accrual_times)
-        snapped.floating_coupons = list(args.floating_coupons)
-        snapped.floating_nominals = list(args.floating_nominals)
-        snapped.floating_spreads = list(args.floating_spreads)
-        snapped.swap = args.swap
-        snapped.settlement_type = args.settlement_type
-        snapped.settlement_method = args.settlement_method
-        snapped.exercise = args.exercise
-        snapped.payoff = args.payoff
+        Swaption(
+            snapped_swap, args.exercise, args.settlement_type, args.settlement_method
+        ).setup_arguments(snapped)
         return snapped, fixed_adj, floating_adj
 
 

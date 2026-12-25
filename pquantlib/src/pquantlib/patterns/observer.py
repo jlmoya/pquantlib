@@ -9,8 +9,9 @@ weak-binding that prevents cycles in long-lived term-structure graphs).
 
 from __future__ import annotations
 
+import gc
+import traceback
 import weakref
-from collections.abc import Iterable
 from typing import Protocol, runtime_checkable
 
 from pquantlib.exceptions import LibraryException
@@ -44,22 +45,33 @@ class Updates:
         cls.enabled = True
         cls.deferred = False
         try:
-            # an observer can unregister another one that is still waiting
-            _update_all(o for o in list(cls.waiting) if o in cls.waiting)
+            _update_all(cls.waiting)
         finally:
             cls.waiting.clear()
 
 
-def _update_all(observers: Iterable[Observer]) -> None:
-    """Update every observer, then report the last failure: the others must not stay in an outdated state."""
-    error: Exception | None = None
-    for observer in observers:
+def _update_all(observers: weakref.WeakSet[Observer]) -> None:
+    """Update every observer, then report the last failure: the others must not stay in an outdated state.
+
+    An observer that nothing refers to any more does not count. In C++ it is destroyed with its last owner; here it can
+    wait for the garbage collector, and may then refuse a new evaluation date, such as a smile that has expired.
+    """
+    failures: list[tuple[weakref.ref[Observer], Exception]] = []
+    for reference in [weakref.ref(o) for o in observers]:
+        observer = reference()
+        if observer is None or observer not in observers:  # unregistered by an earlier one
+            continue
         try:
             observer.update()
         except Exception as e:
-            error = e
-    if error is not None:
-        raise LibraryException(f"could not notify one or more observers: {error}") from error
+            traceback.clear_frames(e.__traceback__)  # its variables would keep the observer alive
+            failures.append((reference, e))
+        del observer
+    if failures:
+        gc.collect()
+        errors = [error for reference, error in failures if reference() is not None]
+        if errors:
+            raise LibraryException(f"could not notify one or more observers: {errors[-1]}") from errors[-1]
 
 
 class Observable:
@@ -77,7 +89,7 @@ class Observable:
 
     def notify_observers(self) -> None:
         if Updates.enabled:
-            _update_all(list(self._observers))  # a copy, because update() may change the registrations
+            _update_all(self._observers)
         elif Updates.deferred:
             Updates.waiting.update(self._observers)
 

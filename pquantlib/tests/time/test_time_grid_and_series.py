@@ -147,3 +147,20 @@ def test_timeseries_first_last_on_empty_raises() -> None:
         ts.first_date()
     with pytest.raises(LibraryException, match="empty time series"):
         ts.last_date()
+
+
+# --- TimeGrid: rounding of the number of steps ------------------------------
+
+
+def test_steps_between_mandatory_times_match_cpp() -> None:
+    refs = reference_reader.load("v143/time/timegrid")
+    grids = [(TimeGrid.regular(c["end"], c["steps"]), c) for c in refs["regular"]]
+    for c in refs["mandatory"]:
+        if c["steps"] is None:
+            grids.append((TimeGrid.with_mandatory(c["input"]), c))
+        else:
+            grids.append((TimeGrid.with_mandatory_and_steps(c["input"], c["steps"]), c))
+    for grid, c in grids:
+        assert list(grid.times) == c["times"], c
+        assert [grid.dt(i) for i in range(len(grid) - 1)] == c["dt"], c
+        assert list(grid.mandatory_times) == c["mandatory"], c

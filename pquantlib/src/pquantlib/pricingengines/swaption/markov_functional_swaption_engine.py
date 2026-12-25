@@ -43,9 +43,7 @@ Carve-outs:
 
 - Payoff extrapolation flags (``ExtrapolatePayoffFlat`` /
   ``NoPayoffExtrapolation``) follow the model's
-  ``MarkovFunctionalSettings``. ``NoPayoffExtrapolation`` (the Python
-  default) skips the right + left tail correction entirely — same as
-  the C++ ``NoPayoffExtrapolation`` flag.
+  ``MarkovFunctionalSettings``.
 - Cash-settled swaptions are not supported (matches the C++ engine
   behaviour for physical-only pricing).
 - Only European exercise is supported — Bermudan / American exercise
@@ -65,8 +63,10 @@ from pquantlib.instruments.swaption import (
     SwaptionResults,
 )
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
-from pquantlib.models.shortrate.onefactor.markov_functional import MarkovFunctional
+from pquantlib.models.shortrate.onefactor.markov_functional import Adjustments, MarkovFunctional
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 
 class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
@@ -176,20 +176,12 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         # C++ markovfunctional.cpp:1041-1052.
         # We need swap_rate(expiry, tenor, y) and swap_annuity, plus
         # numeraire(expiry_time, y). The model's swap_rate /
-        # swap_annuity accept a SwapIndex; we use the first calibration
-        # point's swap_index (the swaption's tenor matches one of the
-        # calibration tenors by construction).
-        # Look up swap_index by matching tenor with the swaption's
-        # underlying swap.
-        # The C++ engine takes tenor from the swap's overall maturity.
-        # We use the first swap_index's tenor since the Python ctor
-        # takes swap_indexes that already encode the swaption's tenor
-        # (the swap_indexes[i] tenor matches the swaption's i-th
-        # underlying-swap tenor by construction). We then fall back to
-        # the explicit underlying-swap tenor for ergonomics.
-        swap_indexes: list[Any] = list(self._model.swap_indexes())
-        matching_swap_index = swap_indexes[0]
-        tenor = matching_swap_index.tenor()
+        # swap_annuity accept a SwapIndex and the tenor of the swap.
+        swap_index = self._model.swap_index_base()
+        qassert.require(swap_index is not None, "the model is not calibrated to swaptions")
+        assert swap_index is not None
+        months = round((swap.maturity_date() - swap.start_date()) / 365.25 * 12.0)
+        tenor = Period(months, TimeUnit.Months)
 
         p = np.zeros(yg.size, dtype=np.float64)
         for j in range(yg.size):
@@ -198,14 +190,14 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
                 tenor=tenor,
                 reference_date=expiry,
                 y=float(yg[j]),
-                swap_index=matching_swap_index,
+                swap_index=swap_index,
             )
             atm = self._model.swap_rate(
                 fixing=expiry,
                 tenor=tenor,
                 reference_date=expiry,
                 y=float(yg[j]),
-                swap_index=matching_swap_index,
+                swap_index=swap_index,
             )
             n = self._model.numeraire(expiry_time, float(yg[j]))
             p[j] = annuity * max(sign * (atm - fixed_rate), 0.0) / n
@@ -239,25 +231,25 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
             cubic = cubic_coefs[i]
             quadratic = quadratic_coefs[i]
             linear = linear_coefs[i]
-            price += self._model.gaussian_shifted_polynomial_integral_helper(
+            price += self._model.gaussian_shifted_polynomial_integral(
                 0.0, cubic, quadratic, linear,
                 float(p[i]), float(z[i]), float(z[i]), float(z[i + 1]),
             )
 
         # Payoff extrapolation tail correction.
         # C++ markovfunctional.cpp:1065-1087.
-        if not model_settings.no_payoff_extrapolation:
-            if model_settings.extrapolate_payoff_flat:
+        if not model_settings.has(Adjustments.NoPayoffExtrapolation):
+            if model_settings.has(Adjustments.ExtrapolatePayoffFlat):
                 # Flat extrapolation at both edges — use a constant
                 # equal to the boundary payoff value.
-                price += self._model.gaussian_shifted_polynomial_integral_helper(
+                price += self._model.gaussian_shifted_polynomial_integral(
                     0.0, 0.0, 0.0, 0.0,
                     float(p[z.size - 2]),
                     float(z[z.size - 2]),
                     float(z[z.size - 1]),
                     100.0,
                 )
-                price += self._model.gaussian_shifted_polynomial_integral_helper(
+                price += self._model.gaussian_shifted_polynomial_integral(
                     0.0, 0.0, 0.0, 0.0,
                     float(p[0]),
                     float(z[0]),
@@ -268,7 +260,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
             # is non-zero (call: right tail, put: left tail).
             elif sign > 0:  # Payer / call: right tail.
                 i = z.size - 2
-                price += self._model.gaussian_shifted_polynomial_integral_helper(
+                price += self._model.gaussian_shifted_polynomial_integral(
                     0.0,
                     cubic_coefs[i],
                     quadratic_coefs[i],
@@ -279,7 +271,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
                     100.0,
                 )
             else:  # Receiver / put: left tail.
-                price += self._model.gaussian_shifted_polynomial_integral_helper(
+                price += self._model.gaussian_shifted_polynomial_integral(
                     0.0,
                     cubic_coefs[0],
                     quadratic_coefs[0],

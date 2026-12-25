@@ -71,10 +71,11 @@ class DefaultProbabilityTermStructure(TermStructure):
         self._n_jumps: int = len(self._jumps)
         self._jump_times: list[float] = [0.0] * len(self._jump_dates)
         self._latest_reference: Date | None = None
-        # In fixed mode the reference_date is already available; in
-        # delegated/moving mode it must be resolved via reference_date().
+        # In delegated mode the jumps are set at the first update().
         if reference_date is not None:
             self._set_jumps(reference_date)
+        elif settlement_days is not None:
+            self._set_jumps(TermStructure.reference_date(self))
         for q in self._jumps:
             q.register_with(self)
 

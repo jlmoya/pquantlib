@@ -11,6 +11,7 @@ helper's implied quote within LOOSE tolerance (solver convergence).
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
@@ -19,24 +20,34 @@ import pytest
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
+from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import EUHICP
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.inflation.inflation_helpers import (
     ZeroCouponInflationSwapHelper,
 )
 from pquantlib.termstructures.inflation.piecewise_zero_inflation_curve import (
     PiecewiseZeroInflationCurve,
 )
-from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import loose
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
-from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
+
+@pytest.fixture(autouse=True)
+def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """It decides which fixings must be known, and is the one of the probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2020)
+    yield
+    ObservableSettings().evaluation_date = None
+
+
+_BASE = Date.from_ymd(1, Month.October, 2019)
 _HARNESS_REF = (
     Path(__file__).parents[4]
     / "migration-harness"
@@ -94,14 +105,11 @@ def _build_helpers(
                 payment_convention=bdc,
                 day_counter=swap_dc,
                 index=zii,
+                observation_interpolation=InterpolationType.Flat,
             )
         )
     del today
     return helpers
-
-
-def _build_nominal_yts(today: Date) -> FlatForward:
-    return FlatForward.from_rate(today, 0.04, Actual360(), Compounding.Continuous)
 
 
 def test_piecewise_zero_roundtrip_matches_input_quotes() -> None:
@@ -118,18 +126,15 @@ def test_piecewise_zero_roundtrip_matches_input_quotes() -> None:
 
     zii = _build_index_with_history(today)
     helpers = _build_helpers(today, zii, quotes, maturity_serials)
-    nominal_yts = _build_nominal_yts(today)
 
     curve = PiecewiseZeroInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
         frequency=Frequency.Monthly,
+        day_counter=Actual360(),
         instruments=helpers,
-        nominal_yts=nominal_yts,
     )
-    assert curve is not None
+    assert len(curve.nodes()) == len(helpers) + 1  # this bootstraps it
     # The roundtrip: every helper's implied quote matches its input quote.
     for h, q in zip(helpers, quotes, strict=True):
         loose(
@@ -151,10 +156,9 @@ def test_piecewise_zero_curve_base_date_matches_cpp() -> None:
     helpers = _build_helpers(today, zii, quotes, maturity_serials)
     curve = PiecewiseZeroInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
         frequency=Frequency.Monthly,
+        day_counter=Actual360(),
         instruments=helpers,
     )
     expected_base = Date(int(ref["curve_base_serial"]))  # type: ignore[arg-type]
@@ -164,13 +168,12 @@ def test_piecewise_zero_curve_base_date_matches_cpp() -> None:
 def test_piecewise_zero_requires_at_least_one_helper() -> None:
     """C++ parity: empty helper list is rejected."""
     today = Date.from_ymd(15, Month.January, 2020)
-    with pytest.raises(Exception, match="no helpers"):
+    with pytest.raises(Exception, match="no bootstrap helpers given"):
         PiecewiseZeroInflationCurve(
             reference_date=today,
-            calendar=TARGET(),
-            day_counter=Actual360(),
-            observation_lag=Period(3, TimeUnit.Months),
+            base_date=_BASE,
             frequency=Frequency.Monthly,
+            day_counter=Actual360(),
             instruments=[],
         )
 
@@ -185,10 +188,9 @@ def test_piecewise_zero_instruments_inspector_returns_copy() -> None:
     helpers = _build_helpers(today, zii, quotes, maturity_serials)
     curve = PiecewiseZeroInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
         frequency=Frequency.Monthly,
+        day_counter=Actual360(),
         instruments=helpers,
     )
     i1 = curve.instruments()
@@ -206,10 +208,9 @@ def test_piecewise_zero_accuracy_inspector() -> None:
     helpers = _build_helpers(today, zii, quotes, maturity_serials)
     curve = PiecewiseZeroInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
         frequency=Frequency.Monthly,
+        day_counter=Actual360(),
         instruments=helpers,
         accuracy=1.0e-10,
     )

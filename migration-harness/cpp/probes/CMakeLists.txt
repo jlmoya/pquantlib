@@ -780,6 +780,12 @@ target_link_libraries(v143_piecewise_black_variance_surface_probe
 # Emits references/v143/smilesection/rnd.json.
 add_executable(v143_smilesection_rnd_probe v143_smilesection_rnd/probe.cpp)
 target_link_libraries(v143_smilesection_rnd_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_smilesection_kahale_probe v143_smilesection_kahale/probe.cpp)
+target_link_libraries(v143_smilesection_kahale_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_markov_adjustments_probe v143_markov_adjustments/probe.cpp)
+target_link_libraries(v143_markov_adjustments_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_markov_market_probe v143_markov_market/probe.cpp)
+target_link_libraries(v143_markov_market_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # v1.43 additions: the two new spread-option pricing engines
 #   PearsonSpreadEngine          (Pearson 1995, adaptive Gauss-Lobatto)
@@ -1079,6 +1085,8 @@ add_executable(v143_time_immasxecb_probe v143_time_immasxecb/probe.cpp)
 target_link_libraries(v143_time_immasxecb_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_time_period_probe v143_time_period/probe.cpp)
 target_link_libraries(v143_time_period_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_time_timegrid_probe v143_time_timegrid/probe.cpp)
+target_link_libraries(v143_time_timegrid_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_zabrspecs_probe v143_math_zabrspecs/probe.cpp)
 target_link_libraries(v143_math_zabrspecs_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_arraymatrix_probe v143_math_arraymatrix/probe.cpp)
@@ -1155,6 +1163,8 @@ add_executable(v143_pe_floatfloatswaption_probe v143_pe_floatfloatswaption/probe
 target_link_libraries(v143_pe_floatfloatswaption_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_basketfit_probe v143_pe_basketfit/probe.cpp)
 target_link_libraries(v143_pe_basketfit_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_pe_treeswaption_probe v143_pe_treeswaption/probe.cpp)
+target_link_libraries(v143_pe_treeswaption_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- wave: finite-difference + Monte-Carlo pricingengines (v1.43) ---------
 # One probe per area; each emits references/v143/pe/<area>.json (the
@@ -1280,3 +1290,18 @@ foreach(source ${java_probes})
     target_compile_definitions(${target} PRIVATE JQML_QL_COMMIT_SHA="")
     target_link_libraries(${target} PRIVATE ${QUANTLIB_LIBRARY})
 endforeach()
+
+add_executable(v143_credit_basket_probe v143_credit_basket/probe.cpp)
+target_link_libraries(v143_credit_basket_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_credit_piecewise_probe v143_credit_piecewise/probe.cpp)
+target_link_libraries(v143_credit_piecewise_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_indexes_zerofixing_probe v143_indexes_zerofixing/probe.cpp)
+target_link_libraries(v143_indexes_zerofixing_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_inflation_curves_probe v143_inflation_curves/probe.cpp)
+target_link_libraries(v143_inflation_curves_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_inflation_yoyswap_probe v143_inflation_yoyswap/probe.cpp)
+target_link_libraries(v143_inflation_yoyswap_probe PRIVATE ${QUANTLIB_LIBRARY})

@@ -32,15 +32,22 @@ from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.credit.basket import Basket
+from pquantlib.experimental.credit.gaussian_lhp_loss_model import GaussianLHPLossModel
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
 )
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.schedule import Schedule
 
 
@@ -242,6 +249,14 @@ class SyntheticCDO(Instrument):
         assert self._protection_value is not None
         return self._protection_value
 
+    def premium_leg_npv(self) -> float:
+        value = self.premium_value()
+        return value if self._side == ProtectionSide.Buyer else -value
+
+    def protection_leg_npv(self) -> float:
+        value = self.protection_value()
+        return -value if self._side == ProtectionSide.Buyer else value
+
     def upfront_premium_value(self) -> float:
         self.calculate()
         assert self._upfront_premium_value is not None
@@ -286,6 +301,43 @@ class SyntheticCDO(Instrument):
             (self._protection_value - self._premium_value)
             / self._remaining_notional
         )
+
+    def implicit_correlation(
+        self,
+        recoveries: Sequence[float],
+        discount_curve: YieldTermStructure,
+        target_npv: float = 0.0,
+        accuracy: float = 1.0e-3,
+    ) -> float:
+        """Flat correlation of the large pool model at which the contract has the target value.
+
+        The basket keeps that model, and it stays frozen when no solution is
+        found. Both are so in C++.
+
+        # C++ parity: ``SyntheticCDO::implicitCorrelation`` (syntheticcdo.cpp:242-276).
+        """
+        # the engine is written for this instrument
+        from pquantlib.pricingengines.credit.midpoint_cdo_engine import MidPointCDOEngine  # noqa: PLC0415
+
+        correlation = SimpleQuote(0.0)
+        self._basket.set_loss_model(GaussianLHPLossModel(correlation, recoveries))
+        engine = MidPointCDOEngine(discount_curve)
+        self.setup_arguments(engine.get_arguments())
+        results = engine.get_results()
+
+        # the quote must not make the basket calculate again
+        self._basket.recalculate()
+        self._basket.freeze()
+
+        def error(guess: float) -> float:
+            correlation.set_value(guess)
+            engine.calculate()
+            assert results.value is not None
+            return results.value - target_npv
+
+        solution = Brent().solve(error, accuracy, 0.001, QL_EPSILON, 1.0 - QL_EPSILON)
+        self._basket.unfreeze()
+        return solution
 
     # ---- Instrument plumbing ----------------------------------------------
 

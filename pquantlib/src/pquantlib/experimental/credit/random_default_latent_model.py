@@ -17,13 +17,15 @@ This module hosts four classes:
 from __future__ import annotations
 
 import math
-from abc import ABC, abstractmethod
+import weakref
+from abc import abstractmethod
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, NamedTuple, Protocol, cast
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.one_factor_copula import (
     OneFactorCopula,
     OneFactorGaussianCopula,
@@ -43,13 +45,13 @@ from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.math.statistics.histogram import Histogram
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
-    from pquantlib.experimental.credit.basket import Basket
     from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
     from pquantlib.experimental.credit.default_probability_latent_model import (
         DefaultLatentModel,
@@ -155,7 +157,7 @@ class SimEventLike(Protocol):
     def day_from_ref(self) -> int: ...
 
 
-class RandomLM[EventT: SimEventLike](ABC):
+class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
     """Base class for latent-model Monte-Carlo simulation.
 
     # C++ parity: ``template<template <class, class> class derivedRandomLM,
@@ -184,63 +186,32 @@ class RandomLM[EventT: SimEventLike](ABC):
         n_sims: int,
         seed: int,
     ) -> None:
+        super().__init__()
         self._num_factors = num_factors
         self._num_lm_vars = num_lm_vars
         self._copula = copula
         self._n_sims = n_sims
         self._seed = seed
-        self._basket: Basket | None = None
         self._sims_buffer: list[list[EventT]] = []
-        self._calculated = False
+        ObservableSettings().register_with(self)
 
-    # ---- basket / lazy-object plumbing ----
-
-    def basket(self) -> Basket:
-        """The attached basket, or raise if none was set."""
-        qassert.require(self._basket is not None, "No portfolio basket set.")
-        assert self._basket is not None
-        return self._basket
-
-    def set_basket(self, basket: object) -> None:
-        """Receive the owning basket and reset the model.
-
-        # C++ parity: ``DefaultLossModel::setBasket`` (defaultlossmodel.hpp:141)
-        # followed by the derived class' ``resetModel``.
-        """
-        # local import: Basket imports this module, so a module-level import
-        # would close a cycle. C++ has no such constraint (basket.hpp is a
-        # forward declaration there).
-        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
-
-        qassert.require(isinstance(basket, _Basket), "not a Basket")
-        assert isinstance(basket, _Basket)
-        if self._basket is basket:
-            return
-        self._basket = basket
-        self._reset_model()
+    # ---- lazy-object plumbing ----
 
     def update(self) -> None:
-        """Invalidate the simulation buffer.
+        """Drop the simulations and tell the instruments on the basket.
 
         # C++ parity: randomdefaultlatentmodel.hpp:108-114.
         """
         self._sims_buffer = []
-        self._calculated = False
+        self._notify_basket()
+        super().update()
 
-    def calculate(self) -> None:
-        """Run the simulations if they are not current.
-
-        # C++ parity: ``LazyObject::calculate`` around
-        # ``RandomLM::performCalculations`` (randomdefaultlatentmodel.hpp:116-132).
-        """
-        if self._calculated:
-            return
-        self._sims_buffer = []
+    def _perform_calculations(self) -> None:
+        """# C++ parity: randomdefaultlatentmodel.hpp:116-132."""
         self._init_dates()
         sampler = _FactorSampler(self._copula, self._seed)
         for _ in range(self._n_sims):
             self._next_sample(sampler.next_sequence())
-        self._calculated = True
 
     def n_sims(self) -> int:
         """Number of Monte-Carlo paths."""
@@ -266,10 +237,6 @@ class RandomLM[EventT: SimEventLike](ABC):
     @abstractmethod
     def _init_dates(self) -> None:
         """Pre-compute the maximum-horizon default probabilities."""
-
-    @abstractmethod
-    def _reset_model(self) -> None:
-        """React to a new basket."""
 
     @abstractmethod
     def get_event_recovery(self, evt: EventT) -> float:
@@ -689,10 +656,10 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         """# C++ parity: randomdefaultlatentmodel.hpp:891."""
         return self._model.size()
 
-    def _reset_model(self) -> None:
+    def reset_model(self) -> None:
         """# C++ parity: randomdefaultlatentmodel.hpp:893-907."""
         basket = self.basket()
-        self._model.reset_basket(basket)
+        self._model.reset_basket(weakref.proxy(basket))
         qassert.require(
             basket.size() == self._model.size(),
             "Incompatible basket and model sizes.",
@@ -701,7 +668,8 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
             len(self._recoveries) == basket.size(),
             "Incompatible basket and recovery sizes.",
         )
-        self.update()
+        # not our own update: the basket is being calculated
+        LazyObject.update(self)
 
     def _next_sample(self, values: Sequence[float]) -> None:
         """# C++ parity: randomdefaultlatentmodel.hpp:919-963."""

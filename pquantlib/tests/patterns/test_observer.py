@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import traceback
 from collections.abc import Iterator
 
 import pytest
@@ -189,3 +190,53 @@ def test_deferred_updates_reach_everyone_when_one_fails() -> None:
     settings.disable_updates(deferred=True)
     settings.enable_updates()  # nothing is left from before
     assert [c.count for c in counters] == [1] * 5
+
+
+class _Refuses:
+    def __init__(self) -> None:
+        self.cycle = self  # only the garbage collector frees this object
+
+    def update(self) -> None:
+        raise LibraryException("refused")
+
+
+def test_an_observer_nobody_uses_any_more_cannot_refuse() -> None:
+    """In C++ it is destroyed with its last owner, here it can wait for the garbage collector."""
+    subject = Observable()
+    subject.register_with(_Refuses())
+    subject.notify_observers()
+
+
+def test_an_observer_in_use_can_refuse() -> None:
+    subject = Observable()
+    in_use = _Refuses()
+    subject.register_with(in_use)
+    with pytest.raises(LibraryException, match="could not notify one or more observers: refused") as failure:
+        subject.notify_observers()
+    cause = failure.value.__cause__
+    assert cause is not None
+    assert [frame.name for frame in traceback.extract_tb(cause.__traceback__)][-1] == "update"
+
+
+@pytest.mark.usefixtures("_updates_enabled_again")
+@pytest.mark.parametrize("deferred", [False, True])
+def test_an_observer_unregistered_by_an_earlier_one_is_not_updated(deferred: bool) -> None:
+    """C++ goes through the set of observers itself, not through a copy."""
+    settings = ObservableSettings()
+    subject = Observable()
+
+    class _RemovesTheOthers(_Counter):
+        def update(self) -> None:
+            super().update()
+            for other in observers:
+                if other is not self:
+                    subject.unregister_with(other)
+
+    observers = [_RemovesTheOthers() for _ in range(5)]
+    for observer in observers:
+        subject.register_with(observer)
+    if deferred:
+        settings.disable_updates(deferred=True)
+    subject.notify_observers()
+    settings.enable_updates()
+    assert sum(observer.count for observer in observers) == 1

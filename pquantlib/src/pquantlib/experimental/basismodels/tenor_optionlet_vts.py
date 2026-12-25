@@ -11,7 +11,8 @@ aggregation of the base-tenor vols. Designed for normal volatilities.
 # C++ parity divergence (smile section): the C++ ``TenorOptionletSmileSection``
 # holds ``std::vector<ext::shared_ptr<SmileSection>> baseSmileSection_``, one
 # per base-tenor FRA, obtained from ``baseVTS_->smileSection(fixingDate, true)``,
-# and reads it back with ``volatility(strike, Normal, 0.0)``. PQuantLib's
+# and reads it back with ``volatility(strike, Normal, 0.0)``. In PQuantLib not
+# every ``OptionletVolatilityStructure`` has a smile section and
 # ``SmileSection`` has no volatility-type-converting overload, so this class
 # keeps the base structure plus the per-FRA fixing dates and reads the base vol
 # as ``baseVTS.volatility(fixingDate, strike, True)``.

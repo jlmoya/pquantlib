@@ -17,10 +17,12 @@ This module hosts three classes:
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.default_probability_latent_model import (
     DefaultLatentModel,
     DefaultProbabilityLatentModel,
@@ -112,7 +114,7 @@ class ConstantLossLatentmodel(DefaultLatentModel):
         return self._recoveries_c[i_name]
 
 
-class ConstantLossModel(ConstantLossLatentmodel):
+class ConstantLossModel(ConstantLossLatentmodel, DefaultLossModel):
     """``DefaultLossModel`` face of :class:`ConstantLossLatentmodel`.
 
     # C++ parity: ``template <class copulaPolicy> class ConstantLossModel``
@@ -130,39 +132,21 @@ class ConstantLossModel(ConstantLossLatentmodel):
     # because it is the reason the C++ probe passes ``int()`` by hand.
     """
 
-    __slots__ = ()
+    def __init__(
+        self,
+        factor_weights: Sequence[Sequence[float]],
+        recoveries: Sequence[float],
+        copula: CopulaPolicy,
+        integral_type: LatentModelIntegrationType = (
+            LatentModelIntegrationType.GaussianQuadrature
+        ),
+    ) -> None:
+        DefaultLossModel.__init__(self)
+        ConstantLossLatentmodel.__init__(self, factor_weights, recoveries, copula, integral_type)
 
-    def set_basket(self, basket: object) -> None:
-        """Receive the owning basket.
-
-        # C++ parity: ``DefaultLossModel::setBasket`` (defaultlossmodel.hpp:141)
-        # followed by ``ConstantLossModel::resetModel``
-        # (constantlosslatentmodel.hpp:159-163), which forwards the basket to
-        # the ``DefaultLatentModel`` it derives from.
-
-        # C++ parity divergence: C++ calls ``setBasket`` lazily, from
-        # ``Basket::performCalculations``; the PQuantLib ``Basket`` calls it
-        # eagerly from ``set_loss_model``. Same end state.
-        """
-        # local import: Basket imports this module, so a module-level import
-        # would close a cycle. C++ has no such constraint (basket.hpp is a
-        # forward declaration there).
-        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
-
-        qassert.require(isinstance(basket, _Basket), "not a Basket")
-        assert isinstance(basket, _Basket)
-        self.reset_basket(basket)
-
-    def expected_tranche_loss(self, d: Date) -> float:
-        """Always fails.
-
-        # C++ parity: ``ConstantLossModel`` does not override
-        # ``DefaultLossModel::expectedTrancheLoss``, whose body is
-        # ``QL_FAIL("expectedTrancheLoss Not implemented for this model.")``
-        # (defaultlossmodel.hpp:67-69).
-        """
-        del d
-        qassert.fail("expectedTrancheLoss Not implemented for this model.")
+    def reset_model(self) -> None:
+        """# C++ parity: constantlosslatentmodel.hpp:159-163."""
+        self.reset_basket(weakref.proxy(DefaultLossModel.basket(self)))
 
 
 class ConstantLossLatentModel(DefaultProbabilityLatentModel):

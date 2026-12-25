@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.kahale_smile_section import KahaleSmileSection
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
@@ -39,9 +38,9 @@ def test_min_strike_is_minus_shift() -> None:
     tolerance.exact(sec.min_strike(), -0.0)
 
 
-def test_max_strike_is_infinity() -> None:
+def test_max_strike_is_the_largest_real() -> None:
     sec = KahaleSmileSection(base=_sabr_base())
-    assert sec.max_strike() == math.inf
+    tolerance.exact(sec.max_strike(), QL_MAX_REAL)
 
 
 def test_exercise_time_delegates_to_base() -> None:
@@ -140,10 +139,17 @@ def test_custom_moneyness_grid() -> None:
     sec = KahaleSmileSection(
         base=_sabr_base(),
         atm=0.05,
-        moneyness_grid=[-2.0, -1.0, 0.0, 1.0, 2.0],
+        moneyness_grid=[0.8, 1.0, 1.2],
     )
-    # Should construct cleanly.
     assert sec.atm_level() == 0.05
+    # The strike 0 is always added in front.
+    tolerance.tight(sec.left_core_strike(), 0.04)
+    tolerance.tight(sec.right_core_strike(), 0.06)
+
+
+def test_rejects_negative_moneyness() -> None:
+    with pytest.raises(LibraryException, match="should only contain non negative values"):
+        KahaleSmileSection(base=_sabr_base(), atm=0.05, moneyness_grid=[-2.0, -1.0, 0.0, 1.0, 2.0])
 
 
 def test_exponential_right_tail() -> None:

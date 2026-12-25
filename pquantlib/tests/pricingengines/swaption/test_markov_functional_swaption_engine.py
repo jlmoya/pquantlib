@@ -30,6 +30,7 @@ from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption
 from pquantlib.models.shortrate.onefactor.markov_functional import (
+    Adjustments,
     MarkovFunctional,
     MarkovFunctionalSettings,
 )
@@ -38,7 +39,9 @@ from pquantlib.pricingengines.swaption.markov_functional_swaption_engine import 
     MarkovFunctionalSwaptionEngine,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import ConstantSwaptionVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -58,14 +61,30 @@ def _build_mf_and_swap_idx() -> tuple[MarkovFunctional, EuriborSwapIsdaFixA, lis
         cal.advance_period(today, Period(3, TimeUnit.Years)),
     ]
     swap_idx = EuriborSwapIsdaFixA(Period(10, TimeUnit.Years), yts, yts)
+    tenor = Period(10, TimeUnit.Years)
     mf = MarkovFunctional(
-        term_structure=yts,
-        reversion=0.01,
-        volatility=[0.01] * 4,
-        smile_step_dates=expiries,
-        swap_indexes=[swap_idx, swap_idx, swap_idx],
-        swaption_volatilities=[SimpleQuote(0.20)] * 3,
-        settings=MarkovFunctionalSettings(),
+        yts,
+        0.01,
+        expiries,
+        [0.01] * 4,
+        ConstantSwaptionVolatility(
+            reference_date=today,
+            calendar=cal,
+            business_day_convention=BusinessDayConvention.ModifiedFollowing,
+            volatility=0.20,
+            day_counter=dc,
+        ),
+        expiries,
+        [tenor] * 3,
+        swap_idx,
+        MarkovFunctionalSettings(
+            y_grid_points=32,
+            y_std_devs=5.0,
+            gauss_hermite_points=16,
+            lower_rate_bound=0.001,
+            upper_rate_bound=1.5,
+            adjustments=Adjustments.NoPayoffExtrapolation,
+        ),
     )
     return mf, swap_idx, expiries
 

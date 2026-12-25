@@ -22,7 +22,6 @@ import pytest
 
 from pquantlib.experimental.credit.saddlepoint_loss_model import (
     SaddlePointLossModel,
-    remaining_probabilities,
 )
 from pquantlib.testing import tolerance
 from tests.experimental.credit import _creditloss_fixture as fx
@@ -69,7 +68,9 @@ def model_setup() -> tuple[fx.CreditLossFixture, SaddlePointLossModel, list[floa
     f = fx.build_fixture()
     model = SaddlePointLossModel(f.latent_model)
     f.basket.set_loss_model(model)
-    probs = remaining_probabilities(f.basket, f.calc_date)
+    # the basket hands itself over when it calculates
+    f.basket.recalculate()
+    probs = f.basket.remaining_probabilities(f.calc_date)
     inv = [
         f.latent_model.inverse_cumulative_y(probs[i], i) for i in range(len(probs))
     ]
@@ -115,7 +116,7 @@ def test_unconditional_default_probabilities_match_cpp(
 ) -> None:
     f, _model, inv = model_setup
     _tight_all(
-        remaining_probabilities(f.basket, f.calc_date), cpp_ref["saddle_uncond_probs"]
+        f.basket.remaining_probabilities(f.calc_date), cpp_ref["saddle_uncond_probs"]
     )
     _tight_all(inv, cpp_ref["saddle_inv_uncond_probs"])
 

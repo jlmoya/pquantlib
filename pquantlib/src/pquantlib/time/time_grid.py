@@ -18,7 +18,9 @@ relying on overloaded constructors (clearer call sites).
 from __future__ import annotations
 
 import bisect
+import math
 from collections.abc import Iterable
+from itertools import pairwise
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close_enough as _close_enough
@@ -31,10 +33,7 @@ class TimeGrid:
         """Direct internal constructor — prefer the factory classmethods."""
         self._times: tuple[float, ...] = tuple(times)
         self._mandatory_times: tuple[float, ...] = tuple(mandatory_times)
-        # Pre-compute dt[i] = times[i+1] - times[i].
-        self._dt: tuple[float, ...] = tuple(
-            self._times[i + 1] - self._times[i] for i in range(len(self._times) - 1)
-        )
+        self._dt: tuple[float, ...] = tuple(b - a for a, b in pairwise(self._times))
 
     # --- factory classmethods ---------------------------------------------
 
@@ -44,7 +43,9 @@ class TimeGrid:
         qassert.require(end > 0.0, "negative times not allowed")
         dt = end / steps
         times = [dt * i for i in range(steps + 1)]
-        return cls(times, [end])
+        grid = cls(times, [end])
+        grid._dt = (dt,) * steps
+        return grid
 
     @classmethod
     def with_mandatory(cls, times: Iterable[float]) -> TimeGrid:
@@ -66,26 +67,31 @@ class TimeGrid:
         qassert.require(len(mt) > 0, "empty time sequence")
         qassert.require(mt[0] >= 0.0, "negative times not allowed")
         mt = cls._dedupe_close(mt)
-        last = mt[-1]
         if steps == 0:
-            diffs = [mt[i] - mt[i - 1] for i in range(1, len(mt))]
-            if mt[0] == 0.0 and len(diffs) > 1:
-                # C++ erases the first diff if it is 0 (start of mandatory at 0).
-                pass  # no-op: we already started at index 1
-            qassert.require(len(diffs) > 0, "at least two distinct points required in time grid")
+            # The first time counts as the distance from 0, unless it is 0.
+            diffs = [b - a for a, b in pairwise(mt)]
+            if mt[0] != 0.0:
+                diffs.insert(0, mt[0])
+            qassert.require(len(diffs) > 0, "not enough distinct points in time grid")
             dt_max = min(diffs)
         else:
-            dt_max = last / steps
+            dt_max = mt[-1] / steps
 
         all_times: list[float] = [0.0]
         period_begin = 0.0
         for t in mt:
             if t != 0.0:
-                n_steps = max(round((t - period_begin) / dt_max), 1)
+                n_steps = max(cls._nearest((t - period_begin) / dt_max), 1)
                 dt = (t - period_begin) / n_steps
                 all_times.extend(period_begin + n * dt for n in range(1, n_steps + 1))
             period_begin = t
         return cls(all_times, mt)
+
+    @staticmethod
+    def _nearest(x: float) -> int:
+        """C++ ``std::lround`` for ``x >= 0``: a half goes up."""
+        n = math.floor(x)
+        return n + 1 if x - n >= 0.5 else n
 
     @staticmethod
     def _dedupe_close(sorted_times: list[float]) -> list[float]:

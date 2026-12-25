@@ -30,6 +30,7 @@ from pquantlib.experimental.credit.default_type import (
     Restructuring,
     Seniority,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -193,6 +194,7 @@ def test_settlement_date_after_credit_date_required() -> None:
 
 
 def test_failure_to_pay_event_amount_threshold() -> None:
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.March, 2024)
     usd = USDCurrency()
     ftp_contract = FailureToPay(
         grace_period=Period(30, TimeUnit.Days), amount_required=1.0e6
@@ -205,6 +207,15 @@ def test_failure_to_pay_event_amount_threshold() -> None:
     )
     assert bigger.matches_event_type(ftp_contract) is True
     assert smaller.matches_event_type(ftp_contract) is False
+
+
+def test_failure_to_pay_event_waits_for_the_end_of_the_grace_period() -> None:
+    contract = FailureToPay(grace_period=Period(30, TimeUnit.Days), amount_required=10.0)
+    day = Date.from_ymd(10, Month.March, 2011)
+    event = FailureToPayEvent(day, EURCurrency(), Seniority.SecDom, 100.0)
+    for case in reference_reader.load("v143/credit/basket")["grace"]:
+        ObservableSettings().evaluation_date = day + case["days"]
+        assert event.matches_event_type(contract) is case["matches"], case
 
 
 def test_failure_to_pay_event_only_matches_failure_to_pay() -> None:

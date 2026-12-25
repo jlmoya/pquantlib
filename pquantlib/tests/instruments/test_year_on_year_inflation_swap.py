@@ -1,8 +1,6 @@
 """YearOnYearInflationSwap smoke + structural tests.
 
-The YoY swap depends on L7-C's YoYInflationCoupon for a full leg
-construction; here we exercise the swap shell with the scaffolding
-YoY coupon from ``test_yoy_inflation_capfloor_engine``. Validates:
+Numbers are compared with C++ in ``test_year_on_year_inflation_swap_v143.py``. Here:
 
 - 2-leg layout (fixed + yoy),
 - payer multipliers per Type,
@@ -13,7 +11,6 @@ YoY coupon from ``test_yoy_inflation_capfloor_engine``. Validates:
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import cast
 
 import pytest
 
@@ -24,7 +21,6 @@ from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.year_on_year_inflation_swap import YearOnYearInflationSwap
-from pquantlib.instruments.yoy_inflation_capfloor import YoYInflationCouponLike
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -36,46 +32,6 @@ from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 _EVAL_DATE = Date.from_ymd(17, Month.January, 2024)
-
-
-class _ScaffoldYoYCoupon:
-    """Minimal YoY coupon scaffold (same shape as the engine test helper)."""
-
-    def __init__(self, *, accrual_start: Date, accrual_end: Date) -> None:
-        self._start = accrual_start
-        self._end = accrual_end
-        self._fixing = accrual_end - Period(3, TimeUnit.Months)
-
-    def accrual_start_date(self) -> Date:
-        return self._start
-
-    def accrual_end_date(self) -> Date:
-        return self._end
-
-    def fixing_date(self) -> Date:
-        return self._fixing
-
-    def date(self) -> Date:
-        return self._end
-
-    def accrual_period(self) -> float:
-        return 1.0
-
-    def nominal(self) -> float:
-        return 1_000_000.0
-
-    def gearing(self) -> float:
-        return 1.0
-
-    def spread(self) -> float:
-        return 0.0
-
-    def has_occurred(self, ref_date: Date | None = None) -> bool:
-        del ref_date
-        return False
-
-    def register_with(self, observer: object) -> None:
-        del observer
 
 
 @pytest.fixture(autouse=True)
@@ -103,22 +59,13 @@ def _build_swap(type_: SwapType = SwapType.Payer) -> YearOnYearInflationSwap:
         BusinessDayConvention.ModifiedFollowing,
         DateGeneration.Backward, False,
     )
-    # Build a 5x1Y YoY scaffold leg.
-    yoy_leg: list[YoYInflationCouponLike] = []
-    for i in range(len(yoy_schedule) - 1):
-        coupon = _ScaffoldYoYCoupon(
-            accrual_start=yoy_schedule.date(i),
-            accrual_end=yoy_schedule.date(i + 1),
-        )
-        yoy_leg.append(cast(YoYInflationCouponLike, coupon))
-
     return YearOnYearInflationSwap(
         type_=type_,
         nominal=1_000_000.0,
         fixed_schedule=fixed_schedule,
         fixed_rate=0.025,
         fixed_day_count=Thirty360(Thirty360Convention.BondBasis),
-        yoy_leg=yoy_leg,
+        yoy_schedule=yoy_schedule,
         yoy_index=YYEUHICP(),
         observation_lag=Period(3, TimeUnit.Months),
         interpolation=InterpolationType.AsIndex,

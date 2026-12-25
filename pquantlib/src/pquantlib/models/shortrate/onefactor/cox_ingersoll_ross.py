@@ -39,6 +39,7 @@ from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
 )
 from pquantlib.math.optimization.constraint import Constraint, PositiveConstraint
+from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.parameter import ConstantParameter, Parameter
 from pquantlib.models.shortrate.onefactor.one_factor_affine_model import (
     OneFactorAffineModel,
@@ -46,8 +47,10 @@ from pquantlib.models.shortrate.onefactor.one_factor_affine_model import (
 from pquantlib.models.shortrate.onefactor.one_factor_model import (
     ShortRateDynamics,
 )
+from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.payoffs import OptionType
 from pquantlib.processes.cox_ingersoll_ross_process import CoxIngersollRossProcess
+from pquantlib.time.time_grid import TimeGrid
 
 
 class _CIRFellerVolatilityConstraint(Constraint):
@@ -166,6 +169,14 @@ class CoxIngersollRoss(OneFactorAffineModel):
     def dynamics(self) -> ShortRateDynamics:
         # C++ parity: coxingersollross.cpp:58-62.
         return _CoxIngersollRossDynamics(self.theta(), self.k(), self.sigma(), self.x0())
+
+    def tree(self, grid: TimeGrid) -> ShortRateTree:
+        """Trinomial lattice whose nodes stay positive.
+
+        # C++ parity: ``CoxIngersollRoss::tree`` (coxingersollross.cpp).
+        """
+        dynamics = self.dynamics()
+        return ShortRateTree(TrinomialTree(dynamics.process, grid, is_positive=True), dynamics, grid)
 
     # --- OneFactorAffineModel A(t,T) / B(t,T) ---------------------------
 

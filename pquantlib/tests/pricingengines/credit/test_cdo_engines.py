@@ -40,7 +40,6 @@ from pquantlib.experimental.credit.synthetic_cdo import (
 )
 from pquantlib.instruments.claim import FaceValueClaim
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import Observable
 from pquantlib.pricingengines.credit.integral_cdo_engine import (
     IntegralCDOEngine,
 )
@@ -67,7 +66,7 @@ def cpp_ref() -> dict[str, Any]:
     return reference_reader.load("cluster/w3c")
 
 
-class _LinearETLLossModel(Observable):
+class _LinearETLLossModel(DefaultLossModel):
     """Test stub: expected_tranche_loss(t) = max_loss * (t - t0) / (t_mat - t0).
 
     Mimics a deterministic linear-in-time loss accrual on the tranche.
@@ -80,13 +79,11 @@ class _LinearETLLossModel(Observable):
         self._ref_date = ref_date
         self._maturity = maturity
         self._max_loss = max_loss
-        self._basket: Basket | None = None
 
-    def set_basket(self, basket: object) -> None:
-        assert isinstance(basket, Basket)
-        self._basket = basket
+    def reset_model(self) -> None:
+        """Nothing is read from the basket."""
 
-    def expected_tranche_loss(self, d: Date) -> float:
+    def expected_tranche_loss(self, d: Date, /) -> float:
         if d <= self._ref_date:
             return 0.0
         if d >= self._maturity:
@@ -157,7 +154,6 @@ def test_integral_engine_npv_sign_with_stub_model() -> None:
     # 200k expected tranche loss linearly accrued over 5 years —
     # ~40% of the 500k tranche, similar magnitude to the C++ probe.
     model = _LinearETLLossModel(today, maturity, max_loss=200_000.0)
-    assert isinstance(model, DefaultLossModel)
     basket.set_loss_model(model)
     engine = IntegralCDOEngine(discount_curve, step_size=Period(3, TimeUnit.Months))
     cdo.set_pricing_engine(engine)

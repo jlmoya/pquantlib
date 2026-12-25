@@ -23,7 +23,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.binomial_loss_model import BinomialLossModel
 from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
-from pquantlib.experimental.credit.default_loss_model import DefaultLossModelBase
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.default_probability_key import NorthAmericaCorpDefaultKey
 from pquantlib.experimental.credit.default_probability_latent_model import (
     LatentModelIntegrationType,
@@ -132,7 +132,10 @@ def _priced(tag: str) -> tuple[Basket, BinomialLossModel | RecursiveLossModel]:
         p = _OTHER
         model = RecursiveLossModel(_gaussian(p))
         if name == "reused":
-            _basket(_MIXED).set_loss_model(model)
+            # keeps the multiples of the loss unit of its first basket
+            first = _basket(_MIXED)
+            first.set_loss_model(model)
+            first.recalculate()
     else:
         latent_model = _student(p) if name == "student" else _gaussian(p)
         if kind == "binomial":
@@ -142,6 +145,7 @@ def _priced(tag: str) -> tuple[Basket, BinomialLossModel | RecursiveLossModel]:
             model = RecursiveLossModel(latent_model, n_buckets)
     basket = _basket(p)
     basket.set_loss_model(model)
+    basket.recalculate()
     return basket, model
 
 
@@ -323,6 +327,12 @@ def test_latent_model_before_any_default() -> None:
 # -----------------------------------------------------------------------------
 
 
+def _calculated(p: _Portfolio, model: DefaultLossModel) -> None:
+    basket = _basket(p)
+    basket.set_loss_model(model)
+    basket.recalculate()
+
+
 def test_recursive_loss_model_without_buckets() -> None:
     """C++ does not refuse zero buckets: the loss unit is infinite and the loss NaN."""
     ObservableSettings().evaluation_date = _TODAY
@@ -335,7 +345,7 @@ def test_recursive_loss_model_without_buckets() -> None:
 def test_recursive_loss_model_needs_a_loss() -> None:
     p = _PORTFOLIOS["lossless"]
     with pytest.raises(LibraryException, match="no name of the basket has a loss given default"):
-        _basket(p).set_loss_model(RecursiveLossModel(_gaussian(p)))
+        _calculated(p, RecursiveLossModel(_gaussian(p)))
 
 
 @pytest.mark.parametrize("model_type", [BinomialLossModel, RecursiveLossModel])
@@ -346,7 +356,7 @@ def test_loss_model_wiring(model_type: type[BinomialLossModel | RecursiveLossMod
     with pytest.raises(LibraryException, match="not a Basket"):
         model.set_basket(object())
     with pytest.raises(LibraryException, match=_REF["wrong_size_error"].removesuffix(".")):
-        _basket(_MIXED).set_loss_model(model)
+        _calculated(_MIXED, model)
 
 
 # -----------------------------------------------------------------------------
@@ -373,28 +383,22 @@ def test_binomial_equals_recursive_for_equal_names(name: str) -> None:
 
 def test_default_loss_model_is_abstract() -> None:
     with pytest.raises(TypeError):
-        _ = DefaultLossModelBase()  # pyright: ignore[reportAbstractUsage]
+        _ = DefaultLossModel()  # pyright: ignore[reportAbstractUsage]
 
 
-def test_default_loss_model_default_methods_raise_not_implemented() -> None:
-    """Subclass that overrides only expected_tranche_loss — the other
-    methods should raise NotImplementedError by default."""
+def test_default_loss_model_implements_no_statistic() -> None:
+    """The texts of defaultlossmodel.hpp:66-134; two of them are not reached through a basket."""
 
-    class _MinimalModel(DefaultLossModelBase):
-        def expected_tranche_loss(
-            self,
-            remaining_notional: float,
-            prob: float,
-            average_rr: float,
-            attach: float,
-            detach: float,
-        ) -> float:
-            return 0.0
+    class _MinimalModel(DefaultLossModel):
+        def reset_model(self) -> None:
+            pass
 
     model = _MinimalModel()
-    with pytest.raises(NotImplementedError, match="prob_over_loss"):
-        model.prob_over_loss(1.0, 0.05, 0.40, 0.03, 0.06, 0.5)
-    with pytest.raises(NotImplementedError, match="percentile"):
-        model.percentile(1.0, 0.05, 0.40, 0.03, 0.06, 0.95)
-    with pytest.raises(NotImplementedError, match="expected_shortfall"):
-        model.expected_shortfall(1.0, 0.05, 0.40, 0.03, 0.06, 0.95)
+    d = _horizon(5)
+    for name, call in (
+        ("expectedTrancheLoss", lambda: model.expected_tranche_loss(d)),
+        ("splitESFLevel", lambda: model.split_esf_level(d, 10.0)),
+        ("densityTrancheLoss", lambda: model.density_tranche_loss(d, 0.5)),
+    ):
+        with pytest.raises(LibraryException, match=f"{name} Not implemented for this model."):
+            call()

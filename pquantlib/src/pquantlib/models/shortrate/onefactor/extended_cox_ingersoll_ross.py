@@ -34,20 +34,24 @@ from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
 )
+from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
 from pquantlib.models.parameter import (
     Parameter,
     ParameterImpl,
     TermStructureFittingParameter,
+    TermStructureFittingParameterImpl,
 )
 from pquantlib.models.shortrate.onefactor.cox_ingersoll_ross import CoxIngersollRoss
 from pquantlib.models.shortrate.onefactor.one_factor_model import (
     ShortRateDynamics,
 )
+from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.payoffs import OptionType
 from pquantlib.processes.cox_ingersoll_ross_process import CoxIngersollRossProcess
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
+from pquantlib.time.time_grid import TimeGrid
 
 if TYPE_CHECKING:
     import numpy as np
@@ -198,6 +202,20 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
     def dynamics(self) -> ShortRateDynamics:
         # C++ parity: extendedcoxingersollross.hpp:148-152 (inline).
         return _ECIRDynamics(self._phi, self.theta(), self.k(), self.sigma(), self.x0())
+
+    def tree(self, grid: TimeGrid) -> ShortRateTree:
+        """Trinomial lattice whose nodes stay positive, fitted to the curve on ``grid``.
+
+        # C++ parity: ``ExtendedCoxIngersollRoss::tree``
+        # (extendedcoxingersollross.cpp:36-51).
+        """
+        phi = TermStructureFittingParameter(self.term_structure)
+        impl = phi.impl
+        assert isinstance(impl, TermStructureFittingParameterImpl)
+        dynamics = _ECIRDynamics(phi, self.theta(), self.k(), self.sigma(), self.x0())
+        return ShortRateTree(
+            TrinomialTree(dynamics.process, grid, is_positive=True), dynamics, grid, impl, self.term_structure
+        )
 
     # --- A(t, T) override -----------------------------------------------
 

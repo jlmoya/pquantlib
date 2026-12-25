@@ -39,6 +39,7 @@ from pquantlib.experimental.credit.default_type import (
     Restructuring,
     Seniority,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.date import Date
 
 # ISDA conventional recovery-rate defaults indexed by Seniority IntEnum
@@ -473,18 +474,17 @@ class FailureToPayEvent(DefaultEvent):
         return self._defaulted_amount
 
     def matches_event_type(self, contract_ev_type: DefaultType) -> bool:
-        """Match only against a contract FailureToPay; require amount + grace.
+        """Match a contractual FailureToPay once its grace period is over.
 
-        # C++ parity divergence: the C++ override (defaultevent.cpp:148-157)
-        # uses Settings::evaluationDate() and event.hasOccurred(today -
-        # grace, true) to test the grace period. Python omits the
-        # Settings dependency: we only enforce the amount-threshold
-        # check. Grace-period testing is left to callers that pass a
-        # ref-date — see ``matches_event_type_with_ref_date``.
+        # C++ parity: defaultevent.cpp:148-157; the grace period counts from
+        # the event to the evaluation date.
         """
         if not isinstance(contract_ev_type, FailureToPay):
             return False
-        return self._defaulted_amount >= contract_ev_type.amount_required
+        if self._defaulted_amount < contract_ev_type.amount_required:
+            return False
+        today = ObservableSettings().evaluation_date_or_today()
+        return self.has_occurred(today - contract_ev_type.grace_period, True)
 
 
 class BankruptcyEvent(DefaultEvent):

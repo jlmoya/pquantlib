@@ -82,7 +82,7 @@ def test_piecewise_default_curve_requires_at_least_one_helper(
     helpers_and_curve: tuple[Date, list[SpreadCdsHelper]],
 ) -> None:
     d, _ = helpers_and_curve
-    with pytest.raises(LibraryException, match="at least one instrument"):
+    with pytest.raises(LibraryException, match="no bootstrap helpers given"):
         PiecewiseDefaultCurve(HazardRate, d, [], Actual365Fixed())
 
 

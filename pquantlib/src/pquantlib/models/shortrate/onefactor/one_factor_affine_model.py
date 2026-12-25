@@ -94,15 +94,15 @@ class OneFactorAffineModel(OneFactorModel, AffineModel):
         self,
         now: float,
         maturity: float,
-        factors: npt.NDArray[np.float64],
+        factors: float | npt.NDArray[np.float64],
     ) -> float:
-        """Vector-factor discount bond — defers to the scalar form.
+        """Discount bond for a short rate, or for an array that holds it.
 
-        # C++ parity: ``OneFactorAffineModel::discountBond(Time, Time,
-        # Array)`` at onefactormodel.hpp:132-134.
+        # C++ parity: both ``OneFactorAffineModel::discountBond`` overloads
+        # at onefactormodel.hpp:132-138.
         """
-        # C++ uses factors[0] — same here.
-        return self.discount_bond_scalar(now, maturity, float(factors[0]))
+        rate = factors if isinstance(factors, (int, float)) else float(factors[0])
+        return self.discount_bond_scalar(now, maturity, rate)
 
     def discount(self, t: float) -> float:
         """Implied curve discount factor at ``t``.

@@ -21,15 +21,6 @@ Algorithm (matches C++ jamshidianswaptionengine.cpp:57-128):
 4. The option type is ``Put`` for a Payer swaption, ``Call`` for a
    Receiver.
 
-Divergences from C++:
-
-- C++ ``GenericModelEngine<OneFactorAffineModel, ...>`` declares the
-  model type explicitly. PQuantLib uses structural typing — the engine
-  accepts any object satisfying the inline ``OneFactorAffineModelLike``
-  Protocol surface (``discount_bond`` + ``discount_bond_option`` with
-  the 5-arg signature).
-- C++ uses an inner ``rStarFinder`` class. Python uses a closure.
-- ``ParYieldCurve`` cash settlement is rejected (same as C++).
 """
 
 from __future__ import annotations
@@ -45,38 +36,12 @@ from pquantlib.instruments.swaption import (
 )
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
-from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
-    from pquantlib.daycounters.day_counter import DayCounter
+    from pquantlib.models.shortrate.onefactor.one_factor_affine_model import OneFactorAffineModel
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-
-
-@runtime_checkable
-class OneFactorAffineModelLike(Protocol):
-    """Structural surface needed by JamshidianSwaptionEngine.
-
-    Wider than ``ShortRateModelProtocol`` (it requires the 5-arg
-    ``discount_bond_option`` for Jamshidian's per-coupon expansion).
-    The L4-B concrete classes (Vasicek / HullWhite / ExtendedCIR) will
-    satisfy this Protocol when they land.
-    """
-
-    def discount(self, t: float) -> float: ...
-
-    def discount_bond(self, now: float, maturity: float, x: float) -> float: ...
-
-    def discount_bond_option(
-        self,
-        option_type: int,
-        strike: float,
-        maturity: float,
-        value_time: float,
-        bond_maturity: float,
-    ) -> float:
-        """5-arg discount-bond option used in Jamshidian's decomposition."""
-        ...
 
 
 @runtime_checkable
@@ -90,7 +55,9 @@ class TermStructureConsistentModelLike(Protocol):
     def term_structure(self) -> YieldTermStructureProtocol: ...
 
 
-class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
+class JamshidianSwaptionEngine(
+    GenericModelEngine["OneFactorAffineModel", SwaptionArguments, SwaptionResults]
+):
     """Analytic European swaption via Jamshidian's decomposition.
 
     # C++ parity: ``class JamshidianSwaptionEngine`` in
@@ -99,16 +66,17 @@ class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
 
     def __init__(
         self,
-        model: OneFactorAffineModelLike,
+        model: OneFactorAffineModel | None,
         term_structure: YieldTermStructureProtocol | None = None,
-        day_counter: DayCounter | None = None,
     ) -> None:
-        super().__init__(SwaptionArguments(), SwaptionResults())
-        self._model: OneFactorAffineModelLike = model
+        super().__init__(SwaptionArguments(), SwaptionResults(), model)
         self._term_structure: YieldTermStructureProtocol | None = term_structure
-        self._day_counter: DayCounter | None = day_counter
+        # The protocol does not declare ``register_with``.
+        register = getattr(term_structure, "register_with", None)
+        if register is not None:
+            register(self)
 
-    def calculate(self) -> None:  # noqa: PLR0915 (faithful C++ port)
+    def calculate(self) -> None:
         # # C++ parity: jamshidianswaptionengine.cpp:57-128 (v1.42.1).
         args = self._arguments
         results = self._results
@@ -137,25 +105,20 @@ class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         )
         assert args.nominal is not None
 
-        # Resolve the reference date / day-counter via the model
-        # (TermStructureConsistentModel) or the engine's term_structure.
-        ref_date = None
-        dc: DayCounter | None = None
-        if isinstance(self._model, TermStructureConsistentModelLike):
-            ts = self._model.term_structure
-            ref_date = ts.reference_date()
-            dc = ts.day_counter()
-        if ref_date is None:
-            qassert.require(
-                self._term_structure is not None,
-                "no term_structure available; pass one explicitly or use a TermStructureConsistentModel",
-            )
-            assert self._term_structure is not None
-            ref_date = self._term_structure.reference_date()
-            dc = self._term_structure.day_counter()
-        if self._day_counter is not None:
-            dc = self._day_counter
-        assert dc is not None
+        model = self._model
+        qassert.require(model is not None, "no model specified")
+        assert model is not None
+
+        # A term-structure consistent model brings its own curve.
+        ts = (
+            model.term_structure
+            if isinstance(model, TermStructureConsistentModelLike)
+            else self._term_structure
+        )
+        qassert.require(ts is not None, "no term structure given")
+        assert ts is not None
+        ref_date = ts.reference_date()
+        dc = ts.day_counter()
 
         # Build the amounts vector (last entry gets +nominal — bond-repayment).
         amounts: list[float] = list(args.fixed_coupons)
@@ -179,9 +142,9 @@ class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         def r_star(x: float) -> float:
             # # C++ parity: jamshidianswaptionengine.cpp:38-48.
             value = strike_value
-            b = self._model.discount_bond(maturity, value_time, x)
+            b = model.discount_bond(maturity, value_time, x)
             for i, t in enumerate(fixed_pay_times):
-                db = self._model.discount_bond(maturity, t, x) / b
+                db = model.discount_bond(maturity, t, x) / b
                 value -= amounts[i] * db
             return value
 
@@ -196,13 +159,11 @@ class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         # Sign for the discount-bond option: Put for Payer, Call for Receiver.
         w = OptionType.Put if args.swap_type == SwapType.Payer else OptionType.Call
 
-        b = self._model.discount_bond(maturity, value_time, r_star_value)
+        b = model.discount_bond(maturity, value_time, r_star_value)
         value = 0.0
         for i, t in enumerate(fixed_pay_times):
-            strike = self._model.discount_bond(maturity, t, r_star_value) / b
-            dbo_value = self._model.discount_bond_option(
-                int(w), strike, maturity, value_time, t
-            )
+            strike = model.discount_bond(maturity, t, r_star_value) / b
+            dbo_value = model.discount_bond_option_3args(w, strike, maturity, value_time, t)
             value += amounts[i] * dbo_value
 
         results.value = value
@@ -210,6 +171,5 @@ class JamshidianSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
 
 __all__ = [
     "JamshidianSwaptionEngine",
-    "OneFactorAffineModelLike",
     "TermStructureConsistentModelLike",
 ]

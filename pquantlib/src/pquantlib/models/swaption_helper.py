@@ -22,8 +22,6 @@ Divergences from C++:
   accepts a ``Period`` *or* a ``Date`` (an explicit end date) — the three
   C++ signatures collapse onto one. ``BasketGeneratingEngine`` uses both
   Date-valued forms.
-- ``addTimesTo`` (which fills the lattice/tree calibration grid)
-  is deferred — Phase 5 territory.
 - ``RateAveraging`` is not yet ported in PQuantLib (no OIS calibration
   path in L4-E); we hard-code the VanillaSwap branch and skip the
   OvernightIndexedSwap branch. Re-add when L4-F or later land OIS-
@@ -43,8 +41,9 @@ from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.swap import SwapType
-from pquantlib.instruments.swaption import Swaption
+from pquantlib.instruments.swaption import Swaption, SwaptionArguments
 from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.methods.lattices.discretized_swaption import DiscretizedSwaption
 from pquantlib.models.calibration_helper import (
     BlackCalibrationHelper,
     CalibrationErrorType,
@@ -114,6 +113,10 @@ class SwaptionHelper(BlackCalibrationHelper):
         # C++ parity: swaptionhelper.cpp:56-57 — registerWith(index_) +
         # registerWith(termStructure_).
         self._index.register_with(self)
+        # The protocol does not declare ``register_with``.
+        register = getattr(term_structure, "register_with", None)
+        if register is not None:
+            register(self)
 
     # --- BlackCalibrationHelper hooks ---------------------------------
 
@@ -172,7 +175,7 @@ class SwaptionHelper(BlackCalibrationHelper):
             False,
         )
 
-        swap_engine = DiscountingSwapEngine(self._term_structure)
+        swap_engine = DiscountingSwapEngine(self._term_structure, include_settlement_date_flows=False)
 
         # First build a swap with rate=0 to extract the fair rate; that
         # determines the strike (if not user-supplied) and the swap type
@@ -273,19 +276,17 @@ class SwaptionHelper(BlackCalibrationHelper):
         return value
 
     def add_times_to(self, times: list[float]) -> None:
-        """Append the calibration times the model needs to know about.
+        """Append the times a lattice needs to price the swaption.
 
-        # C++ parity: swaptionhelper.cpp:111-121 (v1.42.1). The C++
-        # version uses DiscretizedSwaption.mandatoryTimes() which
-        # depends on the Lattice / DiscretizedAsset machinery deferred
-        # to Phase 5. PQuantLib falls back to just the exercise time —
-        # sufficient for any Brent-style implied-vol round-trip but
-        # not for tree-based calibrators.
+        # C++ parity: swaptionhelper.cpp:111-121.
         """
-        del times  # mark intentional skip
-        # If a Phase-5 caller needs more times here, fold in the swap's
-        # fixing/payment grid. For Phase 4 implied-vol round-trip tests
-        # this method is unused.
+        self.calculate()
+        assert self._swaption is not None
+        args = SwaptionArguments()
+        self._swaption.setup_arguments(args)
+        times += DiscretizedSwaption(
+            args, self._term_structure.reference_date(), self._term_structure.day_counter()
+        ).mandatory_times()
 
     # --- inspectors ---------------------------------------------------
 

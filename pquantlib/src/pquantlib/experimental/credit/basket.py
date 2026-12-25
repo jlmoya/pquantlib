@@ -1,39 +1,25 @@
-"""Basket — collection of credit issuers + tranche structure.
+"""Basket — a tranche on a pool of credit issuers.
 
-# C++ parity: ql/experimental/credit/basket.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/basket.{hpp,cpp} (v1.43).
 
-A Basket is the credit-CDO equivalent of a portfolio: a set of named
-issuer positions (notional + DefaultProbKey + DefaultProbabilityTermStructure
-per issuer, held inside a ``Pool``) plus an attachment/detachment ratio
-that carves out a tranche.
-
-Tranching:
-- ``basket_notional`` = sum of issuer notionals.
-- ``attachment_amount`` = ``attachment_ratio * basket_notional``.
-- ``detachment_amount`` = ``detachment_ratio * basket_notional``.
-- ``tranche_notional`` = ``detachment_amount - attachment_amount``.
-
-The Basket integrates with a :class:`DefaultLossModel` (set via
-:meth:`set_loss_model`) which drives expected_tranche_loss queries
-during pricing.
-
-# C++ parity divergence: the C++ Basket is a LazyObject with elaborate
-# caching of remaining-name / remaining-notional / settled-loss / live-list
-# state by evaluation date. The Python port retains the calc-on-demand
-# semantics but holds straightforward eager fields; observability flows
-# through ``Pool`` + loss-model registration.
+A basket holds a notional for each issuer of a ``Pool`` and the attachment and
+detachment ratio of a tranche. It keeps account of the names that have
+defaulted since its inception, and it asks its ``DefaultLossModel`` for the
+statistics of the losses to come.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.exceptions import LibraryException
+from pquantlib.experimental.credit.default_event import DefaultEvent
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.instruments.claim import Claim, FaceValueClaim
-from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
@@ -41,27 +27,31 @@ if TYPE_CHECKING:
     from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 
 
-class Basket(Observable):
-    """Credit-issuer basket with attach/detach tranche structure.
+class Basket(LazyObject):
+    """Credit basket with a tranche.
+
+    What is left of the basket at the evaluation date is always up to date; only
+    the statistics need a loss model.
+
+    # C++ parity: a default that is added to an issuer later on does not notify
+    # the basket. It is seen when the evaluation date changes.
 
     Parameters
     ----------
     ref_date
-        Basket inception date.
+        Inception date; earlier defaults do not count.
     names
-        Issuer names (one per position; duplicates allowed if the same
-        issuer enters the basket twice).
+        Not used, as in C++: the names are those of the pool.
     notionals
-        Per-position notional amounts; ``len(notionals) == pool.size()``.
+        One per name of the pool.
     pool
-        ``Pool`` containing the registered ``Issuer`` instances.
+        The issuers.
     attachment_ratio
-        Fraction of basket notional where tranche protection starts (0.0
-        for equity tranche).
+        Start of the tranche as a fraction of the basket notional.
     detachment_ratio
-        Fraction where protection ends (1.0 for super-senior).
+        End of the tranche.
     claim
-        Default-claim convention (default: ``FaceValueClaim``).
+        What is lost in a default (default: ``FaceValueClaim``).
     """
 
     def __init__(
@@ -75,40 +65,76 @@ class Basket(Observable):
         claim: Claim | None = None,
     ) -> None:
         super().__init__()
+        del names
         qassert.require(len(notionals) > 0, "notionals empty")
         qassert.require(
             0.0 <= attachment_ratio <= detachment_ratio <= 1.0,
             "invalid attachment/detachment ratio",
         )
-        # C++ parity divergence: C++ also requires ``pool`` to be non-null;
-        # in Python the type-system already enforces that ``Pool`` is
-        # non-None at the call site, so the runtime check is dropped.
         qassert.require(
             len(notionals) == pool.size(),
             "unmatched data entry sizes in basket",
         )
 
         self._ref_date: Date = ref_date
-        self._names: list[str] = list(names)
         self._notionals: list[float] = list(notionals)
         self._pool: Pool = pool
         self._attachment_ratio: float = attachment_ratio
         self._detachment_ratio: float = detachment_ratio
         self._claim: Claim = claim if claim is not None else FaceValueClaim()
-
-        # Pre-compute tranche structure (mirrors C++ ctor body).
-        self._basket_notional: float = sum(self._notionals)
-        self._attachment_amount: float = (
-            self._attachment_ratio * self._basket_notional
-        )
-        self._detachment_amount: float = (
-            self._detachment_ratio * self._basket_notional
-        )
-        self._tranche_notional: float = (
-            self._detachment_amount - self._attachment_amount
-        )
-
         self._loss_model: DefaultLossModel | None = None
+
+        self._basket_notional: float = 0.0
+        self._attachment_amount: float = 0.0
+        self._detachment_amount: float = 0.0
+
+        # the loss status depends on these; the expected losses on the model
+        ObservableSettings().register_with(self)
+        self._claim.register_with(self)
+        # C++ parity: the amounts are not known yet, so the remaining ones stay 0
+        # until the basket is updated or calculated (basket.cpp:52-68)
+        self._compute_basket()
+
+        for notional in self._notionals:
+            self._basket_notional += notional
+            self._attachment_amount += notional * attachment_ratio
+            self._detachment_amount += notional * detachment_ratio
+        self._tranche_notional: float = self._detachment_amount - self._attachment_amount
+
+    def _compute_basket(self) -> None:
+        """Take stock at the evaluation date; the loss models read this.
+
+        # C++ parity: ``Basket::computeBasket`` (basket.hpp:79-98).
+        """
+        self._failure: LibraryException | None = None
+        today = ObservableSettings().evaluation_date_or_today()
+        self._live_keys = self.remaining_default_keys(today)
+        self._settled_loss = self.settled_loss(today)
+        self._remaining_notional = self.remaining_notional(today)
+        self._live_notionals = self.remaining_notionals(today)
+        self._live_names = self.remaining_names(today)
+        self._remaining_attachment = self.remaining_attachment_amount(today)
+        self._remaining_detachment = self.remaining_detachment_amount(today)
+        self._live_list = self.live_list(today)
+
+    # ---- LazyObject --------------------------------------------------------
+
+    def update(self) -> None:
+        # In C++ a failure stops the notification. Here a basket may still wait for the
+        # garbage collector, so the failure is kept for those who ask this basket.
+        try:
+            self._compute_basket()
+        except LibraryException as e:
+            self._failure = e
+        super().update()
+
+    def _require_stock(self) -> None:
+        if self._failure is not None:
+            raise LibraryException(str(self._failure))
+
+    def _perform_calculations(self) -> None:
+        self._compute_basket()
+        self._require_loss_model().set_basket(self)
 
     # ---- inspectors --------------------------------------------------------
 
@@ -116,19 +142,20 @@ class Basket(Observable):
         return self._ref_date
 
     def size(self) -> int:
-        """Number of counterparties (== pool size)."""
+        """Number of counterparties at inception."""
         return self._pool.size()
 
     def names(self) -> list[str]:
-        """Counterparty names — mirrors ``pool.names()``."""
+        """Counterparty names at inception."""
         return self._pool.names()
 
     def notionals(self) -> list[float]:
+        """Notionals at inception."""
         return list(self._notionals)
 
     def notional(self) -> float:
-        # C++ parity: ``Basket::notional`` (accumulate of notionals_).
-        return sum(self._notionals)
+        """Total notional at inception."""
+        return self._basket_notional
 
     def pool(self) -> Pool:
         return self._pool
@@ -137,7 +164,6 @@ class Basket(Observable):
         return self._claim
 
     def default_keys(self) -> list[DefaultProbKey]:
-        # C++ parity: ``Basket::defaultKeys`` returns pool->defaultKeys().
         return self._pool.default_keys()
 
     def attachment_ratio(self) -> float:
@@ -147,25 +173,26 @@ class Basket(Observable):
         return self._detachment_ratio
 
     def basket_notional(self) -> float:
+        """Total notional at inception."""
         return self._basket_notional
 
     def tranche_notional(self) -> float:
+        """Tranche notional at inception."""
         return self._tranche_notional
 
     def attachment_amount(self) -> float:
+        """Attachment amount at inception."""
         return self._attachment_amount
 
     def detachment_amount(self) -> float:
+        """Detachment amount at inception."""
         return self._detachment_amount
 
     def exposure(self, name: str, d: Date | None = None) -> float:
         """Total notional this basket has against counterparty ``name``.
 
-        # C++ parity: ``Basket::exposure`` (basket.cpp:226-246). ``names_``
-        # may contain duplicates while ``pool->names()`` does not, so C++
-        # walks every match and sums the corresponding notionals; the date
-        # argument is accepted and ignored (the C++ expected-exposure call is
-        # commented out as "NOT IMPLEMENTED YET").
+        # C++ parity: ``Basket::exposure`` (basket.cpp:226-246); the date is
+        # ignored there as well ("NOT IMPLEMENTED YET").
         """
         del d
         pool_names = self._pool.names()
@@ -176,182 +203,238 @@ class Basket(Observable):
                 total += self._notionals[i]
         return total
 
-    def remaining_size(self) -> int:
-        """Number of counterparties alive at the evaluation date.
+    def probabilities(self, d: Date) -> list[float]:
+        """Default probability of every name by ``d``."""
+        keys = self.default_keys()
+        return [
+            self._pool.get(name).default_probability(keys[i]).default_probability(d)
+            for i, name in enumerate(self._pool.names())
+        ]
 
-        # C++ parity: ``Basket::remainingSize`` (basket.cpp:275-277) returns
-        # ``evalDateLiveList_.size()``.
+    # ---- what is left after the defaults -----------------------------------
+    #
+    # Without a date these answer for the evaluation date.
 
-        # C++ parity divergence: this port carries no defaulted-name
-        # accounting (see :meth:`remaining_notional`), so every name is live
-        # and this is ``size()``.
+    def _default_of(self, i: int, d: Date) -> DefaultEvent | None:
+        return self._pool.get(self._pool.names()[i]).defaulted_between(
+            self._ref_date, d, self._pool.default_keys()[i]
+        )
+
+    def _require_after_inception(self, d: Date) -> None:
+        qassert.require(d >= self._ref_date, "Target date lies before basket inception")
+
+    def settled_loss(self, d: Date | None = None) -> float:
+        """Loss from the defaults that have settled.
+
+        # C++ parity: basket.cpp:146-171.
         """
-        return self.size()
+        if d is None:
+            self._require_stock()
+            return self._settled_loss
+        self._require_after_inception(d)
+        loss = 0.0
+        names = self._pool.names()
+        for i in range(self.size()):
+            event = self._default_of(i, d)
+            if event is not None and event.has_settled():
+                recovery = event.settlement().recovery_rate(self._pool.default_keys()[i].seniority)
+                qassert.require(recovery is not None, "no recovery for the seniority of the position")
+                assert recovery is not None
+                loss += self._claim.amount(event.date(), self.exposure(names[i], event.date()), recovery)
+        return loss
 
-    def remaining_notional(self) -> float:
-        """Basket notional after settled defaults (eval-date snapshot).
+    def cumulated_loss(self, d: Date | None = None) -> float:
+        """The same as :meth:`settled_loss`.
 
-        # C++ parity divergence: the C++ ``Basket`` carries a cached
-        # ``evalDateRemainingNot_`` updated in ``computeBasket``. The
-        # Python port omits the defaulted-name accounting (no
-        # observable Issuer events in scope yet); we return the
-        # inception notional.
+        # C++ parity: basket.cpp:119-144; it is meant to add the defaults that
+        # have not settled, but C++ does not do so either.
         """
-        return self._basket_notional
+        return self.settled_loss(d)
 
-    def remaining_tranche_notional(self) -> float:
-        """Tranche notional after settled defaults (eval-date snapshot).
+    def live_list(self, d: Date | None = None) -> list[int]:
+        """Positions of the names that have not defaulted."""
+        if d is None:
+            self._require_stock()
+            return list(self._live_list)
+        return [i for i in range(self.size()) if self._default_of(i, d) is None]
 
-        # C++ parity: ``Basket::remainingTrancheNotional`` (basket.hpp:206-209).
-        # It calculates first, so it needs a loss model. Without defaulted-name
-        # accounting it is the inception tranche.
+    def remaining_size(self, d: Date | None = None) -> int:
+        """Number of names that have not defaulted."""
+        if d is None:
+            self._require_stock()
+            return len(self._live_list)
+        return len(self.remaining_default_keys(d))
+
+    def remaining_notional(self, d: Date | None = None) -> float:
+        """Notional of the names that have not defaulted."""
+        if d is None:
+            self._require_stock()
+            return self._remaining_notional
+        total = 0.0
+        for i in self.live_list(d):
+            total += self._notionals[i]
+        return total
+
+    def remaining_notionals(self, d: Date | None = None) -> list[float]:
+        """One notional for each name that has not defaulted.
+
+        # C++ parity: basket.cpp:195-207. As many notionals as names are left,
+        # but those of the first names, whichever have defaulted.
         """
-        self._require_loss_model()
-        return self._detachment_amount - self._attachment_amount
+        if d is None:
+            self._require_stock()
+            return list(self._live_notionals)
+        self._require_after_inception(d)
+        names = self._pool.names()
+        return [self.exposure(names[i], d) for i in range(len(self.live_list(d)))]
 
-    # ---- Observer interface ------------------------------------------------
+    def remaining_names(self, d: Date | None = None) -> list[str]:
+        """The names that have not defaulted."""
+        if d is None:
+            self._require_stock()
+            return list(self._live_names)
+        self._require_after_inception(d)
+        names = self._pool.names()
+        return [names[i] for i in self.live_list(d)]
 
-    def update(self) -> None:
-        """Forward notification when a registered Observable updates.
+    def remaining_default_keys(self, d: Date | None = None) -> list[DefaultProbKey]:
+        """Default keys of the names that have not defaulted."""
+        if d is None:
+            self._require_stock()
+            return list(self._live_keys)
+        self._require_after_inception(d)
+        keys = self._pool.default_keys()
+        return [keys[i] for i in self.live_list(d)]
 
-        # C++ parity: ``Basket`` is a LazyObject which forwards updates to
-        # its own observers. We mirror by forwarding.
+    def remaining_probabilities(self, d: Date) -> list[float]:
+        """One default probability by ``d`` for each name alive at the evaluation date.
+
+        # C++ parity: basket.cpp:209-221. As in :meth:`remaining_notionals`
+        # these are the probabilities of the first names.
         """
-        self.notify_observers()
+        self._require_after_inception(d)
+        self._require_stock()
+        names = self._pool.names()
+        keys = self._pool.default_keys()
+        return [
+            self._pool.get(names[i]).default_probability(keys[i]).default_probability(d, True)
+            for i in range(len(self._live_list))
+        ]
 
-    # ---- loss model wiring -------------------------------------------------
+    def remaining_attachment_amount(self, d: Date | None = None) -> float:
+        """Attachment amount, or the settled loss if that is more.
 
-    def set_loss_model(self, loss_model: DefaultLossModel) -> None:
-        """Attach a default-loss model.
-
-        # C++ parity: ``Basket::setLossModel`` unregisters the previous
-        # model, registers the new one, then calls ``LazyObject::update``
-        # to invalidate the basket's cache. The Python port drops the
-        # cache-invalidation since we don't cache; observer notification
-        # is symmetric.
+        # C++ parity: basket.cpp:290-298.
         """
-        if self._loss_model is not None and isinstance(
-            self._loss_model, Observable,
-        ):
-            # Detach previous (best-effort — Observer chain unregisters
-            # only if loss_model_ is Observable).
-            pass
+        if d is None:
+            self._require_stock()
+            return self._remaining_attachment
+        self._require_after_inception(d)
+        return min(
+            self._detachment_amount,
+            self._attachment_amount + max(0.0, self.settled_loss(d) - self._attachment_amount),
+        )
+
+    def remaining_detachment_amount(self, d: Date | None = None) -> float:
+        """The detachment amount; defaults do not change it."""
+        if d is None:
+            self._require_stock()
+            return self._remaining_detachment
+        self._require_after_inception(d)
+        return self._detachment_amount
+
+    def remaining_tranche_notional(self, d: Date | None = None) -> float:
+        """What is left of the tranche. Needs a loss model, as in C++."""
+        self.calculate()
+        return self.remaining_detachment_amount(d) - self.remaining_attachment_amount(d)
+
+    # ---- loss model --------------------------------------------------------
+
+    def set_loss_model(self, loss_model: DefaultLossModel | None) -> None:
+        """Assign the default loss model; the next statistic hands it this basket."""
+        if self._loss_model is not None:
+            self._loss_model.unregister_with(self)
         self._loss_model = loss_model
-        loss_model.set_basket(self)
-        if isinstance(loss_model, Observable):
-            # The loss model notifies the basket when its parameters
-            # change (mirrors C++ ``registerWith(lossModel_)``).
+        if loss_model is not None:
             loss_model.register_with(self)
-        self.notify_observers()
+        super().update()
 
     def loss_model(self) -> DefaultLossModel | None:
         return self._loss_model
 
-    # ---- tranche-loss queries ---------------------------------------------
-
-    def expected_tranche_loss(self, d: Date) -> float:
-        """Expected tranche loss at date ``d``.
-
-        # C++ parity: ``Basket::expectedTrancheLoss`` —
-        # ``cumulated_loss + loss_model.expected_tranche_loss(d)``. We
-        # currently set ``cumulated_loss = 0`` (no defaulted-name
-        # accounting; see ``remaining_notional`` divergence note).
-        """
-        return self._require_loss_model().expected_tranche_loss(d)
-
-    def prob_over_loss(self, d: Date, loss_fraction: float) -> float:
-        """Probability of losing ``loss_fraction`` or more of the tranche.
-
-        # C++ parity: ``Basket::probOverLoss`` (basket.cpp:301-319), which
-        # restates the inception fraction in units of the remaining tranche.
-        """
-        prob_over = self._model_statistic("prob_over_loss", "probOverLoss")
-        width = self._detachment_amount - self._attachment_amount
-        x_ptfl = self._attachment_amount + width * loss_fraction
-        if x_ptfl < 0.0:
-            return 1.0
-        return float(prob_over(d, div(x_ptfl - self._attachment_amount, width)))
-
-    def percentile(self, d: Date, prob: float) -> float:
-        """Value at risk at the ``prob`` percentile (basket.cpp:321-324)."""
-        return float(self._model_statistic("percentile", "percentile")(d, prob))
-
-    def expected_shortfall(self, d: Date, prob: float) -> float:
-        """Expected shortfall at the ``prob`` percentile (basket.cpp:336-339)."""
-        return float(self._model_statistic("expected_shortfall", "eSF")(d, prob))
-
-    def split_var_level(self, d: Date, loss: float) -> list[float]:
-        """Fraction of the VaR owed to each name (basket.cpp:331-334)."""
-        split = self._model_statistic("split_var_level", "splitVaRLevel")
-        return [float(x) for x in split(d, loss)]
-
-    def loss_distribution(self, d: Date) -> dict[float, float]:
-        """Full loss distribution, loss to probability (basket.cpp:341-344)."""
-        return dict(self._model_statistic("loss_distribution", "lossDistribution")(d))
-
-    # ---- default-event queries --------------------------------------------
-    #
-    # The delegations below are what let a real Basket satisfy
-    # BasketProtocol, i.e. what lets IntegralNtdEngine price a real basket
-    # rather than only a test stub. In C++ they are three-line forwards to
-    # the loss model (basket.cpp:346-375).
-
-    def default_correlation(self, d: Date, i_name: int, j_name: int) -> float:
-        """Pearson correlation of the defaults of two names by ``d``.
-
-        # C++ parity: ``Basket::defaultCorrelation`` (basket.cpp:358-362).
-        """
-        correlation = self._model_statistic("default_correlation", "defaultCorrelation")
-        return float(correlation(d, i_name, j_name))
-
     def _require_loss_model(self) -> DefaultLossModel:
-        qassert.require(
-            self._loss_model is not None,
-            "Basket has no default loss model assigned.",
-        )
+        qassert.require(self._loss_model is not None, "Basket has no default loss model assigned.")
         assert self._loss_model is not None
         return self._loss_model
 
-    def _model_statistic(self, name: str, cpp_name: str) -> Callable[..., Any]:
-        """The loss model's method ``name``; the models offer different subsets.
+    def _calculated_model(self) -> DefaultLossModel:
+        self.calculate()
+        return self._require_loss_model()
 
-        # C++ parity: the defaults of ``DefaultLossModel``
-        # (defaultlossmodel.hpp:60-134) fail with this text.
+    # ---- statistics --------------------------------------------------------
+
+    def expected_tranche_loss(self, d: Date) -> float:
+        """The loss so far and what the model expects of the rest until ``d``."""
+        model = self._calculated_model()
+        return self.cumulated_loss() + model.expected_tranche_loss(d)
+
+    def prob_over_loss(self, d: Date, loss_fraction: float) -> float:
+        """Probability of losing ``loss_fraction`` or more of the tranche at inception.
+
+        # C++ parity: ``Basket::probOverLoss`` (basket.cpp:301-319), which
+        # restates the fraction in units of the remaining tranche.
         """
-        method = getattr(self._require_loss_model(), name, None)
-        qassert.require(callable(method), f"{cpp_name} Not implemented for this model.")
-        assert method is not None
-        return method
+        model = self._calculated_model()
+        if self._remaining_notional == 0.0:
+            return 1.0
+        width = self._detachment_amount - self._attachment_amount
+        x_ptfl = self._attachment_amount + width * loss_fraction
+        x_prim = div(
+            x_ptfl - self._remaining_attachment,
+            self._detachment_amount - self._remaining_attachment,
+        )
+        if x_ptfl < 0.0:
+            return 1.0
+        return model.prob_over_loss(d, x_prim)
+
+    def percentile(self, d: Date, prob: float) -> float:
+        """Value at risk at the ``prob`` percentile."""
+        return self._calculated_model().percentile(d, prob)
+
+    def expected_shortfall(self, d: Date, prob: float) -> float:
+        """Expected shortfall at the ``prob`` percentile."""
+        return self._calculated_model().expected_shortfall(d, prob)
+
+    def split_var_level(self, d: Date, loss: float) -> list[float]:
+        """Part of each name in a value at risk."""
+        return self._calculated_model().split_var_level(d, loss)
+
+    def loss_distribution(self, d: Date) -> dict[float, float]:
+        """Full loss distribution, loss to probability."""
+        return self._calculated_model().loss_distribution(d)
+
+    def default_correlation(self, d: Date, i_name: int, j_name: int) -> float:
+        """Pearson correlation of the defaults of two names by ``d``."""
+        return self._calculated_model().default_correlation(d, i_name, j_name)
 
     def prob_at_least_n_events(self, n: int, d: Date) -> float:
-        """Probability of ``n`` or more defaults in the basket by ``d``.
-
-        # C++ parity: ``Basket::probAtLeastNEvents`` (basket.cpp:365-369) —
-        # ``calculate(); return lossModel_->probAtLeastNEvents(n, d);``.
-        """
-        prob_at_least = self._model_statistic("prob_at_least_n_events", "probAtLeastNEvents")
-        return float(prob_at_least(n, d))
+        """Probability of ``n`` or more defaults in the basket by ``d``."""
+        return self._calculated_model().prob_at_least_n_events(n, d)
 
     def probs_being_nth_event(self, n: int, d: Date) -> list[float]:
-        """Per-name probability of being the ``n``-th default by ``d``.
+        """Probability of each name left to be the ``n``-th default by ``d``.
 
-        # C++ parity: ``Basket::probsBeingNthEvent`` (basket.cpp:346-354).
-        # C++ first discounts names that have already defaulted and returns a
-        # vector of zeros when at least ``n`` of them have; this port carries
-        # no defaulted-name accounting (see :meth:`remaining_notional`), so
-        # ``alreadyDefaulted`` is always 0 and the guard never fires.
+        # C++ parity: ``Basket::probsBeingNthEvent`` (basket.cpp:346-356). The
+        # defaults so far count; the model is not needed if there are enough.
         """
-        probs = self._model_statistic("probs_being_nth_event", "probsBeingNthEvent")
-        return [float(p) for p in probs(n, d)]
+        already_defaulted = self._pool.size() - len(self._live_names)
+        if already_defaulted >= n:
+            return [0.0] * len(self._live_names)
+        return self._calculated_model().probs_being_nth_event(n - already_defaulted, d)
 
     def recovery_rate(self, d: Date, i_name: int) -> float:
-        """Expected recovery of name ``i_name`` given it defaults on ``d``.
-
-        # C++ parity: ``Basket::recoveryRate`` (basket.cpp:371-375) —
-        # ``lossModel_->expectedRecovery(d, iName, pool_->defaultKeys()[iName])``.
-        """
-        expected_recovery = self._model_statistic("expected_recovery", "expected recovery")
-        return float(expected_recovery(d, i_name, self._pool.default_keys()[i_name]))
+        """Expected recovery of name ``i_name`` given it defaults on ``d``."""
+        return self._calculated_model().expected_recovery(d, i_name, self._pool.default_keys()[i_name])
 
 
 __all__ = ["Basket"]

@@ -37,6 +37,8 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
+_BASE = Date.from_ymd(1, Month.October, 2019)
+
 
 @pytest.fixture(autouse=True)
 def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
@@ -91,14 +93,13 @@ def test_piecewise_yoy_roundtrip_matches_input_quotes() -> None:
 
     curve = PiecewiseYoYInflationCurve(
         reference_date=today,
-        calendar=calendar,
-        day_counter=Actual360(),
-        observation_lag=obs_lag,
+        base_date=_BASE,
+        base_yoy_rate=0.018,
         frequency=Frequency.Monthly,
-        base_rate=0.018,
+        day_counter=Actual360(),
         instruments=helpers,
     )
-    assert curve is not None
+    assert len(curve.nodes()) == len(helpers) + 1  # this bootstraps it
     for h, q in zip(helpers, quotes, strict=True):
         loose(
             h.implied_quote(),
@@ -123,11 +124,10 @@ def test_piecewise_yoy_curve_base_date_matches_lag_rule() -> None:
     )
     curve = PiecewiseYoYInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
+        base_yoy_rate=0.018,
         frequency=Frequency.Monthly,
-        base_rate=0.018,
+        day_counter=Actual360(),
         instruments=[helper],
     )
     # # C++ parity: base_date = inflation_period(today - 3M, Monthly).first =
@@ -137,14 +137,13 @@ def test_piecewise_yoy_curve_base_date_matches_lag_rule() -> None:
 
 def test_piecewise_yoy_requires_helpers() -> None:
     today = Date.from_ymd(15, Month.January, 2020)
-    with pytest.raises(Exception, match="no helpers"):
+    with pytest.raises(Exception, match="no bootstrap helpers given"):
         PiecewiseYoYInflationCurve(
             reference_date=today,
-            calendar=TARGET(),
-            day_counter=Actual360(),
-            observation_lag=Period(3, TimeUnit.Months),
+            base_date=_BASE,
+            base_yoy_rate=0.018,
             frequency=Frequency.Monthly,
-            base_rate=0.018,
+            day_counter=Actual360(),
             instruments=[],
         )
 
@@ -173,11 +172,10 @@ def test_piecewise_yoy_base_rate_preserved_under_traits() -> None:
     ]
     curve = PiecewiseYoYInflationCurve(
         reference_date=today,
-        calendar=TARGET(),
-        day_counter=Actual360(),
-        observation_lag=Period(3, TimeUnit.Months),
+        base_date=_BASE,
+        base_yoy_rate=base_rate,
         frequency=Frequency.Monthly,
-        base_rate=base_rate,
+        day_counter=Actual360(),
         instruments=helpers,
     )
     # data[0] should still hold the user-supplied base_rate.

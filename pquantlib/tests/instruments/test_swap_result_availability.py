@@ -33,7 +33,6 @@ from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
 from pquantlib.instruments.float_float_swap import FloatFloatSwap
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.instruments.irregular_swap import IrregularSwap
-from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.multiple_resets_swap import MultipleResetsSwap
 from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import Swap, SwapType
@@ -343,17 +342,7 @@ def test_year_on_year_inflation_swap() -> None:
         fixed_schedule=_ANNUAL,
         fixed_rate=0.025,
         fixed_day_count=Actual365Fixed(),
-        yoy_leg=yoy_inflation_leg(
-            _ANNUAL,
-            UnitedKingdom(),
-            index,
-            lag,
-            InterpolationType.Flat,
-            notional=100.0,
-            payment_day_counter=Actual365Fixed(),
-            payment_adjustment=_MODIFIED,
-            spread=0.001,
-        ),
+        yoy_schedule=_ANNUAL,
         yoy_index=index,
         observation_lag=lag,
         interpolation=InterpolationType.Flat,

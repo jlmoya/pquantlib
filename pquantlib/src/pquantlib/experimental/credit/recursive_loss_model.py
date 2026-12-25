@@ -17,18 +17,15 @@ Gaussian one it is only an approximation (see the remark on page 68).
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
-from pquantlib.experimental.credit.saddlepoint_loss_model import remaining_probabilities
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines._ieee_arithmetic import div
-
-if TYPE_CHECKING:
-    from pquantlib.experimental.credit.basket import Basket
-    from pquantlib.time.date import Date
+from pquantlib.time.date import Date
 
 
 def tranche_loss(loss: float, attach_amount: float, detach_amount: float) -> float:
@@ -91,7 +88,7 @@ def interpolated_loss(distribution: dict[float, float], perctl: float) -> float:
     return x_plus - (x_plus - x_min) * (val_plus - perctl) / (val_plus - val_min)
 
 
-class RecursiveLossModel:
+class RecursiveLossModel(DefaultLossModel):
     """Recursive STCDO default loss model.
 
     # C++ parity: ``template<class copulaPolicy> class RecursiveLossModel``
@@ -104,23 +101,10 @@ class RecursiveLossModel:
         n_buckets: how many loss units make up the smallest loss given default.
     """
 
-    __slots__ = (
-        "_attach_amount",
-        "_basket",
-        "_copula",
-        "_detach_amount",
-        "_loss_unit",
-        "_n_buckets",
-        "_notional",
-        "_notionals",
-        "_remaining_bskt_size",
-        "_wk",
-    )
-
     def __init__(self, m: ConstantLossLatentmodel, n_buckets: int = 1) -> None:
+        super().__init__()
         self._copula = m
         self._n_buckets = n_buckets
-        self._basket: Basket | None = None
         self._wk: list[float] = []
         self._loss_unit: float = 0.0
         self._attach_amount: float = 0.0
@@ -130,20 +114,6 @@ class RecursiveLossModel:
         self._notionals: list[float] = []
 
     # ---- basket wiring ---------------------------------------------------
-
-    def set_basket(self, basket: object) -> None:
-        """# C++ parity: ``DefaultLossModel::setBasket`` + ``resetModel``."""
-        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
-
-        qassert.require(isinstance(basket, _Basket), "not a Basket")
-        assert isinstance(basket, _Basket)
-        self._basket = basket
-        self.reset_model()
-
-    def basket(self) -> Basket:
-        qassert.require(self._basket is not None, "No portfolio basket set.")
-        assert self._basket is not None
-        return self._basket
 
     def reset_model(self) -> None:
         """Re-read every basket-derived cache.
@@ -156,12 +126,12 @@ class RecursiveLossModel:
         # no name can lose anything.
         """
         basket = self.basket()
-        self._notionals = basket.notionals()
+        self._notionals = basket.remaining_notionals()
         self._notional = basket.remaining_notional()
-        self._attach_amount = basket.attachment_amount()
-        self._detach_amount = basket.detachment_amount()
+        self._attach_amount = basket.remaining_attachment_amount()
+        self._detach_amount = basket.remaining_detachment_amount()
         self._remaining_bskt_size = len(self._notionals)
-        self._copula.reset_basket(basket)
+        self._copula.reset_basket(weakref.proxy(basket))
 
         recoveries = self._copula.recoveries()
         lgds = [
@@ -176,7 +146,7 @@ class RecursiveLossModel:
 
     def expected_tranche_loss(self, d: Date) -> float:
         """# C++ parity: recursivelossmodel.hpp:130-175."""
-        probs = remaining_probabilities(self.basket(), d)
+        probs = self._remaining_probabilities(d, self._remaining_bskt_size)
         inv_probs = [self._copula.inverse_cumulative_y(p, i) for i, p in enumerate(probs)]
         return self._copula.integrated_expected_value(
             lambda v1: self._expected_conditional_loss_inv_p(inv_probs, v1)
@@ -187,7 +157,7 @@ class RecursiveLossModel:
 
         # C++ parity: recursivelossmodel.hpp:177-186.
         """
-        probs = remaining_probabilities(self.basket(), d)
+        probs = self._remaining_probabilities(d, self._remaining_bskt_size)
         return self._copula.integrated_expected_value_v(
             lambda v1: self._conditional_loss_prob(probs, v1)
         )
