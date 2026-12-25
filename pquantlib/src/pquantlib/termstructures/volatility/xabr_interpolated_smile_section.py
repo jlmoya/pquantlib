@@ -113,8 +113,8 @@ class XabrInterpolatedSmileSection[Fit: XabrInterpolation](SmileSection, LazyObj
         self._interp = self._fit(self._actual_strikes, vols, self._forward_value)
 
     def update(self) -> None:
-        SmileSection.update(self)
         LazyObject.update(self)
+        SmileSection.update(self)
 
     def _fitted(self) -> Fit:
         self.calculate()

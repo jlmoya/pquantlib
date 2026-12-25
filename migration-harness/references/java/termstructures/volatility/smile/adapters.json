@@ -1,0 +1,240 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.02707346268390922,
+    "density": 1.9405742797407033,
+    "digital": 0.8873345867996956,
+    "normal volatility": 0.012708278078552744,
+    "put": 7.346268390921295e-05,
+    "variance": 0.18649369830669157,
+    "vega": 1.651784720967767e-05,
+    "volatility": 0.30536347056147006
+   },
+   "inputs": {
+    "section": "adjusted",
+    "strike": 0.02
+   },
+   "name": "adjusted 2"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.004642820740640195,
+    "density": 30.561533589500975,
+    "digital": 0.4369694230763748,
+    "normal volatility": 0.016514717063836178,
+    "put": 0.004642820740640195,
+    "variance": 0.06725895697436167,
+    "vega": 0.00025175975263628386,
+    "volatility": 0.18338341933550273
+   },
+   "inputs": {
+    "section": "adjusted",
+    "strike": 0.05
+   },
+   "name": "adjusted 5"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.0016653142026482348,
+    "density": 18.674507631499246,
+    "digital": 0.17935784893442513,
+    "normal volatility": 0.0032796584127239023,
+    "put": 0.010665314202648237,
+    "variance": 0.06242201247525204,
+    "vega": 0.00021144802528870368,
+    "volatility": 0.17666636985466708
+   },
+   "inputs": {
+    "section": "adjusted",
+    "strike": 0.06
+   },
+   "name": "adjusted 6"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.0002100035791762108,
+    "density": 2.1104682464118465,
+    "digital": 0.019916818607288646,
+    "normal volatility": 0.00845254084489418,
+    "put": 0.027210003579176207,
+    "variance": 0.0680867038786177,
+    "vega": 6.287522775606817e-05,
+    "volatility": 0.18450840614809086
+   },
+   "inputs": {
+    "section": "adjusted",
+    "strike": 0.08
+   },
+   "name": "adjusted 8"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.03602307318529563,
+    "density": 0.5437724923118559,
+    "digital": 0.8962918714237876,
+    "normal volatility": 0.011033199377264305,
+    "put": 2.3073185295628522e-05,
+    "variance": 0.18649369830669157,
+    "vega": 6.7577426231592285e-06,
+    "volatility": 0.30536347056147006
+   },
+   "inputs": {
+    "section": "level",
+    "strike": 0.02
+   },
+   "name": "level 2"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.010808695824502142,
+    "density": 23.1523236519926,
+    "digital": 0.6736886868089625,
+    "normal volatility": 0.010030132128708109,
+    "put": 0.0018086958245021462,
+    "variance": 0.06725895697436167,
+    "vega": 0.00021540562190877405,
+    "volatility": 0.18338341933550273
+   },
+   "inputs": {
+    "section": "level",
+    "strike": 0.05
+   },
+   "name": "level 5"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.005368393221350714,
+    "density": 26.330722645989677,
+    "digital": 0.4090176541150618,
+    "normal volatility": 0.010572476931509043,
+    "put": 0.005368393221350714,
+    "variance": 0.06242201247525204,
+    "vega": 0.0003022944205876935,
+    "volatility": 0.17666636985466708
+   },
+   "inputs": {
+    "section": "level",
+    "strike": 0.06
+   },
+   "name": "level 6"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.0011047547061364456,
+    "density": 7.1181306072728985,
+    "digital": 0.085491819520867,
+    "normal volatility": 0.012790971408432267,
+    "put": 0.019104754706136453,
+    "variance": 0.0680867038786177,
+    "vega": 0.00018995225405933513,
+    "volatility": 0.18450840614809086
+   },
+   "inputs": {
+    "section": "level",
+    "strike": 0.08
+   },
+   "name": "level 8"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.03601010640263199,
+    "density": 0.44354779155098,
+    "digital": 0.8975715220682633,
+    "normal volatility": 0.010133001235047193,
+    "put": 1.0106402631994334e-05,
+    "variance": 0.3418072901239307,
+    "vega": 2.4604110462671345e-06,
+    "volatility": 0.4134049407807862
+   },
+   "inputs": {
+    "section": "recentered",
+    "strike": 0.02
+   },
+   "name": "recentered 2"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.010465329760606172,
+    "density": 20.95996015274326,
+    "digital": 0.710644374843361,
+    "normal volatility": 0.00914205732726653,
+    "put": 0.001465329760606175,
+    "variance": 0.08381357849855299,
+    "vega": 0.0001669655929773778,
+    "volatility": 0.20471147805943002
+   },
+   "inputs": {
+    "section": "recentered",
+    "strike": 0.05
+   },
+   "name": "recentered 5"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.004642820740640195,
+    "density": 30.561533589500975,
+    "digital": 0.4369694230763748,
+    "normal volatility": 0.009143539445346347,
+    "put": 0.004642820740640195,
+    "variance": 0.06725895697436167,
+    "vega": 0.00025175975263628386,
+    "volatility": 0.18338341933550273
+   },
+   "inputs": {
+    "section": "recentered",
+    "strike": 0.06
+   },
+   "name": "recentered 6"
+  },
+  {
+   "expected": {
+    "atm": 0.06,
+    "call": 0.0005704228209397899,
+    "density": 6.698364628352077,
+    "digital": 0.05966898044154709,
+    "normal volatility": 0.010597439109279969,
+    "put": 0.018570422820939795,
+    "variance": 0.06391145887530518,
+    "vega": 0.0001229064511670677,
+    "volatility": 0.17876165538966288
+   },
+   "inputs": {
+    "section": "recentered",
+    "strike": 0.08
+   },
+   "name": "recentered 8"
+  },
+  {
+   "expected": {
+    "adjusted": 0,
+    "fitted": 1,
+    "level": 0
+   },
+   "inputs": {},
+   "name": "told"
+  },
+  {
+   "expected": {
+    "after": 1.7534246575342465,
+    "before": 2.0027397260273974,
+    "while told": 2.0027397260273974
+   },
+   "inputs": {},
+   "name": "exercise time"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/volatility/smile_adapters"
+}

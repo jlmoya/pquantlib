@@ -49,6 +49,7 @@ from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.index import Index
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.inflation.region import Region
+from pquantlib.math.ieee import power
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.time.calendar import Calendar
@@ -414,7 +415,7 @@ class ZeroInflationIndex(InflationIndex):
         )
         if z1 <= -1.0:
             return 0.0
-        return base_fixing * ((1.0 + z1) ** t1)
+        return base_fixing * power(1.0 + z1, t1)
 
 
 class YoYInflationIndex(InflationIndex):

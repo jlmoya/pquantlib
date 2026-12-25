@@ -330,7 +330,7 @@ class SmileSection(Observable, ABC):
             black_formula_vol_derivative(
                 strike,
                 atm,
-                math.sqrt(self.variance(strike)),
+                sqrt(self.variance(strike)),
                 self.exercise_time(),
                 discount,
                 self.shift(),

@@ -1,0 +1,3566 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340499015419,
+     "volatility": 0.14907119849998599
+    },
+    "floor": {
+     "rate": 1.603878723488169e-11,
+     "volatility": 0.14907119849998599
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966336027542478,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 1.9792448151659588e-08,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00962874895660154,
+     "volatility": 0.16397831834998458
+    },
+    "floor": {
+     "rate": 2.8927286954694154e-10,
+     "volatility": 0.16397831834998458
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663343639527425,
+     "volatility": 0.00447213595499958
+    },
+    "floor": {
+     "rate": 3.156550795204181e-09,
+     "volatility": 0.00447213595499958
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663809933561572,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 4.694505849415523e-07,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009628772972813511,
+     "volatility": 0.0049193495504995365
+    },
+    "floor": {
+     "rate": 2.434389477154464e-08,
+     "volatility": 0.0049193495504995365
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months compounded 42263 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": 0.11547005383792515
+    },
+    "floor": {
+     "rate": 2.4882075071379206e-21,
+     "volatility": 0.11547005383792515
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340703162791,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 2.2018616013834606e-10,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009628748667791252,
+     "volatility": 0.14259499757471628
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 0.14259499757471628
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340482977217,
+     "volatility": 0.0034641016151377543
+    },
+    "floor": {
+     "rate": 5.862109760438605e-16,
+     "volatility": 0.0034641016151377543
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663360124910031,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 1.9641933401905917e-08,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009628748672523207,
+     "volatility": 0.004277849927241488
+    },
+    "floor": {
+     "rate": 4.739816178433998e-12,
+     "volatility": 0.004277849927241488
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months compounded 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": 0.05581052602166384
+    },
+    "floor": {
+     "rate": 1.1219792447122846e-143,
+     "volatility": 0.05581052602166384
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340482976887,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 2.5577608786108126e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.00136986) given"
+    },
+    "floor": {
+     "message": "negative time (-0.00136986) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340482976629,
+     "volatility": 0.001674315780649915
+    },
+    "floor": {
+     "rate": 4.07308290745843e-98,
+     "volatility": 0.001674315780649915
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340484524347,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 1.5477141227948868e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.00136986) given"
+    },
+    "floor": {
+     "message": "negative time (-0.00136986) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months compounded 42324 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": 0.001924500897298753
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.001924500897298753
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0780822) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0780822) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340482976629,
+     "volatility": 5.7735026918962585e-05
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 5.7735026918962585e-05
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009663340482976629,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.400928605645764e-213,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0780822) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0780822) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months compounded 42352 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00966334048297663,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months compounded 42353 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0835616) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0835616) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0835616) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0835616) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months compounded 42354 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.165753) given"
+    },
+    "floor": {
+     "message": "negative time (-0.165753) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.165753) given"
+    },
+    "floor": {
+     "message": "negative time (-0.165753) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months compounded 42384 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333702845387,
+     "volatility": 0.14907119849998599
+    },
+    "floor": {
+     "rate": 1.928628109626579e-11,
+     "volatility": 0.14907119849998599
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959135569564937,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 2.2012090267973677e-08,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041383780663,
+     "volatility": 0.16397831834998458
+    },
+    "floor": {
+     "rate": 2.878900347280666e-10,
+     "volatility": 0.16397831834998458
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591337364699859,
+     "volatility": 0.00447213595499958
+    },
+    "floor": {
+     "rate": 3.681140755988165e-09,
+     "volatility": 0.00447213595499958
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959184750954936,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 5.138259902581982e-07,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589065320033403,
+     "volatility": 0.0049193495504995365
+    },
+    "floor": {
+     "rate": 2.422414276809226e-08,
+     "volatility": 0.0049193495504995365
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "two months averaged 42263 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": 0.11547005383792515
+    },
+    "floor": {
+     "rate": 3.888355711908027e-21,
+     "volatility": 0.11547005383792515
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.0095913339407032,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 2.571440984302344e-10,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095891877,
+     "volatility": 0.14259499757471628
+    },
+    "floor": {
+     "rate": 1.2420620087993939e-15,
+     "volatility": 0.14259499757471628
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559947,
+     "volatility": 0.0034641016151377543
+    },
+    "floor": {
+     "rate": 8.449123934842725e-16,
+     "volatility": 0.0034641016151377543
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591356053476788,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 2.2369917685492724e-08,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041100664882,
+     "volatility": 0.004277849927241488
+    },
+    "floor": {
+     "rate": 4.774243500538233e-12,
+     "volatility": 0.004277849927241488
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "two months averaged 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": 0.05581052602166384
+    },
+    "floor": {
+     "rate": 5.380614496923873e-142,
+     "volatility": 0.05581052602166384
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559449,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 3.4908049523031154e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.00136986) given"
+    },
+    "floor": {
+     "message": "negative time (-0.00136986) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.0095913336835591,
+     "volatility": 0.001674315780649915
+    },
+    "floor": {
+     "rate": 9.291495079572686e-97,
+     "volatility": 0.001674315780649915
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333685558716,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 1.9996073023951102e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.00136986) given"
+    },
+    "floor": {
+     "message": "negative time (-0.00136986) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "two months averaged 42324 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": 0.001924500897298753
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.001924500897298753
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0780822) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0780822) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.0095913336835591,
+     "volatility": 5.7735026918962585e-05
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 5.7735026918962585e-05
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.0095913336835591,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.8955095230109354e-210,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0780822) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0780822) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42352,
+    "start": 42293
+   },
+   "name": "two months averaged 42352 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009591333683559102,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42353,
+    "start": 42293
+   },
+   "name": "two months averaged 42353 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0835616) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0835616) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (December 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0835616) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0835616) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42354,
+    "start": 42293
+   },
+   "name": "two months averaged 42354 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.165753) given"
+    },
+    "floor": {
+     "message": "negative time (-0.165753) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": false,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    },
+    "floor": {
+     "message": "date (December 15th, 2015) before reference date (January 15th, 2016)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.165753) given"
+    },
+    "floor": {
+     "message": "negative time (-0.165753) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42354,
+    "normal": true,
+    "reference": 42384,
+    "start": 42293
+   },
+   "name": "two months averaged 42384 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359728405,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 8.151959735272514e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359728405,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 8.151959735272514e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": 0.20493901531919198
+    },
+    "floor": {
+     "rate": 7.993605777301127e-14,
+     "volatility": 0.20493901531919198
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959268936329745,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.5698627209627425e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959268936329745,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.5698627209627425e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362014879616,
+     "volatility": 0.006148170459575759
+    },
+    "floor": {
+     "rate": 8.15347789284715e-12,
+     "volatility": 0.006148170459575759
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day compounded 42263 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day compounded 42324 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": 0.31622776601683794
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 0.31622776601683794
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727584,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.413369892526256e-210,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727584,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.413369892526256e-210,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": 0.00948683298050514
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 0.00948683298050514
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day compounded 42292 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day compounded 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009590362006806075,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day compounded 42294 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0863014) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0863014) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0863014) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0863014) given"
+    }
+   },
+   "inputs": {
+    "averaged": false,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day compounded 42326 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359728405,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 8.151959735272514e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359728405,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": 8.151959735272514e-16,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095891742,
+     "volatility": 0.20493901531919198
+    },
+    "floor": {
+     "rate": 2.699229728619912e-15,
+     "volatility": 0.20493901531919198
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959268936329745,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.5698627209627425e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.00959268936329745,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.5698627209627425e-12,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041104007653,
+     "volatility": 0.006148170459575759
+    },
+    "floor": {
+     "rate": 8.118609950980016e-12,
+     "volatility": 0.006148170459575759
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42263,
+    "start": 42293
+   },
+   "name": "one day averaged 42263 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889046,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889043,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 16th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0808219) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0808219) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42324,
+    "start": 42293
+   },
+   "name": "one day averaged 42324 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": 0.2
+    },
+    "floor": {
+     "rate": -0.0,
+     "volatility": 0.2
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889046,
+     "volatility": 0.31622776601683794
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 0.31622776601683794
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727584,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.413369892526256e-210,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727584,
+     "volatility": 0.006
+    },
+    "floor": {
+     "rate": 3.413369892526256e-210,
+     "volatility": 0.006
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889043,
+     "volatility": 0.00948683298050514
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": 0.00948683298050514
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42292,
+    "start": 42293
+   },
+   "name": "one day averaged 42292 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889046,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009592689359727586,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889043,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42293,
+    "start": 42293
+   },
+   "name": "one day averaged 42293 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889046,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (October 17th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "rate": 0.009589041095889043,
+     "volatility": null
+    },
+    "floor": {
+     "rate": 0.0,
+     "volatility": null
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42294,
+    "start": 42293
+   },
+   "name": "one day averaged 42294 normal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 lognormal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 lognormal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0863014) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0863014) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": false,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 lognormal daily"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "stdDev (nan) must be non-negative"
+    },
+    "floor": {
+     "message": "stdDev (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 normal"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    },
+    "floor": {
+     "message": "date (October 16th, 2015) before reference date (November 18th, 2015)"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": false,
+    "effective": true,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 normal effective"
+  },
+  {
+   "expected": {
+    "cap": {
+     "message": "negative time (-0.0863014) given"
+    },
+    "floor": {
+     "message": "negative time (-0.0863014) given"
+    }
+   },
+   "inputs": {
+    "averaged": true,
+    "daily": true,
+    "effective": false,
+    "end": 42296,
+    "normal": true,
+    "reference": 42326,
+    "start": 42293
+   },
+   "name": "one day averaged 42326 normal daily"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/overnight_optionlet_corners"
+}

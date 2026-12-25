@@ -83,8 +83,6 @@ class AtmAdjustedSmileSection(SmileSection):
         else:
             self._adjustment = 0.0
 
-        self._base.register_with(self)
-
     # --- forwarded inspectors -----------------------------------------
 
     def min_strike(self) -> float:
@@ -150,11 +148,11 @@ class AtmAdjustedSmileSection(SmileSection):
             self._adjusted_strike(strike), option_type, discount, gap,
         )
 
+    def vega(self, strike: float, discount: float = 1.0) -> float:
+        return self._base.vega(self._adjusted_strike(strike), discount)
+
     def density(self, strike: float, discount: float = 1.0, gap: float = 1.0e-4) -> float:
         return self._base.density(self._adjusted_strike(strike), discount, gap)
-
-    def update(self) -> None:
-        self.notify_observers()
 
 
 __all__ = ["AtmAdjustedSmileSection"]

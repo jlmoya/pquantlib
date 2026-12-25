@@ -55,7 +55,6 @@ the C++ ``QL_FAIL("... not provided")`` (cpp:365-373, 608-618).
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -67,6 +66,7 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.math.closeness import close_enough
+from pquantlib.math.ieee import divide, log, power, sqrt
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
@@ -127,7 +127,7 @@ def _global_std_dev(
     effective_time = vol.time_from_reference(fixing_dates[-1])
     if effective_volatility_input:
         # The input vol is already the effective one: plain Black model.
-        std_dev = vol.volatility(fixing_dates[-1], eff_strike) * math.sqrt(effective_time)
+        std_dev = vol.volatility(fixing_dates[-1], eff_strike) * sqrt(effective_time)
         return std_dev, effective_time
     # Lyashenko / Mercurio damping of the average vol over the fixing window.
     fixing_start_time = vol.time_from_reference(fixing_dates[0])
@@ -135,8 +135,9 @@ def _global_std_dev(
     sigma = vol.volatility(max(fixing_dates[0], vol.reference_date() + 1), eff_strike)
     damped = max(fixing_start_time, 0.0)
     if not close_enough(fixing_end_time, damped):
-        damped += (fixing_end_time - damped) ** 3.0 / (fixing_end_time - fixing_start_time) ** 2.0 / 3.0
-    return sigma * math.sqrt(damped), effective_time
+        window = fixing_end_time - fixing_start_time
+        damped += divide(power(fixing_end_time - damped, 3.0), power(window, 2.0)) / 3.0
+    return sigma * sqrt(damped), effective_time
 
 
 def _optionlet_rate_global(
@@ -177,7 +178,7 @@ def _optionlet_rate_global(
         effective_volatility_input=effective_volatility_input,
     )
     fixing = _black_or_bachelier(vol, option_type, eff_strike, forward, std_dev)
-    return gearing * fixing, std_dev / math.sqrt(effective_time)
+    return gearing * fixing, divide(std_dev, sqrt(effective_time))
 
 
 def _capped_floored_rate(rate: float, option_type: OptionType, strike: float) -> float:
@@ -282,19 +283,19 @@ def _local_forward_part(
     end_discount = curve.discount(dates[max(n_cutoff, i)])
     if n_cutoff < n:
         # Freeze the one-day forward discount factor over the cutoff period.
-        discount_cutoff_date = curve.discount(dates[n_cutoff] + 1) / curve.discount(dates[n_cutoff])
-        end_discount *= discount_cutoff_date ** (dates[n] - dates[n_cutoff])
+        discount_cutoff_date = divide(curve.discount(dates[n_cutoff] + 1), curve.discount(dates[n_cutoff]))
+        end_discount *= power(discount_cutoff_date, dates[n] - dates[n_cutoff])
 
     # Continuously-compounded average daily rate over the future stretch.
     tau_fwd = day_counter.year_fraction(dates[i], dates[-1])
-    average_rate = -math.log(end_discount / start_discount) / tau_fwd
+    average_rate = divide(-log(divide(end_discount, start_discount)), tau_fwd)
 
     # One cap / floor priced at the mid-point of the remaining period.
     mid_point = (vol.time_from_reference(dates[i]) + vol.time_from_reference(dates[n_cutoff])) / 2.0
-    std_dev = vol.volatility(mid_point, eff_strike) * math.sqrt(mid_point)
+    std_dev = vol.volatility(mid_point, eff_strike) * sqrt(mid_point)
     cf_value = _black_or_bachelier(vol, option_type, eff_strike, average_rate, std_dev)
     effective_time = vol.time_from_reference(coupon.fixing_dates()[-1])
-    effective_volatility = std_dev / math.sqrt(effective_time)
+    effective_volatility = divide(std_dev, sqrt(effective_time))
 
     if coupon.compound_spread_daily():
         average_rate += coupon.spread()
@@ -374,8 +375,8 @@ def _optionlet_rate_local(
             coupon, index, vol, option_type, eff_strike, i, n_cutoff
         )
         if compounding:
-            accumulated *= (1.0 + daily_tau * average_rate) ** n_days
-            accumulated_raw *= (1.0 + daily_tau * average_rate_raw) ** n_days
+            accumulated *= power(1.0 + daily_tau * average_rate, n_days)
+            accumulated_raw *= power(1.0 + daily_tau * average_rate_raw, n_days)
         else:
             accumulated += daily_tau * average_rate * n_days
             accumulated_raw += daily_tau * average_rate_raw * n_days
