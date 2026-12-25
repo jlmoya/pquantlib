@@ -6,6 +6,11 @@ Probe outputs live at::
 
     <repo>/migration-harness/references/<topic>/<class>.json
 
+They are made on macOS. ``references-linux`` holds the ones that C++ gives
+differently on Linux, because the math library of the system rounds ``exp``,
+``log`` and ``pow`` differently in the last bit and the calculation amplifies
+that. Python calls the same library, so on Linux the loader prefers that folder.
+
 Resolution: search upward from the caller's location to find the
 ``migration-harness/references/`` directory. This makes the loader
 work both in the main worktree and in cluster worktrees, without
@@ -15,6 +20,7 @@ hard-coding an absolute path.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -39,5 +45,8 @@ def load(key: str, *, start: Path | None = None) -> dict[str, Any]:
     """
     root = _find_references_root(start if start is not None else Path(__file__).parent)
     path = root / f"{key}.json"
+    if sys.platform == "linux":
+        own = root.with_name("references-linux") / f"{key}.json"
+        path = own if own.exists() else path
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)  # type: ignore[no-any-return]

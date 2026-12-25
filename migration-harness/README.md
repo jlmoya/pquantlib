@@ -13,6 +13,7 @@ migration-harness/
 │   ├── third_party/       # nlohmann/json, used by the probes in java/ and v143_trinomial_g2process
 │   └── build/             # cmake build directory (gitignored)
 ├── references/            # JSON reference value files (committed)
+├── references-linux/      # the ones C++ gives differently on Linux; the workflow oracle.yml makes them
 ├── build-cpp.sh           # one-time C++ submodule + probes build
 └── regenerate.py          # run the probes, compare with or replace the JSONs
 ```

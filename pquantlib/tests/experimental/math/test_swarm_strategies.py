@@ -15,8 +15,8 @@ objective-call counts, trajectory lengths, ``EndCriteria`` outcomes. So are the
 streams are bit-identical, and a rounding tolerance there would hide exactly
 the class of bug it exists to catch.
 
-The optimizer *trajectories* are asserted exactly too: the port evaluates the
-same expressions in the same order.
+The optimizer *trajectories* are asserted at TIGHT. They are bit-equal on macOS,
+where the reference is made; on Linux ``exp`` and ``pow`` round differently.
 
 Two upstream v1.43 defects are pinned as defects rather than as behaviour;
 see ``test_clubs_topology_upstream_off_by_one`` and
@@ -169,14 +169,13 @@ def _assert_run(
     assert len(f.log) == len(expected), f"{key}: trajectory length"
     assert f.calls == ref[f"{key}_calls"], f"{key}: objective calls"
     assert ec_type == ref[f"{key}_ecType"], f"{key}: EndCriteria type"
-    # TIGHT: see the module docstring on FP contraction in the reference build.
     for i, (got, want) in enumerate(zip(f.log, expected, strict=True)):
-        tolerance.exact(got, float(want), reason=f"{key} trajectory[{i}]")
+        tolerance.tight(got, float(want), reason=f"{key} trajectory[{i}]")
     for i, want in enumerate(ref[f"{key}_x"]):
-        tolerance.exact(
+        tolerance.tight(
             float(problem.current_value[i]), float(want), reason=f"{key} x[{i}]"
         )
-    tolerance.exact(problem.function_value, float(ref[f"{key}_f"]), reason=f"{key} f")
+    tolerance.tight(problem.function_value, float(ref[f"{key}_f"]), reason=f"{key} f")
 
 
 # --------------------------------------------------------------------------

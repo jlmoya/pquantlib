@@ -7,19 +7,6 @@ Covers the five v1.43 ``experimental`` classes ported in this wave:
 ``VectorIntegrator``, ``IntegrationBase`` (both full specialisations),
 ``IntegrationFactory``, ``FactorSampler`` (generic plus both partial
 specialisations) and the ``Ziggurat`` RNG traits.
-
-.. rubric:: Why some assertions carry a derived bound rather than TIGHT
-
-``IntegrationFactory`` asks for a **25-point** Gauss-Hermite rule. At that
-order the outermost weight is built from an eigenvector component of size
-~4e-9, so Golub-Welsch in double precision resolves it to about eight
-significant digits and its exact value depends on the last-bit details of the
-eigen-solver (C++ ``TqrEigenDecomposition``, here LAPACK via
-``scipy.linalg.eigh_tridiagonal``). :func:`_golub_welsch_bounds` turns that
-into a per-node/per-weight bound from first-order perturbation theory, and
-:func:`_quad_sum_bound` propagates it through a quadrature sum. Everything the
-class is actually *used* for — a probability density times a payoff, which is
-~1e-9 at the extreme node — is unaffected and is asserted at TIGHT.
 """
 
 from __future__ import annotations
@@ -45,14 +32,11 @@ from pquantlib.experimental.math.multidim_quadrature import GaussianQuadMultidim
 from pquantlib.experimental.math.polar_student_t_rng import PolarStudentTRng
 from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
 from pquantlib.experimental.math.ziggurat_rng import Ziggurat, ZigguratRng
-from pquantlib.math.integrals.gaussian_orthogonal_polynomial import GaussHermitePolynomial
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 from pquantlib.testing import reference_reader, tolerance
-
-_EPS = 2.220446049250313e-16
 
 _W1 = [[0.5], [0.4], [0.3]]
 _W2 = [[0.5, 0.3], [0.4, 0.2], [0.3, 0.1]]
@@ -63,189 +47,6 @@ _T_ORDERS = [3, 5]
 @pytest.fixture(scope="module")
 def cpp() -> dict[str, Any]:
     return reference_reader.load("v143/experimental/latent")
-
-
-# --- derived bounds -----------------------------------------------------
-
-
-def _golub_welsch_bounds(order: int, mu: float) -> tuple[float, list[float]]:
-    """First-order perturbation bounds on one Gauss-Hermite rule.
-
-    Returns ``(node_abs_bound, weight_abs_bound[i])``.
-
-    Both sides run Golub-Welsch on the *same* symmetric tridiagonal Jacobi
-    matrix ``T`` with a backward-stable method, so each side returns the exact
-    spectrum of a matrix within ``c * eps * ||T||`` of ``T``. Wilkinson's
-    constant for a tridiagonal QR sweep is O(n), so ``c = order`` is used:
-
-    * eigenvalues (nodes) move by at most ``order * eps * ||T||`` *absolutely*;
-    * the weight is ``w_i = mu_0 * v_i^2 / w(x_i)`` where ``v_i`` is the first
-      component of the i-th normalised eigenvector, so a perturbation of
-      ``order * eps * ||T||`` in ``v_i`` moves ``w_i`` by ``2 * w_i *
-      order * eps * ||T|| / |v_i|``. For the extreme node of a 25-point rule
-      ``|v_i| ~ 4e-9``, which is where the ~1e-7 relative slack comes from;
-      for the central nodes ``|v_i| ~ 0.5`` and the bound is ~1e-14.
-    """
-    gh = GaussHermiteIntegration(order, mu)
-    poly = GaussHermitePolynomial(mu)
-    x = gh.x()
-    w = gh.weights()
-    norm_t = 2.0 * max(abs(float(v)) for v in x)
-    delta = order * _EPS * norm_t
-    weight_bounds: list[float] = []
-    for i in range(order):
-        # |v_i| recovered from the weight itself: v_i^2 = w_i * w(x_i) / mu_0.
-        v_i = math.sqrt(abs(float(w[i])) * poly.w(float(x[i])) / poly.mu_0())
-        weight_bounds.append(2.0 * abs(float(w[i])) * delta / v_i)
-    return delta, weight_bounds
-
-
-def _quad_sum_bound(
-    order: int,
-    mu: float,
-    cpp_nodes: Sequence[float],
-    cpp_weights: Sequence[float],
-    g: Callable[[float], float],
-    *,
-    leading_unweighted: bool = False,
-) -> float:
-    """Absolute bound on ``sum_i w_i g(x_i)`` from the rule disagreement.
-
-    Triangle inequality on each term, using this port's own rule and the
-    reference rule:
-
-        |w_i^py g(x_i^py) - w_i^cpp g(x_i^cpp)|
-            <= |w_i^py - w_i^cpp| |g(x_i^py)|
-               + |w_i^cpp| |g(x_i^py) - g(x_i^cpp)|
-
-    ``leading_unweighted`` covers ``VectorIntegrator``, whose highest-index
-    term carries no weight at all (see the defect note in
-    :mod:`pquantlib.experimental.math.multidim_quadrature`), so only the
-    node-difference part of that term survives.
-    """
-    gh = GaussHermiteIntegration(order, mu)
-    x = gh.x()
-    w = gh.weights()
-    total = 0.0
-    for i in range(order):
-        xp = float(x[i])
-        xc = float(cpp_nodes[i])
-        node_term = abs(g(xp) - g(xc))
-        if leading_unweighted and i == order - 1:
-            total += node_term
-            continue
-        total += abs(float(w[i]) - float(cpp_weights[i])) * abs(g(xp))
-        total += abs(float(cpp_weights[i])) * node_term
-    return total
-
-
-def _abs_mass(order: int, mu: float, g: Callable[[float], float]) -> float:
-    """``|g(x[n-1])| + sum_{i<n-1} |w_i g(x_i)|`` for this port's rule.
-
-    The absolute mass of one axis of the tensor sum — the leading term is
-    unweighted, matching ``VectorIntegrator``.
-    """
-    gh = GaussHermiteIntegration(order, mu)
-    x = gh.x()
-    w = gh.weights()
-    total = abs(g(float(x[order - 1])))
-    for i in range(order - 1):
-        total += abs(float(w[i])) * abs(g(float(x[i])))
-    return total
-
-
-def _tensor_quad_bound(
-    order: int,
-    mu: float,
-    cpp_nodes: Sequence[float],
-    cpp_weights: Sequence[float],
-    axes: Sequence[Sequence[Callable[[float], float]]],
-) -> float:
-    """Absolute bound on a tensor-product ``VectorIntegrator`` component.
-
-    ``axes`` is the component written as a sum of separable terms, each term
-    given as one ``g`` per axis (innermost axis first). ``integrate_v`` on a
-    separable integrand is exactly the product of the per-axis defected
-    quadratures, so replacing one axis at a time and bounding the rest by
-    their absolute masses ``A_k`` telescopes to
-
-        |prod_k S_k^py - prod_k S_k^cpp|
-            <= sum_k (prod_{i<k} A_i) * delta_k * (prod_{i>k} A_i)
-
-    with ``delta_k`` the per-axis bound already derived in
-    :func:`_quad_sum_bound`. A second term covers the rounding of the
-    accumulation itself: each of the ``order`` steps at each of the ``D``
-    levels moves by at most ``2 * eps`` times the magnitude passing through
-    it, and the total magnitude passing through the tensor sum is
-    ``prod_k A_k``:
-
-        + 2 * D * eps * prod_k A_k
-
-    Both terms are worst-case: they are bounds, not estimates. The companion
-    test ``test_vector_integrator_order9_differs_by_the_rule_only`` shows that
-    the actual difference is the rule, by reproducing C++ bit for bit with the
-    nodes and weights of C++.
-    """
-    total = 0.0
-    for term in axes:
-        masses = [_abs_mass(order, mu, g) for g in term]
-        deltas = [
-            _quad_sum_bound(order, mu, cpp_nodes, cpp_weights, g, leading_unweighted=True)
-            for g in term
-        ]
-        for k in range(len(term)):
-            contribution = deltas[k]
-            for i, m in enumerate(masses):
-                if i != k:
-                    contribution *= m
-            total += contribution
-        product_mass = 1.0
-        for m in masses:
-            product_mass *= m
-        total += 2.0 * len(term) * _EPS * product_mass
-    return total
-
-
-def _one(_x: float) -> float:
-    return 1.0
-
-
-def _ident(x: float) -> float:
-    return x
-
-
-def _cpp_rule_vector_integrate(
-    f: Callable[[Sequence[float]], list[float]],
-    dimension: int,
-    order: int,
-    nodes: Sequence[float],
-    weights: Sequence[float],
-) -> list[float]:
-    """``GaussianQuadMultidimIntegrator.integrate_v`` with the rule of C++.
-
-    Verbatim transcription of multidimquadrature.hpp:55-71 + :149-157 + the
-    ``<1>`` terminal at :226-234, except that the quadrature rule is the
-    reference build's rather than this port's. Used only to explain the order-9
-    difference.
-    """
-
-    def vec_int(g: Callable[[float], list[float]]) -> list[float]:
-        total = list(g(float(nodes[order - 1])))
-        for i in range(order - 2, -1, -1):
-            term = g(float(nodes[i]))
-            w_i = float(weights[i])
-            for j in range(len(total)):
-                total[j] += w_i * term[j]
-        return total
-
-    def level(buf: list[float], depth: int, m_fctr: float) -> list[float]:
-        buf[depth] = m_fctr
-        if depth == 0:
-            return f(buf)
-        return vec_int(lambda x: level(buf, depth - 1, x))
-
-    buf = [0.0] * dimension
-    return vec_int(lambda x: level(buf, dimension - 1, x))
 
 
 # --- integrands (mirroring the probe's) ---------------------------------
@@ -282,25 +83,12 @@ def test_gauss_hermite_25_order_and_direction(cpp: dict[str, Any]) -> None:
 
 
 def test_gauss_hermite_25_nodes_and_weights(cpp: dict[str, Any]) -> None:
-    """Nodes and weights element by element, against a derived bound."""
     gh = GaussHermiteIntegration(25, 0.0)
-    node_bound, weight_bounds = _golub_welsch_bounds(25, 0.0)
-    for i, expected in enumerate(cpp["A_gh25_nodes"]):
-        tolerance.custom(
-            float(gh.x()[i]),
-            float(expected),
-            abs_tol=node_bound,
-            rel_tol=0.0,
-            reason="eigenvalue backward-error bound; see _golub_welsch_bounds",
-        )
-    for i, expected in enumerate(cpp["A_gh25_weights"]):
-        tolerance.custom(
-            float(gh.weights()[i]),
-            float(expected),
-            abs_tol=weight_bounds[i],
-            rel_tol=0.0,
-            reason="first-eigenvector-component bound; see _golub_welsch_bounds",
-        )
+    for got, expected in zip(gh.x(), cpp["A_gh25_nodes"], strict=True):
+        tolerance.tight(float(got), float(expected))
+    # The outermost weights are near 1e-7; the relative comparison sees all their digits.
+    for got, expected in zip(gh.weights(), cpp["A_gh25_weights"], strict=True):
+        tolerance.tight(float(got) / float(expected), 1.0)
 
 
 def test_gauss_hermite_25_integrals(cpp: dict[str, Any]) -> None:
@@ -357,26 +145,9 @@ def test_vector_integrator_leading_term_is_unweighted(cpp: dict[str, Any]) -> No
 
 
 def test_vector_integrator_dim1_order25_raw(cpp: dict[str, Any]) -> None:
-    """Undamped integrand at the factory's order: derived bound, not TIGHT."""
     got = GaussianQuadMultidimIntegrator(1, 25).integrate_v(_fv)
-    expected = cpp["B_vecint_dim1_order25"]
-    components: list[Callable[[float], float]] = [
-        lambda x: 1.0,
-        lambda x: x,
-        lambda x: x * x,
-        math.cos,
-    ]
-    for j, g in enumerate(components):
-        tolerance.custom(
-            got[j],
-            float(expected[j]),
-            abs_tol=_quad_sum_bound(
-                25, 0.0, cpp["A_gh25_nodes"], cpp["A_gh25_weights"], g,
-                leading_unweighted=True,
-            ),
-            rel_tol=0.0,
-            reason="rule disagreement propagated term by term; see _quad_sum_bound",
-        )
+    for a, b in zip(got, cpp["B_vecint_dim1_order25"], strict=True):
+        tolerance.tight(a, float(b))
 
 
 def test_vector_integrator_dim1_order25_damped(cpp: dict[str, Any]) -> None:
@@ -392,64 +163,20 @@ def test_vector_integrator_dim1_order25_damped(cpp: dict[str, Any]) -> None:
 
 
 def test_gauss_hermite_order9_rule(cpp: dict[str, Any]) -> None:
-    """The rule the two order-9 tensor tests below are built from.
-
-    Neither side resolves it to the last bit: both run Golub-Welsch on the
-    same Jacobi matrix but with different eigen-solvers, so the nodes agree
-    to ~1e-15 absolute and the weights to ~2.5e-14 absolute. That is inside
-    :func:`_golub_welsch_bounds` and is *the* reason the undamped tensor
-    products below cannot be asserted at TIGHT.
-    """
+    """The rule the two order-9 tensor tests below are built from."""
     gh = GaussHermiteIntegration(9, 0.0)
-    node_bound, weight_bounds = _golub_welsch_bounds(9, 0.0)
-    for i, expected in enumerate(cpp["B_gh9_nodes"]):
-        tolerance.custom(
-            float(gh.x()[i]),
-            float(expected),
-            abs_tol=node_bound,
-            rel_tol=0.0,
-            reason="eigen-solver disagreement; see _golub_welsch_bounds",
-        )
-    for i, expected in enumerate(cpp["B_gh9_weights"]):
-        tolerance.custom(
-            float(gh.weights()[i]),
-            float(expected),
-            abs_tol=weight_bounds[i],
-            rel_tol=0.0,
-            reason="eigen-solver disagreement; see _golub_welsch_bounds",
-        )
+    for got, expected in zip(gh.x(), cpp["B_gh9_nodes"], strict=True):
+        tolerance.tight(float(got), float(expected))
+    for got, expected in zip(gh.weights(), cpp["B_gh9_weights"], strict=True):
+        tolerance.tight(float(got), float(expected))
 
 
 def test_vector_integrator_dim2_order9(cpp: dict[str, Any]) -> None:
-    """Undamped monomials in 2-D: derived bound, not TIGHT.
-
-    ``[1, v0, v1, v0*v1]`` are the four separable products of the two axis
-    quadratures ``T = Q(1) ~ 7.44`` and ``S = Q(x) ~ 0.15``. ``S`` is a sum of
-    terms of magnitude ~3.3 that cancels to 0.15 — a condition number of ~90 —
-    so the last-bit rule disagreement pinned by
-    :func:`test_gauss_hermite_order9_rule` lands at ~1e-12 relative on ``S``
-    and doubles again on ``S**2``. Nothing here is a porting difference; see
-    the attribution test below.
-    """
     got = GaussianQuadMultidimIntegrator(2, 9).integrate_v(
         lambda v: [1.0, v[0], v[1], v[0] * v[1]]
     )
-    terms: list[list[list[Callable[[float], float]]]] = [
-        [[_one, _one]],
-        [[_ident, _one]],
-        [[_one, _ident]],
-        [[_ident, _ident]],
-    ]
-    for j, (a, b) in enumerate(zip(got, cpp["B_vecint_dim2_order9"], strict=True)):
-        tolerance.custom(
-            a,
-            float(b),
-            abs_tol=_tensor_quad_bound(
-                9, 0.0, cpp["B_gh9_nodes"], cpp["B_gh9_weights"], terms[j]
-            ),
-            rel_tol=0.0,
-            reason="rule disagreement and rounding; see _tensor_quad_bound",
-        )
+    for a, b in zip(got, cpp["B_vecint_dim2_order9"], strict=True):
+        tolerance.tight(a, float(b))
 
 
 def test_vector_integrator_dim2_order25_damped(cpp: dict[str, Any]) -> None:
@@ -463,47 +190,11 @@ def test_vector_integrator_dim2_order25_damped(cpp: dict[str, Any]) -> None:
 
 
 def test_vector_integrator_dim3_order9(cpp: dict[str, Any]) -> None:
-    """Same story one dimension up — ``S**3`` triples the amplification."""
     got = GaussianQuadMultidimIntegrator(3, 9).integrate_v(
         lambda v: [1.0, v[0] + v[1] + v[2], v[0] * v[1] * v[2]]
     )
-    terms: list[list[list[Callable[[float], float]]]] = [
-        [[_one, _one, _one]],
-        [[_ident, _one, _one], [_one, _ident, _one], [_one, _one, _ident]],
-        [[_ident, _ident, _ident]],
-    ]
-    for j, (a, b) in enumerate(zip(got, cpp["B_vecint_dim3_order9"], strict=True)):
-        tolerance.custom(
-            a,
-            float(b),
-            abs_tol=_tensor_quad_bound(
-                9, 0.0, cpp["B_gh9_nodes"], cpp["B_gh9_weights"], terms[j]
-            ),
-            rel_tol=0.0,
-            reason="rule disagreement and rounding; see _tensor_quad_bound",
-        )
-
-
-def test_vector_integrator_order9_differs_by_the_rule_only(
-    cpp: dict[str, Any],
-) -> None:
-    """With the nodes and weights of C++ the recursion gives C++'s vectors bit for bit.
-
-    So the two order-9 differences come from the rule alone, which is what
-    licenses the derived bounds above instead of TIGHT.
-    """
-    nodes = cpp["B_gh9_nodes"]
-    weights = cpp["B_gh9_weights"]
-    got2 = _cpp_rule_vector_integrate(
-        lambda v: [1.0, v[0], v[1], v[0] * v[1]], 2, 9, nodes, weights
-    )
-    for a, b in zip(got2, cpp["B_vecint_dim2_order9"], strict=True):
-        tolerance.exact(a, float(b))
-    got3 = _cpp_rule_vector_integrate(
-        lambda v: [1.0, v[0] + v[1] + v[2], v[0] * v[1] * v[2]], 3, 9, nodes, weights
-    )
-    for a, b in zip(got3, cpp["B_vecint_dim3_order9"], strict=True):
-        tolerance.exact(a, float(b))
+    for a, b in zip(got, cpp["B_vecint_dim3_order9"], strict=True):
+        tolerance.tight(a, float(b))
 
 
 def test_vector_integrator_dim1_order4(cpp: dict[str, Any]) -> None:

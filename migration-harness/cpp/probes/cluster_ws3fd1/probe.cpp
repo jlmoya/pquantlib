@@ -53,7 +53,7 @@ void emitArray(const Array& a) {
 //   pd = -(sigma2/dx - nu)/(2*dx)
 //   pu = -(sigma2/dx + nu)/(2*dx)
 //   pm =  sigma2/(dx*dx) + r
-//   setMidRows(pd, pm, pu)   // first/last rows left at 0
+//   setMidRows(pd, pm, pu)   // first/last rows are 0
 TridiagonalOperator bsmOperator(Size size, Real dx, Real r, Real q, Real sigma) {
     TridiagonalOperator op(size);
     Real sigma2 = sigma * sigma;
@@ -61,7 +61,9 @@ TridiagonalOperator bsmOperator(Size size, Real dx, Real r, Real q, Real sigma) 
     Real pd = -(sigma2 / dx - nu) / (2.0 * dx);
     Real pu = -(sigma2 / dx + nu) / (2.0 * dx);
     Real pm = sigma2 / (dx * dx) + r;
+    op.setFirstRow(0.0, 0.0);  // C++ leaves the bands of a new operator uninitialised
     op.setMidRows(pd, pm, pu);
+    op.setLastRow(0.0, 0.0);
     return op;
 }
 

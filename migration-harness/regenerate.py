@@ -8,6 +8,10 @@
 A probe prints one JSON document. The name of its target says where that belongs: v143_math_halton_probe writes
 references/v143/math/halton.json.
 
+The references are made on macOS. On Linux the script keeps references-linux instead: the references that C++ gives
+differently there. The math libraries of the two systems round exp, log and pow differently in the last bit, and a fit or
+a finite difference amplifies that. The ports call the same library, so each system compares with C++ on that system.
+
 Every probe runs several times, and nothing in the repository changes unless --write is given. A reference that could
 not be trusted is reported: a target without a binary, a binary without a target, a reference no probe writes, and a
 probe that fails, prints no JSON or prints something else from one run to the next.
@@ -28,6 +32,11 @@ HARNESS = Path(__file__).resolve().parent
 
 # Written by the programs in java/, for classes that exist in JQuantLib and not in C++.
 FROM_JAVA = {"cluster/ws1.json", "cluster/ws2_java.json"}
+
+# A reference is kept for Linux if a value moves by more than this, a tenth of what the tight tier allows.
+LINUX_MOVE = 1e-13
+# The distributions of the C++ standard library are implemented differently on the two systems, and the port follows macOS.
+NOT_FOR_LINUX = {"v143/experimental/pso.json"}
 
 
 def targets(build: Path) -> set[str]:
@@ -79,6 +88,15 @@ def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float
         yield path, None
 
 
+def for_linux(rel: str, text: str, references: Path) -> str | None:
+    """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
+    mac = references / rel
+    if rel in NOT_FOR_LINUX or not mac.exists():
+        return None
+    found = differences(json.loads(mac.read_text()), json.loads(text))
+    return text if any(size is None or size > LINUX_MOVE for _, size in found) else None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pattern", nargs="?", default="", help="part of a probe name")
@@ -113,11 +131,22 @@ def main() -> None:
         committed = {str(p.relative_to(args.references)) for p in args.references.rglob("*.json")}
         problems += [f"{r}: no probe writes this reference" for r in sorted(committed - produced.keys() - FROM_JAVA)]
 
+    folder = args.references
+    wanted: dict[str, str | None] = dict(produced)
+    if sys.platform == "linux":
+        folder = args.references.with_name("references-linux")
+        wanted = {rel: for_linux(rel, text, args.references) for rel, text in produced.items()}
+
     moved: list[tuple[float, str, str]] = []
-    for rel, text in sorted(produced.items()):
-        target = args.references / rel
+    for rel, text in sorted(wanted.items()):
+        target = folder / rel
         old = target.read_text() if target.exists() else None
         if old == text:
+            continue
+        if text is None:
+            moved.append((0.0, rel, "no longer needed"))
+            if args.write:
+                target.unlink()
             continue
         found = [] if old is None else list(differences(json.loads(old), json.loads(text)))
         numbers = [(path, size) for path, size in found if size is not None]

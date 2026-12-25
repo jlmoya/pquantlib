@@ -539,8 +539,6 @@
   "H3_types": "CmsSpreadCoupon,CmsSpreadCoupon,CmsSpreadCoupon,CmsSpreadCoupon,CmsSpreadCoupon",
   "H3_size": 5,
   "H4_empty_size": 0,
-  "I_naked_option_uninitialised_differs_from_false": false,
-  "I_naked_option_uninitialised_note": "Indeterminate: observed true in one build of this probe and false in another. Not a reference value. The port is held to the explicitly-false leg.",
   "I_naked_option_defect": "v1.43 DigitalCmsSpreadLeg::nakedOption_ is never initialised (hpp:104, cpp:52-54); reading it without withNakedOption() is UB. Port uses false; probe always sets it.",
   "I_naked_option_port_default_is_false": true,
   "I_cms_spread_leg_requires_index": true,

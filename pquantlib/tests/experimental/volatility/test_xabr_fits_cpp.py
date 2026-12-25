@@ -83,10 +83,10 @@ def test_fit_matches_cpp(case: dict[str, Any]) -> None:
 def test_fit_refuses_what_cpp_refuses(case: dict[str, Any]) -> None:
     with pytest.raises(LibraryException) as caught:
         _fit(case)
-    # C++ prints the numbers of its messages without a trailing ".0"
+    # C++ prints the numbers of its messages without a trailing ".0", and on Linux the sign of a NaN
     assert str(caught.value).replace(".0)", ")").replace(".0,", ",").replace(
         "0.0 not", "0 not"
-    ) == case["error"]
+    ) == case["error"].replace("-nan", "nan")
 
 
 def test_fit_is_read_inside_its_strikes_only() -> None:

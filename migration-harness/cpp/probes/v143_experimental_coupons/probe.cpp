@@ -949,44 +949,9 @@ void blockI() {
     // value here depends on the UB.
     //
     // This is not theoretical. The G4/G5 cases above originally omitted
-    // withNakedOption() and the flag came back TRUE on this build: every
-    // digital coupon in those legs dropped its underlying swaplet rate, so
-    // e.g. G5_stub_rates was the pure option rate and differed from the
-    // equivalent explicitly-false leg by exactly F8_stub_rates. The
-    // measurement below reproduces it deliberately.
-    {
-        Market m = makeMarket();
-        Schedule sched = regularSchedule(m);
-        auto central = ext::make_shared<DigitalReplication>(Replication::Central, 1e-4);
-        auto build = [&](bool setFlag) {
-            DigitalCmsSpreadLeg b = DigitalCmsSpreadLeg(sched, m.ssi)
-                                        .withNotionals(1.0e6)
-                                        .withPaymentDayCounter(dc360)
-                                        .withCallStrikes(0.005)
-                                        .withCallPayoffs(0.03)
-                                        .withReplication(central);
-            if (setFlag) b.withNakedOption(false);
-            Leg leg = b;
-            setPricerOnLeg(leg, m.pricer);
-            return leg;
-        };
-        Leg unset = build(false);
-        Leg explicitFalse = build(true);
-        Real rUnset = ext::dynamic_pointer_cast<Coupon>(unset[0])->rate();
-        Real rFalse = ext::dynamic_pointer_cast<Coupon>(explicitFalse[0])->rate();
-        // NOT a reference value: this is an observation of undefined
-        // behaviour, and it is not even stable within this file. An earlier
-        // revision of this probe, in which G4/G5 omitted withNakedOption(),
-        // read the flag as TRUE (their rates came out as the pure option
-        // rate, short by exactly the swaplet rate). Adding this very block
-        // changed the stack layout and the same construct now reads FALSE.
-        // That instability IS the finding. The Python port must not be held
-        // to either value.
-        emit_bool("I_naked_option_uninitialised_differs_from_false", rUnset != rFalse);
-        emit_str("I_naked_option_uninitialised_note",
-                 "Indeterminate: observed true in one build of this probe and false in another. "
-                 "Not a reference value. The port is held to the explicitly-false leg.");
-    }
+    // withNakedOption() and the flag came back TRUE: every digital coupon in
+    // those legs dropped its underlying swaplet rate, so e.g. G5_stub_rates was
+    // the pure option rate. In other builds, and on Linux, it reads FALSE.
     emit_str("I_naked_option_defect",
              "v1.43 DigitalCmsSpreadLeg::nakedOption_ is never initialised (hpp:104, cpp:52-54); "
              "reading it without withNakedOption() is UB. Port uses false; probe always sets it.");

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -62,3 +63,28 @@ def test_load_raw_json_matches_disk(tmp_path: Path) -> None:
             assert data == raw
             return
     pytest.fail("could not locate sentinel.json from test file location")
+
+
+@pytest.fixture
+def two_systems(tmp_path: Path) -> Path:
+    """A harness whose reference a/moves differs on Linux and whose a/same does not."""
+    for folder, key, value in (
+        ("references", "moves", 1.0),
+        ("references", "same", 2.0),
+        ("references-linux", "moves", 1.5),
+    ):
+        path = tmp_path / "migration-harness" / folder / "a" / f"{key}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"value": value}))
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("platform", "key", "value"),
+    [("linux", "a/moves", 1.5), ("linux", "a/same", 2.0), ("darwin", "a/moves", 1.0)],
+)
+def test_load_prefers_the_reference_made_on_linux_there(
+    two_systems: Path, monkeypatch: pytest.MonkeyPatch, platform: str, key: str, value: float
+) -> None:
+    monkeypatch.setattr(sys, "platform", platform)
+    assert reference_reader.load(key, start=two_systems) == {"value": value}
