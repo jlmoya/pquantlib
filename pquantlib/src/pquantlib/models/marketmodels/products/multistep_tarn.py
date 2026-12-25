@@ -21,6 +21,8 @@ preserves that exact doubled-vector behaviour, including the floating-leg
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -136,14 +138,4 @@ class MultiStepTarn(MultiProductMultiStep):
         return True
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepTarn(
-            self._rate_times,
-            self._accruals,
-            self._accruals_floating,
-            self._payment_times,
-            self._payment_times_floating,
-            self._total_coupon,
-            self._strikes,
-            self._multipliers,
-            self._floating_spreads,
-        )
+        return copy.deepcopy(self)

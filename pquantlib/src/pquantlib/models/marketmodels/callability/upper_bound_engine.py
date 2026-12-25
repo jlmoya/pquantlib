@@ -20,6 +20,7 @@ upper bound; ``initial_numeraire_value`` rescales it to cash.
 
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING
 
 from pquantlib.math.array import total
@@ -60,7 +61,7 @@ class _DecoratedHedge(CallSpecifiedMultiProduct):
     def __init__(self, product: CallSpecifiedMultiProduct) -> None:
         # Re-build a CallSpecifiedMultiProduct from the same parts (C++ copy-ctor).
         super().__init__(
-            product.underlying(), product.strategy().clone(), product.rebate()
+            product.underlying(), product.strategy(), product.rebate()
         )
         n = self.number_of_products()
         self._dh_number_cash_flows: list[int] = [0] * n
@@ -68,19 +69,9 @@ class _DecoratedHedge(CallSpecifiedMultiProduct):
             [self.CashFlow() for _ in range(self.max_number_of_cash_flows_per_product_per_step())]
             for _ in range(n)
         ]
-        # C++ parity: the copy-ctor copies savedStates_ / lastSavedStep_ /
-        # recording_; the AccountingEngine clones its product, so this state must
-        # survive cloning (otherwise the inner replay is lost).
-        if isinstance(product, _DecoratedHedge):
-            self._saved_states: list[CurveState] = [
-                s.clone() for s in product._saved_states
-            ]
-            self._last_saved_step = product._last_saved_step
-            self._recording = product._recording
-        else:
-            self._saved_states = []
-            self._last_saved_step = 0
-            self._recording = True
+        self._saved_states: list[CurveState] = []
+        self._last_saved_step = 0
+        self._recording = True
 
     def reset(self) -> None:
         super().reset()
@@ -106,8 +97,12 @@ class _DecoratedHedge(CallSpecifiedMultiProduct):
         )
 
     def clone(self) -> MarketModelMultiProduct:
-        # Re-derive from parts (mirrors C++ DecoratedHedge copy-ctor).
-        return _DecoratedHedge(self)
+        other = super().clone()
+        assert isinstance(other, _DecoratedHedge)
+        other._dh_number_cash_flows = list(self._dh_number_cash_flows)
+        other._dh_cash_flows = copy.deepcopy(self._dh_cash_flows)
+        other._saved_states = [s.clone() for s in self._saved_states]
+        return other
 
     def save(self) -> None:
         self._last_saved_step = len(self._saved_states)

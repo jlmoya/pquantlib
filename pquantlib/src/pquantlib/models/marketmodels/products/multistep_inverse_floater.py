@@ -12,6 +12,8 @@ A single product. At step ``i`` it pays the net of an inverse-floating coupon
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -119,13 +121,4 @@ class MultiStepInverseFloater(MultiProductMultiStep):
         return self._current_index == self._last_index
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepInverseFloater(
-            self._rate_times,
-            self._fixed_accruals,
-            self._floating_accruals,
-            self._fixed_strikes,
-            self._fixed_multipliers,
-            self._floating_spreads,
-            self._payment_times,
-            self._multiplier < 0.0,
-        )
+        return copy.deepcopy(self)

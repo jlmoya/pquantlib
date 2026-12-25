@@ -24,16 +24,13 @@ callability interface; W11-C provides the concretes (e.g.
     next_step(current_state: CurveState) -> None
     clone() -> ExerciseStrategy
 
-Divergences from C++:
-
-- C++ uses ``Clone<>`` for underlying / strategy / rebate; the Python port
-  ``.clone()``-s the underlying and rebate on construction (single ownership).
-  The strategy is held by reference and ``.clone()``-d only when this product is
-  cloned, matching the C++ deep-copy on copy-construction.
+C++ holds the underlying, the strategy and the rebate as ``Clone<>``: the
+product has its own copy of each of them.
 """
 
 from __future__ import annotations
 
+import copy
 from typing import Protocol, runtime_checkable
 
 import numpy as np
@@ -79,7 +76,7 @@ class CallSpecifiedMultiProduct(MarketModelMultiProduct):
         rebate: MarketModelMultiProduct | None = None,
     ) -> None:
         self._underlying = underlying.clone()
-        self._strategy = exercise_strategy
+        self._strategy = exercise_strategy.clone()
         products = self._underlying.number_of_products()
         d1 = underlying.evolution()
         rate_times1 = d1.rate_times()
@@ -197,9 +194,13 @@ class CallSpecifiedMultiProduct(MarketModelMultiProduct):
         return done or self._current_index == len(self._evolution.evolution_times())
 
     def clone(self) -> MarketModelMultiProduct:
-        return CallSpecifiedMultiProduct(
-            self._underlying, self._strategy.clone(), self._rebate
-        )
+        other = copy.copy(self)
+        other._underlying = self._underlying.clone()
+        other._strategy = self._strategy.clone()
+        other._rebate = self._rebate.clone()
+        other._dummy_cash_flows_this_step = list(self._dummy_cash_flows_this_step)
+        other._dummy_cash_flows_generated = copy.deepcopy(self._dummy_cash_flows_generated)
+        return other
 
     # --- inspectors ---------------------------------------------------------
     def underlying(self) -> MarketModelMultiProduct:

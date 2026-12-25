@@ -10,6 +10,8 @@ The canonical BGM test product. One product per payoff. At step ``i`` product
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -74,6 +76,4 @@ class MultiStepOptionlets(MultiProductMultiStep):
         return self._current_index == len(self._payoffs)
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepOptionlets(
-            self._rate_times, self._accruals, self._payment_times, self._payoffs
-        )
+        return copy.deepcopy(self)

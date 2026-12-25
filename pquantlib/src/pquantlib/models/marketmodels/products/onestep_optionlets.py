@@ -11,6 +11,8 @@ the-money products generate no cash flow).
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -74,6 +76,4 @@ class OneStepOptionlets(MultiProductOneStep):
         return True
 
     def clone(self) -> MarketModelMultiProduct:
-        return OneStepOptionlets(
-            self._rate_times, self._accruals, self._payment_times, self._payoffs
-        )
+        return copy.deepcopy(self)

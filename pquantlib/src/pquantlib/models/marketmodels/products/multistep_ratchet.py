@@ -13,6 +13,8 @@ is reset to the just-paid coupon for the next step.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -95,14 +97,4 @@ class MultiStepRatchet(MultiProductMultiStep):
         return self._current_index == self._last_index
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepRatchet(
-            self._rate_times,
-            self._accruals,
-            self._payment_times,
-            self._gearing_of_floor,
-            self._gearing_of_fixing,
-            self._spread_of_floor,
-            self._spread_of_fixing,
-            self._initial_floor,
-            self._multiplier > 0.0,
-        )
+        return copy.deepcopy(self)

@@ -12,6 +12,8 @@ payment-time index ``i``.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -81,10 +83,4 @@ class MultiStepCoterminalSwaps(MultiProductMultiStep):
         return self._current_index == self._last_index
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepCoterminalSwaps(
-            self._rate_times,
-            self._fixed_accruals,
-            self._floating_accruals,
-            self._payment_times,
-            self._fixed_rate,
-        )
+        return copy.deepcopy(self)

@@ -13,6 +13,8 @@ useless directly, but a building block for breakable swaps.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -105,6 +107,4 @@ class MarketModelPathwiseSwap(MarketModelPathwiseMultiProduct):
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseSwap(
-            self._rate_times, self._accruals, self._strikes, self._multiplier
-        )
+        return copy.deepcopy(self)

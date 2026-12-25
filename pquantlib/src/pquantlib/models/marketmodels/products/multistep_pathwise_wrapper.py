@@ -14,6 +14,8 @@ MarketModels::testInverseFloater.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
 from pquantlib.models.marketmodels.multi_product import (
@@ -79,4 +81,4 @@ class MultiProductPathwiseWrapper(MarketModelMultiProduct):
         return done
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiProductPathwiseWrapper(self._inner_product)
+        return copy.deepcopy(self)

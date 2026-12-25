@@ -14,6 +14,8 @@ money. Tested in MarketModels::testInverseFloater.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -141,13 +143,4 @@ class MarketModelPathwiseInverseFloater(MarketModelPathwiseMultiProduct):
         return self._current_index == self._last_index
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseInverseFloater(
-            self._rate_times,
-            self._fixed_accruals,
-            self._floating_accruals,
-            self._fixed_strikes,
-            self._fixed_multipliers,
-            self._floating_spreads,
-            self._payment_times,
-            self._multiplier < 0.0,
-        )
+        return copy.deepcopy(self)
