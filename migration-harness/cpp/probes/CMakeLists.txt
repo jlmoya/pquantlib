@@ -1202,3 +1202,6 @@ foreach(source ${java_probes})
     target_compile_definitions(${target} PRIVATE JQML_QL_COMMIT_SHA="")
     target_link_libraries(${target} PRIVATE ${QUANTLIB_LIBRARY})
 endforeach()
+
+add_executable(v143_credit_basket_probe v143_credit_basket/probe.cpp)
+target_link_libraries(v143_credit_basket_probe PRIVATE ${QUANTLIB_LIBRARY})

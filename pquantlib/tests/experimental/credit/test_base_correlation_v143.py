@@ -251,6 +251,7 @@ def bclm_setup() -> tuple[
     )
     model = BaseCorrelationLossModel(surface, fx.RECOVERIES)
     f.basket.set_loss_model(model)
+    f.basket.recalculate()  # the basket hands itself over when it calculates
     return f, surface, model
 
 

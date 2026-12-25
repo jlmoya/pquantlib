@@ -14,6 +14,7 @@ This module hosts three classes:
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
@@ -30,6 +31,7 @@ from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
 from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -158,15 +160,15 @@ class RandomLossLM(RandomLM[LossSimEvent]):
         """
         return self._spot_model.conditional_recovery(latent_var_sample, i_name, d)
 
-    def _reset_model(self) -> None:
+    def reset_model(self) -> None:
         """# C++ parity: randomlosslatentmodel.hpp:134-146."""
         basket = self.basket()
-        self._spot_model.reset_basket(basket)
+        self._spot_model.reset_basket(weakref.proxy(basket))
         qassert.require(
             2 * basket.size() == self._spot_model.size(),
             "Incompatible basket and model sizes.",
         )
-        self.update()
+        LazyObject.update(self)
 
     def _next_sample(self, values: Sequence[float]) -> None:
         """# C++ parity: randomlosslatentmodel.hpp:156-229."""

@@ -163,6 +163,7 @@ def _simulated(tag: str) -> tuple[Basket, RandomDefaultLM | RandomLossLM]:
         model = RandomLossLM(_new_spot_model(), _N_SIMS, 1.0e-6, _SEED)
     basket = _basket()
     basket.set_loss_model(model)
+    basket.recalculate()  # the basket hands itself over when it calculates
     model.calculate()
     return basket, model
 
@@ -360,7 +361,9 @@ def _simulation_values(tag: str) -> dict[str, Callable[[], object]]:
         return _simulated(tag)[0]
 
     def model() -> RandomDefaultLM | RandomLossLM:
-        return _simulated(tag)[1]
+        lm = _simulated(tag)[1]
+        lm.calculate()  # a new evaluation date, as before each test, drops the simulations
+        return lm
 
     def events_head() -> list[int]:
         return [

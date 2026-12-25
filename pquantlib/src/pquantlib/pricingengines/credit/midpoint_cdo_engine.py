@@ -99,7 +99,8 @@ class MidPointCDOEngine(
             )
             end_date = coupon.accrual_end_date()
             # The midpoint between effective_start_date and end_date.
-            default_date = start_date + (end_date - start_date) // 2
+            # rounded towards the start as in C++, also if the curve starts after the accrual
+            default_date = start_date + int((end_date - start_date) / 2)
 
             e2 = basket.expected_tranche_loss(end_date)
             results.expected_tranche_loss.append(e2)

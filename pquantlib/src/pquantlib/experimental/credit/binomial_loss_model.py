@@ -12,24 +12,21 @@ credit derivatives", section 18.5.2, Wiley Finance, 2008.
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.recursive_loss_model import (
     interpolated_loss,
     tranche_expected_shortfall,
     tranche_loss,
 )
-from pquantlib.experimental.credit.saddlepoint_loss_model import remaining_probabilities
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines._ieee_arithmetic import div
-
-if TYPE_CHECKING:
-    from pquantlib.experimental.credit.basket import Basket
-    from pquantlib.time.date import Date
+from pquantlib.time.date import Date
 
 
 def _total(values: Sequence[float]) -> float:
@@ -47,7 +44,7 @@ def _inner_product(xs: Sequence[float], ys: Sequence[float]) -> float:
     return total
 
 
-class BinomialLossModel:
+class BinomialLossModel(DefaultLossModel):
     """Binomial defaultable-basket loss model.
 
     # C++ parity: ``template<class LLM> class BinomialLossModel``
@@ -60,36 +57,20 @@ class BinomialLossModel:
         copula: the constant-recovery default latent model.
     """
 
-    __slots__ = ("_attach_amount", "_basket", "_copula", "_detach_amount")
-
     def __init__(self, copula: ConstantLossLatentmodel) -> None:
+        super().__init__()
         self._copula = copula
-        self._basket: Basket | None = None
         self._attach_amount: float = 0.0
         self._detach_amount: float = 0.0
 
     # ---- basket wiring ---------------------------------------------------
 
-    def set_basket(self, basket: object) -> None:
-        """# C++ parity: ``DefaultLossModel::setBasket`` + ``resetModel``."""
-        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
-
-        qassert.require(isinstance(basket, _Basket), "not a Basket")
-        assert isinstance(basket, _Basket)
-        self._basket = basket
-        self.reset_model()
-
-    def basket(self) -> Basket:
-        qassert.require(self._basket is not None, "No portfolio basket set.")
-        assert self._basket is not None
-        return self._basket
-
     def reset_model(self) -> None:
         """# C++ parity: binomiallossmodel.hpp:67-74."""
         basket = self.basket()
-        self._attach_amount = basket.attachment_amount()
-        self._detach_amount = basket.detachment_amount()
-        self._copula.reset_basket(basket)
+        self._attach_amount = basket.remaining_attachment_amount()
+        self._detach_amount = basket.remaining_detachment_amount()
+        self._copula.reset_basket(weakref.proxy(basket))
 
     # ---- the model -------------------------------------------------------
 
@@ -98,7 +79,7 @@ class BinomialLossModel:
 
         # C++ parity: binomiallossmodel.hpp:80-94.
         """
-        notionals = self.basket().notionals()
+        notionals = self._remaining_notionals(d)
         inv_probs = self._inverted_probabilities(d)
         return self._copula.integrated_expected_value_v(
             lambda v1: self.loss_probability(d, notionals, inv_probs, v1)
@@ -110,11 +91,11 @@ class BinomialLossModel:
         # C++ parity: binomiallossmodel.hpp:271-289.
         """
         basket = self.basket()
-        notionals = basket.notionals()
+        notionals = self._remaining_notionals(d)
         ave_loss_frct = self._copula.integrated_expected_value(
             lambda v1: self.average_loss(d, notionals, v1)
         )
-        outs_not = basket.remaining_notional()
+        outs_not = basket.remaining_notional(d)
         return [i * ave_loss_frct * outs_not for i in range(basket.remaining_size() + 1)]
 
     def loss_distribution(self, d: Date) -> dict[float, float]:
@@ -167,7 +148,7 @@ class BinomialLossModel:
     def expected_tranche_loss(self, d: Date) -> float:
         """# C++ parity: binomiallossmodel.hpp:311-325."""
         loss_vals = self.loss_points(d)
-        notionals = self.basket().notionals()
+        notionals = self._remaining_notionals(d)
         inv_probs = self._inverted_probabilities(d)
         return self._copula.integrated_expected_value(
             lambda v1: self.cond_tranche_loss(d, loss_vals, notionals, inv_probs, v1)
@@ -206,7 +187,7 @@ class BinomialLossModel:
         """# C++ parity: binomiallossmodel.hpp:111-121."""
         return [
             1.0 - self._copula.conditional_recovery(d, i, mkt_factors)
-            for i in range(self.basket().remaining_size())
+            for i in self.basket().live_list()
         ]
 
     def loss_probability(
@@ -273,8 +254,17 @@ class BinomialLossModel:
             density[int(ceil_ave_prob)] += epsilon_plus
         return density
 
+    def _remaining_notionals(self, d: Date) -> list[float]:
+        """# C++ parity divergence: C++ reads beyond the notionals in this case."""
+        notionals = self.basket().remaining_notionals(d)
+        qassert.require(
+            len(notionals) == self.basket().remaining_size(),
+            "names of the basket default between the evaluation date and the requested date",
+        )
+        return notionals
+
     def _inverted_probabilities(self, d: Date) -> list[float]:
-        probs = remaining_probabilities(self.basket(), d)
+        probs = self.basket().remaining_probabilities(d)
         return [self._copula.inverse_cumulative_y(p, i) for i, p in enumerate(probs)]
 
 

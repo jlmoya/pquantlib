@@ -28,13 +28,14 @@ running C++ v1.43 itself.
 from __future__ import annotations
 
 import math
+import weakref
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.constant_loss_latent_model import (
     ConstantLossLatentmodel,
 )
+from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.math.constants import M_PI, QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -42,36 +43,11 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
-
-if TYPE_CHECKING:
-    from pquantlib.experimental.credit.basket import Basket
-    from pquantlib.time.date import Date
+from pquantlib.pricingengines._ieee_arithmetic import div
+from pquantlib.time.date import Date
 
 
-def remaining_probabilities(basket: Basket, d: Date) -> list[float]:
-    """Per-name unconditional default probability by ``d`` for the live names.
-
-    # C++ parity: ``Basket::remainingProbabilities`` (basket.cpp:209-221) —
-    # walks ``liveList()`` and asks each issuer's default-probability curve
-    # for ``defaultProbability(d, true)`` (extrapolation ON).
-
-    # C++ parity divergence: this belongs on ``Basket``, but the PQuantLib
-    # ``Basket`` carries no defaulted-name accounting yet (see the
-    # ``remaining_notional`` note in ``basket.py``), so ``liveList()`` is the
-    # whole pool and the "remaining" probabilities are simply
-    # ``Basket::probabilities(d)``. Hosted here until ``basket.py`` grows the
-    # remaining-* family.
-    """
-    pool = basket.pool()
-    names = pool.names()
-    keys = pool.default_keys()
-    return [
-        pool.get(names[i]).default_probability(keys[i]).default_probability(d)
-        for i in range(basket.size())
-    ]
-
-
-class SaddlePointLossModel:
+class SaddlePointLossModel(DefaultLossModel):
     """Saddle-point expansion loss model over a constant-loss latent model.
 
     # C++ parity: ``template<class CP> class SaddlePointLossModel``
@@ -85,20 +61,10 @@ class SaddlePointLossModel:
         m: the constant-recovery default latent model this expansion runs on.
     """
 
-    __slots__ = (
-        "_attach_ratio",
-        "_basket",
-        "_copula",
-        "_detach_ratio",
-        "_remaining_notional",
-        "_remaining_notionals",
-        "_remaining_size",
-    )
-
     def __init__(self, m: ConstantLossLatentmodel) -> None:
         # C++ parity: saddlepointlossmodel.hpp:102-104.
+        super().__init__()
         self._copula = m
-        self._basket: Basket | None = None
         self._remaining_notionals: list[float] = []
         self._remaining_notional: float = 0.0
         self._remaining_size: int = 0
@@ -107,49 +73,22 @@ class SaddlePointLossModel:
 
     # ---- basket wiring ---------------------------------------------------
 
-    def set_basket(self, basket: object) -> None:
-        """Receive the owning basket and refresh the cached arguments.
-
-        # C++ parity: ``DefaultLossModel::setBasket`` (defaultlossmodel.hpp:141-154)
-        # followed by ``resetModel``.
-
-        # C++ parity divergence: C++ reaches this lazily, from
-        # ``Basket::performCalculations``; the PQuantLib ``Basket`` calls it
-        # eagerly from ``set_loss_model``. Same end state.
-        """
-        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
-
-        qassert.require(isinstance(basket, _Basket), "not a Basket")
-        assert isinstance(basket, _Basket)
-        self._basket = basket
-        self.reset_model()
-
-    def basket(self) -> Basket:
-        """The attached basket, or raise if none was set."""
-        qassert.require(self._basket is not None, "No portfolio basket set.")
-        assert self._basket is not None
-        return self._basket
-
     def reset_model(self) -> None:
         """Re-read every basket-derived cache.
 
         # C++ parity: saddlepointlossmodel.hpp:338-346.
         """
         basket = self.basket()
-        # # C++ parity divergence: ``remainingNotionals()`` /
-        # ``remainingAttachmentAmount()`` / ``remainingDetachmentAmount()``
-        # are the eval-date caches of a basket with no settled defaults, which
-        # is the only state the PQuantLib ``Basket`` models.
-        self._remaining_notionals = basket.notionals()
+        self._remaining_notionals = basket.remaining_notionals()
         self._remaining_notional = basket.remaining_notional()
         self._remaining_size = basket.remaining_size()
         self._attach_ratio = min(
-            basket.attachment_amount() / basket.remaining_notional(), 1.0
+            div(basket.remaining_attachment_amount(), self._remaining_notional), 1.0
         )
         self._detach_ratio = min(
-            basket.detachment_amount() / basket.remaining_notional(), 1.0
+            div(basket.remaining_detachment_amount(), self._remaining_notional), 1.0
         )
-        self._copula.reset_basket(basket)
+        self._copula.reset_basket(weakref.proxy(basket))
 
     def _inv_uncond_probs(self, d: Date) -> list[float]:
         """Copula-inverted unconditional default probabilities at ``d``.
@@ -160,7 +99,7 @@ class SaddlePointLossModel:
         # saddlepointlossmodel.hpp:390-394, 406-410, 422-426, 438-442,
         # 454-458, 475-479, 491-495, 507-511, 523-527, 538-542, 1342-1346.
         """
-        probs = remaining_probabilities(self.basket(), d)
+        probs = self._remaining_probabilities(d, self._remaining_size)
         return [
             self._copula.inverse_cumulative_y(probs[i], i) for i in range(len(probs))
         ]
@@ -625,7 +564,7 @@ class SaddlePointLossModel:
         if percentile <= 1.0 - self.prob_over_loss(d, 0.0):
             return 0.0
         if percentile >= 1.0 - self.prob_over_loss(d, 1.0):
-            return self._remaining_tranche_notional()
+            return self.basket().remaining_tranche_notional()
 
         f = SaddlePointLossModel.SaddlePercObjFunction(self, percentile, d)
         solver = Brent()
@@ -635,16 +574,7 @@ class SaddlePointLossModel:
         guess = 0.5
 
         solut = solver.solve(f, 1.0e-4, guess, min_val, max_val)
-        return self._remaining_tranche_notional() * solut
-
-    def _remaining_tranche_notional(self) -> float:
-        """# C++ parity: ``Basket::remainingTrancheNotional`` (basket.hpp:206-209).
-
-        # C++ parity divergence: hosted here for the same reason as
-        # :func:`remaining_probabilities`.
-        """
-        basket = self.basket()
-        return basket.detachment_amount() - basket.attachment_amount()
+        return self.basket().remaining_tranche_notional() * solut
 
     def prob_over_loss_cond(
         self,
@@ -1156,4 +1086,4 @@ class SaddlePointLossModel:
 # QuantLib does not actually have.
 
 
-__all__ = ["SaddlePointLossModel", "remaining_probabilities"]
+__all__ = ["SaddlePointLossModel"]
