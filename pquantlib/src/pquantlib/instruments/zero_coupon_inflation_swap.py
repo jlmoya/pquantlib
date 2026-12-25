@@ -34,7 +34,8 @@ from pquantlib.indexes.inflation.inflation_index import (
     ZeroInflationIndex,
     inflation_period,
 )
-from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapType
+from pquantlib.math.ieee import divide, power
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -214,7 +215,7 @@ class ZeroCouponInflationSwap(Swap):
         # # Fixed leg: a SimpleCashFlow paying N * ((1+K)^T - 1) at the
         # # fixed-leg payment date.
         t = day_counter.year_fraction(start_date, maturity)
-        fixed_amount = nominal * (math.pow(1.0 + fixed_rate, t) - 1.0)
+        fixed_amount = nominal * (power(1.0 + fixed_rate, t) - 1.0)
         fixed_cf = SimpleCashFlow(fixed_amount, fixed_pay_date)
 
         self._legs = [[fixed_cf], [inflation_cf]]
@@ -281,6 +282,23 @@ class ZeroCouponInflationSwap(Swap):
 
     # ---- results -----------------------------------------------------
 
+    def fixed_leg_bps(self) -> float:
+        """Change of the fixed leg's value for a basis point more in the fixed rate.
+
+        ``leg_bps(0)`` is zero: the fixed leg is a simple cash flow, whose amount compounds the rate.
+
+        # C++ parity: ``ZeroCouponInflationSwap::fixedLegBPS`` (zerocouponinflationswap.cpp:140-157).
+        """
+        self.calculate()
+        end_discount = self._end_discounts[0]
+        qassert.require(
+            end_discount is not None, "cannot calculate fixedLegBPS because end discount is not populated"
+        )
+        assert end_discount is not None
+        t = self._day_counter.year_fraction(self._start_date, self._maturity_date)
+        growth = power(1.0 + self._fixed_rate + BASIS_POINT, t) - power(1.0 + self._fixed_rate, t)
+        return self._payer[0] * end_discount * self._nominal * growth
+
     def fixed_leg_npv(self) -> float:
         self.calculate()
         qassert.require(self._leg_npv[0] is not None, "result not available")
@@ -297,16 +315,15 @@ class ZeroCouponInflationSwap(Swap):
         """``K`` such that NPV is zero for this instrument given current curves.
 
         # C++ parity: ``ZeroCouponInflationSwap::fairRate``
-        # (zerocouponinflationswap.cpp:118-138). Calls calculate() and then
-        # derives from the inflation cashflow's growth amount:
+        # (zerocouponinflationswap.cpp:118-138). Needs no pricing engine:
+        # it comes from the inflation cashflow's growth amount only,
         #   growth = inflation_cf.amount / nominal + 1.0
         #   fair_rate = growth^(1/T) - 1
         """
-        self.calculate()
         inflation_cf = self._legs[1][0]
         growth = inflation_cf.amount() / self._nominal + 1.0
         t = self._day_counter.year_fraction(self._start_date, self._maturity_date)
-        return math.pow(growth, 1.0 / t) - 1.0
+        return power(growth, divide(1.0, t)) - 1.0
 
 
 __all__ = [

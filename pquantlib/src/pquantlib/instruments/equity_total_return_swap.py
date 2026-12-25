@@ -29,7 +29,8 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.equity_cashflow import EquityCashFlow
 from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightLeg
-from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapType
+from pquantlib.math.ieee import divide
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.time_unit import TimeUnit
 
@@ -44,7 +45,6 @@ if TYPE_CHECKING:
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.schedule import Schedule
 
-_BASIS_POINT = 1.0e-4
 
 
 class EquityTotalReturnSwap(Swap):
@@ -276,9 +276,9 @@ class EquityTotalReturnSwap(Swap):
 
         C++ parity: equitytotalreturnswap.cpp:163-172.
         """
-        interest_leg_bps = self.leg_bps(1) / _BASIS_POINT
+        interest_leg_bps = self.leg_bps(1) / BASIS_POINT
         ex_margin_interest_leg_npv = self.interest_rate_leg_npv() - self.margin() * interest_leg_bps
-        return -(self.equity_leg_npv() + ex_margin_interest_leg_npv) / interest_leg_bps
+        return divide(-(self.equity_leg_npv() + ex_margin_interest_leg_npv), interest_leg_bps)
 
 
 __all__ = ["EquityTotalReturnSwap"]

@@ -6,19 +6,6 @@ The contract pays a *single* fixed cashflow ``N^FIX = N * [(1+R)^T - 1]``
 and a *single* floating cashflow that equals
 ``N * [prod_k (1 + tau_k * L_k) - 1]`` where ``L_k`` are IBOR fixings
 across the accrual sub-periods.
-
-The C++ class builds the floating side via ``MultipleResetsCoupon`` with
-the ``CompoundingMultipleResetsPricer``. Neither is yet ported (deferred
-to L3-D), so PQuantLib's port uses a custom ``CompoundedIborCashFlow``
-that walks the sub-period schedule with the index's forecast curve and
-computes the compound floating amount directly. This is sufficient for
-DiscountingSwapEngine pricing (the engine only reads ``.date()`` and
-``.amount()`` from each cashflow).
-
-C++ carve-outs deferred here:
-- ``MultipleResetsCoupon`` proper (full coupon-with-pricer with
-  separate fixing-end-dates etc.) — deferred to L3-D.
-- ``averagingMethod = Simple`` (we always compound).
 """
 
 from __future__ import annotations
@@ -26,77 +13,40 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
+from pquantlib.cashflows.multiple_resets_coupon import CompoundingMultipleResetsPricer, MultipleResetsCoupon
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.swap import Swap, SwapType
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.ieee import divide
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
-from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
-from pquantlib.time.schedule import Schedule
+from pquantlib.time.schedule import MakeSchedule
 from pquantlib.time.time_unit import TimeUnit
 
 
-class _CompoundedIborCashFlow(CashFlow):
-    """Single cashflow whose amount is the IBOR-compounded notional growth.
-
-    Approximates C++ ``MultipleResetsCoupon`` + ``CompoundingMultipleResetsPricer``
-    just enough for DiscountingSwapEngine pricing of a ZeroCouponSwap.
-
-    amount = nominal * (prod_k (1 + tau_k * L_k) - 1)
-    """
-
-    def __init__(
-        self,
-        payment_date: Date,
-        nominal: float,
-        accrual_start: Date,
-        accrual_end: Date,
-        index: IborIndexProtocol,
-    ) -> None:
-        super().__init__()
-        self._payment_date: Date = payment_date
-        self._nominal: float = nominal
-        self._index: IborIndexProtocol = index
-        # Build sub-period schedule from start to maturity at the index
-        # tenor (backward generation, like C++).
-        self._schedule: Schedule = Schedule.from_rule(
-            accrual_start,
-            accrual_end,
-            index.tenor(),
-            index.fixing_calendar(),
-            index.business_day_convention(),
-            index.business_day_convention(),
-            DateGeneration.Backward,
-            index.end_of_month(),
-        )
-
-    def date(self) -> Date:
-        return self._payment_date
-
-    def amount(self) -> float:
-        compound = 1.0
-        cal = self._index.fixing_calendar()
-        # Walk consecutive schedule pairs, fetching each fixing.
-        for i in range(len(self._schedule) - 1):
-            sub_start = self._schedule.date(i)
-            sub_end = self._schedule.date(i + 1)
-            tau = self._index.day_counter().year_fraction(sub_start, sub_end)
-            # Fixing is at fixing_days before the period start.
-            fix_date = cal.advance(
-                sub_start,
-                -self._index.fixing_days(),
-                TimeUnit.Days,
-                BusinessDayConvention.Preceding,
-                False,
-            )
-            rate = self._index.fixing(fix_date, True)
-            compound *= 1.0 + tau * rate
-        return self._nominal * (compound - 1.0)
+def _compounded_sub_periodic_coupon(
+    payment_date: Date, start_date: Date, maturity_date: Date, nominal: float, index: IborIndexProtocol
+) -> MultipleResetsCoupon:
+    """# C++ parity: ``compoundedSubPeriodicCoupon`` (zerocouponswap.cpp:30-48)."""
+    schedule = (
+        MakeSchedule()
+        .from_date(start_date)
+        .to(maturity_date)
+        .with_tenor(index.tenor())
+        .with_calendar(index.fixing_calendar())
+        .with_convention(index.business_day_convention())
+        .backwards()
+        .with_end_of_month(index.end_of_month())
+        .build()
+    )
+    coupon = MultipleResetsCoupon(payment_date, nominal, schedule, index.fixing_days(), index)
+    coupon.set_pricer(CompoundingMultipleResetsPricer())
+    return coupon
 
 
 class ZeroCouponSwap(Swap):
@@ -141,13 +91,8 @@ class ZeroCouponSwap(Swap):
             maturity_date, payment_delay, TimeUnit.Days, payment_convention, False
         )
 
-        # Floating leg: a single compounded-IBOR cashflow.
-        floating_cf = _CompoundedIborCashFlow(
-            self._payment_date,
-            base_nominal,
-            start_date,
-            maturity_date,
-            ibor_index,
+        floating_cf = _compounded_sub_periodic_coupon(
+            self._payment_date, start_date, maturity_date, base_nominal, ibor_index
         )
         self._legs[1] = [floating_cf]
         floating_cf.register_with(self)
@@ -226,7 +171,7 @@ class ZeroCouponSwap(Swap):
         # C++ parity: ``ZeroCouponSwap::fairFixedPayment`` (zerocouponswap.cpp:145-154).
         """
         scaling = -1.0 if self.payer(1) else 1.0
-        return self.floating_leg_npv() / (self.end_discounts(0) * scaling)
+        return divide(self.floating_leg_npv(), self.end_discounts(0) * scaling)
 
     def fair_fixed_rate(self, day_counter: DayCounter) -> float:
         """Implied compounded annual rate that makes the swap fair.

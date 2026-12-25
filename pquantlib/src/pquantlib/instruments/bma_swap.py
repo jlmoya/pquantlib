@@ -21,10 +21,9 @@ from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.indexes.ibor_index import IborIndex
-from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapType
+from pquantlib.math.ieee import divide
 from pquantlib.time.schedule import Schedule
-
-_BASIS_POINT = 1.0e-4
 
 
 class BMASwap(Swap):
@@ -148,14 +147,14 @@ class BMASwap(Swap):
 
     def fair_libor_fraction(self) -> float:
         """# C++ parity: ``BMASwap::fairLiborFraction`` (bmaswap.cpp:119-127)."""
-        spread_npv = (self._libor_spread / _BASIS_POINT) * self.libor_leg_bps()
+        spread_npv = (self._libor_spread / BASIS_POINT) * self.libor_leg_bps()
         pure_libor_npv = self.libor_leg_npv() - spread_npv
         qassert.require(pure_libor_npv != 0.0, "result not available (null libor NPV)")
         return -self._libor_fraction * (self.bma_leg_npv() + spread_npv) / pure_libor_npv
 
     def fair_libor_spread(self) -> float:
         """# C++ parity: ``BMASwap::fairLiborSpread`` (bmaswap.cpp:129-133)."""
-        return self._libor_spread - self.npv() / (self.libor_leg_bps() / _BASIS_POINT)
+        return self._libor_spread - divide(self.npv(), self.libor_leg_bps() / BASIS_POINT)
 
 
 __all__ = ["BMASwap"]

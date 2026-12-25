@@ -33,7 +33,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults, SwapType
-from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.pricingengines.pricing_engine import PricingEngineArguments, PricingEngineResults
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 
@@ -292,6 +292,9 @@ class FloatFloatSwap(Swap):
             for cf in leg:
                 cf.register_with(self)
 
+        self._fair_spread1: float | None = None
+        self._fair_spread2: float | None = None
+
     @staticmethod
     def _expand(v: float | Sequence[float], n: int, default: float) -> list[float]:
         """Normalize scalar or sequence → length-``n`` list."""
@@ -338,7 +341,46 @@ class FloatFloatSwap(Swap):
     def leg2(self) -> list[CashFlow]:
         return list(self._legs[1])
 
+    # --- results ----------------------------------------------------------
+
+    def fair_spread1(self) -> float:
+        """The spread of the first leg for which the NPV is zero, if all its spreads are equal.
+
+        # C++ parity: ``FloatFloatSwap::fairSpread1`` (floatfloatswap.cpp:527-531).
+        """
+        self.calculate()
+        qassert.require(self._fair_spread1 is not None, "fair spread 1 not available")
+        assert self._fair_spread1 is not None
+        return self._fair_spread1
+
+    def fair_spread2(self) -> float:
+        """# C++ parity: ``FloatFloatSwap::fairSpread2`` (floatfloatswap.cpp:533-537)."""
+        self.calculate()
+        qassert.require(self._fair_spread2 is not None, "fair spread 2 not available")
+        assert self._fair_spread2 is not None
+        return self._fair_spread2
+
     # --- Instrument interface -------------------------------------------
+
+    def setup_expired(self) -> None:
+        """# C++ parity: ``FloatFloatSwap::setupExpired`` (floatfloatswap.cpp:539-543)."""
+        super().setup_expired()
+        self._fair_spread1 = None
+        self._fair_spread2 = None
+
+    def fetch_results(self, results: PricingEngineResults) -> None:
+        """# C++ parity: ``FloatFloatSwap::fetchResults`` (floatfloatswap.cpp:545-571)."""
+        super().fetch_results(results)
+        if isinstance(results, FloatFloatSwapResults):
+            self._fair_spread1 = results.fair_spread1
+            self._fair_spread2 = results.fair_spread2
+        else:
+            self._fair_spread1 = None
+            self._fair_spread2 = None
+        if self._fair_spread1 is None:
+            self._fair_spread1 = self._fair_value(self._spread1[0], 0)
+        if self._fair_spread2 is None:
+            self._fair_spread2 = self._fair_value(self._spread2[0], 1)
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Populate engine arguments carrier with per-coupon dates + amounts.

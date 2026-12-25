@@ -2,10 +2,6 @@
 
 Reference values: ``migration-harness/references/cluster/l3c.json`` →
 ``zero_coupon_swap_5y``.
-
-ZeroCouponSwap uses an internal ``_CompoundedIborCashFlow`` placeholder
-that walks the index's sub-period schedule rather than building a full
-MultipleResetsCoupon — see ``zero_coupon_swap.py`` for the carve-out.
 """
 
 from __future__ import annotations
@@ -112,7 +108,7 @@ def test_zcs_inspectors() -> None:
     zcs, _ = _build_5y_zcs()
     assert zcs.swap_type() == SwapType.Payer
     assert zcs.base_nominal() == 1_000_000.0
-    # Fixed leg = single FixedRateCoupon; floating leg = single placeholder.
+    # Fixed leg = single FixedRateCoupon; floating leg = single compounded coupon.
     assert len(zcs.fixed_leg()) == 1
     assert len(zcs.floating_leg()) == 1
     # Payer convention: fixed paid, float received.

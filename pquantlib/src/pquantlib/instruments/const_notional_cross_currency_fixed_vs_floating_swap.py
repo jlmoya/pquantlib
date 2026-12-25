@@ -95,8 +95,6 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwapResults(
 class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySwap):
     """Cross-currency swap paying fixed in one currency against floating in another."""
 
-    _BASIS_POINT: float = 1.0e-4
-
     def __init__(
         self,
         swap_type: SwapType,
@@ -288,20 +286,11 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
             self._fair_fixed_rate = None
             self._fair_spread = None
 
-        npv = self._npv if self._npv is not None else 0.0
-        idx_fixed = 0 if self._swap_type == SwapType.Payer else 1
-        fixed_bps = self._leg_bps[idx_fixed]
-        if self._fair_fixed_rate is None and fixed_bps is not None:
-            self._fair_fixed_rate = self._fixed_rate - npv / (
-                fixed_bps / self._BASIS_POINT
-            )
-
-        idx_float = 1 if self._swap_type == SwapType.Payer else 0
-        float_bps = self._leg_bps[idx_float]
-        if self._fair_spread is None and float_bps is not None:
-            self._fair_spread = self._float_spread - npv / (
-                float_bps / self._BASIS_POINT
-            )
+        idx_fixed, idx_float = (0, 1) if self._swap_type == SwapType.Payer else (1, 0)
+        if self._fair_fixed_rate is None:
+            self._fair_fixed_rate = self._fair_value(self._fixed_rate, idx_fixed)
+        if self._fair_spread is None:
+            self._fair_spread = self._fair_value(self._float_spread, idx_float)
 
     def setup_expired(self) -> None:
         """# C++ parity: ``ConstNotionalCrossCurrencyFixedVsFloatingSwap::setupExpired``."""

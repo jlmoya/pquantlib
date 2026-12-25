@@ -86,8 +86,6 @@ class ConstNotionalCrossCurrencyBasisSwapResults(ConstNotionalCrossCurrencySwapR
 class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
     """Cross-currency basis swap — floating vs floating, notionals exchanged."""
 
-    _BASIS_POINT: float = 1.0e-4
-
     def __init__(
         self,
         pay_nominal: float,
@@ -325,15 +323,10 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._fair_pay_spread = None
             self._fair_rec_spread = None
 
-        npv = self._npv if self._npv is not None else 0.0
-        if self._fair_pay_spread is None and self._leg_bps[0] is not None:
-            self._fair_pay_spread = self._pay_spread - npv / (
-                self._leg_bps[0] / self._BASIS_POINT
-            )
-        if self._fair_rec_spread is None and self._leg_bps[1] is not None:
-            self._fair_rec_spread = self._rec_spread - npv / (
-                self._leg_bps[1] / self._BASIS_POINT
-            )
+        if self._fair_pay_spread is None:
+            self._fair_pay_spread = self._fair_value(self._pay_spread, 0)
+        if self._fair_rec_spread is None:
+            self._fair_rec_spread = self._fair_value(self._rec_spread, 1)
 
     def setup_expired(self) -> None:
         """# C++ parity: ``ConstNotionalCrossCurrencyBasisSwap::setupExpired``."""
