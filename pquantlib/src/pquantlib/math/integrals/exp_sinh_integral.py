@@ -1,103 +1,62 @@
-"""Exp-sinh (double-exponential) quadrature on a half-infinite interval.
+"""Exp-sinh quadrature for holomorphic integrands on a half-infinite interval.
 
 # C++ parity: ql/math/integrals/expsinhintegral.hpp (v1.43).
 
-# C++ parity divergence: the C++ class is a thin wrapper over
-# ``boost::math::quadrature::exp_sinh``. There is no boost in Python, and
-# ``scipy.integrate.quad`` is a different algorithm with different endpoint
-# and tail behaviour, so the DE rule itself is implemented here and
-# cross-validated against boost through the C++ probe.
+C++ wraps ``boost::math::quadrature::exp_sinh``. This module follows Boost's
+algorithm, with the same nodes and the same stopping rule, so that the value,
+the error estimate and the number of evaluations agree.
 
-The rule
---------
-
-For ``[a, +inf)`` the substitution is ``x = a + exp((pi/2) sinh t)``, with
-
-    dx/dt = (pi/2) cosh(t) exp((pi/2) sinh t)
-
-so ``int_a^inf f(x) dx = int_{-inf}^{inf} f(x(t)) w(t) dt`` with
-``w(t) = (pi/2) cosh(t) exp((pi/2) sinh t)``. The trapezoid rule in ``t``
-converges doubly exponentially; as ``t -> -inf`` the abscissa approaches
-``a`` from above (never reaching it, so an integrable singularity at ``a`` is
-sampled rather than hit), and as ``t -> +inf`` it runs off to infinity while
-the weight-times-integrand decays for any ``f`` that decays faster than
-``1/x``.
-
-``(-inf, b]`` is handled by the reflection ``x = b - exp((pi/2) sinh t)``,
-which is ``int_{-inf}^b f = int_0^inf f(b - y) dy``.
-
-Level ``k`` uses spacing ``h = 2^-k`` and reuses every point of level ``k-1``.
-Termination matches the documented boost contract: stop when the change
-between two successive levels is at most ``rel_tolerance`` times the L1 norm
-of the level's sum.
+As in Boost an upper limit of ``QL_MAX_REAL`` or more counts as infinite, and
+so does a lower limit of ``-QL_MAX_REAL`` or less. Finite and doubly infinite
+intervals are refused.
 """
+
+#  Copyright Nick Thompson, 2017
+#  The algorithm is Boost's boost/math/quadrature/detail/exp_sinh_detail.hpp.
+#  Use, modification and distribution are subject to the
+#  Boost Software License, Version 1.0. (See
+#  http://www.boost.org/LICENSE_1_0.txt)
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from functools import lru_cache
 from typing import Final
 
 from pquantlib import qassert
-from pquantlib.math.constants import M_PI_2, QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.constants import M_PI_2, QL_MAX_REAL
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 from pquantlib.math.integrals.tanh_sinh_integral import DEFAULT_REL_TOLERANCE
 
-# C++ ``Null<Size>()`` — ql/utilities/null.hpp yields
-# ``std::numeric_limits<int>::max()``.
+# C++ ``Null<Size>()``.
 _NULL_SIZE: Final[int] = 2147483647
 
-# exp(u) overflows above ~709.78 and underflows to zero below ~-745.13.
-_MAX_U: Final[float] = 700.0
-_MIN_U: Final[float] = -745.0
+_TWO_DIV_PI: Final[float] = 2.0 / math.pi
+# First node on the t axis; Boost's value for double precision.
+_T_MIN: Final[float] = -6.1640625
+# Boost has these rows as tables. They reach further to the right than the rows it computes on demand.
+_TABLE_ROWS: Final[int] = 8
+_T_MAX_TABLE: Final[float] = math.log(
+    2.0 * _TWO_DIV_PI * math.log(2.0 * _TWO_DIV_PI * math.sqrt(QL_MAX_REAL))
+)
 
 
-def _de_level_sum(
-    f: Callable[[float], float],
-    bound: float,
-    sign: float,
-    h: float,
-    *,
-    only_odd: bool,
-) -> tuple[float, float]:
-    """Accumulate ``(sum w f, sum w |f|)`` over the exp-sinh nodes at spacing ``h``.
-
-    The abscissa is ``bound + sign * exp((pi/2) sinh t)``: ``sign = +1`` for
-    ``[bound, +inf)``, ``sign = -1`` for ``(-inf, bound]``. ``only_odd``
-    restricts the walk to the odd multiples of ``h`` a refinement adds.
-    """
-    total = 0.0
-    l1 = 0.0
-
-    if not only_odd:
-        # t = 0: u = 0, x = bound + sign, weight (pi/2).
-        y = f(bound + sign)
-        total += M_PI_2 * y
-        l1 += M_PI_2 * abs(y)
-
-    step = 2 if only_odd else 1
-
-    for direction in (1.0, -1.0):
-        j = 1
-        while True:
-            t = direction * j * h
-            sinh_t = math.sinh(t)
-            u = M_PI_2 * sinh_t
-            if u > _MAX_U or u < _MIN_U:
-                break
-            ex = math.exp(u)
-            w = M_PI_2 * math.cosh(t) * ex
-            if w == 0.0 or math.isinf(w):
-                break
-            y = f(bound + sign * ex)
-            term = w * y
-            total += term
-            l1 += w * abs(y)
-            if abs(t) > 1.0 and abs(term) <= QL_EPSILON * abs(total):
-                break
-            j += step
-
-    return total, l1
+@lru_cache(maxsize=32)
+def _row(row: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """The abscissas and weights that a level adds to the levels before it."""
+    h = 1.0 / (1 << row)
+    t_max = _T_MAX_TABLE if row < _TABLE_ROWS else _T_MIN + 12.0
+    stride = 1 if row == 0 else 2
+    offset = 0 if row == 0 else 1
+    abscissas: list[float] = []
+    weights: list[float] = []
+    t = _T_MIN
+    while t + stride * h < t_max:
+        t = _T_MIN + (stride * len(abscissas) + offset) * h
+        x = math.exp(M_PI_2 * math.sinh(t))
+        abscissas.append(x)
+        weights.append(math.cosh(t) * M_PI_2 * x)
+    return tuple(abscissas), tuple(weights)
 
 
 class ExpSinhIntegral(Integrator):
@@ -105,9 +64,8 @@ class ExpSinhIntegral(Integrator):
 
     # C++ parity: expsinhintegral.hpp:39-83.
 
-    :param rel_tolerance: stop once the level-to-level change is within this
-        fraction of the L1 norm of the sum.
-    :param max_refinements: cap on halvings of the ``t`` spacing.
+    :param rel_tolerance: compared with the error estimate relative to the L1 norm of the integral.
+    :param max_refinements: number of the last level.
     """
 
     __slots__ = ("_max_refinements", "_rel_tolerance")
@@ -117,7 +75,6 @@ class ExpSinhIntegral(Integrator):
         rel_tolerance: float = DEFAULT_REL_TOLERANCE,
         max_refinements: int = 9,
     ) -> None:
-        # C++ parity: Integrator(QL_MAX_REAL, Null<Size>()).
         super().__init__(QL_MAX_REAL, _NULL_SIZE)
         self._rel_tolerance: float = rel_tolerance
         self._max_refinements: int = max_refinements
@@ -129,53 +86,109 @@ class ExpSinhIntegral(Integrator):
     def integrate(self, f: RealFunction) -> float:
         """``int_0^inf f(x) dx``.
 
-        # C++ parity: expsinhintegral.hpp:53-63 — the extra non-virtual
-        # overload for the half-infinite interval ``[0, inf)``. It resets the
-        # evaluation counter itself, because ``Integrator::operator()`` (which
-        # normally does that) is bypassed.
+        # C++ parity: expsinhintegral.hpp:53-63.
         """
         self._set_number_of_evaluations(0)
-        return self._de(f, 0.0, 1.0)
+        qassert.require(
+            abs(self._rel_tolerance) <= 1.0,
+            f"The tolerance provided ({self._rel_tolerance}) is unusually large",
+        )
+        return self._half_line(f)
 
     def _integrate(self, f: RealFunction, a: float, b: float) -> float:
-        # C++ parity: expsinhintegral.hpp:66-78. boost requires exactly one
-        # infinite bound; QuantLib passes a and b straight through.
-        a_inf = math.isinf(a)
-        b_inf = math.isinf(b)
+        # C++ parity: expsinhintegral.hpp:66-78 and boost's exp_sinh.hpp.
         qassert.require(
-            a_inf != b_inf,
-            "exactly one of the integration bounds must be infinite "
-            "for the exp-sinh quadrature",
+            not math.isnan(a) and not math.isnan(b), "NaN supplied as one limit of integration"
         )
-        if b_inf:
-            return self._de(f, a, 1.0)
-        return self._de(f, b, -1.0)
+        infinite_below = a <= -QL_MAX_REAL
+        infinite_above = b >= QL_MAX_REAL
+        qassert.require(
+            infinite_below != infinite_above,
+            "exactly one limit must be infinite: exp_sinh is for half infinite integrals",
+        )
+        if infinite_below:
+            return self._half_line(lambda t: f(b - t))
+        return self._half_line(f if a == 0.0 else lambda t: f(t + a))
 
-    def _de(self, f: RealFunction, bound: float, sign: float) -> float:
-        """Run the exp-sinh level refinement anchored at ``bound``."""
+    def _half_line(self, f: RealFunction) -> float:  # noqa: PLR0915  (one function in boost, too)
+        """# C++ parity: boost's ``exp_sinh_detail::integrate``."""
+        evaluations = 0
+        min_abscissa = 0.0
+        max_abscissa = QL_MAX_REAL
 
-        def counted(x: float) -> float:
-            self._increase_number_of_evaluations(1)
-            return f(x)
-
-        h = 1.0
-        s, l1 = _de_level_sum(counted, bound, sign, h, only_odd=False)
-        prev = h * s
-
-        error = QL_MAX_REAL
-        for _ in range(self._max_refinements):
-            h *= 0.5
-            ds, dl1 = _de_level_sum(counted, bound, sign, h, only_odd=True)
-            s += ds
-            l1 += dl1
-            current = h * s
-            error = abs(current - prev)
-            prev = current
-            if error <= self._rel_tolerance * abs(h * l1):
+        # two first estimates of the integral
+        i0 = l1_i0 = 0.0
+        for x, w in zip(*_row(0), strict=True):
+            y = f(x)
+            evaluations += 1
+            last = i0
+            i0 += y * w
+            l1_i0 += abs(y) * w
+            if last == i0 and i0 != 0.0:
+                max_abscissa = x
                 break
 
+        xs, ws = _row(1)
+        i1, l1_i1 = i0, l1_i0
+        have_first = False
+        first = 0
+        for i, (x, w) in enumerate(zip(xs, ws, strict=True)):
+            if not x < max_abscissa:
+                break
+            y = f(x)
+            evaluations += 1
+            last = i1
+            i1 += y * w
+            l1_i1 += abs(y) * w
+            if not have_first and last == i1:
+                # the sum did not change: leave out the nodes on the left from now on
+                if i < len(xs) - 1 and xs[i + 1] > max_abscissa:
+                    have_first = True
+                else:
+                    min_abscissa = x
+                    first = i
+            else:
+                have_first = True
+
+        if i0 == 0.0:
+            # nothing found yet, look everywhere once more
+            min_abscissa = 0.0
+            max_abscissa = QL_MAX_REAL
+
+        i1 *= 0.5
+        l1_i1 *= 0.5
+        error = abs(i0 - i1)
+
+        for row in range(2, max(_TABLE_ROWS, self._max_refinements + 1)):
+            i0 = i1
+            i1 = 0.5 * i0
+            l1_i1 = 0.5 * l1_i1
+            xs, ws = _row(row)
+            first = 0 if first == 0 else 2 * first - 1
+            j = first
+            while xs[j] < min_abscissa:
+                j += 1
+            total = abs_total = 0.0
+            while j < len(xs) and xs[j] < max_abscissa:
+                y = f(xs[j])
+                evaluations += 1
+                total += y * ws[j]
+                abs_total += abs(y) * ws[j]
+                j += 1
+            h = 1.0 / (1 << row)
+            i1 += total * h
+            l1_i1 += abs_total * h
+            error = abs(i0 - i1)
+            qassert.require(
+                math.isfinite(l1_i1),
+                f"The exp_sinh quadrature evaluated your function at a singular point and returned {l1_i1}",
+            )
+            if error <= self._rel_tolerance * l1_i1:
+                break
+
+        self._increase_number_of_evaluations(evaluations)
         self._set_absolute_error(error)
-        return prev
+        return i1
 
 
 __all__ = ["ExpSinhIntegral"]
