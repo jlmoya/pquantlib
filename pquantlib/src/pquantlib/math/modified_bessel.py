@@ -22,6 +22,22 @@ _EPSILON: Final[float] = 2.220446049250313e-16
 _LARGE_X: Final[float] = 13.0
 
 
+def _exp(x: float) -> float:
+    """``std::exp``: infinity instead of an OverflowError."""
+    try:
+        return math.exp(x)
+    except OverflowError:
+        return math.inf
+
+
+def _complex_exp(x: complex) -> complex:
+    try:
+        return cmath.exp(x)
+    except OverflowError:
+        # a product of infinity and zero is NaN, so a zero imaginary part stays as it is
+        return complex(math.inf * math.cos(x.imag), math.inf * math.sin(x.imag) if x.imag else x.imag)
+
+
 @lru_cache(maxsize=256)
 def _gamma(nu: float) -> float:
     return GammaFunction.value(1.0 + nu)
@@ -57,18 +73,18 @@ def _i_real(nu: float, x: float, weighted: bool) -> float:
         if x == 0.0 and nu < 0.0:
             return math.copysign(math.inf, _gamma(nu))
         total = _series(nu, x, (0.5 * x) ** nu / _gamma(nu))
-        return total * math.exp(-x) if weighted else total
+        return total * _exp(-x) if weighted else total
     da_k = s1 = 1.0
     for eight_k, na_k in _large_x_terms(nu):
         da_k *= eight_k * x
         s1 += na_k / da_k
-    return 1.0 / math.sqrt(2 * math.pi * x) * (s1 if weighted else math.exp(x) * s1)
+    return 1.0 / math.sqrt(2 * math.pi * x) * (s1 if weighted else _exp(x) * s1)
 
 
 def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
     if abs(x) < _LARGE_X:
         total = _series(nu, x, (0.5 * x) ** nu / _gamma(nu))
-        return total * cmath.exp(-x) if weighted else total
+        return total * _complex_exp(-x) if weighted else total
     da_k = s1 = s2 = 1.0 + 0.0j
     sign = 1.0
     for eight_k, na_k in _large_x_terms(nu):
@@ -77,8 +93,8 @@ def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
         a_k = na_k / da_k
         s1 += a_k
         s2 += sign * a_k
-    weight1 = 1.0 if weighted else cmath.exp(x)
-    weight2 = cmath.exp(-2.0 * x if weighted else -x)
+    weight1 = 1.0 if weighted else _complex_exp(x)
+    weight2 = _complex_exp(-2.0 * x if weighted else -x)
     return (
         1.0 / cmath.sqrt(2 * math.pi * x)
         * (weight1 * s1 + 1j * cmath.exp(1j * nu * math.pi) * weight2 * s2)
