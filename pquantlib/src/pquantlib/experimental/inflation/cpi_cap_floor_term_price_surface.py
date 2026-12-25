@@ -32,7 +32,9 @@ from pquantlib.indexes.inflation.inflation_index import (
     ZeroInflationIndex,
     inflation_year_fraction,
 )
+from pquantlib.math import ieee
 from pquantlib.math.matrix import Matrix
+from pquantlib.termstructures.inflation.zero_inflation_term_structure import ZeroInflationTermStructure
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -134,7 +136,7 @@ class CPICapFloorTermPriceSurface(TermStructure):
                 if i > 0:
                     qassert.require(
                         self._c_price[i, j] <= self._c_price[i - 1, j],
-                        "non-decreasing cap prices",
+                        f"non-decreasing cap prices: {self._c_price[i, j]:g} then {self._c_price[i - 1, j]:g}",
                     )
 
         # Combined strike set: all floor strikes, then non-overlapping caps.
@@ -159,6 +161,12 @@ class CPICapFloorTermPriceSurface(TermStructure):
 
     def frequency(self) -> Frequency:
         return self._zii.frequency()
+
+    def base_date(self) -> Date:
+        """Base date of the curve of the index."""
+        curve = self._zii.zero_inflation_term_structure()
+        assert isinstance(curve, ZeroInflationTermStructure)
+        return curve.base_date()
 
     def base_rate(self) -> float:
         return self._base_rate
@@ -227,7 +235,7 @@ class CPICapFloorTermPriceSurface(TermStructure):
             self.reference_date() - self._observation_lag,
             maturity - self._observation_lag,
         )
-        return (f1 / f0) ** (1.0 / t) - 1.0 if t > 0.0 else self._base_rate
+        return ieee.power(ieee.divide(f1, f0), 1.0 / t) - 1.0 if t > 0.0 else self._base_rate
 
     def cpi_option_date_from_tenor(self, p: Period) -> Date:
         # # C++ parity: cpicapfloortermpricesurface.cpp:124-127.

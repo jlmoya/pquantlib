@@ -16,6 +16,7 @@ matching the canonical C++ usage ``<Bicubic, Linear>``.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -31,6 +32,7 @@ from pquantlib.experimental.inflation.yoy_cap_floor_term_price_surface import (
 )
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex, inflation_period
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -142,6 +144,11 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
 
     # ----- lazy-object-style calculation ----------------------------------
 
+    def update(self) -> None:
+        # C++ parity: ``update`` only passes the message on; the surface stays
+        # on the reference date of its construction.
+        self.notify_observers()
+
     def _perform_calculations(self) -> None:
         self._intersect()
         self._calculate_yoy_term_structure()
@@ -197,12 +204,15 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                         _t, k, allow_extrapolation=True
                     )
 
-                k_i = solver.solve(objective, solver_tol, guess, lo, hi)
+                failed = f"cap/floor intersection finding failed at t = {t:g}, error msg: "
+                try:
+                    k_i = solver.solve(objective, solver_tol, guess, lo, hi)
+                except Exception as e:
+                    qassert.fail(f"{failed}{e}")
                 if k_i <= tmp_min:
                     if t > max_extrapolation_maturity:
                         qassert.fail(
-                            f"cap/floor intersection finding failed at t = {t:g}: "
-                            f"intersection below arbitrage-free lower bound {tmp_min:g}"
+                            f"{failed}intersection value is below the arbitrage free lower bound {tmp_min:g}"
                         )
                 else:
                     tmp_swap_maturities.append(t)
@@ -210,8 +220,8 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                     valid_maturity[i] = True
             elif t > max_extrapolation_maturity:
                 qassert.fail(
-                    f"cap/floor intersection finding failed at t = {t:g}: "
-                    f"no intersection found inside the admissible range"
+                    f"cap/floor intersection finding failed at t = {t:g}, "
+                    f"error msg: no interection found inside the admissible range"
                 )
 
         # assemble the ATM swap (time,rate) and (date,rate) pairs
@@ -279,7 +289,7 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
         # C++ parity: the floor/cap loops in intersect() that set
         # ``tmpMin/MaxSwapRateIntersection`` (yoycapfloortermpricesurface.hpp:391-409).
         """
-        num_years = round(t)
+        num_years = _lround(t)
         sum_discount = 0.0
         for jj in range(num_years):
             sum_discount += self._nominal_ts.discount(jj + 1.0)
@@ -287,10 +297,10 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
         tmp_max = 1.0e10
         for k in self._f_strikes:
             price = floor(t, k, allow_extrapolation=True)
-            tmp_min = max(tmp_min, k - price / (sum_discount * 10000))
+            tmp_min = max(tmp_min, k - ieee.divide(price, sum_discount * 10000))
         for k in self._c_strikes:
             price = cap(t, k, allow_extrapolation=True)
-            tmp_max = min(tmp_max, k + price / (sum_discount * 10000))
+            tmp_max = min(tmp_max, k + ieee.divide(price, sum_discount * 10000))
         return tmp_min, tmp_max
 
     def _bracket_intersection(
@@ -339,7 +349,7 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
 
     def _calculate_yoy_term_structure(self) -> None:
         # # C++ parity: calculateYoYTermStructure (yoycapfloortermpricesurface.hpp:521-570).
-        n_years = round(
+        n_years = _lround(
             self.time_from_reference(self.reference_date() + self._cf_maturities[-1])
         )
         ref = self._nominal_ts.reference_date()
@@ -377,3 +387,16 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
         )
         curve.recalculate()
         self._yoy = curve
+
+        for i, helper in enumerate(helpers):
+            original = self.atm_yoy_swap_rate(Period(i + 1, TimeUnit.Years))
+            implied = helper.implied_quote()
+            qassert.require(
+                abs(implied - original) < 1e-5,
+                f"could not reprice helper {i}, data {original:g}, implied quote {implied:g}",
+            )
+
+
+def _lround(t: float) -> int:
+    """Nearest integer, halves away from zero."""
+    return int(math.copysign(math.floor(abs(t) + 0.5), t))
