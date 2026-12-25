@@ -34,6 +34,7 @@ from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.instruments.equity_total_return_swap import EquityTotalReturnSwap
 from pquantlib.instruments.swap import SwapType
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -82,6 +83,7 @@ def _schedule() -> Schedule:
 
 @pytest.fixture
 def market() -> tuple[EquityIndex, Euribor, Estr, DiscountingSwapEngine]:
+    ObservableSettings().evaluation_date = _TODAY  # as the probe does
     IndexManager().clear_histories()
     forecast = _flat(0.035)
     equity_index = EquityIndex(
