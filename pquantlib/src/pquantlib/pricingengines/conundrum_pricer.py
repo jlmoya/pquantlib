@@ -221,7 +221,7 @@ class GFunctionExactYield(GFunction):
         swap = swap_index.underlying_swap(coupon.fixing_date())
         schedule = swap.fixed_schedule()
         rate_curve = swap_index.forwarding_term_structure()
-        qassert.require(rate_curve is not None, "no forwarding term structure set")
+        qassert.require(rate_curve is not None, "empty Handle cannot be dereferenced")
         assert rate_curve is not None
         dc = swap_index.day_counter()
 
@@ -369,7 +369,7 @@ class GFunctionWithShifts(GFunction):
 
         schedule = swap.fixed_schedule()
         rate_curve = swap_index.forwarding_term_structure()
-        qassert.require(rate_curve is not None, "no forwarding term structure set")
+        qassert.require(rate_curve is not None, "empty Handle cannot be dereferenced")
         assert rate_curve is not None
         dc = swap_index.day_counter()
 

@@ -235,6 +235,9 @@ class MCLongstaffSchwartzEngine(
         assert self._mc_model is not None
         accumulator = self._mc_model.sample_accumulator()
         self._results.value = accumulator.mean()
+        self._results.additional_results["exerciseProbability"] = (
+            self._cached_lsm_pricer.exercise_probability()
+        )
         # C++ parity: ``if constexpr (RNG::allowsErrorEstimate)``
         # (mclongstaffschwartzengine.hpp:206-209).
         if self._rng_traits.allows_error_estimate:
@@ -284,7 +287,7 @@ class MCLongstaffSchwartzEngine(
         """
         qassert.require(
             self._cached_lsm_pricer is not None,
-            "path pricer unknown — call calculate() first",
+            "path pricer unknown",
         )
         assert self._cached_lsm_pricer is not None
         return self._cached_lsm_pricer
@@ -296,9 +299,7 @@ class MCLongstaffSchwartzEngine(
 
         # C++ parity: surfaced by C++ via
         # ``results_.additionalResults["exerciseProbability"]``
-        # (mclongstaffschwartzengine.hpp:204-205). We expose it as a
-        # typed engine method so consumers don't have to fish in
-        # ``additional_results``.
+        # (mclongstaffschwartzengine.hpp:204-205) only.
 
         Returns the post-pricing exercise probability tracked by the
         LSM pricer. Raises if ``calculate()`` hasn't run yet.

@@ -82,7 +82,7 @@ class YoYInflationCapFloorEngine(
         return self._index
 
     def volatility(self) -> YoYOptionletVolatilitySurface:
-        qassert.require(self._volatility is not None, "volatility surface not set")
+        qassert.require(self._volatility is not None, "empty Handle cannot be dereferenced")
         assert self._volatility is not None
         return self._volatility
 

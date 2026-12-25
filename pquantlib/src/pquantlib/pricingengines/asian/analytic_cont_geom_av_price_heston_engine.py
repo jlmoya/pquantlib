@@ -206,7 +206,7 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
             total += weight * val
         return total
 
-    def calculate(self) -> None:
+    def calculate(self) -> None:  # noqa: PLR0915 (faithful C++ port; one long method)
         args = self._arguments
         results = self._results
         qassert.require(
@@ -279,8 +279,11 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
         results.additional_results["s0"] = self._s0.value()
         results.additional_results["strike"] = strike
         results.additional_results["expiryTime"] = expiry_time
+        results.additional_results["exercise"] = exercise_date
         results.additional_results["term1"] = term1
         results.additional_results["term2"] = term2
+        results.additional_results["xiRightLimit"] = self._xi_right_limit
+        results.additional_results["summationCutoff"] = self._summation_cutoff
         results.additional_results["a1"] = self._a1
         results.additional_results["a2"] = self._a2
         results.additional_results["a3"] = self._a3

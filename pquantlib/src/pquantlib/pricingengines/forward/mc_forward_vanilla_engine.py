@@ -54,7 +54,6 @@ from __future__ import annotations
 from abc import abstractmethod
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.forward_vanilla_option import ForwardOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
@@ -264,10 +263,7 @@ class MCForwardVanillaEngine[PathT](
             "engine returns an inconsistent result type",
         )
         assert isinstance(control_results, OneAssetOptionResults)
-        value = control_results.value
-        if value is None:
-            raise LibraryException("control engine did not produce a value")
-        return value
+        return control_results.value
 
     # --- helpers ------------------------------------------------------------
 
