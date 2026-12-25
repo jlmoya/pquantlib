@@ -27,6 +27,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.array import total
+from pquantlib.math.matrixutilities.svd import SVD
 from pquantlib.math.statistics.sequence_statistics import SequenceStatistics
 from pquantlib.models.marketmodels.discounter import MarketModelDiscounter
 from pquantlib.models.marketmodels.utilities import is_in_subset
@@ -244,7 +246,7 @@ def generic_longstaff_schwartz_regression(
                 c_mat[ell][k] = value
 
         # 2) least-squares regression (SVD solve, as in C++ SVD(C).solveFor)
-        alphas = np.linalg.lstsq(c_mat, target, rcond=None)[0]
+        alphas = SVD(c_mat).solve_for(target)
         basis_coefficients[i - 1] = alphas.tolist()
 
         # 3) divide paths into exercise / non-exercise domains
@@ -252,9 +254,9 @@ def generic_longstaff_schwartz_regression(
             if d.is_valid:
                 exercise_value = d.exercise_value
                 continuation_value = d.cumulated_cash_flows
-                estimated_continuation_value = (
-                    float(np.dot(np.asarray(d.values), alphas)) + d.control_value
-                )
+                estimated_continuation_value = d.control_value
+                for value, alpha in zip(d.values, alphas.tolist(), strict=True):
+                    estimated_continuation_value += value * alpha
                 chosen = (
                     exercise_value
                     if estimated_continuation_value <= exercise_value
@@ -263,5 +265,5 @@ def generic_longstaff_schwartz_regression(
                 simulation_data[i - 1][j].cumulated_cash_flows += chosen
 
     estimate = [d.cumulated_cash_flows for d in simulation_data[0]]
-    biased_estimate = sum(estimate) / len(estimate) if estimate else 0.0
+    biased_estimate = total(estimate) / len(estimate) if estimate else 0.0
     return basis_coefficients, biased_estimate

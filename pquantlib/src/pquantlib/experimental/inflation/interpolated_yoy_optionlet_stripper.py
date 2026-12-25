@@ -95,7 +95,6 @@ class _ObjectiveFunction:
         self._lag = surf.observation_lag()
 
         n = floor(0.5 + surf.time_from_reference(surf.min_maturity()))
-        qassert.require(n > 0, f"first maturity in price surface not > 0: {n}")
         self._capfloor = make_yoy_inflation_cap_floor(
             cf_type,
             an_index,
@@ -115,6 +114,7 @@ class _ObjectiveFunction:
             surf.day_counter().year_fraction(surf.reference_date(), self._dvec[0]),
             surf.day_counter().year_fraction(surf.reference_date(), self._dvec[1]),
         ]
+        qassert.require(n > 0, f"first maturity in price surface not > 0: {n}")
         self._capfloor.set_pricing_engine(self._pricer)
 
     def __call__(self, guess: float) -> float:
@@ -190,7 +190,7 @@ class InterpolatedYoYOptionletStripper(YoYOptionletStripper):
         # "fake" Generic YoY index carrying the right lag/frequency.
         an_index = YYGenericCPI(
             self._frequency, False, self._lag, Currency(),
-            ts=surface.yoy_index().yoy_inflation_term_structure(),
+            ts=surface.yoy_ts(),
         )
 
         self._vol_curves = []
@@ -208,13 +208,16 @@ class InterpolatedYoYOptionletStripper(YoYOptionletStripper):
                 if use_type == YoYInflationCapFloorType.Cap
                 else surface.floor_price(tp_min, strike)
             )
-            found = solver.solve(
-                _ObjectiveFunction(
-                    use_type, slope, strike, an_index, surface,
-                    pricer, price_to_match,
-                ),
-                solver_tol, guess, lo, hi,
-            )
+            try:
+                found = solver.solve(
+                    _ObjectiveFunction(
+                        use_type, slope, strike, an_index, surface,
+                        pricer, price_to_match,
+                    ),
+                    solver_tol, guess, lo, hi,
+                )
+            except Exception as e:
+                qassert.fail(f"failed to find solution here because: {e}")
 
             # 2. create helpers for every maturity at this strike.
             notional = 10000.0

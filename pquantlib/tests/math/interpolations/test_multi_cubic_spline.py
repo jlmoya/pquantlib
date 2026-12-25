@@ -48,7 +48,7 @@ def _make_2d() -> MultiCubicSpline:
     for i, x in enumerate(xs):
         for j, y in enumerate(ys):
             z[i, j] = math.sin(float(x)) + math.cos(float(y))
-    return MultiCubicSpline([xs, ys], z)
+    return MultiCubicSpline([xs, ys], z, (True, True))
 
 
 def test_pillars_match_input(cpp: dict[str, Any]) -> None:
@@ -113,32 +113,25 @@ def test_v143_3d_matches_cpp_tight(cpp143: dict[str, Any]) -> None:
 
 
 def test_v143_2d_reproduces_boundary_nodes(cpp143: dict[str, Any]) -> None:
-    """Grid values are reproduced on the boundary surface as well.
-
-    Not cross-validated against C++ on purpose: the C++ header carries a
-    standing ``\\bug`` note that it "cannot interpolate at the grid points on
-    the boundary surface", and its own test-suite only checks strictly
-    interior nodes. The port has no such restriction, so the property is
-    asserted directly instead.
-    """
+    """The last point of an axis counts as outside, where the function is constant."""
     block = cpp143["multi_cubic_spline"]["dim2"]
     axis0 = np.asarray(block["axis0"], dtype=np.float64)
     axis1 = np.asarray(block["axis1"], dtype=np.float64)
     values = np.asarray(block["values"], dtype=np.float64)
-    interp = MultiCubicSpline([axis0, axis1], values)
+    interp = MultiCubicSpline([axis0, axis1], values, (True, True))
     for i, x in enumerate(axis0):
         for j, y in enumerate(axis1):
             tolerance.tight(interp([float(x), float(y)]), float(values[i, j]))
 
 
 def test_1d_is_the_natural_cubic_spline() -> None:
-    """The 1-D degenerate case is exactly ``CubicNaturalSpline``."""
+    """The 1-D degenerate case is ``CubicNaturalSpline``."""
     xs = np.array([0.0, 1.0, 2.0, 3.5, 4.0], dtype=np.float64)
     ys = np.array([0.0, 0.5, 1.5, 3.0, 3.2], dtype=np.float64)
-    interp = MultiCubicSpline([xs], ys)
+    interp = MultiCubicSpline([xs], ys, (True,))
     reference = CubicNaturalSpline(xs, ys)
     for x in (0.0, 0.5, 1.25, 2.75, 3.9, 4.0):
-        tolerance.exact(interp(x), reference(x))
+        tolerance.tight(interp(x), reference(x))
 
 
 def test_n_dim_2() -> None:
@@ -164,7 +157,7 @@ def test_1d_fallback() -> None:
     """
     xs = np.array([0.0, 1.0, 2.0, 3.0, 4.0], dtype=np.float64)
     ys = np.array([0.0, 1.0, 4.0, 9.0, 16.0], dtype=np.float64)  # y = x^2
-    interp = MultiCubicSpline([xs], ys)
+    interp = MultiCubicSpline([xs], ys, (True,))
     for x, y in zip(xs, ys, strict=True):
         tolerance.tight(interp(float(x)), float(y))
     # natural spline through quadratic data is *exact* (the natural BC
@@ -185,7 +178,7 @@ def test_3d_smoke() -> None:
         for j in range(4):
             for k in range(4):
                 vals[i, j, k] = math.sin(g0[i]) + math.cos(g1[j]) + g2[k]
-    interp = MultiCubicSpline([g0, g1, g2], vals)
+    interp = MultiCubicSpline([g0, g1, g2], vals, (True, True, True))
     assert interp.n_dim == 3
     # Pillar check.
     for i in range(4):

@@ -9,6 +9,8 @@ One product per strike. At step ``i`` product ``i`` pays
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -71,6 +73,4 @@ class MultiStepForwards(MultiProductMultiStep):
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepForwards(
-            self._rate_times, self._accruals, self._payment_times, self._strikes
-        )
+        return copy.deepcopy(self)

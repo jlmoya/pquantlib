@@ -68,14 +68,6 @@ C++ overload                                          Python call
 Passing ``mean_r2`` with an ``initial_guess`` centers ``r2`` first, which is
 exactly what the C++ overloads that take both do (garch.cpp:512-523,
 :544-556).
-
-``autocovariances``
--------------------
-``ql/math/autocovariance.hpp`` has no pquantlib module yet, so the two
-functions ``calibrate_r2`` needs are ported here as module-private helpers
-(:func:`_double_ft`, :func:`_autocovariances`) on top of the already-ported
-:class:`~pquantlib.math.fast_fourier_transform.FastFourierTransform`. If
-that header is ported later these should be deleted in favour of it.
 """
 
 from __future__ import annotations
@@ -89,8 +81,8 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.autocovariance import autocovariances
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
-from pquantlib.math.fast_fourier_transform import FastFourierTransform
 from pquantlib.math.optimization.constraint import Constraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
@@ -138,47 +130,6 @@ class Garch11CalibrationResult(NamedTuple):
     alpha: float
     beta: float
     omega: float
-
-
-# --- ql/math/autocovariance.hpp (ported here; see the module docstring) ------
-
-
-def _double_ft(data: Sequence[float]) -> list[complex]:
-    """``input -> FFT -> |.|^2 -> FFT``.
-
-    # C++ parity: ``detail::double_ft`` (ql/math/autocovariance.hpp:40-57).
-
-    The order is ``min_order(n) + 1``, i.e. the transform is over at least
-    twice as many points as there are data — that zero padding is what makes
-    the circular convolution the FFT computes agree with the linear one.
-    """
-    order = FastFourierTransform.min_order(len(data)) + 1
-    fft = FastFourierTransform(order)
-    ft = fft.transform(data)
-    # C++ ``std::norm``: for finite arguments, re*re + im*im — NOT abs(z)**2,
-    # which would round twice.
-    tmp = [z.real * z.real + z.imag * z.imag for z in ft]
-    return fft.transform(tmp)
-
-
-def _autocovariances(data: Sequence[float], max_lag: int) -> list[float]:
-    """Unbiased auto-covariances of already-centered ``data``, lags ``0..max_lag``.
-
-    # C++ parity: ``autocovariances(begin, end, out, maxLag)``
-    # (ql/math/autocovariance.hpp:96-110) — the overload that does NOT remove
-    # the mean. The divisor decreases by one per lag (``w2 -= 1.0``), which is
-    # what makes the estimator unbiased.
-    """
-    n_data = len(data)
-    qassert.require(max_lag < n_data, "number of covariances must be less than data size")
-    ft = _double_ft(data)
-    w1 = 1.0 / float(len(ft))
-    w2 = float(n_data)
-    out: list[float] = []
-    for k in range(max_lag + 1):
-        out.append(ft[k].real * w1 / w2)
-        w2 -= 1.0
-    return out
 
 
 # --- garch.cpp anonymous namespace ------------------------------------------
@@ -623,7 +574,7 @@ def _calibrate_r2_from_mode(
     # C++ parity: garch.cpp:415-422.
     max_lag = int(math.sqrt(data_size))
     tmp = [x - mean_r2 for x in r2]
-    acf = _autocovariances(tmp, max_lag)
+    acf = autocovariances(tmp, max_lag)
     qassert.require(acf[0] > 0, "Data series is constant")
 
     cost = _Garch11CostFunction(r2)

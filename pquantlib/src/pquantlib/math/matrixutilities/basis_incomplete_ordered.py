@@ -23,6 +23,7 @@ import math
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.array import dot_product
 from pquantlib.math.matrix import Matrix
 
 
@@ -53,11 +54,11 @@ class BasisIncompleteOrdered:
             return False
 
         for current_basi in self._current_basis:
-            inner_prod = float(np.dot(new_vector, current_basi))
+            inner_prod = dot_product(new_vector, current_basi)
             for k in range(self._euclidean_dimension):
                 new_vector[k] -= inner_prod * current_basi[k]
 
-        norm = math.sqrt(float(np.dot(new_vector, new_vector)))
+        norm = math.sqrt(dot_product(new_vector, new_vector))
         if norm < 1e-12:  # maybe this should be a tolerance
             return False
 
@@ -125,11 +126,11 @@ class OrthogonalProjections:
                     if k != j and self._valid_vectors[k]:
                         for ll in range(k):
                             if self._valid_vectors[ll] and ll != j:
-                                dot = float(np.dot(ortho[k], ortho[ll]))
+                                dot = dot_product(ortho[k], ortho[ll])
                                 for nn in range(self._dimension):
                                     ortho[k][nn] -= dot * ortho[ll][nn]
 
-                        norm_before = math.sqrt(float(np.dot(ortho[k], ortho[k])))
+                        norm_before = math.sqrt(dot_product(ortho[k], ortho[k]))
                         if norm_before < tolerance:
                             self._valid_vectors[k] = False
                         else:
@@ -138,19 +139,15 @@ class OrthogonalProjections:
                                 ortho[k][m] *= recip
 
                 # we now have an o.n. basis for everything except j
-                prev_norm_squared = float(
-                    np.dot(self._original_vectors[j], self._original_vectors[j])
-                )
+                prev_norm_squared = dot_product(self._original_vectors[j], self._original_vectors[j])
 
                 for r in range(self._number_vectors):
                     if self._valid_vectors[r] and r != j:
-                        dot = float(np.dot(ortho[j], ortho[r]))
+                        dot = dot_product(ortho[j], ortho[r])
                         for ss in range(self._dimension):
                             ortho[j][ss] -= dot * ortho[r][ss]
 
-                projection_on_original = float(
-                    np.dot(self._original_vectors[j], ortho[j])
-                )
+                projection_on_original = dot_product(self._original_vectors[j], ortho[j])
                 # C++ parity: ``prevNormSquared / projectionOnOriginalDirection``
                 # with NO guard — C++ relies on IEEE-754, so a zero projection
                 # (a linearly-dependent input vector) yields +/-inf or nan and

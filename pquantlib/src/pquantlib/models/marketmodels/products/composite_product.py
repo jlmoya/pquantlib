@@ -147,20 +147,6 @@ class MarketModelComposite(MarketModelMultiProduct, ABC):
         )
         self._finalized = True
 
-    def _copy_into(self, target: MarketModelComposite) -> MarketModelComposite:
-        """Re-add + (re-)finalize this composite's components into ``target``.
-
-        # C++ parity: the copy-ctor deep-copies every SubProduct via Clone<>. The
-        # Python port re-adds each component (which clones the sub-product) and
-        # re-finalizes, reproducing the post-finalize state with independent
-        # sub-products. Used by the concrete leaves' ``clone()``.
-        """
-        for c in self._components:
-            target.add(c.product, c.multiplier)
-        if self._finalized:
-            target.finalize()
-        return target
-
     def size(self) -> int:
         return len(self._components)
 

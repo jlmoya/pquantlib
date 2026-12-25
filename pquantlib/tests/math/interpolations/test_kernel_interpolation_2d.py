@@ -156,7 +156,7 @@ def test_epanechnikov_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:
 def test_wrong_z_shape_is_rejected(cpp: dict[str, Any]) -> None:
     """Feeding the C++ orientation straight through must fail, not silently work."""
     block = cpp["kernel_interpolation_2d"]["gaussian"]
-    with pytest.raises(Exception, match="does not match"):
+    with pytest.raises(Exception, match="Z value matrix has wrong number of rows"):
         KernelInterpolation2D(
             np.asarray(block["xs"], dtype=np.float64),
             np.asarray(block["ys"], dtype=np.float64),

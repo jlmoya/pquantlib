@@ -1,0 +1,268 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "fixed": {
+     "costs": {
+      "agent": 7.700000000000001,
+      "free": 0.0,
+      "insurance": 84.0,
+      "transport": 122.22222222222223
+     },
+     "errors": [],
+     "npv": -400213.92222222226
+    },
+    "in pounds": {
+     "costs": {},
+     "errors": [],
+     "npv": -1111111.1111111115
+    },
+    "no conversion": {
+     "costs": {},
+     "errors": [],
+     "npv": "error calculating secondary costs: no conversion available for <NULL> from MT to BBL"
+    },
+    "no exchange rate": {
+     "costs": {},
+     "errors": [],
+     "npv": "error calculating secondary costs: no conversion available from CHF to USD for March 18th, 2020"
+    },
+    "no quote today": {
+     "costs": {},
+     "errors": [],
+     "npv": "missing quote for [f4]"
+    },
+    "no quotes": {
+     "costs": {},
+     "errors": [],
+     "npv": "empty timeseries"
+    },
+    "old quotes": {
+     "costs": {},
+     "errors": [
+      "warning: curve [f3] has last quote date of 2020-03-16 using forward price from [f3 forward]"
+     ],
+     "npv": -200000.0
+    }
+   },
+   "inputs": {},
+   "name": "future"
+  },
+  {
+   "expected": {
+    "a day without a quote": {
+     "costs": {},
+     "errors": [
+      "*** error: curve [v6] missing value for pricing date: March 17th, 2020"
+     ],
+     "npv": "curve [v6] missing value for pricing date: March 17th, 2020"
+    },
+    "in pounds": {
+     "costs": {},
+     "errors": [],
+     "npv": 4474.373663422077
+    },
+    "no exchange rate": {
+     "costs": {},
+     "errors": [
+      "*** error: error calculating secondary costs: no conversion available from CHF to USD for March 18th, 2020"
+     ],
+     "npv": "error calculating secondary costs: no conversion available from CHF to USD for March 18th, 2020"
+    },
+    "no quotes": {
+     "costs": {},
+     "errors": [
+      "warning: index [v7] does not have any quotes; using forward prices from [v7 forward]",
+      "*** error: empty timeseries"
+     ],
+     "npv": "empty timeseries"
+    },
+    "nothing": {
+     "costs": {},
+     "errors": [
+      "*** error: index [v8] does not have any quotes"
+     ],
+     "npv": "index [v8] does not have any quotes"
+    },
+    "nothing to deliver": {
+     "costs": {},
+     "errors": [
+      "*** error: quantity is zero"
+     ],
+     "npv": "quantity is zero"
+    },
+    "old quotes": {
+     "costs": {},
+     "errors": [
+      "warning: index [v4] has last quote date of 2020-03-16"
+     ],
+     "npv": 3308.418945098827
+    },
+    "payer": {
+     "costs": {
+      "agent": 7.700000000000001,
+      "free": 0.0,
+      "insurance": 168.0,
+      "transport": 244.44444444444446
+     },
+     "errors": [],
+     "npv": 3055.297141492765
+    },
+    "receiver": {
+     "costs": {},
+     "errors": [],
+     "npv": -3520.2863436237094
+    },
+    "worthless": {
+     "costs": {},
+     "errors": [
+      "warning: pay quote value for curve [v5] is 0 for date 2020-03-17"
+     ],
+     "npv": -11025.626336577923
+    }
+   },
+   "inputs": {},
+   "name": "vanilla swap"
+  },
+  {
+   "expected": {
+    "no quotes": {
+     "costs": {},
+     "errors": [
+      "warning: index [b9] does not have any quotes; using forward prices from [b9 forward]",
+      "*** error: empty timeseries"
+     ],
+     "npv": "empty timeseries"
+    },
+    "nothing": {
+     "costs": {},
+     "errors": [
+      "*** error: index [b10] does not have any quotes or forward prices"
+     ],
+     "npv": "index [b10] does not have any quotes or forward prices"
+    },
+    "nothing to pay": {
+     "costs": {},
+     "errors": [
+      "*** error: curve [b7] missing value for pricing date: March 17th, 2020"
+     ],
+     "npv": "curve [b7] missing value for pricing date: March 17th, 2020"
+    },
+    "nothing to receive": {
+     "costs": {},
+     "errors": [
+      "*** error: curve [b8] missing value for pricing date: March 17th, 2020"
+     ],
+     "npv": "curve [b8] missing value for pricing date: March 17th, 2020"
+    },
+    "old quotes": {
+     "costs": {},
+     "errors": [
+      "warning: index [b3] has last quote date of 2020-03-16",
+      "warning: index [b4] has last quote date of 2020-03-16"
+     ],
+     "npv": -1523.5493345370342
+    },
+    "to pay": {
+     "costs": {
+      "agent": 7.700000000000001,
+      "free": 0.0,
+      "insurance": 168.0,
+      "transport": 244.44444444444446
+     },
+     "errors": [],
+     "npv": -610.241872119472
+    },
+    "to receive": {
+     "costs": {},
+     "errors": [],
+     "npv": 1809.1905605851243
+    },
+    "worthless": {
+     "costs": {},
+     "errors": [
+      "warning: receive quote value for curve [b6] is 0 for date 2020-03-16",
+      "warning: pay quote value for curve [b5] is 0 for date 2020-03-17"
+     ],
+     "npv": -1023.7866083872286
+    }
+   },
+   "inputs": {},
+   "name": "basis swap"
+  },
+  {
+   "expected": {
+    "values": [
+     [
+      -400000.0,
+      3475.4415859372093,
+      -1023.3120606868397
+     ],
+     [
+      -800000.0,
+      4807.351022583694,
+      308.59737595964543
+     ],
+     [
+      -300000.0,
+      4805.666182836176,
+      306.93993309709913
+     ]
+    ]
+   },
+   "inputs": {},
+   "name": "calculated again"
+  },
+  {
+   "expected": {
+    "daily": [
+     [
+      43861,
+      43889,
+      43894,
+      28000.0
+     ],
+     [
+      43890,
+      43918,
+      43923,
+      28000.0
+     ],
+     [
+      43919,
+      43949,
+      43955,
+      30000.0
+     ]
+    ],
+    "daily per month": "Invalid period quantity/pricing period combination.",
+    "monthly": [
+     [
+      43861,
+      43889,
+      43894,
+      1000.0
+     ],
+     [
+      43890,
+      43918,
+      43923,
+      1000.0
+     ],
+     [
+      43919,
+      43949,
+      43955,
+      1000.0
+     ]
+    ],
+    "monthly per day": "Invalid period quantity/pricing period combination.",
+    "weekly": []
+   },
+   "inputs": {},
+   "name": "periods"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/commodities/energy_commodities"
+}

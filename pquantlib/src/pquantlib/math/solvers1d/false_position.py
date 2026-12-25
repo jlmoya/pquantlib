@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
 
@@ -32,7 +33,7 @@ class FalsePosition(Solver1D):
 
         while self._evaluation_number <= self._max_evaluations:
             # Increment with respect to latest value
-            self._root = xl + (xh - xl) * fl / (fl - fh)
+            self._root = xl + divide((xh - xl) * fl, fl - fh)
             f_root = f(self._root)
             self._evaluation_number += 1
             if f_root < 0.0:  # Replace appropriate limit

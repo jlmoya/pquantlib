@@ -36,6 +36,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
     lil_matrix,
 )
 
+from pquantlib import qassert
 from pquantlib.experimental.finitedifferences.fdm_extended_ornstein_uhlenbeck_op import (
     FdmExtendedOrnsteinUhlenbeckOp,
 )
@@ -45,7 +46,9 @@ from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
 from pquantlib.math.matrixutilities.sparse_matrix import prod
+from pquantlib.methods.finitedifferences.fdm_boundary_condition import FdmBoundaryConditionSet
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -58,7 +61,7 @@ _IntArray = npt.NDArray[np.int64]
 
 
 @final
-class FdmExtOUJumpOp:
+class FdmExtOUJumpOp(MatrixDecomposition):
     """FD operator for the Kluge ExtOU + jump SDE (2-factor).
 
     # C++ parity: ``class FdmExtOUJumpOp : public FdmLinearOpComposite``.
@@ -77,7 +80,14 @@ class FdmExtOUJumpOp:
         process: ExtOUWithJumpsProcess,
         r_ts: YieldTermStructure,
         integro_integration_order: int = 32,
+        bc_set: FdmBoundaryConditionSet = (),
     ) -> None:
+        """Build the operator.
+
+        As in C++ the boundary conditions are not applied; they only make the
+        operator refuse to give its matrix.
+        """
+        self._bc_set: FdmBoundaryConditionSet = bc_set
         self._mesher: FdmMesher = mesher
         self._process: ExtOUWithJumpsProcess = process
         self._r_ts: YieldTermStructure = r_ts
@@ -231,6 +241,11 @@ class FdmExtOUJumpOp:
     def _integro(self, r: Array) -> Array:
         """Sparse matrix-vector with the integro part."""
         return prod(self._integro_part, r)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmExtOUJumpOp::toMatrixDecomp``."""
+        qassert.require(len(self._bc_set) == 0, "boundary conditions are not supported")
+        return [self._ou_op.to_matrix_decomp()[0], self._dy_map.to_matrix(), self._integro_part]
 
 
 __all__ = ["FdmExtOUJumpOp"]

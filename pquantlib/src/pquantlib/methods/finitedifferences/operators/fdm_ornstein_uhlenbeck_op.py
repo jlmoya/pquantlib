@@ -31,9 +31,11 @@ time-dependent ``-r I`` bias at each ``set_time(t1, t2)`` call.
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -48,7 +50,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 
 
-class FdmOrnsteinUhlenbeckOp:
+class FdmOrnsteinUhlenbeckOp(MatrixDecomposition):
     """1-D Ornstein-Uhlenbeck FD operator.
 
     # C++ parity: ``class FdmOrnsteinUhlenbeckOp : public FdmLinearOpComposite``.
@@ -146,6 +148,10 @@ class FdmOrnsteinUhlenbeckOp:
         # C++ parity: ``FdmOrnsteinUhlenbeckOp::preconditioner``.
         """
         return self.solve_splitting(self._direction, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmOrnsteinUhlenbeckOp::toMatrixDecomp``."""
+        return [self._map_x.to_matrix()]
 
 
 __all__ = ["FdmOrnsteinUhlenbeckOp"]

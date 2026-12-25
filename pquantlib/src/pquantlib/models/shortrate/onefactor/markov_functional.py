@@ -14,7 +14,7 @@ References:
 
 C++ tells its two constructors apart by the type of the volatility structure.
 Here ``MarkovFunctional(...)`` takes swaptions and ``MarkovFunctional.from_caplets``
-caplets. The printed trace of ``ModelOutputs`` (``operator<<``) is not ported.
+caplets.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.constants import M_1_SQRTPI, M_SQRT2, QL_EPSILON
+from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.interpolations.cubic_interpolation import CubicInterpolation
 from pquantlib.math.optimization.constraint import PositiveConstraint
@@ -164,7 +165,7 @@ class MarkovFunctionalSettings:
                 and self.has(Adjustments.KahaleSmile)
                 and self.has(Adjustments.CustomSmile)
             ),
-            "Only one of KahaleSmile, SabrSmile and CustomSmile can be specified at the same time",
+            "Only one of KahaleSmile, SabrSmile and CustomSmilecan be specified at the same time",
         )
         qassert.require(
             self.y_grid_points > 0,
@@ -195,7 +196,7 @@ class MarkovFunctionalSettings:
         )
         qassert.require(
             not self.has(Adjustments.CustomSmile) or self.custom_smile_factory is not None,
-            "missing CustomSmileFactory",
+            "missing CustomSmileFactoy",
         )
 
 
@@ -216,6 +217,23 @@ class CalibrationPoint:
     raw_smile_section: SmileSection | None = None
     min_rate_digital: float = math.nan
     max_rate_digital: float = math.nan
+
+
+_ADJUSTMENT_TEXTS = {
+    Adjustments.AdjustDigitals: "Digitals ",
+    Adjustments.AdjustYts: "Yts ",
+    Adjustments.ExtrapolatePayoffFlat: "FlatPayoffExt ",
+    Adjustments.NoPayoffExtrapolation: "NoPayoffExt ",
+    Adjustments.KahaleSmile: "Kahale ",
+    Adjustments.SmileExponentialExtrapolation: "SmileExp ",
+    Adjustments.KahaleInterpolation: "KahaleInt ",
+    Adjustments.SmileDeleteArbitragePoints: "SmileDelArb ",
+    Adjustments.SabrSmile: "Sabr",
+}
+
+
+def _row(numbers: Sequence[float]) -> str:
+    return ";".join(f"{x:.16g}" for x in numbers)
 
 
 @dataclass(slots=True)
@@ -244,6 +262,70 @@ class ModelOutputs:
     market_vega: list[list[float]] = field(default_factory=lambda: [])
     market_zerorate: list[float] = field(default_factory=lambda: [])
     model_zerorate: list[float] = field(default_factory=lambda: [])
+
+    def __str__(self) -> str:
+        """The trace that C++ prints.
+
+        # C++ parity: ``operator<<`` (markovfunctional.cpp:816-945).
+        """
+        s = self.settings
+        adjustments = "".join(text for flag, text in _ADJUSTMENT_TEXTS.items() if s.has(flag))
+        lines = [
+            "Markov functional model trace output ",
+            "Model settings",
+            f"Grid points y        : {s.y_grid_points}",
+            f"Std devs y           : {s.y_std_devs:g}",
+            f"Lower rate bound     : {s.lower_rate_bound:g}",
+            f"Upper rate bound     : {s.upper_rate_bound:g}",
+            f"Gauss Hermite points : {s.gauss_hermite_points}",
+            f"Digital gap          : {s.digital_gap:g}",
+            f"Adjustments          : {adjustments}",
+            f"Smile moneyness checkpoints: {';'.join(f'{m:g}' for m in s.smile_moneyness_checkpoints)}",
+        ]
+        qassert.require(not self.dirty, "model outputs are dirty")
+        if self.expiries:
+            lines += ["", "Messages:", *self.messages, "", "Yield termstructure fit:", *self._yield_fit()]
+            lines += ["", "Volatility smile fit:", *self._smile_fit()]
+        return "\n".join(lines) + "\n"
+
+    def _yield_fit(self) -> list[str]:
+        lines = ["expiry;tenor;atm;annuity;digitalAdj;ytsAdj;marketzerorate;modelzerorate;diff(bp)"]
+        for i, (expiry, tenor) in enumerate(zip(self.expiries, self.tenors, strict=True)):
+            market, model = self.market_zerorate[i], self.model_zerorate[i]
+            numbers = [
+                self.atm[i],
+                self.annuity[i],
+                self.digitals_adjustment_factors[i],
+                self.adjustment_factors[i],
+                market,
+                model,
+                (market - model) * 10000.0,
+            ]
+            lines.append(f"{expiry};{tenor};{_row(numbers)}")
+        return lines
+
+    def _smile_fit(self) -> list[str]:
+        columns = (
+            self.smile_strikes,
+            self.market_raw_call_premium,
+            self.market_call_premium,
+            self.model_call_premium,
+            self.market_raw_put_premium,
+            self.market_put_premium,
+            self.model_put_premium,
+            self.market_vega,
+        )
+        names = [f"{expiry}/{tenor}" for expiry, tenor in zip(self.expiries, self.tenors, strict=True)]
+        header = ";".join(
+            f"strike({p});marketCallRaw({p};marketCall({p});modelCall({p});marketPutRaw({p});"
+            f"marketPut({p});modelPut({p});marketVega({p})"
+            for p in names
+        )
+        rows = [
+            _row([column[i][j] for i in range(len(names)) for column in columns])
+            for j in range(len(self.smile_strikes[0]))
+        ]
+        return [header, *rows]
 
 
 class ZeroHelper:
@@ -334,7 +416,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         """A model calibrated to the smiles of swaptions."""
         qassert.require(
             len(swaption_expiries) == len(swaption_tenors),
-            f"number of swaption expiries ({len(swaption_expiries)}) is different from number of "
+            f"number of swaption expiries ({len(swaption_expiries)}) is differnt from number of "
             f"swaption tenors ({len(swaption_tenors)})",
         )
         qassert.require(
@@ -695,7 +777,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
             factor = 1.0
             digital = self._sweep(idx, expiry, p, annuities, final_payments, integrals, numeraire0, factor)
             if self._settings.has(Adjustments.AdjustDigitals):
-                factor = p.annuity / digital
+                factor = divide(p.annuity, digital)
                 self._sweep(idx, expiry, p, annuities, final_payments, integrals, numeraire0, factor)
             o.digitals_adjustment_factors.insert(0, factor)
 
@@ -721,13 +803,6 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
             for j in range(y.size - 1)
         ]
         result.append(self._upper_tail(a, b, c, annuities, y))
-        for j, integral in enumerate(result):
-            if integral < 0:
-                self._model_outputs.messages.append(
-                    f"WARNING: integral for digitalPrice is negative for j={j} ({integral:g}) "
-                    "--- reset it to zero."
-                )
-                result[j] = 0.0
         return result
 
     def _upper_tail(self, a: Any, b: Any, c: Any, p: _Array, y: _Array) -> float:
@@ -759,12 +834,18 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         swap_rate0 = self._settings.upper_rate_bound / 2.0
         last = self._y.size - 1
         for j in range(last, -1, -1):
-            digital += integrals[j] * numeraire0 * factor
+            integral = integrals[j]
+            if integral < 0:
+                self._model_outputs.messages.append(
+                    f"WARNING: integral for digitalPrice is negative for j={j} ({integral:g}) --- reset it to zero."
+                )
+                integral = 0.0
+            digital += integral * numeraire0 * factor
             swap_rate, check = self._market_rate(expiry, p, digital, swap_rate0)
             if check and j < last and swap_rate > swap_rate0:
                 self._model_outputs.messages.append(
                     f"WARNING: swap rate is decreasing in y for t={self._times[idx]:g}, j={j} (y, swap rate) "
-                    f"is ({self._y[j]},{swap_rate:g}) but for j={j + 1} it is ({self._y[j + 1]},{swap_rate0:g}) "
+                    f"is ({self._y[j]:g},{swap_rate:g}) but for j={j + 1} it is ({self._y[j + 1]:g},{swap_rate0:g}) "
                     f"--- reset rate to {swap_rate0:g} in node j={j}"
                 )
                 swap_rate = swap_rate0

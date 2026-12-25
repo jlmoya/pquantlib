@@ -1,0 +1,134 @@
+{
+ "cases": [
+  {
+   "expected": false,
+   "inputs": {
+    "days": -400,
+    "late": false
+   },
+   "name": "reference date after -400 days, evaluated today"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": -400,
+    "late": true
+   },
+   "name": "reference date after -400 days, evaluated late"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": -1,
+    "late": false
+   },
+   "name": "reference date after -1 days, evaluated today"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": -1,
+    "late": true
+   },
+   "name": "reference date after -1 days, evaluated late"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 0,
+    "late": false
+   },
+   "name": "reference date after 0 days, evaluated today"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 0,
+    "late": true
+   },
+   "name": "reference date after 0 days, evaluated late"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 1,
+    "late": false
+   },
+   "name": "reference date after 1 days, evaluated today"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 1,
+    "late": true
+   },
+   "name": "reference date after 1 days, evaluated late"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 365,
+    "late": false
+   },
+   "name": "reference date after 365 days, evaluated today"
+  },
+  {
+   "expected": false,
+   "inputs": {
+    "days": 365,
+    "late": true
+   },
+   "name": "reference date after 365 days, evaluated late"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 366,
+    "late": false
+   },
+   "name": "reference date after 366 days, evaluated today"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 366,
+    "late": true
+   },
+   "name": "reference date after 366 days, evaluated late"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 367,
+    "late": false
+   },
+   "name": "reference date after 367 days, evaluated today"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 367,
+    "late": true
+   },
+   "name": "reference date after 367 days, evaluated late"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 400,
+    "late": false
+   },
+   "name": "reference date after 400 days, evaluated today"
+  },
+  {
+   "expected": true,
+   "inputs": {
+    "days": 400,
+    "late": true
+   },
+   "name": "reference date after 400 days, evaluated late"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/credit"
+}

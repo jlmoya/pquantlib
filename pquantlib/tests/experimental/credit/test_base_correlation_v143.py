@@ -225,7 +225,7 @@ def test_surface_constructor_does_not_call_check_losses() -> None:
         Actual365Fixed(),
     )
     # Construction succeeded; the public checker still rejects the input.
-    with pytest.raises(LibraryException, match="non-increasing loss level"):
+    with pytest.raises(LibraryException, match="non increasing losses"):
         surface.check_losses()
 
 

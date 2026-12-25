@@ -79,7 +79,7 @@ class FdmNdimSolver(LazyObject):
         # C++ parity: QL_REQUIRE(layout->dim().size() == N, ...).
         qassert.require(
             n is None or len(dim) == n,
-            f"solver dim {n} does not fit to layout dim {len(dim)}",
+            f"solver dim {n}does not fit to layout dim {layout.size()}",
         )
         self._n: int = len(dim)
         self._dim: tuple[int, ...] = dim

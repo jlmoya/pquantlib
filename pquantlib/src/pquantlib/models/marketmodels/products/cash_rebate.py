@@ -12,6 +12,8 @@ len(paymentTimes))`` matrix: at step ``currentIndex``, product ``i`` receives
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
 from pquantlib import qassert
@@ -93,9 +95,4 @@ class MarketModelCashRebate(MarketModelMultiProduct):
         return True
 
     def clone(self) -> MarketModelMultiProduct:
-        return MarketModelCashRebate(
-            self._evolution,
-            self._payment_times,
-            self._amounts.copy(),
-            self._number_of_products,
-        )
+        return copy.deepcopy(self)

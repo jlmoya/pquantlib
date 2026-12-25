@@ -39,16 +39,15 @@ credit-domain bookkeeping.
 # specialisations. Python has neither, so the three C++ types become three
 # sibling nested classes selected by the caller rather than by a template
 # argument — which is what they are in C++ too, since specialisations of a
-# class template share no base. The four C++ constructors (full matrix /
-# single-factor vector / scalar correlation / Quote-handle) collapse to a
-# single constructor plus the :meth:`LatentModel.single_factor` /
-# :meth:`LatentModel.from_correlation` factory helpers.
+# class template share no base. Of the four C++ constructors the constructor
+# here is the one with a matrix and the one with a quote;
+# :meth:`LatentModel.single_factor` and :meth:`LatentModel.from_correlation`
+# are the other two.
 """
 
 from __future__ import annotations
 
 import copy
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from enum import IntEnum
@@ -60,12 +59,16 @@ from pquantlib import qassert
 from pquantlib.experimental.math.multidim_integrator import MultidimIntegral
 from pquantlib.experimental.math.multidim_quadrature import GaussianQuadMultidimIntegrator
 from pquantlib.experimental.math.polar_student_t_rng import PolarStudentTRng
+from pquantlib.math.array import total
+from pquantlib.math.ieee import sqrt
 from pquantlib.math.integrals.integrator import Integrator
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.math.randomnumbers.box_muller_gaussian import BoxMullerGaussianRng
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import SequenceSample
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
+from pquantlib.patterns.observer import Observable
+from pquantlib.quotes.quote import Quote
 
 
 def _multiply_v(d: float, v: Sequence[float]) -> list[float]:
@@ -88,6 +91,10 @@ class CopulaPolicy(Protocol):
     def inverse_cumulative_density(self, p: float, i_factor: int) -> float: ...
     def density(self, m: Sequence[float]) -> float: ...
     def all_factor_cumul_inverter(self, probs: Sequence[float]) -> list[float]: ...
+
+
+type CopulaFactory = Callable[[Sequence[Sequence[float]]], CopulaPolicy]
+"""Makes the copula for a matrix of factor weights."""
 
 
 class TCopulaLike(Protocol):
@@ -232,19 +239,25 @@ class MultidimIntegralIntegrationBase(IntegrationBase, MultidimIntegral):
     # default. Reproduced.
 
 
-class LatentModel:
+class LatentModel(Observable):
     """Generic multifactor latent variable model parameterised on a copula.
 
     # C++ parity: ``template <class copulaPolicyImpl> class LatentModel``
     # (latentmodel.hpp:277-611).
 
     :param factor_weights: the factor-loading matrix
-        ``factor_weights[i_variable][i_factor]``.
-    :param copula: the copula policy instance.
+        ``factor_weights[i_variable][i_factor]``, or a quote for the
+        correlation of any two variables. With a quote there is one factor,
+        whose weight is the square root of the correlation, and the model
+        follows the quote.
+    :param copula: the copula policy, or what makes it for a matrix of
+        weights. A quote needs the latter, for example the class
+        ``GaussianCopulaPolicy``.
     :param integration: optional integration facility used by
         :meth:`integrated_expected_value`. C++ supplies this through the
         protected virtual ``integration()`` that integrable models override;
         Python takes it as a constructor argument.
+    :param n_variables: number of variables, if ``factor_weights`` is a quote.
     """
 
     # ---- nested: random factor sample generation --------------------------
@@ -414,32 +427,61 @@ class LatentModel:
 
     __slots__ = (
         "_copula",
+        "_copula_factory",
         "_factor_weights",
         "_idiosync_fctrs",
         "_integration",
+        "_mkt_factor",
         "_n_factors",
         "_n_variables",
     )
 
     def __init__(
         self,
-        factor_weights: Sequence[Sequence[float]],
-        copula: CopulaPolicy,
+        factor_weights: Sequence[Sequence[float]] | Quote,
+        copula: CopulaPolicy | CopulaFactory,
         integration: LMIntegration | None = None,
+        n_variables: int | None = None,
     ) -> None:
-        self._factor_weights = [list(row) for row in factor_weights]
+        super().__init__()
+        self._integration = integration
+        self._copula_factory: CopulaFactory | None = copula if callable(copula) else None
+        self._mkt_factor: Quote | None = None
+        if isinstance(factor_weights, Quote):
+            qassert.require(
+                self._copula_factory is not None and n_variables is not None,
+                "a correlation quote needs a copula factory and the number of variables",
+            )
+            self._mkt_factor = factor_weights
+            self._n_factors = 1
+            self._n_variables = n_variables or 0
+            self._read_quote(factor_weights)
+            factor_weights.register_with(self)
+            return
+        self._factor_weights: list[list[float]] = [list(row) for row in factor_weights]
         self._n_factors = len(self._factor_weights[0])
         self._n_variables = len(self._factor_weights)
+        self._copula: CopulaPolicy = copula(self._factor_weights) if callable(copula) else copula
         self._idiosync_fctrs: list[float] = []
         for i, row in enumerate(self._factor_weights):
-            if len(row) != self._n_factors:
-                msg = f"Name {i} provides a different number of factors"
-                raise ValueError(msg)
-            self._idiosync_fctrs.append(
-                math.sqrt(1.0 - sum(w * w for w in row))
-            )
-        self._copula = copula
-        self._integration = integration
+            self._idiosync_fctrs.append(sqrt(1.0 - total(w * w for w in row)))
+            qassert.require(len(row) == self._n_factors, f"Name {i} provides a different number of factors")
+
+    def _read_quote(self, correlation: Quote) -> None:
+        value = correlation.value()
+        self._factor_weights = [[sqrt(value)] for _ in range(self._n_variables)]
+        self._idiosync_fctrs = [sqrt(1.0 - value)] * self._n_variables
+        if self._copula_factory is not None:
+            self._copula = self._copula_factory(self._factor_weights)
+
+    def update(self) -> None:
+        """Read the correlation quote again.
+
+        # C++ parity: ``LatentModel::update``.
+        """
+        if self._mkt_factor is not None:
+            self._read_quote(self._mkt_factor)
+        self.notify_observers()
 
     # ---- factory helpers (C++ single-factor / scalar constructors) ----
 
@@ -447,7 +489,7 @@ class LatentModel:
     def single_factor(
         cls,
         factor_weights: Sequence[float],
-        copula_factory: Callable[[Sequence[Sequence[float]]], CopulaPolicy],
+        copula_factory: CopulaFactory,
         integration: LMIntegration | None = None,
     ) -> LatentModel:
         """One-factor model from a per-variable loading vector (column form)."""
@@ -459,7 +501,7 @@ class LatentModel:
         cls,
         correl_sqr: float,
         n_variables: int,
-        copula_factory: Callable[[Sequence[Sequence[float]]], CopulaPolicy],
+        copula_factory: CopulaFactory,
         integration: LMIntegration | None = None,
     ) -> LatentModel:
         """One-factor model with a single common-factor loading for all names."""
@@ -500,8 +542,7 @@ class LatentModel:
         # "Integration non implemented in Latent model."
         """
         if self._integration is None:
-            msg = "no integration facility provided"
-            raise ValueError(msg)
+            qassert.fail("Integration non implemented in Latent model.")
         return self._integration
 
     # ---- copula passthroughs ----
@@ -540,7 +581,7 @@ class LatentModel:
         is at index ``num_factors() + i_var``.
         """
         row = self._factor_weights[i_var]
-        systemic = sum(row[k] * all_factors[k] for k in range(len(row)))
+        systemic = total(row[k] * all_factors[k] for k in range(len(row)))
         idiosync = (
             all_factors[self._n_factors + i_var] * self._idiosync_fctrs[i_var]
         )
@@ -555,7 +596,9 @@ class LatentModel:
         )
         row1 = self._factor_weights[i_var1]
         row2 = self._factor_weights[i_var2]
-        return ini + sum(row1[k] * row2[k] for k in range(len(row1)))
+        for a, b in zip(row1, row2, strict=True):
+            ini += a * b
+        return ini
 
     # ---- integration ----
 
@@ -592,6 +635,7 @@ def _default_usng_factory(dimension: int, seed: int) -> UniformSequenceGenerator
 
 
 __all__ = [
+    "CopulaFactory",
     "CopulaPolicy",
     "GaussianQuadIntegrationBase",
     "IntegrationBase",

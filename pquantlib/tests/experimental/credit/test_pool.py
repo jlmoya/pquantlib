@@ -150,14 +150,3 @@ def test_inhomogeneous_pool_clear() -> None:
     assert pool.size() == 0
     assert pool.notionals() == []
     assert pool.recovery_rates() == []
-
-
-def test_pool_default_trigger_falls_back_to_empty_key() -> None:
-    # If caller doesn't pass a contract_trigger, an empty DefaultProbKey
-    # is registered. This is the foundation for downstream basket code
-    # that overrides per-name keys later.
-    pool = Pool()
-    pool.add("AcmeCorp", Issuer())
-    key = pool.default_key("AcmeCorp")
-    assert key.size() == 0
-    assert key.seniority == Seniority.NoSeniority

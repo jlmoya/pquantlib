@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
 
@@ -33,7 +34,7 @@ class Secant(Solver1D):
             fl = self._fx_min
 
         while self._evaluation_number <= self._max_evaluations:
-            dx = (xl - self._root) * f_root / (f_root - fl)
+            dx = divide((xl - self._root) * f_root, f_root - fl)
             xl = self._root
             fl = f_root
             self._root += dx

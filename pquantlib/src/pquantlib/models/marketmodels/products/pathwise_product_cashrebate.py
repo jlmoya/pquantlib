@@ -12,6 +12,7 @@ all forward-rate derivatives zero. Used as the default rebate inside
 
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -97,6 +98,4 @@ class MarketModelPathwiseCashRebate(MarketModelPathwiseMultiProduct):
         return True
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseCashRebate(
-            self._evolution, self._payment_times, self._amounts, self._number_of_products
-        )
+        return copy.deepcopy(self)

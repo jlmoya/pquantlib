@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from pquantlib import qassert
+from pquantlib.math.array import total
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -56,7 +57,7 @@ class GaussianCopulaPolicy:
         # numFactors_ = factorWeights.size() + factorWeights[0].size()
         self._num_factors = len(factor_weights) + len(factor_weights[0])
         for factor_weight in factor_weights:
-            factors_norm = sum(w * w for w in factor_weight)
+            factors_norm = total(w * w for w in factor_weight)
             qassert.require(
                 factors_norm < 1.0, "Non normal random factor combination."
             )

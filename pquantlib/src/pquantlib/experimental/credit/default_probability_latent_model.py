@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
 from pquantlib.experimental.math.latent_model import (
+    CopulaFactory,
     CopulaPolicy,
     LatentModel,
     LMIntegration,
@@ -33,6 +34,7 @@ from pquantlib.experimental.math.latent_model import (
     LatentModelIntegrationType as CanonicalIntegrationType,
 )
 from pquantlib.math.ieee import divide
+from pquantlib.quotes.quote import Quote
 
 if TYPE_CHECKING:
     from pquantlib.experimental.credit.basket import Basket
@@ -83,31 +85,39 @@ class DefaultLatentModel(LatentModel):
     exposures. The correspondence between the modelled latent variables and
     the basket names is positional: variable ``i`` is basket name ``i``.
 
-    :param factor_weights: ``factor_weights[i_variable][i_factor]``.
-    :param copula: the copula policy instance, built over the same
-        ``factor_weights``. In C++ the model constructs the policy itself from
-        ``factorWeights`` plus the policy's ``initTraits``; Python copula
-        policies are ordinary classes with ordinary constructors, so the
-        instance is passed in.
+    :param factor_weights: ``factor_weights[i_variable][i_factor]``, or a
+        quote for the correlation of any two names.
+    :param copula: the copula policy over the same ``factor_weights``, or what
+        makes it for them, as :class:`LatentModel` takes it.
     :param integral_type: which integration facility to build.
+    :param n_variables: number of names, if ``factor_weights`` is a quote.
     """
 
     __slots__ = ("_basket",)
 
     def __init__(
         self,
-        factor_weights: Sequence[Sequence[float]],
-        copula: CopulaPolicy,
+        factor_weights: Sequence[Sequence[float]] | Quote,
+        copula: CopulaPolicy | CopulaFactory,
         integral_type: LatentModelIntegrationType = (
             LatentModelIntegrationType.GaussianQuadrature
         ),
+        n_variables: int | None = None,
     ) -> None:
+        dimension = 1 if isinstance(factor_weights, Quote) else len(factor_weights[0])
         super().__init__(
             factor_weights,
             copula,
-            create_lm_integration(len(factor_weights[0]), integral_type),
+            create_lm_integration(dimension, integral_type),
+            n_variables,
         )
         self._basket: Basket | None = None
+
+    def update(self) -> None:
+        """# C++ parity: ``DefaultLatentModel::update``."""
+        if self._basket is not None:
+            self._basket.notify_observers()
+        super().update()
 
     # ---- basket wiring ----
 
@@ -182,7 +192,7 @@ class DefaultLatentModel(LatentModel):
         for k in range(len(row)):
             sum_ms += row[k] * m[k]
         return self.cumulative_z(
-            (inv_cum_y_prob - sum_ms) / self._idiosync_fctrs[i_name]
+            divide(inv_cum_y_prob - sum_ms, self._idiosync_fctrs[i_name])
         )
 
     def cond_prob_product(

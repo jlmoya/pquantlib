@@ -31,7 +31,6 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -43,6 +42,7 @@ from pquantlib.experimental.volatility.interest_rate_vol_surface import (
     InterestRateVolSurface,
 )
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
@@ -54,6 +54,7 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal
 
 # Hard-coded SABR initial guesses (C++ SabrVolSurface ctor).
 #
@@ -132,10 +133,10 @@ class SabrVolSurface(InterestRateVolSurface):
         return self._atm_curve.max_time()
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_curve(self) -> BlackAtmVolCurve:
         return self._atm_curve
@@ -148,19 +149,19 @@ class SabrVolSurface(InterestRateVolSurface):
         for i in range(1, n_strikes):
             qassert.require(
                 self._atm_rate_spreads[i - 1] < self._atm_rate_spreads[i],
-                f"non increasing strike spreads: {i} is "
-                f"{self._atm_rate_spreads[i - 1]:g}, {i + 1} is "
+                f"non increasing strike spreads: {ordinal(i)} is "
+                f"{self._atm_rate_spreads[i - 1]:g}, {ordinal(i + 1)} is "
                 f"{self._atm_rate_spreads[i]:g}",
             )
         for i, row in enumerate(self._vol_spreads):
             qassert.require(
                 len(self._atm_rate_spreads) == len(row),
                 f"mismatch between number of strikes ({len(self._atm_rate_spreads)}) "
-                f"and number of columns ({len(row)}) in the {i + 1} row",
+                f"and number of columns ({len(row)}) in the {ordinal(i + 1)} row",
             )
 
     def _register_with_market_data(self) -> None:
-        self._atm_curve.register_with(self)
+        # as in C++, not with the ATM curve
         for row in self._vol_spreads:
             for q in row:
                 q.register_with(self)
@@ -203,8 +204,10 @@ class SabrVolSurface(InterestRateVolSurface):
     def update(self) -> None:
         """Observer.update — recompute option dates/times, propagate.
 
-        # C++ parity: SabrVolSurface::update.
+        # C++ parity: SabrVolSurface::update, which notifies before and after
+        # the new dates.
         """
+        super().update()
         for i, p in enumerate(self._option_tenors):
             d = self.option_date_from_tenor(p)
             self._option_dates[i] = d

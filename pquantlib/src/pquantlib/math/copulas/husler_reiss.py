@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -38,8 +38,9 @@ class HuslerReissCopula:
         qassert.require(0.0 <= y <= 1.0, f"2nd argument ({y:g}) must be in [0,1]")
         # Mirrors C++ literally: -log(x) / -log(y) (the two minus signs cancel
         # for log purposes but match the source verbatim).
-        log_ratio_xy = math.log(-math.log(x) / -math.log(y))
-        log_ratio_yx = math.log(-math.log(y) / -math.log(x))
-        exp_x = self._cum_normal(1.0 / self.theta + 0.5 * self.theta * log_ratio_xy)
-        exp_y = self._cum_normal(1.0 / self.theta + 0.5 * self.theta * log_ratio_yx)
-        return x**exp_x * y**exp_y
+        log_ratio_xy = ieee.log(ieee.divide(-ieee.log(x), -ieee.log(y)))
+        log_ratio_yx = ieee.log(ieee.divide(-ieee.log(y), -ieee.log(x)))
+        inverse = ieee.divide(1.0, self.theta)
+        exp_x = self._cum_normal(inverse + 0.5 * self.theta * log_ratio_xy)
+        exp_y = self._cum_normal(inverse + 0.5 * self.theta * log_ratio_yx)
+        return ieee.power(x, exp_x) * ieee.power(y, exp_y)

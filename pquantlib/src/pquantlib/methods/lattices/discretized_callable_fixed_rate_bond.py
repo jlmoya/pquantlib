@@ -28,6 +28,7 @@ value across the snap.
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -103,7 +104,7 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
                 ).rate()
                 + spread
             )
-            return float(np.exp(-zero_incl * time))
+            return math.exp(-zero_incl * time)
 
         for i, callability_date in enumerate(args.callability_dates):
             callability_time = day_counter.year_fraction(reference_date, callability_date)

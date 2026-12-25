@@ -19,6 +19,8 @@ classes:
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
@@ -112,9 +114,7 @@ class MarketModelPathwiseCoterminalSwaptionsDeflated(MarketModelPathwiseMultiPro
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseCoterminalSwaptionsDeflated(
-            self._rate_times, self._strikes
-        )
+        return copy.deepcopy(self)
 
 
 class MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(
@@ -214,6 +214,4 @@ class MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(
-            self._rate_times, self._strikes, self._bump_size
-        )
+        return copy.deepcopy(self)

@@ -39,15 +39,8 @@ Discounters + mappings + utilities:
 - ``swap_forward_mappings.SwapForwardMappings`` — swap<->forward jacobian +
   Z-matrix helpers + freezing-coefficient swaption implied vol.
 - ``utilities`` — ``merge_times`` / ``is_in_subset`` / time-grid validators.
-
-Deferred to later clusters (need not-yet-ported foundations):
-
-- ``marketmodeldifferences`` free functions (``rate_vol_differences`` etc.)
-  — depend on ``PiecewiseConstantVariance`` + concrete ``MarketModel``
-  implementations (W9-B/C).
-- ``swaptionImpliedVolatility`` on ``SwapForwardMappings`` — needs a concrete
-  ``MarketModel`` with a ``pseudo_root``; the static jacobian/Z-matrix helpers
-  it builds on ARE ported here.
+- ``market_model_differences`` — differences between the volatilities of two
+  models.
 
 W9-C additions (Brownian generators + accounting/greek engines):
 
@@ -64,11 +57,4 @@ W9-C additions (Brownian generators + accounting/greek engines):
   engine.
 - ``constrained_evolver.ConstrainedEvolver`` — abstract constrained-evolver
   base (importance sampling for the proxy Greeks).
-
-Deferred to W10/W11 (need concrete models/evolvers):
-
-- ``PathwiseVegasAccountingEngine`` / ``PathwiseVegasOuterAccountingEngine`` —
-  need the evolver's ``browniansThisStep`` + ``RatePseudoRootJacobian``.
-- ``Burley2020SobolBrownianGenerator`` — a thin subclass once a consumer
-  requires it.
 """

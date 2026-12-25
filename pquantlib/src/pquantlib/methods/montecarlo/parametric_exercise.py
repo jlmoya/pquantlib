@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, total
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.problem import Problem
@@ -138,7 +138,7 @@ def generic_early_exercise_optimization(
                     ].cumulated_cash_flows
 
     initial_data = simulation_data[0]
-    return sum(d.cumulated_cash_flows for d in initial_data) / len(initial_data)
+    return total(d.cumulated_cash_flows for d in initial_data) / len(initial_data)
 
 
 __all__ = ["ParametricExercise", "generic_early_exercise_optimization"]

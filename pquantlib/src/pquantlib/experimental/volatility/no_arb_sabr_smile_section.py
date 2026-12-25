@@ -15,7 +15,7 @@ and must be zero.
 
 from __future__ import annotations
 
-import math
+from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -24,6 +24,7 @@ from pquantlib.experimental.volatility.no_arb_sabr import (
     NoArbSabrModel,
     no_arb_sabr_volatility,
 )
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.payoffs import OptionType
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -35,7 +36,7 @@ class NoArbSabrSmileSection(SmileSection):
 
     Args:
         forward: ATM forward (positive).
-        sabr_params: 4-tuple ``(alpha, beta, nu, rho)``.
+        sabr_params: ``(alpha, beta, nu, rho)``; what follows is not used.
         exercise_time / exercise_date / day_counter / reference_date:
             same construction modes as :class:`SmileSection`. The date
             overload defaults to ``Actual365Fixed`` (matching C++).
@@ -49,7 +50,7 @@ class NoArbSabrSmileSection(SmileSection):
         self,
         *,
         forward: float,
-        sabr_params: tuple[float, float, float, float],
+        sabr_params: Sequence[float],
         exercise_time: float | None = None,
         exercise_date: Date | None = None,
         day_counter: DayCounter | None = None,
@@ -67,13 +68,16 @@ class NoArbSabrSmileSection(SmileSection):
             volatility_type=volatility_type,
             shift=shift,
         )
-        # C++ init(): 4 params, forward > 0, shift == 0, build model.
+        qassert.require(
+            len(sabr_params) >= 4,
+            f"sabr expects 4 parameters (alpha,beta,nu,rho) but ({len(sabr_params)}) given",
+        )
         qassert.require(forward > 0.0, f"forward ({forward:g}) must be positive")
         qassert.require(
             shift == 0.0,
             f"shift ({shift:g}) must be zero, other shifts are not implemented yet",
         )
-        alpha, beta, nu, rho = sabr_params
+        alpha, beta, nu, rho = sabr_params[:4]
         self._forward: float = forward
         self._alpha: float = alpha
         self._beta: float = beta
@@ -107,8 +111,7 @@ class NoArbSabrSmileSection(SmileSection):
         return 0.0
 
     def max_strike(self) -> float:
-        # C++: QL_MAX_REAL
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         return self._forward
@@ -162,6 +165,7 @@ class NoArbSabrSmileSection(SmileSection):
         return no_arb_sabr_volatility(
             strike, self._forward, self.exercise_time(),
             self._alpha, self._beta, self._nu, self._rho,
+            self.volatility_type(), self._model,
         )
 
 

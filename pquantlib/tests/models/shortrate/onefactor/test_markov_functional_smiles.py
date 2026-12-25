@@ -187,5 +187,5 @@ def test_the_custom_smile_branch_is_taken() -> None:
 
 
 def test_custom_smile_requires_a_factory() -> None:
-    with pytest.raises(LibraryException, match="missing CustomSmileFactory"):
+    with pytest.raises(LibraryException, match="missing CustomSmileFactoy"):
         _build(_REF["custom_smile_1y"], factory=False)

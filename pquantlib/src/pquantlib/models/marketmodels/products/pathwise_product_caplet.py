@@ -18,6 +18,8 @@ the canonical demonstration of the pathwise methodology. Three classes:
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -110,9 +112,7 @@ class MarketModelPathwiseMultiCaplet(MarketModelPathwiseMultiProduct):
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseMultiCaplet(
-            self._rate_times, self._accruals, self._payment_times, self._strikes
-        )
+        return copy.deepcopy(self)
 
 
 class MarketModelPathwiseMultiDeflatedCaplet(MarketModelPathwiseMultiProduct):
@@ -208,9 +208,7 @@ class MarketModelPathwiseMultiDeflatedCaplet(MarketModelPathwiseMultiProduct):
         return self._current_index == len(self._strikes)
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return MarketModelPathwiseMultiDeflatedCaplet(
-            self._rate_times, self._accruals, self._payment_times, self._strikes
-        )
+        return copy.deepcopy(self)
 
 
 class MarketModelPathwiseMultiDeflatedCap(MarketModelPathwiseMultiProduct):
@@ -298,7 +296,4 @@ class MarketModelPathwiseMultiDeflatedCap(MarketModelPathwiseMultiProduct):
         return done
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        rate_times, accruals, payment_times, strike = self._ctor_args
-        return MarketModelPathwiseMultiDeflatedCap(
-            rate_times, accruals, payment_times, strike, self._starts_and_ends
-        )
+        return copy.deepcopy(self)

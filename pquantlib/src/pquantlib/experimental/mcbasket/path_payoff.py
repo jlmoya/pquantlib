@@ -9,8 +9,7 @@ matrix with one row per asset and one column per fixing time; the
 per-fixing forward yield term structures are supplied alongside.
 
 This is the experimental-mcbasket analogue of the scalar ``Payoff``
-hierarchy. The C++ Visitor ``accept`` machinery is omitted (PQuantLib
-does not exercise visitor-based payoff comparison).
+hierarchy.
 """
 
 from __future__ import annotations
@@ -21,6 +20,8 @@ from collections.abc import Sequence
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib import qassert
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
@@ -69,6 +70,16 @@ class PathPayoff(ABC):
     @abstractmethod
     def basis_system_dimension(self) -> int:
         """Dimension of the regression basis (== len of each state)."""
+
+    def accept(self, visitor: object) -> None:
+        """Hand this payoff to a visitor.
+
+        # C++ parity: ``PathPayoff::accept``; the ``isinstance`` check is the
+        # ``dynamic_cast``.
+        """
+        if not isinstance(visitor, Visitor):
+            qassert.fail("not a path-payoff visitor")
+        visitor.visit(self)
 
 
 __all__ = ["PathPayoff"]

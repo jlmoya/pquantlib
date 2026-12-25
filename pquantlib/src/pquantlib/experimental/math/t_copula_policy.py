@@ -30,6 +30,7 @@ from pquantlib.experimental.math.convolved_student_t import (
     CumulativeBehrensFisher,
     InverseCumulativeBehrensFisher,
 )
+from pquantlib.math.array import total
 from pquantlib.math.distributions.boost_student_t import BoostStudentT
 
 
@@ -73,7 +74,7 @@ class TCopulaPolicy:
                 len(orders) == len(factor_weight) + 1,
                 "Incompatible number of T functions and number of factors.",
             )
-            factors_norm = sum(w * w for w in factor_weight)
+            factors_norm = total(w * w for w in factor_weight)
             qassert.require(
                 factors_norm < 1.0, "Non normal random factor combination."
             )

@@ -26,13 +26,13 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
@@ -130,10 +130,10 @@ class ExtendedBlackVarianceCurve(BlackVarianceTermStructure):
         return self._max_date
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     # --- BlackVarianceTermStructure ----------------------------------------
 

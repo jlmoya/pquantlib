@@ -1,0 +1,671 @@
+{
+ "cases": [
+  {
+   "expected": 2.1236279281969646,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_premiumValue"
+  },
+  {
+   "expected": -9.610886285756344,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_protectionValue"
+  },
+  {
+   "expected": 0.09051384339173131,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_fairPremium"
+  },
+  {
+   "expected": -7.487258357559379,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_NPV"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_error"
+  },
+  {
+   "expected": 1000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_nominal"
+  },
+  {
+   "expected": 600.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.1,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr10_lgd"
+  },
+  {
+   "expected": 2.205546416315267,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_premiumValue"
+  },
+  {
+   "expected": -8.013140000887779,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_protectionValue"
+  },
+  {
+   "expected": 0.07266353536349568,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_fairPremium"
+  },
+  {
+   "expected": -5.807593584572512,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_NPV"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_error"
+  },
+  {
+   "expected": 1000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_nominal"
+  },
+  {
+   "expected": 1200.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_lgd"
+  },
+  {
+   "expected": 2.2166295641359475,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_premiumValue"
+  },
+  {
+   "expected": -8.05340703606812,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_protectionValue"
+  },
+  {
+   "expected": 0.07266353536349565,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_fairPremium"
+  },
+  {
+   "expected": -5.836777471932171,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_NPV"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_error"
+  },
+  {
+   "expected": 1000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_nominal"
+  },
+  {
+   "expected": 1800.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.03,
+    "correlation": 0.3,
+    "detachment": 0.06,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "mezz_3_6_corr30_lgd"
+  },
+  {
+   "expected": 79.8606104236758,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_premiumValue"
+  },
+  {
+   "expected": -6.217759508867528,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_protectionValue"
+  },
+  {
+   "expected": 0.001557153013452095,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_fairPremium"
+  },
+  {
+   "expected": 73.64285091480826,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_NPV"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_error"
+  },
+  {
+   "expected": 1000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_nominal"
+  },
+  {
+   "expected": 2400.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.1,
+    "correlation": 0.3,
+    "detachment": 1.0,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": true,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "senior_10_100_corr30_lgd"
+  },
+  {
+   "expected": -2.205546416315267,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_premiumValue"
+  },
+  {
+   "expected": 8.013140000887779,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_protectionValue"
+  },
+  {
+   "expected": 0.07266353536349568,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_fairPremium"
+  },
+  {
+   "expected": 5.807593584572512,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_NPV"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_error"
+  },
+  {
+   "expected": 1000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_nominal"
+  },
+  {
+   "expected": 3000.0,
+   "inputs": {
+    "asof": 38960,
+    "attachment": 0.0,
+    "correlation": 0.3,
+    "detachment": 0.03,
+    "integrationStepYears": 1.0,
+    "lambda": 0.01,
+    "nBuckets": 100.0,
+    "poolSize": 10.0,
+    "premium": 0.02,
+    "protectionSeller": false,
+    "rate": 0.05,
+    "recovery": 0.4,
+    "upfront": 0.0
+   },
+   "name": "equity_0_3_corr30_buyer_lgd"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "credit/cdo"
+}

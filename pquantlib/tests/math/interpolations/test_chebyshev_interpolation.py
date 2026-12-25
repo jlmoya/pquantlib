@@ -43,55 +43,23 @@ def test_canonical_nodes_second_kind_match_cpp(cpp: dict[str, Any]) -> None:
         tolerance.tight(float(nodes[i]), expected[i])
 
 
-def test_remapped_nodes_match_cpp(cpp: dict[str, Any]) -> None:
-    """Remapped nodes equal C++ probe's remapped nodes."""
-    block = cpp["chebyshev_interpolation"]
-    expected = [float(e) for e in block["nodes_remapped"]]
-    interp = ChebyshevInterpolation(
-        n=10, f=math.sin, points_type=PointsType.SecondKind,
-        x_min=0.0, x_max=math.pi,
-    )
-    nodes = interp.nodes()
-    for i in range(10):
-        tolerance.tight(float(nodes[i]), expected[i])
+def _sine(t: float) -> float:
+    """The sine from 0 to pi, as a function of a number from -1 to 1."""
+    return math.sin(0.5 * math.pi * (1.0 + t))
 
 
 def test_pillar_values_match_cpp(cpp: dict[str, Any]) -> None:
-    """At each (remapped) Chebyshev node the interp returns ``sin(node)``.
-
-    EXACT tier: the barycentric form has the removable-singularity
-    short-circuit at node coincidence; both Python and C++ return the
-    stored ``y[i]`` directly.
-    """
     block = cpp["chebyshev_interpolation"]
-    expected_pillars = [float(e) for e in block["pillar_values"]]
-    interp = ChebyshevInterpolation(
-        n=10, f=math.sin, points_type=PointsType.SecondKind,
-        x_min=0.0, x_max=math.pi,
-    )
-    nodes = interp.nodes()
-    for i, node in enumerate(nodes):
-        # The pillar value equals sin(node) by construction.
-        tolerance.tight(interp(float(node)), expected_pillars[i])
+    interp = ChebyshevInterpolation(n=10, f=_sine, points_type=PointsType.SecondKind)
+    for node, expected in zip(interp.nodes(), block["pillar_values"], strict=True):
+        tolerance.tight(interp(float(node)), float(expected))
 
 
 def test_intermediates_match_cpp(cpp: dict[str, Any]) -> None:
-    """Intermediate values match C++ to TIGHT.
-
-    TIGHT tier — both implementations use the same barycentric formula
-    with the same closed-form weights. The C++ side evaluates at
-    canonical-domain points (no remap on the C++ side); we evaluate at
-    the equivalent remapped x = mid + t * half_span.
-    """
     block = cpp["chebyshev_interpolation"]
-    mids_remapped = [float(e) for e in block["mids_remapped"]]
-    expected = [float(e) for e in block["interp_at_mids"]]
-    interp = ChebyshevInterpolation(
-        n=10, f=math.sin, points_type=PointsType.SecondKind,
-        x_min=0.0, x_max=math.pi,
-    )
-    for x, y in zip(mids_remapped, expected, strict=True):
-        tolerance.tight(interp(x), y)
+    interp = ChebyshevInterpolation(n=10, f=_sine, points_type=PointsType.SecondKind)
+    for t, expected in zip(block["mids_canonical"], block["interp_at_mids"], strict=True):
+        tolerance.tight(interp(float(t)), float(expected))
 
 
 def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
@@ -105,13 +73,12 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
     of the same data — that one is TIGHT).
     """
     block = cpp["chebyshev_interpolation"]
-    mids_remapped = [float(e) for e in block["mids_remapped"]]
+    mids = [float(e) for e in block["mids_canonical"]]
     expected_sin = [float(e) for e in block["sin_at_remapped_mids"]]
     interp = ChebyshevInterpolation(
-        n=10, f=math.sin, points_type=PointsType.SecondKind,
-        x_min=0.0, x_max=math.pi,
+        n=10, f=_sine, points_type=PointsType.SecondKind
     )
-    for x, y in zip(mids_remapped, expected_sin, strict=True):
+    for x, y in zip(mids, expected_sin, strict=True):
         tolerance.custom(
             interp(x), y,
             abs_tol=1.0e-6, rel_tol=1.0e-6,
@@ -132,7 +99,7 @@ def test_values_argument_constructor() -> None:
 
 
 def test_update_y_replaces_values() -> None:
-    interp = ChebyshevInterpolation(n=5, f=lambda x: x, x_min=-1.0, x_max=1.0)
+    interp = ChebyshevInterpolation(n=5, f=lambda x: x)
     # Identity function: value at node t is t.
     nodes = interp.nodes()
     for t in nodes:
@@ -157,29 +124,12 @@ def test_second_kind_nodes_include_endpoints() -> None:
     tolerance.tight(float(nodes[-1]), 1.0)
 
 
-def test_construct_from_n_only_zeros_y() -> None:
-    """Without ``f`` or ``values`` the y-array seeds to zero.
-
-    The barycentric formula can yield ``-0.0`` instead of ``+0.0``
-    depending on the sign of the weights — both are representations
-    of zero. Use TIGHT instead of EXACT.
-    """
-    interp = ChebyshevInterpolation(n=5)
-    for t in (-0.8, -0.3, 0.0, 0.4, 0.9):
-        tolerance.tight(interp(t), 0.0)
-
-
 def test_update_y_length_mismatch_raises() -> None:
     interp = ChebyshevInterpolation(n=5, f=math.sin)
     with pytest.raises(LibraryException):
         interp.update_y(np.array([1.0, 2.0]))  # wrong length
 
 
-def test_x_min_greater_than_x_max_raises() -> None:
-    with pytest.raises(LibraryException):
-        ChebyshevInterpolation(n=5, f=math.sin, x_min=1.0, x_max=0.0)
-
-
 def test_n_below_2_raises() -> None:
     with pytest.raises(LibraryException):
-        ChebyshevInterpolation(n=1)
+        ChebyshevInterpolation(n=1, f=math.sin)

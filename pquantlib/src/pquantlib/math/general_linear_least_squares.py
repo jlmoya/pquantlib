@@ -24,19 +24,19 @@ Two quantities that look interchangeable are not:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math import ieee
+from pquantlib.math.array import Array, dot_product
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.matrix import matrix_product
 from pquantlib.math.matrixutilities.svd import SVD
 
-# The C++ template parameter ``ArgumentType`` is either a Real or a container
-# of Reals; Python models that as a union at the call site.
 type RegressionArgument = float | Sequence[float]
+"""What the values in ``x`` usually are."""
 
 
 class GeneralLinearLeastSquares:
@@ -48,11 +48,11 @@ class GeneralLinearLeastSquares:
 
     __slots__ = ("_a", "_err", "_residuals", "_standard_errors")
 
-    def __init__(
+    def __init__[X](
         self,
-        x: Sequence[RegressionArgument],
+        x: Sequence[X],
         y: Sequence[float],
-        v: Sequence[Callable[..., float]],
+        v: Sequence[Callable[[X], float]],
     ) -> None:
         # C++ parity: generallinearleastsquares.hpp:103-146.
         n = len(y)
@@ -77,17 +77,17 @@ class GeneralLinearLeastSquares:
         y_arr = np.asarray(y, dtype=np.float64)
         for i in range(m):
             if float(w[i]) > threshold:
-                u = float(np.dot(u_matrix[:, i], y_arr)) / float(w[i])
+                u = dot_product(u_matrix[:, i], y_arr) / float(w[i])
                 for j in range(m):
                     a[j] += u * float(v_matrix[j, i])
                     err[j] += float(v_matrix[j, i]) ** 2 / (float(w[i]) ** 2)
 
         self._a: Array = a
         self._err: Array = np.sqrt(err)
-        self._residuals: Array = design @ a - y_arr
+        self._residuals: Array = matrix_product(design, a) - y_arr
 
-        chi_sq = float(np.dot(self._residuals, self._residuals))
-        multiplier = math.sqrt(chi_sq / (n - 2))
+        chi_sq = dot_product(self._residuals, self._residuals)
+        multiplier = ieee.sqrt(ieee.divide(chi_sq, n - 2))
         self._standard_errors: Array = self._err * multiplier
 
     def coefficients(self) -> Array:

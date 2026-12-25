@@ -12,16 +12,24 @@ Deferred to W7-C (where ``EnergyCommodity`` lands):
 
 from __future__ import annotations
 
+from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.currencies.exchange_rate import ExchangeRateType
 from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
 from pquantlib.experimental.commodities.commodity_type import CommodityType
 from pquantlib.experimental.commodities.commodity_unit_cost import CommodityUnitCost
+from pquantlib.experimental.commodities.energy_commodity import DeliverySchedule, QuantityPeriodicity
+from pquantlib.experimental.commodities.payment_term import PaymentTerm
+from pquantlib.experimental.commodities.pricing_period import PricingPeriod, PricingPeriods
+from pquantlib.experimental.commodities.quantity import Quantity
 from pquantlib.experimental.commodities.unit_of_measure import UnitOfMeasure
 from pquantlib.experimental.commodities.unit_of_measure_conversion_manager import (
     UnitOfMeasureConversionManager,
 )
+from pquantlib.math import ieee
 from pquantlib.time.date import Date
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 
 class CommodityPricingHelper:
@@ -58,7 +66,7 @@ class CommodityPricingHelper:
             )
             assert rate.rate is not None
             if from_currency != rate.source:
-                return 1.0 / rate.rate
+                return ieee.divide(1.0, rate.rate)
             return rate.rate
         return 1.0
 
@@ -84,3 +92,35 @@ class CommodityPricingHelper:
             )
             return unit_cost.amount.value * uom_factor * fx_factor
         return 0.0
+
+    @staticmethod
+    def create_pricing_periods(
+        start_date: Date,
+        end_date: Date,
+        quantity: Quantity,
+        delivery_schedule: DeliverySchedule,
+        quantity_periodicity: QuantityPeriodicity,
+        payment_term: PaymentTerm,
+    ) -> PricingPeriods:
+        """Periods of one month from ``start_date`` on.
+
+        Schedules other than daily and monthly give no periods.
+        """
+        periods: PricingPeriods = []
+        required = {
+            DeliverySchedule.MONTHLY: QuantityPeriodicity.PER_MONTH,
+            DeliverySchedule.DAILY: QuantityPeriodicity.PER_DAY,
+        }
+        if delivery_schedule not in required:
+            return periods
+        qassert.require(
+            quantity_periodicity == required[delivery_schedule],
+            "Invalid period quantity/pricing period combination.",
+        )
+        start = start_date
+        while start < end_date:
+            end = start + Period(1, TimeUnit.Months) - 1
+            amount = quantity if delivery_schedule == DeliverySchedule.MONTHLY else quantity * (end - start)
+            periods.append(PricingPeriod(start, end, payment_term.get_payment_date(end), amount))
+            start = end + 1
+        return periods

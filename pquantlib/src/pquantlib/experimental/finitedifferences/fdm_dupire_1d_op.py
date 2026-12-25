@@ -26,10 +26,12 @@ build time); the operator does not refresh its coefficients on
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
     SecondDerivativeOp,
 )
@@ -38,7 +40,7 @@ from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import 
 )
 
 
-class FdmDupire1dOp:
+class FdmDupire1dOp(MatrixDecomposition):
     """1-D Dupire local-volatility operator.
 
     # C++ parity: ``class FdmDupire1dOp : public FdmLinearOpComposite``.
@@ -109,6 +111,10 @@ class FdmDupire1dOp:
         # C++ parity: ``FdmDupire1dOp::preconditioner``.
         """
         return self.solve_splitting(0, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmDupire1dOp::toMatrixDecomp``."""
+        return [self._map_t.to_matrix()]
 
 
 __all__ = ["FdmDupire1dOp"]

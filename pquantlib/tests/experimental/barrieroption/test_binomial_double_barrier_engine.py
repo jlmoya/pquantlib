@@ -31,8 +31,8 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierOption,
     DoubleBarrierType,
 )
+from pquantlib.methods.lattices.binomial_tree import CoxRossRubinstein
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines.vanilla.binomial_engine import TreeBuilder
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
@@ -42,7 +42,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose
+from pquantlib.testing.tolerance import custom, loose, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -89,23 +89,6 @@ def _build_option(
     )
 
 
-# ---------------------------------------------------------------------------
-# Direct C++ probe parity at 400 steps (CRR).
-#
-# Tolerance: TIGHT in principle (same tree builder, same constants) but
-# floating-point summation order across the rollback can produce ULP-tier
-# deviations on the order of 1e-10. Use a custom slightly relaxed
-# tolerance to absorb that.
-# ---------------------------------------------------------------------------
-_TREE_ABS: float = 1e-9
-_TREE_REL: float = 1e-9
-_TREE_REASON: str = (
-    "binomial-tree rollback can deviate at ULP-level due to numpy "
-    "vectorized vs scalar summation order; the engine matches C++ "
-    "step-by-step but floating-point accumulation order can flip"
-)
-
-
 def test_binomial_knockout_call_matches_cpp_probe_400(
     today: Date,
     process: GeneralizedBlackScholesProcess,
@@ -113,14 +96,11 @@ def test_binomial_knockout_call_matches_cpp_probe_400(
 ) -> None:
     opt = _build_option(today, DoubleBarrierType.KnockOut)
     opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
-    custom(
+    tight(
         opt.npv(),
         reference_data["double_barrier_binomial_crr_knockout_call_400"],
-        abs_tol=_TREE_ABS,
-        rel_tol=_TREE_REL,
-        reason=_TREE_REASON,
     )
 
 
@@ -131,14 +111,11 @@ def test_binomial_knockin_call_matches_cpp_probe_400(
 ) -> None:
     opt = _build_option(today, DoubleBarrierType.KnockIn)
     opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
-    custom(
+    tight(
         opt.npv(),
         reference_data["double_barrier_binomial_crr_knockin_call_400"],
-        abs_tol=_TREE_ABS,
-        rel_tol=_TREE_REL,
-        reason=_TREE_REASON,
     )
 
 
@@ -166,7 +143,7 @@ def test_binomial_knockout_converges_to_analytic(
 ) -> None:
     binomial_opt = _build_option(today, DoubleBarrierType.KnockOut)
     binomial_opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
     custom(
         binomial_opt.npv(),
@@ -184,7 +161,7 @@ def test_binomial_knockin_converges_to_analytic(
 ) -> None:
     binomial_opt = _build_option(today, DoubleBarrierType.KnockIn)
     binomial_opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
     custom(
         binomial_opt.npv(),
@@ -205,11 +182,11 @@ def test_in_out_parity_at_400_steps(
 ) -> None:
     ko_opt = _build_option(today, DoubleBarrierType.KnockOut)
     ko_opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
     ki_opt = _build_option(today, DoubleBarrierType.KnockIn)
     ki_opt.set_pricing_engine(
-        BinomialDoubleBarrierEngine(process, 400, TreeBuilder.CoxRossRubinstein)
+        BinomialDoubleBarrierEngine(process, 400, tree=CoxRossRubinstein)
     )
 
     # Vanilla call NPV via the analytic-double-barrier with B_lo->0,

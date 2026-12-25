@@ -42,6 +42,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 
 class EnergyBasisSwap(EnergySwap):
@@ -81,6 +82,8 @@ class EnergyBasisSwap(EnergySwap):
         self._receive_leg_term_structure = receive_leg_term_structure
         self._discount_term_structure = discount_term_structure
         qassert.require(len(pricing_periods) > 0, "no payment dates")
+        for index in (spread_index, pay_index, receive_index):
+            index.register_with(self)
 
     # ---- inspectors ----
 
@@ -98,7 +101,14 @@ class EnergyBasisSwap(EnergySwap):
 
     # ---- pricing ----
 
-    def _perform_calculations(self) -> None:  # noqa: PLR0915 — faithful port of a long C++ method
+    def _perform_calculations(self) -> None:
+        try:
+            self._price()
+        except Exception as e:
+            self.add_pricing_error(PricingErrorLevel.ERROR, str(e))
+            raise
+
+    def _price(self) -> None:  # noqa: PLR0915 — faithful port of a long C++ method
         for idx in (self._pay_index, self._receive_index):
             if idx.empty():
                 if idx.forward_curve_empty():
@@ -110,7 +120,7 @@ class EnergyBasisSwap(EnergySwap):
                     self.add_pricing_error(
                         PricingErrorLevel.WARNING,
                         f"index [{idx.name()}] does not have any quotes; "
-                        f"using forward prices",
+                        f"using forward prices from [{idx.forward_curve_name()}]",
                     )
 
         self._npv = 0.0
@@ -162,13 +172,13 @@ class EnergyBasisSwap(EnergySwap):
             self.add_pricing_error(
                 PricingErrorLevel.WARNING,
                 f"index [{self._pay_index.name()}] has last quote date of "
-                f"{last_pay_quote_date}",
+                f"{iso_date(last_pay_quote_date)}",
             )
         if last_receive_quote_date < evaluation_date - 1:
             self.add_pricing_error(
                 PricingErrorLevel.WARNING,
                 f"index [{self._receive_index.name()}] has last quote date of "
-                f"{last_receive_quote_date}",
+                f"{iso_date(last_receive_quote_date)}",
             )
         last_quote_date = min(last_pay_quote_date, last_receive_quote_date)
 
@@ -183,11 +193,33 @@ class EnergyBasisSwap(EnergySwap):
             while step_date <= pricing_period.end_date:
                 unrealized = step_date > evaluation_date
                 if step_date <= last_quote_date:
-                    pay_quote_value = self._pay_index.fixing(step_date)
-                    receive_quote_value = self._receive_index.fixing(step_date)
+                    pay_quote_value = self._pay_index.stored_fixing(step_date)
+                    receive_quote_value = self._receive_index.stored_fixing(step_date)
                 else:
                     pay_quote_value = self._pay_index.forward_price(step_date)
                     receive_quote_value = self._receive_index.forward_price(step_date)
+
+                pay_name, receive_name = self._pay_index.name(), self._receive_index.name()
+                if pay_quote_value == 0:
+                    self.add_pricing_error(
+                        PricingErrorLevel.WARNING,
+                        f"pay quote value for curve [{pay_name}] is 0 for date {iso_date(step_date)}",
+                    )
+                if receive_quote_value == 0:
+                    self.add_pricing_error(
+                        PricingErrorLevel.WARNING,
+                        f"receive quote value for curve [{receive_name}] is 0 for date {iso_date(step_date)}",
+                    )
+                qassert.require(
+                    pay_quote_value is not None,
+                    f"curve [{pay_name}] missing value for pricing date: {step_date}",
+                )
+                qassert.require(
+                    receive_quote_value is not None,
+                    f"curve [{receive_name}] missing value for pricing date: {step_date}",
+                )
+                assert pay_quote_value is not None
+                assert receive_quote_value is not None
 
                 pay_leg_price_value = (
                     pay_quote_value * pay_index_uom_factor * pay_index_fx_factor

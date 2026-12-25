@@ -12,6 +12,8 @@ all rate times up to the swap start; at ``startIndex`` it pays
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -88,6 +90,4 @@ class MultiStepSwaption(MultiProductMultiStep):
         return False
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepSwaption(
-            self._rate_times, self._start_index, self._end_index, self._payoff
-        )
+        return copy.deepcopy(self)

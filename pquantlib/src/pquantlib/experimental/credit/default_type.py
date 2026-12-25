@@ -38,6 +38,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import IntEnum
 
+from pquantlib import qassert
 from pquantlib.time.period import Period
 
 
@@ -121,6 +122,14 @@ class DefaultType:
 
     default_type: AtomicDefault = AtomicDefault.Bankruptcy
     restructuring_type: Restructuring = Restructuring.NoRestructuring
+
+    def __post_init__(self) -> None:
+        # C++ parity: DefaultType::DefaultType (defaulttype.cpp:26-34)
+        qassert.require(
+            (self.default_type == AtomicDefault.Restructuring)
+            != (self.restructuring_type == Restructuring.NoRestructuring),
+            "Incoherent credit event type definition.",
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, DefaultType):

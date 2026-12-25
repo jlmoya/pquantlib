@@ -57,6 +57,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.array import dot_product
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt, rank_reduced_sqrt
 from pquantlib.math.matrixutilities.svd import SVD
@@ -365,7 +366,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
                 proc.std_deviation(t0, self._slice(x0, j), dt), dtype=np.float64, copy=True
             )
             for i in range(int(std_dev.shape[0])):
-                vol = math.sqrt(float(np.dot(std_dev[i, :], std_dev[i, :])))
+                vol = math.sqrt(dot_product(std_dev[i, :], std_dev[i, :]))
                 if vol > 0.0:
                     std_dev[i, :] /= vol
                 else:

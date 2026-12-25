@@ -276,14 +276,14 @@ def test_derivative_not_implemented() -> None:
     """C++ ``QL_FAIL`` — the derivative is not computed for this interpolation."""
     xs, ys = _xs_ys()
     interp = ConvexMonotoneInterpolation(xs, ys, quadratic_constraint=False)
-    with pytest.raises(NotImplementedError, match="derivative"):
+    with pytest.raises(LibraryException, match=r"^Convex-monotone spline derivative not implemented$"):
         interp.derivative(1.5)
 
 
 def test_second_derivative_not_implemented() -> None:
     xs, ys = _xs_ys()
     interp = ConvexMonotoneInterpolation(xs, ys, quadratic_constraint=False)
-    with pytest.raises(NotImplementedError, match="second derivative"):
+    with pytest.raises(LibraryException, match=r"^Convex-monotone spline second derivative not implemented$"):
         interp.second_derivative(1.5)
 
 

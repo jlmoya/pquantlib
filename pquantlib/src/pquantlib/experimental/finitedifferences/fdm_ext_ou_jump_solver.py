@@ -66,6 +66,7 @@ class FdmExtOUJumpSolver(LazyObject):
             self._process,
             self._r_ts,
             _INTEGRO_INTEGRATION_ORDER,
+            self._solver_desc.bc_set,
         )
         self._solver = Fdm2DimSolver(self._solver_desc, self._scheme_desc, op)
 

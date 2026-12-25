@@ -34,18 +34,8 @@ Numeraire (gsr.cpp:209-222):
 i.e. the numeraire is the discount bond to the forward-measure
 horizon T_fwd (at t=0, this reduces to the curve discount).
 
-# C++ parity divergences:
-- C++ has four overloaded ctors:
-  (1) constant reversion + ``vector<Real>`` volatilities
-  (2) piecewise reversion + ``vector<Real>`` volatilities
-  (3) constant reversion + ``vector<Handle<Quote>>`` volatilities
-  (4) piecewise reversion + ``vector<Handle<Quote>>`` volatilities
-  PQuantLib collapses (1)+(2) into the public ctor (``reversion``
-  accepts ``float | list[float]``). The Handle<Quote>-based variants
-  (3)+(4) are deferred — they only matter for calibration with
-  observable quotes, which is not exercised by the L10-B probe and
-  can be added when MarketModels-style observable calibration is
-  ported.
+The four constructors of C++ are one here: volatilities and reversions are
+numbers or quotes, and there is one reversion or one for each piece.
 """
 
 from __future__ import annotations
@@ -70,6 +60,10 @@ from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 
 if TYPE_CHECKING:
+    from pquantlib.math.optimization.constraint import Constraint
+    from pquantlib.math.optimization.end_criteria import EndCriteria
+    from pquantlib.math.optimization.optimization_method import OptimizationMethod
+    from pquantlib.models.calibration_helper import BlackCalibrationHelper
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.date import Date
@@ -148,24 +142,14 @@ class Gsr(Gaussian1dModel, CalibratedModel):
         reversion: float | Quote | Sequence[float] | Sequence[Quote],
         T: float = 60.0,  # noqa: N803 — math symbol
     ) -> None:
-        # C++ parity: gsr.cpp:26-90 — four ctors collapsed; we keep just
-        # the (float-list reversion + float-list volatilities) signature
-        # since that's the only variant used in this project.
         Gaussian1dModel.__init__(self, term_structure=term_structure)
         CalibratedModel.__init__(self, n_arguments=2)
 
         # C++ parity: gsr.cpp:31-32 — arguments_[0] is reversion,
         # arguments_[1] is sigma. We mirror the convention.
         self._volstepdates: list[Date] = list(volstepdates)
-        # Materialize observed volatility / reversion lists. We don't
-        # need the Handle<Quote> indirection (carve-out: floating
-        # variants deferred), so just store the raw vectors.
-        # C++ parity: gsr.cpp:26-90 — ALL FOUR constructors store
-        # ``std::vector<Handle<Quote>>``; the plain-Real overloads simply wrap
-        # each number in a SimpleQuote. Observability is therefore not a
-        # property of "the Handle<Quote> ctors" (an earlier note in this module
-        # called those a deferred carve-out) — it is unconditional, and this
-        # port now matches.
+        # C++ parity: gsr.cpp:26-90 — all constructors store quotes and wrap
+        # plain numbers in them.
         self._volatility_quotes: list[Quote] = [_as_quote(v) for v in volatilities]
         if isinstance(reversion, (int, float, Quote)):
             self._reversion_quotes: list[Quote] = [_as_quote(reversion)]
@@ -349,6 +333,67 @@ class Gsr(Gaussian1dModel, CalibratedModel):
         """
         assert isinstance(self._state_process, GsrProcess)
         self._state_process.set_forward_measure_time(T)
+
+    # --- calibration ----------------------------------------------------
+
+    def fixed_reversions(self) -> list[bool]:
+        """Fixed parameters of a calibration of the volatilities only."""
+        return [True] * len(self._reversions) + [False] * len(self._volatilities)
+
+    def fixed_volatilities(self) -> list[bool]:
+        """Fixed parameters of a calibration of the reversions only."""
+        return [False] * len(self._reversions) + [True] * len(self._volatilities)
+
+    def move_volatility(self, i: int) -> list[bool]:
+        """Fixed parameters of a calibration of one volatility."""
+        n = len(self._volatilities)
+        qassert.require(0 <= i < n, f"volatility with index {i} does not exist (0...{n - 1})")
+        return self._all_but(len(self._reversions) + i)
+
+    def move_reversion(self, i: int) -> list[bool]:
+        """Fixed parameters of a calibration of one reversion."""
+        n = len(self._reversions)
+        qassert.require(0 <= i < n, f"reversion with index {i} does not exist (0...{n - 1})")
+        return self._all_but(i)
+
+    def _all_but(self, free: int) -> list[bool]:
+        return [i != free for i in range(len(self._reversions) + len(self._volatilities))]
+
+    def calibrate_volatilities_iterative(
+        self,
+        helpers: Sequence[BlackCalibrationHelper],
+        method: OptimizationMethod,
+        end_criteria: EndCriteria,
+        constraint: Constraint | None = None,
+        weights: list[float] | None = None,
+    ) -> None:
+        """Calibrate the volatilities one after the other, each to one helper.
+
+        The dates of the steps should be the fixing dates of the helpers, except
+        for the last helper, which needs no step. The end criteria of the model
+        are those of the last calibration.
+
+        # C++ parity: ``Gsr::calibrateVolatilitiesIterative`` (gsr.hpp:93-107).
+        """
+        for i, helper in enumerate(helpers):
+            self.calibrate([helper], method, end_criteria, constraint, weights, self.move_volatility(i))
+
+    def calibrate_reversions_iterative(
+        self,
+        helpers: Sequence[BlackCalibrationHelper],
+        method: OptimizationMethod,
+        end_criteria: EndCriteria,
+        constraint: Constraint | None = None,
+        weights: list[float] | None = None,
+    ) -> None:
+        """Calibrate the reversions one after the other, each to one helper.
+
+        The dates of the steps should be the maturities of the helpers.
+
+        # C++ parity: ``Gsr::calibrateReversionsIterative`` (gsr.hpp:109-125).
+        """
+        for i, helper in enumerate(helpers):
+            self.calibrate([helper], method, end_criteria, constraint, weights, self.move_reversion(i))
 
     # --- update / generate_arguments ------------------------------------
 

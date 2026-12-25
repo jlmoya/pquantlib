@@ -17,7 +17,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product
 from pquantlib.math.ieee import log, power, sqrt
 from pquantlib.math.interpolations.sabr_formula import (
     shifted_sabr_volatility,
@@ -58,7 +58,7 @@ def xabr_interpolation_error(
     n = residuals.size
     if n == 0:
         return 0.0
-    squared_error = float(np.sum(residuals * residuals * weights))
+    squared_error = dot_product(residuals * residuals, weights)
     return math.sqrt(n * squared_error / (1 if n == 1 else n - 1))
 
 

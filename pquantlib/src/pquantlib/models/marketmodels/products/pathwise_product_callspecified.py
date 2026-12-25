@@ -18,6 +18,7 @@ it).
 
 from __future__ import annotations
 
+import copy
 from typing import Protocol, runtime_checkable
 
 import numpy as np
@@ -66,7 +67,7 @@ class CallSpecifiedPathwiseMultiProduct(MarketModelPathwiseMultiProduct):
         rebate: MarketModelPathwiseMultiProduct | None = None,
     ) -> None:
         self._underlying = underlying.clone()
-        self._strategy = exercise_strategy
+        self._strategy = exercise_strategy.clone()
         products = self._underlying.number_of_products()
         d1 = underlying.evolution()
         rate_times1 = d1.rate_times()
@@ -191,9 +192,13 @@ class CallSpecifiedPathwiseMultiProduct(MarketModelPathwiseMultiProduct):
         return done or self._current_index == len(self._evolution.evolution_times())
 
     def clone(self) -> MarketModelPathwiseMultiProduct:
-        return CallSpecifiedPathwiseMultiProduct(
-            self._underlying, self._strategy.clone(), self._rebate
-        )
+        other = copy.copy(self)
+        other._underlying = self._underlying.clone()
+        other._strategy = self._strategy.clone()
+        other._rebate = self._rebate.clone()
+        other._dummy_cash_flows_this_step = list(self._dummy_cash_flows_this_step)
+        other._dummy_cash_flows_generated = copy.deepcopy(self._dummy_cash_flows_generated)
+        return other
 
     # --- inspectors ---------------------------------------------------------
     def underlying(self) -> MarketModelPathwiseMultiProduct:

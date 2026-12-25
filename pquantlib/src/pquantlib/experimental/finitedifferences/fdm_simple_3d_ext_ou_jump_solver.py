@@ -51,7 +51,11 @@ class FdmSimple3dExtOUJumpSolver(LazyObject):
     def _perform_calculations(self) -> None:
         """# C++ parity: ``FdmSimple3dExtOUJumpSolver::performCalculations``."""
         op = FdmExtOUJumpOp(
-            self._solver_desc.mesher, self._process, self._r_ts, _INTEGRO_INTEGRATION_ORDER
+            self._solver_desc.mesher,
+            self._process,
+            self._r_ts,
+            _INTEGRO_INTEGRATION_ORDER,
+            self._solver_desc.bc_set,
         )
         self._solver = Fdm3DimSolver(self._solver_desc, self._scheme_desc, op)
 

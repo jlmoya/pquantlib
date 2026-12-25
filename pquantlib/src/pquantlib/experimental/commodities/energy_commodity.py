@@ -25,17 +25,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import IntEnum
 
+from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
+from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
 from pquantlib.currencies.money import Money
 from pquantlib.experimental.commodities.commodity import Commodity, SecondaryCosts
-from pquantlib.experimental.commodities.commodity_pricing_helpers import (
-    CommodityPricingHelper,
-)
 from pquantlib.experimental.commodities.commodity_settings import CommoditySettings
 from pquantlib.experimental.commodities.commodity_type import CommodityType
 from pquantlib.experimental.commodities.commodity_unit_cost import CommodityUnitCost
 from pquantlib.experimental.commodities.quantity import Quantity
 from pquantlib.experimental.commodities.unit_of_measure import UnitOfMeasure
+from pquantlib.experimental.commodities.unit_of_measure_conversion_manager import (
+    UnitOfMeasureConversionManager,
+)
+from pquantlib.math import ieee
 from pquantlib.time.date import Date
 
 
@@ -113,7 +116,7 @@ class EnergyCommodity(Commodity):
     def commodity_type(self) -> CommodityType:
         return self._commodity_type
 
-    # ---- static conversion helpers (delegate to CommodityPricingHelper) ----
+    # ---- static conversion helpers ----
 
     @staticmethod
     def calculate_uom_conversion_factor(
@@ -121,9 +124,12 @@ class EnergyCommodity(Commodity):
         from_unit_of_measure: UnitOfMeasure,
         to_unit_of_measure: UnitOfMeasure,
     ) -> float:
-        return CommodityPricingHelper.calculate_uom_conversion_factor(
+        if to_unit_of_measure == from_unit_of_measure:
+            return 1.0
+        conversion = UnitOfMeasureConversionManager.instance().lookup(
             commodity_type, from_unit_of_measure, to_unit_of_measure
         )
+        return conversion.conversion_factor
 
     @staticmethod
     def calculate_fx_conversion_factor(
@@ -131,9 +137,12 @@ class EnergyCommodity(Commodity):
         to_currency: Currency,
         evaluation_date: Date,
     ) -> float:
-        return CommodityPricingHelper.calculate_fx_conversion_factor(
-            from_currency, to_currency, evaluation_date
-        )
+        """FX factor, from a stored rate or a chain of stored rates."""
+        if from_currency == to_currency:
+            return 1.0
+        rate = ExchangeRateManager.instance().lookup(from_currency, to_currency, evaluation_date)
+        assert rate.rate is not None
+        return ieee.divide(1.0, rate.rate) if from_currency == rate.target else rate.rate
 
     def calculate_unit_cost(
         self,
@@ -142,13 +151,16 @@ class EnergyCommodity(Commodity):
         evaluation_date: Date,
     ) -> float:
         """Unit cost re-expressed in the base currency + base UOM."""
-        return CommodityPricingHelper.calculate_unit_cost(
-            commodity_type,
-            unit_cost,
-            CommoditySettings.instance().currency,
-            CommoditySettings.instance().unit_of_measure,
-            evaluation_date,
+        if unit_cost.amount.value == 0:
+            return 0.0
+        settings = CommoditySettings.instance()
+        uom_factor = self.calculate_uom_conversion_factor(
+            commodity_type, unit_cost.unit_of_measure, settings.unit_of_measure
         )
+        fx_factor = self.calculate_fx_conversion_factor(
+            unit_cost.amount.currency, settings.currency, evaluation_date
+        )
+        return unit_cost.amount.value * uom_factor * fx_factor
 
     def calculate_secondary_cost_amounts(
         self,
@@ -158,20 +170,18 @@ class EnergyCommodity(Commodity):
     ) -> None:
         """Populate ``secondary_cost_amounts`` from the configured costs."""
         self._secondary_cost_amounts.clear()
-        if not self._secondary_costs:
-            return
         base_currency = CommoditySettings.instance().currency
-        for key, cost in self._secondary_costs.items():
-            if isinstance(cost, CommodityUnitCost):
-                value = (
-                    self.calculate_unit_cost(commodity_type, cost, evaluation_date)
-                    * total_quantity_value
-                )
-                self._secondary_cost_amounts[key] = Money(base_currency, value)
-            elif isinstance(cost, Money):
-                fx = self.calculate_fx_conversion_factor(
-                    cost.currency, base_currency, evaluation_date
-                )
-                self._secondary_cost_amounts[key] = Money(
-                    base_currency, cost.value * fx
-                )
+        try:
+            # C++ parity: both maps are sorted by name.
+            for key, cost in sorted(self._secondary_costs.items()):
+                if isinstance(cost, CommodityUnitCost):
+                    unit_cost = self.calculate_unit_cost(commodity_type, cost, evaluation_date)
+                    amount = unit_cost * total_quantity_value
+                elif isinstance(cost, Money):
+                    fx = self.calculate_fx_conversion_factor(cost.currency, base_currency, evaluation_date)
+                    amount = cost.value * fx
+                else:
+                    continue
+                self._secondary_cost_amounts[key] = Money(base_currency, amount)
+        except Exception as e:
+            qassert.fail(f"error calculating secondary costs: {e}")

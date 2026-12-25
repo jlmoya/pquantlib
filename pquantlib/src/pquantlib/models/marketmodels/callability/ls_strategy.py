@@ -142,9 +142,9 @@ class LongstaffSchwartzExerciseStrategy:
         )
 
         alphas = self._basis_coefficients[exercise_index]
-        continuation_value = control_value + sum(
-            a * b for a, b in zip(alphas, self._basis_values[exercise_index], strict=False)
-        )
+        continuation_value = control_value
+        for alpha, value in zip(alphas, self._basis_values[exercise_index], strict=False):
+            continuation_value += alpha * value
 
         return exercise_value >= continuation_value
 

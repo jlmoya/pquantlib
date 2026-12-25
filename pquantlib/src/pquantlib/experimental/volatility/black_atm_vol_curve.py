@@ -24,7 +24,9 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -107,6 +109,16 @@ class BlackAtmVolCurve(VolatilityTermStructure):
         """Spot ATM variance for an option maturity time."""
         self.check_time_range(maturity, extrapolate)
         return self._atm_variance_impl(maturity)
+
+    def accept(self, visitor: object) -> None:
+        """Hand this curve to a visitor.
+
+        # C++ parity: ``BlackAtmVolCurve::accept``; the ``isinstance`` check is the
+        # ``dynamic_cast``.
+        """
+        if not isinstance(visitor, Visitor):
+            qassert.fail("not a BlackAtmVolCurve visitor")
+        visitor.visit(self)
 
 
 __all__ = ["BlackAtmVolCurve"]

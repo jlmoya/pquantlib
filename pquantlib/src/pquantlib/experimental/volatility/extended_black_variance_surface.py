@@ -97,7 +97,8 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
         qassert.require(
             len(quote_grid) == n_strikes
             and all(len(row) == n_dates for row in quote_grid),
-            f"vol matrix shape must be (n_strikes={n_strikes}, n_dates={n_dates})",
+            "size mismatch between date vector and vol matrix columns "
+            "and/or between money-strike vector and vol matrix rows",
         )
         qassert.require(
             dates[0] > reference_date,

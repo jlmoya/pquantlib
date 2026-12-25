@@ -16,13 +16,17 @@ constructor default).
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
+from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.volatility.svi_interpolation import (
     check_svi_parameters,
     svi_total_variance,
 )
+from pquantlib.math import ieee
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.time.date import Date
 
@@ -32,7 +36,7 @@ class SviSmileSection(SmileSection):
 
     Args:
         forward: ATM forward (positive).
-        svi_params: 5-tuple ``(a, b, sigma, rho, m)``.
+        svi_params: ``(a, b, sigma, rho, m)``.
         exercise_time / exercise_date / day_counter / reference_date:
             same construction modes as :class:`SmileSection`. When
             ``exercise_date`` is given without an explicit
@@ -43,7 +47,7 @@ class SviSmileSection(SmileSection):
         self,
         *,
         forward: float,
-        svi_params: tuple[float, float, float, float, float],
+        svi_params: Sequence[float],
         exercise_time: float | None = None,
         exercise_date: Date | None = None,
         day_counter: DayCounter | None = None,
@@ -57,12 +61,13 @@ class SviSmileSection(SmileSection):
             day_counter=day_counter,
             reference_date=reference_date,
         )
-        # C++ init(): expiry > 0, exactly 5 params, no-arb check.
-        from pquantlib import qassert  # noqa: PLC0415
-
         qassert.require(
             self.exercise_time() > 0.0,
             "svi expects a strictly positive expiry time",
+        )
+        qassert.require(
+            len(svi_params) == 5,
+            f"svi expects 5 parameters (a,b,sigma,rho,m) but ({len(svi_params)}) given",
         )
         a, b, sigma, rho, m = svi_params
         check_svi_parameters(a, b, sigma, rho, m, self.exercise_time())
@@ -97,15 +102,14 @@ class SviSmileSection(SmileSection):
         return 0.0
 
     def max_strike(self) -> float:
-        # C++: QL_MAX_REAL
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         return self._forward
 
     def _volatility_impl(self, strike: float) -> float:
         # C++ clamps the strike to >= 1e-6 inside volatilityImpl.
-        k = math.log(max(strike, 1e-6) / self._forward)
+        k = ieee.log(ieee.divide(max(strike, 1e-6), self._forward))
         total_variance = svi_total_variance(
             self._a, self._b, self._sigma, self._rho, self._m, k
         )

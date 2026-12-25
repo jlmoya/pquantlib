@@ -33,6 +33,7 @@ from pquantlib.experimental.credit.one_factor_copula import (
     OneFactorStudentCopula,
     OneFactorStudentGaussianCopula,
 )
+from pquantlib.math.array import total
 from pquantlib.math.beta import incomplete_beta_function
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
@@ -436,7 +437,7 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         prob_over_q = float(len(losses) - position) / float(self._n_sims)
         return (
             perctl_inf * (1.0 - percent - prob_over_q)
-            + sum(losses[position:]) / self._n_sims
+            + total(losses[position:]) / self._n_sims
         ) / (1.0 - percent)
 
     def percentile(self, d: Date, percentile: float) -> float:
@@ -613,6 +614,7 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         )
         self._accuracy = accuracy
         self._horizon_default_ps: list[float] = []
+        model.register_with(self)
 
     def model(self) -> DefaultLatentModel:
         """The underlying default latent model."""

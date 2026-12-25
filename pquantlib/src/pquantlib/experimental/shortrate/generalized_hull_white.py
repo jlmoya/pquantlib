@@ -524,7 +524,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         # C++ parity: generalizedhullwhite.hpp:105-108 — deliberately fails;
         # use hw_dynamics() for the analytic Hull-White dynamics.
         raise LibraryException(
-            "no defined process for generalized Hull-White model, use hw_dynamics()"
+            "no defined process for generalized Hull-White model, use HWdynamics()"
         )
 
     def hw_dynamics(self) -> ShortRateDynamics:

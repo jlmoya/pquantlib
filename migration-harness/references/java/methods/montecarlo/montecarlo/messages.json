@@ -1,0 +1,356 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "deviation": [
+     2.0,
+     0.8660254037844386,
+     0.5,
+     0.6454972243679028,
+     0.7745966692414834
+    ],
+    "left": [
+     0.0,
+     0.75,
+     0.5,
+     0.8333333333333334,
+     0.4
+    ],
+    "path": [
+     -0.13380615882638797,
+     -1.1237556524875545,
+     2.0854697568893257,
+     -0.24583916882479553,
+     0.3156709386907627
+    ],
+    "right": [
+     0.0,
+     0.25,
+     0.5,
+     0.16666666666666666,
+     0.6
+    ]
+   },
+   "inputs": {
+    "times": [
+     0.5,
+     1.0,
+     1.5,
+     3.0,
+     4.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "deviation": [
+     1.0,
+     0.0,
+     0.0,
+     null,
+     null
+    ],
+    "left": [
+     0.0,
+     0.0,
+     0.0,
+     null,
+     null
+    ],
+    "path": [
+     0.3,
+     null,
+     null,
+     null,
+     null
+    ],
+    "right": [
+     0.0,
+     1.0,
+     1.0,
+     null,
+     null
+    ]
+   },
+   "inputs": {
+    "times": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "deviation": [
+     1.4142135623730951,
+     0.7071067811865476,
+     0.5,
+     0.0,
+     0.0
+    ],
+    "left": [
+     0.0,
+     0.5,
+     0.5,
+     1.0,
+     0.0
+    ],
+    "path": [
+     0.04497474683058326,
+     -0.944974746830583,
+     null,
+     1.0606601717798212,
+     null
+    ],
+    "right": [
+     0.0,
+     0.5,
+     0.5,
+     0.0,
+     1.0
+    ]
+   },
+   "inputs": {
+    "times": [
+     0.5,
+     1.0,
+     1.0,
+     2.0,
+     2.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "deviation": [
+     1.7320508075688772,
+     0.6454972243679028,
+     null,
+     0.7745966692414834,
+     null
+    ],
+    "left": [
+     0.0,
+     0.8333333333333334,
+     -1.0,
+     0.4,
+     1.5
+    ],
+    "path": [
+     null,
+     null,
+     1.793270864440154,
+     null,
+     null
+    ],
+    "right": [
+     0.0,
+     0.16666666666666666,
+     2.0,
+     0.6,
+     -0.5
+    ]
+   },
+   "inputs": {
+    "times": [
+     1.0,
+     0.5,
+     2.0,
+     1.5,
+     3.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "deviation": [
+     2.0,
+     0.8660254037844386,
+     0.0,
+     0.816496580927726,
+     0.7071067811865476
+    ],
+    "left": [
+     0.0,
+     0.75,
+     1.0,
+     0.6666666666666666,
+     0.5
+    ],
+    "path": [
+     null,
+     -0.8892304845413262,
+     2.047753665276455,
+     -0.5621043028421835,
+     0.003581122107054857
+    ],
+    "right": [
+     0.0,
+     0.25,
+     0.0,
+     0.3333333333333333,
+     0.5
+    ]
+   },
+   "inputs": {
+    "times": [
+     0.0,
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "deviation": [
+     2.0,
+     0.8660254037844386,
+     null,
+     0.816496580927726,
+     0.7071067811865476
+    ],
+    "left": [
+     0.0,
+     0.75,
+     2.0,
+     0.6666666666666666,
+     0.5
+    ],
+    "path": [
+     null,
+     null,
+     2.047753665276455,
+     -0.5621043028421835,
+     0.003581122107054857
+    ],
+    "right": [
+     0.0,
+     0.25,
+     -1.0,
+     0.3333333333333333,
+     0.5
+    ]
+   },
+   "inputs": {
+    "times": [
+     -1.0,
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "variates": [
+     0.3,
+     -1.2,
+     0.7,
+     1.9,
+     -0.4
+    ]
+   },
+   "name": "brownian bridge"
+  },
+  {
+   "expected": {
+    "assets": "number of asset must be positive",
+    "basis": "zero dimension",
+    "bridge": "incompatible sequence size",
+    "dimension": "none",
+    "generator, grid": "sequence generator dimensionality (3) != timeSteps (4)",
+    "generator, length": "sequence generator dimensionality (3) != timeSteps (4)",
+    "path": "different number of times and asset values",
+    "several assets": "dimension (7) is not equal to (2 * 4) the number of factors times the number of time steps",
+    "several assets, bridge": "Brownian bridge not supported"
+   },
+   "inputs": {},
+   "name": "messages"
+  },
+  {
+   "expected": [
+    "invalid size (1) for tridiagonal operator (must be null or >= 2)",
+    "low diagonal vector of size 1 instead of 2",
+    "high diagonal vector of size 1 instead of 2",
+    "uninitialized TridiagonalOperator",
+    "vector of the wrong size 2 instead of 3",
+    "uninitialized TridiagonalOperator",
+    "rhs vector of size 2 instead of 3",
+    "diagonal's first element (0) cannot be close to zero",
+    "division by zero",
+    "uninitialized TridiagonalOperator",
+    "rhs vector of size 2 instead of 3",
+    "out of range in TridiagonalSystem::setMidRow",
+    "out of range in TridiagonalSystem::setMidRow"
+   ],
+   "inputs": {},
+   "name": "tridiagonal operator"
+  },
+  {
+   "expected": [
+    "at least 4 strikes required, got 3",
+    "nStd must be positive, got -1.5",
+    "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); wrap with AtmSmileSection to supply one",
+    "SmileSectionRNDCalculator: requested t=1.25 does not match smile exercise time 1"
+   ],
+   "inputs": {},
+   "name": "smile section"
+  },
+  {
+   "expected": {
+    "prices": [
+     0.09875778004938812,
+     0.0,
+     0.47561471225035695
+    ],
+    "probability": 0.6666666666666666
+   },
+   "inputs": {},
+   "name": "calibration without paths"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "methods/montecarlo/montecarlo_messages"
+}

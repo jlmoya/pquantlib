@@ -35,6 +35,7 @@ from abc import ABC, abstractmethod
 from typing import Protocol
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import M_PI, M_PI_2
 from pquantlib.math.distributions.gamma_function import GammaFunction
@@ -98,7 +99,7 @@ class OrthogonalPolynomialBase(ABC):
 
         # C++ parity: gaussianorthogonalpolynomial.cpp:44-46 (``weightedValue``).
         """
-        return math.sqrt(self.w(x)) * self.value(n, x)
+        return ieee.sqrt(self.w(x)) * self.value(n, x)
 
 
 class GaussLaguerrePolynomial(OrthogonalPolynomialBase):
@@ -123,7 +124,7 @@ class GaussLaguerrePolynomial(OrthogonalPolynomialBase):
         return u * (u + self._s)
 
     def w(self, x: float) -> float:
-        return math.pow(x, self._s) * math.exp(-x)
+        return ieee.power(x, self._s) * ieee.exp(-x)
 
 
 class GaussHermitePolynomial(OrthogonalPolynomialBase):
@@ -152,7 +153,7 @@ class GaussHermitePolynomial(OrthogonalPolynomialBase):
         return u / 2.0
 
     def w(self, x: float) -> float:
-        return math.pow(abs(x), 2 * self._mu) * math.exp(-x * x)
+        return ieee.power(abs(x), 2 * self._mu) * math.exp(-x * x)
 
 
 class GaussJacobiPolynomial(OrthogonalPolynomialBase):
@@ -221,7 +222,7 @@ class GaussJacobiPolynomial(OrthogonalPolynomialBase):
         return num / denom
 
     def w(self, x: float) -> float:
-        return math.pow(1 - x, self._alpha) * math.pow(1 + x, self._beta)
+        return ieee.power(1 - x, self._alpha) * ieee.power(1 + x, self._beta)
 
 
 class GaussLegendrePolynomial(GaussJacobiPolynomial):
@@ -286,7 +287,7 @@ class GaussHyperbolicPolynomial(OrthogonalPolynomialBase):
         return M_PI
 
     def w(self, x: float) -> float:
-        return 1 / math.cosh(x)
+        return 1 / ieee.cosh(x)
 
 
 __all__ = [

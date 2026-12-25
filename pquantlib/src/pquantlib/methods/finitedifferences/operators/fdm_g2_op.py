@@ -34,6 +34,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -52,7 +53,7 @@ from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import 
 from pquantlib.models.shortrate.twofactor.g2 import G2
 
 
-class FdmG2Op:
+class FdmG2Op(MatrixDecomposition):
     """FDM operator for the G2++ model on two grid directions.
 
     # C++ parity: ``class FdmG2Op : public FdmLinearOpComposite``

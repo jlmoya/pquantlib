@@ -20,9 +20,13 @@ schemes see it in the explicit (mixed) stage. Ported verbatim.
 from __future__ import annotations
 
 import sys
-from typing import final
+from typing import cast, final
 
 import numpy as np
+from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs]
+    csr_matrix,  # pyright: ignore[reportUnknownVariableType]
+    eye,  # pyright: ignore[reportUnknownVariableType]
+)
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
@@ -32,6 +36,7 @@ from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import (
     FdmBlackScholesOp,
 )
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.nine_point_linear_op import (
     NinePointLinearOp,
 )
@@ -51,7 +56,7 @@ _NEG_NULL_REAL: float = -sys.float_info.max
 
 
 @final
-class Fdm2dBlackScholesOp:
+class Fdm2dBlackScholesOp(MatrixDecomposition):
     """Correlated two-asset Black-Scholes operator.
 
     # C++ parity: ``class Fdm2dBlackScholesOp : public FdmLinearOpComposite``.
@@ -205,6 +210,16 @@ class Fdm2dBlackScholesOp:
     def preconditioner(self, r: Array, dt: float) -> Array:
         """# C++ parity: ``Fdm2dBlackScholesOp::preconditioner``."""
         return self.solve_splitting(0, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``Fdm2dBlackScholesOp::toMatrixDecomp``."""
+        size = self._mesher.layout().size()
+        rates = cast("csr_matrix", self._current_forward_rate * eye(size, format="csr"))
+        return [
+            self._op_x.to_matrix(),
+            self._op_y.to_matrix(),
+            cast("csr_matrix", self._corr_map_t.to_matrix() + rates),
+        ]
 
 
 __all__ = ["Fdm2dBlackScholesOp"]

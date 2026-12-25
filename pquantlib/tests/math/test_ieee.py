@@ -24,7 +24,7 @@ def test_functions_of_two_numbers(
 
 
 @pytest.mark.parametrize(
-    ("ours", "theirs"), [(ieee.exp, np.exp), (ieee.log, np.log), (ieee.sqrt, np.sqrt), (ieee.asin, np.arcsin)]
+    ("ours", "theirs"), [(ieee.exp, np.exp), (ieee.cosh, np.cosh), (ieee.log, np.log), (ieee.sqrt, np.sqrt), (ieee.asin, np.arcsin)]
 )
 def test_functions_of_one_number(ours: Callable[[float], float], theirs: Callable[[float], float]) -> None:
     with np.errstate(all="ignore"):

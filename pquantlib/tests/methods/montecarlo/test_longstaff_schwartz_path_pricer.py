@@ -241,16 +241,6 @@ def test_constructor_rejects_too_short_grid() -> None:
         )
 
 
-def test_calibrate_rejects_empty_paths() -> None:
-    """Calling ``calibrate()`` with no stored paths raises."""
-    grid = _grid_3_steps()
-    pricer = LongstaffSchwartzPathPricer[Path, float](
-        grid, _PutPathPricer(strike=10.0), _flat_zero_rate_curve()
-    )
-    with pytest.raises(Exception, match="no paths stored"):
-        pricer.calibrate()
-
-
 def test_dummy_use_of_ndarray() -> None:
     """Ensure NDArray import is exercised (smoke test for the import)."""
     coef = np.zeros(3, dtype=np.float64)

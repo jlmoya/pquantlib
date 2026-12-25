@@ -72,10 +72,10 @@ class CommodityCurve(TermStructure):
 
         if dates is not None and prices is not None:
             # Node-bearing ctor: anchor at dates[0] (fixed reference date).
+            qassert.require(len(dates) > 1, "too few dates")
             TermStructure.__init__(
                 self, reference_date=dates[0], calendar=calendar, day_counter=dc
             )
-            qassert.require(len(dates) > 1, "too few dates")
             qassert.require(
                 len(prices) == len(dates), "dates/prices count mismatch"
             )

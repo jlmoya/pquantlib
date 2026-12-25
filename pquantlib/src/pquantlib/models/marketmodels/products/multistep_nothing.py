@@ -9,6 +9,8 @@ once it reaches ``doneIndex``. Used as a no-op test scaffold.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
 from pquantlib.models.marketmodels.multi_product import (
@@ -61,6 +63,4 @@ class MultiStepNothing(MultiProductMultiStep):
         return self._current_index >= self._done_index
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepNothing(
-            self._evolution, self._number_of_products, self._done_index
-        )
+        return copy.deepcopy(self)

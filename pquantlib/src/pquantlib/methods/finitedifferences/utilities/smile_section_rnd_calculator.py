@@ -128,7 +128,7 @@ class SmileSectionRNDCalculator:
         forward = self._smile.atm_level()
         qassert.require(
             not math.isnan(forward),
-            "SmileSectionRNDCalculator: smile.atm_level() returned null; "
+            "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); "
             "wrap with AtmSmileSection to supply one",
         )
 

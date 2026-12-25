@@ -392,7 +392,7 @@ def _barrier_cases() -> dict[str, _Case]:
         "suo_wang_double_barrier": (knock_out, lambda m: SuoWangDoubleBarrierEngine(m.p1)),
         "binomial_double_barrier": (
             knock_out,
-            lambda m: BinomialDoubleBarrierEngine(m.p1, 100, TreeBuilder.CoxRossRubinstein),
+            lambda m: BinomialDoubleBarrierEngine(m.p1, 100, tree=CoxRossRubinstein),
         ),
         "double_barrier_binary_out": (
             lambda: DoubleBarrierOption(DoubleBarrierType.KnockOut, 75.0, 140.0, 0.0, touch, eu),

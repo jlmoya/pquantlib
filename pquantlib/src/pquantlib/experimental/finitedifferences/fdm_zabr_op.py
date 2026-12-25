@@ -35,11 +35,13 @@ beyond the closed-form short-maturity lognormal model.
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib import qassert
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
     SecondDerivativeOp,
 )
@@ -108,7 +110,7 @@ class FdmZabrVolatilityPart:
         return self._map_t
 
 
-class FdmZabrOp:
+class FdmZabrOp(MatrixDecomposition):
     """2-D ZABR pricing operator (FdmLinearOpComposite-compatible).
 
     # C++ parity: ``class FdmZabrOp : public FdmLinearOpComposite``.
@@ -191,6 +193,14 @@ class FdmZabrOp:
         # C++ parity: ``FdmZabrOp::preconditioner``.
         """
         return self.solve_splitting(0, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmZabrOp::toMatrixDecomp``."""
+        return [
+            self._dx_map.get_map().to_matrix(),
+            self._dy_map.get_map().to_matrix(),
+            self._dxy_map.to_matrix(),
+        ]
 
 
 __all__ = ["FdmZabrOp", "FdmZabrUnderlyingPart", "FdmZabrVolatilityPart"]

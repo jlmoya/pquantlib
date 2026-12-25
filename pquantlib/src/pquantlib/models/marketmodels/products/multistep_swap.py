@@ -11,6 +11,8 @@ leg ``mult * forwardRate(i) * floatingAccrual[i]`` (``mult = +1`` payer,
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
     CashFlow,
@@ -88,11 +90,4 @@ class MultiStepSwap(MultiProductMultiStep):
         return self._current_index == self._last_index
 
     def clone(self) -> MarketModelMultiProduct:
-        return MultiStepSwap(
-            self._rate_times,
-            self._fixed_accruals,
-            self._floating_accruals,
-            self._payment_times,
-            self._fixed_rate,
-            self._multiplier > 0.0,
-        )
+        return copy.deepcopy(self)

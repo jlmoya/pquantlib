@@ -23,6 +23,7 @@ W11-C callability interface; W11-C provides the concretes
 
 from __future__ import annotations
 
+import copy
 from typing import Protocol, runtime_checkable
 
 from pquantlib.models.marketmodels.curve_state import CurveState
@@ -111,4 +112,4 @@ class ExerciseAdapter(MultiProductMultiStep):
         return done or self._current_index == len(self._is_exercise_time)
 
     def clone(self) -> MarketModelMultiProduct:
-        return ExerciseAdapter(self._exercise, self._number_of_products)
+        return copy.deepcopy(self)

@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,10 +30,11 @@ class FrankCopula:
         return (
             -1.0
             / self.theta
-            * math.log(
+            * ieee.log(
                 1.0
-                + (math.exp(-self.theta * x) - 1.0)
-                * (math.exp(-self.theta * y) - 1.0)
-                / (math.exp(-self.theta) - 1.0)
+                + ieee.divide(
+                    (ieee.exp(-self.theta * x) - 1.0) * (ieee.exp(-self.theta * y) - 1.0),
+                    ieee.exp(-self.theta) - 1.0,
+                )
             )
         )

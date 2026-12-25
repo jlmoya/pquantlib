@@ -45,9 +45,20 @@ def matrix_product(m1: Matrix, m2: Matrix | Array) -> Matrix:
     C++ adds the products from the first to the last. ``m1 @ m2`` calls BLAS,
     which adds in another order and so rounds differently.
     """
-    result: Matrix = np.zeros((m1.shape[0], *m2.shape[1:]))
+    rows, columns = m1.shape
+    if m2.ndim == 1:
+        qassert.require(
+            m2.shape[0] == columns,
+            f"vectors and matrices with different sizes ({m2.shape[0]}, {rows}x{columns}) cannot be multiplied",
+        )
+    else:
+        qassert.require(
+            m2.shape[0] == columns,
+            f"matrices with different sizes ({rows}x{columns}, {m2.shape[0]}x{m2.shape[1]}) cannot be multiplied",
+        )
+    result: Matrix = np.zeros((rows, *m2.shape[1:]))
     with np.errstate(all="ignore"):
-        for k in range(m1.shape[1]):
+        for k in range(columns):
             result += np.multiply.outer(m1[:, k], m2[k])
     return result
 
@@ -88,7 +99,8 @@ def _lu_factorize(m: Matrix) -> tuple[Matrix, list[int], bool]:
     pivots: list[int] = []
     singular = False
     for i in range(a.shape[0]):
-        pivot = i + int(np.argmax(np.abs(a[i:, i])))
+        # like ublas, passing over a NaN
+        pivot = i + int(np.argmax(np.nan_to_num(np.abs(a[i:, i]), nan=-1.0, posinf=np.inf)))
         if a[pivot, i] != 0.0:
             _swap_rows(a, i, pivot)
             a[i + 1 :, i] *= 1.0 / float(a[i, i])

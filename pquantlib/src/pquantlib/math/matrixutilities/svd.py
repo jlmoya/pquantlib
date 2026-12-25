@@ -30,7 +30,7 @@ import math
 import numpy as np
 
 from pquantlib.math.array import Array
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 
 _QL_EPSILON: float = float(np.finfo(np.float64).eps)
 
@@ -423,7 +423,7 @@ class SVD:
         """Least-squares / pseudo-inverse solve of ``M x = b``.
 
         # C++ parity: ``SVD::solveFor`` (svd.cpp:528-536) — builds the
-        # pseudo-inverse ``V @ W @ U.T`` explicitly, with ``W`` the reciprocal
+        # pseudo-inverse ``V W U^T`` explicitly, with ``W`` the reciprocal
         # of the first :meth:`rank` singular values and zero elsewhere.
         """
         w: Matrix = np.zeros((self._n, self._n), dtype=np.float64)
@@ -431,5 +431,5 @@ class SVD:
         for i in range(numerical_rank):
             w[i, i] = 1.0 / float(self._s[i])
 
-        inverse: Matrix = self.v() @ w @ self.u().T
-        return inverse @ np.asarray(b, dtype=np.float64)
+        inverse = matrix_product(matrix_product(self.v(), w), self.u().T)
+        return matrix_product(inverse, np.asarray(b, dtype=np.float64))

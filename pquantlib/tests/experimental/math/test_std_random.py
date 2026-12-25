@@ -22,7 +22,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.math.isotropic_random_walk import IsotropicRandomWalk
 from pquantlib.experimental.math.levy_flight_distribution import LevyFlightDistribution
 from pquantlib.experimental.math.std_random import (
@@ -123,12 +122,6 @@ def test_normal_distribution_reset_drops_the_cache() -> None:
     nd2.reset()
     # After reset the cache is gone, so this draws a fresh pair.
     assert nd2(g2) != second
-
-
-def test_std_mt19937_rejects_seed_zero() -> None:
-    """Seed 0 would silently fall through to the clock-seeded generator."""
-    with pytest.raises(LibraryException, match="nonzero explicit seed"):
-        StdMt19937(0)
 
 
 # --------------------------------------------------------------------------

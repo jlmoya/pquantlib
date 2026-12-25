@@ -1,0 +1,1240 @@
+{
+ "cases": [
+  {
+   "expected": [
+    11.989329413803597,
+    0.613196229637297,
+    0.017403529244802776,
+    -6.7589755371036295
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KnockIn"
+  },
+  {
+   "expected": [
+    11.916500106197095,
+    0.6134990231561439,
+    0.01781631512790921,
+    -6.892532248785648
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KnockIn"
+  },
+  {
+   "expected": [
+    10.707962286836658,
+    0.2380950064366603,
+    -0.027483040055460477,
+    8.3835305484996
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KnockOut"
+  },
+  {
+   "expected": [
+    10.68267789459209,
+    0.23731765835840862,
+    -0.028101061517270147,
+    8.57781996704567
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KnockOut"
+  },
+  {
+   "expected": [
+    2.237520978436286,
+    0.024834529950511244,
+    0.000980169282348829,
+    -0.27209666541856503
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KIKO"
+  },
+  {
+   "expected": [
+    2.259445014870593,
+    0.023672984759678026,
+    0.0010899338660562085,
+    -0.30168001899894953
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KIKO"
+  },
+  {
+   "expected": [
+    12.642923205344962,
+    0.5883616996867853,
+    0.016734946601108254,
+    -6.439535831165734
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KOKI"
+  },
+  {
+   "expected": [
+    12.549572190471519,
+    0.589826038396466,
+    0.017043253627704567,
+    -6.5450953373548755
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "JarrowRudd"
+   },
+   "name": "JarrowRudd KOKI"
+  },
+  {
+   "expected": [
+    11.969965296824197,
+    0.6130301139361887,
+    0.01749359992589536,
+    -6.71190491731102
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KnockIn"
+  },
+  {
+   "expected": [
+    11.894814610831107,
+    0.6133425038639382,
+    0.01789626560143068,
+    -6.842402670622121
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KnockIn"
+  },
+  {
+   "expected": [
+    10.724606382881475,
+    0.23919391538639015,
+    -0.027481891961041813,
+    8.411950889369862
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KnockOut"
+  },
+  {
+   "expected": [
+    10.69453220662579,
+    0.23844079941369925,
+    -0.028081186551975317,
+    8.599971346934097
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KnockOut"
+  },
+  {
+   "expected": [
+    2.236984889250794,
+    0.02463897952709098,
+    0.001001823878290489,
+    -0.2752562085623369
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KIKO"
+  },
+  {
+   "expected": [
+    2.2575438032220068,
+    0.023582758186802357,
+    0.001104832809019451,
+    -0.3032614154885097
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KIKO"
+  },
+  {
+   "expected": [
+    12.624095550157676,
+    0.5883797404022775,
+    0.016803419989842264,
+    -6.389306191900779
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KOKI"
+  },
+  {
+   "expected": [
+    12.529788275444174,
+    0.5897483865872041,
+    0.017108362498846078,
+    -6.493384871436394
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "CoxRossRubinstein KOKI"
+  },
+  {
+   "expected": [
+    11.994564935533456,
+    0.6132430179718837,
+    0.017397421684895217,
+    -6.763081180100854
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KnockIn"
+  },
+  {
+   "expected": [
+    11.921651548929248,
+    0.6135451080363237,
+    0.017810222405207278,
+    -6.89667624695656
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KnockIn"
+  },
+  {
+   "expected": [
+    10.711922052931513,
+    0.23810949684835916,
+    -0.02747533693294498,
+    8.38781423950385
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KnockOut"
+  },
+  {
+   "expected": [
+    10.686598143075916,
+    0.2373317005983877,
+    -0.028093354092139526,
+    8.58218244994703
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KnockOut"
+  },
+  {
+   "expected": [
+    2.237649260674208,
+    0.024811258391114102,
+    0.0009805518216541476,
+    -0.2724571789636858
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KIKO"
+  },
+  {
+   "expected": [
+    2.259588954896622,
+    0.023649070487279353,
+    0.0010903315869316844,
+    -0.3020638147051376
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KIKO"
+  },
+  {
+   "expected": [
+    12.648030444836898,
+    0.5884317595807693,
+    0.016728197020581342,
+    -6.443280960617829
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KOKI"
+  },
+  {
+   "expected": [
+    12.55457969317764,
+    0.5898960375490439,
+    0.017036502538628772,
+    -6.548855539819641
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "AdditiveEQPBinomialTree KOKI"
+  },
+  {
+   "expected": [
+    11.96996966274191,
+    0.6130301529525422,
+    0.017493594770271563,
+    -6.711908336121662
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KnockIn"
+  },
+  {
+   "expected": [
+    11.894818853893414,
+    0.6133425418204617,
+    0.0178962605291536,
+    -6.842406079191094
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KnockIn"
+  },
+  {
+   "expected": [
+    10.724609685634277,
+    0.2391939271939792,
+    -0.027481885539241628,
+    8.411954462778471
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KnockOut"
+  },
+  {
+   "expected": [
+    10.694535436311657,
+    0.2384408107053441,
+    -0.02808118021867855,
+    8.599974941436251
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KnockOut"
+  },
+  {
+   "expected": [
+    2.236984998097855,
+    0.024638960138979184,
+    0.0010018241801943622,
+    -0.27525651046980393
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KIKO"
+  },
+  {
+   "expected": [
+    2.2575439236066552,
+    0.023582738471240997,
+    0.0011048331239618848,
+    -0.3032617328872174
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KIKO"
+  },
+  {
+   "expected": [
+    12.624099807228069,
+    0.5883797988146575,
+    0.01680341431577186,
+    -6.389309308803579
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KOKI"
+  },
+  {
+   "expected": [
+    12.529792398121577,
+    0.5897484442669869,
+    0.01710835689678524,
+    -6.493387962606348
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "Trigeorgis"
+   },
+   "name": "Trigeorgis KOKI"
+  },
+  {
+   "expected": [
+    12.045564333644313,
+    0.6169678365458025,
+    0.017407445943130182,
+    -1.0215670597977962
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "Tian"
+   },
+   "name": "Tian KnockIn"
+  },
+  {
+   "expected": [
+    12.121380338049189,
+    0.6180084687701183,
+    0.016709574359987742,
+    -0.7899758468311346
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "Tian"
+   },
+   "name": "Tian KnockIn"
+  },
+  {
+   "expected": [
+    10.452469554349763,
+    0.21342172741873452,
+    -0.031069660178381885,
+    11.672104923973173
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "Tian"
+   },
+   "name": "Tian KnockOut"
+  },
+  {
+   "expected": [
+    10.407119816218747,
+    0.2096309518466725,
+    -0.03147816615694097,
+    11.77238896829074
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "Tian"
+   },
+   "name": "Tian KnockOut"
+  },
+  {
+   "expected": [
+    2.279019571692048,
+    0.018343532471960553,
+    0.0018941868635715434,
+    -0.36883758938300826
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "Tian"
+   },
+   "name": "Tian KIKO"
+  },
+  {
+   "expected": [
+    2.2488287704506615,
+    0.021908065440289042,
+    0.0017795518451604454,
+    -0.31166523056178064
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "Tian"
+   },
+   "name": "Tian KIKO"
+  },
+  {
+   "expected": [
+    12.661951131710344,
+    0.5986533508910418,
+    0.015847165815857503,
+    -0.6129995146665017
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "Tian"
+   },
+   "name": "Tian KOKI"
+  },
+  {
+   "expected": [
+    12.767741817766687,
+    0.5962269027018355,
+    0.01526811429747477,
+    -0.4392795570996501
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "Tian"
+   },
+   "name": "Tian KOKI"
+  },
+  {
+   "expected": [
+    11.987440852514077,
+    0.6138458524712457,
+    0.01662790584128223,
+    -7.253726367484481
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KnockIn"
+  },
+  {
+   "expected": [
+    12.06101253782156,
+    0.615508161338779,
+    0.017161214691834254,
+    -7.618637143646174
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KnockIn"
+  },
+  {
+   "expected": [
+    10.343727249659741,
+    0.22318192072284446,
+    -0.027925666807952918,
+    7.879441871540695
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KnockOut"
+  },
+  {
+   "expected": [
+    10.525413910907615,
+    0.22174891864764845,
+    -0.02870539257496055,
+    8.31979207275518
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KnockOut"
+  },
+  {
+   "expected": [
+    2.2097935620381373,
+    0.02866421840678908,
+    0.0007777518058764552,
+    -0.2564937647171037
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KIKO"
+  },
+  {
+   "expected": [
+    2.2109927456173386,
+    0.025703332921763397,
+    0.001167814676438169,
+    -0.37175311171774084
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KIKO"
+  },
+  {
+   "expected": [
+    12.668911000716054,
+    0.5853353301402251,
+    0.016171634399525837,
+    -6.949870063801558
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KOKI"
+  },
+  {
+   "expected": [
+    12.742725828199873,
+    0.5899577902092094,
+    0.016312171538820495,
+    -7.201050633865295
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "LeisenReimer"
+   },
+   "name": "LeisenReimer KOKI"
+  },
+  {
+   "expected": [
+    11.98770206547452,
+    0.6138451707471594,
+    0.0166273563942206,
+    -7.2539748949678104
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KnockIn"
+  },
+  {
+   "expected": [
+    12.061281529456034,
+    0.6155074239015399,
+    0.01716066538434103,
+    -7.618900986826676
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KnockIn"
+  },
+  {
+   "expected": [
+    10.343899282430169,
+    0.22318179545744102,
+    -0.02792485640202069,
+    7.87960746371462
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KnockOut"
+  },
+  {
+   "expected": [
+    10.525598372486547,
+    0.22174871787319328,
+    -0.028704592741065182,
+    8.319979301875202
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KnockOut"
+  },
+  {
+   "expected": [
+    2.209792769984348,
+    0.02866345536059674,
+    0.0007777167630769921,
+    -0.2564998199204984
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KIKO"
+  },
+  {
+   "expected": [
+    2.2109957463326486,
+    0.02570236415776006,
+    0.0011677784643039993,
+    -0.37176355686908424
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KIKO"
+  },
+  {
+   "expected": [
+    12.669173009412834,
+    0.585335411735469,
+    0.016171102369699163,
+    -6.950112541641892
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KOKI"
+  },
+  {
+   "expected": [
+    12.742991822800578,
+    0.5899580218123853,
+    0.016311640965716166,
+    -7.201304037507014
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "Joshi4"
+   },
+   "name": "Joshi4 KOKI"
+  },
+  {
+   "expected": [
+    11.96996529682417,
+    0.6130301139361867,
+    0.017493599925895213,
+    -6.711904917310956
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 40,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KnockIn"
+  },
+  {
+   "expected": [
+    11.89481461083109,
+    0.6133425038639376,
+    0.017896265601430653,
+    -6.842402670622088
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "steps": 41,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KnockIn"
+  },
+  {
+   "expected": [
+    10.724606382881472,
+    0.23919391538638993,
+    -0.02748189196104179,
+    8.411950889369862
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 40,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KnockOut"
+  },
+  {
+   "expected": [
+    10.694532206625784,
+    0.23844079941369903,
+    -0.028081186551975317,
+    8.59997134693413
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 41,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KnockOut"
+  },
+  {
+   "expected": [
+    2.236984889250793,
+    0.024638979527091036,
+    0.0010018238782904816,
+    -0.2752562085623289
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 40,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KIKO"
+  },
+  {
+   "expected": [
+    2.257543803222006,
+    0.023582758186802357,
+    0.0011048328090194574,
+    -0.3032614154885097
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "steps": 41,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KIKO"
+  },
+  {
+   "expected": [
+    12.624095550157648,
+    0.5883797404022754,
+    0.016803419989842184,
+    -6.389306191900715
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 40,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KOKI"
+  },
+  {
+   "expected": [
+    12.529788275444156,
+    0.5897483865872034,
+    0.017108362498846088,
+    -6.493384871436361
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "steps": 41,
+    "tree": "ExtendedCoxRossRubinstein"
+   },
+   "name": "ExtendedCoxRossRubinstein KOKI"
+  },
+  {
+   "expected": [
+    12.032232696651857,
+    0.6143971717294882,
+    0.017419384547455865,
+    -6.688169812556617
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDoubleBarrierOption European KnockIn"
+  },
+  {
+   "expected": [
+    12.03224045626214,
+    0.6143984199673755,
+    0.01741956642038234,
+    -6.688230030214357
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDoubleBarrierOption American KnockIn"
+  },
+  {
+   "expected": [
+    12.03223270180395,
+    0.6143971731516491,
+    0.0174193849240584,
+    -6.6881699343047805
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDoubleBarrierOption Bermudan KnockIn"
+  },
+  {
+   "expected": [
+    3.6284844507203573,
+    0.0026199954438747776,
+    -0.0029900596054179755,
+    1.1085018724477524
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDoubleBarrierOption European KnockOut"
+  },
+  {
+   "expected": [
+    10.414614190165645,
+    0.2107413799064466,
+    -0.03020752145183894,
+    9.332227664662849
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDoubleBarrierOption American KnockOut"
+  },
+  {
+   "expected": [
+    7.691073579406747,
+    0.21623456515043182,
+    -0.013433947086985783,
+    3.9355492104225633
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDoubleBarrierOption Bermudan KnockOut"
+  },
+  {
+   "expected": [
+    2.2921447389095735,
+    0.019431175444232448,
+    0.0016639304468651314,
+    -0.46381399873996404
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDoubleBarrierOption European KIKO"
+  },
+  {
+   "expected": [
+    2.292144739113537,
+    0.01943117539980389,
+    0.0016639304568717617,
+    -0.4638140017247245
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDoubleBarrierOption American KIKO"
+  },
+  {
+   "expected": [
+    2.2921447389095735,
+    0.019431175444232448,
+    0.0016639304468651314,
+    -0.46381399873996404
+   ],
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDoubleBarrierOption Bermudan KIKO"
+  },
+  {
+   "expected": [
+    12.636847809094474,
+    0.5949546649374579,
+    0.016088842537482714,
+    -6.183576060543564
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDoubleBarrierOption European KOKI"
+  },
+  {
+   "expected": [
+    12.636855568500797,
+    0.594955913219775,
+    0.016089024400402555,
+    -6.183636275216556
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDoubleBarrierOption American KOKI"
+  },
+  {
+   "expected": [
+    12.636847814246568,
+    0.5949546663596194,
+    0.01608884291408531,
+    -6.183576182291728
+   ],
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDoubleBarrierOption Bermudan KOKI"
+  },
+  {
+   "expected": [
+    12.176591251121382,
+    0.6151000253241595,
+    0.016820819152944803,
+    -6.49592721525615
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption European KnockIn"
+  },
+  {
+   "expected": [
+    12.176599010731659,
+    0.6151012735620468,
+    0.016821001025871328,
+    -6.495987432913794
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption American KnockIn"
+  },
+  {
+   "expected": [
+    12.176591256273474,
+    0.6151000267463205,
+    0.016820819529547306,
+    -6.495927337004265
+   ],
+   "inputs": {
+    "barrier": "KnockIn",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption Bermudan KnockIn"
+  },
+  {
+   "expected": [
+    3.4923703538688136,
+    0.0019326606605200953,
+    -0.0023869560597893536,
+    0.91520653740704
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption European KnockOut"
+  },
+  {
+   "expected": [
+    9.104903881838146,
+    0.16467665665087008,
+    -0.026254035571224306,
+    8.16900895729205
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption American KnockOut"
+  },
+  {
+   "expected": [
+    7.050994693001524,
+    0.17850984433335845,
+    -0.013679430891248586,
+    4.093518662655699
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption Bermudan KnockOut"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption European KIKO"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption American KIKO"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KIKO",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption Bermudan KIKO"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "European"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption European KOKI"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "American"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption American KOKI"
+  },
+  {
+   "expected": "unsupported barrier type",
+   "inputs": {
+    "barrier": "KOKI",
+    "discretization": "DiscretizedDermanKaniDoubleBarrierOption",
+    "exercise": "Bermudan"
+   },
+   "name": "DiscretizedDermanKaniDoubleBarrierOption Bermudan KOKI"
+  },
+  {
+   "expected": [
+    5.098259295598158,
+    null,
+    null,
+    0.2563344076425276
+   ],
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 10,
+    "tree": "JarrowRudd"
+   },
+   "name": "no volatility, Jarrow-Rudd"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 10,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "no volatility, Cox-Ross-Rubinstein"
+  },
+  {
+   "expected": "timeSteps must be positive, 0 not allowed",
+   "inputs": {
+    "barrier": "KnockOut",
+    "steps": 0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "no steps"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/barrieroption/binomial_double_barrier"
+}

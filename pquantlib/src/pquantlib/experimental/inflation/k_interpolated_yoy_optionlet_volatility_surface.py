@@ -120,7 +120,9 @@ class KInterpolatedYoYOptionletVolatilitySurface(YoYOptionletVolatilitySurface):
     def _volatility_impl_date(self, d: Date, strike: float) -> float:
         self._update_slice(d)
         assert self._temp_k_interpolation is not None
-        return self._temp_k_interpolation(strike, allow_extrapolation=self.allows_extrapolation())
+        if self.allows_extrapolation():
+            self._temp_k_interpolation.enable_extrapolation()
+        return self._temp_k_interpolation(strike)
 
     def _update_slice(self, d: Date) -> None:
         if not self._last_date_is_set or d != self._last_date:

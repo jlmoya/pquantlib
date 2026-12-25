@@ -11,6 +11,8 @@ sub-product multiplier.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -65,4 +67,4 @@ class SingleProductComposite(MarketModelComposite):
         return done
 
     def clone(self) -> MarketModelMultiProduct:
-        return self._copy_into(SingleProductComposite())
+        return copy.deepcopy(self)

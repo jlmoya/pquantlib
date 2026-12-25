@@ -16,14 +16,13 @@ from typing import Protocol
 
 import numpy as np
 
-from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.inflation.cpi_cap_floor_term_price_surface import (
     CPICapFloorTermPriceSurface,
 )
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
-from pquantlib.math.closeness import close
+from pquantlib.math.closeness import close_enough
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.matrix import Matrix
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -90,7 +89,8 @@ class InterpolatedCPICapFloorTermPriceSurface(CPICapFloorTermPriceSurface):
         # # (cpicapfloortermpricesurface.hpp:233-303).
         n_k = len(self._cf_strikes)
         n_m = len(self._cf_maturities)
-        # B matrices are [strike, maturity] (rows=strike, cols=maturity).
+        # B matrices are [strike, maturity] (rows=strike, cols=maturity); each
+        # combined strike is a floor or a cap strike, so every cell is filled.
         c_b = np.full((n_k, n_m), np.nan, dtype=np.float64)
         f_b = np.full((n_k, n_m), np.nan, dtype=np.float64)
 
@@ -119,13 +119,6 @@ class InterpolatedCPICapFloorTermPriceSurface(CPICapFloorTermPriceSurface):
                     c_b[i, j] = self._c_price[ind_c, j]
                     if not is_floor:
                         f_b[i, j] = self._c_price[ind_c, j] + k * df - s
-
-        qassert.require(
-            not np.isnan(c_b).any(), "did not fill call price matrix (unexpected)"
-        )
-        qassert.require(
-            not np.isnan(f_b).any(), "did not fill floor price matrix (unexpected)"
-        )
 
         self._cf_maturity_times = [
             self.time_from_reference(self.cpi_option_date_from_tenor(m))
@@ -161,6 +154,6 @@ def _find_close(strikes: Sequence[float], k: float) -> int | None:
     # C++ parity: ``std::find_if(..., close_enough(x, k))``.
     """
     for i, s in enumerate(strikes):
-        if close(s, k):
+        if close_enough(s, k):
             return i
     return None

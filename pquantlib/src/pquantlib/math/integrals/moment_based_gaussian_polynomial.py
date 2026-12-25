@@ -29,6 +29,7 @@ from math import isnan, nan
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close_enough
+from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.gaussian_orthogonal_polynomial import (
     OrthogonalPolynomialBase,
 )
@@ -101,9 +102,9 @@ class MomentBasedGaussianPolynomial(OrthogonalPolynomialBase):
             if u == 0:
                 self._b[u] = self.moment(1)
             else:
-                self._b[u] = -self._z(u - 1, u) / self._z(u - 1, u - 1) + self._z(
-                    u, u + 1
-                ) / self._z(u, u)
+                self._b[u] = divide(-self._z(u - 1, u), self._z(u - 1, u - 1)) + divide(
+                    self._z(u, u + 1), self._z(u, u)
+                )
         return self._b[u]
 
     def _beta(self, u: int) -> float:
@@ -113,7 +114,7 @@ class MomentBasedGaussianPolynomial(OrthogonalPolynomialBase):
         if len(self._c) <= u:
             self._c.extend([nan] * (u + 1 - len(self._c)))
         if isnan(self._c[u]):
-            self._c[u] = self._z(u, u) / self._z(u - 1, u - 1)
+            self._c[u] = divide(self._z(u, u), self._z(u - 1, u - 1))
         return self._c[u]
 
 

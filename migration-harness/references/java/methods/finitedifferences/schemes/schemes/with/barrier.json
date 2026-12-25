@@ -1,0 +1,348 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "american": [
+     5.8056693336124745,
+     -0.4276294603195269,
+     0.02825371650168095
+    ],
+    "barrier": [
+     4.105095482828076,
+     -0.2814734172315247,
+     0.015609379641571072
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "Hundsdorfer, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.7950091162852235,
+     -0.42769140495091734,
+     0.028400324036629333
+    ],
+    "barrier": [
+     4.110379068710549,
+     -0.2814894614218858,
+     0.015579902214197137
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "Hundsdorfer, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.806201231534516,
+     -0.42741274575731536,
+     0.028215258166892035
+    ],
+    "barrier": [
+     4.105115968163475,
+     -0.2814738371412544,
+     0.015608961969693151
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "modified Hundsdorfer"
+   },
+   "name": "modified Hundsdorfer, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.795655764862075,
+     -0.42762871402115793,
+     0.02837266194565915
+    ],
+    "barrier": [
+     4.110355180236756,
+     -0.28148980160286646,
+     0.01557975752046384
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "modified Hundsdorfer"
+   },
+   "name": "modified Hundsdorfer, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.81054698020736,
+     -0.42875616413664447,
+     0.02829842042392615
+    ],
+    "barrier": [
+     4.105134204466969,
+     -0.28147071161567067,
+     0.015616717133682437
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "Douglas"
+   },
+   "name": "Douglas, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.7974846481806175,
+     -0.4282177430559959,
+     0.028438205680093774
+    ],
+    "barrier": [
+     4.110306213251717,
+     -0.2814792966439035,
+     0.015587808482394147
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "Douglas"
+   },
+   "name": "Douglas, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.806873604838299,
+     -0.4274357122539946,
+     0.028197410277854728
+    ],
+    "barrier": [
+     4.105120890476652,
+     -0.2814721704220904,
+     0.015608671574406475
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "Craig-Sneyd"
+   },
+   "name": "Craig-Sneyd, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.795954134061812,
+     -0.4276161800018434,
+     0.028361461583872132
+    ],
+    "barrier": [
+     4.110364833213214,
+     -0.28148789476912717,
+     0.015579456604183516
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "Craig-Sneyd"
+   },
+   "name": "Craig-Sneyd, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.806417454035908,
+     -0.427404618941997,
+     0.028206294422440128
+    ],
+    "barrier": [
+     4.105118193857636,
+     -0.281473243455696,
+     0.015608835519439847
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "modified Craig-Sneyd"
+   },
+   "name": "modified Craig-Sneyd, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.795765085551122,
+     -0.42761802470589527,
+     0.02836685034126542
+    ],
+    "barrier": [
+     4.110356603470259,
+     -0.28148913041955503,
+     0.015579642345695598
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "modified Craig-Sneyd"
+   },
+   "name": "modified Craig-Sneyd, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.807253576342448,
+     -0.4274635573763112,
+     0.028192549826146628
+    ],
+    "barrier": [
+     4.105186490776609,
+     -0.2814544351438684,
+     0.015605336301663124
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "Crank-Nicolson"
+   },
+   "name": "Crank-Nicolson, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.796306142581535,
+     -0.4276407028690175,
+     0.02835747509974364
+    ],
+    "barrier": [
+     4.110419838554535,
+     -0.2814708323560361,
+     0.015576254417021871
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "Crank-Nicolson"
+   },
+   "name": "Crank-Nicolson, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.729170123750447,
+     -0.428735166448154,
+     0.0294762447228572
+    ],
+    "barrier": [
+     4.1065181802196165,
+     -0.28181526619012276,
+     0.015641808324504892
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "implicit Euler"
+   },
+   "name": "implicit Euler, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.7417454306493605,
+     -0.4285279499880752,
+     0.029258164464367763
+    ],
+    "barrier": [
+     4.106381082569681,
+     -0.28180780053361326,
+     0.015641716609035818
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "implicit Euler"
+   },
+   "name": "implicit Euler, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.806223032937712,
+     -0.4274696480107398,
+     0.02821810148303497
+    ],
+    "barrier": [
+     4.102825247876202,
+     -0.28146249530518164,
+     0.015621196697857073
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "TR-BDF2"
+   },
+   "name": "TR-BDF2, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.795643914127724,
+     -0.4276426431711641,
+     0.028374260584546108
+    ],
+    "barrier": [
+     4.110382132254738,
+     -0.28148358035760584,
+     0.01557863906178192
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "TR-BDF2"
+   },
+   "name": "TR-BDF2, 2 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.805385343595352,
+     -0.42748950867187674,
+     0.028241229838889676
+    ],
+    "barrier": [
+     4.110845812314107,
+     -0.28145217292537517,
+     0.015570429612842383
+    ]
+   },
+   "inputs": {
+    "damping": 0,
+    "scheme": "method of lines"
+   },
+   "name": "method of lines, 0 damping steps"
+  },
+  {
+   "expected": {
+    "american": [
+     5.795172682537025,
+     -0.42765675443185736,
+     0.028388645855105227
+    ],
+    "barrier": [
+     4.110497910803897,
+     -0.28145676591889424,
+     0.015573553438536255
+    ]
+   },
+   "inputs": {
+    "damping": 2,
+    "scheme": "method of lines"
+   },
+   "name": "method of lines, 2 damping steps"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "methods/finitedifferences/schemes"
+}

@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.array import dot_product
 from pquantlib.math.closeness import close_enough
 from pquantlib.methods.lattices.discretized_asset import DiscretizedAsset
 from pquantlib.methods.lattices.lattice import Lattice
@@ -163,7 +164,7 @@ class TreeLattice(Lattice):
         if not isinstance(asset, DiscretizedAsset):
             raise TypeError("asset must be a DiscretizedAsset")
         i = self._time_grid.index(asset.time)
-        return float(np.dot(asset.values, self.state_prices(i)))
+        return dot_product(asset.values, self.state_prices(i))
 
     # --- stepback (default — subclasses may override) ---------------------
 

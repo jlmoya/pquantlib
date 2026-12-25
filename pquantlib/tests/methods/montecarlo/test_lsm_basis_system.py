@@ -10,17 +10,24 @@ identical to C++ when the same floating-point ops are used).
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.methods.montecarlo.lsm_basis_system import (
     LsmBasisSystem,
     PolynomialType,
 )
 from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import tight
+
+# migration-harness/cpp/probes/java/methods/montecarlo/lsm_basis_probe.cpp
+_CASES: dict[str, dict[str, Any]] = {
+    c["name"]: c for c in reference_reader.load("java/methods/montecarlo/lsm/basis")["cases"]
+}
 
 
 @pytest.fixture(scope="module")
@@ -79,19 +86,25 @@ def test_monomial_higher_orders_are_powers() -> None:
         tight(fn(x), x**i)
 
 
-def test_hyperbolic_raises_not_implemented() -> None:
-    with pytest.raises(NotImplementedError, match="Hyperbolic"):
-        LsmBasisSystem.path_basis_system(2, PolynomialType.Hyperbolic)
+def _check(actual: float, expected: float | None) -> None:
+    if expected is None:
+        assert not math.isfinite(actual)
+    else:
+        tight(actual, expected)
 
 
-def test_legendre_raises_not_implemented() -> None:
-    with pytest.raises(NotImplementedError, match="Legendre"):
-        LsmBasisSystem.path_basis_system(2, PolynomialType.Legendre)
-
-
-def test_chebyshev_first_kind_raises_not_implemented() -> None:
-    with pytest.raises(NotImplementedError, match="Chebyshev"):
-        LsmBasisSystem.path_basis_system(2, PolynomialType.Chebyshev)
+@pytest.mark.parametrize("kind", PolynomialType, ids=lambda k: k.name)
+def test_every_family_matches_cpp(kind: PolynomialType) -> None:
+    single = _CASES[f"single {kind.name}"]
+    basis = LsmBasisSystem.path_basis_system(single["inputs"]["order"], kind)
+    for f, row in zip(basis, single["expected"], strict=True):
+        for x, value in zip(single["inputs"]["x"], row, strict=True):
+            _check(f(x), value)
+    multi = _CASES[f"multi {kind.name}"]
+    point = np.array(multi["inputs"]["x"])
+    functions = LsmBasisSystem.multi_path_basis_system(3, multi["inputs"]["order"], kind)
+    for g, value in zip(functions, multi["expected"], strict=True):
+        _check(g(point), value)
 
 
 def test_multi_path_basis_size_at_order_2_dim_2() -> None:
@@ -129,8 +142,9 @@ def test_multi_path_basis_dim_1_collapses_to_single() -> None:
 
 
 def test_multi_path_dim_zero_raises() -> None:
-    with pytest.raises(Exception, match="zero dimension"):
+    with pytest.raises(LibraryException) as refused:
         LsmBasisSystem.multi_path_basis_system(0, 2, PolynomialType.Monomial)
+    assert str(refused.value) == _CASES["no dimension"]["expected"]
 
 
 def test_path_basis_negative_order_raises() -> None:

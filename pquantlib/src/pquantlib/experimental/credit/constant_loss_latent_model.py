@@ -29,7 +29,8 @@ from pquantlib.experimental.credit.default_probability_latent_model import (
     LatentModelIntegrationType,
 )
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
-from pquantlib.experimental.math.latent_model import CopulaPolicy
+from pquantlib.experimental.math.latent_model import CopulaFactory, CopulaPolicy
+from pquantlib.quotes.quote import Quote
 
 if TYPE_CHECKING:
     from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
@@ -46,28 +47,30 @@ class ConstantLossLatentmodel(DefaultLatentModel):
     # C++ — lower-case ``m`` — while every neighbouring class uses
     # ``LatentModel``. Reproduced exactly.
 
-    :param factor_weights: ``factor_weights[i_variable][i_factor]``.
+    :param factor_weights: ``factor_weights[i_variable][i_factor]``, or a
+        quote for the correlation of any two names.
     :param recoveries: one recovery rate per name.
-    :param copula: the copula policy built over the same ``factor_weights``.
+    :param copula: the copula policy over the same ``factor_weights``, or what
+        makes it for them. A quote needs the latter.
     :param integral_type: which integration facility to build.
+    :param n_variables: number of names, if ``factor_weights`` is a quote.
     """
 
     __slots__ = ("_recoveries_c",)
 
     def __init__(
         self,
-        factor_weights: Sequence[Sequence[float]],
+        factor_weights: Sequence[Sequence[float]] | Quote,
         recoveries: Sequence[float],
-        copula: CopulaPolicy,
+        copula: CopulaPolicy | CopulaFactory,
         integral_type: LatentModelIntegrationType = (
             LatentModelIntegrationType.GaussianQuadrature
         ),
+        n_variables: int | None = None,
     ) -> None:
-        super().__init__(factor_weights, copula, integral_type)
-        qassert.require(
-            len(recoveries) == len(factor_weights),
-            "Incompatible factors and recovery sizes.",
-        )
+        super().__init__(factor_weights, copula, integral_type, n_variables)
+        part = "model" if isinstance(factor_weights, Quote) else "factors"
+        qassert.require(len(recoveries) == self.size(), f"Incompatible {part} and recovery sizes.")
         self._recoveries_c: list[float] = list(recoveries)
 
     def recoveries(self) -> list[float]:
@@ -134,15 +137,16 @@ class ConstantLossModel(ConstantLossLatentmodel, DefaultLossModel):
 
     def __init__(
         self,
-        factor_weights: Sequence[Sequence[float]],
+        factor_weights: Sequence[Sequence[float]] | Quote,
         recoveries: Sequence[float],
-        copula: CopulaPolicy,
+        copula: CopulaPolicy | CopulaFactory,
         integral_type: LatentModelIntegrationType = (
             LatentModelIntegrationType.GaussianQuadrature
         ),
+        n_variables: int | None = None,
     ) -> None:
         DefaultLossModel.__init__(self)
-        ConstantLossLatentmodel.__init__(self, factor_weights, recoveries, copula, integral_type)
+        ConstantLossLatentmodel.__init__(self, factor_weights, recoveries, copula, integral_type, n_variables)
 
     def reset_model(self) -> None:
         """# C++ parity: constantlosslatentmodel.hpp:159-163."""

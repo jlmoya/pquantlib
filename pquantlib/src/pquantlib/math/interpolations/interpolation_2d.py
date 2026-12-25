@@ -63,13 +63,7 @@ class Interpolation2D(ABC):
             f"not enough y points to interpolate: at least {required_points} required, "
             f"{ys_arr.shape[0]} provided",
         )
-        # C++ ``zData_[j][i]`` indexes rows by y and columns by x; the
-        # matrix shape is (len(ys), len(xs)).
-        qassert.require(
-            z_arr.shape == (ys_arr.shape[0], xs_arr.shape[0]),
-            f"z matrix shape {z_arr.shape} does not match (len(ys), len(xs)) = "
-            f"({ys_arr.shape[0]}, {xs_arr.shape[0]})",
-        )
+        self._check_sizes(xs_arr, ys_arr, z_arr)
         self._xs: Array = xs_arr
         self._ys: Array = ys_arr
         self._z: Matrix = z_arr
@@ -163,6 +157,13 @@ class Interpolation2D(ABC):
 
     @abstractmethod
     def _value(self, x: float, y: float) -> float: ...
+
+    def _check_sizes(self, xs: Array, ys: Array, z: Matrix) -> None:
+        """Refuse a matrix without a row for each y and a column for each x."""
+        qassert.require(
+            z.shape == (ys.shape[0], xs.shape[0]),
+            f"z matrix shape {z.shape} does not match (len(ys), len(xs)) = ({ys.shape[0]}, {xs.shape[0]})",
+        )
 
     # ----- helpers --------------------------------------------------------
 
