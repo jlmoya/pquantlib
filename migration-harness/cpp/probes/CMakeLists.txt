@@ -1204,6 +1204,8 @@ add_executable(v143_experimental_lossmodels_probe v143_experimental_lossmodels/p
 target_link_libraries(v143_experimental_lossmodels_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_experimental_clvmodels_probe v143_experimental_clvmodels/probe.cpp)
 target_link_libraries(v143_experimental_clvmodels_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_experimental_laplace_probe v143_experimental_laplace/probe.cpp)
+target_link_libraries(v143_experimental_laplace_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_experimental_onefactormodels_probe v143_experimental_onefactormodels/probe.cpp)
 target_link_libraries(v143_experimental_onefactormodels_probe PRIVATE ${QUANTLIB_LIBRARY})
 

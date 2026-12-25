@@ -31,6 +31,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array, dot_product, norm2
+from pquantlib.pricingengines._ieee_arithmetic import div
 
 #: ``Array -> Array`` operator; C++ ``BiCGstab::MatrixMult``.
 type MatrixMult = Callable[[Array], Array]
@@ -76,10 +77,14 @@ class BiCGstab:
         self._max_iter: int = max_iter
         self._rel_tol: float = rel_tol
 
+    @np.errstate(all="ignore")
     def solve(self, b: Array, x0: Array | None = None) -> BiCGStabResult:
         """Solve ``A x = b``.
 
         # C++ parity: ``BiCGstab::solve`` (bicgstab.cpp:37-92).
+
+        A division by zero gives infinity or NaN, after which the system "could not
+        converge", as in C++.
 
         Raises:
             LibraryException: if the iteration cap is hit or the residual never
@@ -113,7 +118,7 @@ class BiCGstab:
                 break
 
             if i != 0:
-                beta = (rho / rho_tld) * (alpha / omega)
+                beta = div(rho, rho_tld) * div(alpha, omega)
                 p = r + beta * (p - omega * v)
             else:
                 p = r
@@ -121,7 +126,7 @@ class BiCGstab:
             p_tld = p if self._m is None else self._m(p)
             v = self._a(p_tld)
 
-            alpha = rho / dot_product(r_tld, v)
+            alpha = div(rho, dot_product(r_tld, v))
             s = r - alpha * v
             if norm2(s) < self._rel_tol * bnorm2:
                 x = x + alpha * p_tld
@@ -130,7 +135,7 @@ class BiCGstab:
 
             s_tld = s if self._m is None else self._m(s)
             t = self._a(s_tld)
-            omega = dot_product(t, s) / dot_product(t, t)
+            omega = div(dot_product(t, s), dot_product(t, t))
             # C++ ``x += alpha*pTld + omega*sTld`` forms the bracketed sum
             # first; the parentheses are load-bearing for the rounding.
             x = x + (alpha * p_tld + omega * s_tld)
