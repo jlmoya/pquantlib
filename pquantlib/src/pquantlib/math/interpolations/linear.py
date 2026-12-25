@@ -25,12 +25,13 @@ from pquantlib.math.interpolations.interpolation import Interpolation
 class LinearInterpolation(Interpolation):
     """Piecewise-linear interpolation between sorted ``(x, y)`` knots."""
 
-    def __init__(self, x_seq: Array, y_seq: Array) -> None:
+    def __init__(self, x_seq: Array, y_seq: Array, update: bool = True) -> None:
         super().__init__(x_seq, y_seq, required_points=2)
         n = self._xs.shape[0]
         self._slopes: Array = np.zeros(n, dtype=np.float64)
         self._primitive_const: Array = np.zeros(n, dtype=np.float64)
-        self.update()
+        if update:
+            self.update()
 
     def update(self) -> None:
         # C++ parity: LinearInterpolationImpl::update — primitiveConst_[0] = 0,
@@ -76,17 +77,8 @@ class Linear:
     def interpolate(
         self, x_seq: Array, y_seq: Array, update: bool = True
     ) -> LinearInterpolation:
-        """Build a :class:`LinearInterpolation` over ``(x, y)``.
-
-        ``update`` exists for signature parity with the C++ factory; the
-        Python constructor always computes its slopes eagerly (there is no
-        deferred-iterator state to wait for), so the flag only controls
-        whether a redundant second pass runs.
-        """
-        f = LinearInterpolation(x_seq, y_seq)
-        if update:
-            f.update()
-        return f
+        """Build a :class:`LinearInterpolation` over ``(x, y)``."""
+        return LinearInterpolation(x_seq, y_seq, update)
 
 
 __all__ = ["Linear", "LinearInterpolation"]

@@ -122,8 +122,8 @@ class LogLinearInterpolation(LogInterpolation):
     # C++ parity: ``LogLinearInterpolation`` (loginterpolation.hpp:44-55).
     """
 
-    def __init__(self, x_seq: Array, y_seq: Array) -> None:
-        super().__init__(x_seq, y_seq, Linear())
+    def __init__(self, x_seq: Array, y_seq: Array, update: bool = True) -> None:
+        super().__init__(x_seq, y_seq, Linear(), update)
 
 
 @final
@@ -140,10 +140,7 @@ class LogLinear:
         self, x_seq: Array, y_seq: Array, update: bool = True
     ) -> LogLinearInterpolation:
         """Build a :class:`LogLinearInterpolation` over ``(x, y)``."""
-        f = LogLinearInterpolation(x_seq, y_seq)
-        if update:
-            f.update()
-        return f
+        return LogLinearInterpolation(x_seq, y_seq, update)
 
 
 class LogCubicInterpolation(LogInterpolation):
