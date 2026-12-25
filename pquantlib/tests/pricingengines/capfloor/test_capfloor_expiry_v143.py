@@ -244,3 +244,61 @@ def test_priced_cap_follows_the_quote_and_the_evaluation_date() -> None:
     _index(curve).add_fixing(Date.from_ymd(16, Month.January, 2024), 0.0391)
     ObservableSettings().evaluation_date = Date.from_ymd(5, Month.February, 2024)
     _check(cap, _REF["moving_date"])
+
+
+_SEASONED = {
+    "seasoned_18oct": Date.from_ymd(18, Month.October, 2024),
+    "seasoned_1nov": Date.from_ymd(1, Month.November, 2024),
+}
+
+
+def _seasoned(key: str, kind: str) -> CapFloor:
+    ObservableSettings().evaluation_date = _SEASONED[key]
+    curve = _curve_at(_SEASONED[key])
+    cap_floor = _instrument(kind, _leg(curve))
+    cap_floor.set_pricing_engine(BlackCapFloorEngine(curve, 0.20))
+    return cap_floor
+
+
+def _add_fixing(d: Date, value: float) -> None:
+    _index(_curve_at(_TODAY)).add_fixing(d, value)
+
+
+@pytest.mark.parametrize("key", list(_SEASONED))
+def test_seasoned_cap_needs_the_fixings_of_coupons_not_yet_paid(key: str) -> None:
+    """# C++ parity: capfloor.cpp:247-252 — the rate of a paid coupon is not looked up.
+
+    On 18 October the coupon paid that day still needs its fixing of 16 July.
+    """
+    for state in ("no_fixings", "last_fixing"):
+        expected = _REF[f"{key}_{state}"]
+        if isinstance(expected, str):
+            # The message differs: the port's index forecasts a missing past fixing, which
+            # fails on a curve dated after it.
+            assert expected.startswith("Missing Euribor3M Actual/360 fixing for ")
+            with pytest.raises(LibraryException, match="negative time"):
+                _seasoned(key, "cap").npv()
+        else:
+            _check(_seasoned(key, "cap"), expected)
+        if state == "no_fixings":
+            _add_fixing(Date.from_ymd(16, Month.October, 2024), 0.0322)
+    _add_fixing(Date.from_ymd(16, Month.July, 2024), 0.0368)
+    for kind in _TYPES:
+        _check(_seasoned(key, kind), _REF[f"{key}_{kind}"])
+
+
+def test_cap_observes_the_evaluation_date() -> None:
+    """# C++ parity: capfloor.cpp:142,167."""
+    cap = _instrument("cap", _leg(_curve_at(_SPOT)))
+    flag = _Flag()
+    cap.register_with(flag)
+    ObservableSettings().evaluation_date = Date.from_ymd(16, Month.January, 2024)
+    assert flag.raised
+
+
+class _Flag:
+    def __init__(self) -> None:
+        self.raised = False
+
+    def update(self) -> None:
+        self.raised = True

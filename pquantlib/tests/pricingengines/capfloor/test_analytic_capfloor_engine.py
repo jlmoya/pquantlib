@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
@@ -20,6 +21,7 @@ from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.instruments.cap_floor import Cap
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.capfloor.analytic_capfloor_engine import (
@@ -48,6 +50,14 @@ _REF_PATH = (
 )
 
 _QL_EPSILON = 1.0e-12
+
+
+@pytest.fixture(autouse=True)
+def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """The probe's evaluation date (cluster_l4e/probe.cpp:71): it decides which coupons are paid."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
+    yield
+    ObservableSettings().evaluation_date = None
 
 
 @pytest.fixture(scope="module")

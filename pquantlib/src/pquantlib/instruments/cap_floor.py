@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.date import Date
 
@@ -174,6 +175,7 @@ class CapFloor(Instrument):
         # # C++ parity: registerWith every leg cashflow.
         for cf in self._floating_leg:
             cf.register_with(self)
+        ObservableSettings().register_with(self)
 
     @classmethod
     def from_strikes(
@@ -228,10 +230,7 @@ class CapFloor(Instrument):
         args.spreads = [0.0] * n
         args.indexes = [None] * n
 
-        # C++ parity: ``Date today = Settings::instance().evaluationDate()``.
-        # In PQuantLib we don't gate on evaluationDate (matches the
-        # VanillaOption / Swaption divergence — engines compute the
-        # NPV regardless and zero-out expired coupons).
+        today = ObservableSettings().evaluation_date_or_today()
         for i, cf in enumerate(self._floating_leg):
             qassert.require(
                 isinstance(cf, FloatingRateCoupon),
@@ -244,13 +243,10 @@ class CapFloor(Instrument):
             args.end_dates[i] = coupon.date()
             args.accrual_times[i] = coupon.accrual_period()
 
-            # C++ checks ``endDate >= today`` before computing the
-            # forward; PQuantLib always computes (LazyObject calculates
-            # only when the engine is set).
-            try:
-                args.forwards[i] = coupon.adjusted_fixing()
-            except Exception:
-                args.forwards[i] = NULL_RATE
+            # A coupon that is already paid may have no fixing on record.
+            args.forwards[i] = (
+                coupon.adjusted_fixing() if args.end_dates[i] >= today else NULL_RATE
+            )
 
             args.nominals[i] = coupon.nominal()
             gearing = coupon.gearing()
