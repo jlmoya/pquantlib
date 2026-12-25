@@ -1011,7 +1011,8 @@ foreach(area
         utilities
         greens
         rnd
-        lattices)
+        lattices
+        oisinnervalue)
     add_executable(v143_methods_${area}_probe v143_methods_${area}/probe.cpp)
     target_link_libraries(v143_methods_${area}_probe PRIVATE ${QUANTLIB_LIBRARY})
 endforeach()

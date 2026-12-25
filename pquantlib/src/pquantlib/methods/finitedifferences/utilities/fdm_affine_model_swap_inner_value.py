@@ -179,13 +179,20 @@ class FdmAffineModelSwapInnerValue(FdmInnerValueCalculator):
             assert isinstance(on_index, OvernightIndex)
             return OvernightIndexedSwap(
                 swap.swap_type(),
-                swap.overnight_nominals(),
+                swap.nominal(),
                 swap.fixed_schedule(),
                 swap.fixed_rate(),
                 swap.fixed_day_count(),
                 on_index.clone(self._fwd_ts),
                 swap.spread(),
-                payment_adjustment=swap.payment_convention(),
+                swap.payment_lag(),
+                swap.payment_convention(),
+                swap.payment_calendar(),
+                swap.telescopic_value_dates(),
+                swap.averaging_method(),
+                swap.lookback_days(),
+                swap.lockout_days(),
+                swap.apply_observation_shift(),
                 overnight_schedule=swap.overnight_schedule(),
             )
 
