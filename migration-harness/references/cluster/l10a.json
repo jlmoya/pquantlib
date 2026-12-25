@@ -34,9 +34,9 @@
     "atm_level": 0.050000000000000003,
     "min_strike": -0,
     "base_atm_level": 0.050000000000000003,
-    "base_call_price_5pct": 0.005158689711822438,
+    "base_call_price_5pct": 0.0051586897118224388,
     "base_call_price_3pct": 0.020402725760178136,
-    "base_call_price_7pct": 0.00063380313437754409,
-    "kahale_call_price_atm": 0.005158689711822438
+    "base_call_price_7pct": 0.00063380313437754431,
+    "kahale_call_price_atm": 0.0051586897118224388
   }
 }

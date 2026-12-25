@@ -158,15 +158,13 @@ def test_discount_matches_cpp(key: str) -> None:
         tolerance.tight(method.discount(x, t), expected, reason=f"{key} t={t}")
 
 
-# The subset whose discount function accumulates with ``d += x[i] * ...`` and
-# is therefore FMA-contracted by Clang. These must stay BIT-exact: the whole
-# reason nonlinear_fitting_methods.py calls math.fma is that a half-ulp here
-# flips a simplex comparison later. See that module's docstring.
-_FMA_KEYS = ("exp_c1_kfree", "exp_c0_kfree", "exp_c1_kfix", "exp_c0_kfix", "poly_c1", "poly_c0")
+# These accumulate with ``d += x[i] * ...`` and must stay BIT-exact: half an ulp
+# here flips a simplex comparison later.
+_SUM_KEYS = ("exp_c1_kfree", "exp_c0_kfree", "exp_c1_kfix", "exp_c0_kfix", "poly_c1", "poly_c0")
 
 
-@pytest.mark.parametrize("key", _FMA_KEYS)
-def test_fma_contracted_discount_functions_are_bit_exact(key: str) -> None:
+@pytest.mark.parametrize("key", _SUM_KEYS)
+def test_accumulating_discount_functions_are_bit_exact(key: str) -> None:
     method = _discount_cases()[key]
     block = CPP["layer1_discount"][key]
     x: npt.NDArray[np.float64] = np.array(block["x"], dtype=np.float64)

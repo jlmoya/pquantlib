@@ -173,20 +173,18 @@ def _tensor_quad_bound(
             <= sum_k (prod_{i<k} A_i) * delta_k * (prod_{i>k} A_i)
 
     with ``delta_k`` the per-axis bound already derived in
-    :func:`_quad_sum_bound`. A second term covers the accumulation itself:
-    the reference build compiles ``VectorIntegrator``'s ``w_[i]*x + y``
-    (multidimquadrature.hpp:69) with clang's default ``-ffp-contract=on``,
-    which fuses it into one FMA, while Python rounds twice. Each of the
-    ``order`` accumulation steps at each of the ``D`` levels therefore differs
-    by at most ``2 * eps`` times the magnitude passing through it, and the
-    total magnitude passing through the tensor sum is ``prod_k A_k``:
+    :func:`_quad_sum_bound`. A second term covers the rounding of the
+    accumulation itself: each of the ``order`` steps at each of the ``D``
+    levels moves by at most ``2 * eps`` times the magnitude passing through
+    it, and the total magnitude passing through the tensor sum is
+    ``prod_k A_k``:
 
         + 2 * D * eps * prod_k A_k
 
     Both terms are worst-case: they are bounds, not estimates. The companion
-    test ``test_vector_integrator_order9_divergence_is_rule_plus_contraction``
-    shows the *actual* divergence is nothing but those two effects, by
-    reproducing C++ bit for bit once both are substituted.
+    test ``test_vector_integrator_order9_differs_by_the_rule_only`` shows that
+    the actual difference is the rule, by reproducing C++ bit for bit with the
+    nodes and weights of C++.
     """
     total = 0.0
     for term in axes:
@@ -223,13 +221,12 @@ def _cpp_rule_vector_integrate(
     nodes: Sequence[float],
     weights: Sequence[float],
 ) -> list[float]:
-    """``GaussianQuadMultidimIntegrator.integrate_v`` with two substitutions.
+    """``GaussianQuadMultidimIntegrator.integrate_v`` with the rule of C++.
 
     Verbatim transcription of multidimquadrature.hpp:55-71 + :149-157 + the
-    ``<1>`` terminal at :226-234, except that (a) the quadrature rule is the
-    reference build's rather than this port's, and (b) ``w_[i]*x + y`` is
-    evaluated with :func:`math.fma`, i.e. contracted, as the reference build
-    compiles it. Used only to attribute the order-9 divergence.
+    ``<1>`` terminal at :226-234, except that the quadrature rule is the
+    reference build's rather than this port's. Used only to explain the order-9
+    difference.
     """
 
     def vec_int(g: Callable[[float], list[float]]) -> list[float]:
@@ -238,7 +235,7 @@ def _cpp_rule_vector_integrate(
             term = g(float(nodes[i]))
             w_i = float(weights[i])
             for j in range(len(total)):
-                total[j] = math.fma(w_i, term[j], total[j])
+                total[j] += w_i * term[j]
         return total
 
     def level(buf: list[float], depth: int, m_fctr: float) -> list[float]:
@@ -451,7 +448,7 @@ def test_vector_integrator_dim2_order9(cpp: dict[str, Any]) -> None:
                 9, 0.0, cpp["B_gh9_nodes"], cpp["B_gh9_weights"], terms[j]
             ),
             rel_tol=0.0,
-            reason="rule disagreement + FMA contraction; see _tensor_quad_bound",
+            reason="rule disagreement and rounding; see _tensor_quad_bound",
         )
 
 
@@ -483,20 +480,17 @@ def test_vector_integrator_dim3_order9(cpp: dict[str, Any]) -> None:
                 9, 0.0, cpp["B_gh9_nodes"], cpp["B_gh9_weights"], terms[j]
             ),
             rel_tol=0.0,
-            reason="rule disagreement + FMA contraction; see _tensor_quad_bound",
+            reason="rule disagreement and rounding; see _tensor_quad_bound",
         )
 
 
-def test_vector_integrator_order9_divergence_is_rule_plus_contraction(
+def test_vector_integrator_order9_differs_by_the_rule_only(
     cpp: dict[str, Any],
 ) -> None:
-    """Attribution: the two order-9 gaps are *only* the rule and the FMA.
+    """With the nodes and weights of C++ the recursion gives C++'s vectors bit for bit.
 
-    Feeding this port's own recursion the reference build's nodes and weights
-    and contracting ``w_[i]*x + y`` into a single ``math.fma`` reproduces
-    every component of both C++ vectors **bit for bit**. There is no third
-    term — no reordering, no missing weight, no different recursion. That is
-    what licenses the derived bounds above instead of TIGHT.
+    So the two order-9 differences come from the rule alone, which is what
+    licenses the derived bounds above instead of TIGHT.
     """
     nodes = cpp["B_gh9_nodes"]
     weights = cpp["B_gh9_weights"]
@@ -861,29 +855,9 @@ def test_t_copula_trapezoid_integration(cpp: dict[str, Any]) -> None:
     [("G_t_quad_one", 0), ("G_t_quad_sqr", 2)],
 )
 def test_t_copula_quadrature_integration(cpp: dict[str, Any], key: str, power: int) -> None:
-    """Gauss-Hermite over a Student-t density: derived bound, not TIGHT.
-
-    A Student-t density does *not* decay like ``exp(-x^2)``, so it is still
-    ~4e-4 at the extreme 25-point node, and the ~5e-8 absolute slack in that
-    node's weight reaches the answer. ``_quad_sum_bound`` measures exactly
-    that, from this port's rule against the reference rule.
-    """
     lm = _t_model(LatentModelIntegrationType.GAUSSIAN_QUADRATURE)
-    policy = lm.copula()
-    got = lm.integrated_expected_value(lambda v: v[0] ** power)
-    bound = _quad_sum_bound(
-        25,
-        0.0,
-        cpp["A_gh25_nodes"],
-        cpp["A_gh25_weights"],
-        lambda x: policy.density([x]) * x**power,
-    )
-    tolerance.custom(
-        got,
-        float(cpp[key]),
-        abs_tol=bound,
-        rel_tol=0.0,
-        reason="rule disagreement propagated term by term; see _quad_sum_bound",
+    tolerance.tight(
+        lm.integrated_expected_value(lambda v: v[0] ** power), float(cpp[key])
     )
 
 

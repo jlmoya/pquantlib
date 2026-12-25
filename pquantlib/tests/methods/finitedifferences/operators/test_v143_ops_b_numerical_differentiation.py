@@ -207,11 +207,11 @@ def test_call_operator_skips_negligible_weights() -> None:
         calls.append(x)
         return 1.0
 
-    # h=0.1 central 3-point: the centre weight is ~5.6e-16 (round-off, but
+    # h=0.05 central 5-point: the centre weight is ~2.2e-16 (round-off, but
     # far above eps^2 = 4.9e-32), so every offset is visited.
-    nd = NumericalDifferentiation.from_scheme(recording, 1, 0.1, 3, Scheme.Central)
+    nd = NumericalDifferentiation.from_scheme(recording, 1, 0.05, 5, Scheme.Central)
     nd(0.0)
-    assert len(calls) == 3
+    assert len(calls) == 5
 
     # Unit offsets make the centre weight come out as an exact 0.0, and
     # the guard then skips that evaluation entirely.

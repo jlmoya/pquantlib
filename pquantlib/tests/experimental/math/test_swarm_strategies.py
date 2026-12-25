@@ -15,22 +15,8 @@ objective-call counts, trajectory lengths, ``EndCriteria`` outcomes. So are the
 streams are bit-identical, and a rounding tolerance there would hide exactly
 the class of bug it exists to catch.
 
-The optimizer *trajectories* are asserted at TIGHT rather than exactly. The
-reference ``libQuantLib`` is an ARM64 ``-O3`` build, and Clang contracts
-multiply-adds inside the optimizer loops into FMAs — for example the PSO
-velocity update
-
-    v[j] += c1*r1*(pB[j]-x[j]) + c2*r2*(gB[j]-x[j])
-
-is emitted as ``fma(c1*r1, pB[j]-x[j], (c2*r2)*(gB[j]-x[j]))``. The fused and
-unfused results differ in the last bit. That is a property of how the
-reference was compiled, not of the algorithm: the same source on x86-64
-without ``-mfma`` produces the unfused result. The port implements the
-arithmetic as written in the C++ source, so the residual is bounded by
-accumulated last-bit rounding, which TIGHT (1e-12 rel / 1e-14 abs) covers with
-four orders of magnitude to spare. This was verified rather than assumed —
-substituting ``math.fma`` at that one site makes ``D_global_trivial`` and
-``D_clubsfull_trivial`` match C++ bit-for-bit across all 120 recorded values.
+The optimizer *trajectories* are asserted exactly too: the port evaluates the
+same expressions in the same order.
 
 Two upstream v1.43 defects are pinned as defects rather than as behaviour;
 see ``test_clubs_topology_upstream_off_by_one`` and
@@ -39,7 +25,6 @@ see ``test_clubs_topology_upstream_off_by_one`` and
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -186,12 +171,12 @@ def _assert_run(
     assert ec_type == ref[f"{key}_ecType"], f"{key}: EndCriteria type"
     # TIGHT: see the module docstring on FP contraction in the reference build.
     for i, (got, want) in enumerate(zip(f.log, expected, strict=True)):
-        tolerance.tight(got, float(want), reason=f"{key} trajectory[{i}]")
+        tolerance.exact(got, float(want), reason=f"{key} trajectory[{i}]")
     for i, want in enumerate(ref[f"{key}_x"]):
-        tolerance.tight(
+        tolerance.exact(
             float(problem.current_value[i]), float(want), reason=f"{key} x[{i}]"
         )
-    tolerance.tight(problem.function_value, float(ref[f"{key}_f"]), reason=f"{key} f")
+    tolerance.exact(problem.function_value, float(ref[f"{key}_f"]), reason=f"{key} f")
 
 
 # --------------------------------------------------------------------------
@@ -422,21 +407,9 @@ def test_pso_constriction_factor_matches_the_source_arithmetic(
 ) -> None:
     """c0 = 2 / |2 - phi - sqrt(phi^2 - 4 phi)|, evaluated as written.
 
-    The reference libQuantLib is built ``-O3`` on ARM64, where Clang contracts
-    ``phi*phi - 4*phi`` into an FMA and lands 3 ULP away. The port does not
-    reproduce the fusion: the same source compiled for x86-64 without
-    ``-mfma`` produces the unfused value, so fusing here would make PQuantLib
-    agree with one reference build and disagree with another. Both values are
-    emitted by the probe and both are checked, so the gap is recorded rather
-    than papered over.
     """
     pso = ParticleSwarmOptimization(4, GlobalTopology(), SimpleRandomInertia(0.5, 3), 2.05, 2.05)
-    unfused = float(ref["F_pso_constriction_c0_unfused"])
-    fused = float(ref["F_pso_constriction_c0_fused"])
-    assert pso.constriction_factor == unfused
-    assert fused != unfused
-    # 3 ULP apart, i.e. the difference is pure last-bit rounding.
-    assert abs(fused - unfused) < 4 * math.ulp(unfused)
+    assert pso.constriction_factor == float(ref["F_pso_constriction_c0"])
 
 
 # --------------------------------------------------------------------------
@@ -512,4 +485,4 @@ def test_decreasing_inertia_loop_bound_is_uninitialised(ref: dict[str, Any]) -> 
                 threshold
                 + (1.0 - threshold) * (max_iterations - iteration) / max_iterations
             )
-            tolerance.tight(got, float(want), reason=f"decreasing c0[{iteration}]")
+            tolerance.exact(got, float(want), reason=f"decreasing c0[{iteration}]")

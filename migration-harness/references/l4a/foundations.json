@@ -8,7 +8,7 @@
   "simplex": {
     "end_criteria": 2,
     "x": [1.0000000000004663, 1.0000000000009315],
-    "f": 2.1755304651803042e-25,
+    "f": 2.1755304651798216e-25,
     "function_evaluation": 287
   },
   "constant_parameter": {

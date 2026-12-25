@@ -45,6 +45,7 @@ from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
 from pquantlib.math.array import Array
+from pquantlib.math.matrixutilities.sparse_matrix import prod
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
@@ -245,7 +246,7 @@ class FdmExtOUJumpOp:
 
     def _integro(self, r: Array) -> Array:
         """Sparse matrix-vector with the integro part."""
-        return np.asarray(self._integro_part @ r, dtype=np.float64)
+        return prod(self._integro_part, r)
 
 
 __all__ = ["FdmExtOUJumpOp"]

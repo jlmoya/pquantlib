@@ -2,7 +2,7 @@
 
 Probe source: migration-harness/cpp/probes/daycounters/one_day_counter_probe.cpp
 Reference:    migration-harness/references/daycounters/one/day/counter.json
-              (path determined by generate-references.sh underscore→slash
+              (path determined by regenerate.py underscore→slash
               convention applied to the executable name).
 """
 

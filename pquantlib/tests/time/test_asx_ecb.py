@@ -2,7 +2,7 @@
 
 Probe source: migration-harness/cpp/probes/time/asx_ecb_probe.cpp
 Reference:    migration-harness/references/time/asx/ecb.json  (path determined
-              by the generate-references.sh underscore->slash convention)
+              by the regenerate.py underscore->slash convention)
 """
 
 from __future__ import annotations

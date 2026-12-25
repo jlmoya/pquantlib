@@ -44,17 +44,17 @@
     ]
   },
   "analytic_european_put_lsm1998_setup": {
-    "npv": 3.8443077915968407
+    "npv": 3.8443077915968398
   },
   "mc_american_put_lsm1998_monomial_o2": {
-    "npv": 4.4762779863542965,
-    "error": 0.044477409473884739
+    "npv": 4.4762779863543019,
+    "error": 0.044477409473884698
   },
   "mc_american_put_lsm1998_laguerre_o2": {
     "npv": 4.4503083248324131,
     "error": 0.048009108562526673
   },
   "mc_american_deep_otm_call": {
-    "npv": 0.00057903721792602783
+    "npv": 0.00057903721792589632
   }
 }

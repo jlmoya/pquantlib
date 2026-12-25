@@ -37,7 +37,7 @@
     "yoy_rate": 0.025,
     "nominal_rate": 0.03,
     "leg_size": 5,
-    "npv": 15376.779872651632
+    "npv": 15376.779872651628
   },
   "yoy_inflation_bachelier_cap_5y_2_5pct": {
     "vol": 0.0050000000000000001,
@@ -49,6 +49,6 @@
   },
   "yoy_inflation_black_floor_5y_2_5pct": {
     "vol": 0.20000000000000001,
-    "npv": 15376.779872651632
+    "npv": 15376.779872651628
   }
 }

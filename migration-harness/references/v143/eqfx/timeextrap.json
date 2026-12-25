@@ -66,11 +66,11 @@
     },
     "use_interpolator": {
       "t0p5_inside": 0.02,
-      "t1p8_inside": 0.1188,
+      "t1p8_inside": 0.11880000000000002,
       "t2p0_last_node": 0.14000000000000001,
       "t2p5_past": 0.20000000000000001,
       "t3p5_past": 0.35000000000000003,
-      "t10p0_far_past": 2.3000000000000003
+      "t10p0_far_past": 2.2999999999999998
     },
     "linear_variance": {
       "t0p5_inside": {"raises": true},
@@ -92,11 +92,11 @@
     },
     "use_interpolator": {
       "t0p5_inside": 0.02,
-      "t1p8_inside": 0.1188,
+      "t1p8_inside": 0.11880000000000002,
       "t2p0_last_node": 0.14000000000000001,
       "t2p5_past": 0.20000000000000001,
       "t3p5_past": 0.35000000000000003,
-      "t10p0_far_past": 2.3000000000000003
+      "t10p0_far_past": 2.2999999999999998
     },
     "linear_variance": {
       "t0p5_inside": {"raises": true},

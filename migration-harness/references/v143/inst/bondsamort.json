@@ -99,7 +99,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.030565390557852,
+        "amount": 3.0305653905578511,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -107,7 +107,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
@@ -119,7 +119,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -135,7 +135,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -143,7 +143,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -167,7 +167,7 @@
     "dirty_price": 95.223589415807965,
     "accrued": 1.21075,
     "settlement_value": 95.223589415807965,
-    "yield": 0.040810774192388106,
+    "yield": 0.040810774192388079,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -245,7 +245,7 @@
       },
       {
         "date_serial": 46619,
-        "amount": 3.0306154652907717,
+        "amount": 3.0306154652907709,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -253,7 +253,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.030306154652907716
+        "rate": 0.030306154652907709
       },
       {
         "date_serial": 46987,
@@ -265,7 +265,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -281,7 +281,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -289,7 +289,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -313,7 +313,7 @@
     "dirty_price": 95.258341504482019,
     "accrued": 1.2268611111111112,
     "settlement_value": 95.258341504482019,
-    "yield": 0.040810774192388169,
+    "yield": 0.040810774192388113,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -367,7 +367,7 @@
       },
       {
         "date_serial": 45891,
-        "amount": 3.0107534203577897,
+        "amount": 3.0107534203577888,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -375,11 +375,11 @@
         "accrual_end_serial": 45891,
         "accrual_period": 1,
         "fixing_serial": 45512,
-        "rate": 0.030107534203577896
+        "rate": 0.030107534203577889
       },
       {
         "date_serial": 46258,
-        "amount": 3.0199249126150316,
+        "amount": 3.0199249126150312,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -387,11 +387,11 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 45877,
-        "rate": 0.030199249126150317
+        "rate": 0.03019924912615031
       },
       {
         "date_serial": 46622,
-        "amount": 3.0294183210126691,
+        "amount": 3.0294183210126682,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -399,11 +399,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46244,
-        "rate": 0.030294183210126693
+        "rate": 0.030294183210126682
       },
       {
         "date_serial": 46987,
-        "amount": 3.0397559430380898,
+        "amount": 3.0397559430380938,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -411,7 +411,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46608,
-        "rate": 0.030397559430380899
+        "rate": 0.030397559430380937
       },
       {
         "date_serial": 47352,
@@ -459,7 +459,7 @@
     "dirty_price": 91.536879635726933,
     "accrued": 0.96859999999999991,
     "settlement_value": 91.536879635726933,
-    "yield": 0.040810774192388134,
+    "yield": 0.04081077419238819,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -537,7 +537,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 2.4244523124462818,
+        "amount": 2.4244523124462813,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -545,11 +545,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.024244523124462819
+        "rate": 0.024244523124462816
       },
       {
         "date_serial": 46987,
-        "amount": 2.4328295373111599,
+        "amount": 2.4328295373111604,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -557,7 +557,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0243282953731116
+        "rate": 0.024328295373111604
       },
       {
         "date_serial": 47352,
@@ -581,7 +581,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.024496395645711003
+        "rate": 0.024496395645711006
       },
       {
         "date_serial": 47717,
@@ -605,7 +605,7 @@
     "dirty_price": 97.064201761998035,
     "accrued": 1.3318250000000003,
     "settlement_value": 97.064201761998035,
-    "yield": 0.040810774192388252,
+    "yield": 0.040810774192388044,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -683,7 +683,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.333621929613638,
+        "amount": 3.3336219296136371,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -691,11 +691,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03333621929613638
+        "rate": 0.033336219296136373
       },
       {
         "date_serial": 46987,
-        "amount": 3.3451406138028452,
+        "amount": 3.3451406138028461,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -703,7 +703,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.033451406138028453
+        "rate": 0.03345140613802846
       },
       {
         "date_serial": 47352,
@@ -719,7 +719,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.3682544012852622,
+        "amount": 3.3682544012852631,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -727,7 +727,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.033682544012852624
+        "rate": 0.03368254401285263
       },
       {
         "date_serial": 47717,
@@ -746,12 +746,12 @@
     "issue_serial": 0,
     "n_cashflows": 11,
     "n_redemptions": 1,
-    "npv": 96.416774147617943,
-    "clean_price": 95.146603351764625,
-    "dirty_price": 96.437908907320178,
+    "npv": 96.416774147617929,
+    "clean_price": 95.146603351764611,
+    "dirty_price": 96.437908907320164,
     "accrued": 1.2913055555555557,
-    "settlement_value": 96.437908907320178,
-    "yield": 0.040810774192388273,
+    "settlement_value": 96.437908907320164,
+    "yield": 0.040810774192388044,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -829,7 +829,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.2305653905578517,
+        "amount": 3.2305653905578513,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -837,11 +837,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.032305653905578519
+        "rate": 0.032305653905578512
       },
       {
         "date_serial": 46987,
-        "amount": 3.2410369216389499,
+        "amount": 3.2410369216389503,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -849,7 +849,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.032410369216389498
+        "rate": 0.032410369216389505
       },
       {
         "date_serial": 47352,
@@ -897,7 +897,7 @@
     "dirty_price": 97.045982834359762,
     "accrued": 1.3315833333333333,
     "settlement_value": 97.045982834359762,
-    "yield": 0.040810774192388211,
+    "yield": 0.040810774192388238,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -975,7 +975,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.3305653905578518,
+        "amount": 3.3305653905578514,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -983,11 +983,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.033305653905578519
+        "rate": 0.033305653905578513
       },
       {
         "date_serial": 46987,
-        "amount": 3.3410369216389499,
+        "amount": 3.3410369216389504,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -995,7 +995,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.033410369216389499
+        "rate": 0.033410369216389506
       },
       {
         "date_serial": 47352,
@@ -1011,7 +1011,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.3620494557138745,
+        "amount": 3.3620494557138754,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1019,7 +1019,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.033620494557138746
+        "rate": 0.033620494557138753
       },
       {
         "date_serial": 47717,
@@ -1121,7 +1121,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 2.8786755893058422,
+        "amount": 2.8786755893058418,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1129,7 +1129,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.028786755893058423
+        "rate": 0.02878675589305842
       },
       {
         "date_serial": 46987,
@@ -1145,7 +1145,7 @@
       },
       {
         "date_serial": 47352,
-        "amount": 2.7922702182353429,
+        "amount": 2.7922702182353425,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1153,11 +1153,11 @@
         "accrual_end_serial": 47352,
         "accrual_period": 1,
         "fixing_serial": 46983,
-        "rate": 0.027922702182353428
+        "rate": 0.027922702182353425
       },
       {
         "date_serial": 47717,
-        "amount": 2.7545069380402016,
+        "amount": 2.7545069380402021,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1165,7 +1165,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.027545069380402017
+        "rate": 0.027545069380402021
       },
       {
         "date_serial": 47717,
@@ -1189,7 +1189,7 @@
     "dirty_price": 104.38811490802718,
     "accrued": 1.8125,
     "settlement_value": 104.38811490802719,
-    "yield": 0.040810774192388238,
+    "yield": 0.040810774192388266,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -1255,7 +1255,7 @@
       },
       {
         "date_serial": 46258,
-        "amount": 4.5068822432945828,
+        "amount": 4.5068822432945819,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1263,11 +1263,11 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 45889,
-        "rate": 0.045068822432945826
+        "rate": 0.04506882243294582
       },
       {
         "date_serial": 46622,
-        "amount": 4.5261904286235755,
+        "amount": 4.5261904286235746,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1275,7 +1275,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.045261904286235756
+        "rate": 0.045261904286235749
       },
       {
         "date_serial": 46987,
@@ -1287,11 +1287,11 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.04552677231609796
+        "rate": 0.045526772316097967
       },
       {
         "date_serial": 47352,
-        "amount": 4.5829175471123103,
+        "amount": 4.5829175471123094,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1299,7 +1299,7 @@
         "accrual_end_serial": 47352,
         "accrual_period": 1,
         "fixing_serial": 46983,
-        "rate": 0.045829175471123099
+        "rate": 0.045829175471123092
       },
       {
         "date_serial": 47717,
@@ -1330,12 +1330,12 @@
     "issue_serial": 0,
     "n_cashflows": 11,
     "n_redemptions": 1,
-    "npv": 95.665139420404657,
-    "clean_price": 94.475359420193655,
-    "dirty_price": 95.68610942019366,
+    "npv": 95.665139420404643,
+    "clean_price": 94.475359420193641,
+    "dirty_price": 95.686109420193645,
     "accrued": 1.21075,
-    "settlement_value": 95.68610942019366,
-    "yield": 0.040810774192388204,
+    "settlement_value": 95.686109420193645,
+    "yield": 0.040810774192388287,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -1547,7 +1547,7 @@
       },
       {
         "date_serial": 46258,
-        "amount": 3.036638738922504,
+        "amount": 3.0366387389225031,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1555,7 +1555,7 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.030366387389225039
+        "rate": 0.030366387389225032
       },
       {
         "date_serial": 46622,
@@ -1595,7 +1595,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.089676195019857,
+        "amount": 3.0896761950198579,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1603,7 +1603,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47715,
-        "rate": 0.030896761950198571
+        "rate": 0.030896761950198578
       },
       {
         "date_serial": 47717,
@@ -1622,12 +1622,12 @@
     "issue_serial": 0,
     "n_cashflows": 11,
     "n_redemptions": 1,
-    "npv": 96.736503287552154,
-    "clean_price": 95.546958132554408,
-    "dirty_price": 96.757708132554413,
+    "npv": 96.736503287552168,
+    "clean_price": 95.546958132554437,
+    "dirty_price": 96.757708132554441,
     "accrued": 1.21075,
-    "settlement_value": 96.757708132554413,
-    "yield": 0.040810774192388127,
+    "settlement_value": 96.757708132554427,
+    "yield": 0.040810774192388211,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -1705,7 +1705,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.030565390557852,
+        "amount": 3.0305653905578511,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1713,7 +1713,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
@@ -1725,7 +1725,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -1741,7 +1741,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1749,7 +1749,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -1851,7 +1851,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.030565390557852,
+        "amount": 3.0305653905578511,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1859,7 +1859,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
@@ -1871,7 +1871,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -1887,7 +1887,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -1895,7 +1895,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -1919,7 +1919,7 @@
     "dirty_price": 95.273951658157472,
     "accrued": 1.2524999999999999,
     "settlement_value": 95.273951658157472,
-    "yield": 0.040810774192388238,
+    "yield": 0.040810774192388245,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -1997,7 +1997,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.030565390557852,
+        "amount": 3.0305653905578511,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -2005,7 +2005,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
@@ -2017,7 +2017,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -2033,7 +2033,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -2041,7 +2041,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -2065,7 +2065,7 @@
     "dirty_price": 95.221761053241011,
     "accrued": 1.21075,
     "settlement_value": 238.05440263310251,
-    "yield": 0.040810774192388086,
+    "yield": 0.040810774192388044,
     "notionals": [250, 0],
     "notional_at": [{"date_serial": 44197, "value": 250}, {"date_serial": 44795, "value": 250}, {"date_serial": 45891, "value": 250}, {"date_serial": 46987, "value": 250}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -2143,7 +2143,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 7.57641347639463,
+        "amount": 7.5764134763946283,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 250,
@@ -2151,11 +2151,11 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
-        "amount": 7.6025923040973753,
+        "amount": 7.6025923040973762,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 250,
@@ -2163,7 +2163,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -2179,7 +2179,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 7.6551236392846871,
+        "amount": 7.655123639284688,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 250,
@@ -2187,7 +2187,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -2435,7 +2435,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 3.030565390557852,
+        "amount": 3.0305653905578511,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -2443,7 +2443,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46987,
@@ -2455,7 +2455,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 47352,
@@ -2471,7 +2471,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 3.0620494557138751,
+        "amount": 3.0620494557138755,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 100,
@@ -2479,7 +2479,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -2617,7 +2617,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.3916865799069975,
+        "amount": 1.3916865799069973,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 45.921681289009328,
@@ -2625,7 +2625,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46622,
@@ -2643,7 +2643,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -2671,7 +2671,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.37766610789088906,
+        "amount": 0.37766610789088911,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 12.333769044329213,
@@ -2679,7 +2679,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -2703,7 +2703,7 @@
     "dirty_price": 97.599203869417266,
     "accrued": 1.2107499999999998,
     "settlement_value": 78.079363095533822,
-    "yield": 0.040810774192388363,
+    "yield": 0.040810774192388308,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -2817,7 +2817,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.515282695278926,
+        "amount": 1.5152826952789256,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -2825,7 +2825,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46622,
@@ -2835,7 +2835,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1555940302228009,
+        "amount": 1.1555940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -2843,7 +2843,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -2871,7 +2871,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33682544012852622,
+        "amount": 0.33682544012852628,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -2879,7 +2879,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -2903,7 +2903,7 @@
     "dirty_price": 99.322327457449106,
     "accrued": 1.2107499999999998,
     "settlement_value": 79.457861965959282,
-    "yield": 0.04081077419238812,
+    "yield": 0.040810774192388065,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -3017,7 +3017,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.515282695278926,
+        "amount": 1.5152826952789256,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -3025,7 +3025,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46622,
@@ -3035,7 +3035,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1555940302228009,
+        "amount": 1.1555940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -3043,7 +3043,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -3071,7 +3071,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33682544012852622,
+        "amount": 0.33682544012852628,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -3079,7 +3079,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -3103,7 +3103,7 @@
     "dirty_price": 97.608818476308741,
     "accrued": 1.2107499999999998,
     "settlement_value": 78.087054781046987,
-    "yield": 0.040810774192388204,
+    "yield": 0.040810774192388259,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -3217,7 +3217,7 @@
       },
       {
         "date_serial": 46619,
-        "amount": 1.5153077326453859,
+        "amount": 1.5153077326453854,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -3225,7 +3225,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.030306154652907716
+        "rate": 0.030306154652907709
       },
       {
         "date_serial": 46619,
@@ -3235,7 +3235,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1555940302228009,
+        "amount": 1.1555940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -3243,7 +3243,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -3271,7 +3271,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33682544012852622,
+        "amount": 0.33682544012852628,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -3279,7 +3279,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -3303,7 +3303,7 @@
     "dirty_price": 97.637818906964227,
     "accrued": 1.2268611111111112,
     "settlement_value": 78.110255125571385,
-    "yield": 0.040810774192388245,
+    "yield": 0.040810774192388301,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -3381,7 +3381,7 @@
       },
       {
         "date_serial": 45891,
-        "amount": 2.1376349284540308,
+        "amount": 2.1376349284540299,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 71,
@@ -3389,7 +3389,7 @@
         "accrual_end_serial": 45891,
         "accrual_period": 1,
         "fixing_serial": 45512,
-        "rate": 0.030107534203577896
+        "rate": 0.030107534203577889
       },
       {
         "date_serial": 45891,
@@ -3399,7 +3399,7 @@
       },
       {
         "date_serial": 46258,
-        "amount": 1.8421541966951693,
+        "amount": 1.8421541966951689,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 61,
@@ -3407,7 +3407,7 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 45877,
-        "rate": 0.030199249126150317
+        "rate": 0.03019924912615031
       },
       {
         "date_serial": 46258,
@@ -3417,7 +3417,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.5147091605063345,
+        "amount": 1.5147091605063341,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -3425,7 +3425,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46244,
-        "rate": 0.030294183210126693
+        "rate": 0.030294183210126682
       },
       {
         "date_serial": 46622,
@@ -3435,7 +3435,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1551072583544741,
+        "amount": 1.1551072583544757,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -3443,7 +3443,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46608,
-        "rate": 0.030397559430380899
+        "rate": 0.030397559430380937
       },
       {
         "date_serial": 46987,
@@ -3503,7 +3503,7 @@
     "dirty_price": 95.310598975852031,
     "accrued": 0.96860000000000002,
     "settlement_value": 76.248479180681628,
-    "yield": 0.040810774192388211,
+    "yield": 0.040810774192388155,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -3617,7 +3617,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.2122261562231409,
+        "amount": 1.2122261562231407,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -3625,7 +3625,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.024244523124462819
+        "rate": 0.024244523124462816
       },
       {
         "date_serial": 46622,
@@ -3635,7 +3635,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 0.9244752241782408,
+        "amount": 0.92447522417824091,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -3643,7 +3643,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0243282953731116
+        "rate": 0.024328295373111604
       },
       {
         "date_serial": 46987,
@@ -3679,7 +3679,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.024496395645711003
+        "rate": 0.024496395645711006
       },
       {
         "date_serial": 47717,
@@ -3698,12 +3698,12 @@
     "issue_serial": 0,
     "n_cashflows": 20,
     "n_redemptions": 10,
-    "npv": 78.668167516479741,
+    "npv": 78.668167516479727,
     "clean_price": 97.065459124788063,
     "dirty_price": 98.356764680343616,
     "accrued": 1.2913055555555555,
-    "settlement_value": 78.685411744274901,
-    "yield": 0.040810774192388405,
+    "settlement_value": 78.685411744274887,
+    "yield": 0.040810774192388301,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -3817,7 +3817,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.6152826952789259,
+        "amount": 1.6152826952789257,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -3825,7 +3825,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.032305653905578519
+        "rate": 0.032305653905578512
       },
       {
         "date_serial": 46622,
@@ -3835,7 +3835,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.231594030222801,
+        "amount": 1.2315940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -3843,7 +3843,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.032410369216389498
+        "rate": 0.032410369216389505
       },
       {
         "date_serial": 46987,
@@ -3903,7 +3903,7 @@
     "dirty_price": 97.258125957607504,
     "accrued": 1.2107499999999998,
     "settlement_value": 77.806500766086003,
-    "yield": 0.040810774192388141,
+    "yield": 0.040810774192388252,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -4017,7 +4017,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.4393377946529211,
+        "amount": 1.4393377946529209,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -4025,7 +4025,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.028786755893058423
+        "rate": 0.02878675589305842
       },
       {
         "date_serial": 46622,
@@ -4053,7 +4053,7 @@
       },
       {
         "date_serial": 47352,
-        "amount": 0.69806755455883573,
+        "amount": 0.69806755455883562,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 25,
@@ -4061,7 +4061,7 @@
         "accrual_end_serial": 47352,
         "accrual_period": 1,
         "fixing_serial": 46983,
-        "rate": 0.027922702182353428
+        "rate": 0.027922702182353425
       },
       {
         "date_serial": 47352,
@@ -4071,7 +4071,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.30299576318442217,
+        "amount": 0.30299576318442223,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -4079,7 +4079,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.027545069380402017
+        "rate": 0.027545069380402021
       },
       {
         "date_serial": 47717,
@@ -4199,7 +4199,7 @@
       },
       {
         "date_serial": 46258,
-        "amount": 2.7491981684096953,
+        "amount": 2.7491981684096949,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 61,
@@ -4207,7 +4207,7 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 45889,
-        "rate": 0.045068822432945826
+        "rate": 0.04506882243294582
       },
       {
         "date_serial": 46258,
@@ -4217,7 +4217,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 2.2630952143117877,
+        "amount": 2.2630952143117873,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -4225,7 +4225,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.045261904286235756
+        "rate": 0.045261904286235749
       },
       {
         "date_serial": 46622,
@@ -4235,7 +4235,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.7300173480117225,
+        "amount": 1.7300173480117227,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -4243,7 +4243,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.04552677231609796
+        "rate": 0.045526772316097967
       },
       {
         "date_serial": 46987,
@@ -4253,7 +4253,7 @@
       },
       {
         "date_serial": 47352,
-        "amount": 1.1457293867780776,
+        "amount": 1.1457293867780773,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 25,
@@ -4261,7 +4261,7 @@
         "accrual_end_serial": 47352,
         "accrual_period": 1,
         "fixing_serial": 46983,
-        "rate": 0.045829175471123099
+        "rate": 0.045829175471123092
       },
       {
         "date_serial": 47352,
@@ -4303,7 +4303,7 @@
     "dirty_price": 97.65495442448676,
     "accrued": 1.212781562505084,
     "settlement_value": 78.123963539589411,
-    "yield": 0.040810774192388218,
+    "yield": 0.040810774192388273,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -4399,7 +4399,7 @@
       },
       {
         "date_serial": 46258,
-        "amount": 1.8523496307427274,
+        "amount": 1.852349630742727,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 61,
@@ -4407,7 +4407,7 @@
         "accrual_end_serial": 46256,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.030366387389225039
+        "rate": 0.030366387389225032
       },
       {
         "date_serial": 46258,
@@ -4471,7 +4471,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33986438145218428,
+        "amount": 0.33986438145218434,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -4479,7 +4479,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47715,
-        "rate": 0.030896761950198571
+        "rate": 0.030896761950198578
       },
       {
         "date_serial": 47717,
@@ -4503,7 +4503,7 @@
     "dirty_price": 97.599203869417266,
     "accrued": 1.2107499999999998,
     "settlement_value": 78.079363095533822,
-    "yield": 0.040810774192388363,
+    "yield": 0.040810774192388308,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -4617,7 +4617,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.515282695278926,
+        "amount": 1.5152826952789256,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -4625,7 +4625,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46622,
@@ -4635,7 +4635,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1555940302228009,
+        "amount": 1.1555940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -4643,7 +4643,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -4671,7 +4671,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33682544012852622,
+        "amount": 0.33682544012852628,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -4679,7 +4679,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -4817,7 +4817,7 @@
       },
       {
         "date_serial": 46622,
-        "amount": 1.515282695278926,
+        "amount": 1.5152826952789256,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 50,
@@ -4825,7 +4825,7 @@
         "accrual_end_serial": 46621,
         "accrual_period": 1,
         "fixing_serial": 46254,
-        "rate": 0.03030565390557852
+        "rate": 0.030305653905578513
       },
       {
         "date_serial": 46622,
@@ -4835,7 +4835,7 @@
       },
       {
         "date_serial": 46987,
-        "amount": 1.1555940302228009,
+        "amount": 1.1555940302228012,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 38,
@@ -4843,7 +4843,7 @@
         "accrual_end_serial": 46987,
         "accrual_period": 1,
         "fixing_serial": 46618,
-        "rate": 0.0304103692163895
+        "rate": 0.030410369216389503
       },
       {
         "date_serial": 46987,
@@ -4871,7 +4871,7 @@
       },
       {
         "date_serial": 47717,
-        "amount": 0.33682544012852622,
+        "amount": 0.33682544012852628,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 11,
@@ -4879,7 +4879,7 @@
         "accrual_end_serial": 47717,
         "accrual_period": 1,
         "fixing_serial": 47350,
-        "rate": 0.03062049455713875
+        "rate": 0.030620494557138753
       },
       {
         "date_serial": 47717,
@@ -4898,11 +4898,11 @@
     "issue_serial": 0,
     "n_cashflows": 11,
     "n_redemptions": 1,
-    "npv": 99.400209196147784,
+    "npv": 99.40020919614777,
     "clean_price": 98.391753486643765,
     "dirty_price": 99.421997931088214,
     "accrued": 1.0302444444444445,
-    "settlement_value": 99.421997931088214,
+    "settlement_value": 99.4219979310882,
     "yield": 0.040810774192388051,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
@@ -5449,7 +5449,7 @@
     "dirty_price": 101.84065230738598,
     "accrued": 1.0302444444444445,
     "settlement_value": 62.122797907505444,
-    "yield": 0.040810774192388266,
+    "yield": 0.040810774192387926,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -5649,7 +5649,7 @@
     "dirty_price": 99.930818562922425,
     "accrued": 1.0302444444444445,
     "settlement_value": 60.95779932338268,
-    "yield": 0.040810774192387655,
+    "yield": 0.040810774192387884,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -5849,7 +5849,7 @@
     "dirty_price": 99.944654076427156,
     "accrued": 1.0466888888888888,
     "settlement_value": 60.966238986620567,
-    "yield": 0.040810774192388537,
+    "yield": 0.040810774192388426,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -6244,12 +6244,12 @@
     "issue_serial": 0,
     "n_cashflows": 20,
     "n_redemptions": 10,
-    "npv": 61.118425671374197,
-    "clean_price": 99.103636544549218,
-    "dirty_price": 100.21610321121588,
+    "npv": 61.118425671374212,
+    "clean_price": 99.103636544549246,
+    "dirty_price": 100.21610321121591,
     "accrued": 1.1124666666666667,
-    "settlement_value": 61.131822958841688,
-    "yield": 0.040810774192388259,
+    "settlement_value": 61.131822958841703,
+    "yield": 0.040810774192387787,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -6449,7 +6449,7 @@
     "dirty_price": 99.528088546598383,
     "accrued": 1.0302444444444445,
     "settlement_value": 60.712134013425008,
-    "yield": 0.040810774192387989,
+    "yield": 0.040810774192388106,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -6649,7 +6649,7 @@
     "dirty_price": 100.55826799117204,
     "accrued": 1.3155555555555556,
     "settlement_value": 61.340543474614954,
-    "yield": 0.04081077419238803,
+    "yield": 0.04081077419238837,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -6781,7 +6781,7 @@
       },
       {
         "date_serial": 45526,
-        "amount": 0.82831293694897123,
+        "amount": 0.82831293694897146,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 51,
@@ -6789,7 +6789,7 @@
         "accrual_end_serial": 45526,
         "accrual_period": 0.50555555555555554,
         "fixing_serial": 45342,
-        "rate": 0.032125905764019573
+        "rate": 0.03212590576401958
       },
       {
         "date_serial": 45526,
@@ -6817,7 +6817,7 @@
       },
       {
         "date_serial": 45891,
-        "amount": 0.47347111797357799,
+        "amount": 0.47347111797357788,
         "ex_coupon_serial": 0,
         "is_coupon": true,
         "nominal": 28,
@@ -6825,7 +6825,7 @@
         "accrual_end_serial": 45891,
         "accrual_period": 0.50277777777777777,
         "fixing_serial": 45708,
-        "rate": 0.033632518245952661
+        "rate": 0.033632518245952654
       },
       {
         "date_serial": 45891,
@@ -6849,7 +6849,7 @@
     "dirty_price": 100.16641661390229,
     "accrued": 1.2255821855229625,
     "settlement_value": 61.101514134480396,
-    "yield": 0.040810774192388516,
+    "yield": 0.040810774192387815,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -7449,7 +7449,7 @@
     "dirty_price": 99.876076949083298,
     "accrued": 1.0302444444444445,
     "settlement_value": 60.924406938940812,
-    "yield": 0.040810774192387995,
+    "yield": 0.040810774192388106,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 85}, {"date_serial": 45891, "value": 28}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -8049,7 +8049,7 @@
     "dirty_price": 102.38204719006445,
     "accrued": 1.8499999999999961,
     "settlement_value": 62.453048785939316,
-    "yield": 0.04081077419238812,
+    "yield": 0.040810774192388356,
     "notionals": [100, 96, 91, 85, 78, 70, 61, 51, 40, 28, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 78}, {"date_serial": 45891, "value": 0}, {"date_serial": 46987, "value": 0}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -8252,12 +8252,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667595.9503530816,
-    "clean_price": 165.20016094453638,
-    "dirty_price": 166.87385306101129,
+    "npv": 1667595.9503530818,
+    "clean_price": 165.20016094453641,
+    "dirty_price": 166.87385306101132,
     "accrued": 1.6736921164749126,
-    "settlement_value": 1668738.5306101129,
-    "yield": 0.051236231469825026,
+    "settlement_value": 1668738.5306101132,
+    "yield": 0.051236231469824901,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -8531,7 +8531,7 @@
     "dirty_price": 166.88966402385142,
     "accrued": 1.6812736646438864,
     "settlement_value": 1668896.6402385142,
-    "yield": 0.051236231447553945,
+    "yield": 0.051236231447553925,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -8800,12 +8800,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667749.7955124706,
-    "clean_price": 165.21555600142449,
-    "dirty_price": 166.8892481178994,
+    "npv": 1667749.7955124709,
+    "clean_price": 165.21555600142452,
+    "dirty_price": 166.88924811789943,
     "accrued": 1.6736921164749126,
-    "settlement_value": 1668892.4811789938,
-    "yield": 0.051236231894469894,
+    "settlement_value": 1668892.4811789941,
+    "yield": 0.051236231894470199,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -9074,12 +9074,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667683.8992284031,
+    "npv": 1667683.8992284033,
     "clean_price": 165.21998217156468,
     "dirty_price": 166.83693896205739,
     "accrued": 1.616956790492712,
-    "settlement_value": 1668369.3896205737,
-    "yield": 0.051236262420857895,
+    "settlement_value": 1668369.389620574,
+    "yield": 0.051236262420857874,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -9348,12 +9348,12 @@
     "issue_serial": 39357,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667595.9503530816,
-    "clean_price": 165.20016094453638,
-    "dirty_price": 166.87385306101129,
+    "npv": 1667595.9503530818,
+    "clean_price": 165.20016094453641,
+    "dirty_price": 166.87385306101132,
     "accrued": 1.6736921164749126,
-    "settlement_value": 1668738.5306101129,
-    "yield": 0.051236231469825026,
+    "settlement_value": 1668738.5306101132,
+    "yield": 0.051236231469824901,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -9622,12 +9622,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 992298.98738961306,
+    "npv": 992298.98738961318,
     "clean_price": 97.624195587788421,
     "dirty_price": 99.297887704263331,
     "accrued": 1.6736921164749126,
-    "settlement_value": 992978.87704263325,
-    "yield": 0.051238265914941857,
+    "settlement_value": 992978.87704263336,
+    "yield": 0.051238265914941829,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -10170,12 +10170,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1644206.5476229272,
-    "clean_price": 162.87608836869049,
-    "dirty_price": 164.53331022535005,
+    "npv": 1644206.547622927,
+    "clean_price": 162.87608836869046,
+    "dirty_price": 164.53331022535002,
     "accrued": 1.6572218566595551,
-    "settlement_value": 1645333.1022535006,
-    "yield": 0.051236234515140248,
+    "settlement_value": 1645333.1022535004,
+    "yield": 0.051236234515140325,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -10444,12 +10444,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1360283.4026356481,
-    "clean_price": 135.11732700460402,
-    "dirty_price": 136.12154227448897,
+    "npv": 1360283.4026356479,
+    "clean_price": 135.11732700460399,
+    "dirty_price": 136.12154227448895,
     "accrued": 1.0042152698849476,
-    "settlement_value": 1361215.4227448897,
-    "yield": 0.051235643492740325,
+    "settlement_value": 1361215.4227448895,
+    "yield": 0.051235643492740734,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -10718,12 +10718,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667595.9503530816,
-    "clean_price": 165.1697783679044,
-    "dirty_price": 166.96531584472442,
+    "npv": 1667595.9503530818,
+    "clean_price": 165.16977836790443,
+    "dirty_price": 166.96531584472444,
     "accrued": 1.7955374768200039,
-    "settlement_value": 1669653.1584472442,
-    "yield": 0.05123616841608146,
+    "settlement_value": 1669653.1584472444,
+    "yield": 0.051236168416081342,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -10992,12 +10992,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 4168989.8758827043,
-    "clean_price": 165.20016094453641,
-    "dirty_price": 166.87385306101132,
+    "npv": 4168989.8758827038,
+    "clean_price": 165.20016094453638,
+    "dirty_price": 166.87385306101129,
     "accrued": 1.6736921164749123,
-    "settlement_value": 4171846.3265252826,
-    "yield": 0.051236231469824881,
+    "settlement_value": 4171846.3265252821,
+    "yield": 0.051236231469824978,
     "notionals": [2500000, 0],
     "notional_at": [{"date_serial": 39448, "value": 2500000}, {"date_serial": 40270, "value": 2500000}, {"date_serial": 41549, "value": 2500000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -11266,12 +11266,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667595.9503530816,
-    "clean_price": 165.20016094453638,
-    "dirty_price": 166.87385306101129,
+    "npv": 1667595.9503530818,
+    "clean_price": 165.20016094453641,
+    "dirty_price": 166.87385306101132,
     "accrued": 1.6736921164749126,
-    "settlement_value": 1668738.5306101129,
-    "yield": 0.051236231469825026,
+    "settlement_value": 1668738.5306101132,
+    "yield": 0.051236231469824901,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [
@@ -11540,12 +11540,12 @@
     "issue_serial": 0,
     "n_cashflows": 21,
     "n_redemptions": 1,
-    "npv": 1667595.9503530816,
-    "clean_price": 165.20016094453638,
-    "dirty_price": 166.87385306101129,
+    "npv": 1667595.9503530818,
+    "clean_price": 165.20016094453641,
+    "dirty_price": 166.87385306101132,
     "accrued": 1.6736921164749126,
-    "settlement_value": 1668738.5306101129,
-    "yield": 0.051236231469825026,
+    "settlement_value": 1668738.5306101132,
+    "yield": 0.051236231469824901,
     "notionals": [1000000, 0],
     "notional_at": [{"date_serial": 39448, "value": 1000000}, {"date_serial": 40270, "value": 1000000}, {"date_serial": 41549, "value": 1000000}, {"date_serial": 43010, "value": 0}, {"date_serial": 43831, "value": 0}],
     "cashflows": [

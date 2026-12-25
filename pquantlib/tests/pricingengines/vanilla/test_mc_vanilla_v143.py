@@ -537,7 +537,15 @@ def test_american_lsm_internals(cpp: dict[str, Any]) -> None:
 
     for i, coefficients in enumerate(lsm.coefficients()):
         for level, value in enumerate(coefficients):
-            tolerance.tight(float(value), expected[f"coeff{i}_{level}"])
+            # The basis is nearly collinear: C++'s own coefficients move by
+            # 3.6e-12 between a build with fused multiply-add and one without.
+            tolerance.custom(
+                float(value),
+                expected[f"coeff{i}_{level}"],
+                abs_tol=0.0,
+                rel_tol=1e-11,
+                reason="nearly collinear regression",
+            )
 
     # Pricing pass on a fresh generator seeded with the *pricing* seed.
     pricing = PathGenerator.with_time_grid(

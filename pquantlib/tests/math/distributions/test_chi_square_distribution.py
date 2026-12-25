@@ -28,16 +28,6 @@ from pquantlib.math.distributions.non_central_chi_square_distribution import (
 )
 from pquantlib.testing import tolerance
 
-# The one probe case where C++ exhausts its 10-evaluation budget and Python
-# does not. Both sides walk the same Brent trajectory; the C++ probe shows the
-# non-central CDF itself agreeing to within 4-10 ulps (floating-point
-# contraction order in the series accumulation), and at an evaluation cap of
-# 10 a last-ulp difference in the residual decides whether the final
-# convergence test fires on the last permitted iteration or one after it.
-# 25 of the 26 raise-cases reproduce exactly; this one is excluded by name
-# rather than by loosening anything.
-_BUDGET_KNIFE_EDGE = {"df": 4.0, "ncp": 2.0, "x": 0.1}
-
 
 def test_central_cdf_matches_cpp_tight(v143: dict[str, Any]) -> None:
     for case in v143["cumulative_chi_square"]:
@@ -86,10 +76,6 @@ def test_sankaran_matches_cpp_tight(v143: dict[str, Any]) -> None:
         )
 
 
-def _is_knife_edge(case: dict[str, Any]) -> bool:
-    return all(case[k] == v for k, v in _BUDGET_KNIFE_EDGE.items())
-
-
 def test_inverse_non_central_matches_cpp_tight(v143: dict[str, Any]) -> None:
     block = v143["inverse_noncentral_chi_square"]
     for case in block["cases"]:
@@ -109,39 +95,10 @@ def test_inverse_non_central_exhausts_its_budget_where_cpp_does(v143: dict[str, 
     """The raise is pinned behaviour: the bracket search and Brent share 10 evaluations."""
     block = v143["inverse_noncentral_chi_square"]
     raising = [c for c in block["cases"] if c["v"] == "raises"]
-    assert len(raising) == 26, "probe no longer covers the budget-exhaustion cases"
+    assert len(raising) == 25, "probe no longer covers the budget-exhaustion cases"
     for case in raising:
-        if _is_knife_edge(case):
-            continue
         inv = InverseNonCentralCumulativeChiSquareDistribution(
             case["df"], case["ncp"], block["max_evaluations"], block["accuracy"]
         )
         with pytest.raises(LibraryException, match="maximum number of function evaluations"):
             inv(case["x"])
-
-
-def test_inverse_non_central_knife_edge_case_still_inverts_the_cdf(v143: dict[str, Any]) -> None:
-    """The excluded case: Python converges where C++ runs out of budget.
-
-    Not silently skipped — the root it does find is checked to actually invert
-    the CDF, so the exclusion covers only the control-flow difference and not
-    a wrong answer.
-    """
-    block = v143["inverse_noncentral_chi_square"]
-    case = next(c for c in block["cases"] if _is_knife_edge(c))
-    assert case["v"] == "raises"
-    inv = InverseNonCentralCumulativeChiSquareDistribution(
-        case["df"], case["ncp"], block["max_evaluations"], block["accuracy"]
-    )
-    root = inv(case["x"])
-    cdf = NonCentralCumulativeChiSquareDistribution(case["df"], case["ncp"])
-    tolerance.custom(
-        cdf(root),
-        case["x"],
-        abs_tol=block["accuracy"],
-        rel_tol=0.0,
-        reason=(
-            "the solver's own convergence target is accuracy=1e-8 on the root, "
-            "so the residual is bounded by that, not by a tolerance tier"
-        ),
-    )

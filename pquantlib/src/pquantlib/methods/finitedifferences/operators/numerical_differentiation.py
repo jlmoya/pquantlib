@@ -28,22 +28,10 @@ system agrees only to a few ULP and would silently drift from C++.
 The recurrence is therefore ported statement-for-statement, in plain
 Python floats (IEEE-754 binary64, identical to C++ ``Real``), and
 cross-validated against the C++ probe.
-
-**Fused multiply-add.** The two ``a*b - c`` sub-expressions of the
-recurrence are contracted into a single ``fma`` by the C++ compiler
-(Clang defaults to ``-ffp-contract=on``, GCC to ``fast``; both x86-64
-FMA3 and AArch64 have the instruction). Measured against the v1.43
-probe: the unfused Python form drifts from the C++ reference by up to
-1.4e-15 *relative to the largest weight in the stencil*, whereas using
-:func:`math.fma` in exactly those two places reproduces all 63 probed
-weights **bit-for-bit**. The fused form is also strictly more accurate
-(one rounding instead of two), so it is what this port uses; the
-``# C++ parity`` comments below mark the two sites.
 """
 
 from __future__ import annotations
 
-import math
 import sys
 from collections.abc import Callable, Sequence
 from enum import IntEnum
@@ -124,17 +112,14 @@ def _calc_weights(x: Sequence[float], m_order: int) -> Array:
             c2 *= c3
 
             for m in range(min(n, m_order) + 1):
-                # C++: (x[n]*d[m][n-1][nu] - m*d[m-1][n-1][nu]) / c3,
-                # contracted by the compiler into fma(x[n], d, -term).
+                # C++: (x[n]*d[m][n-1][nu] - m*d[m-1][n-1][nu]) / c3
                 term = m * d[m - 1][n - 1][nu] if m > 0 else 0.0
-                d[m][n][nu] = math.fma(x[n], d[m][n - 1][nu], -term) / c3
+                d[m][n][nu] = (x[n] * d[m][n - 1][nu] - term) / c3
 
         for m in range(m_order + 1):
-            # C++: c1/c2 * (m*d[m-1][n-1][n-1] - x[n-1]*d[m][n-1][n-1]),
-            # the parenthesised difference contracted into
-            # fma(-x[n-1], d, term).
+            # C++: c1/c2 * (m*d[m-1][n-1][n-1] - x[n-1]*d[m][n-1][n-1])
             term = m * d[m - 1][n - 1][n - 1] if m > 0 else 0.0
-            d[m][n][n] = c1 / c2 * math.fma(-x[n - 1], d[m][n - 1][n - 1], term)
+            d[m][n][n] = c1 / c2 * (term - x[n - 1] * d[m][n - 1][n - 1])
         c1 = c2
 
     return np.array([d[m_order][n_pts - 1][i] for i in range(n_pts)], dtype=np.float64)

@@ -8,10 +8,10 @@
     "maturity_serial": 45673
   },
   "cds_option": {
-    "npv_knockout": 113702.84591714003,
+    "npv_knockout": 113702.84591714008,
     "risky_annuity": 43902637.892129503,
     "atm_rate": 0.012057020610810213,
-    "npv_non_knockout": 229302.7228472897
+    "npv_non_knockout": 229302.72284728976
   },
   "risky_asset_swap": {
     "fair_spread": 0.012990937082041371,
@@ -26,7 +26,7 @@
   "rdm_seq0": {
     "t0": 51,
     "t1": 51,
-    "t2": 9.688097436819529
+    "t2": 9.6880974368195396
   },
   "rdm_seq0_after_reset_t0": 51,
   "rdm_seq1_t0": 51

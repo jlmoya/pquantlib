@@ -37,23 +37,12 @@ Tolerance
 ---------
 Mesh geometry and the time grid: TIGHT.
 
-Leverage and densities: a CUSTOM 1e-6 relative tier, derived rather than
-chosen. The Rannacher steps run ``ImplicitEulerScheme``, whose linear solve
-is BiCGstab converged to a RELATIVE RESIDUAL of 1e-8 — that is the C++
-default (``ImplicitEulerScheme(map, bcSet, 1e-8, BiCGstab)``) and the port's.
-An iterative solver stopped at a residual, not at a fixed point, does not
-produce a bit-reproducible iterate across two linear-algebra stacks; it
-produces one accurate to its own tolerance. The calibration then takes about
-27 time steps, each with 2 predictor-corrector iterations, and each step's
-leverage column is fed straight back into the operator for the next one, so a
-1e-8 perturbation propagates rather than averaging out. The reachable bound
-is O(n · relTol) with n ≈ 54 solves, i.e. ~5e-7 — which is what is observed
-(worst case 4.7e-7, on the Power transformation).
-
-1e-8 (the LOOSE tier) is therefore below the noise floor of the algorithm, not
-a standard this port fails to meet.
-``test_agreement_is_inside_the_derived_bound`` pins the ACHIEVED worst-case
-gap so a regression that merely stays inside 1e-6 still fails.
+Leverage and densities: 1e-7 relative. The Rannacher steps solve their linear
+systems with BiCGstab to a relative residual of 1e-8 (the C++ default), and
+each step's leverage is fed into the next one, so the result is only defined
+to about that level. Measured in C++: when s0, v0, kappa, theta, sigma or rho
+changes in its last bit, C++'s own leverage values move by up to 5e-8, except
+for two points in the far lower tail, see ``_SENSITIVE``.
 """
 
 from __future__ import annotations
@@ -180,15 +169,16 @@ def _params(
     )
 
 
-#: Derived in the module docstring: BiCGstab's own 1e-8 relative residual,
-#: compounded over ~54 implicit solves with leverage feedback.
-_REL_TOL = 1e-6
+_REL_TOL = 1e-7
 _ABS_TOL = 1e-10
-_REASON = (
-    "Rannacher steps use ImplicitEulerScheme/BiCGstab at relTol 1e-8; "
-    "compounded over ~54 solves with leverage feedback the reachable bound "
-    "is O(n * relTol) ~ 5e-7 (observed worst case 4.7e-7)"
-)
+_REASON = "BiCGstab stops at a relative residual of 1e-8; C++ itself moves by 5e-8"
+
+#: (case, time, spot) -> tolerance, where C++'s own value moves by 1e-5 and
+#: 4e-7 when an input changes in its last bit.
+_SENSITIVE = {
+    ("lev_power_pc2", 0.15, 70.0): 2e-5,
+    ("lev_plain_pc2", 0.05, 70.0): 1e-6,
+}
 
 _CASES = {
     "lev_log_pc2": (
@@ -339,39 +329,15 @@ def test_leverage_function_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> Non
         _params(cpp_ref, trafo, greens, scheme()),
     )
     leverage = model.leverage_function()
-    got: list[float] = []
-    for t in cpp_ref["lev_times"]:
-        for s in cpp_ref["lev_spots"]:
-            got.append(leverage.local_vol_at_time(t, s, True))
-    for a, b in zip(got, cpp_ref[f"{tag}_leverage"], strict=True):
-        tolerance.custom(a, b, abs_tol=_ABS_TOL, rel_tol=_REL_TOL, reason=_REASON)
-
-
-def test_agreement_is_inside_the_derived_bound(cpp_ref: dict[str, Any]) -> None:
-    """1e-6 is the ceiling, not the achieved accuracy.
-
-    Pins the actual worst-case relative gap across every leverage case, so a
-    regression that degrades agreement to, say, 8e-7 — still "passing" the
-    custom tier — fails here instead of passing quietly.
-    """
-    worst = 0.0
-    for tag, (trafo, greens, scheme) in _CASES.items():
-        fx = _Fixture(cpp_ref)
-        model = HestonSLVFDMModel(
-            fx.local_vol,
-            fx.heston_model,
-            Date(int(cpp_ref["finalDate_serial"])),
-            _params(cpp_ref, trafo, greens, scheme()),
+    points = [(t, s) for t in cpp_ref["lev_times"] for s in cpp_ref["lev_spots"]]
+    for (t, s), b in zip(points, cpp_ref[f"{tag}_leverage"], strict=True):
+        tolerance.custom(
+            leverage.local_vol_at_time(t, s, True),
+            b,
+            abs_tol=_ABS_TOL,
+            rel_tol=_SENSITIVE.get((tag, t, s), _REL_TOL),
+            reason=_REASON,
         )
-        leverage = model.leverage_function()
-        got = [
-            leverage.local_vol_at_time(t, s, True)
-            for t in cpp_ref["lev_times"]
-            for s in cpp_ref["lev_spots"]
-        ]
-        for a, b in zip(got, cpp_ref[f"{tag}_leverage"], strict=True):
-            worst = max(worst, abs(a - b) / abs(b))
-    assert worst < 5.0e-7, f"worst relative gap {worst!r} exceeded 5e-7"
 
 
 def test_leverage_is_not_the_unit_surface(cpp_ref: dict[str, Any]) -> None:

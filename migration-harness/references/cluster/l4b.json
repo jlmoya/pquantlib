@@ -41,8 +41,8 @@
     "discount_bond_0_10": 0.6116497660594804,
     "discount_bond_1_5_at_r03": 0.87523292442493839,
     "discount_bond_1_5_at_r07": 0.76710068864488634,
-    "discount_bond_option_call": 0.0015531105168444619,
-    "discount_bond_option_put": 0.030175026771462315
+    "discount_bond_option_call": 0.0015531105168444664,
+    "discount_bond_option_put": 0.030175026771462332
   },
   "hull_white": {
     "a": 0.10000000000000001,
@@ -57,10 +57,10 @@
     "discount_bond_0_5_at_r05": 0.77880078307180178,
     "discount_bond_1_5_at_r05": 0.81832758756698232,
     "discount_bond_1_5_at_r03": 0.87410343997418682,
-    "discount_bond_option_call": 0.0014139147087909596,
-    "discount_bond_option_put": 0.031158142462992925,
-    "discount_bond_option_3args_call": 0.0043646628956675445,
-    "discount_bond_option_3args_put": 0.014145843203532555
+    "discount_bond_option_call": 0.0014139147087909587,
+    "discount_bond_option_put": 0.031158142462992977,
+    "discount_bond_option_3args_call": 0.0043646628956675593,
+    "discount_bond_option_3args_put": 0.014145843203532515
   },
   "hull_white_convexity_bias": 2.340594699245746e-05,
   "cox_ingersoll_ross_model": {
@@ -70,8 +70,8 @@
     "discount_bond_0_1_at_r05": 0.94926141954833876,
     "discount_bond_0_5_at_r05": 0.75644226098748613,
     "discount_bond_1_5_at_r03": 0.82957959089038968,
-    "discount_bond_option_call": 9.8512168787900355e-06,
-    "discount_bond_option_put": 0.050439796845480597
+    "discount_bond_option_call": 9.8512168787900575e-06,
+    "discount_bond_option_put": 0.050439796845480611
   },
   "extended_cox_ingersoll_ross": {
     "model_discount_1": 0.9512294245007139,
@@ -80,7 +80,7 @@
     "discount_bond_0_1_at_r05": 0.95122942450081083,
     "discount_bond_0_5_at_r05": 0.77880078307158795,
     "discount_bond_1_5_at_r03": 0.84684196577435711,
-    "discount_bond_option_call": 0.00075433516493182435,
-    "discount_bond_option_put": 0.030498562919133762
+    "discount_bond_option_call": 0.00075433516493188246,
+    "discount_bond_option_put": 0.030498562919133776
   }
 }

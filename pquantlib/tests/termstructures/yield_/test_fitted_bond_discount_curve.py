@@ -825,9 +825,7 @@ def test_exponential_splines_truncated_fits_are_bit_exact_at_every_cap(key: str)
 
     Every rung of both ladders, from 12 function evaluations to 257, agrees
     with C++ in the solution, the cost, the evaluation count and the exit code,
-    to the last bit.  Before ``ExponentialSplinesFitting`` used
-    :func:`math.fma` the plain transcription missed twelve of these fourteen
-    early rungs, so this is the regression guard for that decision.
+    to the last bit.
     """
     for cap, block in CPP[key].items():
         results = _run_capped(key, int(cap)).fit_results()
@@ -840,37 +838,14 @@ def test_exponential_splines_truncated_fits_are_bit_exact_at_every_cap(key: str)
             tolerance.exact(float(got), expected, reason=f"{key} cap={cap} x[{i}]")
 
 
-# Where the B-spline ladder stands today. Measured, not assumed: caps 110-300
-# agree in every emitted quantity; at 400 the iterate path is still identical
-# and only the cost has drifted, by 1.5e-22 in absolute terms on a value of
-# 4.7e-17; from 500 the paths part. The grouping is written so it stays valid
-# once bspline.py gains the FMA contraction and everything collapses to exact.
-_BSPLINE_FULLY_EXACT_CAPS = ("110", "200", "300")
-_BSPLINE_PATH_EXACT_CAPS = ("400",)
-_BSPLINE_PATH_DIVERGED_CAPS = ("500", "600", "700", "800", "840")
+def test_bspline_truncated_fits_are_bit_exact_at_every_cap() -> None:
+    """The same ladder for the B-splines, whose cost falls to the noise floor.
 
-
-def test_bspline_truncated_fits_are_bit_exact_until_the_cost_reaches_the_noise_floor() -> None:
-    """Localise the B-spline divergence to a single band of the iterate path.
-
-    Four B-spline coefficients over four bonds is an exactly determined system,
-    so the cost falls to the double-precision floor as the fit converges:
-    2.3 at 110 evaluations, 2.9e-07 at 300, 4.7e-17 at 400, 4.9e-25 at 500.
-    Below 400 the missing FMA in ``BSpline._basis`` (see
-    :func:`test_bspline_fit_diverges_until_bspline_basis_gets_fma_contraction`)
-    is invisible; past it the simplex is comparing noise and a half-ulp decides
-    which vertex is "better".
-
-    That is the whole content of the divergence, and it is why the discount
-    factors keep agreeing to 2e-14 while the evaluation count does not.
+    Four coefficients over four bonds is an exactly determined system: the cost
+    is 2.3 at 110 evaluations, 4.7e-17 at 400 and 4.9e-25 at 500. Past that the
+    simplex compares noise, so a half-ulp anywhere would show in the path.
     """
-    ladder = CPP["layer4_bspline_zeros_caps"]
-    assert set(ladder) == set(
-        _BSPLINE_FULLY_EXACT_CAPS + _BSPLINE_PATH_EXACT_CAPS + _BSPLINE_PATH_DIVERGED_CAPS
-    )
-
-    for cap in _BSPLINE_FULLY_EXACT_CAPS:
-        block = ladder[cap]
+    for cap, block in CPP["layer4_bspline_zeros_caps"].items():
         results = _run_capped("layer4_bspline_zeros_caps", int(cap)).fit_results()
         assert results.number_of_iterations() == block["iterations"], f"cap={cap}"
         assert int(results.error_code()) == block["error_code"], f"cap={cap}"
@@ -880,69 +855,12 @@ def test_bspline_truncated_fits_are_bit_exact_until_the_cost_reaches_the_noise_f
         ):
             tolerance.exact(float(got), expected, reason=f"cap={cap} x[{i}]")
 
-    for cap in _BSPLINE_PATH_EXACT_CAPS:
-        block = ladder[cap]
-        results = _run_capped("layer4_bspline_zeros_caps", int(cap)).fit_results()
-        assert results.number_of_iterations() == block["iterations"], f"cap={cap}"
-        assert int(results.error_code()) == block["error_code"], f"cap={cap}"
-        for i, (got, expected) in enumerate(
-            zip(results.solution(), block["solution"], strict=True)
-        ):
-            tolerance.exact(float(got), expected, reason=f"cap={cap} x[{i}]")
-        tolerance.custom(
-            results.minimum_cost_value(),
-            block["cost"],
-            abs_tol=2e-22,
-            rel_tol=0.0,
-            reason=(
-                "cap 400: the parameter vector is still bit-identical, so the "
-                "1.5e-22 gap in the cost is the accumulated half-ulp of the "
-                "un-contracted BSpline basis and nothing else. Stated as an "
-                "ABSOLUTE bound because the cost is 4.7e-17 and heading to "
-                "4.9e-25 — relative terms are meaningless at that magnitude"
-            ),
-        )
-
-    for cap in _BSPLINE_PATH_DIVERGED_CAPS:
-        block = ladder[cap]
-        results = _run_capped("layer4_bspline_zeros_caps", int(cap)).fit_results()
-        # Only the solution, which survives the divergence: the two simplices
-        # are wandering inside the same 1e-13-wide basin.
-        for i, (got, expected) in enumerate(
-            zip(results.solution(), block["solution"], strict=True)
-        ):
-            tolerance.tight(float(got), expected, reason=f"cap={cap} x[{i}]")
-
 
 def test_bspline_fit_is_bit_exact_including_the_evaluation_count() -> None:
     """The CubicBSplinesFitting fit, down to the simplex evaluation count.
 
-    THIS TEST WAS THE MARKER FOR AN ALIGNMENT, AND THAT ALIGNMENT HAS LANDED.
-    ``BSpline::N`` (bspline.cpp:49-57) is
-
-        return ((x - knots_[i])/(knots_[i+p] - knots_[i]))*N(i, p-1, x) +
-               ((knots_[i+p+1] - x)/(knots_[i+p+1] - knots_[i+1]))*N(i+1, p-1, x);
-
-    which Clang, at its default ``-ffp-contract=on``, fuses into a single FMA.
-    ``bspline.py`` transcribed it as separate operations, which cost, measured
-    against this reference file:
-
-        probed basis values     4 mismatches / 80
-        layer-1 discount rows   4 mismatches / 20
-        THIS fit                858 evaluations against C++'s 855
-
-    ``BSpline._basis`` now uses ``math.fma``, and all three are exact. The
-    same contraction inside nonlinear_fitting_methods.py is what makes the
-    exponential splines and the simple polynomial reproduce exactly.
-
-    WHY IT SHOWED UP HERE AND NOWHERE ELSE. Four B-spline coefficients over
-    four bonds is an exactly determined system, so the cost falls to the
-    double-precision floor: 4.7e-17 at cap 400, 4.9e-25 at cap 500. Past that
-    the simplex is comparing noise and a half-ulp decides the branch — see
-    :func:`test_bspline_truncated_fits_are_bit_exact_until_the_cost_reaches_the_noise_floor`.
-    The evaluation count is asserted here precisely because it is the most
-    fragile observable in the whole module: it is what catches the next
-    contraction difference, long before any price moves.
+    The evaluation count is the most fragile observable in the whole module: it
+    catches a difference in the last bit long before any price moves.
     """
     block = CPP["layer4_bspline_zeros"]
     curve = FittedBondDiscountCurve(
@@ -967,10 +885,6 @@ def test_bspline_fit_is_bit_exact_including_the_evaluation_count() -> None:
             curve.zero_rate(t, Compounding.Continuous).rate(), expected, reason=f"zero t={t}"
         )
 
-    # The fragile observables the FMA contraction controls.
-    assert results.number_of_iterations() == block["number_of_iterations"], (
-        "simplex evaluation count moved — check BSpline._basis still applies "
-        "the FMA contraction Clang gives bspline.cpp:56-57"
-    )
+    assert results.number_of_iterations() == block["number_of_iterations"]
     assert int(results.error_code()) == block["error_code"]
     tolerance.exact(results.minimum_cost_value(), block["minimum_cost_value"])

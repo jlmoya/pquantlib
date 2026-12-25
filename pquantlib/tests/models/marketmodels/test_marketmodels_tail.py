@@ -33,7 +33,6 @@ defensible basis for a TIGHT comparison of an engine.
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -313,24 +312,9 @@ def test_inner_engine_one_path(ref: dict[str, Any]) -> None:
 def test_inner_engine_one_path_standard_errors_are_zero(
     ref: dict[str, Any],
 ) -> None:
-    # At one path the C++ standard error is sqrt(v*v - v*v) == 0 in exact
-    # arithmetic. The reference is NOT comparable here: the QuantLib build
-    # contracts `means[j]*means[j]` into an FMA, so `sumsq/n - mean*mean` lands
-    # a fraction of an ulp either side of zero and std::sqrt returns either a
-    # tiny positive number or NaN. pquantlib evaluates the product at double
-    # precision first and gets the exact 0.0.
-    #
-    # The bound below is DERIVED, not tuned: the contracted expression differs
-    # from the uncontracted one by at most one ulp of v*v, i.e. 2^-52 * v^2, so
-    # the reported error is at most sqrt(2^-52) * |v| = 2^-26 * |v| ~=
-    # 1.49e-8 * |v|. Observed worst case in the reference: 8.09e-9 * |v|.
-    means, errors = _run_inner(ref, _caplets(), 1)
-    fma_bound = 2.0**-26
-    for i, e in enumerate(errors):
-        exact(e, 0.0)
-        cpp = ref[f"inner_undefl_p1_err_{i}"]
-        if not math.isnan(cpp):
-            assert abs(cpp) <= fma_bound * abs(means[i]) + 1e-300, (i, cpp, means[i])
+    # At one path the standard error is sqrt(v*v - v*v).
+    _, errors = _run_inner(ref, _caplets(), 1)
+    _assert_series(errors, ref, "inner_undefl_p1_err", "inner_undefl_p1_size")
 
 
 def test_inner_engine_two_paths(ref: dict[str, Any]) -> None:

@@ -19,20 +19,20 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 8.8917930265531897,
+        "value": 8.8917930265531879,
         "delta1": 0.48657246603869481,
         "delta2": -0.37871860549825043,
         "gamma1": 0.014501731745043881,
         "gamma2": 0.0131534981814457,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": -5.4766964328205061,
+        "theta": -5.476696432820507,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 8.8920839366728526,
+        "value": 8.8920839366728615,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -101,7 +101,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 0.00012292253578044404,
+        "value": 0.00012292253578044415,
         "delta1": 2.1739222961287423e-05,
         "delta2": -1.9533331050936173e-05,
         "gamma1": 3.471227327240817e-06,
@@ -114,7 +114,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 0.00012292253584311741,
+        "value": 0.00012292253592249835,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -142,14 +142,14 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 100.1220409541954,
+        "value": 100.12204095419538,
         "delta1": 3.8887596052744335,
         "delta2": -2.7500373292690283,
         "gamma1": 0.010373079559669502,
         "gamma2": 0.011760861178763611,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": -14.56408099794645,
+        "theta": -14.564080997946451,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}
@@ -183,7 +183,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 5.9323642596093027,
+        "value": 5.9323642596093018,
         "delta1": 0.35986939566428078,
         "delta2": -0.28623405054113121,
         "gamma1": 0.013037898369276423,
@@ -196,7 +196,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 6.3463981404085583,
+        "value": 6.346398140408553,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -224,7 +224,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 7.7435750424493168,
+        "value": 7.7435750424493204,
         "delta1": 0.44306012269162365,
         "delta2": -0.34821368787345758,
         "gamma1": 0.014397369287336708,
@@ -237,7 +237,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 7.8148824840838511,
+        "value": 7.8148824840838671,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -265,7 +265,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 15.728351781294871,
+        "value": 15.728351781294872,
         "delta1": 0.54285746414496361,
         "delta2": -0.36721328222096655,
         "gamma1": 0.008706456118456404,
@@ -319,7 +319,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 5.986614293782055,
+        "value": 5.9866142937820541,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -360,7 +360,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 10.885279237956697,
+        "value": 10.885279237956702,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -388,14 +388,14 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 13.879727459497213,
+        "value": 13.879727459497211,
         "delta1": 0.52956220181153357,
         "delta2": -0.37215707353958238,
         "gamma1": 0.0097891209015537415,
         "gamma2": 0.0088790212258990833,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": -7.8221030880001896,
+        "theta": -7.8221030880001905,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}
@@ -429,20 +429,20 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 3.5653719936370649,
+        "value": 3.5653719936370631,
         "delta1": 0.4023018309458562,
         "delta2": -0.349188677151891,
         "gamma1": 0.028771234904414127,
         "gamma2": 0.026096358189944782,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": -2.8128237252729806,
+        "theta": -2.8128237252729802,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 3.5653720423274997,
+        "value": 3.5653720423275033,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -470,7 +470,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 2.1077223911464613,
+        "value": 2.10772239114646,
         "delta1": 0.19742283476155692,
         "delta2": -0.13034385133121992,
         "gamma1": 0.012775658001118845,
@@ -483,7 +483,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 2.1077306643772733,
+        "value": 2.1077306643772715,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -511,7 +511,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 19.34427843152886,
+        "value": 19.344278431528856,
         "delta1": 0.76525677529529146,
         "delta2": -0.67272234232941508,
         "gamma1": 0.010742231942175055,
@@ -524,7 +524,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 19.348293410953442,
+        "value": 19.348293410953438,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -552,20 +552,20 @@
         "maturity_serial": 46037
       },
       "european": {
-        "value": 13.368426955997357,
+        "value": 13.368426955997359,
         "delta1": 0.5243643243221231,
         "delta2": -0.3720762426306185,
         "gamma1": 0.0099921599501006687,
         "gamma2": 0.0090631836282092249,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": -3.7454694975536973,
+        "theta": -3.7454694975536968,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 13.375718030094502,
+        "value": 13.375718030094497,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -593,7 +593,7 @@
         "maturity_serial": 45397
       },
       "european": {
-        "value": 3.4216980061728939,
+        "value": 3.4216980061728952,
         "delta1": 0.38889410591846174,
         "delta2": -0.33778773891117403,
         "gamma1": 0.028413419211082192,
@@ -606,7 +606,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 3.4216980109560242,
+        "value": 3.4216980109560211,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -647,7 +647,7 @@
         "dividend_rho": {"raises": true}
       },
       "american": {
-        "value": 9.9070030580513215,
+        "value": 9.9070030580513251,
         "delta1": {"raises": true},
         "delta2": {"raises": true},
         "gamma1": {"raises": true},
@@ -675,7 +675,7 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 88.640553262815686,
+        "value": 88.640553262815672,
         "delta1": 0.740209579154405,
         "delta2": -0.99002270946775572,
         "gamma1": 1.0325343962941485e-42,
@@ -721,7 +721,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 6.0566552108543341,
+      "value": 6.0566552108543394,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -741,7 +741,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 4.7414510921629223,
+      "value": 4.7414510921629294,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -761,7 +761,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 8.0830621480423321,
+      "value": 8.0830621480423339,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -781,7 +781,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 5.9567706537134191,
+      "value": 5.9567706537134164,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -801,7 +801,7 @@
         "call_expiry_serial": 45672,
         "put_expiry_serial": 45611
       },
-      "value": 6.8515214809901286,
+      "value": 6.8515214809901259,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -821,7 +821,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45762
       },
-      "value": 6.5824142923506921,
+      "value": 6.5824142923506983,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -841,7 +841,7 @@
         "call_expiry_serial": 45641,
         "put_expiry_serial": 45519
       },
-      "value": 6.1630744069108427,
+      "value": 6.1630744069108445,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -861,7 +861,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 2.6322496536944624,
+      "value": 2.6322496536944566,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -881,7 +881,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 6.1532795646402549,
+      "value": 6.1532795646402612,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -901,7 +901,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 6.4292816143992404,
+      "value": 6.4292816143992528,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},
@@ -941,7 +941,7 @@
         "call_expiry_serial": 45580,
         "put_expiry_serial": 45611
       },
-      "value": 10.931460673714923,
+      "value": 10.931460673714927,
       "delta": {"raises": true},
       "gamma": {"raises": true},
       "theta": {"raises": true},

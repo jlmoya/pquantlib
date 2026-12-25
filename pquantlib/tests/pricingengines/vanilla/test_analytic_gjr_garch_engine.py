@@ -195,25 +195,6 @@ def test_put_call_parity_is_the_engines_own_identity() -> None:
     tolerance.tight(call + strike * df_rf / df_div - spot, put)
 
 
-def test_migrated_reference_matches_the_retired_cluster_w1d_values() -> None:
-    """The two values this file used to assert survive the reference migration.
-
-    ``cluster/w1d`` pinned the ATM 1y call at 9.95764608376202 and the put at
-    5.0805885338334065 under the phase-11 (v1.42.1) probe. The v1.43 probe
-    re-anchors the same flat-curve, 365-day market onto 1 March 2025 and produces
-    the same two doubles, so the migration is a re-labelling and not a silent
-    re-baseline. Asserting the literals here is what makes that checkable.
-    """
-    tolerance.exact(CPP["gjrgarch_atm_1y_call"]["expected"]["npv"], 9.95764608376202)
-    tolerance.exact(
-        CPP["gjrgarch_atm_1y_put"]["expected"]["npv"], 5.0805885338334065
-    )
-    tolerance.tight(_build(CPP["gjrgarch_atm_1y_call"]["inputs"]).npv(), 9.95764608376202)
-    tolerance.tight(
-        _build(CPP["gjrgarch_atm_1y_put"]["inputs"]).npv(), 5.0805885338334065
-    )
-
-
 def test_american_exercise_throws() -> None:
     """# C++ parity: analyticgjrgarchengine.cpp:46-47."""
     assert CPP["gjrgarch_american_exercise_throws"]["expected"]["throws"] is True

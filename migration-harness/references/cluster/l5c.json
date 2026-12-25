@@ -12,32 +12,32 @@
   "brownian_bridge_transform_zeros": [0, 0, 0, 0],
   "brownian_bridge_transform_impulse": [0.5, 0.5, 0.5, 0.5],
   "analytic_european": {
-    "call_npv": 10.450583572185575,
-    "put_npv": 5.5735260222569663
+    "call_npv": 10.450583572185577,
+    "put_npv": 5.5735260222569671
   },
   "mc_european_pseudo_seed42_n10000_steps1": {
-    "call_npv": 10.347037622311385,
-    "call_error": 0.14503619093972894,
-    "put_npv": 5.6104625216734121,
-    "put_error": 0.08757965551000553
+    "call_npv": 10.347037622311387,
+    "call_error": 0.14503619093972872,
+    "put_npv": 5.6104625216734068,
+    "put_error": 0.0875796555100056
   },
   "mc_european_antithetic_seed42_n10000_steps1": {
-    "call_npv": 10.431282614005214,
-    "call_error": 0.073846236846715652
+    "call_npv": 10.431282614005202,
+    "call_error": 0.073846236846715582
   },
   "mc_european_pseudo_seed42_n10000_steps12": {
-    "call_npv": 10.401224021902932,
-    "call_error": 0.1424641237840843
+    "call_npv": 10.401224021902944,
+    "call_error": 0.14246412378408421
   },
   "analytic_discr_geom_av_call": {
-    "npv": 5.8934783559092754
+    "npv": 5.8934783559092727
   },
   "mc_discr_arith_av_call_no_cv": {
-    "npv": 6.0861725490575012,
-    "error": 0.082641394999585671
+    "npv": 6.0861725490575136,
+    "error": 0.082641394999585643
   },
   "mc_discr_arith_av_call_with_cv": {
-    "npv": 6.1025233926889841,
-    "error": 0.0032855515733694433
+    "npv": 6.1025233926889824,
+    "error": 0.003285551573369439
   }
 }

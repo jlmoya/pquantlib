@@ -39,33 +39,33 @@
     "thetaLambda": 0.10000000000000001
   },
   "bates_det_jump_engine_amst": {
-    "call_atm": 10.504646157835758,
-    "put_atm": 5.6275886079071489,
-    "call_otm_low": 25.08476888907299,
-    "call_otm_high": 2.4413511891522943,
-    "call_skew_low": 17.150023745169083,
-    "call_skew_high": 5.5568494584943577
+    "call_atm": 10.504646157835836,
+    "put_atm": 5.6275886079072173,
+    "call_otm_low": 25.084768889073032,
+    "call_otm_high": 2.4413511891523605,
+    "call_skew_low": 17.15002374516915,
+    "call_skew_high": 5.5568494584943977
   },
   "bates_double_exp_engine_amst": {
-    "call_atm": 10.436233176958854,
-    "put_atm": 5.5591756270302524,
-    "call_otm_low": 25.058006462910726,
-    "call_otm_high": 2.3857766971270729,
-    "call_skew_low": 17.101636093497433,
-    "call_skew_high": 5.4839830247254886
+    "call_atm": 10.436233176958901,
+    "put_atm": 5.5591756270302817,
+    "call_otm_low": 25.058006462910768,
+    "call_otm_high": 2.3857766971271133,
+    "call_skew_low": 17.101636093497518,
+    "call_skew_high": 5.4839830247255392
   },
   "bates_double_exp_det_jump_engine_amst": {
-    "call_atm": 10.436233176958854,
-    "put_atm": 5.5591756270302524,
-    "call_skew_low": 17.101636093497433,
-    "call_skew_high": 5.4839830247254886
+    "call_atm": 10.436233176958901,
+    "put_atm": 5.5591756270302817,
+    "call_skew_low": 17.101636093497518,
+    "call_skew_high": 5.4839830247255392
   },
   "bates_det_jump_engine_zero_jump": {
-    "call_atm": 10.394218565150059,
-    "put_atm": 5.5171610152214621
+    "call_atm": 10.394218565150126,
+    "put_atm": 5.5171610152215109
   },
   "heston_engine_reference": {
     "call_atm": 10.394218565150169,
-    "put_atm": 5.517161015221558
+    "put_atm": 5.5171610152215598
   }
 }

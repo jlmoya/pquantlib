@@ -295,19 +295,6 @@ class StdNormalDistribution:
 
     Note the cached ``_V_`` is stored *unscaled*; ``stddev``/``mean`` are
     applied on the way out of both branches.
-
-    Floating-point contraction
-    --------------------------
-    ``__s`` is computed here as ``math.fma(u, u, v * v)``, not as
-    ``u * u + v * v``. The reference binary is built ``-O3`` with Clang's
-    default ``-ffp-contract=on``, which fuses that multiply-add into a single
-    FMA, and the fused result differs from the separately-rounded one by up to
-    1 ULP. That ULP is not cosmetic: it propagates through
-    ``sqrt(-2 log s / s)`` into both variates of the pair, and at the disc
-    boundary it can flip the ``s > 1`` rejection test and desynchronise the
-    engine entirely. Probe block A4 disagrees at samples 8 and 9 for seed 5
-    without the FMA and agrees on all 20 with it, which is how the contraction
-    was identified.
     """
 
     __slots__ = ("_mean", "_stddev", "_uni", "_v", "_v_hot")
@@ -332,9 +319,7 @@ class StdNormalDistribution:
             while True:
                 u = self._uni(engine)
                 v = self._uni(engine)
-                # Fused, matching the reference binary — see the class
-                # docstring's "Floating-point contraction" note.
-                s = math.fma(u, u, v * v)
+                s = u * u + v * v
                 if s <= 1.0 and s != 0.0:
                     break
             f = math.sqrt(-2.0 * math.log(s) / s)

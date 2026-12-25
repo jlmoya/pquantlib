@@ -14,7 +14,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.0304884450683739
+    "implied_quote": 0.030488445068373903
   },
   "eur_5y_euribor3m": {
     "earliest_date": 45310,
@@ -133,7 +133,7 @@
     "last_coupon_fixing_value_date": 46951,
     "last_coupon_fixing_end_date": 47135,
     "last_coupon_fixing_maturity_date": 47135,
-    "implied_quote": 0.031489110320025888
+    "implied_quote": 0.031489110320025895
   },
   "eur_5y_settlement5": {
     "earliest_date": 45315,
@@ -201,7 +201,7 @@
     "last_coupon_fixing_value_date": 48871,
     "last_coupon_fixing_end_date": 48963,
     "last_coupon_fixing_maturity_date": 48963,
-    "implied_quote": 0.030480364282558747
+    "implied_quote": 0.030480364282558754
   },
   "eur_18m_indexed": {
     "earliest_date": 45310,
@@ -235,7 +235,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.030488567877793304
+    "implied_quote": 0.030488567877793308
   },
   "eur_5y_at_par_explicit": {
     "earliest_date": 45310,
@@ -252,7 +252,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.0304884450683739
+    "implied_quote": 0.030488445068373903
   },
   "eur_5y_pillar_maturity": {
     "earliest_date": 45310,
@@ -269,7 +269,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.0304884450683739
+    "implied_quote": 0.030488445068373903
   },
   "eur_5y_pillar_custom": {
     "earliest_date": 45310,
@@ -286,7 +286,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.0304884450683739
+    "implied_quote": 0.030488445068373903
   },
   "eur_5y_spread_25bp": {
     "earliest_date": 45310,
@@ -303,7 +303,7 @@
     "last_coupon_fixing_value_date": 46953,
     "last_coupon_fixing_end_date": 47137,
     "last_coupon_fixing_maturity_date": 47137,
-    "implied_quote": 0.033045143219138873
+    "implied_quote": 0.03304514321913888
   },
   "eur_7y_semi_act360": {
     "earliest_date": 45310,
@@ -320,7 +320,7 @@
     "last_coupon_fixing_value_date": 47683,
     "last_coupon_fixing_end_date": 47868,
     "last_coupon_fixing_maturity_date": 47868,
-    "implied_quote": 0.02981234991983487
+    "implied_quote": 0.02981234991983488
   },
   "eom_5y_euribor6m": {
     "earliest_date": 45351,
@@ -354,7 +354,7 @@
     "last_coupon_fixing_value_date": 46993,
     "last_coupon_fixing_end_date": 47177,
     "last_coupon_fixing_maturity_date": 47177,
-    "implied_quote": 0.030488443579748954
+    "implied_quote": 0.030488443579748961
   },
   "eom_us_cal_5y_euribor6m": {
     "earliest_date": 45351,
@@ -388,7 +388,7 @@
     "last_coupon_fixing_value_date": 46692,
     "last_coupon_fixing_end_date": 46875,
     "last_coupon_fixing_maturity_date": 46875,
-    "implied_quote": 0.030488420820241297
+    "implied_quote": 0.030488420820241304
   },
   "us_cal_5y_target_holiday_maturity_indexed": {
     "earliest_date": 45047,
@@ -422,6 +422,6 @@
     "last_coupon_fixing_value_date": 46692,
     "last_coupon_fixing_end_date": 46875,
     "last_coupon_fixing_maturity_date": 46875,
-    "implied_quote": 0.030488420820241297
+    "implied_quote": 0.030488420820241304
   }
 }

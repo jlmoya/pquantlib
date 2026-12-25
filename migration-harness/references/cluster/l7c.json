@@ -54,11 +54,11 @@
     "forward": 0.025000000000000001,
     "strike": 0.02,
     "std_dev": 0.0050000000000000001,
-    "black_call": 0.0050000000000000018,
+    "black_call": 0.005000000000000001,
     "black_put": -0,
     "bachelier_call": 0.0054165773529384325,
-    "bachelier_put": 0.00041657735293843136,
-    "unit_displaced_call": 0.0054440969252640336,
-    "unit_displaced_put": 0.0004440969252641112
+    "bachelier_put": 0.00041657735293843142,
+    "unit_displaced_call": 0.0054440969252640414,
+    "unit_displaced_put": 0.00044409692526412026
   }
 }

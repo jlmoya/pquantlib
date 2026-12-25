@@ -27,23 +27,23 @@
   },
   "jamshidian_ref": {
     "hw_a": 0.1, "hw_sigma": 0.01,
-    "npv": 1030.066196688638
+    "npv": 1030.0661966886405
   },
   "tree_swaption_hw": {
     "hw_a": 0.1, "hw_sigma": 0.01,
     "time_steps": 100,
-    "npv": 1006.4737299222885
+    "npv": 1006.4737299222789
   },
   "analytic_cap_ref": {
     "hw_a": 0.1, "hw_sigma": 0.01,
     "strike": 0.04, "length_years": 5,
-    "npv": 53030.685767007853
+    "npv": 53030.685767007526
   },
   "tree_cap_hw": {
     "hw_a": 0.1, "hw_sigma": 0.01,
     "strike": 0.04,
     "time_steps": 100,
-    "npv": 53097.360049929855
+    "npv": 53097.360049929579
   },
   "bk_zero_bond": {
     "a": 0.10000000000000001, "sigma": 0.10000000000000001,

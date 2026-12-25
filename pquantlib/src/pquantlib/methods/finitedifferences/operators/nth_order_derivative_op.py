@@ -12,7 +12,7 @@ always fits, which is what the ``offset`` term computes.
 
 from __future__ import annotations
 
-from typing import cast, final
+from typing import final
 
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
@@ -21,6 +21,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
+from pquantlib.math.matrixutilities.sparse_matrix import prod
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op import FdmLinearOp
 from pquantlib.methods.finitedifferences.operators.numerical_differentiation import (
@@ -107,10 +108,7 @@ class NthOrderDerivativeOp(FdmLinearOp):
             f"inconsistent length of r (got {r.size}, "
             f"expected {self._mesher.layout().size()})",
         )
-        # scipy has no type stubs for the sparse matmul; the product of a
-        # CSR matrix with a 1-D float64 vector is a 1-D float64 vector.
-        product = cast("Array", self._m @ r)
-        return np.asarray(product, dtype=np.float64)
+        return prod(self._m, r)
 
     def to_matrix(self) -> csr_matrix:
         """# C++ parity: ``NthOrderDerivativeOp::toMatrix``."""

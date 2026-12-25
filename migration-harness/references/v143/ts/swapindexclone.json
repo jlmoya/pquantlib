@@ -12,7 +12,7 @@
     "exogenous_discount": false,
     "swap_start": 45314,
     "swap_maturity": 47141,
-    "swap_fair_rate": 0.032553758740299157
+    "swap_fair_rate": 0.03255375874029915
   },
   "clone_10y": {
     "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
@@ -72,7 +72,7 @@
     "exogenous_discount": true,
     "swap_start": 45314,
     "swap_maturity": 47141,
-    "swap_fair_rate": 0.032520931913931406
+    "swap_fair_rate": 0.032520931913931399
   },
   "exo_clone_10y": {
     "name": "EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)",
@@ -87,6 +87,6 @@
     "exogenous_discount": true,
     "swap_start": 45314,
     "swap_maturity": 48967,
-    "swap_fair_rate": 0.032512275862426387
+    "swap_fair_rate": 0.032512275862426381
   }
 }

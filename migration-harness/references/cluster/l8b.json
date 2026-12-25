@@ -45,16 +45,16 @@
     "schedule_size":   22,
     "first_coupon_date_serial": 46188,
     "midpoint": {
-      "npv":             -363343.23299626412,
-      "fair_spread":     0.011887537110645611,
-      "coupon_leg_npv":  -896320.95354609145,
+      "npv":             -363343.23299626424,
+      "fair_spread":     0.011887537110645609,
+      "coupon_leg_npv":  -896320.95354609156,
       "default_leg_npv": 532422.30196368659,
       "coupon_leg_bps":  -4481.6047677304578
     },
     "integral": {
-      "npv":             -364765.77376661228,
-      "fair_spread":     0.011862602229685604,
-      "coupon_leg_npv":  -897072.42331532983,
+      "npv":             -364765.7737666124,
+      "fair_spread":     0.011862602229685602,
+      "coupon_leg_npv":  -897072.42331532994,
       "default_leg_npv": 531751.23096257681
     }
   }

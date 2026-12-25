@@ -21,23 +21,6 @@ widest C++ one, in the same order.
 ``Null<Real>()`` is spelled ``None``: it appears only as
 ``ExponentialSplinesFitting``'s "kappa is a free parameter" sentinel, and
 ``fixedKappa_ != Null<Real>()`` (cpp:72, 80) becomes ``is not None``.
-
-**FMA contraction.** Three of the discount functions accumulate with
-``d += x[i] * <something>``.  Clang defaults to ``-ffp-contract=on`` and fuses
-each of those into a single FMA, whose result differs from the separately
-rounded one by up to half an ulp — and this is not academic: the fit is a
-simplex, so one flipped comparison sends the whole iterate path elsewhere.
-Measured against the v1.43 probe, the plain transcription misses 9 of 40
-exponential-spline discount factors and lands its fit at 241 function
-evaluations instead of 257; with :func:`math.fma` in the accumulation it
-matches all 40 and reproduces the fit — solution, cost, iteration count —
-bit for bit.  Same call, same reasoning as
-``pquantlib.experimental.math.std_random`` and
-``pquantlib.methods.finitedifferences.operators.numerical_differentiation``.
-
-``NelsonSiegelFitting`` and ``SvenssonFitting`` are left as plain expressions:
-they already reproduce every probed value exactly, so there is nothing to
-infer about how (or whether) the compiler contracted them.
 """
 
 from __future__ import annotations
@@ -122,20 +105,18 @@ class ExponentialSplinesFitting(FittingMethod):
         kappa = self._fixed_kappa if self._fixed_kappa is not None else float(x[n - 1])
         coeff = 0.0
 
-        # ``d += x[i] * std::exp(...)`` is contracted into an FMA by Clang; see
-        # the module docstring for the measurement that pins that down.
         if not self._constrain_at_zero:
             for i in range(n - 1):
-                d = math.fma(float(x[i]), math.exp(-kappa * (i + 1) * t), d)
+                d += float(x[i]) * math.exp(-kappa * (i + 1) * t)
         else:
             #  notation:
             #  d(t) = coeff * exp(-kappa*1*t) + x[0]*exp(-kappa*2*t) +
             #         x[1]*exp(-kappa*3*t) + .. + x[7]*exp(-kappa*9*t)
             for i in range(n - 1):
-                d = math.fma(float(x[i]), math.exp(-kappa * (i + 2) * t), d)
+                d += float(x[i]) * math.exp(-kappa * (i + 2) * t)
                 coeff += float(x[i])
             coeff = 1.0 - coeff
-            d = math.fma(coeff, math.exp(-kappa * t), d)
+            d += coeff * math.exp(-kappa * t)
 
         return d
 
@@ -327,25 +308,22 @@ class CubicBSplinesFitting(FittingMethod):
         # once past N_.
         d = 0.0
 
-        # Every ``d += x[i] * splines_(...)`` here is FMA-contracted by Clang;
-        # see the module docstring.
         if not self._constrain_at_zero:
             for i in range(self._size):
-                d = math.fma(float(x[i]), self._splines(i, t), d)
+                d += float(x[i]) * self._splines(i, t)
         else:
             big_t = 0.0
             total = 0.0
             for i in range(self._size):
                 if i < self._n:
-                    d = math.fma(float(x[i]), self._splines(i, t), d)
-                    total = math.fma(float(x[i]), self._splines(i, big_t), total)
+                    d += float(x[i]) * self._splines(i, t)
+                    total += float(x[i]) * self._splines(i, big_t)
                 else:
-                    d = math.fma(float(x[i]), self._splines(i + 1, t), d)
-                    total = math.fma(float(x[i]), self._splines(i + 1, big_t), total)
-            # Two separate C++ statements, so no contraction across them.
+                    d += float(x[i]) * self._splines(i + 1, t)
+                    total += float(x[i]) * self._splines(i + 1, big_t)
             coeff = 1.0 - total
             coeff /= self._splines(self._n, big_t)
-            d = math.fma(coeff, self._splines(self._n, t), d)
+            d += coeff * self._splines(self._n, t)
 
         return d
 
@@ -496,14 +474,13 @@ class SimplePolynomialFitting(FittingMethod):
         # C++ parity: cpp:374-387.
         d = 0.0
 
-        # FMA-contracted accumulation; see the module docstring.
         if not self._constrain_at_zero:
             for i in range(self._size):
-                d = math.fma(float(x[i]), BernsteinPolynomial.get(i, i, t), d)
+                d += float(x[i]) * BernsteinPolynomial.get(i, i, t)
         else:
             d = 1.0
             for i in range(self._size):
-                d = math.fma(float(x[i]), BernsteinPolynomial.get(i + 1, i + 1, t), d)
+                d += float(x[i]) * BernsteinPolynomial.get(i + 1, i + 1, t)
         return d
 
 

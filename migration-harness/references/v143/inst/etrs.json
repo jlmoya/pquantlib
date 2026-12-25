@@ -12,9 +12,9 @@
     "day_counter": "Actual/365 (Fixed)",
     "npv": 540671.71409074706,
     "equity_leg_npv": -187652.79409879429,
-    "interest_rate_leg_npv": 728324.50818954129,
+    "interest_rate_leg_npv": 728324.5081895414,
     "interest_leg_bps": 1900.4008485801369,
-    "fair_margin": -0.024950403739542829,
+    "fair_margin": -0.024950403739542843,
     "legs": {
       "equity": [
         {"date_serial": 47102, "amount": 202292.9113129024}
@@ -39,8 +39,8 @@
     "npv": 540539.78594212723,
     "equity_leg_npv": -187591.11016988105,
     "interest_rate_leg_npv": 728130.89611200825,
-    "interest_leg_bps": 1899.8956630619787,
-    "fair_margin": -0.02495102478264322,
+    "interest_leg_bps": 1899.8956630619784,
+    "fair_margin": -0.024951024782643223,
     "legs": {
       "equity": [
         {"date_serial": 47106, "amount": 202292.9113129024}
@@ -90,9 +90,9 @@
     "day_counter": "Actual/365 (Fixed)",
     "npv": 540671.71409074706,
     "equity_leg_npv": -187652.79409879429,
-    "interest_rate_leg_npv": 728324.50818954129,
+    "interest_rate_leg_npv": 728324.5081895414,
     "interest_leg_bps": 1900.4008485801369,
-    "fair_margin": -0.024950403739542829,
+    "fair_margin": -0.024950403739542843,
     "legs": {
       "equity": [
         {"date_serial": 47102, "amount": 202292.9113129024}
@@ -117,8 +117,8 @@
     "npv": 540539.78594212723,
     "equity_leg_npv": -187591.11016988105,
     "interest_rate_leg_npv": 728130.89611200825,
-    "interest_leg_bps": 1899.8956630619787,
-    "fair_margin": -0.02495102478264322,
+    "interest_leg_bps": 1899.8956630619784,
+    "fair_margin": -0.024951024782643223,
     "legs": {
       "equity": [
         {"date_serial": 47106, "amount": 202292.9113129024}
