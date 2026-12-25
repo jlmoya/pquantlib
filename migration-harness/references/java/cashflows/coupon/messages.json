@@ -1,0 +1,140 @@
+{
+ "cases": [
+  {
+   "expected": "null date SimpleCashFlow",
+   "inputs": {},
+   "name": "refused: cash flow without date"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between October 30th, 2015 and October 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: forecast over no time"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between October 30th, 2015 and October 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: coupon over no time"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between October 30th, 2015 and October 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: fixing of a coupon over no time"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between October 30th, 2015 and October 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: value date of a coupon over no time"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between October 30th, 2015 and October 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: maturity date of a coupon over no time"
+  },
+  {
+   "expected": "\n cannot calculate forward rate between July 30th, 2015 and July 31st, 2015:\n non positive time (0) using 30/360 (Bond Basis) daycounter",
+   "inputs": {},
+   "name": "refused: fixed coupon over no time"
+  },
+  {
+   "expected": "Missing BondON 30/360 (Bond Basis) fixing for July 29th, 2015",
+   "inputs": {},
+   "name": "refused: missing fixing"
+  },
+  {
+   "expected": "IborCoupon: pricer not set or not derived from IborCouponPricer",
+   "inputs": {},
+   "name": "refused: coupon without pricer"
+  },
+  {
+   "expected": "IborCouponPricer: expected IborCoupon",
+   "inputs": {},
+   "name": "refused: pricer of another coupon"
+  },
+  {
+   "expected": {
+    "end": 42445,
+    "fixing": 0.029699972398989295,
+    "index time": 0.5083333333333333,
+    "maturity": 42537,
+    "time": 0.25277777777777777
+   },
+   "inputs": {},
+   "name": "period: own pricer"
+  },
+  {
+   "expected": {
+    "end": 42537,
+    "fixing": 0.02981268678331873,
+    "index time": 0.5083333333333333,
+    "maturity": 42537,
+    "time": 0.5083333333333333
+   },
+   "inputs": {},
+   "name": "period: another pricer first"
+  },
+  {
+   "expected": {
+    "end": 42445,
+    "fixing": 0.029699972398989295,
+    "index time": 0.5083333333333333,
+    "maturity": 42537,
+    "time": 0.25277777777777777
+   },
+   "inputs": {},
+   "name": "period: another pricer later"
+  },
+  {
+   "expected": {
+    "end": 42537,
+    "fixing": 0.02981268678331873,
+    "index time": 0.5083333333333333,
+    "maturity": 42537,
+    "time": 0.5083333333333333
+   },
+   "inputs": {},
+   "name": "period: given another pricer"
+  },
+  {
+   "expected": "BlackCompoundingOvernightIndexedCouponPricer: missing optionlet volatility",
+   "inputs": {},
+   "name": "refused: compounded caplet without volatility"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "refused: compounded daily caplet without volatility"
+  },
+  {
+   "expected": "BlackAverageONIndexedCouponPricer::optionletRateLocal() does not support effective volatility input.",
+   "inputs": {},
+   "name": "refused: compounded daily caplet of an effective volatility"
+  },
+  {
+   "expected": "none",
+   "inputs": {},
+   "name": "refused: compounded caplet"
+  },
+  {
+   "expected": "BlackAveragingOvernightIndexedCouponPricer: missing optionlet volatility",
+   "inputs": {},
+   "name": "refused: averaged caplet without volatility"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "refused: averaged daily caplet without volatility"
+  },
+  {
+   "expected": "BlackAveragingOvernightIndexedCouponPricer::optionletRateLocal() does not support effective volatility input.",
+   "inputs": {},
+   "name": "refused: averaged daily caplet of an effective volatility"
+  },
+  {
+   "expected": "none",
+   "inputs": {},
+   "name": "refused: averaged caplet"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/coupon_messages"
+}

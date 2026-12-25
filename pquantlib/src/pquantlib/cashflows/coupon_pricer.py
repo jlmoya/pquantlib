@@ -148,6 +148,7 @@ class IborCouponPricer(FloatingRateCouponPricer):
 
         if not isinstance(coupon, IborCoupon):
             raise LibraryException("IborCouponPricer: expected IborCoupon")
+        coupon.fixing_period_with(self._use_indexed_coupons)
         self._coupon = coupon
         self._gearing = coupon.gearing()
         self._spread = coupon.spread()

@@ -251,8 +251,6 @@ def _local_forward_part(
     eff_strike: float,
     first_unfixed: int,
     n_cutoff: int,
-    *,
-    label: str,
 ) -> tuple[float, float, int, float, float]:
     """The not-yet-fixed stretch of the daily cap / floor formula.
 
@@ -265,14 +263,15 @@ def _local_forward_part(
     to, the average daily accrual fraction, and the Black-equivalent
     volatility used.
     """
-    qassert.require(vol is not None, f"{label}: missing optionlet volatility")
-    assert vol is not None
     curve = index.forecast_term_structure()
     qassert.require(
         curve is not None,
         f"null term structure set to this instance of {index.name()}",
     )
     assert curve is not None
+    # C++ does not check the volatility here
+    qassert.require(vol is not None, "empty Handle cannot be dereferenced")
+    assert vol is not None
 
     dates = coupon.value_dates()
     n = len(coupon.dt())
@@ -331,9 +330,11 @@ def _optionlet_rate_local(
     signed so that ``rate = swaplet + floorlet - caplet`` reconstructs the
     coupon (cpp:339-342).
     """
+    # the name in the message for compounded coupons is the one that C++ gives
+    name = "BlackAverageONIndexedCouponPricer" if compounding else label
     qassert.require(
         not effective_volatility_input,
-        f"{label}::optionletRateLocal() does not support effective volatility input.",
+        f"{name}::optionletRateLocal() does not support effective volatility input.",
     )
 
     spread = coupon.spread()
@@ -370,7 +371,7 @@ def _optionlet_rate_local(
     effective_volatility: float | None = None
     if i < n:
         average_rate, average_rate_raw, n_days, daily_tau, effective_volatility = _local_forward_part(
-            coupon, index, vol, option_type, eff_strike, i, n_cutoff, label=label
+            coupon, index, vol, option_type, eff_strike, i, n_cutoff
         )
         if compounding:
             accumulated *= (1.0 + daily_tau * average_rate) ** n_days
