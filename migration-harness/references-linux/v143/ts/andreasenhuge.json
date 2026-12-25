@@ -229,6 +229,6 @@
     "american_exercise_rejected": "European option required",
     "min_strike_above_max_strike": "max strike must be greater than min strike",
     "li_rs_approximation_rs_deep_otm": "",
-    "li_rs_deep_otm_breaks_down": "Error in function boost::math::quantile(const normal_distribution<double>&, double): Probability argument is -nan, but must be >= 0 and <= 1 !"
+    "li_rs_deep_otm_breaks_down": "Error in function boost::math::quantile(const normal_distribution<double>&, double): Probability argument is nan, but must be >= 0 and <= 1 !"
   }
 }

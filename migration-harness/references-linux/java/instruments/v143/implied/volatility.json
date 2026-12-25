@@ -578,7 +578,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.419734e+01]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
    },
    "inputs": {
     "target": 3.0
@@ -587,7 +587,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.419734e+01]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
    },
    "inputs": {
     "target": 3.0
@@ -605,7 +605,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.419734e+01]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.419734e+01]"
    },
    "inputs": {
     "target": 3.0
@@ -623,7 +623,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.790648e+00]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
    },
    "inputs": {
     "target": 7.0
@@ -632,7 +632,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.790648e+00]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
    },
    "inputs": {
     "target": 7.0
@@ -650,7 +650,7 @@
   },
   {
    "expected": {
-    "refused": "root not bracketed: f[1e-06,4] -> [-nan,7.790648e+00]"
+    "refused": "root not bracketed: f[1e-06,4] -> [nan,7.790648e+00]"
    },
    "inputs": {
     "target": 7.0

@@ -4364,7 +4364,7 @@
   },
   {
    "expected": {
-    "refused": "negative value (-nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+    "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
    },
    "inputs": {},
    "name": "tiny_vols/barone_adesi_whaley_put"
@@ -4378,7 +4378,7 @@
   },
   {
    "expected": {
-    "refused": "negative value (-nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+    "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
    },
    "inputs": {},
    "name": "tiny_vols/ju_quadratic_put"
@@ -4784,7 +4784,7 @@
   },
   {
    "expected": {
-    "refused": "forward (-nan) must be positive"
+    "refused": "forward (nan) must be positive"
    },
    "inputs": {},
    "name": "tiny_vols/holder_extensible"
@@ -5036,7 +5036,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (-nan + 0) must be positive"
+    "refused": "forward + displacement (nan + 0) must be positive"
    },
    "inputs": {},
    "name": "zero_vols/barone_adesi_whaley_call"
@@ -5050,7 +5050,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (-nan + 0) must be positive"
+    "refused": "forward + displacement (nan + 0) must be positive"
    },
    "inputs": {},
    "name": "zero_vols/ju_quadratic_call"
@@ -5141,7 +5141,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (-nan + 0) must be positive"
+    "refused": "forward + displacement (nan + 0) must be positive"
    },
    "inputs": {},
    "name": "zero_vols/barone_adesi_whaley_put"
@@ -5155,7 +5155,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (-nan + 0) must be positive"
+    "refused": "forward + displacement (nan + 0) must be positive"
    },
    "inputs": {},
    "name": "zero_vols/ju_quadratic_put"
@@ -5456,7 +5456,7 @@
   },
   {
    "expected": {
-    "refused": "invalid correlation matrix, diagonal element of the 1st row is -nan instead of 1.0"
+    "refused": "invalid correlation matrix, diagonal element of the 1st row is nan instead of 1.0"
    },
    "inputs": {},
    "name": "zero_vols/choi_asian"
@@ -5561,7 +5561,7 @@
   },
   {
    "expected": {
-    "refused": "forward (-nan) must be positive"
+    "refused": "forward (nan) must be positive"
    },
    "inputs": {},
    "name": "zero_vols/holder_extensible"
@@ -5645,7 +5645,7 @@
   },
   {
    "expected": {
-    "refused": "rho must be >= -1.0 (-nan not allowed)"
+    "refused": "rho must be >= -1.0 (nan not allowed)"
    },
    "inputs": {},
    "name": "zero_vols/stulz_min"
