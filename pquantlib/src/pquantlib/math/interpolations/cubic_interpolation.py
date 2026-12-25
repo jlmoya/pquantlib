@@ -180,22 +180,18 @@ def _cubic_interpolating_polynomial_derivative(
     #             large nearly-equal products and re-associating it moves the
     #             result.
     """
-    return (
+    return divide(
         -(
             (
-                (
-                    (a - c) * (b - c) * (c - x) * z - (a - d) * (b - d) * (d - x) * w
-                )
-                * (a - x + b - x)
+                ((a - c) * (b - c) * (c - x) * z - (a - d) * (b - d) * (d - x) * w) * (a - x + b - x)
                 + ((a - c) * (b - c) * z - (a - d) * (b - d) * w) * (a - x) * (b - x)
             )
             * (a - b)
             + ((a - c) * (a - d) * v - (b - c) * (b - d) * u) * (c - d) * (c - x) * (d - x)
-            + ((a - c) * (a - d) * (a - x) * v - (b - c) * (b - d) * (b - x) * u)
-            * (c - x + d - x)
-            * (c - d)
-        )
-    ) / ((a - b) * (a - c) * (a - d) * (b - c) * (b - d) * (c - d))
+            + ((a - c) * (a - d) * (a - x) * v - (b - c) * (b - d) * (b - x) * u) * (c - x + d - x) * (c - d)
+        ),
+        (a - b) * (a - c) * (a - d) * (b - c) * (b - d) * (c - d),
+    )
 
 
 class CubicInterpolationBaseImpl(Interpolation):
@@ -325,8 +321,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         if BoundaryCondition.Lagrange in (self._left_type, self._right_type):
             qassert.require(
                 self._n >= 4,
-                "Lagrange boundary condition requires at least "
-                f"4 points ({self._n} are given)",
+                f"Lagrange boundary condition requires at least 4 points ({self._n} are given)",
             )
         if self._da == DerivativeApprox.Akima:
             qassert.require(
@@ -352,7 +347,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         s: list[float] = [0.0] * (n - 1)
         for i in range(n - 1):
             dx[i] = float(xs[i + 1]) - float(xs[i])
-            s[i] = (float(ys[i + 1]) - float(ys[i])) / dx[i]
+            s[i] = divide(float(ys[i + 1]) - float(ys[i]), dx[i])
 
         if self._da == DerivativeApprox.Spline:
             tmp = self._spline_derivatives(dx, s)
@@ -368,8 +363,8 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         # cubic coefficients (cubicinterpolation.hpp:764-768)
         for i in range(n - 1):
             self._a[i] = tmp[i]
-            self._b[i] = (3.0 * s[i] - tmp[i + 1] - 2.0 * tmp[i]) / dx[i]
-            self._c[i] = (tmp[i + 1] + tmp[i] - 2.0 * s[i]) / (dx[i] * dx[i])
+            self._b[i] = divide(3.0 * s[i] - tmp[i + 1] - 2.0 * tmp[i], dx[i])
+            self._c[i] = divide(tmp[i + 1] + tmp[i] - 2.0 * s[i], dx[i] * dx[i])
 
         # primitive constants (cubicinterpolation.hpp:770-778)
         self._primitive_const[0] = 0.0
@@ -490,9 +485,9 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
             t[i, i] = dx[i] / 6.0
             t[i, i + 1] = (dx[i + 1] + dx[i]) / 3.0
             t[i, i + 2] = dx[i + 1] / 6.0
-            s_mat[i, i] = 1.0 / dx[i]
-            s_mat[i, i + 1] = -(1.0 / dx[i + 1] + 1.0 / dx[i])
-            s_mat[i, i + 2] = 1.0 / dx[i + 1]
+            s_mat[i, i] = divide(1.0, dx[i])
+            s_mat[i, i + 1] = -(divide(1.0, dx[i + 1]) + divide(1.0, dx[i]))
+            s_mat[i, i + 2] = divide(1.0, dx[i + 1])
         up: Matrix = np.zeros((n, 2), dtype=np.float64)
         up[0, 0] = 1.0
         up[n - 1, 1] = 1.0
@@ -509,9 +504,9 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
             q[0, 1] = 7.0 / 8 * 1.0 / (n - 1) * dx[0] * dx[0] * dx[0]
             for i in range(1, n - 1):
                 q[i, i - 1] = 7.0 / 8 * 1.0 / (n - 1) * dx[i - 1] * dx[i - 1] * dx[i - 1]
-                q[i, i] = 1.0 / (n - 1) * dx[i] * dx[i] * dx[i] + 1.0 / (n - 1) * dx[
-                    i - 1
-                ] * dx[i - 1] * dx[i - 1]
+                q[i, i] = (
+                    1.0 / (n - 1) * dx[i] * dx[i] * dx[i] + 1.0 / (n - 1) * dx[i - 1] * dx[i - 1] * dx[i - 1]
+                )
                 q[i, i + 1] = 7.0 / 8 * 1.0 / (n - 1) * dx[i] * dx[i] * dx[i]
             q[n - 1, n - 2] = 7.0 / 8 * 1.0 / (n - 1) * dx[n - 2] * dx[n - 2] * dx[n - 2]
             q[n - 1, n - 1] = 1.0 / (n - 1) * dx[n - 2] * dx[n - 2] * dx[n - 2]
@@ -530,9 +525,10 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         d_vec: Array = matrix_product(j, y_vec)
         tmp: list[float] = [0.0] * n
         for i in range(n - 1):
-            tmp[i] = (float(y_vec[i + 1]) - float(y_vec[i])) / dx[i] - (
-                2.0 * float(d_vec[i]) + float(d_vec[i + 1])
-            ) * dx[i] / 6.0
+            tmp[i] = (
+                divide(float(y_vec[i + 1]) - float(y_vec[i]), dx[i])
+                - (2.0 * float(d_vec[i]) + float(d_vec[i + 1])) * dx[i] / 6.0
+            )
         tmp[n - 1] = (
             tmp[n - 2]
             + float(d_vec[n - 2]) * dx[n - 2]
@@ -557,10 +553,10 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
             qassert.fail("FourthOrder not implemented yet")
         elif self._da == DerivativeApprox.Parabolic:
             for i in range(1, n - 1):
-                tmp[i] = (dx[i - 1] * s[i] + dx[i] * s[i - 1]) / (dx[i] + dx[i - 1])
-            tmp[0] = ((2.0 * dx[0] + dx[1]) * s[0] - dx[0] * s[1]) / (dx[0] + dx[1])
-            tmp[n - 1] = ((2.0 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3]) / (
-                dx[n - 2] + dx[n - 3]
+                tmp[i] = divide(dx[i - 1] * s[i] + dx[i] * s[i - 1], dx[i] + dx[i - 1])
+            tmp[0] = divide((2.0 * dx[0] + dx[1]) * s[0] - dx[0] * s[1], dx[0] + dx[1])
+            tmp[n - 1] = divide(
+                (2.0 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3], dx[n - 2] + dx[n - 3]
             )
         elif self._da == DerivativeApprox.FritschButland:
             for i in range(1, n - 1):
@@ -578,18 +574,19 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                         tmp[i] = _QL_MAX_REAL
                 else:
                     tmp[i] = 3.0 * s_min * s_max / (s_max + 2.0 * s_min)
-            tmp[0] = ((2.0 * dx[0] + dx[1]) * s[0] - dx[0] * s[1]) / (dx[0] + dx[1])
-            tmp[n - 1] = ((2.0 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3]) / (
-                dx[n - 2] + dx[n - 3]
+            tmp[0] = divide((2.0 * dx[0] + dx[1]) * s[0] - dx[0] * s[1], dx[0] + dx[1])
+            tmp[n - 1] = divide(
+                (2.0 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3], dx[n - 2] + dx[n - 3]
             )
         elif self._da == DerivativeApprox.Akima:
-            tmp[0] = (
-                abs(s[1] - s[0]) * 2 * s[0] * s[1]
-                + abs(2 * s[0] * s[1] - 4 * s[0] * s[0] * s[1]) * s[0]
-            ) / (abs(s[1] - s[0]) + abs(2 * s[0] * s[1] - 4 * s[0] * s[0] * s[1]))
-            tmp[1] = (
-                abs(s[2] - s[1]) * s[0] + abs(s[0] - 2 * s[0] * s[1]) * s[1]
-            ) / (abs(s[2] - s[1]) + abs(s[0] - 2 * s[0] * s[1]))
+            tmp[0] = divide(
+                abs(s[1] - s[0]) * 2 * s[0] * s[1] + abs(2 * s[0] * s[1] - 4 * s[0] * s[0] * s[1]) * s[0],
+                abs(s[1] - s[0]) + abs(2 * s[0] * s[1] - 4 * s[0] * s[0] * s[1]),
+            )
+            tmp[1] = divide(
+                abs(s[2] - s[1]) * s[0] + abs(s[0] - 2 * s[0] * s[1]) * s[1],
+                abs(s[2] - s[1]) + abs(s[0] - 2 * s[0] * s[1]),
+            )
             for i in range(2, n - 2):
                 if s[i - 2] == s[i - 1] and s[i] != s[i + 1]:
                     tmp[i] = s[i - 1]
@@ -606,19 +603,18 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                     # that has started paraphrasing.
                     tmp[i] = (s[i - 1] + s[i]) / 2.0
                 else:
-                    tmp[i] = (
-                        abs(s[i + 1] - s[i]) * s[i - 1] + abs(s[i - 1] - s[i - 2]) * s[i]
-                    ) / (abs(s[i + 1] - s[i]) + abs(s[i - 1] - s[i - 2]))
-            tmp[n - 2] = (
-                abs(2 * s[n - 2] * s[n - 3] - s[n - 2]) * s[n - 3]
-                + abs(s[n - 3] - s[n - 4]) * s[n - 2]
-            ) / (abs(2 * s[n - 2] * s[n - 3] - s[n - 2]) + abs(s[n - 3] - s[n - 4]))
-            tmp[n - 1] = (
+                    tmp[i] = divide(
+                        abs(s[i + 1] - s[i]) * s[i - 1] + abs(s[i - 1] - s[i - 2]) * s[i],
+                        abs(s[i + 1] - s[i]) + abs(s[i - 1] - s[i - 2]),
+                    )
+            tmp[n - 2] = divide(
+                abs(2 * s[n - 2] * s[n - 3] - s[n - 2]) * s[n - 3] + abs(s[n - 3] - s[n - 4]) * s[n - 2],
+                abs(2 * s[n - 2] * s[n - 3] - s[n - 2]) + abs(s[n - 3] - s[n - 4]),
+            )
+            tmp[n - 1] = divide(
                 abs(4 * s[n - 2] * s[n - 2] * s[n - 3] - 2 * s[n - 2] * s[n - 3]) * s[n - 2]
-                + abs(s[n - 2] - s[n - 3]) * 2 * s[n - 2] * s[n - 3]
-            ) / (
-                abs(4 * s[n - 2] * s[n - 2] * s[n - 3] - 2 * s[n - 2] * s[n - 3])
-                + abs(s[n - 2] - s[n - 3])
+                + abs(s[n - 2] - s[n - 3]) * 2 * s[n - 2] * s[n - 3],
+                abs(4 * s[n - 2] * s[n - 2] * s[n - 3] - 2 * s[n - 2] * s[n - 3]) + abs(s[n - 2] - s[n - 3]),
             )
         elif self._da == DerivativeApprox.Kruger:
             for i in range(1, n - 1):
@@ -635,28 +631,24 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                 if s[i - 1] * s[i] <= 0.0:
                     tmp[i] = 0.0
                 else:
-                    tmp[i] = (w1 + w2) / (w1 / s[i - 1] + w2 / s[i])
-            tmp[0] = ((2 * dx[0] + dx[1]) * s[0] - dx[0] * s[1]) / (dx[1] + dx[0])
+                    tmp[i] = divide(w1 + w2, w1 / s[i - 1] + w2 / s[i])
+            tmp[0] = divide((2 * dx[0] + dx[1]) * s[0] - dx[0] * s[1], dx[1] + dx[0])
             if tmp[0] * s[0] < 0.0:
                 tmp[0] = 0.0
             elif s[0] * s[1] < 0 and math.fabs(tmp[0]) > math.fabs(3 * s[0]):
                 tmp[0] = 3 * s[0]
-            tmp[n - 1] = ((2 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3]) / (
-                dx[n - 3] + dx[n - 2]
+            tmp[n - 1] = divide(
+                (2 * dx[n - 2] + dx[n - 3]) * s[n - 2] - dx[n - 2] * s[n - 3], dx[n - 3] + dx[n - 2]
             )
             if tmp[n - 1] * s[n - 2] < 0.0:
                 tmp[n - 1] = 0.0
-            elif s[n - 2] * s[n - 3] < 0 and math.fabs(tmp[n - 1]) > math.fabs(
-                3 * s[n - 2]
-            ):
+            elif s[n - 2] * s[n - 3] < 0 and math.fabs(tmp[n - 1]) > math.fabs(3 * s[n - 2]):
                 tmp[n - 1] = 3 * s[n - 2]
         else:
             qassert.fail("unknown scheme")
         return tmp
 
-    def _apply_hyman_filter(
-        self, tmp: list[float], dx: list[float], s: list[float]
-    ) -> None:
+    def _apply_hyman_filter(self, tmp: list[float], dx: list[float], s: list[float]) -> None:
         """Clip the pillar slopes to preserve local monotonicity, in place.
 
         # C++ parity: cubicinterpolation.hpp:690-760 (the ``if (monotonic_)``
@@ -667,9 +659,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         for i in range(n):
             if i == 0:
                 if tmp[i] * s[0] > 0.0:
-                    correction = (
-                        tmp[i] / math.fabs(tmp[i]) * min(math.fabs(tmp[i]), math.fabs(3.0 * s[0]))
-                    )
+                    correction = tmp[i] / math.fabs(tmp[i]) * min(math.fabs(tmp[i]), math.fabs(3.0 * s[0]))
                 else:
                     correction = 0.0
                 if correction != tmp[i]:
@@ -678,9 +668,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
             elif i == n - 1:
                 if tmp[i] * s[n - 2] > 0.0:
                     correction = (
-                        tmp[i]
-                        / math.fabs(tmp[i])
-                        * min(math.fabs(tmp[i]), math.fabs(3.0 * s[n - 2]))
+                        tmp[i] / math.fabs(tmp[i]) * min(math.fabs(tmp[i]), math.fabs(3.0 * s[n - 2]))
                     )
                 else:
                     correction = 0.0
@@ -688,18 +676,16 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                     tmp[i] = correction
                     adjustments[i] = True
             else:
-                pm = (s[i - 1] * dx[i] + s[i] * dx[i - 1]) / (dx[i - 1] + dx[i])
+                pm = divide(s[i - 1] * dx[i] + s[i] * dx[i - 1], dx[i - 1] + dx[i])
                 m_bound = 3.0 * min(math.fabs(s[i - 1]), math.fabs(s[i]), math.fabs(pm))
                 if i > 1 and (s[i - 1] - s[i - 2]) * (s[i] - s[i - 1]) > 0.0:
-                    pd = (s[i - 1] * (2.0 * dx[i - 1] + dx[i - 2]) - s[i - 2] * dx[i - 1]) / (
-                        dx[i - 2] + dx[i - 1]
+                    pd = divide(
+                        s[i - 1] * (2.0 * dx[i - 1] + dx[i - 2]) - s[i - 2] * dx[i - 1], dx[i - 2] + dx[i - 1]
                     )
                     if pm * pd > 0.0 and pm * (s[i - 1] - s[i - 2]) > 0.0:
                         m_bound = max(m_bound, 1.5 * min(math.fabs(pm), math.fabs(pd)))
                 if i < n - 2 and (s[i] - s[i - 1]) * (s[i + 1] - s[i]) > 0.0:
-                    pu = (s[i] * (2.0 * dx[i] + dx[i + 1]) - s[i + 1] * dx[i]) / (
-                        dx[i] + dx[i + 1]
-                    )
+                    pu = divide(s[i] * (2.0 * dx[i] + dx[i + 1]) - s[i + 1] * dx[i], dx[i] + dx[i + 1])
                     if pm * pu > 0.0 and -pm * (s[i] - s[i - 1]) > 0.0:
                         m_bound = max(m_bound, 1.5 * min(math.fabs(pm), math.fabs(pu)))
                 if tmp[i] * pm > 0.0:
@@ -721,8 +707,7 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         j = self._locate(x)
         h = x - float(self._xs[j])
         return self._primitive_const[j] + h * (
-            float(self._ys[j])
-            + h * (self._a[j] / 2.0 + h * (self._b[j] / 3.0 + h * self._c[j] / 4.0))
+            float(self._ys[j]) + h * (self._a[j] / 2.0 + h * (self._b[j] / 3.0 + h * self._c[j] / 4.0))
         )
 
     def _derivative(self, x: float) -> float:
@@ -772,9 +757,7 @@ class Cubic:
         self._left_value: float = left_value
         self._right_value: float = right_value
 
-    def interpolate(
-        self, x_seq: Array, y_seq: Array, update: bool = True
-    ) -> CubicInterpolation:
+    def interpolate(self, x_seq: Array, y_seq: Array, update: bool = True) -> CubicInterpolation:
         """Build a :class:`CubicInterpolation` over ``(x, y)``."""
         return CubicInterpolation(
             x_seq,
