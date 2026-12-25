@@ -32,15 +32,14 @@ from typing import Self
 
 from pquantlib import qassert
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
-    make_pseudo_random_rsg,
-)
+from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.monte_carlo_model import PathGeneratorTypeProtocol
 from pquantlib.methods.montecarlo.multi_path import MultiPath
 from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.option import OptionArguments
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.mc_simulation import McSimulation
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -90,9 +89,9 @@ class MCEuropeanBasketEngine(
         time_steps_per_year: steps per year; total = ``int(this * residual)``,
             at least 1 (xor ``time_steps``).
         brownian_bridge: forwarded to ``MultiPathGenerator``, which rejects it.
-        antithetic_variate / seed: standard MC knobs. ``seed`` must be nonzero
-            (PQuantLib's Mersenne twister has no ``SeedGenerator`` fallback).
+        antithetic_variate / seed: standard MC knobs. Seed 0 takes one from the clock.
         required_samples / required_tolerance / max_samples: stopping criteria.
+        rng_traits: the C++ template argument ``RNG``.
     """
 
     def __init__(
@@ -107,6 +106,7 @@ class MCEuropeanBasketEngine(
         required_tolerance: float | None = None,
         max_samples: int | None = None,
         seed: int = 0,
+        rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, OptionArguments(), BasketOptionResults()
@@ -141,6 +141,7 @@ class MCEuropeanBasketEngine(
         self._required_tolerance: float | None = required_tolerance
         self._max_samples: int | None = max_samples
         self._seed: int = seed
+        self._rng_traits: RngTraits = rng_traits
         processes.register_with(self)
 
     # --- engine entry-point -------------------------------------------------
@@ -155,7 +156,7 @@ class MCEuropeanBasketEngine(
         )
         assert self._mc_model is not None
         self._results.value = self._mc_model.sample_accumulator().mean()
-        if self._mc_model.sample_accumulator().samples() > 1:
+        if self._rng_traits.allows_error_estimate:
             self._results.error_estimate = (
                 self._mc_model.sample_accumulator().error_estimate()
             )
@@ -178,7 +179,7 @@ class MCEuropeanBasketEngine(
         """# C++ parity: ``pathGenerator`` (mceuropeanbasketengine.hpp:76-86)."""
         num_assets = self._processes.size()
         grid = self.time_grid()
-        gsg = make_pseudo_random_rsg(num_assets * (len(grid) - 1), self._seed)
+        gsg = self._rng_traits.make_sequence_generator(num_assets * (len(grid) - 1), self._seed)
         return MultiPathGenerator(
             self._processes, grid, gsg, brownian_bridge=self._brownian_bridge
         )
@@ -221,6 +222,7 @@ class MakeMCEuropeanBasketEngine:
         "_brownian_bridge",
         "_max_samples",
         "_process",
+        "_rng_traits",
         "_samples",
         "_seed",
         "_steps",
@@ -228,8 +230,11 @@ class MakeMCEuropeanBasketEngine:
         "_tolerance",
     )
 
-    def __init__(self, process: StochasticProcessArray) -> None:
+    def __init__(
+        self, process: StochasticProcessArray, rng_traits: RngTraits = PseudoRandom
+    ) -> None:
         self._process: StochasticProcessArray = process
+        self._rng_traits: RngTraits = rng_traits
         self._brownian_bridge: bool = False
         self._antithetic: bool = False
         self._steps: int | None = None
@@ -262,6 +267,10 @@ class MakeMCEuropeanBasketEngine:
 
     def with_absolute_tolerance(self, tolerance: float) -> Self:
         qassert.require(self._samples is None, "number of samples already set")
+        qassert.require(
+            self._rng_traits.allows_error_estimate,
+            "chosen random generator policy does not allow an error estimate",
+        )
         self._tolerance = tolerance
         return self
 
@@ -297,6 +306,7 @@ class MakeMCEuropeanBasketEngine:
             required_tolerance=self._tolerance,
             max_samples=self._max_samples,
             seed=self._seed,
+            rng_traits=self._rng_traits,
         )
 
 

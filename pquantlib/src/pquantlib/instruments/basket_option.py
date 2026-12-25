@@ -16,15 +16,8 @@ C++ design:
 * ``SpreadBasketPayoff`` — 2-asset spread, accumulate = ``a[0] - a[1]``.
 * ``BasketOption`` — wraps a ``BasketPayoff`` + ``Exercise``.
 
-The Python port simplifies:
-
-* ``MultiAssetOption`` is not a separate class — the Python
-  ``BasketOption`` inherits directly from ``Option``. Its results
-  carrier does mirror ``MultiAssetOption::results`` (``Instrument::results``
-  + ``Greeks``), because ``Fd2dBlackScholesVanillaEngine`` fills
-  ``delta``, ``gamma`` and ``theta`` there. Analytic basket engines fill
-  ``value`` only, so the Greek accessors raise the C++ "delta not
-  provided" style error unless an engine supplied them.
+Most basket engines fill ``value`` only; the Greeks then raise "delta not
+provided" and the like, as in C++.
 """
 
 from __future__ import annotations
@@ -118,7 +111,8 @@ class AverageBasketPayoff(BasketPayoff):
     """Average-basket payoff: accumulate = weighted average.
 
     # C++ parity: ``AverageBasketPayoff(payoff, weights)`` and
-    # ``AverageBasketPayoff(payoff, n)`` (uniform 1/n weights).
+    # ``AverageBasketPayoff(payoff, n)`` (uniform 1/n weights). Prices
+    # after the last weight do not count.
     """
 
     def __init__(
@@ -140,12 +134,12 @@ class AverageBasketPayoff(BasketPayoff):
             self._weights = np.full(n, 1.0 / float(n), dtype=np.float64)
 
     def accumulate(self, prices: Sequence[float]) -> float:
-        arr = np.asarray(prices, dtype=np.float64)
-        qassert.require(
-            arr.shape == self._weights.shape,
-            f"prices/weights length mismatch: {arr.shape} vs {self._weights.shape}",
-        )
-        return float(np.dot(self._weights, arr))
+        n = len(self._weights)
+        qassert.require(len(prices) >= n, f"{n} prices needed, only {len(prices)} given")
+        total = 0.0
+        for weight, price in zip(self._weights.tolist(), prices[:n], strict=True):
+            total += weight * price
+        return float(total)
 
     def weights(self) -> np.ndarray:
         return self._weights
@@ -160,7 +154,7 @@ class SpreadBasketPayoff(BasketPayoff):
 
     def accumulate(self, prices: Sequence[float]) -> float:
         qassert.require(
-            len(prices) == 2, "spread payoff is only defined for two underlyings"
+            len(prices) == 2, "payoff is only defined for two underlyings"
         )
         return prices[0] - prices[1]
 

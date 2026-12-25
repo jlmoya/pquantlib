@@ -37,13 +37,12 @@ from pquantlib.instruments.cap_floor import (
     CapFloorResults,
     CapFloorType,
 )
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
-    make_pseudo_random_rsg,
-)
+from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.mc_simulation import McSimulation
 from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
 from pquantlib.time.time_grid import TimeGrid
@@ -160,6 +159,7 @@ class MCHullWhiteCapFloorEngine(
         required_tolerance: float | None,
         max_samples: int | None,
         seed: int,
+        rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         # # C++ parity: mchullwhiteengine.hpp:74-85 — note the
         # # ``McSimulation(antitheticVariate, false)``: control variate is
@@ -176,6 +176,7 @@ class MCHullWhiteCapFloorEngine(
         self._required_tolerance: float | None = required_tolerance
         self._brownian_bridge: bool = brownian_bridge
         self._seed: int = seed
+        self._rng_traits: RngTraits = rng_traits
         model.register_with(self)
 
     def calculate(self) -> None:
@@ -188,8 +189,8 @@ class MCHullWhiteCapFloorEngine(
         assert self._mc_model is not None
         accumulator = self._mc_model.sample_accumulator()
         self._results.value = accumulator.mean()
-        # PseudoRandom::allowsErrorEstimate is 1, so C++ always fills this.
-        self._results.error_estimate = accumulator.error_estimate()
+        if self._rng_traits.allows_error_estimate:
+            self._results.error_estimate = accumulator.error_estimate()
 
     # --- McSimulation hooks -------------------------------------------
 
@@ -231,7 +232,7 @@ class MCHullWhiteCapFloorEngine(
         process.set_forward_measure_time(forward_measure_time)
 
         grid = self.time_grid()
-        generator = make_pseudo_random_rsg(len(grid) - 1, self._seed)
+        generator = self._rng_traits.make_sequence_generator(len(grid) - 1, self._seed)
         return PathGenerator.with_time_grid(
             process, grid, generator, brownian_bridge=self._brownian_bridge
         )
@@ -258,14 +259,16 @@ class MakeMCHullWhiteCapFloorEngine:
         "_brownian_bridge",
         "_max_samples",
         "_model",
+        "_rng_traits",
         "_samples",
         "_seed",
         "_tolerance",
     )
 
-    def __init__(self, model: HullWhite) -> None:
+    def __init__(self, model: HullWhite, rng_traits: RngTraits = PseudoRandom) -> None:
         # # C++ parity: mchullwhiteengine.hpp:181-185.
         self._model: HullWhite = model
+        self._rng_traits: RngTraits = rng_traits
         self._antithetic: bool = False
         self._samples: int | None = None
         self._max_samples: int | None = None
@@ -280,10 +283,12 @@ class MakeMCHullWhiteCapFloorEngine:
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:196-207 — the
-        # # ``RNG::allowsErrorEstimate`` guard is vacuous for PseudoRandom,
-        # # the only generator policy this port wires.
+        # # C++ parity: mchullwhiteengine.hpp:196-207.
         qassert.require(self._samples is None, "number of samples already set")
+        qassert.require(
+            self._rng_traits.allows_error_estimate,
+            "chosen random generator policy does not allow an error estimate",
+        )
         self._tolerance = tolerance
         return self
 
@@ -319,6 +324,7 @@ class MakeMCHullWhiteCapFloorEngine:
             self._tolerance,
             self._max_samples,
             self._seed,
+            self._rng_traits,
         )
 
 

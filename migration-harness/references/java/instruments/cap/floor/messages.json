@@ -1,0 +1,574 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": "no cap rates given"
+   },
+   "inputs": {},
+   "name": "cap/no cap rates"
+  },
+  {
+   "expected": {
+    "error": "no floor rates given"
+   },
+   "inputs": {},
+   "name": "cap/no floor rates"
+  },
+  {
+   "expected": {
+    "error": "no floor rates given"
+   },
+   "inputs": {},
+   "name": "cap/collar without floor rates"
+  },
+  {
+   "expected": {
+    "error": "no strikes given"
+   },
+   "inputs": {},
+   "name": "cap/no strikes"
+  },
+  {
+   "expected": {
+    "error": "no strikes given"
+   },
+   "inputs": {},
+   "name": "cap/no strikes for a collar"
+  },
+  {
+   "expected": {
+    "error": "only Cap/Floor types allowed in this constructor"
+   },
+   "inputs": {},
+   "name": "cap/one list for a collar"
+  },
+  {
+   "expected": 42265,
+   "inputs": {},
+   "name": "cap/start"
+  },
+  {
+   "expected": 42996,
+   "inputs": {},
+   "name": "cap/maturity"
+  },
+  {
+   "expected": [
+    42632,
+    42814,
+    0.05,
+    0.01
+   ],
+   "inputs": {},
+   "name": "cap/optionlet"
+  },
+  {
+   "expected": {
+    "error": "5th optionlet does not exist, only 4"
+   },
+   "inputs": {},
+   "name": "cap/optionlet 5"
+  },
+  {
+   "expected": {
+    "error": "22nd optionlet does not exist, only 4"
+   },
+   "inputs": {},
+   "name": "cap/optionlet 22"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "cap/argument type"
+  },
+  {
+   "expected": 0.015906198971654743,
+   "inputs": {},
+   "name": "cap/atm rate"
+  },
+  {
+   "expected": {
+    "capRates": [
+     0.078,
+     0.098,
+     0.098,
+     0.098
+    ],
+    "floorRates": [
+     0.018000000000000002,
+     0.018000000000000002,
+     0.018000000000000002,
+     0.018000000000000002
+    ],
+    "forwards": [
+     0.029811458566774765,
+     0.029815143418567912,
+     0.029811458566774765,
+     0.029811458566774765
+    ],
+    "gearings": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "nominals": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ]
+   },
+   "inputs": {},
+   "name": "cap/arguments"
+  },
+  {
+   "expected": {
+    "error": "empty leg"
+   },
+   "inputs": {},
+   "name": "cap/start of no leg"
+  },
+  {
+   "expected": {
+    "error": "empty leg"
+   },
+   "inputs": {},
+   "name": "cap/maturity of no leg"
+  },
+  {
+   "expected": true,
+   "inputs": {},
+   "name": "cap/no leg is expired"
+  },
+  {
+   "expected": {
+    "error": "non-FloatingRateCoupon given"
+   },
+   "inputs": {},
+   "name": "cap/fixed coupon"
+  },
+  {
+   "expected": 42264,
+   "inputs": {},
+   "name": "cap/start of a fixed coupon"
+  },
+  {
+   "expected": 42446,
+   "inputs": {},
+   "name": "cap/maturity of a fixed coupon"
+  },
+  {
+   "expected": "Cap Floor Collar",
+   "inputs": {},
+   "name": "cap/type"
+  },
+  {
+   "expected": [
+    1,
+    1
+   ],
+   "inputs": {},
+   "name": "cap/deep update"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cap/arguments/none wrong"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of end dates (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/end dates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of accrual times (3)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/accrual times"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of cap rates (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/cap rates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of floor rates (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/floor rates"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cap/arguments/floor without cap rates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of gearings (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/gearings"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of spreads (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/spreads"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of nominals (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/nominals"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of forwards (1)"
+   },
+   "inputs": {},
+   "name": "cap/arguments/forwards"
+  },
+  {
+   "expected": {
+    "error": "no cap rates given"
+   },
+   "inputs": {},
+   "name": "yoy/no cap rates"
+  },
+  {
+   "expected": {
+    "error": "no floor rates given"
+   },
+   "inputs": {},
+   "name": "yoy/no floor rates"
+  },
+  {
+   "expected": {
+    "error": "no strikes given"
+   },
+   "inputs": {},
+   "name": "yoy/no strikes"
+  },
+  {
+   "expected": {
+    "error": "only Cap/Floor types allowed in this constructor"
+   },
+   "inputs": {},
+   "name": "yoy/one list for a collar"
+  },
+  {
+   "expected": 42265,
+   "inputs": {},
+   "name": "yoy/start"
+  },
+  {
+   "expected": 42996,
+   "inputs": {},
+   "name": "yoy/maturity"
+  },
+  {
+   "expected": [
+    42632,
+    42814,
+    0.05,
+    0.01
+   ],
+   "inputs": {},
+   "name": "yoy/optionlet"
+  },
+  {
+   "expected": 42996,
+   "inputs": {},
+   "name": "yoy/last coupon"
+  },
+  {
+   "expected": {
+    "error": "5th optionlet does not exist, only 4"
+   },
+   "inputs": {},
+   "name": "yoy/optionlet 5"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "yoy/argument type"
+  },
+  {
+   "expected": 0.0122409793581658,
+   "inputs": {},
+   "name": "yoy/atm rate"
+  },
+  {
+   "expected": {
+    "accrualTimes": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "capRates": [
+     0.078,
+     0.098,
+     0.098,
+     0.098
+    ],
+    "fixingDates": [
+     42356,
+     42540,
+     42724,
+     42904
+    ],
+    "floorRates": [
+     0.018000000000000002,
+     0.018000000000000002,
+     0.018000000000000002,
+     0.018000000000000002
+    ],
+    "gearings": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "nominals": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "payDates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ]
+   },
+   "inputs": {},
+   "name": "yoy/arguments"
+  },
+  {
+   "expected": {
+    "error": "empty leg"
+   },
+   "inputs": {},
+   "name": "yoy/start of no leg"
+  },
+  {
+   "expected": {
+    "error": "empty leg"
+   },
+   "inputs": {},
+   "name": "yoy/maturity of no leg"
+  },
+  {
+   "expected": {
+    "error": "non-YoYInflationCoupon given"
+   },
+   "inputs": {},
+   "name": "yoy/fixed coupon"
+  },
+  {
+   "expected": 42264,
+   "inputs": {},
+   "name": "yoy/start of a fixed coupon"
+  },
+  {
+   "expected": true,
+   "inputs": {},
+   "name": "yoy/last coupon of a fixed leg"
+  },
+  {
+   "expected": "YoYInflationCap YoYInflationFloor YoYInflationCollar",
+   "inputs": {},
+   "name": "yoy/type"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of pay dates (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/pay dates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of accrual times (3)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/accrual times"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of cap rates (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/cap rates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of floor rates (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/floor rates"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of gearings (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/gearings"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of spreads (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/spreads"
+  },
+  {
+   "expected": {
+    "error": "number of start dates (2) different from that of nominals (1)"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/nominals"
+  },
+  {
+   "expected": {
+    "error": "no inflation index passed"
+   },
+   "inputs": {},
+   "name": "cpi/no index"
+  },
+  {
+   "expected": {
+    "error": "no fixing calendar passed"
+   },
+   "inputs": {},
+   "name": "cpi/no fixing calendar"
+  },
+  {
+   "expected": {
+    "error": "no payment calendar passed"
+   },
+   "inputs": {},
+   "name": "cpi/no payment calendar"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat0D vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/flat/0D"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear0D vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/linear/0D"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat20D vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/flat/20D"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear20D vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/linear/20D"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: when the observation is effectively flat2W vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/flat/2W"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear2W vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/linear/2W"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/flat/1M"
+  },
+  {
+   "expected": {
+    "error": "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: when the observation is effectively linear1M vs 1M"
+   },
+   "inputs": {},
+   "name": "cpi/linear/1M"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/flat/40D"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/linear/40D"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/flat/3M"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/linear/3M"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/flat/1Y"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cpi/linear/1Y"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type, not CPICapFloor::arguments*"
+   },
+   "inputs": {},
+   "name": "cpi/argument type"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/cap_floor_messages"
+}

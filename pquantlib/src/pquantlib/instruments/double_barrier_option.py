@@ -11,10 +11,6 @@ C++ design:
 * ``DoubleBarrierOption`` — one-asset option with a lower and an upper
   barrier. ``rebate`` is paid at expiry if/when the option is knocked
   out (or never knocked in, for KI variants).
-
-C++'s ``impliedVolatility`` helper is deferred — it requires the
-``ImpliedVolatilityHelper`` plumbing carved out in Phase 3 for
-``VanillaOption``.
 """
 
 from __future__ import annotations
@@ -45,6 +41,9 @@ class DoubleBarrierType(IntEnum):
     KnockOut = 1
     KIKO = 2
     KOKI = 3
+
+    def __str__(self) -> str:
+        return ("KnockIn", "KnockOut", "KI lo+KO up", "KO lo+KI up")[self]
 
 
 class DoubleBarrierOptionArguments(OptionArguments):
@@ -115,7 +114,7 @@ class DoubleBarrierOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, DoubleBarrierOptionArguments),
-            "wrong argument type (expected DoubleBarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, DoubleBarrierOptionArguments)
         args.barrier_type = self._barrier_type

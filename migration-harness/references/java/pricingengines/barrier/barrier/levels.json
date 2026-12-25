@@ -1,0 +1,966 @@
+{
+ "cases": [
+  {
+   "expected": 0.0,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 0 -3"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 0 0"
+  },
+  {
+   "expected": 2.853688273502142,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 0 3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call -90 -3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call -90 0"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call -90 3"
+  },
+  {
+   "expected": 2.161571845599026,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 90 -3"
+  },
+  {
+   "expected": 2.161571845599026,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 90 0"
+  },
+  {
+   "expected": 3.089447122361907,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 110 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 110 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 0
+   },
+   "name": "Down&In Call 110 3"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 0 -3"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 0 0"
+  },
+  {
+   "expected": 2.853688273502142,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 0 3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put -90 -3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put -90 0"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put -90 3"
+  },
+  {
+   "expected": 10.526329605773038,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 90 -3"
+  },
+  {
+   "expected": 10.526329605773038,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 90 0"
+  },
+  {
+   "expected": 11.454204882535919,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 110 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 110 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 0
+   },
+   "name": "Down&In Put 110 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 0 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 0 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 0 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call -90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call -90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call -90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 90 3"
+  },
+  {
+   "expected": 8.933550678695262,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 110 -3"
+  },
+  {
+   "expected": 8.933550678695262,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 110 0"
+  },
+  {
+   "expected": 9.784852830756805,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 1
+   },
+   "name": "Up&In Call 110 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 0 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 0 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 0 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put -90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put -90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put -90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 90 3"
+  },
+  {
+   "expected": 3.9394600391266437,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 110 -3"
+  },
+  {
+   "expected": 3.9394600391266437,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 110 0"
+  },
+  {
+   "expected": 4.790762191188186,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 1
+   },
+   "name": "Up&In Put 110 3"
+  },
+  {
+   "expected": 8.941175726631442,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 0 -3"
+  },
+  {
+   "expected": 8.941175726631442,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 0 0"
+  },
+  {
+   "expected": 8.941175726631442,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 0 3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call -90 -3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call -90 0"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call -90 3"
+  },
+  {
+   "expected": 6.779603881032417,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 90 -3"
+  },
+  {
+   "expected": 6.779603881032417,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 90 0"
+  },
+  {
+   "expected": 8.776224523969363,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 110 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 110 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 2
+   },
+   "name": "Down&Out Call 110 3"
+  },
+  {
+   "expected": 10.80039796853086,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 0 -3"
+  },
+  {
+   "expected": 10.80039796853086,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 0 0"
+  },
+  {
+   "expected": 10.80039796853086,
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 0 3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put -90 -3"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put -90 0"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put -90 3"
+  },
+  {
+   "expected": 0.27406836275782176,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 90 -3"
+  },
+  {
+   "expected": 0.27406836275782176,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 90 0"
+  },
+  {
+   "expected": 2.270689005694769,
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 110 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 110 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 2
+   },
+   "name": "Down&Out Put 110 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 0 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 0 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 0 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call -90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call -90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call -90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 90 3"
+  },
+  {
+   "expected": 0.007625047936180351,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 110 -3"
+  },
+  {
+   "expected": 0.007625047936180351,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 110 0"
+  },
+  {
+   "expected": 2.0859417352459713,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": 1,
+    "type": 3
+   },
+   "name": "Up&Out Call 110 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 0 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 0 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 0.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 0 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put -90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put -90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": -90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put -90 3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 90 -3"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 90 0"
+  },
+  {
+   "expected": "barrier touched",
+   "inputs": {
+    "barrier": 90.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 90 3"
+  },
+  {
+   "expected": 6.860937929404216,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": -3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 110 -3"
+  },
+  {
+   "expected": 6.860937929404216,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 0.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 110 0"
+  },
+  {
+   "expected": 8.939254616714006,
+   "inputs": {
+    "barrier": 110.0,
+    "rebate": 3.0,
+    "side": -1,
+    "type": 3
+   },
+   "name": "Up&Out Put 110 3"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/barrier/barrier_levels"
+}

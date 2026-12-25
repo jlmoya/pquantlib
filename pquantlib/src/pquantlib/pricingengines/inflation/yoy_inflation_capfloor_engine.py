@@ -24,6 +24,7 @@ from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloorResults,
     YoYInflationCapFloorType,
 )
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -71,9 +72,9 @@ class YoYInflationCapFloorEngine(
         self._index: YoYInflationIndex = index
         self._volatility: YoYOptionletVolatilitySurface | None = volatility
         self._nominal_term_structure: YieldTermStructureProtocol = nominal_term_structure
-        # # C++ parity: registerWith(index/volatility/nominalTermStructure).
-        # # PQuantLib's Engine base doesn't auto-register; concrete callers
-        # # may explicitly set up observer wiring if needed.
+        observe(self, index)
+        observe(self, volatility)
+        observe(self, nominal_term_structure)
 
     # --- inspectors ----------------------------------------------------
 
@@ -81,7 +82,7 @@ class YoYInflationCapFloorEngine(
         return self._index
 
     def volatility(self) -> YoYOptionletVolatilitySurface:
-        qassert.require(self._volatility is not None, "volatility surface not set")
+        qassert.require(self._volatility is not None, "empty Handle cannot be dereferenced")
         assert self._volatility is not None
         return self._volatility
 
@@ -94,7 +95,9 @@ class YoYInflationCapFloorEngine(
         # C++ parity: YoYInflationCapFloorEngine::setVolatility
         # (inflationcapfloorengines.cpp:41-48).
         """
+        stop_observing(self, self._volatility)
         self._volatility = vol
+        observe(self, vol)
         self.update()
 
     # --- engine --------------------------------------------------------
@@ -105,12 +108,6 @@ class YoYInflationCapFloorEngine(
         args = self._arguments
         results = self._results
         results.reset()
-        qassert.require(
-            self._volatility is not None,
-            "YoY cap/floor engine: volatility surface not set",
-        )
-        assert self._volatility is not None
-
         n = len(args.start_dates)
         values: list[float] = [0.0] * n
         std_devs: list[float] = [0.0] * n
@@ -119,16 +116,8 @@ class YoYInflationCapFloorEngine(
         cap_type = args.type
         ref_date = self._nominal_term_structure.reference_date()
 
-        # YoY-rate forecast curve sits on the index handle.
-        yoy_ts_obj = self._index.yoy_inflation_term_structure()
-        qassert.require(
-            yoy_ts_obj is not None,
-            "YoY index needs a YoY-inflation term-structure for cap/floor pricing",
-        )
-        # The Protocol slot is typed object | None on the index; cast for
-        # the engine path (concrete types come from L7-B at merge).
-        yoy_ts = yoy_ts_obj
-        assert yoy_ts is not None
+        # The forecasts come from the curve of the index.
+        yoy_ts = self._index.yoy_inflation_term_structure()
 
         total_value = 0.0
         for i in range(n):
@@ -142,10 +131,12 @@ class YoYInflationCapFloorEngine(
                 args.nominals[i] * args.gearings[i] * df * args.accrual_times[i]
             )
 
-            # # C++ parity: forwards[i] = yoyTS->yoyRate(arguments_.fixingDates[i]);
+            qassert.require(yoy_ts is not None, "empty Handle cannot be dereferenced")
             forwards[i] = yoy_ts.yoy_rate(args.fixing_dates[i])  # type: ignore[attr-defined]
             forward = forwards[i]
 
+            qassert.require(self._volatility is not None, "empty Handle cannot be dereferenced")
+            assert self._volatility is not None
             fixing_date = args.fixing_dates[i]
             # # C++ parity: sqrtTime = sqrt(volatility->timeFromBase(fixingDate))
             # # but we use totalVariance() directly to get vol^2 * time.

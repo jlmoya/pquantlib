@@ -48,12 +48,12 @@ class CliquetOptionArguments(OptionArguments):
         super().validate()
         qassert.require(
             isinstance(self.payoff, PercentageStrikePayoff),
-            "wrong payoff type (expected PercentageStrikePayoff)",
+            "wrong payoff type",
         )
         assert isinstance(self.payoff, PercentageStrikePayoff)
         qassert.require(
             self.payoff.strike() > 0.0,
-            f"negative or zero moneyness given ({self.payoff.strike():g})",
+            "negative or zero moneyness given",
         )
         qassert.require(
             self.accrued_coupon is None or self.accrued_coupon >= 0.0,
@@ -108,7 +108,7 @@ class CliquetOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, CliquetOptionArguments),
-            "wrong argument type (expected CliquetOptionArguments)",
+            "wrong engine type",
         )
         assert isinstance(args, CliquetOptionArguments)
         args.reset_dates = list(self._reset_dates)

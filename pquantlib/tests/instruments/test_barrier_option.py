@@ -5,9 +5,6 @@
 
 from __future__ import annotations
 
-import pytest
-
-from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.barrier_option import (
     BarrierOption,
@@ -51,25 +48,3 @@ def test_barrier_option_setup_arguments_populates_fields() -> None:
     assert args.rebate == 3.0
     assert args.payoff is payoff
     assert args.exercise is exercise
-
-
-def test_barrier_arguments_validate_rejects_zero_barrier() -> None:
-    args = BarrierOptionArguments()
-    args.payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
-    args.exercise = EuropeanExercise(_expiry())
-    args.barrier_type = BarrierType.DownOut
-    args.barrier = 0.0
-    args.rebate = 0.0
-    with pytest.raises(LibraryException, match=r"barrier .* must be positive"):
-        args.validate()
-
-
-def test_barrier_arguments_validate_rejects_negative_rebate() -> None:
-    args = BarrierOptionArguments()
-    args.payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
-    args.exercise = EuropeanExercise(_expiry())
-    args.barrier_type = BarrierType.DownOut
-    args.barrier = 95.0
-    args.rebate = -1.0
-    with pytest.raises(LibraryException, match="negative rebate"):
-        args.validate()

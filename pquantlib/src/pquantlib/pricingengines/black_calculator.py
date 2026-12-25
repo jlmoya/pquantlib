@@ -15,13 +15,8 @@ AssetOrNothing / Gap). The Python port replaces the Visitor with
 ceremony. The same four payoffs are supported; unknown subtypes raise
 ``LibraryException``.
 
-Carve-outs:
-- ``vanna`` and ``volga`` are ported (matched against C++).
-- ``elasticityForward`` / ``gammaForward`` / ``strikeGamma`` are
-  ported.
-- The constructor that takes a ``(Option::Type, strike, ...)`` tuple
-  (no payoff object) is exposed as a ``from_type_strike`` classmethod
-  factory.
+The constructor that takes an option type and a strike instead of a payoff is
+the classmethod ``from_type_strike``.
 """
 
 from __future__ import annotations

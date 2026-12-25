@@ -41,6 +41,9 @@ class BarrierType(IntEnum):
     DownOut = 2
     UpOut = 3
 
+    def __str__(self) -> str:
+        return ("Down&In", "Up&In", "Down&Out", "Up&Out")[self]
+
 
 class BarrierOptionArguments(OptionArguments):
     """Engine arguments for barrier options.
@@ -56,21 +59,16 @@ class BarrierOptionArguments(OptionArguments):
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.barrier_type is not None, "no barrier type given")
-        qassert.require(self.barrier is not None, "no barrier value given")
+        qassert.require(self.barrier_type is not None, "unknown type")
+        qassert.require(self.barrier is not None, "no barrier given")
         qassert.require(self.rebate is not None, "no rebate given")
-        assert self.barrier is not None
-        assert self.rebate is not None
-        qassert.require(self.barrier > 0.0, f"barrier ({self.barrier:g}) must be positive")
-        qassert.require(self.rebate >= 0.0, f"negative rebate ({self.rebate:g}) not allowed")
 
 
 class BarrierOption(OneAssetOption):
     """Barrier option (one asset) with optional rebate.
 
     # C++ parity: ``BarrierOption(barrierType, barrier, rebate, payoff,
-    # exercise)``. The ``impliedVolatility`` helper is deferred (needs
-    # an FD engine for the inverse-solve).
+    # exercise)``.
     """
 
     def __init__(
@@ -99,7 +97,7 @@ class BarrierOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, BarrierOptionArguments),
-            "wrong argument type (expected BarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, BarrierOptionArguments)
         args.barrier_type = self._barrier_type

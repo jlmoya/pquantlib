@@ -94,7 +94,7 @@ def test_cpi_cap_floor_fixing_and_payment_dates() -> None:
 def test_cpi_cap_floor_lag_consistency_rejects_underflag() -> None:
     """observation_lag must be >= index availability lag (effectively flat)."""
     cal = TARGET()
-    with pytest.raises(Exception, match="observation lag"):
+    with pytest.raises(Exception, match="CPIcapfloor's observationLag must be at least"):
         CPICapFloor(
             type_=OptionType.Call,
             nominal=1.0,

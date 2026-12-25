@@ -26,10 +26,12 @@ Python port keeps the same lifecycle; ``set_pricing_engine``,
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from typing import Any
 
 from pquantlib import qassert
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngine,
     PricingEngineArguments,
@@ -56,6 +58,14 @@ class InstrumentResults(PricingEngineResults):
         self.error_estimate = None
         self.valuation_date = Date()
         self.additional_results = {}
+
+
+def deep_update_flows(flows: Iterable[object]) -> None:
+    """Tell each cash flow that its inputs may have changed: C++ calls their ``deepUpdate``."""
+    for flow in flows:
+        update = getattr(flow, "deep_update", None) or getattr(flow, "update", None)
+        if callable(update):
+            update()
 
 
 class Instrument(LazyObject, ABC):
@@ -85,6 +95,8 @@ class Instrument(LazyObject, ABC):
         self._error_estimate: float | None = None
         self._valuation_date: Date = Date()
         self._additional_results: dict[str, Any] = {}
+        # A new evaluation date asks for a new calculation (instrument.cpp:32).
+        ObservableSettings().register_with(self)
 
     # --- engine plumbing ---------------------------------------------------
 
@@ -151,9 +163,10 @@ class Instrument(LazyObject, ABC):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Subclass: copy product fields into the engine's argument carrier.
 
-        Default implementation is a no-op (matches C++ default that
-        only sets the base arguments shared across all instruments).
+        # C++ parity: ``Instrument::setupArguments`` refuses, an instrument
+        # that is priced by an engine has to say what the engine gets.
         """
+        qassert.fail("Instrument::setupArguments() not implemented")
 
     def fetch_results(self, results: PricingEngineResults) -> None:
         """Subclass: copy engine results into the instrument's cached fields.
@@ -164,8 +177,7 @@ class Instrument(LazyObject, ABC):
         """
         qassert.require(
             isinstance(results, InstrumentResults),
-            "no results returned from pricing engine "
-            "(expected InstrumentResults subclass)",
+            "no results returned from pricing engine",
         )
         assert isinstance(results, InstrumentResults)
         self._npv = results.value

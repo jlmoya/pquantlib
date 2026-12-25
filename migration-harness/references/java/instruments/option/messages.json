@@ -1,0 +1,327 @@
+{
+ "cases": [
+  {
+   "expected": "no payoff given",
+   "inputs": {},
+   "name": "barrier: nothing"
+  },
+  {
+   "expected": "unknown type",
+   "inputs": {},
+   "name": "barrier: no type"
+  },
+  {
+   "expected": "no barrier given",
+   "inputs": {},
+   "name": "barrier: no barrier"
+  },
+  {
+   "expected": "no rebate given",
+   "inputs": {},
+   "name": "barrier: no rebate"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "barrier: negative barrier and rebate"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "barrier: no height"
+  },
+  {
+   "expected": "unknown type",
+   "inputs": {},
+   "name": "two asset barrier: no type"
+  },
+  {
+   "expected": "no barrier given",
+   "inputs": {},
+   "name": "two asset barrier: no barrier"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "two asset barrier: negative barrier"
+  },
+  {
+   "expected": "no X2 given",
+   "inputs": {},
+   "name": "two asset correlation: no strike"
+  },
+  {
+   "expected": "unspecified average type",
+   "inputs": {},
+   "name": "discrete Asian: no type"
+  },
+  {
+   "expected": "unspecified average type",
+   "inputs": {},
+   "name": "continuous Asian: no type"
+  },
+  {
+   "expected": "wrong payoff type",
+   "inputs": {},
+   "name": "cliquet: other payoff"
+  },
+  {
+   "expected": "negative or zero moneyness given",
+   "inputs": {},
+   "name": "cliquet: negative moneyness"
+  },
+  {
+   "expected": "negative premium not allowed",
+   "inputs": {},
+   "name": "holder extensible: negative premium"
+  },
+  {
+   "expected": "negative premium not allowed",
+   "inputs": {},
+   "name": "holder extensible: free"
+  },
+  {
+   "expected": "no extending date given",
+   "inputs": {},
+   "name": "holder extensible: no date"
+  },
+  {
+   "expected": "extended date is earlier than or equal to first maturity date",
+   "inputs": {},
+   "name": "holder extensible: early date"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "holder extensible: same date"
+  },
+  {
+   "expected": "reset date in the past",
+   "inputs": {},
+   "name": "forward option: reset in the past"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "forward option: reset today"
+  },
+  {
+   "expected": "Instrument::setupArguments() not implemented",
+   "inputs": {},
+   "name": "engine: plain instrument"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: option"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: barrier"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: double barrier"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: two asset barrier"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: two asset correlation"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: basket"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: discrete Asian"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: continuous Asian"
+  },
+  {
+   "expected": "wrong engine type",
+   "inputs": {},
+   "name": "engine: cliquet"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: floating lookback"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: fixed lookback"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: partial floating lookback"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: partial fixed lookback"
+  },
+  {
+   "expected": "wrong argument type",
+   "inputs": {},
+   "name": "engine: variance swap"
+  },
+  {
+   "expected": "no results returned from pricing engine",
+   "inputs": {},
+   "name": "results: none"
+  },
+  {
+   "expected": "no greeks returned from pricing engine",
+   "inputs": {},
+   "name": "results: no greeks"
+  },
+  {
+   "expected": "no more greeks returned from pricing engine",
+   "inputs": {},
+   "name": "results: no more greeks"
+  },
+  {
+   "expected": "NPV not provided",
+   "inputs": {},
+   "name": "results: no value"
+  },
+  {
+   "expected": "in-the-money cash probability not provided",
+   "inputs": {},
+   "name": "results: no cash probability"
+  },
+  {
+   "expected": "forward delta not provided",
+   "inputs": {},
+   "name": "results: no forward delta"
+  },
+  {
+   "expected": "theta per-day not provided",
+   "inputs": {},
+   "name": "results: no theta per day"
+  },
+  {
+   "expected": "strike sensitivity not provided",
+   "inputs": {},
+   "name": "results: no strike sensitivity"
+  },
+  {
+   "expected": "elasticity not provided",
+   "inputs": {},
+   "name": "results: no elasticity"
+  },
+  {
+   "expected": "vega bucket not provided",
+   "inputs": {},
+   "name": "results: unknown tag"
+  },
+  {
+   "expected": "dummy payoff given",
+   "inputs": {},
+   "name": "payoff: null"
+  },
+  {
+   "expected": "floating payoff not handled",
+   "inputs": {},
+   "name": "payoff: floating"
+  },
+  {
+   "expected": "payoff is only defined for two underlyings",
+   "inputs": {},
+   "name": "payoff: spread of three"
+  },
+  {
+   "expected": "strike (-1.5) must be positive",
+   "inputs": {},
+   "name": "payoff: superfund strike"
+  },
+  {
+   "expected": "second strike (1.25) must be higher than first strike (1.5)",
+   "inputs": {},
+   "name": "payoff: superfund strikes"
+  },
+  {
+   "expected": "second strike (1.25) must be higher than first strike (1.5)",
+   "inputs": {},
+   "name": "payoff: supershare strikes"
+  },
+  {
+   "expected": 35.0,
+   "inputs": {},
+   "name": "average of longer prices"
+  },
+  {
+   "expected": 77.94000000000001,
+   "inputs": {},
+   "name": "average of five"
+  },
+  {
+   "expected": 86.46000000000001,
+   "inputs": {},
+   "name": "equal average of five"
+  },
+  {
+   "expected": {
+    "accumulator": 200.39999999999998,
+    "dates": [
+     42313,
+     42263,
+     42273
+    ],
+    "past": 2
+   },
+   "inputs": {},
+   "name": "past fixings: arithmetic"
+  },
+  {
+   "expected": {
+    "accumulator": 10039.23,
+    "dates": [
+     42313,
+     42263,
+     42273
+    ],
+    "past": 2
+   },
+   "inputs": {},
+   "name": "past fixings: geometric"
+  },
+  {
+   "expected": "Not enough past fixings have been provided for the required historical fixing dates",
+   "inputs": {},
+   "name": "past fixings: too few"
+  },
+  {
+   "expected": "earliest > latest exercise date",
+   "inputs": {},
+   "name": "exercise: American"
+  },
+  {
+   "expected": "no exercise date given",
+   "inputs": {},
+   "name": "exercise: Bermudan"
+  },
+  {
+   "expected": "no exercise date given",
+   "inputs": {},
+   "name": "exercise: empty"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/option_messages"
+}

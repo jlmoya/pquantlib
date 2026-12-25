@@ -30,9 +30,7 @@ Concrete payoffs:
 * ``PercentageStrikePayoff(option_type, moneyness)`` — payoff =
   ``price * max(1 - moneyness, 0)`` (Call) used by cliquet ratchet
   options; moneyness expresses strike as a percentage of forward.
-
-C++ ``NullPayoff`` is deferred (rarely used in vanilla path, expanded
-in later phases).
+* ``NullPayoff()`` — a placeholder without any value.
 """
 
 from __future__ import annotations
@@ -333,7 +331,7 @@ class NullPayoff(Payoff):
         return self.name()
 
     def __call__(self, price: float) -> float:
-        qassert.require(False, "null payoff cannot be evaluated")
+        qassert.require(False, "dummy payoff given")
         return 0.0  # unreachable
 
 

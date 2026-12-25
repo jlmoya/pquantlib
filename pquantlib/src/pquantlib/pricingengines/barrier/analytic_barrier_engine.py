@@ -154,7 +154,7 @@ class AnalyticBarrierEngine(
     def _term_B(self, phi: float) -> float:  # noqa: N802
         """B(phi) — vanilla-like term with barrier as strike."""
         sd = self._std_deviation()
-        x2 = ieee.divide(ieee.log(self._underlying() / self._barrier()), sd) + self._mu_sigma()
+        x2 = ieee.divide(ieee.log(ieee.divide(self._underlying(), self._barrier())), sd) + self._mu_sigma()
         n1 = _PHI(phi * x2)
         n2 = _PHI(phi * (x2 - sd))
         return phi * (
@@ -205,7 +205,7 @@ class AnalyticBarrierEngine(
             return 0.0
         sd = self._std_deviation()
         pow_hs0 = ieee.power(self._barrier() / self._underlying(), 2.0 * self._mu())
-        x2 = ieee.divide(ieee.log(self._underlying() / self._barrier()), sd) + self._mu_sigma()
+        x2 = ieee.divide(ieee.log(ieee.divide(self._underlying(), self._barrier())), sd) + self._mu_sigma()
         y2 = ieee.divide(ieee.log(self._barrier() / self._underlying()), sd) + self._mu_sigma()
         n1 = _PHI(eta * (x2 - sd))
         n2 = _PHI(eta * (y2 - sd))

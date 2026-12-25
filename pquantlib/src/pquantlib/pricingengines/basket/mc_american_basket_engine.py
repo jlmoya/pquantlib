@@ -33,10 +33,6 @@ here; the same calibration-then-pricing sequence is reproduced below over
 ``MultiPath``, including the 2048-sample calibration default and the
 calibration seed C++ *actually* uses (see
 ``_NULL_SIZE_AS_CALIBRATION_SEED`` — it is not ``seed + 1768237423``).
-
-Unlike PQuantLib's one-asset LSM engine, this one writes
-``additional_results["exerciseProbability"]``, as C++ does
-(mclongstaffschwartzengine.hpp:204-205).
 """
 
 from __future__ import annotations
@@ -50,12 +46,10 @@ from pquantlib import qassert
 from pquantlib.exercise import EarlyExercise
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
 from pquantlib.math.array import Array
+from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.methods.montecarlo.early_exercise_path_pricer import (
     EarlyExercisePathPricer,
-)
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
-    make_pseudo_random_rsg,
 )
 from pquantlib.methods.montecarlo.longstaff_schwartz_path_pricer import (
     LongstaffSchwartzPathPricer,
@@ -71,6 +65,7 @@ from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import Payoff, StrikedTypePayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.mc_simulation import McSimulation
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -228,6 +223,7 @@ class MCAmericanBasketEngine(
         brownian_bridge_calibration: bool | None = None,
         antithetic_variate_calibration: bool | None = None,
         seed_calibration: int | None = None,
+        rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, OptionArguments(), BasketOptionResults()
@@ -262,6 +258,7 @@ class MCAmericanBasketEngine(
         self._required_tolerance: float | None = required_tolerance
         self._max_samples: int | None = max_samples
         self._seed: int = seed
+        self._rng_traits: RngTraits = rng_traits
         self._calibration_samples: int = (
             _DEFAULT_CALIBRATION_SAMPLES
             if calibration_samples is None
@@ -325,7 +322,7 @@ class MCAmericanBasketEngine(
         self._results.additional_results["exerciseProbability"] = (
             self._cached_lsm_pricer.exercise_probability()
         )
-        if self._mc_model.sample_accumulator().samples() > 1:
+        if self._rng_traits.allows_error_estimate:
             self._results.error_estimate = (
                 self._mc_model.sample_accumulator().error_estimate()
             )
@@ -417,7 +414,7 @@ class MCAmericanBasketEngine(
         self, seed: int, grid: TimeGrid, brownian_bridge: bool
     ) -> MultiPathGenerator:
         dimensions = self._processes.factors()
-        gsg = make_pseudo_random_rsg(dimensions * (len(grid) - 1), seed)
+        gsg = self._rng_traits.make_sequence_generator(dimensions * (len(grid) - 1), seed)
         return MultiPathGenerator(
             self._processes, grid, gsg, brownian_bridge=brownian_bridge
         )
@@ -441,6 +438,7 @@ class MakeMCAmericanBasketEngine:
         "_polynomial_order",
         "_polynomial_type",
         "_process",
+        "_rng_traits",
         "_samples",
         "_seed",
         "_steps",
@@ -448,8 +446,11 @@ class MakeMCAmericanBasketEngine:
         "_tolerance",
     )
 
-    def __init__(self, process: StochasticProcessArray) -> None:
+    def __init__(
+        self, process: StochasticProcessArray, rng_traits: RngTraits = PseudoRandom
+    ) -> None:
         self._process: StochasticProcessArray = process
+        self._rng_traits: RngTraits = rng_traits
         self._brownian_bridge: bool = False
         self._antithetic: bool = False
         self._steps: int | None = None
@@ -485,6 +486,10 @@ class MakeMCAmericanBasketEngine:
 
     def with_absolute_tolerance(self, tolerance: float) -> Self:
         qassert.require(self._samples is None, "number of samples already set")
+        qassert.require(
+            self._rng_traits.allows_error_estimate,
+            "chosen random generator policy does not allow an error estimate",
+        )
         self._tolerance = tolerance
         return self
 
@@ -528,6 +533,7 @@ class MakeMCAmericanBasketEngine:
             required_tolerance=self._tolerance,
             max_samples=self._max_samples,
             seed=self._seed,
+            rng_traits=self._rng_traits,
             calibration_samples=self._calibration_samples,
             polynomial_order=self._polynomial_order,
             polynomial_type=self._polynomial_type,

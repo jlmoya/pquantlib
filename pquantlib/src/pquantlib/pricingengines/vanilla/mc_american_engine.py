@@ -24,7 +24,6 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EarlyExercise, EuropeanExercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
@@ -41,7 +40,7 @@ from pquantlib.methods.montecarlo.lsm_basis_system import (
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.option import OptionArguments
-from pquantlib.payoffs import Payoff, PlainVanillaPayoff, StrikedTypePayoff
+from pquantlib.payoffs import Payoff, StrikedTypePayoff
 from pquantlib.pricingengines.mc_longstaff_schwartz_engine import (
     MCLongstaffSchwartzEngine,
 )
@@ -66,10 +65,8 @@ class AmericanPathPricer(EarlyExercisePathPricer[Path, float]):
     exercise value at any time is ``payoff(path[t] * scaling)`` (the
     rescaling factor improves numerical stability of the regression).
 
-    The C++ constructor restricts ``polynomialType`` to
-    ``Monomial / Laguerre / Hermite / Hyperbolic / Chebyshev2nd`` —
-    we mirror this check and additionally guard against the four C++
-    types not yet ported (Hyperbolic / Legendre / Chebyshev).
+    The constructor takes the polynomials ``Monomial``, ``Laguerre``,
+    ``Hermite``, ``Hyperbolic`` and ``Chebyshev2nd`` only, as in C++.
     """
 
     __slots__ = ("_basis", "_payoff", "_scaling")
@@ -325,11 +322,6 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine):
         exercise = self._arguments.exercise
         qassert.require(exercise is not None, "no exercise given")
         assert exercise is not None
-        if not isinstance(payoff, PlainVanillaPayoff):
-            raise LibraryException(
-                "control variate requires a PlainVanillaPayoff (AnalyticEuropeanEngine "
-                "doesn't accept binary / asset-or-nothing payoffs)"
-            )
 
         european_arguments = OptionArguments()
         european_arguments.payoff = payoff
@@ -347,10 +339,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine):
         control_engine.calculate()
         results = control_engine.get_results()
         assert isinstance(results, OneAssetOptionResults)
-        value = results.value
-        if value is None:
-            raise LibraryException("control engine did not produce a value")
-        return value
+        return results.value
 
 
 class MakeMCAmericanEngine:

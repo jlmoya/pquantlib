@@ -66,7 +66,7 @@ class TreeSwaptionEngine(LatticeShortRateModelEngine[SwaptionArguments, Swaption
             if isinstance(model, TermStructureConsistentModelLike)
             else self._term_structure
         )
-        qassert.require(ts is not None, "no term structure given")
+        qassert.require(ts is not None, "empty Handle cannot be dereferenced")
         assert ts is not None
         ref_date = ts.reference_date()
         dc = ts.day_counter()

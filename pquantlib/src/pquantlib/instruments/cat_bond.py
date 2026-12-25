@@ -17,8 +17,9 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.ibor_leg import ibor_leg
+from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.instruments.bond import Bond, BondArguments, BondResults
+from pquantlib.patterns.observer import observe
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -37,6 +38,14 @@ if TYPE_CHECKING:
     from pquantlib.time.calendar import Calendar
 
 _NULL_DATE: Date = Date()
+
+
+_RULES_WITHOUT_STUB = (
+    DateGeneration.Zero,
+    DateGeneration.ThirdWednesday,
+    DateGeneration.Twentieth,
+    DateGeneration.TwentiethIMM,
+)
 
 
 class CatBondArguments(BondArguments):
@@ -149,43 +158,29 @@ class FloatingCatBond(CatBond):
         redemption: float = 100.0,
         issue_date: Date | None = None,
     ) -> None:
-        del caps, floors  # accepted for parity; ignored by the ibor_leg builder.
         CatBond.__init__(self, settlement_days, schedule.calendar, issue_date, notional_risk)
         self._maturity_date = schedule.end_date
 
-        self._cashflows = list(
-            ibor_leg(
-                schedule,
-                ibor_index,
-                nominals=[face_amount],
-                payment_day_counter=accrual_day_counter,
-                payment_adjustment=payment_convention,
-                fixing_days=fixing_days,
-                gearings=gearings,
-                spreads=spreads,
-                in_arrears=in_arrears,
-            )
+        leg = (
+            IborLeg(schedule, ibor_index)
+            .with_notionals(face_amount)
+            .with_payment_day_counter(accrual_day_counter)
+            .with_payment_adjustment(payment_convention)
+            .with_gearings(gearings)
+            .with_spreads(spreads)
+            .with_caps(caps or ())
+            .with_floors(floors or ())
+            .in_arrears(in_arrears)
         )
-        # The C++ ``IborLeg`` attaches a default ``BlackIborCouponPricer``
-        # internally; PQuantLib's ``ibor_leg`` builder leaves the pricer to
-        # the caller, so we attach the standard IBOR pricer here to mirror
-        # the C++ FloatingCatBond's ready-to-price coupons.
-        from pquantlib.cashflows.coupon_pricer import (  # noqa: PLC0415
-            BlackIborCouponPricer,
-            set_coupon_pricer,
-        )
-
-        set_coupon_pricer(self._cashflows, BlackIborCouponPricer())
+        if fixing_days is not None:
+            leg = leg.with_fixing_days(fixing_days)
+        self._cashflows = leg.build()
         self._add_redemptions_to_cashflows([redemption])
 
         qassert.require(len(self._cashflows) > 0, "bond with no cashflows!")
         qassert.require(len(self._redemptions) == 1, "multiple redemptions created")
 
-        reg = getattr(ibor_index, "register_with", None)
-        if callable(reg):
-            reg(self)
-        for cf in self._cashflows:
-            cf.register_with(self)
+        observe(self, ibor_index)
 
     @classmethod
     def from_dates(
@@ -204,6 +199,8 @@ class FloatingCatBond(CatBond):
         fixing_days: int | None = None,
         gearings: float | Sequence[float] = 1.0,
         spreads: float | Sequence[float] = 0.0,
+        caps: Sequence[float] | None = None,
+        floors: Sequence[float] | None = None,
         in_arrears: bool = False,
         redemption: float = 100.0,
         issue_date: Date | None = None,
@@ -220,8 +217,10 @@ class FloatingCatBond(CatBond):
             first_date, next_to_last = _NULL_DATE, stub
         elif rule == DateGeneration.Forward:
             first_date, next_to_last = stub, _NULL_DATE
+        elif rule in _RULES_WITHOUT_STUB:
+            qassert.fail(f"stub date ({stub}) not allowed with {rule.name} DateGeneration::Rule")
         else:
-            qassert.fail(f"stub date not allowed with {rule} DateGeneration.Rule")
+            qassert.fail(f"unknown DateGeneration::Rule ({int(rule)})")
 
         schedule = Schedule.from_rule(
             start_date,
@@ -246,8 +245,8 @@ class FloatingCatBond(CatBond):
             fixing_days,
             gearings,
             spreads,
-            None,
-            None,
+            caps,
+            floors,
             in_arrears,
             redemption,
             issue_date,

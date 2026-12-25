@@ -1,0 +1,2407 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": "nominal1 size (2) does not match schedule1 size (5)"
+   },
+   "inputs": {},
+   "name": "float/size/nominal1"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size (4) does not match schedule2 size (4)"
+   },
+   "inputs": {},
+   "name": "float/size/nominal2"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size (4) does not match gearing1 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/gearing1"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size (2) does not match gearing2 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/gearing2"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size (4) does not match cappedRate1 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/capped rate1"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size (2) does not match cappedRate2 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/capped rate2"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size (4) does not match flooredRate1 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/floored rate1"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size (2) does not match flooredRate2 size (1)"
+   },
+   "inputs": {},
+   "name": "float/size/floored rate2"
+  },
+  {
+   "expected": {
+    "error": "too many spreads (4), only 2 required"
+   },
+   "inputs": {},
+   "name": "float/size/too many spreads"
+  },
+  {
+   "expected": {
+    "error": "cappedRate 1 must be null for all or none entry (1st is 0.05)"
+   },
+   "inputs": {},
+   "name": "float/null/capped rate1/first"
+  },
+  {
+   "expected": {
+    "error": "cappedRate1 must be null for all or none entry (3th is 0.05)"
+   },
+   "inputs": {},
+   "name": "float/null/capped rate1/later"
+  },
+  {
+   "expected": {
+    "error": "cappedRate2 must be null for all or none entry (1st is 0.04)"
+   },
+   "inputs": {},
+   "name": "float/null/capped rate2/first"
+  },
+  {
+   "expected": {
+    "error": "cappedRate2 must be null for all or none entry (2th is 0.0425)"
+   },
+   "inputs": {},
+   "name": "float/null/capped rate2/later"
+  },
+  {
+   "expected": {
+    "error": "flooredRate 1 must be null for all or none entry (1st is 0.05)"
+   },
+   "inputs": {},
+   "name": "float/null/floored rate1/first"
+  },
+  {
+   "expected": {
+    "error": "flooredRate1 must be null for all or none entry (3th is 0.05)"
+   },
+   "inputs": {},
+   "name": "float/null/floored rate1/later"
+  },
+  {
+   "expected": {
+    "error": "flooredRate2 must be null for all or none entry (1st is 0.04)"
+   },
+   "inputs": {},
+   "name": "float/null/floored rate2/first"
+  },
+  {
+   "expected": {
+    "error": "flooredRate2 must be null for all or none entry (2th is 0.0425)"
+   },
+   "inputs": {},
+   "name": "float/null/floored rate2/later"
+  },
+  {
+   "expected": {
+    "error": "index1 must be ibor or cms or cms spread"
+   },
+   "inputs": {},
+   "name": "float/index1"
+  },
+  {
+   "expected": {
+    "error": "index2 must be ibor or cms"
+   },
+   "inputs": {},
+   "name": "float/index2"
+  },
+  {
+   "expected": {
+    "error": "index1 must be ibor or cms or cms spread"
+   },
+   "inputs": {},
+   "name": "float/no index1"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     0.05055555555555589,
+     0.05138888888888923,
+     0.05055555555555589,
+     0.05055555555555589
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     4.671832354510603,
+     4.633049124251823
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/ibor/plain"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555,
+     0.0
+    ],
+    "leg1_capped_rates": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null",
+     100.0
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     1.0
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001,
+     0.0
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028,
+     0.0
+    ],
+    "leg2_capped_rates": [
+     0.06,
+     0.06,
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null",
+     80.0
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.01,
+     0.01,
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0,
+     1.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false,
+     true
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002,
+     0.0
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/ibor/capped and exchanged"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null"
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.02,
+     0.02
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/ibor/floored"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null"
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms/plain"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555,
+     0.0
+    ],
+    "leg1_capped_rates": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null",
+     100.0
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     1.0
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001,
+     0.0
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028,
+     0.0
+    ],
+    "leg2_capped_rates": [
+     0.06,
+     0.06,
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null",
+     80.0
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.01,
+     0.01,
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0,
+     1.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false,
+     true
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002,
+     0.0
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms/capped and exchanged"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null"
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.02,
+     0.02
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms/floored"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null"
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms spread/plain"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555,
+     0.0
+    ],
+    "leg1_capped_rates": [
+     0.05,
+     0.05,
+     0.05,
+     0.05,
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null",
+     100.0
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     1.0
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001,
+     0.0
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028,
+     0.0
+    ],
+    "leg2_capped_rates": [
+     0.06,
+     0.06,
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null",
+     80.0
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.01,
+     0.01,
+     "null"
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0,
+     1.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false,
+     true
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002,
+     0.0
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms spread/capped and exchanged"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "leg1_floored_rates": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "leg1_gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.9972602739726028
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     "null",
+     "null"
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42628
+    ],
+    "leg2_floored_rates": [
+     0.02,
+     0.02
+    ],
+    "leg2_gearings": [
+     2.0,
+     2.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     false
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42632
+    ],
+    "leg2_spreads": [
+     -0.002,
+     -0.002
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0
+    ],
+    "type": -1
+   },
+   "inputs": {},
+   "name": "float/filled/cms spread/floored"
+  },
+  {
+   "expected": {
+    "capped_rate1": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "capped_rate2": [
+     0.06,
+     0.06
+    ],
+    "floored_rate1": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "floored_rate2": [
+     "null",
+     "null"
+    ],
+    "gearing1": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "gearing2": [
+     2.0,
+     2.0
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ],
+    "nominal2": [
+     80.0,
+     80.0,
+     80.0
+    ],
+    "spread1": [
+     0.001,
+     0.001,
+     0.001,
+     0.001
+    ],
+    "spread2": [
+     -0.002,
+     -0.002
+    ]
+   },
+   "inputs": {},
+   "name": "float/inspectors"
+  },
+  {
+   "expected": {
+    "leg1_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.0,
+     0.5055555555555555,
+     0.0,
+     0.5055555555555555,
+     0.0
+    ],
+    "leg1_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_coupons": [
+     1.5576904053202798,
+     0.1027777777777781,
+     20.0,
+     1.2064704251639347,
+     30.0,
+     0.7039650510170008,
+     50.0
+    ],
+    "leg1_fixing_dates": [
+     42263,
+     42445,
+     42445,
+     42628,
+     42628,
+     42810,
+     42810
+    ],
+    "leg1_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg1_gearings": [
+     1.0,
+     2.220446049250313e-16,
+     1.0,
+     0.9,
+     1.0,
+     0.8,
+     1.0
+    ],
+    "leg1_is_redemption_flow": [
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "leg1_pay_dates": [
+     42447,
+     42632,
+     42632,
+     42814,
+     42814,
+     42996,
+     42996
+    ],
+    "leg1_reset_dates": [
+     42265,
+     42447,
+     42447,
+     42632,
+     42632,
+     42814,
+     42814
+    ],
+    "leg1_spreads": [
+     0.001,
+     0.002,
+     0.0,
+     0.003,
+     0.0,
+     0.004,
+     0.0
+    ],
+    "leg2_accrual_times": [
+     1.0054794520547945,
+     0.0,
+     0.9972602739726028,
+     0.0
+    ],
+    "leg2_capped_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg2_coupons": [
+     5.193560322608235,
+     60.0,
+     2.7550310100229094,
+     60.0
+    ],
+    "leg2_fixing_dates": [
+     42263,
+     42263,
+     42628,
+     42628
+    ],
+    "leg2_floored_rates": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "leg2_gearings": [
+     1.1,
+     1.0,
+     1.2,
+     1.0
+    ],
+    "leg2_is_redemption_flow": [
+     false,
+     true,
+     false,
+     true
+    ],
+    "leg2_pay_dates": [
+     42632,
+     42632,
+     42996,
+     42996
+    ],
+    "leg2_reset_dates": [
+     42265,
+     42265,
+     42632,
+     42632
+    ],
+    "leg2_spreads": [
+     0.01,
+     0.0,
+     0.01,
+     0.0
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     80.0,
+     80.0,
+     50.0,
+     50.0
+    ],
+    "nominal2": [
+     120.0,
+     120.0,
+     60.0,
+     60.0
+    ],
+    "type": 1
+   },
+   "inputs": {},
+   "name": "float/steps/arguments"
+  },
+  {
+   "expected": {
+    "capped_rate1": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "capped_rate2": [
+     "null",
+     "null"
+    ],
+    "floored_rate1": [
+     "null",
+     "null",
+     "null",
+     "null"
+    ],
+    "floored_rate2": [
+     "null",
+     "null"
+    ],
+    "gearing1": [
+     1.0,
+     2.220446049250313e-16,
+     0.9,
+     0.8
+    ],
+    "gearing2": [
+     1.1,
+     1.2
+    ],
+    "nominal1": [
+     100.0,
+     100.0,
+     100.0,
+     80.0,
+     80.0,
+     50.0,
+     50.0
+    ],
+    "nominal2": [
+     120.0,
+     120.0,
+     60.0,
+     60.0
+    ],
+    "spread1": [
+     0.001,
+     0.002,
+     0.003,
+     0.004
+    ],
+    "spread2": [
+     0.01
+    ]
+   },
+   "inputs": {},
+   "name": "float/steps/inspectors"
+  },
+  {
+   "expected": [
+    21.29761152752411,
+    -100.34422756538822,
+    121.64183909291233,
+    0.13238241161261394,
+    -0.11283050669646709
+   ],
+   "inputs": {},
+   "name": "float/steps/values"
+  },
+  {
+   "expected": [
+    2,
+    4,
+    1,
+    0
+   ],
+   "inputs": {},
+   "name": "float/payment conventions"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "float/arguments/nothing wrong"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from resetDates1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 reset dates"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from fixingDates1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 fixing dates"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from payDates1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 pay dates"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from spreads1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 spreads"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from gearings1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 gearings"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from cappedRates1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 capped rates"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from flooredRates1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 floored rates"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from coupons1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 coupons"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from accrualTimes1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 accrual times"
+  },
+  {
+   "expected": {
+    "error": "nominal1 size is different from redemption1 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg1 is redemption flow"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from resetDates2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 reset dates"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from fixingDates2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 fixing dates"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from payDates2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 pay dates"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from spreads2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 spreads"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from gearings2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 gearings"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from cappedRates2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 capped rates"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from flooredRates2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 floored rates"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from coupons2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 coupons"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from accrualTimes2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 accrual times"
+  },
+  {
+   "expected": {
+    "error": "nominal2 size is different from redemption2 size"
+   },
+   "inputs": {},
+   "name": "float/arguments/leg2 is redemption flow"
+  },
+  {
+   "expected": {
+    "error": "index1 is null"
+   },
+   "inputs": {},
+   "name": "float/arguments/index1"
+  },
+  {
+   "expected": {
+    "error": "index2 is null"
+   },
+   "inputs": {},
+   "name": "float/arguments/index2"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "nonstandard/size/fixed rate"
+  },
+  {
+   "expected": {
+    "error": "Fixed nominal size (2) does not match fixed rate size (1)"
+   },
+   "inputs": {},
+   "name": "nonstandard/size/rates"
+  },
+  {
+   "expected": {
+    "error": "Fixed nominal size (1) does not match schedule size (3) - 1"
+   },
+   "inputs": {},
+   "name": "nonstandard/size/fixed nominal"
+  },
+  {
+   "expected": {
+    "error": "Floating nominal size (2) does not match schedule size (5) - 1"
+   },
+   "inputs": {},
+   "name": "nonstandard/size/floating nominal"
+  },
+  {
+   "expected": {
+    "error": "Floating nominal size (4) does not match spread size (0)"
+   },
+   "inputs": {},
+   "name": "nonstandard/size/spread"
+  },
+  {
+   "expected": {
+    "error": "Floating nominal size (4) does not match gearing size (1)"
+   },
+   "inputs": {},
+   "name": "nonstandard/size/gearing"
+  },
+  {
+   "expected": {
+    "fixed_coupons": [
+     2.0055555555555493,
+     2.6924999999999932
+    ],
+    "fixed_is_redemption_flow": [
+     false,
+     false
+    ],
+    "fixed_nominal": [
+     100.0,
+     90.0
+    ],
+    "fixed_pay_dates": [
+     42632,
+     42996
+    ],
+    "fixed_rate": [
+     0.02,
+     0.03
+    ],
+    "fixed_reset_dates": [
+     42265,
+     42632
+    ],
+    "floating_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.5055555555555555,
+     0.5055555555555555
+    ],
+    "floating_coupons": [
+     1.5071348497647241,
+     0.04881944444444477,
+     1.3117792283094265,
+     1.153768364506679
+    ],
+    "floating_fixing_dates": [
+     42263,
+     42445,
+     42628,
+     42810
+    ],
+    "floating_gearings": [
+     1.0,
+     2.220446049250313e-16,
+     0.9,
+     0.8
+    ],
+    "floating_is_redemption_flow": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "floating_nominal": [
+     100.0,
+     95.0,
+     90.0,
+     85.0
+    ],
+    "floating_pay_dates": [
+     42447,
+     42632,
+     42814,
+     42996
+    ],
+    "floating_reset_dates": [
+     42265,
+     42447,
+     42632,
+     42814
+    ],
+    "floating_spreads": [
+     0.0,
+     0.001,
+     0.002,
+     0.003
+    ],
+    "type": 1
+   },
+   "inputs": {},
+   "name": "nonstandard/filled/plain"
+  },
+  {
+   "expected": {
+    "fixed_coupons": [
+     2.0055555555555493,
+     10.0,
+     2.6924999999999932,
+     90.0
+    ],
+    "fixed_is_redemption_flow": [
+     false,
+     true,
+     false,
+     true
+    ],
+    "fixed_nominal": [
+     100.0,
+     100.0,
+     90.0,
+     90.0
+    ],
+    "fixed_pay_dates": [
+     42632,
+     42632,
+     42996,
+     42996
+    ],
+    "fixed_rate": [
+     0.02,
+     0.0,
+     0.03,
+     0.0
+    ],
+    "fixed_reset_dates": [
+     42265,
+     42265,
+     42632,
+     42632
+    ],
+    "floating_accrual_times": [
+     0.5055555555555555,
+     0.5138888888888888,
+     0.0,
+     0.5055555555555555,
+     0.0,
+     0.5055555555555555,
+     0.0
+    ],
+    "floating_coupons": [
+     1.5071348497647241,
+     0.05138888888888923,
+     10.0,
+     1.3117792283094265,
+     5.0,
+     1.153768364506679,
+     85.0
+    ],
+    "floating_fixing_dates": [
+     42263,
+     42445,
+     42445,
+     42628,
+     42628,
+     42810,
+     42810
+    ],
+    "floating_gearings": [
+     1.0,
+     2.220446049250313e-16,
+     1.0,
+     0.9,
+     1.0,
+     0.8,
+     1.0
+    ],
+    "floating_is_redemption_flow": [
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "floating_nominal": [
+     100.0,
+     100.0,
+     100.0,
+     90.0,
+     90.0,
+     85.0,
+     85.0
+    ],
+    "floating_pay_dates": [
+     42447,
+     42632,
+     42632,
+     42814,
+     42814,
+     42996,
+     42996
+    ],
+    "floating_reset_dates": [
+     42265,
+     42447,
+     42447,
+     42632,
+     42632,
+     42814,
+     42814
+    ],
+    "floating_spreads": [
+     0.0,
+     0.001,
+     0.0,
+     0.002,
+     0.0,
+     0.003,
+     0.0
+    ],
+    "type": 1
+   },
+   "inputs": {},
+   "name": "nonstandard/filled/exchanged"
+  },
+  {
+   "expected": [
+    0.20780467817949955,
+    -98.91989502600754,
+    99.12769970418704,
+    -0.018178466121379667,
+    0.018359557777154888
+   ],
+   "inputs": {},
+   "name": "nonstandard/values"
+  },
+  {
+   "expected": {
+    "error": "spread is a vector, use spreads inspector instead"
+   },
+   "inputs": {},
+   "name": "nonstandard/spread of many"
+  },
+  {
+   "expected": {
+    "error": "gearing is a vector, use gearings inspector instead"
+   },
+   "inputs": {},
+   "name": "nonstandard/gearing of many"
+  },
+  {
+   "expected": {
+    "gearing": 2.220446049250313e-16,
+    "gearings": [
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16,
+     2.220446049250313e-16
+    ],
+    "payment convention": 1,
+    "spread": 0.003,
+    "spreads": [
+     0.003,
+     0.003,
+     0.003,
+     0.003
+    ]
+   },
+   "inputs": {},
+   "name": "nonstandard/one spread"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "nonstandard/arguments/nothing wrong"
+  },
+  {
+   "expected": {
+    "error": "number of fixed leg nominals plus redemption flows different from number of payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/fixed nominal"
+  },
+  {
+   "expected": {
+    "error": "number of fixed rates plus redemption flows different from number of payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/fixed rate"
+  },
+  {
+   "expected": {
+    "error": "number of float leg nominals different from number of payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating nominal"
+  },
+  {
+   "expected": {
+    "error": "number of fixed start dates different from number of fixed payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/fixed reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of fixed payment dates different from number of fixed coupon amounts"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/fixed coupons"
+  },
+  {
+   "expected": {
+    "error": "number of floating start dates different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of floating fixing dates different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating fixing dates"
+  },
+  {
+   "expected": {
+    "error": "number of floating accrual Times different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating accrual times"
+  },
+  {
+   "expected": {
+    "error": "number of floating spreads different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating spreads"
+  },
+  {
+   "expected": {
+    "error": "number of floating payment dates different from number of floating coupon amounts"
+   },
+   "inputs": {},
+   "name": "nonstandard/arguments/floating coupons"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "nonstandard/arguments/floating gearings"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "nonstandard/arguments/ibor index"
+  },
+  {
+   "expected": {
+    "arguments": {
+     "fixed_coupons": [
+      1.2534722222222183,
+      1.2465277777777728
+     ],
+     "fixed_is_redemption_flow": [
+      false,
+      false
+     ],
+     "fixed_nominal": [
+      50.0,
+      50.0
+     ],
+     "fixed_pay_dates": [
+      42632,
+      42996
+     ],
+     "fixed_rate": [
+      0.025,
+      0.025
+     ],
+     "fixed_reset_dates": [
+      42265,
+      42632
+     ],
+     "floating_accrual_times": [
+      0.5055555555555555,
+      0.5138888888888888,
+      0.5055555555555555,
+      0.5055555555555555
+     ],
+     "floating_coupons": [
+      0.8546785359934732,
+      0.8688613239493141,
+      0.8546785359934732,
+      0.8546785359934732
+     ],
+     "floating_fixing_dates": [
+      42263,
+      42445,
+      42628,
+      42810
+     ],
+     "floating_gearings": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "floating_is_redemption_flow": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "floating_nominal": [
+      50.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "floating_pay_dates": [
+      42447,
+      42632,
+      42814,
+      42996
+     ],
+     "floating_reset_dates": [
+      42265,
+      42447,
+      42632,
+      42814
+     ],
+     "floating_spreads": [
+      0.004,
+      0.004,
+      0.004,
+      0.004
+     ],
+     "type": -1
+    },
+    "gearing": 1.0,
+    "payment convention": 2,
+    "spread": 0.004
+   },
+   "inputs": {},
+   "name": "nonstandard/from a vanilla swap"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swaption/float/argument type"
+  },
+  {
+   "expected": {
+    "error": "engine is not a basket generating engine"
+   },
+   "inputs": {},
+   "name": "swaption/float/engine"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swaption/float/arguments of the swap"
+  },
+  {
+   "expected": {
+    "error": "exercise not set"
+   },
+   "inputs": {},
+   "name": "swaption/float/no exercise"
+  },
+  {
+   "expected": {
+    "error": "underlying cms swap not set"
+   },
+   "inputs": {},
+   "name": "swaption/float/no swap"
+  },
+  {
+   "expected": {
+    "error": "invalid settlement method for physical settlement"
+   },
+   "inputs": {},
+   "name": "swaption/float/method"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/argument type"
+  },
+  {
+   "expected": {
+    "error": "engine is not a basket generating engine"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/engine"
+  },
+  {
+   "expected": {
+    "error": "argument types do not match"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/arguments of the swap"
+  },
+  {
+   "expected": {
+    "error": "exercise not set"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/no exercise"
+  },
+  {
+   "expected": {
+    "error": "underlying non standard swap not set"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/no swap"
+  },
+  {
+   "expected": {
+    "error": "invalid settlement method for cash settlement"
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/method"
+  },
+  {
+   "expected": {
+    "arguments": {
+     "fixed_coupons": [
+      1.2534722222222183,
+      1.2465277777777728
+     ],
+     "fixed_is_redemption_flow": [
+      false,
+      false
+     ],
+     "fixed_nominal": [
+      50.0,
+      50.0
+     ],
+     "fixed_pay_dates": [
+      42632,
+      42996
+     ],
+     "fixed_rate": [
+      0.025,
+      0.025
+     ],
+     "fixed_reset_dates": [
+      42265,
+      42632
+     ],
+     "floating_accrual_times": [
+      0.5055555555555555,
+      0.5138888888888888,
+      0.5055555555555555,
+      0.5055555555555555
+     ],
+     "floating_coupons": [
+      0.8546785359934732,
+      0.8688613239493141,
+      0.8546785359934732,
+      0.8546785359934732
+     ],
+     "floating_fixing_dates": [
+      42263,
+      42445,
+      42628,
+      42810
+     ],
+     "floating_gearings": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "floating_is_redemption_flow": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "floating_nominal": [
+      50.0,
+      50.0,
+      50.0,
+      50.0
+     ],
+     "floating_pay_dates": [
+      42447,
+      42632,
+      42814,
+      42996
+     ],
+     "floating_reset_dates": [
+      42265,
+      42447,
+      42632,
+      42814
+     ],
+     "floating_spreads": [
+      0.004,
+      0.004,
+      0.004,
+      0.004
+     ],
+     "type": -1
+    },
+    "exercise": [
+     42265
+    ],
+    "settlement method": 2,
+    "settlement type": 1
+   },
+   "inputs": {},
+   "name": "swaption/nonstandard/from a swaption"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swaption/standard/argument type"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swaption/standard/arguments of the swap"
+  },
+  {
+   "expected": {
+    "error": "invalid settlement method for physical settlement"
+   },
+   "inputs": {},
+   "name": "swaption/standard/method"
+  },
+  {
+   "expected": "Delivery, Cash, PhysicalOTC, PhysicalCleared, CollateralizedCashPrice, ParYieldCurve",
+   "inputs": {},
+   "name": "swaption/settlement"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/exotic_swaps"
+}

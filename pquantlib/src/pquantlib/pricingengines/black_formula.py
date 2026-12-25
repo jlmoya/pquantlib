@@ -108,7 +108,7 @@ def black_formula(
     qassert.require(
         result >= 0.0,
         f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
-        f"{strike:g} strike, {forward:g} forward",
+        f"{strike:g} strike , {forward:g} forward",
     )
     return result
 
@@ -669,7 +669,7 @@ def bachelier_black_formula(
     qassert.require(
         result >= 0.0,
         f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
-        f"{strike:g} strike, {forward:g} forward",
+        f"{strike:g} strike , {forward:g} forward",
     )
     return result
 

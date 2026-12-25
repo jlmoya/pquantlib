@@ -1,0 +1,1036 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 1180.1459973991548,
+     "amount": 1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 1180.1459973991548,
+     "amount": 1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 2081.6580101771083,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 2081.6580101771083,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 2081.6580101771083,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 2081.6580101771083,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 2081.6580101771083,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "index",
+    "ownCurve": true
+   },
+   "name": "index/long/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 1174.0830647252583,
+     "amount": 1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 1174.0830647252583,
+     "amount": 1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 2070.963611014974,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 2070.963611014974,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 2070.963611014974,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 2070.963611014974,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 2070.963611014974,
+     "amount": 2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "index",
+    "ownCurve": false
+   },
+   "name": "index/long/index"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -1180.1459973991548,
+     "amount": -1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -1180.1459973991548,
+     "amount": -1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -2081.6580101771083,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -2081.6580101771083,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -2081.6580101771083,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -2081.6580101771083,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -2081.6580101771083,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "index",
+    "ownCurve": true
+   },
+   "name": "index/short/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -1174.0830647252583,
+     "amount": -1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -1174.0830647252583,
+     "amount": -1192.365950877846,
+     "fixingDate": 46343,
+     "forwardRate": 0.02970119450080604,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -2070.963611014974,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -2070.963611014974,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -2070.963611014974,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -2070.963611014974,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -2070.963611014974,
+     "amount": -2103.2127704347117,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0333,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "index",
+    "ownCurve": false
+   },
+   "name": "index/short/index"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 1219.2788104139638,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "saturday",
+    "ownCurve": true
+   },
+   "name": "saturday/long/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 1213.0148351477337,
+     "amount": 1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "saturday",
+    "ownCurve": false
+   },
+   "name": "saturday/long/index"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -1219.2788104139638,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "saturday",
+    "ownCurve": true
+   },
+   "name": "saturday/short/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -1213.0148351477337,
+     "amount": -1231.9039689737085,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.029704861208320714,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "saturday",
+    "ownCurve": false
+   },
+   "name": "saturday/short/index"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 2519.9192099018355,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "may",
+    "ownCurve": true
+   },
+   "name": "may/long/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": 2506.973268851352,
+     "amount": 2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": true,
+    "maturity": "may",
+    "ownCurve": false
+   },
+   "name": "may/long/index"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -2519.9192099018355,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "may",
+    "ownCurve": true
+   },
+   "name": "may/short/own"
+  },
+  {
+   "expected": {
+    "46157/excluded": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46157/included": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/excluded": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46343/included": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/excluded": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46344/included": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46345/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46345/included": {
+     "NPV": -2506.973268851352,
+     "amount": -2546.0119946784002,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": false
+    },
+    "46346/excluded": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    },
+    "46346/included": {
+     "NPV": 0.0,
+     "fixingDate": 46343,
+     "forwardRate": 0.0298249726556571,
+     "isExpired": true
+    }
+   },
+   "inputs": {
+    "long": false,
+    "maturity": "may",
+    "ownCurve": false
+   },
+   "name": "may/short/index"
+  },
+  {
+   "expected": "error",
+   "inputs": {},
+   "name": "noNotional"
+  },
+  {
+   "expected": "error",
+   "inputs": {},
+   "name": "noPeriod"
+  },
+  {
+   "expected": {
+    "-1/excluded/-1": [
+     true,
+     true,
+     true
+    ],
+    "-1/excluded/0": [
+     true,
+     true,
+     true
+    ],
+    "-1/excluded/1": [
+     false,
+     false,
+     false
+    ],
+    "-1/included/-1": [
+     true,
+     true,
+     true
+    ],
+    "-1/included/0": [
+     false,
+     false,
+     false
+    ],
+    "-1/included/1": [
+     false,
+     false,
+     false
+    ],
+    "0/excluded/-1": [
+     true,
+     true,
+     true
+    ],
+    "0/excluded/0": [
+     true,
+     true,
+     true
+    ],
+    "0/excluded/1": [
+     false,
+     false,
+     false
+    ],
+    "0/included/-1": [
+     true,
+     true,
+     true
+    ],
+    "0/included/0": [
+     true,
+     true,
+     false
+    ],
+    "0/included/1": [
+     false,
+     false,
+     false
+    ],
+    "1/excluded/-1": [
+     true,
+     true,
+     true
+    ],
+    "1/excluded/0": [
+     false,
+     false,
+     true
+    ],
+    "1/excluded/1": [
+     false,
+     false,
+     false
+    ],
+    "1/included/-1": [
+     true,
+     true,
+     true
+    ],
+    "1/included/0": [
+     false,
+     false,
+     false
+    ],
+    "1/included/1": [
+     false,
+     false,
+     false
+    ]
+   },
+   "inputs": {},
+   "name": "events"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/forward_rate_agreement"
+}

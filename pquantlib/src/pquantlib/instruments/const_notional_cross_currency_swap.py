@@ -68,7 +68,7 @@ class ConstNotionalCrossCurrencySwapArguments(SwapArguments):
         super().validate()
         qassert.require(
             len(self.legs) == len(self.currencies),
-            "number of legs is not equal to number of currencies",
+            "Number of legs is not equal to number of currencies",
         )
 
 
@@ -157,13 +157,13 @@ class ConstNotionalCrossCurrencySwap(Swap):
         # const std::vector<bool>&, const std::vector<Currency>&)``.
         """
         qassert.require(
-            len(payer) == len(currencies),
-            f"size mismatch between payer ({len(payer)}) "
-            f"and currencies ({len(currencies)})",
-        )
-        qassert.require(
             len(legs) == len(payer),
             f"size mismatch between payer ({len(payer)}) and legs ({len(legs)})",
+        )
+        qassert.require(
+            len(payer) == len(currencies),
+            f"Size mismatch between payer ({len(payer)}) "
+            f"and currencies ({len(currencies)})",
         )
         s = cls(len(legs))
         s._legs = [list(leg) for leg in legs]
@@ -184,7 +184,7 @@ class ConstNotionalCrossCurrencySwap(Swap):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, ConstNotionalCrossCurrencySwapArguments),
-            "the arguments are not of type cross currency swap",
+            "The arguments are not of type cross currency swap",
         )
         assert isinstance(args, ConstNotionalCrossCurrencySwapArguments)
         args.currencies = list(self._currencies)
@@ -197,7 +197,7 @@ class ConstNotionalCrossCurrencySwap(Swap):
         super().fetch_results(results)
         qassert.require(
             isinstance(results, ConstNotionalCrossCurrencySwapResults),
-            "the results are not of type cross currency swap",
+            "The results are not of type cross currency swap",
         )
         assert isinstance(results, ConstNotionalCrossCurrencySwapResults)
         n = len(self._legs)
@@ -205,7 +205,7 @@ class ConstNotionalCrossCurrencySwap(Swap):
         if results.in_ccy_leg_npv:
             qassert.require(
                 len(results.in_ccy_leg_npv) == n,
-                "wrong number of in currency leg NPVs returned by engine",
+                "Wrong number of in currency leg NPVs returned by engine",
             )
             self._in_ccy_leg_npv = list(results.in_ccy_leg_npv)
         else:
@@ -214,7 +214,7 @@ class ConstNotionalCrossCurrencySwap(Swap):
         if results.in_ccy_leg_bps:
             qassert.require(
                 len(results.in_ccy_leg_bps) == n,
-                "wrong number of in currency leg BPSs returned by engine",
+                "Wrong number of in currency leg BPSs returned by engine",
             )
             self._in_ccy_leg_bps = list(results.in_ccy_leg_bps)
         else:
@@ -223,7 +223,7 @@ class ConstNotionalCrossCurrencySwap(Swap):
         if results.npv_date_discounts:
             qassert.require(
                 len(results.npv_date_discounts) == n,
-                "wrong number of npv date discounts returned by engine",
+                "Wrong number of npv date discounts returned by engine",
             )
             self._npv_date_discounts = list(results.npv_date_discounts)
         else:

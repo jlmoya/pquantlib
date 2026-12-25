@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.coupon import Coupon
+from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.instruments.cap_floor import CapFloor, CapFloorType
 from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
@@ -38,72 +38,16 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
 
     from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.pricingengines.pricing_engine import PricingEngine
-    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
     from pquantlib.time.business_day_convention import BusinessDayConvention
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
 
 _ZERO_PERIOD = Period(0, TimeUnit.Days)
-
-
-def atm_rate_of_leg(
-    leg: Sequence[CashFlow],
-    discount_curve: YieldTermStructureProtocol,
-    include_settlement_date_flows: bool = False,
-    settlement_date: Date | None = None,
-    npv_date: Date | None = None,
-    target_npv: float | None = None,
-) -> float:
-    """Par rate of ``leg`` against ``discount_curve``.
-
-    # C++ parity: ``CashFlows::atmRate`` (ql/cashflows/cashflows.cpp) together
-    # with the anonymous-namespace ``BPSCalculator`` visitor it drives. The
-    # visitor accumulates ``nominal * accrualPeriod * df`` over Coupons (the
-    # "bps" term) and ``amount * df`` over every *non*-Coupon cashflow (the
-    # rate-insensitive "nonSensNPV" term); the ATM rate is
-    # ``(npv - nonSensNPV) / bps``.
-    #
-    # Home note: in C++ this is a ``CashFlows`` static. PQuantLib's
-    # ``CashFlows`` aggregator does not carry it yet, and that module is owned
-    # elsewhere this session, so it lives here — the only consumers today are
-    # ``MakeCapFloor`` and ``MakeYoYInflationCapFloor``. It should be hoisted
-    # to ``CashFlows.atm_rate`` when that module is next touched.
-    """
-    if not leg:
-        return 0.0
-    settle = (
-        settlement_date if settlement_date is not None else ObservableSettings().evaluation_date_or_today()
-    )
-    npv_d = npv_date if npv_date is not None else settle
-
-    npv = 0.0
-    bps = 0.0
-    non_sens_npv = 0.0
-    for cf in leg:
-        if cf.has_occurred(settle, include_settlement_date_flows) or cf.trading_ex_coupon(settle):
-            continue
-        df = discount_curve.discount(cf.date())
-        npv += cf.amount() * df
-        if isinstance(cf, Coupon):
-            bps += cf.nominal() * cf.accrual_period() * df
-        else:
-            non_sens_npv += cf.amount() * df
-
-    if target_npv is None:
-        used_target = npv - non_sens_npv
-    else:
-        used_target = target_npv * discount_curve.discount(npv_d) - non_sens_npv
-
-    if used_target == 0.0:
-        return 0.0
-    qassert.require(bps != 0.0, "null bps: impossible atm rate")
-    return used_target / bps
 
 
 class MakeCapFloor:
@@ -268,12 +212,9 @@ class MakeCapFloor:
             )
             assert isinstance(self._engine, BlackStyleCapFloorEngine)
             discount_curve = self._engine.term_structure()
-            strike = atm_rate_of_leg(
-                leg,
-                discount_curve,
-                False,
-                discount_curve.reference_date(),
-            )
+            qassert.require(discount_curve is not None, "empty Handle cannot be dereferenced")
+            assert discount_curve is not None
+            strike = CashFlows.atm_rate(leg, discount_curve, False, discount_curve.reference_date())
 
         cap_floor = CapFloor.from_strikes(self._cap_floor_type, leg, [strike])
         if self._engine is not None:
@@ -281,4 +222,4 @@ class MakeCapFloor:
         return cap_floor
 
 
-__all__ = ["MakeCapFloor", "atm_rate_of_leg"]
+__all__ = ["MakeCapFloor"]

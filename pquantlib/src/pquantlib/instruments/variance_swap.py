@@ -142,7 +142,7 @@ class VarianceSwap(Instrument):
         """# C++ parity: ``VarianceSwap::setupArguments`` (varianceswap.cpp:46-55)."""
         qassert.require(
             isinstance(args, VarianceSwapArguments),
-            "wrong argument type (expected VarianceSwapArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VarianceSwapArguments)
         args.position = self._position
@@ -154,11 +154,8 @@ class VarianceSwap(Instrument):
     def fetch_results(self, results: PricingEngineResults) -> None:
         """# C++ parity: ``VarianceSwap::fetchResults`` (varianceswap.cpp:57-61)."""
         super().fetch_results(results)
-        qassert.require(
-            isinstance(results, VarianceSwapResults),
-            "no variance-carrying results returned from pricing engine "
-            "(expected VarianceSwapResults subclass)",
-        )
+        # C++ goes on with a null pointer here
+        qassert.require(isinstance(results, VarianceSwapResults), "wrong result type")
         assert isinstance(results, VarianceSwapResults)
         self._variance = results.variance
 

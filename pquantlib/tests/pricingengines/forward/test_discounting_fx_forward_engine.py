@@ -104,7 +104,7 @@ def test_fx_forward_prices(case: str) -> None:
     tolerance.tight(fx.fair_forward_rate(), expected["fair_forward_rate"])
     tolerance.tight(fx.npv_source_currency(), expected["npv_source_currency"])
     tolerance.tight(fx.npv_target_currency(), expected["npv_target_currency"])
-    assert fx.settlement_date(TODAY) == Date(int(expected["settlement_date"]))
+    assert fx.settlement_date() == Date(int(expected["settlement_date"]))
 
     additional = fx.additional_results()
     assert len(additional) == int(expected["n_additional_results"])

@@ -22,6 +22,7 @@ from pquantlib.instruments.swap import (
     leg_maturity_date,
     leg_start_date,
 )
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
@@ -39,26 +40,22 @@ class DiscountingSwapEngine(SwapEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> None:
         super().__init__()
-        self._discount_curve: YieldTermStructureProtocol = discount_curve
+        self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._include_settlement_date_flows: bool | None = include_settlement_date_flows
         # Use None to mean "fall back to curve reference date" (C++ uses
         # ``Date()`` sentinel — the Date() null-date interface in PQuantLib
         # is also valid but Optional is clearer at the engine API level).
         self._settlement_date: Date | None = settlement_date
         self._npv_date: Date | None = npv_date
-        # Observer wiring: subscribe to the discount-curve so that
-        # curve updates invalidate downstream Swap caches.
-        register = getattr(discount_curve, "register_with", None)
-        if register is not None:
-            register(self)
+        observe(self, discount_curve)
 
-    def discount_curve(self) -> YieldTermStructureProtocol:
+    def discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._discount_curve
 
     def calculate(self) -> None:
@@ -69,8 +66,11 @@ class DiscountingSwapEngine(SwapEngine):
         """
         args = self._arguments
         results = self._results
+        curve = self._discount_curve
+        qassert.require(curve is not None, "discounting term structure handle is empty")
+        assert curve is not None
 
-        ref_date = self._discount_curve.reference_date()
+        ref_date = curve.reference_date()
         settle = self._settlement_date if self._settlement_date is not None else ref_date
         qassert.require(
             settle >= ref_date,
@@ -85,7 +85,7 @@ class DiscountingSwapEngine(SwapEngine):
         results.value = 0.0
         results.error_estimate = None
         results.valuation_date = npv_d
-        results.npv_date_discount = self._discount_curve.discount(npv_d)
+        results.npv_date_discount = curve.discount(npv_d)
 
         n = len(args.legs)
         results.leg_npv = [0.0] * n
@@ -101,16 +101,16 @@ class DiscountingSwapEngine(SwapEngine):
         for i, (leg, payer) in enumerate(zip(args.legs, args.payer, strict=True)):
             try:
                 npv, bps = CashFlows.npvbps(
-                    leg, self._discount_curve, self._include_settlement_date_flows, settle, npv_d
+                    leg, curve, self._include_settlement_date_flows, settle, npv_d
                 )
                 results.leg_npv[i] = npv * payer
                 results.leg_bps[i] = bps * payer
                 if leg:
                     start, end = leg_start_date(leg), leg_maturity_date(leg)
                     if start >= ref_date:
-                        start_discounts[i] = self._discount_curve.discount(start)
+                        start_discounts[i] = curve.discount(start)
                     if end >= ref_date:
-                        end_discounts[i] = self._discount_curve.discount(end)
+                        end_discounts[i] = curve.discount(end)
             except Exception as e:
                 raise LibraryException(f"{ordinal(i + 1)} leg: {e}") from e
             total_npv += results.leg_npv[i]

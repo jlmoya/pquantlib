@@ -84,6 +84,10 @@ def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     s.evaluation_date = old
 
 
+def _coupons(cap_floor: YoYInflationCapFloor) -> list[YoYInflationCoupon]:
+    return cast("list[YoYInflationCoupon]", cap_floor.yoy_leg())
+
+
 def _nominal_curve(rate: float = 0.03) -> YieldTermStructureProtocol:
     return cast(
         YieldTermStructureProtocol,
@@ -155,7 +159,7 @@ def _check(cap_floor: YoYInflationCapFloor, ref: dict[str, Any], *, npv: bool = 
     assert cap_floor.maturity_date().serial_number() == ref["maturity_date"]
     if npv:
         tight(cap_floor.npv(), ref["npv"])
-    _assert_leg(cap_floor.yoy_leg(), ref["leg"])
+    _assert_leg(_coupons(cap_floor), ref["leg"])
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +169,7 @@ def _check(cap_floor: YoYInflationCapFloor, ref: dict[str, Any], *, npv: bool = 
 
 def test_default(cpp: dict[str, Any]) -> None:
     cf = _make().with_strike(_STRIKE).with_pricing_engine(_engine()).build()
-    assert len(cf.yoy_leg()) == 5
+    assert len(_coupons(cf)) == 5
     _check(cf, cpp["yoy_default"])
 
 
@@ -178,7 +182,7 @@ def test_floor(cpp: dict[str, Any]) -> None:
 
 def test_length(cpp: dict[str, Any]) -> None:
     cf = _make(length=3).with_strike(_STRIKE).with_pricing_engine(_engine()).build()
-    assert len(cf.yoy_leg()) == 3
+    assert len(_coupons(cf)) == 3
     _check(cf, cpp["yoy_length_3"])
 
 
@@ -189,7 +193,7 @@ def test_length(cpp: dict[str, Any]) -> None:
 
 def test_with_nominal(cpp: dict[str, Any]) -> None:
     cf = _make().with_strike(_STRIKE).with_nominal(2.5e6).with_pricing_engine(_engine()).build()
-    assert cf.yoy_leg()[0].nominal() == 2.5e6
+    assert _coupons(cf)[0].nominal() == 2.5e6
     assert cf.npv() > cpp["yoy_default"]["npv"]
     _check(cf, cpp["yoy_nominal"])
 
@@ -202,7 +206,7 @@ def test_with_effective_date(cpp: dict[str, Any]) -> None:
         .with_pricing_engine(_engine())
         .build()
     )
-    assert cf.yoy_leg()[0].accrual_start_date() == Date.from_ymd(20, Month.March, 2024)
+    assert _coupons(cf)[0].accrual_start_date() == Date.from_ymd(20, Month.March, 2024)
     _check(cf, cpp["yoy_effective_date"])
 
 
@@ -242,7 +246,7 @@ def test_with_payment_day_counter(cpp: dict[str, Any]) -> None:
         .build()
     )
     # Act/360 accruals are not the 30/360 default's exact 1.0.
-    assert cf.yoy_leg()[0].accrual_period() != 1.0
+    assert _coupons(cf)[0].accrual_period() != 1.0
     _check(cf, cpp["yoy_payment_day_counter"])
 
 
@@ -263,7 +267,7 @@ def test_with_payment_adjustment(cpp: dict[str, Any]) -> None:
 
 def test_as_optionlet(cpp: dict[str, Any]) -> None:
     cf = _make().with_strike(_STRIKE).as_optionlet(True).with_pricing_engine(_engine()).build()
-    assert len(cf.yoy_leg()) == 1
+    assert len(_coupons(cf)) == 1
     _check(cf, cpp["yoy_optionlet"])
 
 
@@ -276,8 +280,8 @@ def test_with_first_caplet_excluded(cpp: dict[str, Any]) -> None:
     """
     cf = _make().with_strike(_STRIKE).with_first_caplet_excluded().with_pricing_engine(_engine()).build()
     ref = cpp["yoy_default"]
-    assert len(cf.yoy_leg()) == 4
-    _assert_leg(cf.yoy_leg(), ref["leg"][1:])
+    assert len(_coupons(cf)) == 4
+    _assert_leg(_coupons(cf), ref["leg"][1:])
     assert cf.start_date().serial_number() == ref["leg"][1]["accrual_start"]
 
 
@@ -321,8 +325,8 @@ def test_atm_after_strike_raises(cpp: dict[str, Any]) -> None:
 
 
 def test_no_strike_at_all_raises() -> None:
-    """Neither setter called: C++ would compute atmRate off an empty handle."""
-    with pytest.raises(LibraryException, match="no strike given"):
+    """Neither setter called: C++ takes the ATM rate from an empty handle."""
+    with pytest.raises(LibraryException, match="empty Handle cannot be dereferenced"):
         _make().build()
 
 
@@ -379,9 +383,9 @@ def test_free_function_forwards_every_keyword(cpp: dict[str, Any]) -> None:
         pricing_engine=_engine(),
     )
     assert cf.type() == YoYInflationCapFloorType.Floor
-    assert len(cf.yoy_leg()) == 2  # 3 annual periods minus the first caplet
-    assert cf.yoy_leg()[0].nominal() == 2.5e6
-    assert cf.yoy_leg()[0].accrual_period() != 1.0  # Act/360, not 30/360
+    assert len(_coupons(cf)) == 2  # 3 annual periods minus the first caplet
+    assert _coupons(cf)[0].nominal() == 2.5e6
+    assert _coupons(cf)[0].accrual_period() != 1.0  # Act/360, not 30/360
     assert cf.floor_rates()[0] == _STRIKE
     assert cf.npv() > 0.0
 
@@ -424,7 +428,7 @@ def test_yoy_inflation_leg_direct() -> None:
         payment_day_counter=Actual360(),
     )
     assert len(leg) == 3
-    assert all(c.nominal() == 1000.0 for c in leg)
+    assert all(isinstance(c, YoYInflationCoupon) and c.nominal() == 1000.0 for c in leg)
     # C++ attaches a YoYInflationCouponPricer when the leg has no caps/floors,
     # so the coupons are priceable straight out of the builder.
     for cf in leg:
@@ -507,7 +511,7 @@ def test_build_cap_topology() -> None:
         nominal=10000.0,
     )
     assert cf.type() == YoYInflationCapFloorType.Cap
-    leg = cf.yoy_leg()
+    leg = _coupons(cf)
     assert len(leg) == 5  # 5 annual periods
     assert cf.cap_rates()[0] == 0.02
     # nominal flows through to the coupons.
@@ -541,7 +545,7 @@ def test_build_floor_and_optionlet() -> None:
         strike=0.02,
         as_optionlet=True,
     )
-    assert len(opt.yoy_leg()) == 1
+    assert len(_coupons(opt)) == 1
 
 
 def test_first_caplet_excluded() -> None:
@@ -556,4 +560,4 @@ def test_first_caplet_excluded() -> None:
         strike=0.02,
         first_caplet_excluded=True,
     )
-    assert len(cf.yoy_leg()) == 4
+    assert len(_coupons(cf)) == 4

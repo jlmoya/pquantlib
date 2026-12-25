@@ -183,7 +183,7 @@ class McSimulation[PathT](ABC):
                     f"while error ({error:g}) is still above tolerance ({tolerance:g})"
                 )
             # Conservative estimate of how many samples are needed (C++ formula).
-            order = (error * error) / (tolerance * tolerance)
+            order = error * error / tolerance / tolerance
             next_batch = max(
                 int(sample_number * order * 0.8 - sample_number),
                 min_samples,

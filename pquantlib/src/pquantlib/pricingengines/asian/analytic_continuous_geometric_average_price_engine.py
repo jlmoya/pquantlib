@@ -10,9 +10,8 @@ average of a GBM is itself log-normal with halved variance and shifted
 drift, so the option price reduces to a Black-1976 calculation with
 adjusted parameters.
 
-Only the unseasoned case is supported (start_date defaulted): the
-seasoned case is deferred (C++ also raises ``QL_FAIL`` for non-null
-start dates).
+Only the unseasoned case is supported (start_date defaulted): with a start
+date the engine refuses, as C++ does.
 """
 
 from __future__ import annotations
@@ -73,12 +72,12 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
             "not an European Option",
         )
 
-        # Seasoned options deferred — same QL_FAIL as C++.
         qassert.require(
             args.start_date == Date(),
             "seasoned continuous geometric Asian options not yet supported - "
             "requires adjustment of forward price and variance based on "
-            "accumulated geometric average",
+            "accumulated geometric average. This feature needs mathematical "
+            "review and implementation.",
         )
 
         payoff = args.payoff

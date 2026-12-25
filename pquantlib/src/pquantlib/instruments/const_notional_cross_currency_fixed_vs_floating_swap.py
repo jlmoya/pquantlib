@@ -59,8 +59,8 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwapArguments(
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.fixed_rate is not None, "fixed rate cannot be null")
-        qassert.require(self.spread is not None, "spread cannot be null")
+        qassert.require(self.fixed_rate is not None, "Fixed rate cannot be null")
+        qassert.require(self.spread is not None, "Spread cannot be null")
 
 
 class ConstNotionalCrossCurrencyFixedVsFloatingSwapResults(
@@ -197,7 +197,7 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
             self._legs[0] = float_leg
             self._currencies[0] = float_currency
         else:
-            qassert.fail("unknown cross currency fix float swap type")
+            qassert.fail("Unknown cross currency fix float swap type")
 
     # --- construction ------------------------------------------------------
 
@@ -348,7 +348,7 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
         """Fixed rate that would make the swap worth zero."""
         self.calculate()
         qassert.require(
-            self._fair_fixed_rate is not None, "fair fixed rate is not available"
+            self._fair_fixed_rate is not None, "Fair fixed rate is not available"
         )
         assert self._fair_fixed_rate is not None
         return self._fair_fixed_rate
@@ -356,7 +356,7 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
     def fair_spread(self) -> float:
         """Floating-leg spread that would make the swap worth zero."""
         self.calculate()
-        qassert.require(self._fair_spread is not None, "fair spread is not available")
+        qassert.require(self._fair_spread is not None, "Fair spread is not available")
         assert self._fair_spread is not None
         return self._fair_spread
 

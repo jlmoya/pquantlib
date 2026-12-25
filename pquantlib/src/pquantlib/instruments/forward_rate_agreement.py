@@ -38,6 +38,7 @@ from pquantlib.event import SimpleEvent
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
+from pquantlib.patterns.observer import observe
 from pquantlib.position import PositionType
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -72,7 +73,6 @@ class ForwardRateAgreement(Instrument):
         # An explicit ``maturity_date`` triggers the par-coupon branch.
         """
         super().__init__()
-        qassert.require(notional_amount > 0.0, "notionalAmount must be positive")
 
         use_indexed_coupon = maturity_date is None
         if maturity_date is None:
@@ -94,6 +94,9 @@ class ForwardRateAgreement(Instrument):
         )
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
 
+        observe(self, discount_curve)
+
+        qassert.require(notional_amount > 0.0, "notionalAmount must be positive")
         qassert.require(
             self._value_date < self._maturity_date,
             "valueDate must be earlier than maturityDate",
@@ -103,6 +106,8 @@ class ForwardRateAgreement(Instrument):
         self._strike_forward_rate: InterestRate = InterestRate(
             strike_forward_rate, index.day_counter(), Compounding.Simple, Frequency.Once
         )
+
+        observe(self, index)
 
         # Internal lazy state.
         self._forward_rate: InterestRate | None = None
@@ -172,10 +177,7 @@ class ForwardRateAgreement(Instrument):
             discount = self._discount_curve
         else:
             discount = self._index.forecast_term_structure()
-            qassert.require(
-                discount is not None,
-                "no discount curve set on FRA and index has no forwarding curve",
-            )
+            qassert.require(discount is not None, "empty Handle cannot be dereferenced")
             assert discount is not None
         assert self._amount is not None
         self._npv = self._amount * discount.discount(self._value_date)
@@ -184,7 +186,7 @@ class ForwardRateAgreement(Instrument):
         """C++ parity: ``ForwardRateAgreement::calculateForwardRate``."""
         if self._use_indexed_coupon:
             self._forward_rate = InterestRate(
-                self._index.fixing(self.fixing_date(), forecast_todays_fixing=True),
+                self._index.fixing(self.fixing_date()),
                 self._index.day_counter(),
                 Compounding.Simple,
                 Frequency.Once,
@@ -192,10 +194,7 @@ class ForwardRateAgreement(Instrument):
         else:
             # Par-coupon approximation
             forecast_curve = self._index.forecast_term_structure()
-            qassert.require(
-                forecast_curve is not None,
-                "no forwarding term structure set on FRA index",
-            )
+            qassert.require(forecast_curve is not None, "empty Handle cannot be dereferenced")
             assert forecast_curve is not None
             d_value = forecast_curve.discount(self._value_date)
             d_maturity = forecast_curve.discount(self._maturity_date)

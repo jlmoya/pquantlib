@@ -348,7 +348,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
             elif payoff.option_type() == OptionType.Call:
                 results.value = max(spot * qf - k * df, 0.0)
             else:
-                raise LibraryException(f"unknown payoff type: {payoff.option_type()}")
+                raise LibraryException("unknown payoff type")
             return
 
         d = 1.0 / (b - a)
@@ -371,7 +371,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
             qf_call = process.dividend_yield().discount(maturity_date)
             results.value = spot * qf_call - k * df * (1 - s)
         else:
-            raise LibraryException(f"unknown payoff type: {payoff.option_type()}")
+            raise LibraryException("unknown payoff type")
 
 
 __all__ = ["COSHestonEngine"]

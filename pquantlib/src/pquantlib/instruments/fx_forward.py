@@ -97,13 +97,7 @@ class FxForward(Instrument):
         # C++ parity: first ``FxForward`` constructor.
         """
         super().__init__()
-        qassert.require(not source_currency.empty(), "source currency must not be empty")
-        qassert.require(not target_currency.empty(), "target currency must not be empty")
-        qassert.require(
-            source_currency != target_currency,
-            "source and target currencies must be different",
-        )
-        qassert.require(source_nominal > 0.0, "source nominal must be positive")
+        _check_source(source_nominal, source_currency, target_currency)
         qassert.require(target_nominal > 0.0, "target nominal must be positive")
 
         self._source_nominal: float = source_nominal
@@ -114,7 +108,9 @@ class FxForward(Instrument):
         self._pay_source_currency: bool = pay_source_currency
         self._settlement_days: int = settlement_days
         self._payment_calendar: Calendar = (
-            payment_calendar if payment_calendar is not None else NullCalendar()
+            NullCalendar()
+            if payment_calendar is None or payment_calendar.empty()
+            else payment_calendar
         )
 
         self._fair_forward_rate: float | None = None
@@ -137,6 +133,7 @@ class FxForward(Instrument):
 
         # C++ parity: second ``FxForward`` constructor.
         """
+        _check_source(source_nominal, source_currency, target_currency)
         qassert.require(forward_rate > 0.0, "forward rate must be positive")
         return cls(
             source_nominal=source_nominal,
@@ -179,15 +176,13 @@ class FxForward(Instrument):
     def settlement_calendar(self) -> Calendar:
         return self._payment_calendar
 
-    def settlement_date(self, evaluation_date: Date) -> Date:
-        """Settlement date computed from evaluation_date + settlement_days.
+    def settlement_date(self) -> Date:
+        """The evaluation date plus the settlement days.
 
-        # C++ parity: ``FxForward::settlementDate`` reads
-        # ``Settings::instance().evaluationDate()``; PQuantLib takes the
-        # date explicitly because Settings is not yet wired.
+        # C++ parity: ``FxForward::settlementDate``.
         """
         return self._payment_calendar.advance(
-            evaluation_date, self._settlement_days, TimeUnit.Days
+            ObservableSettings().evaluation_date_or_today(), self._settlement_days, TimeUnit.Days
         )
 
     # --- Instrument interface ---------------------------------------------
@@ -199,20 +194,7 @@ class FxForward(Instrument):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy fields to the engine arguments.
 
-        # C++ parity: ``FxForward::setupArguments`` +
-        # ``FxForward::settlementDate()``, which is
-        # ``paymentCalendar_.advance(Settings::instance().evaluationDate(),
-        #   settlementDays_, Days)``.
-        #
-        # ALIGN (v1.43 bondswap wave): this used to derive the evaluation date
-        # from the *engine's source discount curve reference date*, on the
-        # stated premise that PQuantLib has "no Settings singleton". The
-        # premise is stale — ``ObservableSettings`` is the port's Settings and
-        # the rest of the library already reads it. The old inference made
-        # ``DiscountingFxForwardEngine``'s
-        # ``QL_REQUIRE(sourceRefDate <= settlementDate)`` unreachable, because
-        # the settlement date was *defined* as an advance of that very
-        # reference date.
+        # C++ parity: ``FxForward::setupArguments``.
         """
         qassert.require(
             isinstance(args, FxForwardArguments), "wrong argument type"
@@ -224,16 +206,14 @@ class FxForward(Instrument):
         args.target_currency = self._target_currency
         args.maturity_date = self._maturity_date
         args.pay_source_currency = self._pay_source_currency
-        args.settlement_date = self.settlement_date(
-            ObservableSettings().evaluation_date_or_today()
-        )
+        args.settlement_date = self.settlement_date()
 
     def fetch_results(self, results: PricingEngineResults) -> None:
         """Pull FxForward-specific results out of the engine."""
         super().fetch_results(results)
         qassert.require(
             isinstance(results, FxForwardResults),
-            "no FxForward results returned from pricing engine",
+            "wrong result type",
         )
         assert isinstance(results, FxForwardResults)
         self._fair_forward_rate = results.fair_forward_rate
@@ -268,6 +248,14 @@ class FxForward(Instrument):
         )
         assert self._npv_target_currency is not None
         return self._npv_target_currency
+
+
+def _check_source(nominal: float, source: Currency, target: Currency) -> None:
+    """The first requirements of both constructors."""
+    qassert.require(not source.empty(), "source currency must not be empty")
+    qassert.require(not target.empty(), "target currency must not be empty")
+    qassert.require(source != target, "source and target currencies must be different")
+    qassert.require(nominal > 0.0, "source nominal must be positive")
 
 
 __all__ = ["FxForward", "FxForwardArguments", "FxForwardResults"]

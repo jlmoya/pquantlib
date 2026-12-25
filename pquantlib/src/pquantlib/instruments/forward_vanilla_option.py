@@ -40,9 +40,10 @@ class ForwardOptionArguments(OptionArguments):
         qassert.require(self.reset_date is not None, "null reset date given")
         assert self.reset_date is not None
         qassert.require(self.reset_date != Date(), "null reset date given")
-        today = ObservableSettings().evaluation_date
-        if today is not None:
-            qassert.require(self.reset_date >= today, "reset date in the past")
+        qassert.require(
+            self.reset_date >= ObservableSettings().evaluation_date_or_today(),
+            "reset date in the past",
+        )
         assert self.exercise is not None
         qassert.require(
             self.exercise.last_date() > self.reset_date,

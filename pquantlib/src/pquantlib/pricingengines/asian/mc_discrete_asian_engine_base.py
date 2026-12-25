@@ -297,10 +297,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
             "engine returns an inconsistent result type",
         )
         assert isinstance(control_results, OneAssetOptionResults)
-        value = control_results.value
-        if value is None:
-            raise LibraryException("control engine did not produce a value")
-        return float(value)
+        return control_results.value
 
 
 __all__ = ["MCDiscreteAveragingAsianEngineBase", "PastFixingsOnly"]

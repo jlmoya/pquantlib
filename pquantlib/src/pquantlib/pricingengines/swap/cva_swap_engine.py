@@ -39,18 +39,19 @@ Three constructors in C++ (an arbitrary swaption engine, a plain
 ``Volatility``, and a ``Handle<Quote>`` volatility) collapse into one Python
 constructor whose ``swaption_engine_or_vol`` argument selects between them:
 a ``PricingEngine`` is used as-is, while a ``float`` or a ``Quote`` is wrapped
-in a ``BlackSwaptionEngine`` on the discount curve exactly as C++ does.
+in a ``BlackSwaptionEngine`` on the discount curve exactly as C++ does. ``None``
+is an empty handle for an engine.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
-from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.instruments.fixed_vs_floating_swap import (
     FixedVsFloatingSwapArguments,
     FixedVsFloatingSwapResults,
@@ -58,19 +59,19 @@ from pquantlib.instruments.fixed_vs_floating_swap import (
 from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.pricingengines.swaption.black_swaption_engine import BlackSwaptionEngine
 from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.time.calendars.null_calendar import NullCalendar
-from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
-    from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.termstructures.credit.default_probability_term_structure import (
         DefaultProbabilityTermStructure,
     )
@@ -93,53 +94,58 @@ class CounterpartyAdjSwapEngine(
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
-        swaption_engine_or_vol: PricingEngine | Quote | float,
-        ctpty_dts: DefaultProbabilityTermStructure,
+        discount_curve: YieldTermStructureProtocol | None,
+        swaption_engine_or_vol: PricingEngine | Quote | float | None,
+        ctpty_dts: DefaultProbabilityTermStructure | None,
         ctpty_recovery_rate: float,
         invst_dts: DefaultProbabilityTermStructure | None = None,
         invst_recovery_rate: float = _DEFAULT_INVESTOR_RECOVERY,
     ) -> None:
         super().__init__(FixedVsFloatingSwapArguments(), FixedVsFloatingSwapResults())
-        self._discount_curve: YieldTermStructureProtocol = discount_curve
+        self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._base_swap_engine: DiscountingSwapEngine = DiscountingSwapEngine(discount_curve)
 
-        engine: PricingEngine
-        if isinstance(swaption_engine_or_vol, PricingEngine):
+        engine: PricingEngine | None
+        if swaption_engine_or_vol is None or isinstance(swaption_engine_or_vol, PricingEngine):
             # C++ ctor #1 (cvaswapengine.cpp:33-55).
             engine = swaption_engine_or_vol
         else:
             # C++ ctors #2/#3 (cvaswapengine.cpp:57-106) — a BlackSwaptionEngine
             # on the SAME discount curve, from a Volatility or a Quote.
             engine = BlackSwaptionEngine(discount_curve, swaption_engine_or_vol)
-        self._swaptionlet_engine: PricingEngine = engine
+        self._swaptionlet_engine: PricingEngine | None = engine
 
-        self._default_ts: DefaultProbabilityTermStructure = ctpty_dts
+        self._default_ts: DefaultProbabilityTermStructure | None = ctpty_dts
         self._ctpty_recovery_rate: float = float(ctpty_recovery_rate)
         if invst_dts is None:
             # NOT a zero curve: 1e-12, on the counterparty's day counter.
-            day_counter = ctpty_dts.day_counter()
-            assert isinstance(day_counter, DayCounter)
+            qassert.require(ctpty_dts is not None, "empty Handle cannot be dereferenced")
+            assert ctpty_dts is not None
             invst_dts = FlatHazardRate.with_settlement_days(
-                0, NullCalendar(), _quote(_DEFAULT_FREE_HAZARD_RATE), day_counter
+                0,
+                NullCalendar(),
+                SimpleQuote(_DEFAULT_FREE_HAZARD_RATE),
+                ctpty_dts.day_counter(),
             )
         self._invst_dts: DefaultProbabilityTermStructure = invst_dts
         self._invst_recovery_rate: float = float(invst_recovery_rate)
 
         # C++ parity: registerWith(discountCurve / ctptyDTS / invstDTS_ /
         # swaptionEngine|blackVol).
-        register = getattr(discount_curve, "register_with", None)
-        if register is not None:
-            register(self)
-        ctpty_dts.register_with(self)
-        self._invst_dts.register_with(self)
-        if isinstance(swaption_engine_or_vol, PricingEngine | Quote):
-            swaption_engine_or_vol.register_with(self)
+        for subject in (discount_curve, ctpty_dts, self._invst_dts, swaption_engine_or_vol):
+            observe(self, subject)
 
     # --- engine ------------------------------------------------------------
 
-    def calculate(self) -> None:
+    def calculate(self) -> None:  # noqa: PLR0915
         # C++ parity: cvaswapengine.cpp:108-216.
+        default_ts, swaptionlet_engine = self._default_ts, self._swaptionlet_engine
+        qassert.require(self._discount_curve is not None, "no discount term structure set")
+        qassert.require(default_ts is not None, "no ctpty default term structure set")
+        qassert.require(swaptionlet_engine is not None, "no swap option engine set")
+        assert default_ts is not None
+        assert swaptionlet_engine is not None
+
         args = self._arguments
         results = self._results
         results.reset()
@@ -147,14 +153,12 @@ class CounterpartyAdjSwapEngine(
         qassert.require(args.nominal is not None, "non-constant nominals are not supported yet")
         assert args.nominal is not None
 
-        price_date = self._default_ts.reference_date()
+        price_date = default_ts.reference_date()
 
         cum_opt_val = 0.0
         cum_put_val = 0.0
 
-        # ``FixedVsFloatingSwapArguments`` types its date lists as ``list[object]``;
-        # they are Dates.
-        fixed_pay_dates = cast("list[Date]", list(args.fixed_pay_dates))
+        fixed_pay_dates = args.fixed_pay_dates
         # C++ ``while (*nextFD < priceDate) ++nextFD;`` — walks off the end if
         # every fixed payment is in the past, exactly as here.
         next_index = 0
@@ -195,7 +199,11 @@ class CounterpartyAdjSwapEngine(
             "dynamic cast of floating leg coupon failed.",
         )
         assert isinstance(first_float, FloatingRateCoupon)
-        swap_index: IborIndex = first_float.index()  # type: ignore[assignment]
+        swap_index = first_float.index()
+        qassert.require(
+            isinstance(swap_index, IborIndex), "dynamic cast of floating leg index failed."
+        )
+        assert isinstance(swap_index, IborIndex)
 
         last_fixed_date = fixed_pay_dates[-1]
         while next_index < len(fixed_pay_dates):
@@ -225,10 +233,10 @@ class CounterpartyAdjSwapEngine(
 
             swaptionlet = Swaption(swaplet, EuropeanExercise(swaplet_start))
             put_swaplet = Swaption(rev_swaplet, EuropeanExercise(swaplet_start))
-            swaptionlet.set_pricing_engine(self._swaptionlet_engine)
-            put_swaplet.set_pricing_engine(self._swaptionlet_engine)
+            swaptionlet.set_pricing_engine(swaptionlet_engine)
+            put_swaplet.set_pricing_engine(swaptionlet_engine)
 
-            cum_opt_val += swaptionlet.npv() * self._default_ts.default_probability(
+            cum_opt_val += swaptionlet.npv() * default_ts.default_probability(
                 swaplet_start, next_fd
             )
             cum_put_val += put_swaplet.npv() * self._invst_dts.default_probability(
@@ -254,12 +262,6 @@ class CounterpartyAdjSwapEngine(
             )
             / base_results.leg_npv[0]
         )
-
-
-def _quote(value: float) -> Quote:
-    from pquantlib.quotes.simple_quote import SimpleQuote  # noqa: PLC0415
-
-    return SimpleQuote(value)
 
 
 __all__ = ["CounterpartyAdjSwapEngine"]

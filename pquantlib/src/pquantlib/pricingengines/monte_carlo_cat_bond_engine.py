@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 from pquantlib.instruments.cat_bond import CatBondArguments, CatBondResults
 from pquantlib.instruments.risky_notional import NotionalPath
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.time.date import Date
 
@@ -52,6 +53,7 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
         self._cat_risk: CatRisk = cat_risk
         self._discount_curve: YieldTermStructure = discount_curve
         self._include_settlement_date_flows: bool | None = include_settlement_date_flows
+        observe(self, discount_curve)
 
     def discount_curve(self) -> YieldTermStructure:
         return self._discount_curve

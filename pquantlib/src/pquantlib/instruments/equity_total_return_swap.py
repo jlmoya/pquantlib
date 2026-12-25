@@ -101,12 +101,10 @@ class EquityTotalReturnSwap(Swap):
         """C++ parity: equitytotalreturnswap.cpp:34-38.
 
         An empty payment calendar falls back to the schedule's calendar.
-        C++ additionally rejects a schedule whose calendar is empty; a
-        Python ``Schedule.calendar`` is a non-optional ``Calendar``, so that
-        branch is unreachable here and is deliberately not reproduced.
         """
-        if self._payment_calendar is not None:
+        if self._payment_calendar is not None and not self._payment_calendar.empty():
             return self._payment_calendar
+        qassert.require(not self._schedule.calendar.empty(), "Calendar in schedule cannot be empty")
         return self._schedule.calendar
 
     def _create_equity_cash_flow(self) -> EquityCashFlow:
@@ -118,10 +116,8 @@ class EquityTotalReturnSwap(Swap):
             self._payment_delay,
             TimeUnit.Days,
             self._payment_convention,
-            # C++ passes schedule.endOfMonth() unconditionally; the Python
-            # Schedule raises if the flag was never set (a date-list
-            # schedule), so fall back to C++'s own default of False.
-            self._schedule.end_of_month if self._schedule.has_end_of_month() else False,
+            # A schedule that was not told about the end of the month refuses this, as in C++.
+            self._schedule.end_of_month,
         )
         return EquityCashFlow(
             self._nominal, self._equity_index, start_date, end_date, payment_date
@@ -173,7 +169,7 @@ class EquityTotalReturnSwap(Swap):
             .with_payment_adjustment(payment_convention)
             .with_payment_lag(payment_delay)
         )
-        if payment_calendar is not None:
+        if payment_calendar is not None and not payment_calendar.empty():
             builder = builder.with_payment_calendar(payment_calendar)
         swap._set_interest_leg(builder.build())
         return swap
@@ -217,7 +213,7 @@ class EquityTotalReturnSwap(Swap):
             .with_payment_adjustment(payment_convention)
             .with_payment_lag(payment_delay)
         )
-        if payment_calendar is not None:
+        if payment_calendar is not None and not payment_calendar.empty():
             builder = builder.with_payment_calendar(payment_calendar)
         swap._set_interest_leg(builder.build())
         return swap

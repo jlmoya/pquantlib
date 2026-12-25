@@ -85,8 +85,6 @@ class AmortizingCmsRateBond(Bond):
         qassert.require(len(self._cashflows) > 0, "bond with no cashflows!")
 
         swap_index.register_with(self)
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 __all__ = ["AmortizingCmsRateBond"]

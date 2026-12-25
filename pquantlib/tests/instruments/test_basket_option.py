@@ -81,7 +81,7 @@ def test_average_basket_custom_weights() -> None:
 
 def test_average_basket_rejects_shape_mismatch() -> None:
     p = AverageBasketPayoff(_base_call(), n=3)
-    with pytest.raises(LibraryException, match="length mismatch"):
+    with pytest.raises(LibraryException, match="3 prices needed, only 2 given"):
         p.accumulate([110.0, 95.0])  # length=2 vs weights=3
 
 

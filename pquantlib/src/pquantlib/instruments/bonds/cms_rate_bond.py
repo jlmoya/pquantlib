@@ -85,8 +85,6 @@ class CmsRateBond(Bond):
         qassert.require(len(self._redemptions) == 1, "multiple redemptions created")
 
         swap_index.register_with(self)
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 __all__ = ["CmsRateBond"]

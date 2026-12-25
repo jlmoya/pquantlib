@@ -68,9 +68,7 @@ def forwarding_curve(swap: FixedVsFloatingSwap) -> YieldTermStructure:
     qassert.require(isinstance(index, IborIndex), "swap index is not an IborIndex")
     assert isinstance(index, IborIndex)
     fwd_ts = index.forecast_term_structure()
-    qassert.require(
-        isinstance(fwd_ts, YieldTermStructure), "no forwarding term structure given"
-    )
+    qassert.require(isinstance(fwd_ts, YieldTermStructure), "empty Handle cannot be dereferenced")
     assert isinstance(fwd_ts, YieldTermStructure)
     return fwd_ts
 

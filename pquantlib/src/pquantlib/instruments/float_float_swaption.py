@@ -1,94 +1,64 @@
-"""FloatFloatSwaption — European/Bermudan option on a FloatFloatSwap.
+"""FloatFloatSwaption — an option to enter into a FloatFloatSwap.
 
-# C++ parity: ql/instruments/floatfloatswaption.{hpp,cpp} @ v1.42.1.
-
-Wraps a :class:`FloatFloatSwap` with an :class:`Exercise` schedule
-and delegates pricing to a Gaussian1d (or comparable) engine. The
-``calibrationBasket`` C++ helper that ties into BlackCalibrationHelper
-+ SwapIndex.clone is **carved out** for Phase 11 W1-B (depends on
-infrastructure that's scheduled for later waves).
+# C++ parity: ql/instruments/floatfloatswaption.{hpp,cpp}.
 """
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pquantlib import qassert
 from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
-from pquantlib.instruments.float_float_swap import (
-    FloatFloatSwap,
-    FloatFloatSwapArguments,
-    FloatFloatSwapResults,
-)
+from pquantlib.instruments.float_float_swap import FloatFloatSwap, FloatFloatSwapArguments
 from pquantlib.instruments.instrument import InstrumentResults
+from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import (
+    NULL_SWAPTION_PAYOFF,
     SettlementMethod,
     SettlementType,
     check_settlement_type_and_method_consistency,
 )
 from pquantlib.option import Option, OptionArguments
-from pquantlib.payoffs import Payoff
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.pricingengines.swaption.basket_generating_engine import (
+    BasketGeneratingEngine,
+    CalibrationBasketType,
+)
 
-
-class _NullSwaptionPayoff(Payoff):
-    """Placeholder payoff for float-float swaptions.
-
-    # C++ parity: C++ passes ``ext::shared_ptr<Payoff>()`` (a null) to
-    # ``Option(payoff, exercise)`` (floatfloatswaption.cpp:30).
-    """
-
-    def name(self) -> str:
-        return "NullFloatFloatSwaptionPayoff"
-
-    def description(self) -> str:
-        return "Null payoff (used by FloatFloatSwaption to satisfy Option contract)"
-
-    def __call__(self, price: float) -> float:
-        # Never called — the underlying float-float swap drives the payoff.
-        _ = price
-        raise NotImplementedError("FloatFloatSwaption payoff is never evaluated")
-
-
-_NULL_PAYOFF = _NullSwaptionPayoff()
+if TYPE_CHECKING:
+    from pquantlib.indexes.swap_index import SwapIndex
+    from pquantlib.models.swaption_helper import SwaptionHelper
+    from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
+        SwaptionVolatilityStructure,
+    )
 
 
 class FloatFloatSwaptionArguments(FloatFloatSwapArguments, OptionArguments):
-    """Engine-arguments carrier for FloatFloatSwaption.
-
-    # C++ parity: ``FloatFloatSwaption::arguments`` (floatfloatswaption.hpp:78-85)
-    # — multi-inherits ``FloatFloatSwap::arguments`` + ``Option::arguments``.
-    """
+    """# C++ parity: ``FloatFloatSwaption::arguments`` (floatfloatswaption.hpp:78-85)."""
 
     def __init__(self) -> None:
-        # Multi-inheritance: both parents are plain data carriers
-        # without super().__init__() chains.
         FloatFloatSwapArguments.__init__(self)
         OptionArguments.__init__(self)
+        self.swap: FloatFloatSwap | None = None
+        self.settlement_type: SettlementType = SettlementType.Physical
+        self.settlement_method: SettlementMethod = SettlementMethod.PhysicalOTC
 
     def validate(self) -> None:
-        # # C++ parity: floatfloatswaption.cpp:63-69.
+        """# C++ parity: ``FloatFloatSwaption::arguments::validate`` (floatfloatswaption.cpp:63-69)."""
         FloatFloatSwapArguments.validate(self)
-        qassert.require(self.swap is not None, "underlying float-float swap not set")
+        qassert.require(self.swap is not None, "underlying cms swap not set")
         qassert.require(self.exercise is not None, "exercise not set")
-        check_settlement_type_and_method_consistency(
-            SettlementType(self.settlement_type),
-            SettlementMethod(self.settlement_method),
-        )
+        check_settlement_type_and_method_consistency(self.settlement_type, self.settlement_method)
 
 
-class FloatFloatSwaptionResults(FloatFloatSwapResults, InstrumentResults):
-    """Engine-results carrier for FloatFloatSwaption.
-
-    Inherits both the FloatFloat swap results (fair_spread* fields) and
-    the standard Instrument result API.
-    """
+class FloatFloatSwaptionResults(InstrumentResults):
+    """The results of any instrument, as in C++."""
 
 
 class FloatFloatSwaption(Option):
-    """Option on a FloatFloatSwap with a Settlement{Type,Method}.
-
-    # C++ parity: ``class FloatFloatSwaption`` (floatfloatswaption.hpp:40-75).
-    """
+    """# C++ parity: ``class FloatFloatSwaption`` (floatfloatswaption.hpp:40-75)."""
 
     def __init__(
         self,
@@ -97,37 +67,54 @@ class FloatFloatSwaption(Option):
         settlement_type: SettlementType = SettlementType.Physical,
         settlement_method: SettlementMethod = SettlementMethod.PhysicalOTC,
     ) -> None:
-        # # C++ parity: floatfloatswaption.cpp:26-42.
-        super().__init__(_NULL_PAYOFF, exercise)
+        super().__init__(NULL_SWAPTION_PAYOFF, exercise)
         self._swap: FloatFloatSwap = swap
         self._settlement_type: SettlementType = settlement_type
         self._settlement_method: SettlementMethod = settlement_method
-        check_settlement_type_and_method_consistency(
-            settlement_type, settlement_method
-        )
-        # Register with the underlying swap.
-        swap.register_with(self)
-        # An expired swaption does not calculate its swap, which then would not pass on
-        # later notifications; a change of the evaluation date can bring the swaption back.
+        observe(self, swap)
+        # An expired swaption does not calculate its swap, which would then not forward later notifications;
+        # so a change of the evaluation date that brings the swaption back to life would be missed.
         swap.always_forward_notifications()
 
     def is_expired(self) -> bool:
-        """# C++ parity: ``FloatFloatSwaption::isExpired``."""
+        """# C++ parity: ``FloatFloatSwaption::isExpired`` (floatfloatswaption.cpp:44-46)."""
         return SimpleEvent(self._exercise.dates()[-1]).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
-        # # C++ parity: floatfloatswaption.cpp:48-61.
-        # First, populate the swap-level carrier.
+        """# C++ parity: ``FloatFloatSwaption::setupArguments`` (floatfloatswaption.cpp:48-61)."""
         self._swap.setup_arguments(args)
-        if not isinstance(args, FloatFloatSwaptionArguments):
-            # Plain SwapEngine path — done.
-            return
+        qassert.require(isinstance(args, FloatFloatSwaptionArguments), "wrong argument type")
+        assert isinstance(args, FloatFloatSwaptionArguments)
         args.swap = self._swap
         args.exercise = self._exercise
-        args.settlement_type = int(self._settlement_type)
-        args.settlement_method = int(self._settlement_method)
+        args.settlement_type = self._settlement_type
+        args.settlement_method = self._settlement_method
 
-    def type(self) -> object:
+    def calibration_basket(
+        self,
+        standard_swap_base: SwapIndex,
+        swaption_volatility: SwaptionVolatilityStructure,
+        basket_type: CalibrationBasketType = CalibrationBasketType.MaturityStrikeByDeltaGamma,
+    ) -> list[SwaptionHelper]:
+        """Standard swaptions to calibrate the model of the engine to, one for each exercise date left.
+
+        # C++ parity: ``FloatFloatSwaption::calibrationBasket`` (floatfloatswaption.cpp:71-88).
+        """
+        engine = self._engine
+        qassert.require(
+            isinstance(engine, BasketGeneratingEngine), "engine is not a basket generating engine"
+        )
+        assert engine is not None
+        assert isinstance(engine, BasketGeneratingEngine)
+        engine.reset()
+        arguments = engine.get_arguments()
+        self.setup_arguments(arguments)
+        arguments.validate()
+        return engine.calibration_basket(self._exercise, standard_swap_base, swaption_volatility, basket_type)
+
+    # --- inspectors ------------------------------------------------------
+
+    def type(self) -> SwapType:
         return self._swap.type()
 
     def underlying_swap(self) -> FloatFloatSwap:

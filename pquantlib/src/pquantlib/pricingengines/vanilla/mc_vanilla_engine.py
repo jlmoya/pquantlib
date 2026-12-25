@@ -61,7 +61,6 @@ from __future__ import annotations
 from abc import abstractmethod
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math.randomnumbers.rng_traits import LowDiscrepancy, PseudoRandom
 from pquantlib.methods.montecarlo.monte_carlo_model import (
@@ -239,7 +238,7 @@ class MCVanillaEngine[PathT](
 
     def _value_with(
         self, control_engine: PricingEngine, arguments: OptionArguments
-    ) -> float:
+    ) -> float | None:
         """Run ``control_engine`` on ``arguments`` and return its NPV.
 
         # C++ parity: the body of ``MCVanillaEngine::controlVariateValue`` —
@@ -265,10 +264,7 @@ class MCVanillaEngine[PathT](
             "engine returns an inconsistent result type",
         )
         assert isinstance(control_results, OneAssetOptionResults)
-        value = control_results.value
-        if value is None:
-            raise LibraryException("control engine did not produce a value")
-        return value
+        return control_results.value
 
     def _build_path_generator(
         self, seed: int, grid: TimeGrid

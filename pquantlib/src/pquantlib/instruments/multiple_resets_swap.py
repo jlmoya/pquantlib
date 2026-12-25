@@ -16,10 +16,12 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon, MultipleResetsLeg
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.fixed_vs_floating_swap import (
     FixedVsFloatingSwap,
     FixedVsFloatingSwapArguments,
 )
+from pquantlib.time.date import Date
 from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
@@ -55,7 +57,7 @@ class MultipleResetsSwap(FixedVsFloatingSwap):
         nominal: float,
         fixed_schedule: Schedule,
         fixed_rate: float,
-        fixed_day_count: DayCounter,
+        fixed_day_count: DayCounter | None,
         full_reset_schedule: Schedule,
         ibor_index: IborIndexProtocol,
         resets_per_coupon: int,
@@ -100,9 +102,9 @@ class MultipleResetsSwap(FixedVsFloatingSwap):
             .with_payment_adjustment(self.payment_convention())
             .with_payment_lag(payment_lag)
             .with_payment_calendar(
-                self._full_reset_schedule.calendar
-                if payment_calendar is None
-                else payment_calendar
+                payment_calendar
+                if payment_calendar is not None and not payment_calendar.empty()
+                else self._full_reset_schedule.calendar
             )
             .build()
         )
@@ -130,9 +132,9 @@ class MultipleResetsSwap(FixedVsFloatingSwap):
         """
         leg = self._legs[1]
         n = len(leg)
-        args.floating_reset_dates = [None] * n
-        args.floating_pay_dates = [None] * n
-        args.floating_fixing_dates = [None] * n
+        args.floating_reset_dates = [Date()] * n
+        args.floating_pay_dates = [Date()] * n
+        args.floating_fixing_dates = [Date()] * n
         args.floating_nominals = [0.0] * n
         args.floating_accrual_times = [0.0] * n
         args.floating_spreads = [0.0] * n
@@ -147,7 +149,7 @@ class MultipleResetsSwap(FixedVsFloatingSwap):
             args.floating_spreads[i] = cf.spread()
             try:
                 args.floating_coupons[i] = cf.amount()
-            except Exception:
+            except LibraryException:
                 args.floating_coupons[i] = None
 
 

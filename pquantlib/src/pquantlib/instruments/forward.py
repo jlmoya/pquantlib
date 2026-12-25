@@ -15,13 +15,7 @@ The C++ design:
   where ``forward_value() = (underlying_spot_value - underlying_income)
                          / discount_curve.discount(maturityDate)``.
 
-PQuantLib divergences:
-
-* ``Settings.evaluationDate()`` is not available as a global; we plumb
-  an ``evaluation_date`` through ``settlement_date()`` instead.
-* The C++ ``Forward::isExpired()`` checks ``settlement_date()`` against
-  the maturity date; the Python port does the same once an evaluation
-  date is supplied.
+``settlement_date()`` also takes a date to use instead of the evaluation date.
 """
 
 from __future__ import annotations
@@ -33,6 +27,9 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.ieee import divide
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import Payoff
 from pquantlib.position import PositionType
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -108,6 +105,9 @@ class Forward(Instrument):
             maturity_date, business_day_convention
         )
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
+        observe(self, discount_curve)
+        # A subclass sets it when its underlying gives an income.
+        self._income_discount_curve: YieldTermStructureProtocol | None = None
         # Filled by subclass perform_calculations before base call.
         self._underlying_income: float = 0.0
         self._underlying_spot_value: float = 0.0
@@ -126,6 +126,9 @@ class Forward(Instrument):
     def discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._discount_curve
 
+    def income_discount_curve(self) -> YieldTermStructureProtocol | None:
+        return self._income_discount_curve
+
     def value_date(self) -> Date:
         return self._value_date
 
@@ -133,27 +136,12 @@ class Forward(Instrument):
         return self._maturity_date
 
     def settlement_date(self, evaluation_date: Date | None = None) -> Date:
-        """Settlement date.
+        """The evaluation date plus the settlement days, not before the value date.
 
-        # C++ parity: ``Forward::settlementDate`` advances evaluation
-        # date by ``settlementDays`` and takes the max with ``valueDate``.
-
-        Python divergence: C++ pulls evaluation date from
-        ``Settings::instance()``; we accept it as an argument because
-        there is no Settings singleton yet.  When omitted, defaults to
-        the discount-curve reference date (mirrors how callers used
-        Settings::evaluationDate before the registration step).
+        # C++ parity: ``Forward::settlementDate``.
         """
-        if evaluation_date is None:
-            qassert.require(
-                self._discount_curve is not None,
-                "evaluation_date must be supplied if no discount curve set",
-            )
-            assert self._discount_curve is not None
-            evaluation_date = self._discount_curve.reference_date()
-        d = self._calendar.advance(
-            evaluation_date, self._settlement_days, TimeUnit.Days
-        )
+        today = evaluation_date or ObservableSettings().evaluation_date_or_today()
+        d = self._calendar.advance(today, self._settlement_days, TimeUnit.Days)
         return max(d, self._value_date)
 
     def is_expired(self) -> bool:
@@ -186,13 +174,12 @@ class Forward(Instrument):
         # C++ parity: ``Forward::forwardValue``.
         """
         self.calculate()
-        qassert.require(
-            self._discount_curve is not None, "null term structure set to Forward"
-        )
+        qassert.require(self._discount_curve is not None, "empty Handle cannot be dereferenced")
         assert self._discount_curve is not None
-        return (
-            self._underlying_spot_value - self._underlying_income
-        ) / self._discount_curve.discount(self._maturity_date)
+        return divide(
+            self._underlying_spot_value - self._underlying_income,
+            self._discount_curve.discount(self._maturity_date),
+        )
 
     def implied_yield(
         self,
@@ -207,8 +194,8 @@ class Forward(Instrument):
         # C++ parity: ``Forward::impliedYield``.
         """
         t = day_counter.year_fraction(settlement_date, self._maturity_date)
-        compound_factor = forward_value / (
-            underlying_spot_value - self.spot_income(self._discount_curve)
+        compound_factor = divide(
+            forward_value, underlying_spot_value - self.spot_income(self._income_discount_curve)
         )
         return InterestRate.implied_rate(
             compound_factor, day_counter, compounding, Frequency.Annual, t
@@ -225,7 +212,7 @@ class Forward(Instrument):
             self._discount_curve is not None, "null term structure set to Forward"
         )
         assert self._discount_curve is not None
-        # C++ dynamic_pointer_cast<ForwardTypePayoff>(payoff_)
+        # C++ goes on with a null pointer when the payoff has another type.
         qassert.require(
             isinstance(self._payoff, ForwardTypePayoff),
             "Forward expects a ForwardTypePayoff",

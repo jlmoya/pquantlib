@@ -8,8 +8,6 @@ Prices a single-asset FX barrier option by the Vanna-Volga method
 corrected by a survival-probability-weighted hedge made of three vanilla
 options (ATM, 25-delta put, 25-delta call), whose vega/vanna/volga
 sensitivities reconcile the model and market smile prices.
-
-This closes the Phase 11 W4-C VannaVolga carve-out.
 """
 
 from __future__ import annotations

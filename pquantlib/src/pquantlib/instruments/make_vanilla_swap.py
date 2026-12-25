@@ -22,10 +22,6 @@ Python divergences from C++:
 - C++ spells "unset" as ``Date()`` / ``Period()`` / ``Null<Natural>()``; this
   port uses ``None`` internally. The setters still accept the C++ null date and
   normalise it.
-- When no engine and no discount curve are given and the index carries no
-  forwarding curve, C++ still attaches a ``DiscountingSwapEngine`` over the
-  empty handle (which throws at pricing time); this port leaves the swap
-  without an engine (which also throws at pricing time).
 """
 
 from __future__ import annotations
@@ -500,14 +496,11 @@ class MakeVanillaSwap:
             use_indexed_coupons=self._use_indexed_coupons,
         )
 
-        if self._engine is None:
-            discount = self._discount_curve()
-            if discount is not None:
-                swap.set_pricing_engine(
-                    DiscountingSwapEngine(discount, include_settlement_date_flows=False)
-                )
-        else:
-            swap.set_pricing_engine(self._engine)
+        swap.set_pricing_engine(
+            self._engine
+            if self._engine is not None
+            else DiscountingSwapEngine(self._discount_curve(), include_settlement_date_flows=False)
+        )
         return swap
 
     def __call__(self) -> VanillaSwap:

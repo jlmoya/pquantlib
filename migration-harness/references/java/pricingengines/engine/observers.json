@@ -1,0 +1,386 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "AnalyticCapFloorEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "TreeCapFloorEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BlackCapFloorEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BlackCapFloorEngine structure"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BachelierCapFloorEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BachelierCapFloorEngine structure"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "index": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "YoYInflationBlackCapFloorEngine"
+  },
+  {
+   "expected": {
+    "curve": true
+   },
+   "inputs": {},
+   "name": "DiscountingSwapEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "TreeVanillaSwapEngine"
+  },
+  {
+   "expected": {
+    "counterparty": true,
+    "curve": true,
+    "investor": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "CounterpartyAdjSwapEngine quote"
+  },
+  {
+   "expected": {
+    "counterparty": true,
+    "curve": true,
+    "engine": true,
+    "investor": true
+   },
+   "inputs": {},
+   "name": "CounterpartyAdjSwapEngine engine"
+  },
+  {
+   "expected": {
+    "domestic": true,
+    "foreign": true,
+    "spot": true
+   },
+   "inputs": {},
+   "name": "DiscountingConstNotionalCrossCurrencySwapEngine"
+  },
+  {
+   "expected": {
+    "source": true,
+    "spot": true,
+    "target": true
+   },
+   "inputs": {},
+   "name": "DiscountingFxForwardEngine"
+  },
+  {
+   "expected": {
+    "domestic": true,
+    "foreign": true,
+    "spot": true
+   },
+   "inputs": {},
+   "name": "DiscountingPerpetualFuturesEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "TreeSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "JamshidianSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BlackSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BlackSwaptionEngine structure"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BachelierSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "HaganIrregularSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "Gaussian1dSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true,
+    "spread": true
+   },
+   "inputs": {},
+   "name": "Gaussian1dNonstandardSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true,
+    "spread": true
+   },
+   "inputs": {},
+   "name": "Gaussian1dFloatFloatSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": false,
+    "model": true
+   },
+   "inputs": {},
+   "name": "Gaussian1dCapFloorEngine"
+  },
+  {
+   "expected": {
+    "model": true
+   },
+   "inputs": {},
+   "name": "Gaussian1dJamshidianSwaptionEngine"
+  },
+  {
+   "expected": {
+    "model": true
+   },
+   "inputs": {},
+   "name": "G2SwaptionEngine"
+  },
+  {
+   "expected": {
+    "model": true
+   },
+   "inputs": {},
+   "name": "FdG2SwaptionEngine"
+  },
+  {
+   "expected": {
+    "model": true
+   },
+   "inputs": {},
+   "name": "FdHullWhiteSwaptionEngine"
+  },
+  {
+   "expected": {
+    "curve": true
+   },
+   "inputs": {},
+   "name": "DiscountingBondEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "defaults": true
+   },
+   "inputs": {},
+   "name": "RiskyBondEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "BlackCallableFixedRateBondEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "model": true
+   },
+   "inputs": {},
+   "name": "TreeCallableFixedRateBondEngine"
+  },
+  {
+   "expected": {
+    "curve": true
+   },
+   "inputs": {},
+   "name": "MonteCarloCatBondEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "defaults": true
+   },
+   "inputs": {},
+   "name": "MidPointCdsEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "defaults": true
+   },
+   "inputs": {},
+   "name": "IntegralCdsEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "defaults": true
+   },
+   "inputs": {},
+   "name": "IsdaCdsEngine"
+  },
+  {
+   "expected": {
+    "mean reversion": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "NumericHaganPricer"
+  },
+  {
+   "expected": {
+    "mean reversion": true,
+    "volatility": true
+   },
+   "inputs": {},
+   "name": "AnalyticHaganPricer"
+  },
+  {
+   "expected": {
+    "evaluation date": true,
+    "quote": true
+   },
+   "inputs": {},
+   "name": "Stock"
+  },
+  {
+   "expected": {
+    "evaluation date": true,
+    "quote": true
+   },
+   "inputs": {},
+   "name": "CompositeInstrument"
+  },
+  {
+   "expected": {
+    "evaluation date": true
+   },
+   "inputs": {},
+   "name": "ZeroCouponBond"
+  },
+  {
+   "expected": {
+    "evaluation date": true
+   },
+   "inputs": {},
+   "name": "EuropeanOption"
+  },
+  {
+   "expected": {
+    "evaluation date": true
+   },
+   "inputs": {},
+   "name": "VarianceSwap"
+  },
+  {
+   "expected": {
+    "bond": true,
+    "curve": true,
+    "evaluation date": true,
+    "income": true
+   },
+   "inputs": {},
+   "name": "BondForward"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "evaluation date": true,
+    "index": true
+   },
+   "inputs": {},
+   "name": "ForwardRateAgreement"
+  },
+  {
+   "expected": {
+    "evaluation date": true
+   },
+   "inputs": {},
+   "name": "FxForward"
+  },
+  {
+   "expected": [
+    true,
+    false,
+    true,
+    false
+   ],
+   "inputs": {},
+   "name": "swaption keeps its results"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/engine_observers"
+}

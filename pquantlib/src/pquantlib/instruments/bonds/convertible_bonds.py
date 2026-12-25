@@ -33,24 +33,22 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
+from pquantlib.cashflows.fixed_rate_coupon import FixedRateLeg
 from pquantlib.cashflows.ibor_coupon import IborLeg
-from pquantlib.cashflows.simple_cash_flow import Redemption
 from pquantlib.instruments.bond import (
     Bond,
     BondArguments,
     BondPriceType,
     BondResults,
 )
+from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
 from pquantlib.instruments.callability import CallabilityType
 from pquantlib.instruments.soft_callability import SoftCallability
+from pquantlib.patterns.observer import observe
 from pquantlib.time.business_day_convention import BusinessDayConvention
-from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
-from pquantlib.time.frequency import Frequency
 
 if TYPE_CHECKING:
-    from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.exercise import Exercise
     from pquantlib.instruments.callability import Callability
@@ -237,8 +235,6 @@ class ConvertibleZeroCouponBond(ConvertibleBond):
         # !!! notional forcibly set to 100 (C++ convertiblebonds.cpp:69-72).
         self._cashflows = []
         self._set_single_redemption(100.0, redemption, self._maturity_date)
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 class ConvertibleFixedCouponBond(ConvertibleBond):
@@ -258,6 +254,10 @@ class ConvertibleFixedCouponBond(ConvertibleBond):
         day_counter: DayCounter,
         schedule: Schedule,
         redemption: float = 100.0,
+        ex_coupon_period: Period | None = None,
+        ex_coupon_calendar: Calendar | None = None,
+        ex_coupon_convention: BusinessDayConvention = BusinessDayConvention.Unadjusted,
+        ex_coupon_end_of_month: bool = False,
     ) -> None:
         super().__init__(
             exercise,
@@ -269,42 +269,21 @@ class ConvertibleFixedCouponBond(ConvertibleBond):
             redemption,
         )
 
-        # !!! notional forcibly set to 100. C++ uses
-        # FixedRateLeg(schedule).withNotionals(100).withCouponRates(coupons,
-        # dayCounter).withPaymentAdjustment(schedule.businessDayConvention()).
-        # The fixed_rate_leg InterestRate convention defaults to Simple /
-        # Annual, matching FixedRateLeg::withCouponRates(coupons, dc).
-        self._cashflows = list(
-            fixed_rate_leg(
-                schedule,
-                nominals=[100.0],
-                rates=list(coupons),
-                day_counter=day_counter,
-                compounding=Compounding.Simple,
-                frequency=Frequency.Annual,
-                payment_adjustment=schedule.business_day_convention,
-                payment_calendar=schedule.calendar,
-            )
-        )
+        # !!! notional forcibly set to 100
+        self._cashflows = with_ex_coupon(
+            FixedRateLeg(schedule)
+            .with_notionals(100.0)
+            .with_coupon_rates(coupons, day_counter)
+            .with_payment_adjustment(schedule.business_day_convention),
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+        ).build()
 
-        self._add_convertible_redemption(redemption)
+        self._add_redemptions_to_cashflows([redemption])
 
-    def _add_convertible_redemption(self, redemption: float) -> None:
-        """Append a single redemption flow on the (forced-100) notional.
-
-        # C++ parity: ``addRedemptionsToCashflows({redemption})`` on a leg
-        # built with notional 100. With a single notional the redemption
-        # amount is ``redemption/100 * 100 = redemption`` paid at maturity.
-        """
-        red_cf: CashFlow = Redemption(redemption, self._maturity_date)
-        self._notionals = [100.0, 0.0]
-        self._notional_schedule = [_NULL_DATE, self._maturity_date]
-        self._redemptions = [red_cf]
-        self._cashflows.append(red_cf)
-        self._cashflows.sort(key=lambda cf: cf.date())
         qassert.require(len(self._redemptions) == 1, "multiple redemptions created")
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 class ConvertibleFloatingRateBond(ConvertibleBond):
@@ -354,28 +333,20 @@ class ConvertibleFloatingRateBond(ConvertibleBond):
             .with_fixing_days(fixing_days)
             .with_spreads(list(spreads))
         )
-        if ex_coupon_period is not None:
-            # C++ passes an empty Calendar() through unconditionally; the leg
-            # builder then falls back to the schedule's calendar.
-            builder = builder.with_ex_coupon_period(
-                ex_coupon_period,
-                ex_coupon_calendar if ex_coupon_calendar is not None else schedule.calendar,
-                ex_coupon_convention,
-                ex_coupon_end_of_month,
-            )
-        self._cashflows = builder.build()
+        self._cashflows = with_ex_coupon(
+            builder,
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+            default_calendar=schedule.calendar,
+        ).build()
 
         self._add_redemptions_to_cashflows([redemption])
 
         qassert.require(len(self._redemptions) == 1, "multiple redemptions created")
 
-        # C++ ``registerWith(index)`` — the index is protocol-typed here, so
-        # probe for the Observable API the same way FloatingRateBond does.
-        reg = getattr(index, "register_with", None)
-        if callable(reg):
-            reg(self)
-        for cf in self._cashflows:
-            cf.register_with(self)
+        observe(self, index)
 
 
 __all__ = [

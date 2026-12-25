@@ -21,8 +21,10 @@ import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwapArguments
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import (
     SettlementMethod,
@@ -35,6 +37,7 @@ from pquantlib.instruments.vanilla_swap import VanillaSwap
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -160,6 +163,30 @@ def test_settlement_consistency_physical_otc() -> None:
     check_settlement_type_and_method_consistency(
         SettlementType.Physical, SettlementMethod.PhysicalOTC
     )
+
+
+def test_refusals_of_cpp() -> None:
+    """``migration-harness/cpp/probes/java/instruments/exotic_swaps_probe.cpp``: settlement is checked late."""
+    expected = {
+        c["name"].removeprefix("swaption/standard/"): c["expected"]["error"]
+        for c in load("java/instruments/exotic/swaps")["cases"]
+        if c["name"].startswith("swaption/standard/")
+    }
+    good = _five_by_ten_receiver_swaption()
+    swaption = Swaption(
+        good.underlying_swap(),
+        good.exercise(),
+        SettlementType.Physical,
+        SettlementMethod.ParYieldCurve,
+    )
+    with pytest.raises(LibraryException) as e:
+        swaption.setup_arguments(FixedVsFloatingSwapArguments())
+    assert str(e.value) == expected["arguments of the swap"]
+    args = SwaptionArguments()
+    swaption.setup_arguments(args)
+    with pytest.raises(LibraryException) as e:
+        args.validate()
+    assert str(e.value) == expected["method"]
 
 
 def test_settlement_consistency_cash_par_yield() -> None:

@@ -19,6 +19,7 @@ extension is light.
 from __future__ import annotations
 
 from abc import abstractmethod
+from typing import cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
@@ -32,6 +33,7 @@ from pquantlib.pricingengines.pricing_engine import (
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
+from pquantlib.time.date import Date
 from pquantlib.time.schedule import Schedule
 
 
@@ -47,17 +49,59 @@ class FixedVsFloatingSwapArguments(SwapArguments):
         self.nominal: float | None = None
         # Fixed leg fields (denormalised from the leg cashflows).
         self.fixed_nominals: list[float] = []
-        self.fixed_reset_dates: list[object] = []
-        self.fixed_pay_dates: list[object] = []
+        self.fixed_reset_dates: list[Date] = []
+        self.fixed_pay_dates: list[Date] = []
         self.fixed_coupons: list[float] = []
         # Floating leg fields (subclass-filled).
         self.floating_nominals: list[float] = []
         self.floating_accrual_times: list[float] = []
-        self.floating_reset_dates: list[object] = []
-        self.floating_fixing_dates: list[object] = []
-        self.floating_pay_dates: list[object] = []
+        self.floating_reset_dates: list[Date] = []
+        self.floating_fixing_dates: list[Date] = []
+        self.floating_pay_dates: list[Date] = []
         self.floating_spreads: list[float] = []
         self.floating_coupons: list[float | None] = []
+
+    def validate(self) -> None:
+        """# C++ parity: ``FixedVsFloatingSwap::arguments::validate``."""
+        super().validate()
+        fixed = len(self.fixed_pay_dates)
+        qassert.require(
+            len(self.fixed_nominals) == fixed,
+            "number of fixed nominals different from number of fixed payment dates",
+        )
+        qassert.require(
+            len(self.fixed_reset_dates) == fixed,
+            "number of fixed start dates different from number of fixed payment dates",
+        )
+        qassert.require(
+            fixed == len(self.fixed_coupons),
+            "number of fixed payment dates different from number of fixed coupon amounts",
+        )
+        floating = len(self.floating_pay_dates)
+        qassert.require(
+            len(self.floating_nominals) == floating,
+            "number of floating nominals different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_reset_dates) == floating,
+            "number of floating start dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_fixing_dates) == floating,
+            "number of floating fixing dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_accrual_times) == floating,
+            "number of floating accrual Times different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_spreads) == floating,
+            "number of floating spreads different from number of floating payment dates",
+        )
+        qassert.require(
+            floating == len(self.floating_coupons),
+            "number of floating payment dates different from number of floating coupon amounts",
+        )
 
 
 class FixedVsFloatingSwapResults(SwapResults):
@@ -91,24 +135,23 @@ class FixedVsFloatingSwap(Swap):
         fixed_nominals: list[float],
         fixed_schedule: Schedule,
         fixed_rate: float,
-        fixed_day_count: DayCounter,
+        fixed_day_count: DayCounter | None,
         floating_nominals: list[float],
         floating_schedule: Schedule,
         ibor_index: IborIndexProtocol,
         spread: float,
-        floating_day_count: DayCounter,
+        floating_day_count: DayCounter | None,
         payment_convention: BusinessDayConvention | None = None,
         payment_lag: int = 0,
         payment_calendar: Calendar | None = None,
     ) -> None:
         # C++ parity: FixedVsFloatingSwap::FixedVsFloatingSwap (fixedvsfloatingswap.cpp:33-104).
-        # Python divergence: the C++ ctor accepts an empty ``DayCounter()``
-        # and falls back to ``iborIndex_->dayCounter()``. Python has no
-        # null-DayCounter — callers must pass an explicit DayCounter (the
-        # parent ``VanillaSwap`` ctor + leg builders enforce this).
         super().__init__(n_legs=2)
+        qassert.require(cast("IborIndexProtocol | None", ibor_index) is not None, "null floating index provided")
 
-        self._fixed_day_count: DayCounter = fixed_day_count
+        self._fixed_day_count: DayCounter = (
+            fixed_day_count if fixed_day_count is not None else ibor_index.day_counter()
+        )
         # Resolve payment_convention: caller wins, else floating
         # schedule's business-day convention.
         self._payment_convention: BusinessDayConvention = (
@@ -125,14 +168,17 @@ class FixedVsFloatingSwap(Swap):
         self._floating_schedule: Schedule = floating_schedule
         self._ibor_index: IborIndexProtocol = ibor_index
         self._spread: float = spread
-        self._floating_day_count: DayCounter = floating_day_count
+        # C++ keeps an empty one here; its floating leg takes that of the index.
+        self._floating_day_count: DayCounter = (
+            floating_day_count if floating_day_count is not None else ibor_index.day_counter()
+        )
         self._payment_lag: int = payment_lag
         self._payment_calendar: Calendar | None = payment_calendar
 
         # Build the fixed leg now.
         pay_cal = (
             payment_calendar
-            if payment_calendar is not None
+            if payment_calendar is not None and not payment_calendar.empty()
             else fixed_schedule.calendar
         )
         self._legs[0] = fixed_rate_leg(
@@ -142,9 +188,6 @@ class FixedVsFloatingSwap(Swap):
             day_counter=self._fixed_day_count,
             payment_adjustment=self._payment_convention,
             payment_calendar=pay_cal,
-            # C++ parity: fixedvsfloatingswap.cpp:61-66 — ``withPaymentLag``.
-            # The lag was accepted and stored here but never reached the leg,
-            # so a lagged swap paid on its accrual end dates.
             payment_lag=self._payment_lag,
         )
         for cf in self._legs[0]:
@@ -202,22 +245,21 @@ class FixedVsFloatingSwap(Swap):
             self._fixed_nominals[0] if self._constant_nominals else None
         )
 
-        n_fixed = len(self._legs[0])
-        args.fixed_pay_dates = [None] * n_fixed
-        args.fixed_reset_dates = [None] * n_fixed
-        args.fixed_nominals = [0.0] * n_fixed
-        args.fixed_coupons = [0.0] * n_fixed
+        args.fixed_pay_dates = []
+        args.fixed_reset_dates = []
+        args.fixed_nominals = []
+        args.fixed_coupons = []
 
-        for i, cf in enumerate(self._legs[0]):
+        for cf in self._legs[0]:
             qassert.require(
                 isinstance(cf, FixedRateCoupon),
                 "fixed leg expected to contain FixedRateCoupons",
             )
             assert isinstance(cf, FixedRateCoupon)
-            args.fixed_pay_dates[i] = cf.date()
-            args.fixed_reset_dates[i] = cf.accrual_start_date()
-            args.fixed_coupons[i] = cf.amount()
-            args.fixed_nominals[i] = cf.nominal()
+            args.fixed_pay_dates.append(cf.date())
+            args.fixed_reset_dates.append(cf.accrual_start_date())
+            args.fixed_coupons.append(cf.amount())
+            args.fixed_nominals.append(cf.nominal())
         self._setup_floating_arguments(args)
 
     def setup_expired(self) -> None:

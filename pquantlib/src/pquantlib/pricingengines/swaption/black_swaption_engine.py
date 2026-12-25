@@ -40,6 +40,9 @@ from pquantlib.instruments.swaption import (
     SwaptionResults,
 )
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math import ieee
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -226,7 +229,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     def __init__(
         self,
         spec: Black76Spec | BachelierSpec,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | SwaptionVolatilityStructure,
         day_counter: DayCounter | None = None,
         displacement: float = 0.0,
@@ -235,7 +238,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         # # C++ parity: blackswaptionengine.hpp:181-218 — three ctors.
         super().__init__(SwaptionArguments(), SwaptionResults())
         self._spec: Black76Spec | BachelierSpec = spec
-        self._discount_curve: YieldTermStructureProtocol = discount_curve
+        self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._model: CashAnnuityModel = model
 
         if isinstance(vol, SwaptionVolatilityStructure):
@@ -256,10 +259,12 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
                 volatility_type=spec.type,
                 shift=displacement,
             )
+        observe(self, discount_curve)
+        observe(self, self._vol)
 
     # --- inspectors ---------------------------------------------------
 
-    def term_structure(self) -> YieldTermStructureProtocol:
+    def term_structure(self) -> YieldTermStructureProtocol | None:
         """# C++ parity: ``BlackStyleSwaptionEngine::termStructure()``."""
         return self._discount_curve
 
@@ -306,12 +311,17 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
 
         # Re-price the underlying on the ENGINE's discount curve — the
         # index's forwarding curve may well be a different one.
-        # # C++ parity: blackswaptionengine.hpp:246-249. PQuantLib has no
-        # observer-pause primitive (C++ brackets this with
-        # ObservableSettings::disable/enableUpdates purely to avoid
-        # notifying the swaption); the swap simply recalculates.
-        swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve))
-        valuation_date = swap.valuation_date()
+        # # C++ parity: blackswaptionengine.hpp:246-249. The swaption, which
+        # observes the swap, must not hear of the new engine.
+        settings = ObservableSettings()
+        settings.disable_updates()
+        try:
+            swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve, False))
+        finally:
+            settings.enable_updates()
+        valuation_date = swap.valuation_date()  # refuses a missing curve
+        discount_curve = self._discount_curve
+        assert discount_curve is not None
         results.valuation_date = valuation_date
         atm_forward = swap.fair_rate()
 
@@ -370,7 +380,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
                 discount_date,
                 discount_date,
             )
-            annuity = abs(fixed_leg_cash_bps / _BASIS_POINT) * self._discount_curve.discount(
+            annuity = abs(fixed_leg_cash_bps / _BASIS_POINT) * discount_curve.discount(
                 discount_date
             )
         else:
@@ -409,23 +419,11 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
             w, strike, atm_forward, std_dev, annuity, displacement
         )
         results.additional_results["timeToExpiry"] = exercise_time
-        # ALIGN (v1.43 bondswap wave): C++ blackswaptionengine.hpp:325 is a bare
-        # ``Real(stdDev / std::sqrt(exerciseTime))`` with no guard, and IEEE-754
-        # double division makes that NaN (0/0) or +/-inf rather than an error.
-        # Python raises ZeroDivisionError instead, which made a swaption
-        # expiring TODAY unpriceable — the first swaptionlet of every
-        # ``CounterpartyAdjSwapEngine`` strip is exactly that.
-        sqrt_exercise_time = math.sqrt(exercise_time)
-        if sqrt_exercise_time == 0.0:
-            implied_volatility = (
-                math.nan if std_dev == 0.0 else math.copysign(math.inf, std_dev)
-            )
-        else:
-            implied_volatility = std_dev / sqrt_exercise_time
-        results.additional_results["impliedVolatility"] = implied_volatility
-        results.additional_results["forwardPrice"] = results.value / self._discount_curve.discount(
-            exercise_date
+        # not a number for a swaption that expires today
+        results.additional_results["impliedVolatility"] = ieee.divide(
+            std_dev, math.sqrt(exercise_time)
         )
+        results.additional_results["forwardPrice"] = results.value / discount_curve.discount(exercise_date)
 
 
 class BlackSwaptionEngine(BlackStyleSwaptionEngine):
@@ -437,7 +435,7 @@ class BlackSwaptionEngine(BlackStyleSwaptionEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | SwaptionVolatilityStructure,
         day_counter: DayCounter | None = None,
         displacement: float = 0.0,
@@ -469,7 +467,7 @@ class BachelierSwaptionEngine(BlackStyleSwaptionEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | SwaptionVolatilityStructure,
         day_counter: DayCounter | None = None,
         model: CashAnnuityModel = CashAnnuityModel.DiscountCurve,

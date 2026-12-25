@@ -63,6 +63,7 @@ from pquantlib.math.interpolations.forward_flat import ForwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
@@ -165,9 +166,9 @@ class IsdaCdsEngine(
 
     def __init__(
         self,
-        probability: DefaultProbabilityTermStructure,
+        probability: DefaultProbabilityTermStructure | None,
         recovery_rate: float,
-        discount_curve: YieldTermStructure,
+        discount_curve: YieldTermStructure | None,
         include_settlement_date_flows: bool | None = None,
         numerical_fix: NumericalFix = NumericalFix.Taylor,
         accrual_bias: AccrualBias = AccrualBias.HalfDayBias,
@@ -196,20 +197,20 @@ class IsdaCdsEngine(
             Default ``Piecewise``.
         """
         super().__init__(CreditDefaultSwapArguments(), CreditDefaultSwapResults())
-        self._probability: DefaultProbabilityTermStructure = probability
+        self._probability: DefaultProbabilityTermStructure | None = probability
         self._recovery_rate: float = recovery_rate
-        self._discount_curve: YieldTermStructure = discount_curve
+        self._discount_curve: YieldTermStructure | None = discount_curve
         self._include_settlement_date_flows: bool | None = include_settlement_date_flows
         self._numerical_fix: NumericalFix = numerical_fix
         self._accrual_bias: AccrualBias = accrual_bias
         self._forwards_in_coupon_period: ForwardsInCouponPeriod = forwards_in_coupon_period
-        probability.register_with(self)
-        discount_curve.register_with(self)
+        observe(self, probability)
+        observe(self, discount_curve)
 
-    def isda_rate_curve(self) -> YieldTermStructure:
+    def isda_rate_curve(self) -> YieldTermStructure | None:
         return self._discount_curve
 
-    def isda_credit_curve(self) -> DefaultProbabilityTermStructure:
+    def isda_credit_curve(self) -> DefaultProbabilityTermStructure | None:
         return self._probability
 
     def calculate(self) -> None:  # noqa: PLR0915
@@ -231,7 +232,7 @@ class IsdaCdsEngine(
         # Validate the engine flags.
         qassert.require(
             self._numerical_fix in (NumericalFix.None_, NumericalFix.Taylor),
-            "numerical fix must be None_ or Taylor",
+            "numerical fix must be None or Taylor",
         )
         qassert.require(
             self._accrual_bias in (AccrualBias.HalfDayBias, AccrualBias.NoBias),
@@ -243,27 +244,33 @@ class IsdaCdsEngine(
             "forwards in coupon period must be Flat or Piecewise",
         )
 
+        discount_curve, probability = self._discount_curve, self._probability
+        qassert.require(discount_curve is not None, "no discount term structure set")
+        qassert.require(probability is not None, "no probability term structure set")
+        assert discount_curve is not None
+        assert probability is not None
+
         # Validate curve day counters (must be Actual/365 Fixed).
         dc_a365f = Actual365Fixed()
         qassert.require(
-            self._discount_curve.day_counter() == dc_a365f,
-            f"yield term structure day counter ({self._discount_curve.day_counter()}) "
+            discount_curve.day_counter() == dc_a365f,
+            f"yield term structure day counter ({discount_curve.day_counter()}) "
             "should be Act/365(Fixed)",
         )
         qassert.require(
-            self._probability.day_counter() == dc_a365f,
-            f"probability term structure day counter ({self._probability.day_counter()}) "
+            probability.day_counter() == dc_a365f,
+            f"probability term structure day counter ({probability.day_counter()}) "
             "should be Act/365(Fixed)",
         )
         eval_date = ObservableSettings().evaluation_date_or_today()
         qassert.require(
-            self._discount_curve.reference_date() == eval_date,
-            f"yield term structure reference date ({self._discount_curve.reference_date()} "
+            discount_curve.reference_date() == eval_date,
+            f"yield term structure reference date ({discount_curve.reference_date()} "
             f"should be evaluation date ({eval_date})",
         )
         qassert.require(
-            self._probability.reference_date() == eval_date,
-            f"probability term structure reference date ({self._probability.reference_date()} "
+            probability.reference_date() == eval_date,
+            f"probability term structure reference date ({probability.reference_date()} "
             f"should be evaluation date ({eval_date})",
         )
         qassert.require(args.settles_accrual,
@@ -282,16 +289,16 @@ class IsdaCdsEngine(
         effective_protection_start = max(args.protection_start, eval_date + 1)
 
         # Force the curves to be bootstrapped before reading their dates.
-        self._discount_curve.discount(0.0)
-        self._probability.default_probability(0.0)
+        discount_curve.discount(0.0)
+        probability.default_probability(0.0)
 
         # Collect the nodes of both curves and merge them.
         y_dates: list[Date] | None = []
-        if not isinstance(self._discount_curve, FlatForward):
-            y_dates = _node_dates(self._discount_curve, _FLAT_FORWARD_CURVES)
+        if not isinstance(discount_curve, FlatForward):
+            y_dates = _node_dates(discount_curve, _FLAT_FORWARD_CURVES)
         c_dates: list[Date] | None = []
-        if not isinstance(self._probability, FlatHazardRate):
-            c_dates = _node_dates(self._probability, _FLAT_HAZARD_CURVES)
+        if not isinstance(probability, FlatHazardRate):
+            c_dates = _node_dates(probability, _FLAT_HAZARD_CURVES)
         if y_dates is None:
             qassert.fail("Yield curve must be flat forward interpolated")
         if c_dates is None:
@@ -305,8 +312,8 @@ class IsdaCdsEngine(
         # ---- Protection leg --------------------------------------------------
         protection_npv = 0.0
         d0 = effective_protection_start - 1
-        p0 = self._discount_curve.discount(d0)
-        q0 = self._probability.survival_probability(d0)
+        p0 = discount_curve.discount(d0)
+        q0 = probability.survival_probability(d0)
 
         # ``it`` is the first node strictly greater than
         # effectiveProtectionStart; iterate forward, clamping at maturity.
@@ -319,8 +326,8 @@ class IsdaCdsEngine(
             if d1 > maturity:
                 d1 = maturity
                 i = len(nodes)  # early exit
-            p1 = self._discount_curve.discount(d1)
-            q1 = self._probability.survival_probability(d1)
+            p1 = discount_curve.discount(d1)
+            q1 = probability.survival_probability(d1)
             fhat = log(p0) - log(p1)
             hhat = log(q0) - log(q1)
             fhphh = fhat + hhat
@@ -359,8 +366,8 @@ class IsdaCdsEngine(
             if not cf.has_occurred(effective_protection_start, include_ref):
                 premium_npv += (
                     coupon.amount()
-                    * self._discount_curve.discount(coupon.date())
-                    * self._probability.survival_probability(coupon.date() - 1)
+                    * discount_curve.discount(coupon.date())
+                    * probability.survival_probability(coupon.date() - 1)
                 )
 
             # Default accruals — # C++ parity isdacdsengine.cpp:222-285.
@@ -370,7 +377,7 @@ class IsdaCdsEngine(
                 start = max(coupon.accrual_start_date(),
                             effective_protection_start) - 1
                 end = coupon.date() - 1
-                tstart = self._discount_curve.time_from_reference(
+                tstart = discount_curve.time_from_reference(
                     coupon.accrual_start_date() - 1,
                 ) - (1.0 / 730.0 if self._accrual_bias == AccrualBias.HalfDayBias else 0.0)
                 local_nodes: list[Date] = [start]
@@ -382,16 +389,16 @@ class IsdaCdsEngine(
                 local_nodes.append(end)
 
                 default_accr_this_node = 0.0
-                t_prev = self._discount_curve.time_from_reference(local_nodes[0])
-                p_prev = self._discount_curve.discount(local_nodes[0])
-                q_prev = self._probability.survival_probability(local_nodes[0])
+                t_prev = discount_curve.time_from_reference(local_nodes[0])
+                p_prev = discount_curve.discount(local_nodes[0])
+                q_prev = probability.survival_probability(local_nodes[0])
                 t0_inner = t_prev  # for the bias term
 
                 for j in range(1, len(local_nodes)):
                     nd = local_nodes[j]
-                    t1 = self._discount_curve.time_from_reference(nd)
-                    p1 = self._discount_curve.discount(nd)
-                    q1 = self._probability.survival_probability(nd)
+                    t1 = discount_curve.time_from_reference(nd)
+                    p1 = discount_curve.discount(nd)
+                    q1 = probability.survival_probability(nd)
                     fhat = log(p_prev) - log(p1)
                     hhat = log(q_prev) - log(q1)
                     fhphh = fhat + hhat
@@ -435,7 +442,7 @@ class IsdaCdsEngine(
         upf_pvo1 = 0.0
         results.upfront_npv = 0.0
         if not args.upfront_payment.has_occurred(eval_date, include_ref):
-            upf_pvo1 = self._discount_curve.discount(args.upfront_payment.date())
+            upf_pvo1 = discount_curve.discount(args.upfront_payment.date())
             if args.upfront_payment.amount() != 0.0:
                 results.upfront_npv = upf_pvo1 * args.upfront_payment.amount()
 
@@ -444,7 +451,7 @@ class IsdaCdsEngine(
         if args.accrual_rebate is not None and args.accrual_rebate.amount() != 0.0 \
                 and not args.accrual_rebate.has_occurred(eval_date, include_ref):
             results.accrual_rebate_npv = (
-                self._discount_curve.discount(args.accrual_rebate.date())
+                discount_curve.discount(args.accrual_rebate.date())
                 * args.accrual_rebate.amount()
             )
 
@@ -458,7 +465,7 @@ class IsdaCdsEngine(
             results.upfront_npv *= -1.0
             upfront_sign = -1.0
         else:
-            qassert.fail(f"unknown protection side: {args.side}")
+            qassert.fail("unknown protection side")
 
         results.value = (
             results.default_leg_npv + results.coupon_leg_npv

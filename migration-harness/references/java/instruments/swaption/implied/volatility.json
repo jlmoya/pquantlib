@@ -1,0 +1,1605 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "volatility": 0.6365835189591582
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/1"
+  },
+  {
+   "expected": {
+    "volatility": 0.5519383605407187
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/2"
+  },
+  {
+   "expected": {
+    "volatility": 0.4471767198987752
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/3"
+  },
+  {
+   "expected": {
+    "volatility": 0.38935204918367367
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/4"
+  },
+  {
+   "expected": {
+    "volatility": 0.01558734651363444
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/5"
+  },
+  {
+   "expected": {
+    "volatility": 0.013626088523705246
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/6"
+  },
+  {
+   "expected": {
+    "volatility": 0.01558734651363444
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/7"
+  },
+  {
+   "expected": {
+    "volatility": 0.013626088523705246
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/8"
+  },
+  {
+   "expected": {
+    "volatility": 0.5224804622922399
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/9"
+  },
+  {
+   "expected": {
+    "volatility": 0.41529176340273616
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/10"
+  },
+  {
+   "expected": {
+    "volatility": 0.3630024758394238
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/11"
+  },
+  {
+   "expected": {
+    "volatility": 0.28977430697500284
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/12"
+  },
+  {
+   "expected": {
+    "volatility": 0.01230953991111301
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/13"
+  },
+  {
+   "expected": {
+    "volatility": 0.009865395209485501
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/14"
+  },
+  {
+   "expected": {
+    "volatility": 0.01230953991111301
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/15"
+  },
+  {
+   "expected": {
+    "volatility": 0.009865395209485501
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 6.74,
+    "type": 1
+   },
+   "name": "swaption/16"
+  },
+  {
+   "expected": {
+    "volatility": 0.2671964342872934
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/17"
+  },
+  {
+   "expected": {
+    "volatility": 0.24998828074218463
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/18"
+  },
+  {
+   "expected": {
+    "volatility": 0.20190587767847093
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/19"
+  },
+  {
+   "expected": {
+    "volatility": 0.18896290204339683
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/20"
+  },
+  {
+   "expected": {
+    "volatility": 0.008300494580997898
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/21"
+  },
+  {
+   "expected": {
+    "volatility": 0.007771680394132633
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/22"
+  },
+  {
+   "expected": {
+    "volatility": 0.008300494580997898
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/23"
+  },
+  {
+   "expected": {
+    "volatility": 0.007771680394132633
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/24"
+  },
+  {
+   "expected": {
+    "volatility": 0.20737476149922374
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/25"
+  },
+  {
+   "expected": {
+    "volatility": 0.1888926026737419
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/26"
+  },
+  {
+   "expected": {
+    "volatility": 0.15554171037377745
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/27"
+  },
+  {
+   "expected": {
+    "volatility": 0.14171709527952578
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/28"
+  },
+  {
+   "expected": {
+    "volatility": 0.006242576811819712
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/29"
+  },
+  {
+   "expected": {
+    "volatility": 0.00568968704492109
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/30"
+  },
+  {
+   "expected": {
+    "volatility": 0.006242576811819712
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/31"
+  },
+  {
+   "expected": {
+    "volatility": 0.00568968704492109
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 2.12,
+    "type": 1
+   },
+   "name": "swaption/32"
+  },
+  {
+   "expected": {
+    "volatility": 0.435881358987899
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/33"
+  },
+  {
+   "expected": {
+    "volatility": 0.42188459353141405
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/34"
+  },
+  {
+   "expected": {
+    "volatility": 0.34211710009505397
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/35"
+  },
+  {
+   "expected": {
+    "volatility": 0.33125856725820324
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/36"
+  },
+  {
+   "expected": {
+    "volatility": 0.01624035959513367
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/37"
+  },
+  {
+   "expected": {
+    "volatility": 0.01573444784928879
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/38"
+  },
+  {
+   "expected": {
+    "volatility": 0.01624035959513367
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/39"
+  },
+  {
+   "expected": {
+    "volatility": 0.01573444784928879
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/40"
+  },
+  {
+   "expected": {
+    "volatility": 0.41260756806301074
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/41"
+  },
+  {
+   "expected": {
+    "volatility": 0.3987258762152425
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/42"
+  },
+  {
+   "expected": {
+    "volatility": 0.3224846723961524
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/43"
+  },
+  {
+   "expected": {
+    "volatility": 0.3117490437921768
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/44"
+  },
+  {
+   "expected": {
+    "volatility": 0.015024955086425144
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/45"
+  },
+  {
+   "expected": {
+    "volatility": 0.014532987070572047
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/46"
+  },
+  {
+   "expected": {
+    "volatility": 0.015024955086425144
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/47"
+  },
+  {
+   "expected": {
+    "volatility": 0.014532987070572047
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 1.7,
+    "type": 1
+   },
+   "name": "swaption/48"
+  },
+  {
+   "expected": {
+    "volatility": 0.6134196663465299
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/49"
+  },
+  {
+   "expected": {
+    "volatility": 0.5921201171174867
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/50"
+  },
+  {
+   "expected": {
+    "volatility": 0.43142849057717936
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/51"
+  },
+  {
+   "expected": {
+    "volatility": 0.41689605861685247
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/52"
+  },
+  {
+   "expected": {
+    "volatility": 0.015055588848432427
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/53"
+  },
+  {
+   "expected": {
+    "volatility": 0.01456327210888353
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/54"
+  },
+  {
+   "expected": {
+    "volatility": 0.015055588848432427
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/55"
+  },
+  {
+   "expected": {
+    "volatility": 0.01456327210888353
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/56"
+  },
+  {
+   "expected": {
+    "volatility": 0.703136204807138
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/57"
+  },
+  {
+   "expected": {
+    "volatility": 0.6794573582062443
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/58"
+  },
+  {
+   "expected": {
+    "volatility": 0.4838681627295561
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/59"
+  },
+  {
+   "expected": {
+    "volatility": 0.46823839320185745
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/60"
+  },
+  {
+   "expected": {
+    "volatility": 0.016270079048722734
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/61"
+  },
+  {
+   "expected": {
+    "volatility": 0.015763824007489116
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/62"
+  },
+  {
+   "expected": {
+    "volatility": 0.016270079048722734
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/63"
+  },
+  {
+   "expected": {
+    "volatility": 0.015763824007489116
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.02,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/64"
+  },
+  {
+   "expected": {
+    "volatility": 0.2397107206763808
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/65"
+  },
+  {
+   "expected": {
+    "volatility": 0.22595244240119264
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/66"
+  },
+  {
+   "expected": {
+    "volatility": 0.18122691137612884
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/67"
+  },
+  {
+   "expected": {
+    "volatility": 0.17086453745399802
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/68"
+  },
+  {
+   "expected": {
+    "volatility": 0.007455296188314817
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/69"
+  },
+  {
+   "expected": {
+    "volatility": 0.007031151560411002
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/70"
+  },
+  {
+   "expected": {
+    "volatility": 0.007455296188314817
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/71"
+  },
+  {
+   "expected": {
+    "volatility": 0.007031151560411002
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/72"
+  },
+  {
+   "expected": {
+    "volatility": 0.303367654214165
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/73"
+  },
+  {
+   "expected": {
+    "volatility": 0.28873616294721155
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/74"
+  },
+  {
+   "expected": {
+    "volatility": 0.22713274065987088
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/75"
+  },
+  {
+   "expected": {
+    "volatility": 0.21624685341328348
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/76"
+  },
+  {
+   "expected": {
+    "volatility": 0.009095021933982973
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/77"
+  },
+  {
+   "expected": {
+    "volatility": 0.008662607186649457
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/78"
+  },
+  {
+   "expected": {
+    "volatility": 0.009095021933982973
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/79"
+  },
+  {
+   "expected": {
+    "volatility": 0.008662607186649457
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.031,
+    "target": 1.7,
+    "type": -1
+   },
+   "name": "swaption/80"
+  },
+  {
+   "expected": {
+    "volatility": 0.3914628467879912
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/81"
+  },
+  {
+   "expected": {
+    "volatility": 0.3288671508539198
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/82"
+  },
+  {
+   "expected": {
+    "volatility": 0.3076149935550832
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/83"
+  },
+  {
+   "expected": {
+    "volatility": 0.25879821102373374
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/84"
+  },
+  {
+   "expected": {
+    "volatility": 0.014629743425386185
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/85"
+  },
+  {
+   "expected": {
+    "volatility": 0.012336421979439561
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/86"
+  },
+  {
+   "expected": {
+    "volatility": 0.014629743425386185
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/87"
+  },
+  {
+   "expected": {
+    "volatility": 0.012336421979439561
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.0,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/88"
+  },
+  {
+   "expected": {
+    "volatility": 0.48627334196738203
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/89"
+  },
+  {
+   "expected": {
+    "volatility": 0.4289317327566924
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/90"
+  },
+  {
+   "expected": {
+    "volatility": 0.37924088363630154
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/91"
+  },
+  {
+   "expected": {
+    "volatility": 0.33509358624847335
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.2,
+    "normal": false,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/92"
+  },
+  {
+   "expected": {
+    "volatility": 0.017611023860396726
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/93"
+  },
+  {
+   "expected": {
+    "volatility": 0.015601675309815276
+   },
+   "inputs": {
+    "displacement": 0.0,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/94"
+  },
+  {
+   "expected": {
+    "volatility": 0.017611023860396726
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": false,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/95"
+  },
+  {
+   "expected": {
+    "volatility": 0.015601675309815276
+   },
+   "inputs": {
+    "displacement": 0.01,
+    "forward": true,
+    "guess": 0.01,
+    "normal": true,
+    "spread": 0.002,
+    "strike": 0.045,
+    "target": 7.159999999999999,
+    "type": -1
+   },
+   "name": "swaption/96"
+  },
+  {
+   "expected": {
+    "volatility": 0.2925208254347842
+   },
+   "inputs": {},
+   "name": "defaults"
+  },
+  {
+   "expected": {
+    "volatility": 0.2925210777228915
+   },
+   "inputs": {},
+   "name": "cash"
+  },
+  {
+   "expected": {
+    "refused": "maximum number of function evaluations (3) exceeded"
+   },
+   "inputs": {},
+   "name": "evaluations"
+  },
+  {
+   "expected": {
+    "refused": "root not bracketed: f[1e-07,4] -> [-9.993561e+02,-9.865641e+02]"
+   },
+   "inputs": {},
+   "name": "unreachable"
+  },
+  {
+   "expected": {
+    "refused": "not a European option"
+   },
+   "inputs": {},
+   "name": "bermudan"
+  },
+  {
+   "expected": {
+    "refused": "instrument expired"
+   },
+   "inputs": {},
+   "name": "expired"
+  },
+  {
+   "expected": {
+    "refused": "null pricing engine"
+   },
+   "inputs": {},
+   "name": "irregular/no engine"
+  },
+  {
+   "expected": {
+    "refused": "instrument expired"
+   },
+   "inputs": {},
+   "name": "irregular/expired"
+  },
+  {
+   "expected": {
+    "refused": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "irregular/engine"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/swaption_implied_volatility"
+}

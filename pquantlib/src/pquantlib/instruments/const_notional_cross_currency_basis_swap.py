@@ -48,8 +48,8 @@ class ConstNotionalCrossCurrencyBasisSwapArguments(
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.pay_spread is not None, "pay spread cannot be null")
-        qassert.require(self.rec_spread is not None, "rec spread cannot be null")
+        qassert.require(self.pay_spread is not None, "Pay spread cannot be null")
+        qassert.require(self.rec_spread is not None, "Rec spread cannot be null")
 
 
 class ConstNotionalCrossCurrencyBasisSwapResults(ConstNotionalCrossCurrencySwapResults):
@@ -350,7 +350,7 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         """Pay-leg spread that would make the swap worth zero."""
         self.calculate()
         qassert.require(
-            self._fair_pay_spread is not None, "fair pay spread is not available"
+            self._fair_pay_spread is not None, "Fair pay spread is not available"
         )
         assert self._fair_pay_spread is not None
         return self._fair_pay_spread
@@ -359,7 +359,7 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         """Receive-leg spread that would make the swap worth zero."""
         self.calculate()
         qassert.require(
-            self._fair_rec_spread is not None, "fair rec spread is not available"
+            self._fair_rec_spread is not None, "Fair pay spread is not available"
         )
         assert self._fair_rec_spread is not None
         return self._fair_rec_spread

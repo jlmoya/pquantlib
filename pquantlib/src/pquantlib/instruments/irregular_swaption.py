@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.event import SimpleEvent
@@ -16,6 +17,9 @@ from pquantlib.instruments.swap import SwapType
 from pquantlib.option import Option, OptionArguments
 from pquantlib.payoffs import Payoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+
+if TYPE_CHECKING:
+    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
 class _NullIrregularSwaptionPayoff(Payoff):
@@ -124,6 +128,30 @@ class IrregularSwaption(Option):
 
     def underlying_swap(self) -> IrregularSwap:
         return self._swap
+
+    # --- volatility of the market ----------------------------------------------
+
+    def implied_volatility(
+        self,
+        price: float,
+        discount_curve: YieldTermStructureProtocol,
+        guess: float,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-7,
+        max_vol: float = 4.0,
+    ) -> float:
+        """Always refused, as in C++.
+
+        C++ solves for the volatility with a ``BlackSwaptionEngine``, and that takes the arguments of
+        a ``Swaption``, which ``setup_arguments`` does not accept.
+
+        # C++ parity: ``IrregularSwaption::impliedVolatility`` (irregularswaption.cpp:130-146).
+        """
+        _ = price, discount_curve, guess, accuracy, max_evaluations, min_vol, max_vol
+        self.calculate()
+        qassert.require(not self.is_expired(), "instrument expired")
+        qassert.fail("wrong argument type")
 
 
 __all__ = [

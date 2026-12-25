@@ -15,17 +15,12 @@ The two-strike constructor extends the strikes vector to leg length
 if it's shorter (per-coupon repeating with the last element). The
 Python port mirrors the same semantics.
 
-Divergences from C++:
-
-- C++ ``deepUpdate`` is a LazyObject cache-invalidation primitive;
-  PQuantLib mirrors it via a ``deep_update`` alias for ``update``.
-- C++ ``optionlet(i)`` returns a single-cashflow ``CapFloor`` — a
-  useful helper for per-period decomposition. Ported here.
+``optionlet(i)`` returns a ``CapFloor`` of a single cash flow.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from enum import IntEnum
 from typing import TYPE_CHECKING
 
@@ -33,13 +28,15 @@ from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
+from pquantlib.math import ieee
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import ordinal
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.cash_flow import CashFlow
@@ -56,6 +53,22 @@ if TYPE_CHECKING:
 NULL_RATE: float = float("nan")
 
 
+def check_lengths(start_dates: int, others: Mapping[str, int | None]) -> None:
+    """Every list of the arguments needs an entry for each start date; ``None`` stands for one that is not used."""
+    for name, size in others.items():
+        qassert.require(
+            size is None or size == start_dates,
+            f"number of start dates ({start_dates}) different from that of {name} ({size})",
+        )
+
+
+def repeat_last(rates: Sequence[float] | None, count: int, none_given: str) -> list[float]:
+    """The rates, the last one repeated until there are ``count``."""
+    result = list(rates or [])
+    qassert.require(len(result) > 0, none_given)
+    return result + result[-1:] * (count - len(result))
+
+
 class CapFloorType(IntEnum):
     """Cap / Floor / Collar.
 
@@ -65,6 +78,9 @@ class CapFloorType(IntEnum):
     Cap = 0
     Floor = 1
     Collar = 2
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class CapFloorArguments(PricingEngineArguments):
@@ -94,38 +110,18 @@ class CapFloorArguments(PricingEngineArguments):
 
     def validate(self) -> None:
         # # C++ parity: CapFloor::arguments::validate (capfloor.cpp:278-313).
-        n = len(self.start_dates)
-        qassert.require(
-            len(self.end_dates) == n,
-            f"number of start dates ({n}) differs from end dates ({len(self.end_dates)})",
-        )
-        qassert.require(
-            len(self.accrual_times) == n,
-            f"number of start dates ({n}) differs from accrual times ({len(self.accrual_times)})",
-        )
-        qassert.require(
-            self.type == CapFloorType.Floor or len(self.cap_rates) == n,
-            f"number of start dates ({n}) differs from cap rates ({len(self.cap_rates)})",
-        )
-        qassert.require(
-            self.type == CapFloorType.Cap or len(self.floor_rates) == n,
-            f"number of start dates ({n}) differs from floor rates ({len(self.floor_rates)})",
-        )
-        qassert.require(
-            len(self.gearings) == n,
-            f"number of start dates ({n}) differs from gearings ({len(self.gearings)})",
-        )
-        qassert.require(
-            len(self.spreads) == n,
-            f"number of start dates ({n}) differs from spreads ({len(self.spreads)})",
-        )
-        qassert.require(
-            len(self.nominals) == n,
-            f"number of start dates ({n}) differs from nominals ({len(self.nominals)})",
-        )
-        qassert.require(
-            len(self.forwards) == n,
-            f"number of start dates ({n}) differs from forwards ({len(self.forwards)})",
+        check_lengths(
+            len(self.start_dates),
+            {
+                "end dates": len(self.end_dates),
+                "accrual times": len(self.accrual_times),
+                "cap rates": None if self.type == CapFloorType.Floor else len(self.cap_rates),
+                "floor rates": None if self.type == CapFloorType.Cap else len(self.floor_rates),
+                "gearings": len(self.gearings),
+                "spreads": len(self.spreads),
+                "nominals": len(self.nominals),
+                "forwards": len(self.forwards),
+            },
         )
 
 
@@ -159,21 +155,17 @@ class CapFloor(Instrument):
         super().__init__()
         self._type: CapFloorType = type_
         self._floating_leg: list[CashFlow] = list(floating_leg)
-        self._cap_rates: list[float] = list(cap_rates) if cap_rates is not None else []
-        self._floor_rates: list[float] = (
-            list(floor_rates) if floor_rates is not None else []
+        n = len(self._floating_leg)
+        self._cap_rates: list[float] = (
+            list(cap_rates or [])
+            if type_ == CapFloorType.Floor
+            else repeat_last(cap_rates, n, "no cap rates given")
         )
-
-        if type_ in (CapFloorType.Cap, CapFloorType.Collar):
-            qassert.require(len(self._cap_rates) > 0, "no cap rates given")
-            # Repeat the last cap-rate entry up to leg length.
-            while len(self._cap_rates) < len(self._floating_leg):
-                self._cap_rates.append(self._cap_rates[-1])
-
-        if type_ in (CapFloorType.Floor, CapFloorType.Collar):
-            qassert.require(len(self._floor_rates) > 0, "no floor rates given")
-            while len(self._floor_rates) < len(self._floating_leg):
-                self._floor_rates.append(self._floor_rates[-1])
+        self._floor_rates: list[float] = (
+            list(floor_rates or [])
+            if type_ == CapFloorType.Cap
+            else repeat_last(floor_rates, n, "no floor rates given")
+        )
 
         # # C++ parity: registerWith every leg cashflow.
         for cf in self._floating_leg:
@@ -215,7 +207,7 @@ class CapFloor(Instrument):
         """
         qassert.require(
             isinstance(args, CapFloorArguments),
-            "wrong argument type (expected CapFloorArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, CapFloorArguments)
 
@@ -258,9 +250,9 @@ class CapFloor(Instrument):
             args.spreads[i] = spread
 
             if self._type in (CapFloorType.Cap, CapFloorType.Collar):
-                args.cap_rates[i] = (self._cap_rates[i] - spread) / gearing
+                args.cap_rates[i] = ieee.divide(self._cap_rates[i] - spread, gearing)
             if self._type in (CapFloorType.Floor, CapFloorType.Collar):
-                args.floor_rates[i] = (self._floor_rates[i] - spread) / gearing
+                args.floor_rates[i] = ieee.divide(self._floor_rates[i] - spread, gearing)
 
             args.indexes[i] = coupon.index()
 
@@ -269,6 +261,7 @@ class CapFloor(Instrument):
 
         # C++ parity: CapFloor::deepUpdate (capfloor.cpp:271-276).
         """
+        deep_update_flows(self._floating_leg)
         self.update()
 
     # --- inspectors -------------------------------------------------------
@@ -286,45 +279,18 @@ class CapFloor(Instrument):
         return list(self._floating_leg)
 
     def start_date(self) -> Date:
-        """Earliest accrual start date in the leg.
+        """The first accrual start date of the leg.
 
-        # C++ parity: CapFloor::startDate (capfloor.cpp:179-181) — delegates
-        # to ``CashFlows::startDate``. PQuantLib mirrors the algorithm
-        # locally (no separate CashFlows utility).
+        # C++ parity: CapFloor::startDate (capfloor.cpp:179-181).
         """
-        qassert.require(len(self._floating_leg) > 0, "empty leg")
-        d: Date | None = None
-        for cf in self._floating_leg:
-            sd = (
-                cf.accrual_start_date()
-                if isinstance(cf, FloatingRateCoupon)
-                else cf.date()
-            )
-            d = sd if d is None else min(d, sd)
-        assert d is not None
-        return d
+        return CashFlows.start_date(self._floating_leg)
 
     def maturity_date(self) -> Date:
-        """Latest accrual end date in the leg.
+        """The last accrual end date of the leg.
 
-        # C++ parity: CapFloor::maturityDate (capfloor.cpp:183-185) delegates
-        # to ``CashFlows::maturityDate``, which takes ``accrualEndDate()`` for
-        # a Coupon and only falls back to ``date()`` for a non-Coupon flow
-        # (cashflows.cpp). Using the payment date for coupons is wrong whenever
-        # the two differ — an unadjusted termination date or a payment lag —
-        # and silently right otherwise.
+        # C++ parity: CapFloor::maturityDate (capfloor.cpp:183-185).
         """
-        qassert.require(len(self._floating_leg) > 0, "empty leg")
-        d: Date | None = None
-        for cf in self._floating_leg:
-            ed = (
-                cf.accrual_end_date()
-                if isinstance(cf, FloatingRateCoupon)
-                else cf.date()
-            )
-            d = ed if d is None else max(d, ed)
-        assert d is not None
-        return d
+        return CashFlows.maturity_date(self._floating_leg)
 
     def last_floating_rate_coupon(self) -> FloatingRateCoupon | None:
         """The last cashflow if it's a FloatingRateCoupon.
@@ -344,8 +310,8 @@ class CapFloor(Instrument):
         # C++ parity: CapFloor::optionlet (capfloor.cpp:195-208).
         """
         qassert.require(
-            n < len(self._floating_leg),
-            f"optionlet {n + 1} does not exist; only {len(self._floating_leg)}",
+            0 <= n < len(self._floating_leg),
+            f"{ordinal(n + 1)} optionlet does not exist, only {len(self._floating_leg)}",
         )
         single = [self._floating_leg[n]]
         cap: list[float] | None = None
@@ -433,7 +399,9 @@ class _ImpliedCapVolHelper:
         return value - self._target_value
 
     def derivative(self, x: float) -> float:
-        return self._calculate(x).additional_results["vega"]
+        results = self._calculate(x).additional_results
+        qassert.require("vega" in results, "vega not provided")
+        return results["vega"]
 
 
 class Cap(CapFloor):
@@ -489,4 +457,6 @@ __all__ = [
     "CapFloorType",
     "Collar",
     "Floor",
+    "check_lengths",
+    "repeat_last",
 ]

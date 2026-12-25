@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
-from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
+from pquantlib.cashflows.fixed_rate_coupon import FixedRateLeg
 from pquantlib.instruments.bond import (
     Bond,
     BondArguments,
@@ -33,6 +33,7 @@ from pquantlib.instruments.bond import (
     BondPriceType,
     BondResults,
 )
+from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -47,6 +48,7 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.calendar import Calendar
+    from pquantlib.time.period import Period
     from pquantlib.time.schedule import Schedule
 
 _NULL_DATE: Date = Date()
@@ -63,7 +65,7 @@ class CallableBondArguments(BondArguments):
         self.coupon_dates: list[Date] = []
         self.coupon_amounts: list[float] = []
         self.face_amount: float = 0.0
-        self.redemption: float = 0.0
+        self.redemption: float | None = None
         self.redemption_date: Date = _NULL_DATE
         self.payment_day_counter: DayCounter | None = None
         self.frequency: Frequency = Frequency.NoFrequency
@@ -76,7 +78,12 @@ class CallableBondArguments(BondArguments):
     def validate(self) -> None:
         # C++ parity: callablebond.cpp:56-70.
         qassert.require(self.settlement_date != _NULL_DATE, "null settlement date")
-        qassert.require(self.redemption >= 0.0, "positive redemption required")
+        qassert.require(self.redemption is not None, "null redemption")
+        assert self.redemption is not None
+        qassert.require(
+            self.redemption >= 0.0,
+            f"positive redemption required: {self.redemption:g} not allowed",
+        )
         qassert.require(
             len(self.callability_dates) == len(self.callability_prices),
             "different number of callability dates and prices",
@@ -470,6 +477,10 @@ class CallableFixedRateBond(CallableBond):
         redemption: float = 100.0,
         issue_date: Date | None = None,
         put_call_schedule: Sequence[Callability] | None = None,
+        ex_coupon_period: Period | None = None,
+        ex_coupon_calendar: Calendar | None = None,
+        ex_coupon_convention: BusinessDayConvention = BusinessDayConvention.Unadjusted,
+        ex_coupon_end_of_month: bool = False,
     ) -> None:
         pay_conv = (
             payment_convention
@@ -489,21 +500,17 @@ class CallableFixedRateBond(CallableBond):
         self._frequency = (
             schedule.tenor.frequency() if schedule.has_tenor() else Frequency.NoFrequency
         )
-        self._cashflows = list(
-            fixed_rate_leg(
-                schedule,
-                nominals=[face_amount],
-                rates=list(coupons),
-                day_counter=accrual_day_counter,
-                compounding=Compounding.Simple,
-                frequency=Frequency.Annual,
-                payment_adjustment=pay_conv,
-                payment_calendar=schedule.calendar,
-            )
-        )
+        self._cashflows = with_ex_coupon(
+            FixedRateLeg(schedule)
+            .with_notionals(face_amount)
+            .with_coupon_rates(coupons, accrual_day_counter)
+            .with_payment_adjustment(pay_conv),
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+        ).build()
         self._add_redemptions_to_cashflows([redemption])
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 class CallableZeroCouponBond(CallableBond):
@@ -542,8 +549,6 @@ class CallableZeroCouponBond(CallableBond):
         self._frequency = Frequency.Once
         redemption_date = calendar.adjust(self._maturity_date, pay_conv)
         self._set_single_redemption(face_amount, redemption, redemption_date)
-        for cf in self._cashflows:
-            cf.register_with(self)
 
 
 __all__ = [

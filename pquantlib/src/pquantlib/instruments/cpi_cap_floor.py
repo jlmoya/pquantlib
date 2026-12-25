@@ -11,9 +11,6 @@ where ``y = +1`` for a cap (payer pays inflation), ``-1`` for a floor.
 The contract has a single cashflow on the payment date. The instrument
 is shaped like an Option but does not inherit from ``Option`` (per C++
 documentation).
-
-L7-D ports the instrument shell + ``setup_arguments``. The concrete pricing
-engine (analytic / interpolated-surface) is left as a Phase 8+ carve-out.
 """
 
 from __future__ import annotations
@@ -81,36 +78,36 @@ class CPICapFloor(Instrument):
         start_date: Date,
         base_cpi: float,
         maturity: Date,
-        fix_calendar: Calendar,
+        fix_calendar: Calendar | None,
         fix_convention: BusinessDayConvention,
-        pay_calendar: Calendar,
+        pay_calendar: Calendar | None,
         pay_convention: BusinessDayConvention,
         strike: float,
-        inflation_index: ZeroInflationIndex,
+        inflation_index: ZeroInflationIndex | None,
         observation_lag: Period,
         observation_interpolation: InterpolationType = InterpolationType.Flat,
     ) -> None:
         # # C++ parity: CPICapFloor::CPICapFloor (cpicapfloor.cpp:37-70).
-        # # C++ checks for non-null shared_ptrs at runtime; Python's type
-        # # system catches this statically (the constructor signature
-        # # requires concrete types). Skipping the redundant runtime checks.
         super().__init__()
-        # C++ consistency check between obs lag and index availability.
-        avail_lag_months = inflation_index.availability_lag().length
-        obs_lag_months = observation_lag.length
+        qassert.require(inflation_index is not None, "no inflation index passed")
+        qassert.require(fix_calendar is not None, "no fixing calendar passed")
+        qassert.require(pay_calendar is not None, "no payment calendar passed")
+        assert inflation_index is not None
+        assert fix_calendar is not None
+        assert pay_calendar is not None
+
+        available = inflation_index.availability_lag()
         if not is_interpolated(observation_interpolation):
             qassert.require(
-                obs_lag_months >= avail_lag_months,
-                "CPI cap/floor observation lag must be at least the index "
-                f"availability lag (effectively flat): {obs_lag_months}M vs "
-                f"{avail_lag_months}M",
+                observation_lag >= available,
+                "CPIcapfloor's observationLag must be at least availabilityLag of inflation index: "
+                f"when the observation is effectively flat{observation_lag} vs {available}",
             )
         else:
             qassert.require(
-                obs_lag_months > avail_lag_months,
-                "CPI cap/floor observation lag must be strictly greater than "
-                f"the index availability lag (effectively linear): {obs_lag_months}M "
-                f"vs {avail_lag_months}M",
+                observation_lag > available,
+                "CPIcapfloor's observationLag must be greater than availabilityLag of inflation index: "
+                f"when the observation is effectively linear{observation_lag} vs {available}",
             )
 
         self._type: OptionType = type_
@@ -145,7 +142,7 @@ class CPICapFloor(Instrument):
         """
         qassert.require(
             isinstance(args, CPICapFloorArguments),
-            "wrong argument type (expected CPICapFloorArguments)",
+            "wrong argument type, not CPICapFloor::arguments*",
         )
         assert isinstance(args, CPICapFloorArguments)
         args.type = self._type

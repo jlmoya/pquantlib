@@ -125,7 +125,7 @@ class Option(Instrument, ABC):
         """
         qassert.require(
             isinstance(args, OptionArguments),
-            "wrong argument type (expected OptionArguments subclass)",
+            "wrong argument type",
         )
         assert isinstance(args, OptionArguments)
         args.payoff = self._payoff

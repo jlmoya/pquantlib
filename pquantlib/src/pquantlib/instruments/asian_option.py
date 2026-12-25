@@ -18,12 +18,9 @@ The instrument supports two construction modes:
   if a non-default value was passed.
 
 * ``DiscreteAveragingAsianOption.with_all_past_fixings(...)`` —
-  caller provides *all* fixing dates plus a complete vector of
-  past observations.  The instrument splits past vs future at
-  ``Settings.evaluationDate``.  The Python port DOES NOT implement
-  this branch because pquantlib has no global ``Settings`` /
-  ``evaluation_date`` yet (deferred per L1 carve-out).  Use the
-  primary constructor instead.
+  caller provides *all* fixing dates, already sorted, and the past
+  observations.  The option compares the dates with the evaluation
+  date when it is priced and takes as many observations as needed.
 
 The Python port keeps the same engine-argument bundle
 (``DiscreteAveragingAsianOptionArguments``) so MC engines can pull
@@ -33,14 +30,19 @@ The Python port keeps the same engine-argument bundle
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.average_type import AverageType
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.date import Date
+
+_UNRECOGNISED = "Unrecognised average type, must be Average::Arithmetic or Average::Geometric"
 
 
 class DiscreteAveragingAsianOptionArguments(OptionArguments):
@@ -95,6 +97,7 @@ class DiscreteAveragingAsianOption(OneAssetOption):
         exercise: Exercise,
     ) -> None:
         super().__init__(payoff, exercise)
+        self._all_past_fixings: list[float] | None = None
         self._average_type: AverageType = average_type
         self._past_fixings: int = past_fixings
         # Per C++ ctor: sort the fixing-dates list.
@@ -107,12 +110,29 @@ class DiscreteAveragingAsianOption(OneAssetOption):
             elif average_type == AverageType.Arithmetic:
                 self._running_accumulator = 0.0
             else:
-                qassert.fail(
-                    "Unrecognised average type, must be AverageType.Arithmetic "
-                    "or AverageType.Geometric"
-                )
+                qassert.fail(_UNRECOGNISED)
         else:
             self._running_accumulator = running_accumulator
+
+    @classmethod
+    def with_all_past_fixings(
+        cls,
+        average_type: AverageType,
+        fixing_dates: Sequence[Date],
+        payoff: StrikedTypePayoff,
+        exercise: Exercise,
+        all_past_fixings: Sequence[float] = (),
+    ) -> DiscreteAveragingAsianOption:
+        """An option with all its fixing dates, those in the past included.
+
+        # C++ parity: the constructor with ``allPastFixings``
+        # (asianoption.cpp:56-64). The dates have to be sorted.
+        """
+        option = cls(average_type, 0.0, 0, [], payoff, exercise)
+        option._running_accumulator = 0.0
+        option._fixing_dates = list(fixing_dates)
+        option._all_past_fixings = list(all_past_fixings)
+        return option
 
     # --- inspectors ------------------------------------------------------
 
@@ -134,10 +154,30 @@ class DiscreteAveragingAsianOption(OneAssetOption):
         """Populate the engine arguments bundle with our extra fields.
 
         # C++ parity: ``DiscreteAveragingAsianOption::setupArguments``
-        # (asianoption.cpp:65-116). The Python port omits the
-        # ``allPastFixingsProvided_`` split-on-evaluation-date branch
-        # (Settings.evaluationDate is not yet wired).
+        # (asianoption.cpp:65-116).
         """
+        accumulator = self._running_accumulator
+        past_fixings = self._past_fixings
+        fixing_dates = list(self._fixing_dates)
+        if self._all_past_fixings is not None:
+            today = ObservableSettings().evaluation_date_or_today()
+            fixing_dates = [d for d in self._fixing_dates if d >= today]
+            past_fixings = len(self._fixing_dates) - len(fixing_dates)
+            qassert.require(
+                past_fixings <= len(self._all_past_fixings),
+                "Not enough past fixings have been provided for the required historical fixing dates",
+            )
+            past = self._all_past_fixings[:past_fixings]
+            if self._average_type == AverageType.Geometric:
+                accumulator = 1.0
+                for fixing in past:
+                    accumulator *= fixing
+            elif self._average_type == AverageType.Arithmetic:
+                accumulator = 0.0
+                for fixing in past:
+                    accumulator += fixing
+            else:
+                qassert.fail(_UNRECOGNISED)
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, DiscreteAveragingAsianOptionArguments),
@@ -145,9 +185,9 @@ class DiscreteAveragingAsianOption(OneAssetOption):
         )
         assert isinstance(args, DiscreteAveragingAsianOptionArguments)
         args.average_type = self._average_type
-        args.running_accumulator = self._running_accumulator
-        args.past_fixings = self._past_fixings
-        args.fixing_dates = list(self._fixing_dates)
+        args.running_accumulator = accumulator
+        args.past_fixings = past_fixings
+        args.fixing_dates = fixing_dates
 
 
 class ContinuousAveragingAsianOptionArguments(OptionArguments):
@@ -164,7 +204,7 @@ class ContinuousAveragingAsianOptionArguments(OptionArguments):
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.average_type is not None, "no average type given")
+        qassert.require(self.average_type is not None, "unspecified average type")
 
 
 class ContinuousAveragingAsianOption(OneAssetOption):
@@ -195,11 +235,10 @@ class ContinuousAveragingAsianOption(OneAssetOption):
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         super().setup_arguments(args)
-        if not isinstance(args, ContinuousAveragingAsianOptionArguments):
-            raise TypeError(
-                "expected ContinuousAveragingAsianOptionArguments; got "
-                f"{type(args).__name__}"
-            )
+        qassert.require(
+            isinstance(args, ContinuousAveragingAsianOptionArguments), "wrong argument type"
+        )
+        assert isinstance(args, ContinuousAveragingAsianOptionArguments)
         args.average_type = self._average_type
         args.start_date = self._start_date
 

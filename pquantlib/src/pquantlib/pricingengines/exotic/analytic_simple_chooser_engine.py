@@ -67,13 +67,14 @@ class AnalyticSimpleChooserEngine(
         rfdc = self._process.risk_free_rate().day_counter()
         divdc = self._process.dividend_yield().day_counter()
         voldc = self._process.black_volatility().day_counter()
+        # C++ joins the parts of these messages without a space
         qassert.require(
             rfdc == divdc,
-            "Risk-free rate and dividend yield must have the same day counter",
+            "Risk-free rate and dividend yield musthave the same day counter",
         )
         qassert.require(
             rfdc == voldc,
-            "Risk-free rate and volatility must have the same day counter",
+            "Risk-free rate and volatility musthave the same day counter",
         )
 
         spot = self._process.state_variable().value()

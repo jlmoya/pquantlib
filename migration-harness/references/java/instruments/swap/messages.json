@@ -1,0 +1,985 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": "size mismatch between payer (1) and legs (2)"
+   },
+   "inputs": {},
+   "name": "swap/sizes"
+  },
+  {
+   "expected": {
+    "error": "leg #2 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/leg"
+  },
+  {
+   "expected": {
+    "error": "leg #3 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/payer"
+  },
+  {
+   "expected": {
+    "error": "leg #2 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/leg npv"
+  },
+  {
+   "expected": {
+    "error": "leg# 2 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/leg bps"
+  },
+  {
+   "expected": {
+    "error": "leg #2 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/start discounts"
+  },
+  {
+   "expected": {
+    "error": "leg #2 doesn't exist!"
+   },
+   "inputs": {},
+   "name": "swap/end discounts"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "swap/argument type"
+  },
+  {
+   "expected": {
+    "error": "number of legs and multipliers differ"
+   },
+   "inputs": {},
+   "name": "swap/arguments"
+  },
+  {
+   "expected": {
+    "error": "no legs given"
+   },
+   "inputs": {},
+   "name": "swap/start of no legs"
+  },
+  {
+   "expected": {
+    "error": "no legs given"
+   },
+   "inputs": {},
+   "name": "swap/maturity of no legs"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "swap/no curve"
+  },
+  {
+   "expected": {
+    "error": "settlement date (September 15th, 2015) before discount curve reference date (September 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "swap/settlement date"
+  },
+  {
+   "expected": {
+    "error": "npv date (September 14th, 2015) before discount curve reference date (September 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "swap/npv date"
+  },
+  {
+   "expected": "Payer Receiver",
+   "inputs": {},
+   "name": "swap/type"
+  },
+  {
+   "expected": {
+    "error": "null floating index provided"
+   },
+   "inputs": {},
+   "name": "fixed/no index"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "fixed/arguments/nothing wrong"
+  },
+  {
+   "expected": {
+    "error": "number of fixed nominals different from number of fixed payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/fixed nominals"
+  },
+  {
+   "expected": {
+    "error": "number of fixed start dates different from number of fixed payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/fixed reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of fixed payment dates different from number of fixed coupon amounts"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/fixed coupons"
+  },
+  {
+   "expected": {
+    "error": "number of floating nominals different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating nominals"
+  },
+  {
+   "expected": {
+    "error": "number of floating start dates different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of floating fixing dates different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating fixing dates"
+  },
+  {
+   "expected": {
+    "error": "number of floating accrual Times different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating accrual times"
+  },
+  {
+   "expected": {
+    "error": "number of floating spreads different from number of floating payment dates"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating spreads"
+  },
+  {
+   "expected": {
+    "error": "number of floating payment dates different from number of floating coupon amounts"
+   },
+   "inputs": {},
+   "name": "fixed/arguments/floating coupons"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "yoy/arguments/nothing wrong"
+  },
+  {
+   "expected": {
+    "error": "nominal null or not set"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/nominal"
+  },
+  {
+   "expected": {
+    "error": "number of fixed start dates different from number of fixed payment dates"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/fixed reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of fixed payment dates different from number of fixed coupon amounts"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/fixed coupons"
+  },
+  {
+   "expected": {
+    "error": "number of yoy start dates different from number of yoy payment dates"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/yoy reset dates"
+  },
+  {
+   "expected": {
+    "error": "number of yoy fixing dates different from number of yoy payment dates"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/yoy fixing dates"
+  },
+  {
+   "expected": {
+    "error": "number of yoy accrual Times different from number of yoy payment dates"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/yoy accrual times"
+  },
+  {
+   "expected": {
+    "error": "number of yoy spreads different from number of yoy payment dates"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/yoy spreads"
+  },
+  {
+   "expected": {
+    "error": "number of yoy payment dates different from number of yoy coupon amounts"
+   },
+   "inputs": {},
+   "name": "yoy/arguments/yoy coupons"
+  },
+  {
+   "expected": {
+    "fixed_coupons": [
+     2.0055555555555493,
+     1.9944444444444542,
+     2.0000000000000018
+    ],
+    "fixed_pay_dates": [
+     42632,
+     42996,
+     43361
+    ],
+    "fixed_reset_dates": [
+     42265,
+     42632,
+     42996
+    ],
+    "nominal": 100.0,
+    "type": 1,
+    "yoy_accrual_times": [
+     1.0194444444444444,
+     1.011111111111111,
+     1.0138888888888888
+    ],
+    "yoy_coupons": [
+     2.345057015143222,
+     2.5278884631758194,
+     2.737389010521194
+    ],
+    "yoy_fixing_dates": [
+     42540,
+     42904,
+     43269
+    ],
+    "yoy_pay_dates": [
+     42632,
+     42996,
+     43361
+    ],
+    "yoy_reset_dates": [
+     42265,
+     42632,
+     42996
+    ],
+    "yoy_spreads": [
+     0.001,
+     0.001,
+     0.001
+    ]
+   },
+   "inputs": {},
+   "name": "yoy/filled arguments"
+  },
+  {
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "inputs": {},
+   "name": "yoy/coupons without a curve"
+  },
+  {
+   "expected": [
+    3.0,
+    0.0123,
+    0.0045
+   ],
+   "inputs": {},
+   "name": "yoy/results of the engine"
+  },
+  {
+   "expected": {
+    "error": "result not available"
+   },
+   "inputs": {},
+   "name": "yoy/no leg results"
+  },
+  {
+   "expected": {
+    "error": "empty float schedule"
+   },
+   "inputs": {},
+   "name": "cpi/no float schedule"
+  },
+  {
+   "expected": {
+    "error": "empty fixed schedule"
+   },
+   "inputs": {},
+   "name": "cpi/no fixed schedule"
+  },
+  {
+   "expected": [
+    3.0,
+    0.0123,
+    0.0045
+   ],
+   "inputs": {},
+   "name": "cpi/results of the engine"
+  },
+  {
+   "expected": [
+    44137,
+    44137
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Following/none"
+  },
+  {
+   "expected": [
+    44137,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Following/own"
+  },
+  {
+   "expected": [
+    44137,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/ModifiedFollowing/none"
+  },
+  {
+   "expected": [
+    44137,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/ModifiedFollowing/own"
+  },
+  {
+   "expected": [
+    44137,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Preceding/none"
+  },
+  {
+   "expected": [
+    44137,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Preceding/own"
+  },
+  {
+   "expected": [
+    44137,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Unadjusted/none"
+  },
+  {
+   "expected": [
+    44137,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Following/Unadjusted/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Following/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Following/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/ModifiedFollowing/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/ModifiedFollowing/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Preceding/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Preceding/own"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Unadjusted/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/ModifiedFollowing/Unadjusted/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Following/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Following/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/ModifiedFollowing/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/ModifiedFollowing/own"
+  },
+  {
+   "expected": [
+    44134,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Preceding/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Preceding/own"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Unadjusted/none"
+  },
+  {
+   "expected": [
+    44134,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Preceding/Unadjusted/own"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Following/none"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Following/own"
+  },
+  {
+   "expected": [
+    44135,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/ModifiedFollowing/none"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/ModifiedFollowing/own"
+  },
+  {
+   "expected": [
+    44135,
+    44134
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Preceding/none"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Preceding/own"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Unadjusted/none"
+  },
+  {
+   "expected": [
+    44135,
+    44135
+   ],
+   "inputs": {},
+   "name": "zero/dates/Unadjusted/Unadjusted/own"
+  },
+  {
+   "expected": {
+    "error": "inconsistency between swap observation lag 1M, interpolated index period 1M and index availability 1M: need (obsLag-index period) >= availLag"
+   },
+   "inputs": {},
+   "name": "zero/linear lag"
+  },
+  {
+   "expected": {
+    "error": "index tries to observe inflation fixings that do not yet exist:  availability lag 1M versus obs lag = 2W"
+   },
+   "inputs": {},
+   "name": "zero/flat lag"
+  },
+  {
+   "expected": {
+    "error": "cannot calculate fixedLegBPS because end discount is not populated"
+   },
+   "inputs": {},
+   "name": "zero/fixed leg bps"
+  },
+  {
+   "expected": {
+    "error": "Nominal cannot be negative"
+   },
+   "inputs": {},
+   "name": "equity/negative nominal"
+  },
+  {
+   "expected": {
+    "error": "Calendar in schedule cannot be empty"
+   },
+   "inputs": {},
+   "name": "equity/no calendar"
+  },
+  {
+   "expected": {
+    "error": "full interface (end of month) not available"
+   },
+   "inputs": {},
+   "name": "equity/payment calendar"
+  },
+  {
+   "expected": 43361,
+   "inputs": {},
+   "name": "equity/calendar of the schedule"
+  },
+  {
+   "expected": {
+    "error": "null instrument provided"
+   },
+   "inputs": {},
+   "name": "composite/none"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {},
+   "name": "composite/expired"
+  },
+  {
+   "expected": 1,
+   "inputs": {},
+   "name": "composite/heard"
+  },
+  {
+   "expected": 4.0,
+   "inputs": {},
+   "name": "composite/alive"
+  },
+  {
+   "expected": {
+    "error": "null spread set"
+   },
+   "inputs": {},
+   "name": "cms/no spread"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of Euribor6M Actual/360"
+   },
+   "inputs": {},
+   "name": "cms/at the money without an Ibor curve"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)"
+   },
+   "inputs": {},
+   "name": "cms/at the money without a swap curve"
+  },
+  {
+   "expected": {
+    "error": "no CmsCouponPricer set (yet)"
+   },
+   "inputs": {},
+   "name": "cms/at the money without a pricer"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "cms/swap without a curve"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "cms/value without a curve"
+  },
+  {
+   "expected": {
+    "error": "empty RendistatoCalculator Basket"
+   },
+   "inputs": {},
+   "name": "btp/none"
+  },
+  {
+   "expected": {
+    "error": "mismatch between number of BTPs (1) and number of outstandings (2)"
+   },
+   "inputs": {},
+   "name": "btp/outstandings"
+  },
+  {
+   "expected": {
+    "error": "mismatch between number of BTPs (1) and number of clean prices quotes (2)"
+   },
+   "inputs": {},
+   "name": "btp/quotes"
+  },
+  {
+   "expected": {
+    "error": "negative outstanding for 1st bond, maturity March 1st, 2022"
+   },
+   "inputs": {},
+   "name": "btp/negative outstanding"
+  },
+  {
+   "expected": [
+    [
+     0.25,
+     0.75
+    ],
+    [
+     null,
+     null
+    ]
+   ],
+   "inputs": {},
+   "name": "btp/weights"
+  },
+  {
+   "expected": {
+    "error": "no amount given"
+   },
+   "inputs": {},
+   "name": "call/price"
+  },
+  {
+   "expected": [
+    [
+     -1,
+     false,
+     true,
+     true,
+     true,
+     true
+    ],
+    [
+     -1,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    [
+     0,
+     false,
+     true,
+     true,
+     false,
+     true
+    ],
+    [
+     0,
+     true,
+     false,
+     false,
+     false,
+     true
+    ],
+    [
+     1,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    [
+     1,
+     true,
+     false,
+     false,
+     false,
+     false
+    ]
+   ],
+   "inputs": {},
+   "name": "call/occurred"
+  },
+  {
+   "expected": {
+    "clean_forward_price": 107.0318422391359,
+    "forward_value": 108.04573112802478,
+    "implied_yield": 0.06168982839790268,
+    "npv": 12.770952962973016,
+    "spot_income": 2.4874289727727232
+   },
+   "inputs": {},
+   "name": "forward/two curves"
+  },
+  {
+   "expected": {
+    "forward_value": 109.49232287027704,
+    "npv": 14.328872909561115
+   },
+   "inputs": {},
+   "name": "forward/no income, no curve for it"
+  },
+  {
+   "expected": {
+    "error": "empty Handle cannot be dereferenced"
+   },
+   "inputs": {},
+   "name": "forward/income but no curve for it"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to Forward"
+   },
+   "inputs": {},
+   "name": "forward/no discount curve"
+  },
+  {
+   "expected": {
+    "error": "valuation date not provided"
+   },
+   "inputs": {},
+   "name": "forward/valuation date"
+  },
+  {
+   "expected": {
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "forward/error estimate"
+  },
+  {
+   "expected": {
+    "error": "negative strike given"
+   },
+   "inputs": {},
+   "name": "forward/strike"
+  },
+  {
+   "expected": {
+    "convention": 1,
+    "dates": [
+     42632,
+     42996,
+     43361,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.031045356527641524
+   },
+   "inputs": {},
+   "name": "defaults/vanilla"
+  },
+  {
+   "expected": {
+    "convention": 1,
+    "dates": [
+     42635,
+     42999,
+     43364,
+     42635,
+     42999,
+     43364
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.03103779251235752
+   },
+   "inputs": {},
+   "name": "defaults/overnight"
+  },
+  {
+   "expected": {
+    "convention": 4,
+    "dates": [
+     42635,
+     42999,
+     43364,
+     42361,
+     42452,
+     42544,
+     42635,
+     42726,
+     42817,
+     42908,
+     42999,
+     43090,
+     43181,
+     43272,
+     43364
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.031053850141774173
+   },
+   "inputs": {},
+   "name": "defaults/multiple resets"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "makers/vanilla without a curve"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "makers/overnight without a curve"
+  },
+  {
+   "expected": {
+    "error": "null pricing engine"
+   },
+   "inputs": {},
+   "name": "makers/multiple resets without a curve"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of Euribor6M Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/vanilla without a curve and a rate"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of ESTRON Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/overnight without a curve and a rate"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of Euribor1M Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/multiple resets without a curve and a rate"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/swap_messages"
+}

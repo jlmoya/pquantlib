@@ -311,6 +311,9 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
         results.additional_results["expiryTime"] = expiry_time
         results.additional_results["term1"] = term1
         results.additional_results["term2"] = term2
+        results.additional_results["xiRightLimit"] = self._xi_right_limit
+        results.additional_results["fixingTimes"] = fixing_times
+        results.additional_results["tauK"] = tau_k
         results.additional_results["adjustedStrike"] = adjusted_strike
         results.additional_results["prefactor"] = prefactor
         results.additional_results["kStar"] = k_star

@@ -45,6 +45,7 @@ from pquantlib.instruments.bonds.fixed_rate_bond import FixedRateBond
 from pquantlib.instruments.bonds.floating_rate_bond import FloatingRateBond
 from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math import ieee
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -60,6 +61,7 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal
 
 if TYPE_CHECKING:
     from pquantlib.instruments.vanilla_swap import VanillaSwap
@@ -251,7 +253,7 @@ class RendistatoBasket(Observable):
         for i in range(k):
             qassert.require(
                 self._outstandings[i] >= 0,
-                f"negative outstanding for {i} bond, maturity {self._btps[i].maturity_date()}",
+                f"negative outstanding for {ordinal(i)} bond, maturity {self._btps[i].maturity_date()}",
             )
 
         # C++ TODO (btp.cpp:117): filter out expired / zero-outstanding bonds.
@@ -263,7 +265,7 @@ class RendistatoBasket(Observable):
 
         self._weights: list[float] = []
         for i in range(self._n):
-            self._weights.append(self._outstandings[i] / self._outstanding)
+            self._weights.append(ieee.divide(self._outstandings[i], self._outstanding))
             self._quotes[i].register_with(self)
 
     # --- inspectors ------------------------------------------------------

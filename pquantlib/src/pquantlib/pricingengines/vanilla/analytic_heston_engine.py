@@ -449,7 +449,7 @@ class Integration:
             if upper is not None:
                 return self._integrator(f, 0.0, upper)
             return self._integrator(_integrand3(c_inf, f), 0.0, 1.0)
-        raise LibraryException(f"unknwon integration algorithm: {self._int_algo}")
+        raise LibraryException("unknwon integration algorithm")
 
     @staticmethod
     def andersen_piterbarg_integration_limit(
@@ -519,14 +519,12 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         fwd: float,
         strike: float,
         cpx_log: ComplexLogFormula,
-        engine: AnalyticHestonEngine,
+        engine: AnalyticHestonEngine | None,
         alpha: float = -0.5,
     ) -> None:
-        """# C++ parity: ``AP_Helper::AP_Helper`` (.cpp:448-505).
-
-        C++ asserts ``enginePtr != nullptr``; the Python signature types
-        ``engine`` as non-optional, so the check is the type annotation.
-        """
+        """# C++ parity: ``AP_Helper::AP_Helper`` (.cpp:448-505)."""
+        qassert.require(engine is not None, "pricing engine required")
+        assert engine is not None
         self._term: float = term
         self._fwd: float = fwd
         self._strike: float = strike
@@ -559,7 +557,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
             ComplexLogFormula.AngledContour,
             ComplexLogFormula.AngledContourNoCV,
         ):
-            raise LibraryException(f"unknown control variate: {cpx_log}")
+            raise LibraryException("unknown control variate")
 
         # C++ parity: .cpp:478-501 — AsymptoticChF falls through into
         # AngledContour, which falls through into AngledContourNoCV, so the
@@ -647,7 +645,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 / (z * z_prime)
             ).real * self._s_alpha
 
-        raise LibraryException(f"unknown control variate: {cpx_log}")
+        raise LibraryException("unknown control variate")
 
     def control_variate_value(self) -> float:
         """Closed-form price of the control variate.
@@ -692,7 +690,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 + 0.5 * (self._strike if alpha == -1.0 else 0.0)
             )
 
-        raise LibraryException(f"unknown control variate: {cpx_log}")
+        raise LibraryException("unknown control variate")
 
 
 class _BranchCorrectedFj:
@@ -1247,7 +1245,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         model = self._model
         process = model.process()
         spot = process.s0().value()
-        qassert.require(spot > 0.0, f"negative or null underlying given: {spot:g}")
+        qassert.require(spot > 0.0, "negative or null underlying given")
 
         dr = process.risk_free_rate().discount(maturity)
         if fwd is None:
@@ -1298,7 +1296,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                 return spot * dd * (p1 + 0.5) - strike * dr * (p2 + 0.5)
             if payoff.option_type() == OptionType.Put:
                 return spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5)
-            raise LibraryException(f"unknown option type: {payoff.option_type()}")
+            raise LibraryException("unknown option type")
 
         # C++ parity: .cpp:803-853 — the control-variate family.
         c_inf = math.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
@@ -1338,7 +1336,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
             return (cv_value + h_cv) * dr
         if payoff.option_type() == OptionType.Put:
             return (cv_value + h_cv - (fwd - strike)) * dr
-        raise LibraryException(f"unknown option type: {payoff.option_type()}")
+        raise LibraryException("unknown option type")
 
     def price_vanilla_payoff_at_date(
         self, payoff: PlainVanillaPayoff, maturity: Date

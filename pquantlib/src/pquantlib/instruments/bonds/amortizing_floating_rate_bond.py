@@ -25,6 +25,8 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.instruments.bond import Bond
+from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
+from pquantlib.patterns.observer import observe
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
 if TYPE_CHECKING:
@@ -83,34 +85,20 @@ class AmortizingFloatingRateBond(Bond):
             builder = builder.with_caps(caps)
         if floors is not None:
             builder = builder.with_floors(floors)
-        # C++ spells "no ex-coupon" as a default-constructed ``Period()`` and
-        # always calls the setter; FloatingLeg then skips the ex-coupon date
-        # when the period is null. Python spells it ``None``.
-        if ex_coupon_period is not None:
-            qassert.require(
-                ex_coupon_calendar is not None,
-                "an ex-coupon calendar is required when an ex-coupon period is given",
-            )
-            assert ex_coupon_calendar is not None
-            builder = builder.with_ex_coupon_period(
-                ex_coupon_period,
-                ex_coupon_calendar,
-                ex_coupon_convention,
-                ex_coupon_end_of_month,
-            )
-        self._cashflows = builder.build()
+        self._cashflows = with_ex_coupon(
+            builder,
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+            default_calendar=schedule.calendar,
+        ).build()
 
         self._add_redemptions_to_cashflows(list(redemptions))
 
         qassert.require(len(self._cashflows) > 0, "bond with no cashflows!")
 
-        # C++ ``registerWith(index)``. ``IborIndexProtocol`` does not declare
-        # the Observable surface, so probe for it as FloatingRateBond does.
-        register = getattr(ibor_index, "register_with", None)
-        if callable(register):
-            register(self)
-        for cf in self._cashflows:
-            cf.register_with(self)
+        observe(self, ibor_index)
 
 
 __all__ = ["AmortizingFloatingRateBond"]

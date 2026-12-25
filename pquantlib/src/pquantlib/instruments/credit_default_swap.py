@@ -379,7 +379,7 @@ class CreditDefaultSwap(Instrument):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(
             isinstance(args, CreditDefaultSwapArguments),
-            "CreditDefaultSwap.setup_arguments: wrong argument type",
+            "wrong argument type",
         )
         assert isinstance(args, CreditDefaultSwapArguments)
         args.side = self._side
@@ -399,7 +399,7 @@ class CreditDefaultSwap(Instrument):
         super().fetch_results(results)
         qassert.require(
             isinstance(results, CreditDefaultSwapResults),
-            "CreditDefaultSwap.fetch_results: wrong result type",
+            "wrong result type",
         )
         assert isinstance(results, CreditDefaultSwapResults)
         self._fair_spread = results.fair_spread
@@ -512,7 +512,7 @@ class CreditDefaultSwap(Instrument):
 
     def accrual_rebate_npv(self) -> float:
         self.calculate()
-        qassert.require(self._accrual_rebate_npv is not None, "accrual rebate NPV not available")
+        qassert.require(self._accrual_rebate_npv is not None, "accrual Rebate NPV not available")
         return cast("float", self._accrual_rebate_npv)
 
     # ---- implied quotes ------------------------------------------------

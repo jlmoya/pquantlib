@@ -1,81 +1,90 @@
-"""G2SwaptionEngine structural-typing tests.
+"""Swaptions under the G2 model.
 
-The engine delegates pricing to ``G2.swaption(arguments, fixed_rate,
-range, intervals)``. The concrete G2 class lands in L4-D; until then,
-these tests verify only that:
-
-1. The ``G2ModelLike`` Protocol's structural contract is well-formed.
-2. ``G2SwaptionEngine.__init__`` succeeds with any model exposing
-   the required surface.
-
-End-to-end cross-validation vs the C++ probe's
-``g2_swaption_5y10y`` block lands once L4-D's ``G2`` ports — the
-probe's reference value (105.46110912692544) is already in the JSON.
+Reference: ``migration-harness/cpp/probes/java/pricingengines/swaption/g2_swaption_engine_probe.cpp``.
 """
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any
 
-from pquantlib.daycounters.actual_360 import Actual360
-from pquantlib.instruments.swaption import SwaptionArguments
-from pquantlib.pricingengines.swaption.g2_swaption_engine import (
-    G2ModelLike,
-    G2SwaptionEngine,
-)
-from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+import pytest
+
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.exceptions import LibraryException
+from pquantlib.exercise import EuropeanExercise
+from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.instruments.swap import SwapType
+from pquantlib.instruments.swaption import SettlementMethod, SettlementType, Swaption
+from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.models.shortrate.twofactor.g2 import G2
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.swaption.g2_swaption_engine import G2SwaptionEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.time.compounding import Compounding
+from pquantlib.testing.reference_reader import load
+from pquantlib.testing.tolerance import tight
+from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
-from pquantlib.time.frequency import Frequency
+from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
+from pquantlib.time.schedule import Schedule
+from pquantlib.time.time_unit import TimeUnit
+
+_CASES: list[dict[str, Any]] = load("java/pricingengines/swaption/g2/swaption/engine")["cases"]
+_TODAY = Date.from_ymd(16, Month.September, 2015)
 
 
-class _StubG2Model:
-    """Minimal stub satisfying G2ModelLike.
+@pytest.mark.parametrize("case", _CASES, ids=lambda c: "-".join(str(v) for v in c["inputs"].values()))
+def test_swaption(case: dict[str, Any]) -> None:
+    given, expected = case["inputs"], case["expected"]
+    settings = ObservableSettings()
+    before = settings.evaluation_date
+    settings.evaluation_date = _TODAY
+    try:
+        cal = TARGET()
+        curve = FlatForward.from_rate(_TODAY, 0.031, Actual365Fixed())
+        expiry = cal.advance(_TODAY, 2, TimeUnit.Years)
+        start = cal.advance(expiry, 2, TimeUnit.Days)
 
-    Returns a pre-set sentinel value from ``swaption()`` — just enough
-    to confirm the engine's delegation wiring is correct.
-    """
+        def schedule(tenor: Period) -> Schedule:
+            following = BusinessDayConvention.ModifiedFollowing
+            end = start + Period(5, TimeUnit.Years)
+            return Schedule.from_rule(
+                start, end, tenor, cal, following, following, DateGeneration.Forward, False
+            )
 
-    def __init__(self, ts: YieldTermStructureProtocol, sentinel: float) -> None:
-        self._ts: YieldTermStructureProtocol = ts
-        self._sentinel: float = sentinel
-
-    @property
-    def term_structure(self) -> YieldTermStructureProtocol:
-        return self._ts
-
-    def swaption(
-        self,
-        arguments: SwaptionArguments,
-        fixed_rate: float,
-        range_: float,
-        intervals: int,
-    ) -> float:
-        del arguments, fixed_rate, range_, intervals
-        return self._sentinel
-
-
-def _curve() -> YieldTermStructureProtocol:
-    eval_date = Date.from_ymd(17, Month.January, 2024)
-    return cast(
-        YieldTermStructureProtocol,
-        FlatForward.from_rate(
-            eval_date, 0.05, Actual360(), Compounding.Continuous, Frequency.Annual
-        ),
-    )
-
-
-def test_stub_g2_satisfies_protocol() -> None:
-    curve = _curve()
-    stub = _StubG2Model(curve, sentinel=42.0)
-    assert isinstance(stub, G2ModelLike)
+        swap = VanillaSwap(
+            SwapType(given["type"]),
+            100.0,
+            schedule(Period(1, TimeUnit.Years)),
+            given["strike"],
+            Thirty360(Convention.BondBasis),
+            schedule(Period(6, TimeUnit.Months)),
+            Euribor.six_months(FlatForward.from_rate(_TODAY, 0.035, Actual365Fixed())),
+            given["spread"],
+            Actual365Fixed(),
+        )
+        settlement = (
+            (SettlementType.Cash, SettlementMethod.ParYieldCurve)
+            if given["cash"]
+            else (SettlementType.Physical, SettlementMethod.PhysicalOTC)
+        )
+        swaption = Swaption(swap, EuropeanExercise(expiry), *settlement)
+        model = G2(curve, 0.05, 0.008, 0.2, 0.01, -0.6)
+        swaption.set_pricing_engine(G2SwaptionEngine(model, 5.0, given["intervals"]))
+        if isinstance(expected, str):
+            with pytest.raises(LibraryException) as error:
+                swaption.npv()
+            assert str(error.value) == expected
+        else:
+            tight(swaption.npv(), expected)
+    finally:
+        settings.evaluation_date = before
 
 
-def test_g2_swaption_engine_constructs() -> None:
-    curve = _curve()
-    stub = _StubG2Model(curve, sentinel=42.0)
-    engine = G2SwaptionEngine(stub, range_=6.0, intervals=32)
-    # Engine has the required arguments/results carriers.
-    assert isinstance(engine.get_arguments(), SwaptionArguments)
+def test_model_is_needed() -> None:
+    engine = G2SwaptionEngine(None, 5.0, 16)
+    with pytest.raises(LibraryException, match=r"^no model specified$"):
+        engine.calculate()

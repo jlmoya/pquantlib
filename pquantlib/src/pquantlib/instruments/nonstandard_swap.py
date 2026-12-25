@@ -1,19 +1,6 @@
-"""NonstandardSwap — fixed-vs-floating swap with per-coupon nominal / rate / spread.
+"""NonstandardSwap — fixed against Ibor with a nominal, rate, gearing and spread for each period.
 
-# C++ parity: ql/instruments/nonstandardswap.{hpp,cpp} @ v1.42.1.
-
-A NonstandardSwap is a fixed-vs-floating IRS where each period can
-have its own notional, fixed rate, gearing, and spread. The amortizing
-and step-up amortizing swap structures are the principal use cases.
-
-PQuantLib minimal scope (Phase 11 W1-B):
-
-- Per-coupon vector nominals, fixed rates, gearings, spreads.
-- IborIndex on the floating leg.
-- Intermediate / final capital-exchange flows are **carved out**.
-
-The class is consumed directly by
-:class:`Gaussian1dNonstandardSwaptionEngine`.
+# C++ parity: ql/instruments/nonstandardswap.{hpp,cpp}.
 """
 
 from __future__ import annotations
@@ -22,10 +9,15 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
-from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
-from pquantlib.cashflows.ibor_leg import ibor_leg
+from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon, FixedRateLeg
+from pquantlib.cashflows.ibor_coupon import IborCoupon, IborLeg
+from pquantlib.exceptions import LibraryException
+from pquantlib.instruments.capital_exchange import add_capital_exchanges, coupon_of_redemption
+from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
 from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults, SwapType
+from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
@@ -38,9 +30,10 @@ if TYPE_CHECKING:
 
 
 class NonstandardSwapArguments(SwapArguments):
-    """Engine-arguments carrier for NonstandardSwap.
+    """What an engine needs of each flow of both legs.
 
-    # C++ parity: ``NonstandardSwap::arguments`` (nonstandardswap.hpp:126-151).
+    # C++ parity: ``NonstandardSwap::arguments`` (nonstandardswap.hpp:126-151). The amount of a coupon that
+    # is not known (C++ ``Null<Real>()``) is ``None``.
     """
 
     def __init__(self) -> None:
@@ -58,27 +51,68 @@ class NonstandardSwapArguments(SwapArguments):
         self.fixed_rate: list[float] = []
         self.floating_spreads: list[float] = []
         self.floating_gearings: list[float] = []
-        self.floating_coupons: list[float] = []
+        self.floating_coupons: list[float | None] = []
         self.ibor_index: IborIndex | None = None
         self.fixed_is_redemption_flow: list[bool] = []
         self.floating_is_redemption_flow: list[bool] = []
-        self.swap: NonstandardSwap | None = None
-        self.settlement_type: int = 0
-        self.settlement_method: int = 0
 
     def validate(self) -> None:
+        """# C++ parity: ``NonstandardSwap::arguments::validate`` (nonstandardswap.cpp:362-394)."""
         super().validate()
-        qassert.require(self.ibor_index is not None, "ibor_index is null")
+        fixed, floating = len(self.fixed_pay_dates), len(self.floating_pay_dates)
+        qassert.require(
+            len(self.fixed_nominal) == fixed,
+            "number of fixed leg nominals plus redemption flows different from number of payment dates",
+        )
+        qassert.require(
+            len(self.fixed_rate) == fixed,
+            "number of fixed rates plus redemption flows different from number of payment dates",
+        )
+        qassert.require(
+            len(self.floating_nominal) == floating,
+            "number of float leg nominals different from number of payment dates",
+        )
+        qassert.require(
+            len(self.fixed_reset_dates) == fixed,
+            "number of fixed start dates different from number of fixed payment dates",
+        )
+        qassert.require(
+            fixed == len(self.fixed_coupons),
+            "number of fixed payment dates different from number of fixed coupon amounts",
+        )
+        qassert.require(
+            len(self.floating_reset_dates) == floating,
+            "number of floating start dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_fixing_dates) == floating,
+            "number of floating fixing dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_accrual_times) == floating,
+            "number of floating accrual Times different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_spreads) == floating,
+            "number of floating spreads different from number of floating payment dates",
+        )
+        qassert.require(
+            floating == len(self.floating_coupons),
+            "number of floating payment dates different from number of floating coupon amounts",
+        )
 
 
 class NonstandardSwapResults(SwapResults):
-    """Engine-results carrier for NonstandardSwap."""
+    """# C++ parity: ``NonstandardSwap::results`` (nonstandardswap.hpp:154-157)."""
 
 
 class NonstandardSwap(Swap):
-    """Fixed-vs-floating swap with per-coupon parameters.
+    """Fixed against floating, with the terms given for each period.
 
     # C++ parity: ``class NonstandardSwap`` (nonstandardswap.hpp:40-123).
+
+    ``gearing`` and ``spread`` are one number for all the periods or one for each. Without a
+    ``payment_convention`` both legs take that of the floating schedule.
     """
 
     def __init__(
@@ -98,95 +132,111 @@ class NonstandardSwap(Swap):
         final_capital_exchange: bool = False,
         payment_convention: BusinessDayConvention | None = None,
     ) -> None:
+        """# C++ parity: the constructors and ``init`` (nonstandardswap.cpp:59-241)."""
         super().__init__(n_legs=2)
+        periods = len(floating_nominal)
         self._type: SwapType = type_
+        self._fixed_nominal: list[float] = [float(n) for n in fixed_nominal]
+        self._floating_nominal: list[float] = [float(n) for n in floating_nominal]
         self._fixed_schedule: Schedule = fixed_schedule
+        self._fixed_rate: list[float] = [float(r) for r in fixed_rate]
+        self._fixed_day_count: DayCounter = fixed_day_count
         self._floating_schedule: Schedule = floating_schedule
         self._ibor_index: IborIndex = ibor_index
-        self._fixed_day_count: DayCounter = fixed_day_count
+        self._single_spread_and_gearing: bool = isinstance(gearing, (int, float)) and isinstance(
+            spread, (int, float)
+        )
+        self._gearing: list[float] = (
+            [float(gearing)] * periods if isinstance(gearing, (int, float)) else [float(g) for g in gearing]
+        )
+        self._spread: list[float] = (
+            [float(spread)] * periods if isinstance(spread, (int, float)) else [float(s) for s in spread]
+        )
         self._floating_day_count: DayCounter = (
-            floating_day_count if floating_day_count is not None
-            else ibor_index.day_counter()
+            floating_day_count if floating_day_count is not None else ibor_index.day_counter()
         )
-
-        n_fix = len(fixed_schedule) - 1
-        n_float = len(floating_schedule) - 1
-        self._fixed_nominal: list[float] = self._expand(fixed_nominal, n_fix, 0.0)
-        self._floating_nominal: list[float] = self._expand(floating_nominal, n_float, 0.0)
-        self._fixed_rate: list[float] = self._expand(fixed_rate, n_fix, 0.0)
-        self._gearing: list[float] = self._expand(gearing, n_float, 1.0)
-        self._spread: list[float] = self._expand(spread, n_float, 0.0)
-
-        qassert.require(
-            not intermediate_capital_exchange,
-            "intermediate_capital_exchange is carved out in Phase 11 W1-B",
-        )
-        qassert.require(
-            not final_capital_exchange,
-            "final_capital_exchange is carved out in Phase 11 W1-B",
-        )
-        self._intermediate_capital_exchange = intermediate_capital_exchange
-        self._final_capital_exchange = final_capital_exchange
-
         self._payment_convention: BusinessDayConvention = (
-            payment_convention if payment_convention is not None
-            else fixed_schedule.business_day_convention
+            payment_convention if payment_convention is not None else floating_schedule.business_day_convention
         )
 
-        # Build fixed leg: one FixedRateCoupon per period.
-        fixed_leg: list[CashFlow] = []
-        for i in range(n_fix):
-            start = fixed_schedule.date(i)
-            end = fixed_schedule.date(i + 1)
-            pay = fixed_schedule.calendar.adjust(end, self._payment_convention)
-            fixed_leg.append(
-                FixedRateCoupon.from_rate(
-                    payment_date=pay,
-                    nominal=self._fixed_nominal[i],
-                    rate=self._fixed_rate[i],
-                    day_counter=fixed_day_count,
-                    accrual_start_date=start,
-                    accrual_end_date=end,
-                )
-            )
-
-        # Build floating leg: re-use the ibor_leg builder.
-        floating_leg = ibor_leg(
-            floating_schedule,
-            ibor_index,
-            nominals=self._floating_nominal,
-            payment_day_counter=self._floating_day_count,
-            payment_adjustment=self._payment_convention,
-            gearings=self._gearing,
-            spreads=self._spread,
-        )
-
-        self._legs[0] = fixed_leg
-        self._legs[1] = floating_leg
-
-        # # C++ parity: payer sign per leg per type.
-        # Payer swap = paying fixed, receiving floating.
-        if type_ == SwapType.Payer:
-            self._payer = [-1.0, 1.0]
-        else:
-            self._payer = [1.0, -1.0]
-
-        for leg in self._legs:
-            for cf in leg:
-                cf.register_with(self)
-
-    @staticmethod
-    def _expand(v: float | Sequence[float], n: int, default: float) -> list[float]:
-        if isinstance(v, (int, float)):
-            return [float(v)] * n
-        seq = list(v)
-        if not seq:
-            return [default] * n
+        n_fixed = len(self._fixed_nominal)
         qassert.require(
-            len(seq) == n,
-            f"vector size ({len(seq)}) does not match expected ({n})",
+            n_fixed == len(self._fixed_rate),
+            f"Fixed nominal size ({n_fixed}) does not match fixed rate size ({len(self._fixed_rate)})",
         )
-        return [float(x) for x in seq]
+        qassert.require(
+            n_fixed == len(fixed_schedule) - 1,
+            f"Fixed nominal size ({n_fixed}) does not match schedule size ({len(fixed_schedule)}) - 1",
+        )
+        qassert.require(
+            periods == len(floating_schedule) - 1,
+            f"Floating nominal size ({periods}) does not match schedule size ({len(floating_schedule)}) - 1",
+        )
+        qassert.require(
+            periods == len(self._spread),
+            f"Floating nominal size ({periods}) does not match spread size ({len(self._spread)})",
+        )
+        qassert.require(
+            periods == len(self._gearing),
+            f"Floating nominal size ({periods}) does not match gearing size ({len(self._gearing)})",
+        )
+
+        # With a gearing of zero the leg would have fixed coupons, which have no index to look at.
+        self._gearing = [QL_EPSILON if close(g, 0.0) else g for g in self._gearing]
+
+        self._legs[0] = (
+            FixedRateLeg(fixed_schedule)
+            .with_notionals(self._fixed_nominal)
+            .with_coupon_rates(self._fixed_rate, fixed_day_count)
+            .with_payment_adjustment(self._payment_convention)
+            .build()
+        )
+        self._legs[1] = (
+            IborLeg(floating_schedule, ibor_index)
+            .with_notionals(self._floating_nominal)
+            .with_payment_day_counter(self._floating_day_count)
+            .with_payment_adjustment(self._payment_convention)
+            .with_spreads(self._spread)
+            .with_gearings(self._gearing)
+            .build()
+        )
+        add_capital_exchanges(
+            self._legs[0],
+            self._fixed_nominal,
+            intermediate_capital_exchange,
+            final_capital_exchange,
+            self._fixed_rate,
+        )
+        add_capital_exchanges(
+            self._legs[1], self._floating_nominal, intermediate_capital_exchange, final_capital_exchange
+        )
+
+        for flow in self._legs[1]:
+            observe(self, flow)
+
+        self._payer = [-1.0, 1.0] if type_ == SwapType.Payer else [1.0, -1.0]
+
+    @classmethod
+    def from_swap(cls, swap: FixedVsFloatingSwap) -> NonstandardSwap:
+        """The same swap as ``swap``, with its terms repeated for each period.
+
+        # C++ parity: ``NonstandardSwap(const FixedVsFloatingSwap&)`` (nonstandardswap.cpp:36-57).
+        """
+        fixed, floating = len(swap.fixed_leg()), len(swap.floating_leg())
+        return cls(
+            swap.swap_type(),
+            [swap.nominal()] * fixed,
+            [swap.nominal()] * floating,
+            swap.fixed_schedule(),
+            [swap.fixed_rate()] * fixed,
+            swap.fixed_day_count(),
+            swap.floating_schedule(),
+            swap.ibor_index(),  # type: ignore[arg-type]
+            1.0,
+            swap.spread(),
+            swap.floating_day_count(),
+            payment_convention=swap.payment_convention(),
+        )
 
     # --- inspectors ------------------------------------------------------
 
@@ -194,16 +244,60 @@ class NonstandardSwap(Swap):
         return self._type
 
     def fixed_nominal(self) -> list[float]:
+        """The nominal of each flow of the fixed leg, redemptions included."""
         return list(self._fixed_nominal)
 
     def floating_nominal(self) -> list[float]:
+        """The nominal of each flow of the floating leg, redemptions included."""
         return list(self._floating_nominal)
 
+    def fixed_schedule(self) -> Schedule:
+        return self._fixed_schedule
+
     def fixed_rate(self) -> list[float]:
+        """The rate of each flow of the fixed leg; that of a redemption is zero."""
         return list(self._fixed_rate)
+
+    def fixed_day_count(self) -> DayCounter:
+        return self._fixed_day_count
+
+    def floating_schedule(self) -> Schedule:
+        return self._floating_schedule
 
     def ibor_index(self) -> IborIndex:
         return self._ibor_index
+
+    def spread(self) -> float:
+        """The spread, if it was given as one number.
+
+        # C++ parity: ``NonstandardSwap::spread`` (nonstandardswap.hpp:187-191).
+        """
+        qassert.require(
+            self._single_spread_and_gearing, "spread is a vector, use spreads inspector instead"
+        )
+        return self._spread[0]
+
+    def gearing(self) -> float:
+        """The gearing, if it was given as one number.
+
+        # C++ parity: ``NonstandardSwap::gearing`` (nonstandardswap.hpp:193-197).
+        """
+        qassert.require(
+            self._single_spread_and_gearing, "gearing is a vector, use gearings inspector instead"
+        )
+        return self._gearing[0]
+
+    def spreads(self) -> list[float]:
+        return list(self._spread)
+
+    def gearings(self) -> list[float]:
+        return list(self._gearing)
+
+    def floating_day_count(self) -> DayCounter:
+        return self._floating_day_count
+
+    def payment_convention(self) -> BusinessDayConvention:
+        return self._payment_convention
 
     def fixed_leg(self) -> list[CashFlow]:
         return list(self._legs[0])
@@ -214,51 +308,62 @@ class NonstandardSwap(Swap):
     # --- Instrument interface -------------------------------------------
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
-        # # C++ parity: nonstandardswap.cpp:210-310 (paraphrased).
+        """# C++ parity: ``NonstandardSwap::setupArguments`` (nonstandardswap.cpp:243-352)."""
         super().setup_arguments(args)
         if not isinstance(args, NonstandardSwapArguments):
-            return  # plain SwapEngine path
+            return  # the engine of any swap
         args.type = self._type
         args.fixed_nominal = list(self._fixed_nominal)
         args.floating_nominal = list(self._floating_nominal)
-        args.ibor_index = self._ibor_index
-        args.swap = self
-
-        n_fix = len(self._legs[0])
-        n_float = len(self._legs[1])
-        args.fixed_reset_dates = [Date()] * n_fix
-        args.fixed_pay_dates = [Date()] * n_fix
-        args.fixed_coupons = [0.0] * n_fix
         args.fixed_rate = list(self._fixed_rate)
-        args.fixed_is_redemption_flow = [False] * n_fix
-        args.floating_reset_dates = [Date()] * n_float
-        args.floating_fixing_dates = [Date()] * n_float
-        args.floating_pay_dates = [Date()] * n_float
-        args.floating_accrual_times = [0.0] * n_float
-        args.floating_spreads = list(self._spread)
-        args.floating_gearings = list(self._gearing)
-        args.floating_coupons = [float("nan")] * n_float
-        args.floating_is_redemption_flow = [False] * n_float
 
-        for i, cf in enumerate(self._legs[0]):
-            assert isinstance(cf, FixedRateCoupon)
-            args.fixed_reset_dates[i] = cf.accrual_start_date()
-            args.fixed_pay_dates[i] = cf.date()
-            try:
-                args.fixed_coupons[i] = cf.amount()
-            except Exception:
-                args.fixed_coupons[i] = 0.0
+        args.fixed_reset_dates = []
+        args.fixed_pay_dates = []
+        args.fixed_coupons = []
+        args.fixed_is_redemption_flow = []
+        for flow in self._legs[0]:
+            coupon = isinstance(flow, FixedRateCoupon)
+            args.fixed_reset_dates.append(
+                flow.accrual_start_date()
+                if coupon
+                else args.fixed_reset_dates[coupon_of_redemption(args.fixed_pay_dates, flow.date())]
+            )
+            args.fixed_pay_dates.append(flow.date())
+            args.fixed_coupons.append(flow.amount())
+            args.fixed_is_redemption_flow.append(not coupon)
 
-        for i, cf2 in enumerate(self._legs[1]):
-            if isinstance(cf2, FloatingRateCoupon):
-                args.floating_accrual_times[i] = cf2.accrual_period()
-                args.floating_pay_dates[i] = cf2.date()
-                args.floating_reset_dates[i] = cf2.accrual_start_date()
-                args.floating_fixing_dates[i] = cf2.fixing_date()
+        args.floating_reset_dates = []
+        args.floating_fixing_dates = []
+        args.floating_pay_dates = []
+        args.floating_accrual_times = []
+        args.floating_spreads = []
+        args.floating_gearings = []
+        args.floating_coupons = []
+        args.floating_is_redemption_flow = []
+        for flow in self._legs[1]:
+            if isinstance(flow, IborCoupon):
+                args.floating_reset_dates.append(flow.accrual_start_date())
+                args.floating_fixing_dates.append(flow.fixing_date())
+                args.floating_accrual_times.append(flow.accrual_period())
+                args.floating_spreads.append(flow.spread())
+                args.floating_gearings.append(flow.gearing())
                 try:
-                    args.floating_coupons[i] = cf2.amount()
-                except Exception:
-                    args.floating_coupons[i] = float("nan")
+                    args.floating_coupons.append(flow.amount())
+                except LibraryException:
+                    args.floating_coupons.append(None)
+                args.floating_is_redemption_flow.append(False)
+            else:
+                index = coupon_of_redemption(args.floating_pay_dates, flow.date())
+                args.floating_reset_dates.append(args.floating_reset_dates[index])
+                args.floating_fixing_dates.append(args.floating_fixing_dates[index])
+                args.floating_accrual_times.append(0.0)
+                args.floating_spreads.append(0.0)
+                args.floating_gearings.append(1.0)
+                args.floating_coupons.append(flow.amount())
+                args.floating_is_redemption_flow.append(True)
+            args.floating_pay_dates.append(flow.date())
+
+        args.ibor_index = self._ibor_index
 
 
 __all__ = [

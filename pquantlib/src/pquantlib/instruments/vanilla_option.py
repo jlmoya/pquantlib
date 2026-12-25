@@ -23,7 +23,6 @@ from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.cashflows.dividend import Dividend
-from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.implied_volatility import ImpliedVolatilityHelper
 from pquantlib.instruments.one_asset_option import OneAssetOption
@@ -106,9 +105,7 @@ class VanillaOption(OneAssetOption):
         ):
             engine = FdBlackScholesVanillaEngine(new_process, dividends=dividends)
         else:
-            raise LibraryException(
-                f"VanillaOption.implied_volatility: unknown exercise type {self._exercise.type()}"
-            )
+            qassert.fail("unknown exercise type")
 
         return ImpliedVolatilityHelper.calculate(
             self,

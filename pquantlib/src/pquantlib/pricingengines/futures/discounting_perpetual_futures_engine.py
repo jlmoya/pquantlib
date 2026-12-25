@@ -18,9 +18,6 @@ Python port notes:
 - The C++ nested ``DiscountingPerpetualFuturesEngine::InterpolationType``
   becomes the module-level ``FundingInterpolationType`` IntEnum, mirroring how
   ``RateAveraging`` translates the same nested-enum idiom.
-- ``Handle<YieldTermStructure>`` / ``Handle<Quote>`` become plain objects, so
-  the C++ "handle is empty" guards have no Python counterpart — the arguments
-  are non-optional instead.
 - The C++ ``productIRDiff(i)`` lambda recomputes ``1/(1+fr_0)/.../(1+fr_i)``
   from scratch on every call (O(n^2)).  The port accumulates it incrementally,
   which performs the *same* left-to-right division chain and is therefore
@@ -48,6 +45,7 @@ from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
@@ -83,9 +81,9 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
 
     def __init__(
         self,
-        domestic_discount_curve: YieldTermStructure,
-        foreign_discount_curve: YieldTermStructure,
-        asset_spot: Quote,
+        domestic_discount_curve: YieldTermStructure | None,
+        foreign_discount_curve: YieldTermStructure | None,
+        asset_spot: Quote | None,
         funding_times: Sequence[float],
         funding_rates: Sequence[float],
         interest_rate_diffs: Sequence[float],
@@ -94,18 +92,18 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
     ) -> None:
         # # C++ parity: ctor (discountingperpetualfuturesengine.cpp:30-56).
         super().__init__()
-        self._domestic_discount_curve: YieldTermStructure = domestic_discount_curve
-        self._foreign_discount_curve: YieldTermStructure = foreign_discount_curve
-        self._asset_spot: Quote = asset_spot
+        self._domestic_discount_curve: YieldTermStructure | None = domestic_discount_curve
+        self._foreign_discount_curve: YieldTermStructure | None = foreign_discount_curve
+        self._asset_spot: Quote | None = asset_spot
         self._funding_times: list[float] = list(funding_times)
         self._funding_rates: list[float] = list(funding_rates)
         self._interest_rate_diffs: list[float] = list(interest_rate_diffs)
         self._funding_interp_type: FundingInterpolationType = funding_interp_type
         self._max_t: float = max_t
 
-        domestic_discount_curve.register_with(self)
-        foreign_discount_curve.register_with(self)
-        asset_spot.register_with(self)
+        observe(self, domestic_discount_curve)
+        observe(self, foreign_discount_curve)
+        observe(self, asset_spot)
 
         qassert.require(len(self._funding_times) > 0, "fundingTimes is empty")
         qassert.require(len(self._funding_rates) > 0, "fundingRates is empty")
@@ -121,13 +119,13 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
 
     # --- inspectors ----------------------------------------------------
 
-    def domestic_discount_curve(self) -> YieldTermStructure:
+    def domestic_discount_curve(self) -> YieldTermStructure | None:
         return self._domestic_discount_curve
 
-    def foreign_discount_curve(self) -> YieldTermStructure:
+    def foreign_discount_curve(self) -> YieldTermStructure | None:
         return self._foreign_discount_curve
 
-    def asset_spot(self) -> Quote:
+    def asset_spot(self) -> Quote | None:
         return self._asset_spot
 
     def funding_times(self) -> list[float]:
@@ -345,6 +343,16 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
     def calculate(self) -> None:
         """# C++ parity: ``DiscountingPerpetualFuturesEngine::calculate``
         (discountingperpetualfuturesengine.cpp:58-244)."""
+        domestic, foreign = self._domestic_discount_curve, self._foreign_discount_curve
+        spot = self._asset_spot
+        qassert.require(
+            domestic is not None, "domestic discounting term structure handle is empty"
+        )
+        qassert.require(foreign is not None, "foreign discounting term structure handle is empty")
+        qassert.require(spot is not None, "asset spot handle is empty")
+        assert domestic is not None
+        assert foreign is not None
+        assert spot is not None
         args = self._arguments
         results = self._results
 
@@ -359,8 +367,8 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
         # Linear <-> Inverse: swap the domestic and foreign curves, and invert
         # the futures price (handled at the very end).
         is_linear = args.payoff_type == PerpetualFuturesPayoffType.Linear
-        eff_dom_curve = self._domestic_discount_curve if is_linear else self._foreign_discount_curve
-        eff_for_curve = self._foreign_discount_curve if is_linear else self._domestic_discount_curve
+        eff_dom_curve = domestic if is_linear else foreign
+        eff_for_curve = foreign if is_linear else domestic
 
         funding_rate_interp = self._select_interpolation(self._funding_times, self._funding_rates)
         funding_rate_interp.enable_extrapolation()
@@ -382,9 +390,9 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
             )
 
         if is_linear:
-            results.value = self._asset_spot.value() * factor
+            results.value = spot.value() * factor
         else:
-            results.value = self._asset_spot.value() / factor
+            results.value = spot.value() / factor
 
 
 __all__ = ["DiscountingPerpetualFuturesEngine", "FundingInterpolationType"]

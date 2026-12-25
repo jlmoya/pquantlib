@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.cpi_coupon import CPILeg
 from pquantlib.instruments.bond import Bond
+from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
 if TYPE_CHECKING:
@@ -70,7 +71,11 @@ class CPIBond(Bond):
         ex_coupon_end_of_month: bool = False,
         growth_only: bool = False,
     ) -> None:
-        calendar = payment_calendar if payment_calendar is not None else schedule.calendar
+        calendar = (
+            schedule.calendar
+            if payment_calendar is None or payment_calendar.empty()
+            else payment_calendar
+        )
         Bond.__init__(self, settlement_days, calendar, issue_date)
 
         self._frequency: Frequency = schedule.tenor.frequency()
@@ -95,15 +100,13 @@ class CPIBond(Bond):
             .with_observation_interpolation(observation_interpolation)
             .with_subtract_inflation_nominal(growth_only)
         )
-        if ex_coupon_period is not None:
-            ex_calendar = ex_coupon_calendar if ex_coupon_calendar is not None else calendar
-            builder = builder.with_ex_coupon_period(
-                ex_coupon_period,
-                ex_calendar,
-                ex_coupon_convention,
-                ex_coupon_end_of_month,
-            )
-        self._cashflows = builder.build()
+        self._cashflows = with_ex_coupon(
+            builder,
+            ex_coupon_period,
+            ex_coupon_calendar,
+            ex_coupon_convention,
+            ex_coupon_end_of_month,
+        ).build()
 
         self._calculate_notionals_from_cashflows()
         self._redemptions = [self._cashflows[-1]]

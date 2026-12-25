@@ -9,12 +9,6 @@ The probe builds:
 - a 5y annual YoY cap (or floor) at 2.5% strike on YYEUHICP,
 - and prices it with each of the 3 engines (Black @ vol=20%, Bachelier
   @ vol=0.5%, UnitDisplacedBlack @ vol=20%).
-
-These tests mirror the same setup using the L7-D engine + scaffolding
-``_FlatYoYTermStructure`` (a minimal YoYInflationTermStructure concrete
-the engine uses until L7-B's curves land). LOOSE tier for the NPV: the
-chain of accrual computations + ActualActual::ISDA year-fraction
-arithmetic propagates ~1e-13 rounding; LOOSE captures that comfortably.
 """
 
 from __future__ import annotations
@@ -27,18 +21,20 @@ from typing import cast
 
 import pytest
 
+from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.actual_actual import ActualActual
 from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
+from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCap,
     YoYInflationCapFloorArguments,
     YoYInflationCapFloorType,
     YoYInflationCollar,
-    YoYInflationCouponLike,
     YoYInflationFloor,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -56,7 +52,7 @@ from pquantlib.termstructures.volatility.inflation.constant_yoy_optionlet_volati
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -74,21 +70,8 @@ _REF_PATH = (
 _EVAL_DATE = Date.from_ymd(17, Month.January, 2024)
 
 
-# ---------------------------------------------------------------------------
-# Scaffolding: a flat-rate YoY term structure + a minimal YoY coupon.
-#
-# These stand in for L7-B's InterpolatedYoYInflationCurve + L7-C's
-# YoYInflationCoupon. Once those clusters merge, the scaffolds remain as
-# test-only helpers and the engines are usable with the production types.
-# ---------------------------------------------------------------------------
-
-
 class _FlatYoYTermStructure(YoYInflationTermStructure):
-    """Minimal flat-rate YoYInflationTermStructure.
-
-    # Used as a stand-in for L7-B's InterpolatedYoYInflationCurve / Piecewise
-    # variants for L7-D engine tests. Always returns the constructor rate.
-    """
+    """A year-on-year curve with one rate."""
 
     def __init__(self, *, base_date: Date, rate: float) -> None:
         super().__init__(
@@ -110,120 +93,29 @@ class _FlatYoYTermStructure(YoYInflationTermStructure):
         return Date.max_date()
 
 
-class _ScaffoldYoYCoupon:
-    """Minimal YoY coupon that satisfies ``YoYInflationCouponLike``.
-
-    # Carries the fields the YoY cap/floor engine reads (accrual dates,
-    # fixing date, accrual period, nominal, gearing, spread). Date/payment
-    # computations are precomputed by the test builder so the engine can
-    # just read them.
-    """
-
-    def __init__(
-        self,
-        *,
-        accrual_start: Date,
-        accrual_end: Date,
-        payment_date: Date,
-        fixing_date: Date,
-        accrual_period: float,
-        nominal: float,
-        gearing: float = 1.0,
-        spread: float = 0.0,
-    ) -> None:
-        self._accrual_start = accrual_start
-        self._accrual_end = accrual_end
-        self._payment_date = payment_date
-        self._fixing_date = fixing_date
-        self._accrual_period = accrual_period
-        self._nominal = nominal
-        self._gearing = gearing
-        self._spread = spread
-
-    def accrual_start_date(self) -> Date:
-        return self._accrual_start
-
-    def accrual_end_date(self) -> Date:
-        return self._accrual_end
-
-    def fixing_date(self) -> Date:
-        return self._fixing_date
-
-    def date(self) -> Date:
-        return self._payment_date
-
-    def accrual_period(self) -> float:
-        return self._accrual_period
-
-    def nominal(self) -> float:
-        return self._nominal
-
-    def gearing(self) -> float:
-        return self._gearing
-
-    def spread(self) -> float:
-        return self._spread
-
-    def has_occurred(self, ref_date: Date | None = None) -> bool:
-        if ref_date is None:
-            return False
-        return self._payment_date <= ref_date
-
-    def register_with(self, observer: object) -> None:
-        del observer
-
-
-def _build_yoy_leg(
-    *,
-    nominal: float,
-    payment_day_counter: DayCounter,
-) -> list[YoYInflationCouponLike]:
-    """Build the 5y annual YoY leg the C++ probe uses.
-
-    Mirrors the probe's ``yoyInflationLeg(yoySchedule, cal, yyeu, obsLag,
-    CPI::AsIndex)`` chain: 5 annual coupons starting 2 business days after
-    the eval date.
-    """
+def _build_yoy_leg(*, nominal: float, payment_day_counter: DayCounter) -> list[CashFlow]:
+    """The 5y annual leg of the C++ probe, which starts 2 business days after the evaluation date."""
     cal = TARGET()
     start = cal.advance(_EVAL_DATE, 2, TimeUnit.Days)
-    end = cal.advance(start, 5, TimeUnit.Years)
     schedule = Schedule.from_rule(
-        start, end, Period(1, TimeUnit.Years), cal,
+        start,
+        cal.advance(start, 5, TimeUnit.Years),
+        Period(1, TimeUnit.Years),
+        cal,
         BusinessDayConvention.ModifiedFollowing,
         BusinessDayConvention.ModifiedFollowing,
-        DateGeneration.Backward, False,
+        DateGeneration.Backward,
+        False,
     )
-    # # C++ parity: yoyInflationLeg + .withFixingDays(0) — the YoY fixing
-    # # date == accrual start; observation lag is folded into the engine's
-    # # forward fetch via the index's curve. (The probe explicitly uses
-    # # the default fixingDays which the C++ leg builder resolves to 0.)
-    # # C++ parity: YoYInflationCoupon.fixing_date = accrual_end - observation_lag
-    # # (via InflationCoupon::fixingDate at inflationcoupon.cpp:87-92, with
-    # # fixingDays = 0 default in yoyInflationLeg).
-    obs_lag = Period(3, TimeUnit.Months)
-    leg: list[YoYInflationCouponLike] = []
-    for i in range(len(schedule) - 1):
-        accrual_start = schedule.date(i)
-        accrual_end = schedule.date(i + 1)
-        payment_date = cal.adjust(
-            accrual_end, BusinessDayConvention.ModifiedFollowing
-        )
-        accrual_period = payment_day_counter.year_fraction(
-            accrual_start, accrual_end
-        )
-        # # InflationCoupon::fixingDate: NullCalendar.advance(refEnd - obsLag, ...).
-        # # With fixingDays=0 the result is just (refEnd - obsLag).
-        fixing_date = accrual_end - obs_lag
-        coupon = _ScaffoldYoYCoupon(
-            accrual_start=accrual_start,
-            accrual_end=accrual_end,
-            payment_date=payment_date,
-            fixing_date=fixing_date,
-            accrual_period=accrual_period,
-            nominal=nominal,
-        )
-        leg.append(cast(YoYInflationCouponLike, coupon))
-    return leg
+    return yoy_inflation_leg(
+        schedule,
+        cal,
+        _yoy_index(),
+        Period(3, TimeUnit.Months),
+        InterpolationType.AsIndex,
+        notional=nominal,
+        payment_day_counter=payment_day_counter,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -288,10 +180,9 @@ def test_yoy_inflation_black_cap_npv(
     vol_surface = _vol_surface(ref["vol"], VolatilityType.ShiftedLognormal)
     eng = YoYInflationBlackCapFloorEngine(_yoy_index(), vol_surface, _nominal_curve())
     cap.set_pricing_engine(eng)
-    loose(
+    tight(
         cap.npv(),
         ref["npv"],
-        reason="YoY Black cap NPV: chained accrual + discount math vs C++.",
     )
 
 
@@ -305,10 +196,9 @@ def test_yoy_inflation_bachelier_cap_npv(
     vol_surface = _vol_surface(ref["vol"], VolatilityType.Normal)
     eng = YoYInflationBachelierCapFloorEngine(_yoy_index(), vol_surface, _nominal_curve())
     cap.set_pricing_engine(eng)
-    loose(
+    tight(
         cap.npv(),
         ref["npv"],
-        reason="YoY Bachelier cap NPV vs C++.",
     )
 
 
@@ -326,10 +216,9 @@ def test_yoy_inflation_unit_displaced_black_cap_npv(
         _yoy_index(), vol_surface, _nominal_curve()
     )
     cap.set_pricing_engine(eng)
-    loose(
+    tight(
         cap.npv(),
         ref["npv"],
-        reason="YoY UnitDisplacedBlack cap NPV: large-displacement shift dominates intrinsic.",
     )
 
 
@@ -343,10 +232,9 @@ def test_yoy_inflation_black_floor_npv(
     vol_surface = _vol_surface(ref["vol"], VolatilityType.ShiftedLognormal)
     eng = YoYInflationBlackCapFloorEngine(_yoy_index(), vol_surface, _nominal_curve())
     floor_inst.set_pricing_engine(eng)
-    loose(
+    tight(
         floor_inst.npv(),
         ref["npv"],
-        reason="YoY Black floor NPV (put-call parity at strike == forward yields cap == floor).",
     )
 
 
@@ -375,10 +263,9 @@ def test_yoy_collar_equals_cap_minus_floor_at_same_strike(
         YoYInflationBlackCapFloorEngine(yoy_index, vol_surface, nominal_curve)
     )
 
-    loose(
+    tight(
         collar.npv(),
         cap.npv() - floor_inst.npv(),
-        reason="Collar = Cap - Floor at the same strike (long cap, short floor).",
     )
 
 
