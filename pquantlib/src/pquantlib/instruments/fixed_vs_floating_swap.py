@@ -135,25 +135,23 @@ class FixedVsFloatingSwap(Swap):
         fixed_nominals: list[float],
         fixed_schedule: Schedule,
         fixed_rate: float,
-        fixed_day_count: DayCounter,
+        fixed_day_count: DayCounter | None,
         floating_nominals: list[float],
         floating_schedule: Schedule,
         ibor_index: IborIndexProtocol,
         spread: float,
-        floating_day_count: DayCounter,
+        floating_day_count: DayCounter | None,
         payment_convention: BusinessDayConvention | None = None,
         payment_lag: int = 0,
         payment_calendar: Calendar | None = None,
     ) -> None:
         # C++ parity: FixedVsFloatingSwap::FixedVsFloatingSwap (fixedvsfloatingswap.cpp:33-104).
-        # Python divergence: the C++ ctor accepts an empty ``DayCounter()``
-        # and falls back to ``iborIndex_->dayCounter()``. Python has no
-        # null-DayCounter — callers must pass an explicit DayCounter (the
-        # parent ``VanillaSwap`` ctor + leg builders enforce this).
         super().__init__(n_legs=2)
         qassert.require(cast("IborIndexProtocol | None", ibor_index) is not None, "null floating index provided")
 
-        self._fixed_day_count: DayCounter = fixed_day_count
+        self._fixed_day_count: DayCounter = (
+            fixed_day_count if fixed_day_count is not None else ibor_index.day_counter()
+        )
         # Resolve payment_convention: caller wins, else floating
         # schedule's business-day convention.
         self._payment_convention: BusinessDayConvention = (
@@ -170,7 +168,10 @@ class FixedVsFloatingSwap(Swap):
         self._floating_schedule: Schedule = floating_schedule
         self._ibor_index: IborIndexProtocol = ibor_index
         self._spread: float = spread
-        self._floating_day_count: DayCounter = floating_day_count
+        # C++ keeps an empty one here; its floating leg takes that of the index.
+        self._floating_day_count: DayCounter = (
+            floating_day_count if floating_day_count is not None else ibor_index.day_counter()
+        )
         self._payment_lag: int = payment_lag
         self._payment_calendar: Calendar | None = payment_calendar
 
@@ -187,9 +188,6 @@ class FixedVsFloatingSwap(Swap):
             day_counter=self._fixed_day_count,
             payment_adjustment=self._payment_convention,
             payment_calendar=pay_cal,
-            # C++ parity: fixedvsfloatingswap.cpp:61-66 — ``withPaymentLag``.
-            # The lag was accepted and stored here but never reached the leg,
-            # so a lagged swap paid on its accrual end dates.
             payment_lag=self._payment_lag,
         )
         for cf in self._legs[0]:

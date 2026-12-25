@@ -463,14 +463,13 @@ class MakeOIS:
             self._apply_observation_shift,
             overnight_schedule=overnight_schedule,
         )
-        if self._engine is None:
-            discount = self._overnight_index.forecast_term_structure()
-            if discount is not None:
-                ois.set_pricing_engine(
-                    DiscountingSwapEngine(discount, include_settlement_date_flows=False)
-                )
-        else:
-            ois.set_pricing_engine(self._engine)
+        ois.set_pricing_engine(
+            self._engine
+            if self._engine is not None
+            else DiscountingSwapEngine(
+                self._overnight_index.forecast_term_structure(), include_settlement_date_flows=False
+            )
+        )
         return ois
 
     def __call__(self) -> OvernightIndexedSwap:

@@ -7,6 +7,7 @@
 #include <ql/cashflows/simplecashflow.hpp>
 #include <ql/currencies/europe.hpp>
 #include <ql/indexes/equityindex.hpp>
+#include <ql/indexes/ibor/estr.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/inflation/euhicp.hpp>
 #include <ql/indexes/swap/euriborswap.hpp>
@@ -18,6 +19,9 @@
 #include <ql/instruments/cpiswap.hpp>
 #include <ql/instruments/equitytotalreturnswap.hpp>
 #include <ql/instruments/makecms.hpp>
+#include <ql/instruments/makemultipleresetsswap.hpp>
+#include <ql/instruments/makeois.hpp>
+#include <ql/instruments/makevanillaswap.hpp>
 #include <ql/instruments/vanillaswap.hpp>
 #include <ql/instruments/yearonyearinflationswap.hpp>
 #include <ql/instruments/zerocouponinflationswap.hpp>
@@ -407,6 +411,57 @@ int main() {
         refused("forward/strike", [&] {
             BondForward(start, afterCoupon, Position::Long, -1.0, 2, Actual365Fixed(), TARGET(), Following, bond);
         });
+    }
+    // what a swap takes when an argument is left empty, and swaps made without a curve
+    {
+        const auto estr = ext::make_shared<Estr>(curve);
+        const auto monthly = ext::make_shared<Euribor1M>(curve);
+        const auto describe = [](FixedVsFloatingSwap& swap) {
+            json pay = json::array(), counters = json::array();
+            for (const Leg& leg : swap.legs()) {
+                for (const auto& c : leg)
+                    pay.push_back(c->date().serialNumber());
+                counters.push_back(ext::dynamic_pointer_cast<Coupon>(leg[0])->dayCounter().name());
+            }
+            return json{{"dates", pay}, {"day counters", counters}, {"fixed", swap.fixedDayCount().name()},
+                        {"convention", swap.paymentConvention()}, {"rate", swap.fairRate()}};
+        };
+        const auto engine = ext::make_shared<DiscountingSwapEngine>(curve);
+        given("defaults/vanilla", [&]() -> json {
+            VanillaSwap swap(Swap::Payer, 100.0, schedule(1 * Years), 0.02, DayCounter(), schedule(6 * Months),
+                             euribor, 0.001, DayCounter());
+            swap.setPricingEngine(engine);
+            return describe(swap);
+        });
+        given("defaults/overnight", [&]() -> json {
+            OvernightIndexedSwap swap(Swap::Payer, 100.0, schedule(1 * Years), 0.02, DayCounter(), estr, 0.001, 3,
+                                      Following, Calendar());
+            swap.setPricingEngine(engine);
+            return describe(swap);
+        });
+        given("defaults/multiple resets", [&]() -> json {
+            MultipleResetsSwap swap(Swap::Payer, 100.0, schedule(1 * Years), 0.02, DayCounter(),
+                                    schedule(1 * Months), monthly, 3, 0.001, RateAveraging::Compound,
+                                    ext::nullopt, 3, Calendar());
+            swap.setPricingEngine(engine);
+            return describe(swap);
+        });
+        const auto blind = ext::make_shared<Euribor6M>();
+        const auto blindMonthly = ext::make_shared<Euribor1M>();
+        const auto blindEstr = ext::make_shared<Estr>();
+        const Period five = 5 * Years;
+        refused("makers/vanilla without a curve", [&] {
+            ext::shared_ptr<VanillaSwap>(MakeVanillaSwap(five, blind, 0.02))->NPV(); });
+        refused("makers/overnight without a curve", [&] {
+            ext::shared_ptr<OvernightIndexedSwap>(MakeOIS(five, blindEstr, 0.02))->NPV(); });
+        refused("makers/multiple resets without a curve", [&] {
+            ext::shared_ptr<MultipleResetsSwap>(MakeMultipleResetsSwap(five, blindMonthly, 3).withFixedRate(0.02))->NPV(); });
+        refused("makers/vanilla without a curve and a rate", [&] {
+            ext::shared_ptr<VanillaSwap>(MakeVanillaSwap(five, blind)); });
+        refused("makers/overnight without a curve and a rate", [&] {
+            ext::shared_ptr<OvernightIndexedSwap>(MakeOIS(five, blindEstr)); });
+        refused("makers/multiple resets without a curve and a rate", [&] {
+            ext::shared_ptr<MultipleResetsSwap>(MakeMultipleResetsSwap(five, blindMonthly, 3)); });
     }
     out.write();
     return 0;

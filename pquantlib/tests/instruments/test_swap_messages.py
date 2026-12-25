@@ -6,11 +6,14 @@ Reference: ``migration-harness/cpp/probes/java/instruments/swap_messages_probe.c
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from functools import partial
 from typing import Any, cast
 
 import pytest
 
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.cashflows.coupon import Coupon
+from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
@@ -18,7 +21,8 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.equity_index import EquityIndex
-from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.indexes.ibor.estr import Estr
+from pquantlib.indexes.ibor.euribor import Euribor, Euribor1M, Euribor6M
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import EUHICP
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
@@ -31,9 +35,17 @@ from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.composite_instrument import CompositeInstrument
 from pquantlib.instruments.cpi_swap import CPISwap, CPISwapArguments, CPISwapResults
 from pquantlib.instruments.equity_total_return_swap import EquityTotalReturnSwap
-from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwapArguments
+from pquantlib.instruments.fixed_vs_floating_swap import (
+    FixedVsFloatingSwap,
+    FixedVsFloatingSwapArguments,
+)
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.instruments.make_cms import MakeCms
+from pquantlib.instruments.make_multiple_resets_swap import MakeMultipleResetsSwap
+from pquantlib.instruments.make_ois import MakeOIS
+from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
+from pquantlib.instruments.multiple_resets_swap import MultipleResetsSwap
+from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import Swap, SwapArguments, SwapEngine, SwapType
 from pquantlib.instruments.vanilla_swap import VanillaSwap
 from pquantlib.instruments.year_on_year_inflation_swap import (
@@ -542,3 +554,55 @@ def test_bond_forward() -> None:
     _raise("forward/income but no curve for it", _bond_forward(after_coupon, curve, None).npv)
     _raise("forward/no discount curve", _bond_forward(after_coupon, None, income).npv)
     _raise("forward/strike", lambda: _bond_forward(after_coupon, None, None, -1.0))
+
+
+def _described(swap: FixedVsFloatingSwap) -> dict[str, Any]:
+    swap.set_pricing_engine(DiscountingSwapEngine(_curve()))
+    first = [cast(Coupon, leg[0]) for leg in swap.legs()]
+    return {
+        "dates": [c.date().serial_number() for leg in swap.legs() for c in leg],
+        "day counters": [c.day_counter().name() for c in first],
+        "fixed": swap.fixed_day_count().name(),
+        "convention": int(swap.payment_convention()),
+    }
+
+
+@pytest.mark.parametrize("calendar", [None, EmptyCalendar()])
+def test_swaps_with_arguments_left_empty(calendar: Calendar | None) -> None:
+    curve = _curve()
+    monthly = _schedule(Period(1, TimeUnit.Months))
+    swaps: dict[str, FixedVsFloatingSwap] = {
+        "vanilla": VanillaSwap(
+            SwapType.Payer, 100.0, _schedule(_YEARLY), 0.02, None, _schedule(_HALF_YEARLY),
+            Euribor6M(curve), 0.001, None,
+        ),
+        "overnight": OvernightIndexedSwap(
+            SwapType.Payer, 100.0, _schedule(_YEARLY), 0.02, None, Estr(curve), 0.001, 3,
+            _FOLLOWING, calendar,
+        ),
+        "multiple resets": MultipleResetsSwap(
+            SwapType.Payer, 100.0, _schedule(_YEARLY), 0.02, None, monthly, Euribor1M(curve), 3,
+            0.001, RateAveraging.Compound, None, 3, calendar,
+        ),
+    }  # fmt: skip
+    for name, swap in swaps.items():
+        expected = dict(_CASES[f"defaults/{name}"])
+        rate = expected.pop("rate")
+        assert _described(swap) == expected
+        tight(swap.fair_rate(), rate)
+
+
+def test_swaps_made_without_a_curve() -> None:
+    blind, monthly, overnight = Euribor6M(), Euribor1M(), Estr()
+    makers: dict[str, Callable[[float | None], Swap]] = {
+        "vanilla": lambda rate: MakeVanillaSwap(_FIVE, blind, rate).build(),
+        "overnight": lambda rate: MakeOIS(_FIVE, overnight, rate).build(),
+        "multiple resets": lambda rate: (
+            MakeMultipleResetsSwap(_FIVE, monthly, 3)
+            if rate is None
+            else MakeMultipleResetsSwap(_FIVE, monthly, 3).with_fixed_rate(rate)
+        ).build(),
+    }
+    for name, make in makers.items():
+        _raise(f"makers/{name} without a curve", make(0.02).npv)
+        _raise(f"makers/{name} without a curve and a rate", partial(make, None))

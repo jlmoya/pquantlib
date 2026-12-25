@@ -21,6 +21,7 @@ from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_
 from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.fixed_vs_floating_swap import (
     FixedVsFloatingSwap,
     FixedVsFloatingSwapArguments,
@@ -28,6 +29,7 @@ from pquantlib.instruments.fixed_vs_floating_swap import (
 from pquantlib.instruments.swap import SwapType
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.date import Date
 from pquantlib.time.schedule import Schedule
 
 
@@ -43,11 +45,11 @@ class VanillaSwap(FixedVsFloatingSwap):
         nominal: float,
         fixed_schedule: Schedule,
         fixed_rate: float,
-        fixed_day_count: DayCounter,
+        fixed_day_count: DayCounter | None,
         float_schedule: Schedule,
         ibor_index: IborIndexProtocol,
         spread: float,
-        floating_day_count: DayCounter,
+        floating_day_count: DayCounter | None,
         payment_convention: BusinessDayConvention | None = None,
         use_indexed_coupons: bool | None = None,
     ) -> None:
@@ -71,24 +73,12 @@ class VanillaSwap(FixedVsFloatingSwap):
             float_schedule,
             ibor_index,
             self.floating_nominals(),
-            payment_day_counter=floating_day_count,
+            payment_day_counter=self.floating_day_count(),
             payment_adjustment=self.payment_convention(),
             spreads=spread,
         )
-        # Auto-attach a default BlackIborCouponPricer to each floating coupon.
-        # Python divergence: in C++ the pricer wiring happens via the
-        # global PricerCleaner / setCouponPricer registry; in PQuantLib
-        # we attach the default plain-IBOR pricer at construction time so
-        # ``amount()`` works without an explicit setup call. Override via
-        # ``set_coupon_pricer`` on ``floating_leg()`` if you want Black-vol
-        # or any other pricer.
-        #
-        # C++ parity: vanillaswap.cpp:30-53 — ``useIndexedCoupons`` reaches the
-        # floating leg (``IborLeg::withIndexedCoupons``). It was accepted here
-        # and dropped, so ``MakeVanillaSwap().withIndexedCoupons(true)`` and
-        # ``.withAtParCoupons(true)`` produced identical swaps. In this port the
-        # flag lives on the coupon pricer (see ``IborLeg.build``); without it
-        # ``IborCoupon.Settings`` decides.
+        # C++ parity: ``IborLeg::withIndexedCoupons`` sets the default pricer too;
+        # without the flag ``IborCoupon.Settings`` decides.
         set_coupon_pricer(
             self._legs[1],
             BlackIborCouponPricer(use_indexed_coupons=use_indexed_coupons),
@@ -105,9 +95,9 @@ class VanillaSwap(FixedVsFloatingSwap):
         """
         leg = self._legs[1]
         n = len(leg)
-        args.floating_reset_dates = [None] * n
-        args.floating_pay_dates = [None] * n
-        args.floating_fixing_dates = [None] * n
+        args.floating_reset_dates = [Date()] * n
+        args.floating_pay_dates = [Date()] * n
+        args.floating_fixing_dates = [Date()] * n
         args.floating_accrual_times = [0.0] * n
         args.floating_spreads = [0.0] * n
         args.floating_coupons = [None] * n
@@ -122,7 +112,7 @@ class VanillaSwap(FixedVsFloatingSwap):
             args.floating_spreads[i] = cf.spread()
             try:
                 args.floating_coupons[i] = cf.amount()
-            except Exception:
+            except LibraryException:
                 args.floating_coupons[i] = None
 
 

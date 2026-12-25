@@ -21,6 +21,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.ibor_coupon import IborCoupon
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.swap import (
     Leg,
     LegInput,
@@ -235,7 +236,7 @@ class IrregularSwap(Swap):
             args.floating_nominals[i] = cf.nominal()
             try:
                 args.floating_coupons[i] = cf.amount()
-            except Exception:
+            except LibraryException:
                 args.floating_coupons[i] = None
 
     def fetch_results(self, results: PricingEngineResults) -> None:

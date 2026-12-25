@@ -847,6 +847,123 @@
    },
    "inputs": {},
    "name": "forward/strike"
+  },
+  {
+   "expected": {
+    "convention": 1,
+    "dates": [
+     42632,
+     42996,
+     43361,
+     42447,
+     42632,
+     42814,
+     42996,
+     43178,
+     43361
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.031045356527641524
+   },
+   "inputs": {},
+   "name": "defaults/vanilla"
+  },
+  {
+   "expected": {
+    "convention": 1,
+    "dates": [
+     42635,
+     42999,
+     43364,
+     42635,
+     42999,
+     43364
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.03103779251235752
+   },
+   "inputs": {},
+   "name": "defaults/overnight"
+  },
+  {
+   "expected": {
+    "convention": 4,
+    "dates": [
+     42635,
+     42999,
+     43364,
+     42361,
+     42452,
+     42544,
+     42635,
+     42726,
+     42817,
+     42908,
+     42999,
+     43090,
+     43181,
+     43272,
+     43364
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360"
+    ],
+    "fixed": "Actual/360",
+    "rate": 0.031053850141774173
+   },
+   "inputs": {},
+   "name": "defaults/multiple resets"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "makers/vanilla without a curve"
+  },
+  {
+   "expected": {
+    "error": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "makers/overnight without a curve"
+  },
+  {
+   "expected": {
+    "error": "null pricing engine"
+   },
+   "inputs": {},
+   "name": "makers/multiple resets without a curve"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of Euribor6M Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/vanilla without a curve and a rate"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of ESTRON Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/overnight without a curve and a rate"
+  },
+  {
+   "expected": {
+    "error": "null term structure set to this instance of Euribor1M Actual/360"
+   },
+   "inputs": {},
+   "name": "makers/multiple resets without a curve and a rate"
   }
  ],
  "cpp_version": "1.43",

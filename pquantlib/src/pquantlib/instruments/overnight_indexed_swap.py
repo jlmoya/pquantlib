@@ -15,6 +15,7 @@ from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.overnight_leg import overnight_leg
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.fixed_vs_floating_swap import (
     FixedVsFloatingSwap,
     FixedVsFloatingSwapArguments,
@@ -23,6 +24,7 @@ from pquantlib.instruments.swap import SwapType
 from pquantlib.termstructures.protocols import IborIndexProtocol, OvernightIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
+from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.schedule import Schedule
 
@@ -44,7 +46,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         nominal: float | list[float],
         schedule: Schedule,
         fixed_rate: float,
-        fixed_day_count: DayCounter,
+        fixed_day_count: DayCounter | None,
         overnight_index: OvernightIndexProtocol,
         spread: float = 0.0,
         payment_lag: int = 0,
@@ -81,18 +83,11 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             ibor_index=cast(IborIndexProtocol, overnight_index),
             spread=spread,
             floating_day_count=overnight_index.day_counter(),
-            # C++ parity: overnightindexedswap.cpp:143 — the base class is given
-            # ``ext::nullopt``, NOT ``paymentAdjustment``. So an OIS's
-            # ``paymentConvention()`` is the OVERNIGHT schedule's business-day
-            # convention, and that is what rolls the FIXED leg's payment dates;
-            # ``payment_adjustment`` reaches the overnight leg only (below).
-            # Passing it here instead was invisible while the payment lag was
-            # zero — a zero lag adjusts an already-adjusted accrual end date to
-            # itself under either convention — and wrong as soon as it was not.
+            # C++ parity: overnightindexedswap.cpp:143 — the convention of the
+            # overnight schedule moves the payment dates of the fixed leg;
+            # ``payment_adjustment`` is for the overnight leg only.
             payment_convention=None,
             payment_calendar=payment_calendar,
-            # C++ parity: overnightindexedswap.cpp:146-147 — the lag reaches
-            # the fixed leg through the base class too. It was dropped here.
             payment_lag=payment_lag,
         )
         self._overnight_index: OvernightIndexProtocol = overnight_index
@@ -107,7 +102,11 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             overnight_index,
             ov_nominals,
             payment_adjustment=payment_adjustment,
-            payment_calendar=payment_calendar,
+            payment_calendar=(
+                payment_calendar
+                if payment_calendar is not None and not payment_calendar.empty()
+                else ov_sched.calendar
+            ),
             payment_lag=payment_lag,
             spreads=spread,
             telescopic_value_dates=telescopic_value_dates,
@@ -129,9 +128,9 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         """
         leg = self._legs[1]
         n = len(leg)
-        args.floating_reset_dates = [None] * n
-        args.floating_pay_dates = [None] * n
-        args.floating_fixing_dates = [None] * n
+        args.floating_reset_dates = [Date()] * n
+        args.floating_pay_dates = [Date()] * n
+        args.floating_fixing_dates = [Date()] * n
         args.floating_accrual_times = [0.0] * n
         args.floating_spreads = [0.0] * n
         args.floating_coupons = [None] * n
@@ -146,7 +145,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             args.floating_spreads[i] = cf.spread()
             try:
                 args.floating_coupons[i] = cf.amount()
-            except Exception:
+            except LibraryException:
                 args.floating_coupons[i] = None
 
     # --- inspectors ---------------------------------------------------------
