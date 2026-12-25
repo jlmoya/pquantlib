@@ -21,12 +21,17 @@ The rank-1 invariant is documented but not enforced at type-checker
 level — pyright cannot distinguish 1-D from 2-D ``NDArray``. Callers
 that mix ranks must validate at runtime via ``array.ndim == 1``.
 
+``dot_product`` and ``norm2`` are the C++ free functions ``DotProduct`` and
+``Norm2``.
+
 Construction helpers (when needed) should use ``numpy.asarray(..., dtype=float64)``
 or ``numpy.array(..., dtype=float64)`` at the call site; no factory
 class is exported here.
 """
 
 from __future__ import annotations
+
+import math
 
 import numpy as np
 import numpy.typing as npt
@@ -35,3 +40,20 @@ import numpy.typing as npt
 # (NDArray has no rank parameter in current numpy stubs); callers MUST
 # treat ``Array`` as a rank-1 ``float64`` vector. Use ``Matrix`` for rank-2.
 type Array = npt.NDArray[np.float64]
+
+
+def dot_product(v1: Array, v2: Array) -> float:
+    """C++ ``DotProduct``: a sum from the first element to the last.
+
+    Not ``np.dot``: BLAS adds in blocks and so rounds differently, which is
+    visible where an iteration compares the result with a tolerance.
+    """
+    if v1.shape[0] == 0:
+        return 0.0
+    with np.errstate(all="ignore"):
+        return float(np.cumsum(v1 * v2)[-1])
+
+
+def norm2(v: Array) -> float:
+    """C++ ``Norm2``. ``numpy.linalg.norm`` rounds differently."""
+    return math.sqrt(dot_product(v, v))
