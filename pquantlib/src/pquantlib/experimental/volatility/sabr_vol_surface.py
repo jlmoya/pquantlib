@@ -15,10 +15,9 @@ For a requested option time ``t`` (rounded to a date), the surface:
 
 1. linearly interpolates each strike-column's vol spread across the
    reference option tenors;
-2. forms the absolute smile slice
+2. fits a :class:`SabrInterpolatedSmileSection` to
    ``strikes[i] = forward + atm_rate_spread[i]`` and
-   ``vols[i] = atm_curve.atm_vol(d) + vol_spread[i]``;
-3. fits a :class:`SabrInterpolatedSmileSection` to that slice.
+   ``vols[i] = atm_curve.atm_vol(d) + vol_spread[i]``.
 
 The SABR fit uses the C++ hard-coded initial guesses (alpha=0.025,
 beta=0.5, rho=0.3, nu=0.0) with all four parameters free and
@@ -28,11 +27,6 @@ Divergences from C++:
 
 * **No ``Handle`` wrapper.** The ATM curve and vol-spread quotes are
   held directly; the surface registers as their observer.
-* **Spread -> absolute conversion.** C++ ``SabrInterpolatedSmileSection``
-  has a ``hasFloatingStrikes`` mode that adds ``forward`` /
-  ``atmVol`` internally; PQuantLib's port keeps absolute strikes, so we
-  perform the ``forward + spread`` / ``atm_vol + vol_spread`` conversion
-  here before fitting.
 """
 
 from __future__ import annotations
@@ -229,17 +223,15 @@ class SabrVolSurface(InterestRateVolSurface):
         forward = self._index.fixing(d, True)
         atm_vol = self._atm_curve.atm_vol_at_date(d, True)
 
-        # Convert ATM-relative spreads to an absolute smile slice.
-        strikes = [forward + s for s in self._atm_rate_spreads]
-        vols = [atm_vol + vs for vs in vol_spreads]
-
         # guesses = [alpha, beta, nu, rho] (C++ positional order).
         guesses = self._sabr_guesses_at_date(d)
         return SabrInterpolatedSmileSection(
             option_date=d,
             forward=forward,
-            strikes=strikes,
-            vols=vols,
+            strikes=self._atm_rate_spreads,
+            vols=vol_spreads,
+            atm_volatility=atm_vol,
+            has_floating_strikes=True,
             alpha=guesses[0],
             beta=guesses[1],
             nu=guesses[2],

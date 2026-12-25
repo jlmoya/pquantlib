@@ -55,6 +55,11 @@ _TAYLOR_BRANCH_THRESHOLD: Final = QL_EPSILON * 10
 # --- bounds ------------------------------------------------------------
 
 
+def _rate(value: float) -> str:
+    """C++ ``io::rate``."""
+    return f"{100.0 * value:.6f} %"
+
+
 def validate_sabr_parameters(
     alpha: float,
     beta: float,
@@ -251,10 +256,10 @@ def sabr_volatility(
         SABR volatility (lognormal or absolute, depending on
         ``volatility_type``).
     """
-    qassert.require(strike > 0.0, f"strike must be positive: {strike} not allowed")
+    qassert.require(strike > 0.0, f"strike must be positive: {_rate(strike)} not allowed")
     qassert.require(
         forward > 0.0,
-        f"at-the-money forward rate must be positive: {forward} not allowed",
+        f"at the money forward rate must be positive: {_rate(forward)} not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,
@@ -313,11 +318,12 @@ def shifted_sabr_volatility(
     """
     qassert.require(
         strike + shift > 0.0,
-        f"strike+shift must be positive: {strike}+{shift} not allowed",
+        f"strike+shift must be positive: {_rate(strike)}+{_rate(shift)} not allowed",
     )
     qassert.require(
         forward + shift > 0.0,
-        f"at-the-money forward+shift must be positive: {forward}+{shift} not allowed",
+        f"at the money forward rate + shift must be positive: {_rate(forward)} {_rate(shift)} "
+        f"not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,

@@ -176,6 +176,7 @@ def test_zabr_factory_stamps_out_interpolations() -> None:
         rho=0.0,
         gamma=1.0,
         beta_is_fixed=True,
+        vega_weighted=False,
         gamma_is_fixed=True,
         max_guesses=1,
     )

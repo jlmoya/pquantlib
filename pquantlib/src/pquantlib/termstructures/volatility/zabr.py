@@ -79,6 +79,7 @@ from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchem
 from pquantlib.methods.finitedifferences.solvers.fdm_backward_solver import (
     FdmBackwardSolver,
 )
+from pquantlib.pricingengines._ieee_arithmetic import div, log, power, sqrt
 
 _INV_CUM_NORMAL = InverseCumulativeNormal()
 
@@ -111,7 +112,7 @@ class ZabrModel:
         self._alpha: float = alpha
         self._beta: float = beta
         # C++ stores the TRANSFORMED nu in nu_ (zabr.cpp ctor init list).
-        self._nu: float = nu * (alpha ** (1.0 - gamma))
+        self._nu: float = nu * power(alpha, 1.0 - gamma)
         self._rho: float = rho
         self._gamma: float = gamma
 
@@ -182,21 +183,20 @@ class ZabrModel:
     def _lognormal_volatility_helper(self, strike: float, x: float) -> float:
         """# C++ parity: ``ZabrModel::lognormalVolatilityHelper``."""
         if close(strike, self._forward):
-            return (self._forward ** (self._beta - 1.0)) * self._alpha
-        return math.log(self._forward / strike) / x
+            return power(self._forward, self._beta - 1.0) * self._alpha
+        return div(log(div(self._forward, strike)), x)
 
     def _normal_volatility_helper(self, strike: float, x: float) -> float:
         """# C++ parity: ``ZabrModel::normalVolatilityHelper``."""
         if close(strike, self._forward):
-            return (self._forward**self._beta) * self._alpha
-        return (self._forward - strike) / x
+            return power(self._forward, self._beta) * self._alpha
+        return div(self._forward - strike, x)
 
     def _local_volatility_helper(self, f: float, x: float) -> float:
         """# C++ parity: ``ZabrModel::localVolatilityHelper``."""
-        return (
-            self._alpha
-            * (math.fabs(f) ** self._beta)
-            / self._f(self._y(f), (self._alpha ** (self._gamma - 1.0)) * x)
+        return div(
+            self._alpha * power(math.fabs(f), self._beta),
+            self._f(self._y(f), power(self._alpha, self._gamma - 1.0) * x),
         )
 
     # --- the x / y / F transforms -----------------------------------------
@@ -204,17 +204,18 @@ class ZabrModel:
     def _y(self, strike: float) -> float:
         """# C++ parity: ``ZabrModel::y``."""
         if close(self._beta, 1.0):
-            return math.log(self._forward / strike) * (self._alpha ** (self._gamma - 2.0))
+            return log(self._forward / strike) * power(self._alpha, self._gamma - 2.0)
         if strike < 0.0:
-            base = (self._forward ** (1.0 - self._beta)) + ((-strike) ** (1.0 - self._beta))
+            base = power(self._forward, 1.0 - self._beta) + power(-strike, 1.0 - self._beta)
         else:
-            base = (self._forward ** (1.0 - self._beta)) - (strike ** (1.0 - self._beta))
-        return base * (self._alpha ** (self._gamma - 2.0)) / (1.0 - self._beta)
+            base = power(self._forward, 1.0 - self._beta) - power(strike, 1.0 - self._beta)
+        return base * power(self._alpha, self._gamma - 2.0) / (1.0 - self._beta)
 
     def _f(self, y: float, u: float) -> float:
         """The ODE right-hand side ``du/dy``.
 
-        # C++ parity: ``ZabrModel::F``.
+        # C++ parity: ``ZabrModel::F``. The root is NaN for some parameters that
+        # a calibration tries, and the volatility then is NaN too.
         """
         g2 = self._gamma - 2.0
         nu = self._nu
@@ -224,7 +225,7 @@ class ZabrModel:
             + 2.0 * (1.0 - self._gamma) * g2 * nu * nu * y
         )
         c = (1.0 - self._gamma) * (1.0 - self._gamma) * nu * nu
-        return (-b * u + math.sqrt(b * b * u * u - 4.0 * a * (c * u * u - 1.0))) / (2.0 * a)
+        return div(-b * u + sqrt(b * b * u * u - 4.0 * a * (c * u * u - 1.0)), 2.0 * a)
 
     def _x_vector(self, strikes: Sequence[float]) -> list[float]:
         """The Andreasen-Huge ``x(K)`` transform for a strike vector.
@@ -256,11 +257,11 @@ class ZabrModel:
 
         if close(self._gamma, 1.0):
             for m in range(n):
-                j = math.sqrt(
+                j = sqrt(
                     1.0 + self._nu * self._nu * y[m] * y[m] - 2.0 * self._rho * self._nu * y[m]
                 )
-                result[n - 1 - m] = (
-                    math.log((j + self._nu * y[m] - self._rho) / (1.0 - self._rho)) / self._nu
+                result[n - 1 - m] = div(
+                    log((j + self._nu * y[m] - self._rho) / (1.0 - self._rho)), self._nu
                 )
             return result
 
@@ -277,7 +278,7 @@ class ZabrModel:
             m = ynz + (-1 if direction == -1 else 0)
             while (m >= 0) if direction == -1 else (m < n):
                 u = rk.solve_1d(self._f, u0, y0, y[m])
-                result[n - 1 - m] = u * (self._alpha ** (1.0 - self._gamma))
+                result[n - 1 - m] = u * power(self._alpha, 1.0 - self._gamma)
                 u0 = u
                 y0 = y[m]
                 m += direction
@@ -353,7 +354,7 @@ class ZabrModel:
         eps = 0.01
         scale_factor = 1.5
         norm_inv_eps = _INV_CUM_NORMAL(1.0 - eps)
-        alpha_i = self._alpha * (self._forward ** (self._beta - 1.0))
+        alpha_i = self._alpha * power(self._forward, self._beta - 1.0)
         sqrt_t = math.sqrt(self._expiry_time)
         # nu is already standardized within this class.
         v0 = self._alpha * math.exp(-scale_factor * norm_inv_eps * sqrt_t * self._nu)

@@ -63,6 +63,13 @@ def exp(x: float) -> float:
         return math.inf
 
 
+def asin(x: float) -> float:
+    """``std::asin``: NaN outside [-1, 1] rather than a ValueError."""
+    if abs(x) > 1.0:
+        return math.nan
+    return math.asin(x)
+
+
 def power(base: float, exponent: float) -> float:
     """``std::pow``: infinities instead of OverflowError / ValueError."""
     try:
@@ -80,4 +87,4 @@ def power(base: float, exponent: float) -> float:
         return math.nan
 
 
-__all__ = ["div", "exp", "log", "power", "sqrt"]
+__all__ = ["asin", "div", "exp", "log", "power", "sqrt"]

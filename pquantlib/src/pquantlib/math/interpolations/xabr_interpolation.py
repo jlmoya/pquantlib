@@ -40,7 +40,7 @@ _HALTON_SEED: Final[int] = 42
 class XabrModelInstance(Protocol):
     """What ``Model::type`` has to offer: a volatility for a strike."""
 
-    def volatility(self, strike: float) -> float: ...
+    def volatility(self, strike: float, /) -> float: ...
 
 
 class XabrSpecs(Protocol):
