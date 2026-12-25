@@ -8,9 +8,9 @@ it (and propagates the notification to the LazyObject's own observers).
 
 The full C++ state machine is reproduced: ``calculated_`` / ``frozen_`` /
 ``failed_`` / ``alwaysForward_`` plus the ``updating_`` re-entrancy guard,
-the ``Defaults`` per-session singleton, and ``UpdateChecker``. Defaults match
-C++ compiled WITHOUT ``QL_FASTER_LAZY_OBJECTS`` (``forwardsAllNotifications_
-= true``, ql/patterns/lazyobject.hpp:176-180), which is upstream's own default.
+the ``Defaults`` per-session singleton, and ``UpdateChecker``. As in C++, whose
+``userconfig.hpp`` and CMake file define ``QL_FASTER_LAZY_OBJECTS``, a lazy object
+passes on the first notification after a calculation and no other.
 """
 
 from __future__ import annotations
@@ -34,8 +34,7 @@ class LazyObjectDefaults(Singleton):
     def __init__(self) -> None:
         if getattr(self, "_lazy_defaults_initialized", False):
             return
-        # C++ default without QL_FASTER_LAZY_OBJECTS (lazyobject.hpp:176-180).
-        self._forwards_all_notifications: bool = True
+        self._forwards_all_notifications: bool = False
         self._lazy_defaults_initialized: bool = True
 
     def forward_first_notification_only(self) -> None:
@@ -97,9 +96,7 @@ class LazyObject(Observable):
     _frozen: bool = False
     _failed: bool = False
     _updating: bool = False
-    # C++ seeds alwaysForward_ from Defaults, whose own default is true when
-    # the library is built without QL_FASTER_LAZY_OBJECTS (lazyobject.hpp:176-180).
-    _always_forward: bool = True
+    _always_forward: bool = False
 
     def __init__(self) -> None:
         super().__init__()
@@ -157,7 +154,7 @@ class LazyObject(Observable):
         # C++ parity: ``LazyObject::update`` (lazyobject.hpp:190-219) —
         # re-entrant calls return immediately (breaking notification cycles),
         # notification is forwarded only when the object had a result to
-        # invalidate (or ``_always_forward`` is set, which is the default),
+        # invalidate (or ``_always_forward`` is set),
         # and frozen objects never notify.
         """
         if self._updating:

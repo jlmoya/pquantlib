@@ -181,4 +181,8 @@ def test_the_quote_notifies_its_own_observers_when_the_spread_moves(
     observer = _Counter()
     quote.register_with(observer)
     spread.set_value(SPREAD)
-    assert counts[0] == 1
+    assert counts[0] == 0, "nothing was calculated yet"
+    quote.value()
+    spread.set_value(2 * SPREAD)
+    spread.set_value(3 * SPREAD)
+    assert counts[0] == 1, "only the first change after a calculation"

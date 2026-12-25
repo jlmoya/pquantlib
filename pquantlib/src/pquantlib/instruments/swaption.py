@@ -23,12 +23,6 @@ Divergences from C++:
   shared ``_NullSwaptionPayoff`` sentinel to ``Option.__init__``.
   ``setup_arguments`` overwrites the bundled payoff to ``None`` so
   no engine ever sees it.
-- C++ ``deepUpdate`` / ``alwaysForwardNotifications`` are LazyObject
-  cache-invalidation primitives that aren't separately surfaced in
-  PQuantLib's LazyObject port (notification fan-out works by
-  re-registration on each engine swap instead). We expose
-  ``deep_update`` as a synonym for ``update`` so callers can write
-  forward-compatible code.
 - ``implied_volatility`` is deferred — depends on
   ``BlackSwaptionEngine`` + ``NewtonSafe`` and is not exercised by
   any Phase 4 test path. Re-add when a calibration test asks for it.
@@ -187,17 +181,18 @@ class Swaption(Option):
         # C++ parity: swaption.cpp:139 — registerWith(swap_) — so swap
         # updates invalidate the swaption cache.
         self._swap.register_with(self)
+        # An expired swaption does not calculate its swap, which then would not pass on
+        # later notifications; a change of the evaluation date can bring the swaption back.
+        self._swap.always_forward_notifications()
 
     # --- Observer / LazyObject interface ----------------------------------
 
     def deep_update(self) -> None:
-        """Forward a deep update to the swap, then mark the cache dirty.
+        """Update the swap, then the swaption.
 
-        # C++ parity: ``Swaption::deepUpdate`` in swaption.cpp:153-156
-        # (v1.42.1). PQuantLib's LazyObject doesn't separately surface
-        # ``deepUpdate`` vs ``update`` — both just notify observers
-        # and invalidate caches via the standard ``update`` chain.
+        # C++ parity: ``Swaption::deepUpdate``, swaption.cpp:153-156.
         """
+        self._swap.deep_update()
         self.update()
 
     # --- Instrument interface ----------------------------------------------
