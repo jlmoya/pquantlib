@@ -38,8 +38,10 @@ from pquantlib.patterns.observer import Observable
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
+    bachelier_black_formula_asset_itm_probability,
     bachelier_black_formula_std_dev_derivative,
     black_formula,
+    black_formula_asset_itm_probability,
     black_formula_std_dev_derivative,
 )
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -201,12 +203,18 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                             )
                             * sqrt_time
                         )
+                        deltas[i] = black_formula_asset_itm_probability(
+                            OptionType.Call, strike, forward, std_devs[i], eff_disp
+                        )
                     else:
                         vegas[i] = (
                             bachelier_black_formula_std_dev_derivative(
                                 strike, forward, std_devs[i], discounted_accrual
                             )
                             * sqrt_time
+                        )
+                        deltas[i] = bachelier_black_formula_asset_itm_probability(
+                            OptionType.Call, strike, forward, std_devs[i]
                         )
                 # Past + live fixings both via the Black formula (std_dev=0
                 # → intrinsic).
@@ -232,6 +240,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
             if cap_type in (CapFloorType.Floor, CapFloorType.Collar):
                 strike = args.floor_rates[i]
                 floorlet_vega = 0.0
+                floorlet_delta = 0.0
                 if sqrt_time > 0.0:
                     std_devs[i] = math.sqrt(self._vol.black_variance(fixing_date, strike))
                     if self._volatility_type == VolatilityType.ShiftedLognormal:
@@ -241,12 +250,18 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                             )
                             * sqrt_time
                         )
+                        floorlet_delta = -black_formula_asset_itm_probability(
+                            OptionType.Put, strike, forward, std_devs[i], eff_disp
+                        )
                     else:
                         floorlet_vega = (
                             bachelier_black_formula_std_dev_derivative(
                                 strike, forward, std_devs[i], discounted_accrual
                             )
                             * sqrt_time
+                        )
+                        floorlet_delta = -bachelier_black_formula_asset_itm_probability(
+                            OptionType.Put, strike, forward, std_devs[i]
                         )
                 if self._volatility_type == VolatilityType.ShiftedLognormal:
                     floorlet = black_formula(
@@ -268,10 +283,12 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                 if cap_type == CapFloorType.Floor:
                     values[i] = floorlet
                     vegas[i] = floorlet_vega
+                    deltas[i] = floorlet_delta
                 else:
                     # Collar: long cap, short floor → subtract floorlet.
                     values[i] -= floorlet
                     vegas[i] -= floorlet_vega
+                    deltas[i] -= floorlet_delta
 
             total_value += values[i]
             total_vega += vegas[i]
