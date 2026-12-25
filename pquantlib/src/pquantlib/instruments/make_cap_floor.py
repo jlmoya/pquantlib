@@ -212,6 +212,8 @@ class MakeCapFloor:
             )
             assert isinstance(self._engine, BlackStyleCapFloorEngine)
             discount_curve = self._engine.term_structure()
+            qassert.require(discount_curve is not None, "empty Handle cannot be dereferenced")
+            assert discount_curve is not None
             strike = CashFlows.atm_rate(leg, discount_curve, False, discount_curve.reference_date())
 
         cap_floor = CapFloor.from_strikes(self._cap_floor_type, leg, [strike])

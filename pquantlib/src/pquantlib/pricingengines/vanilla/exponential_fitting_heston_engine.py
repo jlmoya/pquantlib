@@ -384,7 +384,7 @@ class ExponentialFittingHestonEngine(GenericEngine[OptionArguments, OneAssetOpti
         elif payoff.option_type() == OptionType.Put:
             results.value = (cv_value + h_cv - (fwd - strike)) * rd
         else:
-            raise LibraryException(f"unknown option type: {payoff.option_type()}")
+            raise LibraryException("unknown option type")
 
     def update(self) -> None:
         """Observer.update — model parameters or curves changed."""

@@ -73,12 +73,12 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
             "not an European Option",
         )
 
-        # Seasoned options deferred — same QL_FAIL as C++.
         qassert.require(
             args.start_date == Date(),
             "seasoned continuous geometric Asian options not yet supported - "
             "requires adjustment of forward price and variance based on "
-            "accumulated geometric average",
+            "accumulated geometric average. This feature needs mathematical "
+            "review and implementation.",
         )
 
         payoff = args.payoff

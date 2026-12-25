@@ -16,13 +16,8 @@ relation ``fx(T1)/fx(T2) = FwdDF_quote(T1->T2) / FwdDF_base(T1->T2)``.
 
 Python port notes:
 
-- PQuantLib has no ``Handle``: the curves and the FX quote are passed directly,
-  as in ``DiscountingFwdEngine`` and ``DiscountingSwapEngine``.
-- C++'s ``ext::optional<bool> includeSettlementDateFlows`` falls back to
-  ``Settings::instance().includeReferenceDateEvents()``, whose default is
-  ``false``. PQuantLib's cashflow layer does not read Settings, so the flag is
-  a plain ``bool`` defaulting to ``False`` — the same behaviour, consistent
-  with the sibling engines.
+- The curves and the FX quote are passed directly; ``None`` is an empty handle.
+- Without ``include_settlement_date_flows`` the settings decide.
 - Null dates map to ``None``: ``settlement_date`` / ``spot_fx_settle_date``
   default to the curve reference date and ``npv_date`` to the same, mirroring
   the C++ ``Date()`` sentinels.
@@ -38,6 +33,8 @@ from pquantlib.instruments.const_notional_cross_currency_swap import (
     ConstNotionalCrossCurrencySwapEngine,
 )
 from pquantlib.instruments.swap import leg_maturity_date, leg_start_date
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.date import Date
@@ -52,11 +49,11 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
     def __init__(
         self,
         domestic_ccy: Currency,
-        domestic_ccy_discount_curve: YieldTermStructureProtocol,
+        domestic_ccy_discount_curve: YieldTermStructureProtocol | None,
         foreign_ccy: Currency,
-        foreign_ccy_discount_curve: YieldTermStructureProtocol,
-        spot_fx: Quote,
-        include_settlement_date_flows: bool = False,
+        foreign_ccy_discount_curve: YieldTermStructureProtocol | None,
+        spot_fx: Quote | None,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
         spot_fx_settle_date: Date | None = None,
@@ -70,7 +67,7 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
         :param spot_fx: market spot rate, domestic per foreign, quoted for
             settlement on ``spot_fx_settle_date``.
         :param include_settlement_date_flows: whether flows falling exactly on
-            the settlement date count towards the NPV.
+            the settlement date count towards the NPV; ``None`` asks the settings.
         :param settlement_date: flows before it are dropped; ``None`` means the
             curve reference date.
         :param npv_date: date the NPV is discounted to; ``None`` means the curve
@@ -80,41 +77,37 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
         """
         super().__init__()
         self._domestic_ccy: Currency = domestic_ccy
-        self._domestic_ccy_discount_curve: YieldTermStructureProtocol = (
+        self._domestic_ccy_discount_curve: YieldTermStructureProtocol | None = (
             domestic_ccy_discount_curve
         )
         self._foreign_ccy: Currency = foreign_ccy
-        self._foreign_ccy_discount_curve: YieldTermStructureProtocol = (
+        self._foreign_ccy_discount_curve: YieldTermStructureProtocol | None = (
             foreign_ccy_discount_curve
         )
-        self._spot_fx: Quote = spot_fx
-        self._include_settlement_date_flows: bool = include_settlement_date_flows
+        self._spot_fx: Quote | None = spot_fx
+        self._include_settlement_date_flows: bool | None = include_settlement_date_flows
         self._settlement_date: Date | None = settlement_date
         self._npv_date: Date | None = npv_date
         self._spot_fx_settle_date: Date | None = spot_fx_settle_date
 
-        # Observer wiring: curve / quote updates invalidate the instrument.
-        for observable in (domestic_ccy_discount_curve, foreign_ccy_discount_curve):
-            register = getattr(observable, "register_with", None)
-            if register is not None:
-                register(self)
-        spot_fx.register_with(self)
+        for subject in (domestic_ccy_discount_curve, foreign_ccy_discount_curve, spot_fx):
+            observe(self, subject)
 
     # --- inspectors --------------------------------------------------------
 
     def domestic_currency(self) -> Currency:
         return self._domestic_ccy
 
-    def domestic_ccy_discount_curve(self) -> YieldTermStructureProtocol:
+    def domestic_ccy_discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._domestic_ccy_discount_curve
 
     def foreign_currency(self) -> Currency:
         return self._foreign_ccy
 
-    def foreign_ccy_discount_curve(self) -> YieldTermStructureProtocol:
+    def foreign_ccy_discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._foreign_ccy_discount_curve
 
-    def spot_fx(self) -> Quote:
+    def spot_fx(self) -> Quote | None:
         return self._spot_fx
 
     # --- helpers -----------------------------------------------------------
@@ -135,42 +128,58 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
         )
         return candidate
 
-    def _spot_fx_rate(self, fx_settle: Date, reference_date: Date) -> float:
+    def _spot_fx_rate(
+        self,
+        spot_fx: Quote,
+        domestic_curve: YieldTermStructureProtocol,
+        foreign_curve: YieldTermStructureProtocol,
+        fx_settle: Date,
+        reference_date: Date,
+    ) -> float:
         """Spot FX, carried to ``fx_settle`` when that is not the reference date.
 
         Uses the parity relation between discount factors and FX rates,
         ``fx(T1)/fx(T2) = FwdDF_quote(T1->T2) / FwdDF_base(T1->T2)``, where
         ``fx`` is the currency ratio base/quote.
         """
-        rate = self._spot_fx.value()
+        rate = spot_fx.value()
         if fx_settle == reference_date:
             return rate
-        domestic_df = self._domestic_ccy_discount_curve.discount(fx_settle)
-        foreign_df = self._foreign_ccy_discount_curve.discount(fx_settle)
+        domestic_df = domestic_curve.discount(fx_settle)
+        foreign_df = foreign_curve.discount(fx_settle)
         qassert.require(
             foreign_df != 0.0,
-            f"discount factor associated with currency {self._foreign_ccy} "
+            f"Discount Factor associated with currency {self._foreign_ccy} "
             f"at maturity {fx_settle} cannot be zero",
         )
         return rate * domestic_df / foreign_df
 
     # --- engine interface --------------------------------------------------
 
-    def calculate(self) -> None:
+    def calculate(self) -> None:  # noqa: PLR0915
         """# C++ parity: ``DiscountingConstNotionalCrossCurrencySwapEngine::calculate``."""
         args = self._arguments
         results = self._results
 
         dom_curve = self._domestic_ccy_discount_curve
         for_curve = self._foreign_ccy_discount_curve
+        spot_fx = self._spot_fx
+        qassert.require(
+            dom_curve is not None and for_curve is not None,
+            "Discounting term structure handle is empty.",
+        )
+        qassert.require(spot_fx is not None, "FX spot quote handle is empty.")
+        assert dom_curve is not None
+        assert for_curve is not None
+        assert spot_fx is not None
         reference_date = dom_curve.reference_date()
         qassert.require(
             reference_date == for_curve.reference_date(),
-            "term structures should have the same reference date",
+            "Term structures should have the same reference date.",
         )
 
         settlement = self._resolve_date(
-            self._settlement_date, reference_date, "settlement date"
+            self._settlement_date, reference_date, "Settlement date"
         )
         results.valuation_date = self._resolve_date(
             self._npv_date, reference_date, "NPV date"
@@ -178,6 +187,10 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
         fx_settle = self._resolve_date(
             self._spot_fx_settle_date, reference_date, "FX settlement date"
         )
+
+        include_flows = self._include_settlement_date_flows
+        if include_flows is None:
+            include_flows = ObservableSettings().include_reference_date_events
 
         num_legs = len(args.legs)
         results.value = 0.0
@@ -215,7 +228,7 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
                 npv, bps = CashFlows.npvbps(
                     leg,
                     leg_discount_curve,
-                    self._include_settlement_date_flows,
+                    include_flows,
                     settlement,
                     results.valuation_date,
                 )
@@ -226,7 +239,9 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
                 results.leg_bps[leg_no] = results.in_ccy_leg_bps[leg_no]
 
                 if leg_currency != self._domestic_ccy:
-                    spot_fx_rate = self._spot_fx_rate(fx_settle, reference_date)
+                    spot_fx_rate = self._spot_fx_rate(
+                        spot_fx, dom_curve, for_curve, fx_settle, reference_date
+                    )
                     results.leg_npv[leg_no] *= spot_fx_rate
                     results.leg_bps[leg_no] *= spot_fx_rate
 

@@ -305,7 +305,7 @@ class AnalyticDoubleBarrierEngine(
             results.value = self._put_ko()
         else:
             # KIKO / KOKI: C++ QL_FAIL on these branches.
-            qassert.fail(f"unsupported double-barrier type: {int(barrier_type)}")
+            qassert.fail(f"unsupported double-barrier type: {barrier_type}")
 
 
 __all__ = ["AnalyticDoubleBarrierEngine"]

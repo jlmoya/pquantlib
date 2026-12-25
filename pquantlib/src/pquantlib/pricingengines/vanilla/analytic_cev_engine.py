@@ -141,7 +141,7 @@ class CEVCalculator:
             )
 
         # C++ parity: analyticcevengine.cpp:83 — QL_FAIL("unknown option type").
-        raise LibraryException(f"unknown option type: {option_type}")
+        raise LibraryException("unknown option type")
 
 
 class AnalyticCEVEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):

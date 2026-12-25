@@ -869,7 +869,7 @@ class HestonExpansionEngine(GenericEngine[OptionArguments, OneAssetOptionResults
                 model.kappa(), model.theta(), model.sigma(), model.v0(), model.rho(), term
             )
         else:
-            raise LibraryException(f"unknown expansion formula: {self._formula}")
+            raise LibraryException("unknown expansion formula")
 
         vol = expansion.implied_volatility(strike_price, forward)
 

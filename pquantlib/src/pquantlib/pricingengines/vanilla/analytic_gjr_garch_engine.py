@@ -478,7 +478,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
                 c_approx + strike_price * risk_free_discount / dividend_discount - spot_price
             )
         else:
-            raise LibraryException(f"unknown option type: {payoff.option_type()}")
+            raise LibraryException("unknown option type")
 
     def update(self) -> None:
         """Observer.update — model parameters or curves changed."""

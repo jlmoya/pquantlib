@@ -154,11 +154,8 @@ class VarianceSwap(Instrument):
     def fetch_results(self, results: PricingEngineResults) -> None:
         """# C++ parity: ``VarianceSwap::fetchResults`` (varianceswap.cpp:57-61)."""
         super().fetch_results(results)
-        qassert.require(
-            isinstance(results, VarianceSwapResults),
-            "no variance-carrying results returned from pricing engine "
-            "(expected VarianceSwapResults subclass)",
-        )
+        # C++ goes on with a null pointer here
+        qassert.require(isinstance(results, VarianceSwapResults), "wrong result type")
         assert isinstance(results, VarianceSwapResults)
         self._variance = results.variance
 

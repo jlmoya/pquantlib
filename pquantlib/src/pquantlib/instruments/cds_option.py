@@ -131,7 +131,7 @@ class CdsOption(Option):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(
             isinstance(args, CdsOptionArguments),
-            "CdsOption.setup_arguments: wrong argument type",
+            "wrong argument type",
         )
         assert isinstance(args, CdsOptionArguments)
         # Defer to swap to fill the CDS-arg fields, then layer
@@ -145,7 +145,7 @@ class CdsOption(Option):
         super().fetch_results(results)
         qassert.require(
             isinstance(results, CdsOptionResults),
-            "CdsOption.fetch_results: wrong result type",
+            "wrong results type",
         )
         assert isinstance(results, CdsOptionResults)
         self._risky_annuity = results.risky_annuity

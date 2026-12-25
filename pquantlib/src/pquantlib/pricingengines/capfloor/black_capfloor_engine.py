@@ -34,7 +34,7 @@ from pquantlib.instruments.cap_floor import (
     CapFloorResults,
     CapFloorType,
 )
-from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -72,14 +72,14 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | OptionletVolatilityStructure,
         volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
         day_counter: DayCounter | None = None,
         displacement: float | None = None,
     ) -> None:
         super().__init__(CapFloorArguments(), CapFloorResults())
-        self._discount_curve: YieldTermStructureProtocol = discount_curve
+        self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._volatility_type: VolatilityType = volatility_type
         self._vol: OptionletVolatilityStructure
         self._displacement: float
@@ -108,9 +108,8 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                 settlement_days=0,
             )
             self._displacement = displacement if displacement is not None else 0.0
-        if isinstance(discount_curve, Observable):
-            discount_curve.register_with(self)
-        self._vol.register_with(self)
+        observe(self, discount_curve)
+        observe(self, self._vol)
 
     # --- helpers ------------------------------------------------------
 
@@ -122,10 +121,10 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         qassert.require(
             vol.volatility_type() == self._volatility_type,
             f"{engine} should only be used for vol surfaces stripped with {model} model. "
-            f"Options were stripped with model {vol.volatility_type().name}",
+            f"Options were stripped with model {vol.volatility_type()}",
         )
 
-    def term_structure(self) -> YieldTermStructureProtocol:
+    def term_structure(self) -> YieldTermStructureProtocol | None:
         """The discount curve this engine was built with.
 
         # C++ parity: ``BlackCapFloorEngine::termStructure()`` /
@@ -163,7 +162,10 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         cap_type = args.type
         n = len(args.start_dates)
         today = self._vol.reference_date()
-        settlement = self._discount_curve.reference_date()
+        discount_curve = self._discount_curve
+        qassert.require(discount_curve is not None, "empty Handle cannot be dereferenced")
+        assert discount_curve is not None
+        settlement = discount_curve.reference_date()
 
         total_value = 0.0
         total_vega = 0.0
@@ -180,7 +182,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                 # caplets" — they contribute zero on a fully past leg).
                 continue
 
-            df = self._discount_curve.discount(payment_date)
+            df = discount_curve.discount(payment_date)
             discount_factors[i] = df
             accrual_factor = args.nominals[i] * args.gearings[i] * args.accrual_times[i]
             discounted_accrual = df * accrual_factor
@@ -313,7 +315,7 @@ class BlackCapFloorEngine(BlackStyleCapFloorEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | OptionletVolatilityStructure,
         day_counter: DayCounter | None = None,
         displacement: float | None = None,
@@ -336,7 +338,7 @@ class BachelierCapFloorEngine(BlackStyleCapFloorEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol,
+        discount_curve: YieldTermStructureProtocol | None,
         vol: float | Quote | OptionletVolatilityStructure,
         day_counter: DayCounter | None = None,
     ) -> None:

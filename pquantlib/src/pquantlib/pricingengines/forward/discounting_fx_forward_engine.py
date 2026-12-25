@@ -40,8 +40,8 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.instruments.fx_forward import FxForwardArguments, FxForwardResults
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
-from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
     from pquantlib.quotes.quote import Quote
@@ -57,49 +57,52 @@ class DiscountingFxForwardEngine(GenericEngine[FxForwardArguments, FxForwardResu
 
     def __init__(
         self,
-        source_currency_discount_curve: YieldTermStructureProtocol,
-        target_currency_discount_curve: YieldTermStructureProtocol,
-        spot_fx: Quote,
+        source_currency_discount_curve: YieldTermStructureProtocol | None,
+        target_currency_discount_curve: YieldTermStructureProtocol | None,
+        spot_fx: Quote | None,
     ) -> None:
         super().__init__(FxForwardArguments(), FxForwardResults())
-        self._source_discount: YieldTermStructureProtocol = source_currency_discount_curve
-        self._target_discount: YieldTermStructureProtocol = target_currency_discount_curve
-        self._spot_fx: Quote = spot_fx
-        # C++ parity: discountingfxforwardengine.cpp:33-35 — registerWith all three.
-        for curve in (source_currency_discount_curve, target_currency_discount_curve):
-            register = getattr(curve, "register_with", None)
-            if register is not None:
-                register(self)
-        spot_fx.register_with(self)
+        self._source_discount: YieldTermStructureProtocol | None = source_currency_discount_curve
+        self._target_discount: YieldTermStructureProtocol | None = target_currency_discount_curve
+        self._spot_fx: Quote | None = spot_fx
+        for subject in (source_currency_discount_curve, target_currency_discount_curve, spot_fx):
+            observe(self, subject)
 
     # --- inspectors --------------------------------------------------------
 
-    def source_currency_discount_curve(self) -> YieldTermStructureProtocol:
+    def source_currency_discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._source_discount
 
-    def target_currency_discount_curve(self) -> YieldTermStructureProtocol:
+    def target_currency_discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._target_discount
 
-    def spot_fx(self) -> Quote:
+    def spot_fx(self) -> Quote | None:
         return self._spot_fx
 
     # --- engine interface --------------------------------------------------
 
     def calculate(self) -> None:
         """C++ parity: ``DiscountingFxForwardEngine::calculate`` (cpp:37-121)."""
+        source, target, spot_fx = self._source_discount, self._target_discount, self._spot_fx
+        qassert.require(source is not None, "source currency discount curve handle is empty")
+        qassert.require(target is not None, "target currency discount curve handle is empty")
+        qassert.require(spot_fx is not None, "spot FX quote handle is empty")
+        assert source is not None
+        assert target is not None
+        assert spot_fx is not None
         args = self._arguments
         results = self._results
+        assert args.source_nominal is not None
+        assert args.target_nominal is not None
 
         results.value = 0.0
         results.error_estimate = None
 
         settlement_date = args.settlement_date
-        qassert.require(settlement_date != Date(), "settlement date not set by instrument")
         maturity_date = args.maturity_date
-        qassert.require(maturity_date != Date(), "maturity date not set")
 
-        source_ref = self._source_discount.reference_date()
-        target_ref = self._target_discount.reference_date()
+        source_ref = source.reference_date()
+        target_ref = target.reference_date()
         qassert.require(
             source_ref <= settlement_date,
             f"source currency discount curve reference date ({source_ref}) "
@@ -111,20 +114,16 @@ class DiscountingFxForwardEngine(GenericEngine[FxForwardArguments, FxForwardResu
             f"must be on or before settlement date ({settlement_date})",
         )
 
-        spot_fx_rate = self._spot_fx.value()
+        spot_fx_rate = spot_fx.value()
         qassert.require(spot_fx_rate > 0.0, "spot FX rate must be positive")
 
-        df_source_settlement = self._source_discount.discount(settlement_date)
-        df_target_settlement = self._target_discount.discount(settlement_date)
-        df_source = self._source_discount.discount(maturity_date) / df_source_settlement
-        df_target = self._target_discount.discount(maturity_date) / df_target_settlement
+        df_source_settlement = source.discount(settlement_date)
+        df_target_settlement = target.discount(settlement_date)
+        df_source = source.discount(maturity_date) / df_source_settlement
+        df_target = target.discount(maturity_date) / df_target_settlement
 
         results.fair_forward_rate = spot_fx_rate * df_source / df_target
 
-        qassert.require(args.source_nominal is not None, "source nominal missing")
-        qassert.require(args.target_nominal is not None, "target nominal missing")
-        assert args.source_nominal is not None
-        assert args.target_nominal is not None
         pv_source = args.source_nominal * df_source
         pv_target = args.target_nominal * df_target
         pv_target_in_source = pv_target / spot_fx_rate

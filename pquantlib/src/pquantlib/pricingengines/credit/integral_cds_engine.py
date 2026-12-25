@@ -23,6 +23,7 @@ from pquantlib.instruments.credit_default_swap import (
     ProtectionSide,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
@@ -45,32 +46,33 @@ class IntegralCdsEngine(
     def __init__(
         self,
         integration_step: Period,
-        probability: DefaultProbabilityTermStructure,
+        probability: DefaultProbabilityTermStructure | None,
         recovery_rate: float,
-        discount_curve: YieldTermStructure,
+        discount_curve: YieldTermStructure | None,
         include_settlement_date_flows: bool | None = None,
     ) -> None:
         super().__init__(CreditDefaultSwapArguments(), CreditDefaultSwapResults())
         self._integration_step: Period = integration_step
-        self._probability: DefaultProbabilityTermStructure = probability
+        self._probability: DefaultProbabilityTermStructure | None = probability
         self._recovery_rate: float = recovery_rate
-        self._discount_curve: YieldTermStructure = discount_curve
+        self._discount_curve: YieldTermStructure | None = discount_curve
         self._include_settlement_date_flows: bool | None = include_settlement_date_flows
-        probability.register_with(self)
-        discount_curve.register_with(self)
+        observe(self, probability)
+        observe(self, discount_curve)
 
     def calculate(self) -> None:  # noqa: PLR0915
         """C++ parity: integralcdsengine.cpp:43-195.
-
-        # C++ parity divergence: the C++ engine guards against empty
-        # ``Handle<>``s; Python takes non-optional curves at construction
-        # and the runtime null check is dropped.
 
         Statement count is high due to the per-coupon sub-integration +
         side flipping + result population (matches C++ method length).
         """
         # In C++ a period of zero weeks, months or years equals the null period.
         qassert.require(self._integration_step.length != 0, "null period set")
+        discount_curve, probability = self._discount_curve, self._probability
+        qassert.require(discount_curve is not None, "no discount term structure set")
+        qassert.require(probability is not None, "no probability term structure set")
+        assert discount_curve is not None
+        assert probability is not None
 
         args = self._arguments
         results = self._results
@@ -81,14 +83,14 @@ class IntegralCdsEngine(
         assert args.upfront_payment is not None
 
         today = ObservableSettings().evaluation_date_or_today()
-        settlement_date = self._discount_curve.reference_date()
+        settlement_date = discount_curve.reference_date()
         include_ref_date = self._include_settlement_date_flows
 
         # ---- upfront -----------------------------------------------------
         upf_pvo1 = 0.0
         results.upfront_npv = 0.0
         if not args.upfront_payment.has_occurred(settlement_date, include_ref_date):
-            upf_pvo1 = self._discount_curve.discount(args.upfront_payment.date())
+            upf_pvo1 = discount_curve.discount(args.upfront_payment.date())
             results.upfront_npv = upf_pvo1 * args.upfront_payment.amount()
 
         # ---- accrual rebate ---------------------------------------------
@@ -97,7 +99,7 @@ class IntegralCdsEngine(
             settlement_date, include_ref_date,
         ):
             results.accrual_rebate_npv = (
-                self._discount_curve.discount(args.accrual_rebate.date())
+                discount_curve.discount(args.accrual_rebate.date())
                 * args.accrual_rebate.amount()
             )
 
@@ -118,27 +120,27 @@ class IntegralCdsEngine(
             )
             coupon_amount = coupon.amount()
 
-            s_payment = self._probability.survival_probability(payment_date)
+            s_payment = probability.survival_probability(payment_date)
 
             # Survival-side coupon contribution.
             results.coupon_leg_npv += (
-                s_payment * coupon_amount * self._discount_curve.discount(payment_date)
+                s_payment * coupon_amount * discount_curve.discount(payment_date)
             )
 
             # Integral approximation for default-side terms.
             step = self._integration_step
             d0: Date = effective_start_date
             d1: Date = _min_date(d0 + step, end_date)
-            p0 = self._probability.default_probability(d0)
-            end_discount = self._discount_curve.discount(payment_date)
+            p0 = probability.default_probability(d0)
+            end_discount = discount_curve.discount(payment_date)
 
             while True:
                 b = (
-                    self._discount_curve.discount(d1)
+                    discount_curve.discount(d1)
                     if args.pays_at_default_time
                     else end_discount
                 )
-                p1 = self._probability.default_probability(d1)
+                p1 = probability.default_probability(d1)
                 dp = p1 - p0
 
                 if args.settles_accrual:
@@ -164,7 +166,7 @@ class IntegralCdsEngine(
             results.upfront_npv *= -1.0
             upfront_sign = -1.0
         else:
-            qassert.fail(f"unknown protection side: {args.side}")
+            qassert.fail("unknown protection side")
 
         results.value = (
             results.default_leg_npv + results.coupon_leg_npv
