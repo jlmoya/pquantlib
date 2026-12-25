@@ -19,7 +19,7 @@ from pquantlib.termstructures.volatility.kahale_smile_section import KahaleSmile
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.testing.reference_reader import load
-from pquantlib.testing.tolerance import custom, loose, tight
+from pquantlib.testing.tolerance import custom, tight
 
 _CASES = cast("list[dict[str, Any]]", load("v143/smilesection/kahale"))
 _T = 2.0
@@ -102,10 +102,11 @@ def test_kahale(source: str) -> None:
             where = f"{name} at {strike}"
             tight(k.option_price(strike, 1), p["call"], reason=where)
             tight(k.option_price(strike, -1, 0.9), p["put"], reason=where)
-            # The implied volatility of a tiny price is ill conditioned: the last bit of the forward or of the source
-            # volatility moves these by up to 5.3e-10 relative in C++.
-            near = loose if min(p["call"], p["put"]) < 2e-7 else tight
-            near(k.volatility(strike), p["vol"], reason=where)
+            # The implied volatility of a tiny price is ill conditioned: when the parameters of the source change in
+            # their last bits, C++ moves it by 1.1e-12 at a price of 2e-7, 1.8e-11 at 5e-9 and 5.3e-10 further out.
+            price = min(p["call"], p["put"])
+            near = min(1e-8, max(1e-12, 1e-18 / price)) if price > 0.0 else 1e-8
+            custom(k.volatility(strike), p["vol"], abs_tol=1e-14, rel_tol=near, reason=where)
             # Differences of prices over 1e-5, and of those over 1e-4: the last bit of the forward moves them by up to
             # 3e-11 and 5e-7 in C++.
             custom(k.digital_option_price(strike, 1, 0.9), p["digital"], abs_tol=1e-11, rel_tol=1e-12, reason=where)

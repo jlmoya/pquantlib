@@ -142,9 +142,10 @@ def _near(actual: float, expected: float, where: str) -> None:
     """A digital price is a difference of two calls over 1e-5, so each rate of the table carries rounding.
 
     In C++ the last bits of the curve, the smile and the volatilities move the numeraires and bonds by up to 3.1e-11
-    (relative) and the prices by up to 2.8e-13, everywhere at least as much as the difference here.
+    (relative) and the prices by up to 2.8e-13, everywhere at least as much as the difference here. Between macOS and
+    Linux its bonds differ by up to 4.6e-11.
     """
-    custom(actual, expected, abs_tol=2e-13, rel_tol=4e-11, reason=where)
+    custom(actual, expected, abs_tol=2e-13, rel_tol=4.6e-11, reason=where)
 
 
 def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str, *, sabr: bool) -> None:
