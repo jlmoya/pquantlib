@@ -21,10 +21,8 @@ Structural typing instead of a template
 ---------------------------------------
 C++ parameterises on ``Operator``; the equivalent here is the
 :class:`TrBdf2Operator` protocol, which declares exactly the member surface
-``trbdf2.hpp`` uses. It is spelled as a protocol rather than an import so that
-``pquantlib`` core does not depend on ``pquantlib-helpers``, which is where
-this repository hosts the retired pre-1.0 FD framework (``TridiagonalOperator``
-and friends) — the only conforming operator that currently ships.
+``trbdf2.hpp`` uses. The only conforming operators that currently ship are
+``TridiagonalOperator`` and the ones ``pquantlib-helpers`` derives from it.
 
 Reference semantics
 -------------------
