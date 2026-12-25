@@ -1,7 +1,7 @@
 """Gaussian1d float-float swaption engine.
 
 # C++ parity: ql/pricingengines/swaption/gaussian1dfloatfloatswaptionengine.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# @ v1.43.
 
 Backward-induction state-grid engine for a :class:`FloatFloatSwaption`
 under a :class:`Gaussian1dModel`. The algorithm walks events (coupon
@@ -40,7 +40,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import numpy as np
-from scipy.interpolate import CubicSpline  # type: ignore[import-untyped]
 
 from pquantlib import qassert
 from pquantlib.instruments.float_float_swaption import (
@@ -49,7 +48,13 @@ from pquantlib.instruments.float_float_swaption import (
 )
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SettlementMethod
-from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.cubic_interpolation import CubicInterpolation
+from pquantlib.models.shortrate.gaussian1d_model import (
+    EXTRAPOLATION_BOUND,
+    Gaussian1dModel,
+    payoff_interpolation,
+)
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.time.date import Date
 
@@ -57,7 +62,6 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
-_EXTRAPOLATION_BOUND: float = 100.0
 # # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:140 — Option::Call vs Put.
 # We use ints (1 = Call/Payer, -1 = Put/Receiver).
 _OPTION_CALL: int = 1
@@ -164,8 +168,6 @@ class Gaussian1dFloatFloatSwaptionEngine(
         npv1 = np.zeros(z_size, dtype=np.float64)
         npv0a = np.zeros(z_size, dtype=np.float64)
         npv1a = np.zeros(z_size, dtype=np.float64)
-        p = np.zeros(z_size, dtype=np.float64)
-        pa = np.zeros(z_size, dtype=np.float64)
 
         event1_time: float | None = None
 
@@ -188,108 +190,18 @@ class Gaussian1dFloatFloatSwaptionEngine(
             )
 
             outer_k_count = z_size if event0 > expiry else 1
+            payoff = payoff_interpolation(z, npv1)
+            payoff_a = payoff_interpolation(z, npv1a)
             for k in range(outer_k_count):
-                # Roll back.
                 price = 0.0
                 pricea = 0.0
                 if event1_time is not None:
-                    z_state_k = z[k] if event0 > expiry else y
                     yg = self._model.y_grid(
                         self._stddevs, self._integration_points,
-                        event1_time, event0_time, float(z_state_k),
+                        event1_time, event0_time, float(z[k]) if event0 > expiry else y,
                     )
-                    # Build the per-state payoff interpolants.
-                    payoff0 = CubicSpline(z, npv1, bc_type="natural", extrapolate=True)
-                    payoff0a = CubicSpline(z, npv1a, bc_type="natural", extrapolate=True)
-                    for i in range(int(yg.size)):
-                        p[i] = float(payoff0(float(yg[i])))
-                        pa[i] = float(payoff0a(float(yg[i])))
-                    payoff1 = CubicSpline(z, p, bc_type="natural", extrapolate=True)
-                    payoff1a = CubicSpline(z, pa, bc_type="natural", extrapolate=True)
-                    coef = payoff1.c
-                    coef_a = payoff1a.c
-                    for i in range(z_size - 1):
-                        price += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                            0.0,
-                            float(coef[0, i]),
-                            float(coef[1, i]),
-                            float(coef[2, i]),
-                            float(p[i]),
-                            float(z[i]),
-                            float(z[i]),
-                            float(z[i + 1]),
-                        )
-                        pricea += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                            0.0,
-                            float(coef_a[0, i]),
-                            float(coef_a[1, i]),
-                            float(coef_a[2, i]),
-                            float(pa[i]),
-                            float(z[i]),
-                            float(z[i]),
-                            float(z[i + 1]),
-                        )
-                    # Tail extrapolation.
-                    if self._extrapolate_payoff:
-                        last_idx = z_size - 2
-                        if self._flat_payoff_extrapolation:
-                            price += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0, 0.0, 0.0, 0.0, float(p[last_idx]),
-                                float(z[last_idx]), float(z[z_size - 1]),
-                                _EXTRAPOLATION_BOUND,
-                            )
-                            price += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0, 0.0, 0.0, 0.0, float(p[0]),
-                                float(z[0]), -_EXTRAPOLATION_BOUND, float(z[0]),
-                            )
-                            pricea += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0, 0.0, 0.0, 0.0, float(pa[last_idx]),
-                                float(z[last_idx]), float(z[z_size - 1]),
-                                _EXTRAPOLATION_BOUND,
-                            )
-                            pricea += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0, 0.0, 0.0, 0.0, float(pa[0]),
-                                float(z[0]), -_EXTRAPOLATION_BOUND, float(z[0]),
-                            )
-                        # Cubic extension: type-direction-aware.
-                        elif option_call_put == _OPTION_CALL:
-                            price += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0,
-                                float(coef[0, last_idx]),
-                                float(coef[1, last_idx]),
-                                float(coef[2, last_idx]),
-                                float(p[last_idx]),
-                                float(z[last_idx]), float(z[z_size - 1]),
-                                _EXTRAPOLATION_BOUND,
-                            )
-                            pricea += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0,
-                                float(coef_a[0, last_idx]),
-                                float(coef_a[1, last_idx]),
-                                float(coef_a[2, last_idx]),
-                                float(pa[last_idx]),
-                                float(z[last_idx]), float(z[z_size - 1]),
-                                _EXTRAPOLATION_BOUND,
-                            )
-                        else:
-                            price += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0,
-                                float(coef[0, 0]),
-                                float(coef[1, 0]),
-                                float(coef[2, 0]),
-                                float(p[0]),
-                                float(z[0]),
-                                -_EXTRAPOLATION_BOUND, float(z[0]),
-                            )
-                            pricea += Gaussian1dModel.gaussian_shifted_polynomial_integral(
-                                0.0,
-                                float(coef_a[0, 0]),
-                                float(coef_a[1, 0]),
-                                float(coef_a[2, 0]),
-                                float(pa[0]),
-                                float(z[0]),
-                                -_EXTRAPOLATION_BOUND, float(z[0]),
-                            )
+                    price = self._roll_back(z, payoff, yg, option_call_put)
+                    pricea = self._roll_back(z, payoff_a, yg, option_call_put)
 
                 npv0[k] = price
                 npv0a[k] = pricea
@@ -355,6 +267,46 @@ class Gaussian1dFloatFloatSwaptionEngine(
             float(npv1[0]) * numeraire_factor,
             float(npv1a[0]) * numeraire_factor * float(option_call_put),
         )
+
+    def _roll_back(
+        self, z: Array, payoff: CubicInterpolation, yg: Array, option_call_put: int
+    ) -> float:
+        """The expected value of ``payoff``, read at the states ``yg`` of the grid ``z``.
+
+        # C++ parity: gaussian1dfloatfloatswaptionengine.cpp:227-333.
+        """
+        p = np.array([payoff(float(v), allow_extrapolation=True) for v in yg], dtype=np.float64)
+        spline = payoff_interpolation(z, p)
+        a = spline.a_coefficients()
+        b = spline.b_coefficients()
+        c = spline.c_coefficients()
+
+        def integral(i: int, x0: float, x1: float, flat: bool = False) -> float:
+            return Gaussian1dModel.gaussian_shifted_polynomial_integral(
+                0.0,
+                0.0 if flat else c[i],
+                0.0 if flat else b[i],
+                0.0 if flat else a[i],
+                float(p[i]),
+                float(z[i]),
+                x0,
+                x1,
+            )
+
+        lowest, highest = float(z[0]), float(z[-1])
+        last = z.size - 2
+        price = 0.0
+        for i in range(z.size - 1):
+            price += integral(i, float(z[i]), float(z[i + 1]))
+        if self._extrapolate_payoff:
+            if self._flat_payoff_extrapolation:
+                price += integral(last, highest, EXTRAPOLATION_BOUND, flat=True)
+                price += integral(0, -EXTRAPOLATION_BOUND, lowest, flat=True)
+            elif option_call_put == _OPTION_CALL:
+                price += integral(last, highest, EXTRAPOLATION_BOUND)
+            else:
+                price += integral(0, -EXTRAPOLATION_BOUND, lowest)
+        return price
 
     # ------------------------------------------------------------------
     # Internal helper: add per-leg coupon contribution at an event date.

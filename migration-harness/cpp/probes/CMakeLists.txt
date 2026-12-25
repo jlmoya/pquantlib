@@ -1125,6 +1125,8 @@ add_executable(v143_pe_bondswap_probe v143_pe_bondswap/probe.cpp)
 target_link_libraries(v143_pe_bondswap_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_swaption_probe v143_pe_swaption/probe.cpp)
 target_link_libraries(v143_pe_swaption_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_pe_floatfloatswaption_probe v143_pe_floatfloatswaption/probe.cpp)
+target_link_libraries(v143_pe_floatfloatswaption_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_basketfit_probe v143_pe_basketfit/probe.cpp)
 target_link_libraries(v143_pe_basketfit_probe PRIVATE ${QUANTLIB_LIBRARY})
 
