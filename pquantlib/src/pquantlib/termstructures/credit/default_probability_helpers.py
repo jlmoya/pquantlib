@@ -16,6 +16,7 @@ from abc import abstractmethod
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwap,
     PricingModel,
@@ -96,7 +97,12 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         self._swap: CreditDefaultSwap | None = None
         self._swap_is_stale: bool = False
 
-        self._initialize_dates()
+        try:
+            self._initialize_dates()
+        except LibraryException:
+            # The traceback may keep this helper alive; it must not answer the settings.
+            ObservableSettings().unregister_with(self)
+            raise
         discount_curve.register_with(self)
 
     def _initialize_dates(self) -> None:
