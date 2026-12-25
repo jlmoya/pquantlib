@@ -40,6 +40,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.overnight_indexed_coupon_pricer import OvernightIndexedCouponPricer
 from pquantlib.math.closeness import close_enough
+from pquantlib.patterns.observer import observe
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
 if TYPE_CHECKING:
@@ -82,6 +83,7 @@ class CappedFlooredCoupon(FloatingRateCoupon):
             underlying.fixing_convention(),
         )
         self._underlying: FloatingRateCoupon = underlying
+        observe(self, underlying)
         self._is_capped: bool = False
         self._is_floored: bool = False
         self._cap: float = 0.0
@@ -344,6 +346,7 @@ class CappedFlooredOvernightIndexedCoupon(FloatingRateCoupon):
             "allowed - scale the notional in this case instead.",
         )
         self._underlying: OvernightIndexedCoupon = underlying
+        observe(self, underlying)
         self._naked_option: bool = naked_option
         self._daily_cap_floor: bool = daily_cap_floor
         # A negative gearing turns a cap on the coupon into a floor on the

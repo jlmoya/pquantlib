@@ -49,6 +49,7 @@ from warnings import deprecated
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.index import Index
+from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.inflation.region import Region
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.calendar import Calendar
@@ -182,6 +183,9 @@ class InflationIndex(Index):
         # C++ parity: InflationIndex constructor builds
         # ``name_ = region_.name() + " " + familyName_``.
         self._name: str = f"{region.name()} {family_name}"
+
+        ObservableSettings().register_with(self)
+        IndexManager().notifier(self._name).register_with(self)
 
     # ---- Index interface ----------------------------------------------
 

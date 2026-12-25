@@ -273,10 +273,10 @@ def test_seasoned_cap_needs_the_fixings_of_coupons_not_yet_paid(key: str) -> Non
     for state in ("no_fixings", "last_fixing"):
         expected = _REF[f"{key}_{state}"]
         if isinstance(expected, str):
-            # The message differs: the port's index forecasts a missing past fixing, which
-            # fails on a curve dated after it.
-            assert expected.startswith("Missing Euribor3M Actual/360 fixing for ")
-            with pytest.raises(LibraryException, match="negative time"):
+            # C++ writes the date as "July 16th, 2024"
+            message = "Missing Euribor3M Actual/360 fixing for "
+            assert expected.startswith(message)
+            with pytest.raises(LibraryException, match=message):
                 _seasoned(key, "cap").npv()
         else:
             _check(_seasoned(key, "cap"), expected)

@@ -45,6 +45,7 @@ from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -104,6 +105,12 @@ _US = UnitedStates(UnitedStates.Market.GovernmentBond)
 
 def _schedule(dates: Sequence[Date]) -> Schedule:
     return Schedule(dates, calendar=TARGET(), convention=BusinessDayConvention.ModifiedFollowing)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = _TODAY
 
 
 @pytest.fixture(scope="module")

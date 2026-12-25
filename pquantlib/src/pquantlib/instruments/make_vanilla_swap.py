@@ -133,7 +133,7 @@ class MakeVanillaSwap:
     ) -> None:
         # C++ parity: makevanillaswap.cpp:39-49 — the calendars, float tenor,
         # float conventions and float day count all default off the index.
-        self._swap_tenor: Period | None = swap_tenor
+        self._swap_tenor: Period = swap_tenor
         self._ibor_index: IborIndex = ibor_index
         self._fixed_rate: float | None = fixed_rate
         self._forward_start: Period = forward_start
@@ -206,7 +206,7 @@ class MakeVanillaSwap:
             self._termination_date = None
         else:
             self._termination_date = termination_date
-            self._swap_tenor = None
+            self._swap_tenor = _ZERO_PERIOD
         return self
 
     def with_rule(self, rule: DateGeneration) -> MakeVanillaSwap:
@@ -374,7 +374,6 @@ class MakeVanillaSwap:
         """
         if self._termination_date is not None:
             return self._termination_date
-        assert self._swap_tenor is not None
         end_date = start_date + self._swap_tenor
         maturity_end_of_month = (
             self._maturity_end_of_month
@@ -399,13 +398,11 @@ class MakeVanillaSwap:
         if self._fixed_tenor is not None:
             return self._fixed_tenor
         tenor = self._swap_tenor
-        if tenor is None:
-            tenor = _ZERO_PERIOD
-            if end_date > start_date:
-                months = (
-                    _MONTHS_PER_YEAR * (end_date - start_date) + _HALF_YEAR_DAYS
-                ) // _YEAR_DAYS
-                tenor = Period(months, TimeUnit.Months)
+        if tenor == _ZERO_PERIOD and end_date > start_date:
+            months = (
+                _MONTHS_PER_YEAR * (end_date - start_date) + _HALF_YEAR_DAYS
+            ) // _YEAR_DAYS
+            tenor = Period(months, TimeUnit.Months)
         return _default_fixed_tenor(self._ibor_index.currency(), tenor)
 
     def _discount_curve(self) -> YieldTermStructureProtocol | None:

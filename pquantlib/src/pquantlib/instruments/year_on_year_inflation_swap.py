@@ -14,7 +14,6 @@ Protocol at merge time.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -25,6 +24,7 @@ from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.instruments.swap import Swap, SwapType
 from pquantlib.instruments.yoy_inflation_capfloor import YoYInflationCouponLike
+from pquantlib.pricingengines.pricing_engine import PricingEngineResults
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
@@ -114,6 +114,9 @@ class YearOnYearInflationSwap(Swap):
         for cf in yoy_leg_list:
             cf.register_with(self)
 
+        self._fair_rate: float | None = None
+        self._fair_spread: float | None = None
+
     # ---- inspectors --------------------------------------------------
 
     def type(self) -> SwapType:
@@ -173,36 +176,35 @@ class YearOnYearInflationSwap(Swap):
         return self._leg_npv[1]
 
     def fair_rate(self) -> float:
-        """``K`` such that NPV is zero given current curves.
-
-        # C++ parity: YearOnYearInflationSwap::fairRate
-        # (yearonyearinflationswap.cpp:136-140). Derived from NPV / BPS
-        # when results carry a precomputed value; otherwise:
-        #   fair_rate = fixed_rate - NPV / (legBPS[0] / basisPoint)
-        """
+        """# C++ parity: ``YearOnYearInflationSwap::fairRate``."""
         self.calculate()
-        leg_bps = self._leg_bps[0]
-        qassert.require(
-            leg_bps is not None and not math.isclose(leg_bps, 0.0, abs_tol=1e-30),
-            "result not available (legBPS[0] is None or zero)",
-        )
-        assert leg_bps is not None
-        return self._fixed_rate - self.npv() / (leg_bps / 1e-4)
+        qassert.require(self._fair_rate is not None, "result not available")
+        assert self._fair_rate is not None
+        return self._fair_rate
 
     def fair_spread(self) -> float:
-        """Spread that zeroes out the swap NPV.
-
-        # C++ parity: YearOnYearInflationSwap::fairSpread
-        # (yearonyearinflationswap.cpp:142-145).
-        """
+        """# C++ parity: ``YearOnYearInflationSwap::fairSpread``."""
         self.calculate()
-        leg_bps = self._leg_bps[1]
-        qassert.require(
-            leg_bps is not None and not math.isclose(leg_bps, 0.0, abs_tol=1e-30),
-            "result not available (legBPS[1] is None or zero)",
-        )
-        assert leg_bps is not None
-        return self._spread - self.npv() / (leg_bps / 1e-4)
+        qassert.require(self._fair_spread is not None, "result not available")
+        assert self._fair_spread is not None
+        return self._fair_spread
+
+    # ---- Instrument interface ----------------------------------------
+
+    def setup_expired(self) -> None:
+        """# C++ parity: ``YearOnYearInflationSwap::setupExpired``."""
+        super().setup_expired()
+        self._fair_rate = None
+        self._fair_spread = None
+
+    def fetch_results(self, results: PricingEngineResults) -> None:
+        """No engine gives the fair rate or spread itself: they come from the results of the legs.
+
+        # C++ parity: ``YearOnYearInflationSwap::fetchResults``.
+        """
+        super().fetch_results(results)
+        self._fair_rate = self._fair_value(self._fixed_rate, 0)
+        self._fair_spread = self._fair_value(self._spread, 1)
 
 
 __all__ = ["YearOnYearInflationSwap"]

@@ -8,12 +8,15 @@ from __future__ import annotations
 
 from typing import cast
 
+import pytest
+
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -24,6 +27,12 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
 
 
 def _make_swap_index_5y() -> SwapIndex:

@@ -85,8 +85,6 @@ class FixedVsFloatingSwap(Swap):
     subclass to build.
     """
 
-    _BASIS_POINT: float = 1.0e-4
-
     def __init__(
         self,
         swap_type: SwapType,
@@ -252,15 +250,10 @@ class FixedVsFloatingSwap(Swap):
             self._fair_spread = None
         # Always recompute from NPV+BPS when the engine didn't supply
         # them directly (matches C++ fallback in fetchResults).
-        npv = self._npv if self._npv is not None else 0.0
-        if self._fair_rate is None and self._leg_bps[0] is not None:
-            self._fair_rate = self._fixed_rate - npv / (
-                self._leg_bps[0] / self._BASIS_POINT
-            )
-        if self._fair_spread is None and self._leg_bps[1] is not None:
-            self._fair_spread = self._spread - npv / (
-                self._leg_bps[1] / self._BASIS_POINT
-            )
+        if self._fair_rate is None:
+            self._fair_rate = self._fair_value(self._fixed_rate, 0)
+        if self._fair_spread is None:
+            self._fair_spread = self._fair_value(self._spread, 1)
 
     # --- inspectors --------------------------------------------------------
 

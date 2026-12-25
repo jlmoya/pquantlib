@@ -80,3 +80,15 @@ class Observable:
             _update_all(list(self._observers))  # a copy, because update() may change the registrations
         elif Updates.deferred:
             Updates.waiting.update(self._observers)
+
+
+def observe(observer: Observer, subject: object) -> None:
+    """Register ``observer`` with ``subject``; ``None``, the port's empty handle, notifies nobody."""
+    if isinstance(subject, Observable):
+        subject.register_with(observer)
+
+
+def stop_observing(observer: Observer, subject: object) -> None:
+    """Undo :func:`observe`."""
+    if isinstance(subject, Observable):
+        subject.unregister_with(observer)

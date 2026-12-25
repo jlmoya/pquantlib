@@ -102,6 +102,48 @@ def test_unset_evaluation_date_comes_back_anchored(cpp: dict[str, Any]) -> None:
     assert settings.evaluation_date == today_at_entry
 
 
+def test_evaluation_date_after_every_kind_of_change() -> None:
+    """What is left behind, and who hears of it.
+
+    C++ probe: migration-harness/cpp/probes/v143_root_savedsettings/probe.cpp.
+    """
+    settings = ObservableSettings()
+
+    class Counter:
+        count = 0
+
+        def update(self) -> None:
+            self.count += 1
+
+    def change(what: str) -> None:
+        if what == "anchor":
+            settings.anchor_evaluation_date()
+        elif what == "reset":
+            settings.reset_evaluation_date()
+        elif what != "nothing":
+            settings.evaluation_date = Date() if what == "unset" else dates[what]
+
+    cases = reference_reader.load("v143/root/savedsettings")["cases"]
+    assert len(cases) == 18
+    for case in cases:
+        dates = {
+            "unset": None,
+            "today": Date.todays_date(),
+            "2030-12-02": Date.from_ymd(2, Month.December, 2030),
+            "2031-06-03": Date.from_ymd(3, Month.June, 2031),
+        }
+        settings.reset_evaluation_date()
+        change(case["before"])
+        counter = Counter()
+        settings.register_with(counter)
+        with SavedSettings():
+            change(case["inside"])
+            inside = counter.count
+        assert settings.evaluation_date == dates[case["after"]], case
+        assert inside == case["notified_inside"], case
+        assert counter.count - inside == case["notified_by_restore"], case
+
+
 def test_restore_is_callable_without_the_context_manager(cpp: dict[str, Any]) -> None:
     """C++ shape is an object whose destructor restores; expose that too."""
     settings = ObservableSettings()

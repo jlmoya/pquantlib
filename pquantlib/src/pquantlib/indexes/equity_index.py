@@ -31,10 +31,6 @@ Python divergences from C++:
   date passed to ``past_fixing`` is always a business day (it comes out of
   ``Calendar.adjust(..., Preceding)``), so the only other C++ throw path is
   unreachable in both.
-- C++ additionally does ``registerWith(notifier())`` so that an
-  ``addFixing`` on *any* index sharing the name notifies this instance's
-  observers. PQuantLib's ``IndexManager`` has no per-name notifier, so that
-  registration has no analogue here.
 """
 
 from __future__ import annotations
@@ -42,6 +38,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.index import Index
+from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -81,6 +78,7 @@ class EquityIndex(Index):
         if spot is not None:
             spot.register_with(self)
         ObservableSettings().register_with(self)
+        IndexManager().notifier(name).register_with(self)
 
     # ---- Index interface -----------------------------------------------------
 

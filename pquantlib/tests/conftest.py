@@ -16,12 +16,14 @@ given with ``--date=YYYY-MM-DD`` or ``--date=today``.
 
 from __future__ import annotations
 
+import gc
 from collections.abc import Iterator
 from contextlib import suppress
 from typing import Final
 
 import pytest
 
+from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.index_manager import IndexManager
@@ -50,6 +52,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def _reset_settings() -> None:
+    IborCoupon.Settings().create_at_par_coupons()
     settings = ObservableSettings()
     settings.include_reference_date_events = False
     settings.include_todays_cash_flows = None
@@ -66,6 +69,23 @@ def _clean_module() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     _reset_settings()
 
 
+class _DeadObservers:
+    """Removes the curves and helpers that earlier tests left behind.
+
+    A curve and its helpers refer to each other, so they stay alive until the
+    next full collection. Until then each of them works out its dates again
+    whenever a test sets the evaluation date.
+    """
+
+    alive = 0
+
+    @classmethod
+    def collect(cls, settings: ObservableSettings) -> None:
+        if len(settings._observers) > 2 * cls.alive + 50:
+            gc.collect()
+            cls.alive = len(settings._observers)
+
+
 @pytest.fixture(autouse=True)
 def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings = ObservableSettings()
@@ -77,14 +97,20 @@ def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
         name: TimeSeries[float].from_pairs(series._values.keys(), series._values.values())
         for name, series in IndexManager()._data.items()
     }
+    par_coupons = IborCoupon.Settings().using_at_par_coupons()
     rates = {key: list(entries) for key, entries in ExchangeRateManager()._data.items()}
     yield
+    if par_coupons:
+        IborCoupon.Settings().create_at_par_coupons()
+    else:
+        IborCoupon.Settings().create_indexed_coupons()
     IndexManager()._data = histories
     ExchangeRateManager()._data = rates
     settings.include_reference_date_events = reference_date_events
     settings.include_todays_cash_flows = todays_cash_flows
     settings.enforces_todays_historic_fixings = todays_historic_fixings
     settings.enable_updates()
+    _DeadObservers.collect(settings)
     # Objects of the test that are still alive may refuse the old date, such as a smile that expires before it.
     with suppress(LibraryException):
         settings.evaluation_date = evaluation_date

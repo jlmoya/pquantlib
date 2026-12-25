@@ -28,7 +28,6 @@ import pytest
 
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
-from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.currencies.america import USDCurrency
 from pquantlib.currencies.europe import EURCurrency
@@ -481,71 +480,8 @@ def test_multi_leg_constructor_matches_two_leg_constructor(cpp: dict[str, Any]) 
     _check_swap("fix_fix", multi_leg, cpp["fix_fix"])
 
 
-def test_overnight_modifiers_are_rejected_rather_than_ignored() -> None:
-    """PQuantLib's OvernightIndexedCoupon supports none of the C++ modifiers.
-
-    They must raise instead of being silently priced as if unset — otherwise
-    the swap would answer a different question than the caller asked.
-    """
-    sched = _quarterly(_start_date(), _end_date())
-    eur_nominal = _USD_NOMINAL / _SPOT_FX
-    with pytest.raises(NotImplementedError, match="pay_compound_spread=True"):
-        ConstNotionalCrossCurrencyBasisSwap(
-            _USD_NOMINAL,
-            USDCurrency(),
-            sched,
-            _usd_on(),
-            0.0010,
-            1.0,
-            eur_nominal,
-            EURCurrency(),
-            sched,
-            _eur_on(),
-            0.0025,
-            1.0,
-            pay_compound_spread=True,
-        )
-    with pytest.raises(NotImplementedError, match="rec_lockout_days=5"):
-        ConstNotionalCrossCurrencyBasisSwap(
-            _USD_NOMINAL,
-            USDCurrency(),
-            sched,
-            _usd_ibor_3m(),
-            0.0010,
-            1.0,
-            eur_nominal,
-            EURCurrency(),
-            sched,
-            _eur_on(),
-            0.0025,
-            1.0,
-            rec_lockout_days=5,
-        )
-    with pytest.raises(NotImplementedError, match="float_averaging_method=Simple"):
-        ConstNotionalCrossCurrencyFixedVsFloatingSwap(
-            SwapType.Payer,
-            _USD_NOMINAL,
-            USDCurrency(),
-            _annual(_start_date(), _end_date()),
-            0.0325,
-            Actual365Fixed(),
-            BusinessDayConvention.ModifiedFollowing,
-            0,
-            TARGET(),
-            eur_nominal,
-            EURCurrency(),
-            sched,
-            _eur_on(),
-            0.0015,
-            BusinessDayConvention.ModifiedFollowing,
-            0,
-            TARGET(),
-            float_averaging_method=RateAveraging.Simple,
-        )
-
-
 def test_ibor_legs_ignore_the_overnight_modifiers() -> None:
-    """The guard only fires on an overnight index — C++ ignores them otherwise."""
+    """C++ passes them to an overnight leg only."""
     sched = _quarterly(_start_date(), _end_date())
     swap = ConstNotionalCrossCurrencyBasisSwap(
         _USD_NOMINAL,

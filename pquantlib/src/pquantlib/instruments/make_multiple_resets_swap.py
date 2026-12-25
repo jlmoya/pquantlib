@@ -67,7 +67,7 @@ class MakeMultipleResetsSwap:
         resets_per_coupon: int,
     ) -> None:
         # C++ parity: makemultipleresetsswap.cpp:29-33.
-        self._tenor: Period | None = tenor
+        self._tenor: Period = tenor
         self._ibor_index: IborIndex = ibor_index
         self._resets_per_coupon: int = resets_per_coupon
         self._fixed_rate: float | None = None
@@ -122,7 +122,7 @@ class MakeMultipleResetsSwap:
             self._termination_date = None
         else:
             self._termination_date = d
-            self._tenor = None
+            self._tenor = _ZERO_PERIOD
         return self
 
     def with_forward_start(self, fwd_start: Period) -> MakeMultipleResetsSwap:
@@ -208,7 +208,6 @@ class MakeMultipleResetsSwap:
         if self._termination_date is not None:
             end_date = self._termination_date
         else:
-            assert self._tenor is not None
             end_date = cal.advance_period(start_date, self._tenor, bdc)
 
         reset_tenor = self._ibor_index.tenor()

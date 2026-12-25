@@ -46,6 +46,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
 from pquantlib.math.solvers1d.newton import Newton
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -626,6 +627,7 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
         super().__init__(swaption_vol)
         self._model_of_yield_curve = model_of_yield_curve
         self._mean_reversion_quote = mean_reversion
+        observe(self, mean_reversion)
         # populated by initialize()
         self._coupon: CmsCoupon | None = None
         self._rate_curve: object = None
@@ -649,7 +651,9 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
         return self._mean_reversion_quote.value()
 
     def set_mean_reversion(self, mean_reversion: Quote) -> None:
+        stop_observing(self, self._mean_reversion_quote)
         self._mean_reversion_quote = mean_reversion
+        observe(self, mean_reversion)
         self.update()
 
     # --- abstract optionlet hook ---------------------------------------

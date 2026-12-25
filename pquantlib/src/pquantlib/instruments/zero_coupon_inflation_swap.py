@@ -1,6 +1,6 @@
 """ZeroCouponInflationSwap — single-payment inflation-indexed swap.
 
-# C++ parity: ql/instruments/zerocouponinflationswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/zerocouponinflationswap.{hpp,cpp} (v1.43).
 
 A ZCIIS exchanges two single cashflows at maturity:
 
@@ -11,11 +11,6 @@ A ZCIIS exchanges two single cashflows at maturity:
   the base-date observation.
 
 In this swap, ``Type`` (Payer / Receiver) refers to the *inflation* leg.
-
-Cashflow seam: the inflation leg cashflow is a scaffold
-``_ZeroInflationCashFlow`` built in the constructor. L7-C will land a
-production ``ZeroInflationCashFlow``; this scaffold preserves the
-discounted-NPV contract until then.
 """
 
 from __future__ import annotations
@@ -25,6 +20,7 @@ import math
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
+from pquantlib.cashflows.zero_inflation_cashflow import ZeroInflationCashFlow
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import (
     InterpolationType,
@@ -32,85 +28,14 @@ from pquantlib.indexes.inflation.cpi import (
 )
 from pquantlib.indexes.inflation.inflation_index import (
     ZeroInflationIndex,
-    inflation_period,
 )
-from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapType
+from pquantlib.math.ieee import divide, power
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
-
-
-class _ZeroInflationCashFlow(CashFlow):
-    """Single cashflow paying ``nominal * (I(T) / I(0) - 1)`` at maturity.
-
-    # C++ parity: ql/cashflows/zeroinflationcashflow.{hpp,cpp} (v1.42.1).
-
-    L7-D scaffold: replaced by L7-C's production ``ZeroInflationCashFlow``
-    at merge time. The contract is unchanged; tests can construct either.
-    """
-
-    def __init__(
-        self,
-        *,
-        nominal: float,
-        index: ZeroInflationIndex,
-        observation_interpolation: InterpolationType,
-        start_date: Date,
-        end_date: Date,
-        observation_lag: Period,
-        payment_date: Date,
-        growth_only: bool = True,
-    ) -> None:
-        super().__init__()
-        self._nominal: float = nominal
-        self._index: ZeroInflationIndex = index
-        self._observation_interpolation: InterpolationType = observation_interpolation
-        self._start_date: Date = start_date
-        self._end_date: Date = end_date
-        self._observation_lag: Period = observation_lag
-        self._payment_date: Date = payment_date
-        self._growth_only: bool = growth_only
-
-        # # C++ parity: base/obs dates are observation_lag earlier than
-        # # the contract start/end. The InterpolationType controls whether
-        # # the actual fixing date is the period-start or the linearly
-        # # interpolated date — for the AsIndex-→Flat default we bucket
-        # # to the period start.
-        self._base_date: Date = self._compute_observation_date(start_date)
-        self._fixing_date: Date = self._compute_observation_date(end_date)
-
-    def _compute_observation_date(self, contract_date: Date) -> Date:
-        obs = contract_date - self._observation_lag
-        if effective_interpolation_type(self._observation_interpolation) == InterpolationType.Linear:
-            # Linear: the fixing date IS the lagged date (no bucketing).
-            return obs
-        start, _ = inflation_period(obs, self._index.frequency())
-        return start
-
-    def base_date(self) -> Date:
-        return self._base_date
-
-    def fixing_date(self) -> Date:
-        return self._fixing_date
-
-    def date(self) -> Date:
-        return self._payment_date
-
-    def notional(self) -> float:
-        return self._nominal
-
-    def amount(self) -> float:
-        # # C++ parity: ZeroInflationCashFlow::amount() reads
-        # # I_T = index.fixing(fixingDate), I_0 = index.fixing(baseDate),
-        # # and returns N * ((I_T / I_0 - 1) if growthOnly else I_T / I_0).
-        i_t = self._index.fixing(self._fixing_date)
-        i_0 = self._index.fixing(self._base_date)
-        ratio = i_t / i_0
-        if self._growth_only:
-            return self._nominal * (ratio - 1.0)
-        return self._nominal * ratio
 
 
 class ZeroCouponInflationSwapArguments(PricingEngineArguments):
@@ -176,21 +101,19 @@ class ZeroCouponInflationSwap(Swap):
             inf_convention if inf_convention is not None else fix_convention
         )
 
-        # # C++ consistency check: when effective interpolation is Linear,
-        # # the lag minus the index period must be at least the index lag;
-        # # otherwise, just lag >= index availability lag.
+        availability_lag = index.availability_lag()
         if effective_interpolation_type(observation_interpolation) == InterpolationType.Linear:
-            # period subtraction not yet supported; conservative check.
+            index_period = Period.from_frequency(index.frequency())
             qassert.require(
-                index.availability_lag().length <= observation_lag.length,
-                "interpolated ZCIIS observation lag is shorter than index availability "
-                f"lag (obsLag={observation_lag}, availabilityLag={index.availability_lag()})",
+                observation_lag - index_period >= availability_lag,
+                f"inconsistency between swap observation lag {observation_lag}, interpolated index period "
+                f"{index_period} and index availability {availability_lag}: need (obsLag-index period) >= availLag",
             )
         else:
             qassert.require(
-                index.availability_lag().length <= observation_lag.length,
-                "index tries to observe inflation fixings that do not yet exist: "
-                f"availability lag {index.availability_lag()} > obs lag {observation_lag}",
+                availability_lag <= observation_lag,
+                "index tries to observe inflation fixings that do not yet exist:  availability lag "
+                f"{availability_lag} versus obs lag = {observation_lag}",
             )
 
         inf_pay_date = self._inf_calendar.adjust(maturity, self._inf_convention)
@@ -198,14 +121,14 @@ class ZeroCouponInflationSwap(Swap):
 
         # # C++ parity: the inflation leg is a single ZeroInflationCashFlow
         # # with growthOnly=true (swaps exchange growth, not notionals).
-        inflation_cf = _ZeroInflationCashFlow(
-            nominal=nominal,
-            index=index,
-            observation_interpolation=observation_interpolation,
-            start_date=start_date,
-            end_date=maturity,
-            observation_lag=observation_lag,
-            payment_date=inf_pay_date,
+        inflation_cf = ZeroInflationCashFlow(
+            nominal,
+            index,
+            observation_interpolation,
+            start_date,
+            maturity,
+            observation_lag,
+            inf_pay_date,
             growth_only=True,
         )
         self._base_date: Date = inflation_cf.base_date()
@@ -214,7 +137,7 @@ class ZeroCouponInflationSwap(Swap):
         # # Fixed leg: a SimpleCashFlow paying N * ((1+K)^T - 1) at the
         # # fixed-leg payment date.
         t = day_counter.year_fraction(start_date, maturity)
-        fixed_amount = nominal * (math.pow(1.0 + fixed_rate, t) - 1.0)
+        fixed_amount = nominal * (power(1.0 + fixed_rate, t) - 1.0)
         fixed_cf = SimpleCashFlow(fixed_amount, fixed_pay_date)
 
         self._legs = [[fixed_cf], [inflation_cf]]
@@ -281,6 +204,23 @@ class ZeroCouponInflationSwap(Swap):
 
     # ---- results -----------------------------------------------------
 
+    def fixed_leg_bps(self) -> float:
+        """Change of the fixed leg's value for a basis point more in the fixed rate.
+
+        ``leg_bps(0)`` is zero: the fixed leg is a simple cash flow, whose amount compounds the rate.
+
+        # C++ parity: ``ZeroCouponInflationSwap::fixedLegBPS`` (zerocouponinflationswap.cpp:140-157).
+        """
+        self.calculate()
+        end_discount = self._end_discounts[0]
+        qassert.require(
+            end_discount is not None, "cannot calculate fixedLegBPS because end discount is not populated"
+        )
+        assert end_discount is not None
+        t = self._day_counter.year_fraction(self._start_date, self._maturity_date)
+        growth = power(1.0 + self._fixed_rate + BASIS_POINT, t) - power(1.0 + self._fixed_rate, t)
+        return self._payer[0] * end_discount * self._nominal * growth
+
     def fixed_leg_npv(self) -> float:
         self.calculate()
         qassert.require(self._leg_npv[0] is not None, "result not available")
@@ -297,16 +237,15 @@ class ZeroCouponInflationSwap(Swap):
         """``K`` such that NPV is zero for this instrument given current curves.
 
         # C++ parity: ``ZeroCouponInflationSwap::fairRate``
-        # (zerocouponinflationswap.cpp:118-138). Calls calculate() and then
-        # derives from the inflation cashflow's growth amount:
+        # (zerocouponinflationswap.cpp:118-138). Needs no pricing engine:
+        # it comes from the inflation cashflow's growth amount only,
         #   growth = inflation_cf.amount / nominal + 1.0
         #   fair_rate = growth^(1/T) - 1
         """
-        self.calculate()
         inflation_cf = self._legs[1][0]
         growth = inflation_cf.amount() / self._nominal + 1.0
         t = self._day_counter.year_fraction(self._start_date, self._maturity_date)
-        return math.pow(growth, 1.0 / t) - 1.0
+        return power(growth, divide(1.0, t)) - 1.0
 
 
 __all__ = [

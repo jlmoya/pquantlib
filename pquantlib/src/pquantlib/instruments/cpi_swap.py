@@ -1,32 +1,31 @@
 """CPISwap — zero-inflation-indexed-ratio-with-base vs floating+spread swap.
 
-# C++ parity: ql/instruments/cpiswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/cpiswap.{hpp,cpp} (v1.43).
 
 A CPISwap has two legs:
 
-* **CPI leg** — fixed-rate * CPI(i)/CPI(base) (paid in arrears via L7-C's
-  CPILeg builder; L7-D ports the swap shell only, taking a pre-built leg).
-* **Float leg** — floating + spread (an IborLeg).
+* **CPI leg** — ``fixed_rate * CPI(i) / CPI(base)`` coupons and the inflated notional, or
+  only its growth with ``subtract_inflation_nominal``.
+* **Float leg** — Ibor coupons plus a spread, and the notional or its difference to the
+  inflation notional.
 
-Both legs may have notional exchanges at the end depending on
-``subtract_inflation_nominal``. ``Type`` (Payer/Receiver) refers to the
-*floating* leg.
-
-L7-C will provide the CPILeg builder. Until then, callers pass in a
-pre-built CPI leg of CashFlows that satisfy the leg-level NPV contract.
+``Type`` (Payer/Receiver) refers to the *floating* leg.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.cashflows.cpi_coupon import CPILeg
+from pquantlib.cashflows.ibor_coupon import IborLeg
+from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
 from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.pricingengines.pricing_engine import PricingEngineResults
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.period import Period
@@ -37,11 +36,6 @@ class CPISwap(Swap):
     """Zero-inflation-indexed swap (fixed*CPI/base) vs floating+spread.
 
     # C++ parity: ``CPISwap`` (cpiswap.{hpp,cpp}).
-
-    L7-D port: the constructor takes pre-built CPI + float legs as
-    Sequences of CashFlows. The C++ class builds them inline using
-    CPILeg + IborLeg; L7-C will land that ergonomic API in a follow-up,
-    matching the C++ signature.
     """
 
     def __init__(
@@ -67,9 +61,6 @@ class CPISwap(Swap):
         fixed_index: ZeroInflationIndex,
         observation_interpolation: InterpolationType = InterpolationType.Flat,
         inflation_nominal: float | None = None,
-        # Pre-built legs (until L7-C lands CPILeg / IborLeg builders for inflation)
-        cpi_leg: Sequence[CashFlow] | None = None,
-        float_leg: Sequence[CashFlow] | None = None,
     ) -> None:
         # # C++ parity: CPISwap::CPISwap (cpiswap.cpp:37-130).
         super().__init__(n_legs=2)
@@ -94,18 +85,45 @@ class CPISwap(Swap):
             inflation_nominal if inflation_nominal is not None else nominal
         )
 
-        qassert.require(len(fixed_schedule) > 0, "empty fixed schedule")
         qassert.require(len(float_schedule) > 0, "empty float schedule")
+        qassert.require(len(fixed_schedule) > 0, "empty fixed schedule")
 
-        # L7-C will replace the leg-builder seam with CPILeg + IborLeg
-        # constructions matching cpiswap.cpp:72-108. Until then we accept
-        # pre-built legs.
-        if cpi_leg is None or float_leg is None:
-            qassert.fail(
-                "L7-D CPISwap requires pre-built cpi_leg + float_leg; the L7-C "
-                "CPILeg / IborLeg builders for inflation are not yet wired."
+        floating_leg: list[CashFlow] = []
+        if len(float_schedule) > 1:
+            floating_leg = (
+                IborLeg(float_schedule, float_index)
+                .with_notionals(nominal)
+                .with_spreads(spread)
+                .with_payment_day_counter(float_day_count)
+                .with_payment_adjustment(float_payment_roll)
+                .with_fixing_days(fixing_days)
+                .build()
             )
-        self._legs = [list(cpi_leg), list(float_leg)]
+
+        if (
+            len(float_schedule) == 1
+            or not subtract_inflation_nominal
+            or math.fabs(nominal - self._inflation_nominal) > 0.00001
+        ):
+            if len(float_schedule) == 1:  # no coupons
+                pay_notional = float_schedule.calendar.adjust(float_schedule.date(0), float_payment_roll)
+            else:
+                pay_notional = floating_leg[-1].date()
+            float_amount = nominal - self._inflation_nominal if subtract_inflation_nominal else nominal
+            floating_leg.append(SimpleCashFlow(float_amount, pay_notional))
+
+        # a CPILeg knows about zero legs and the inflation notional
+        cpi_leg = (
+            CPILeg(fixed_schedule, fixed_index, base_cpi, observation_lag)
+            .with_notionals(self._inflation_nominal)
+            .with_fixed_rates(fixed_rate)
+            .with_payment_day_counter(fixed_day_count)
+            .with_payment_adjustment(fixed_payment_roll)
+            .with_observation_interpolation(observation_interpolation)
+            .with_subtract_inflation_nominal(subtract_inflation_nominal)
+            .build()
+        )
+        self._legs = [cpi_leg, floating_leg]
         # # C++ parity: payer multipliers (cpiswap.cpp:123-129). Note the
         # # inversion vs ZCIIS — here Payer means *floating leg* is paid.
         if type_ == SwapType.Payer:
@@ -117,6 +135,9 @@ class CPISwap(Swap):
             cf.register_with(self)
         for cf in self._legs[1]:
             cf.register_with(self)
+
+        self._fair_rate: float | None = None
+        self._fair_spread: float | None = None
 
     # ---- inspectors --------------------------------------------------
 
@@ -198,26 +219,35 @@ class CPISwap(Swap):
         return self._leg_npv[1]
 
     def fair_rate(self) -> float:
-        """Fair fixed rate. # C++ parity: CPISwap::fairRate (cpiswap.cpp:145-149)."""
+        """# C++ parity: ``CPISwap::fairRate``."""
         self.calculate()
-        leg_bps = self._leg_bps[0]
-        qassert.require(
-            leg_bps is not None and not math.isclose(leg_bps, 0.0, abs_tol=1e-30),
-            "fair rate not available",
-        )
-        assert leg_bps is not None
-        return self._fixed_rate - self.npv() / (leg_bps / 1e-4)
+        qassert.require(self._fair_rate is not None, "result not available")
+        assert self._fair_rate is not None
+        return self._fair_rate
 
     def fair_spread(self) -> float:
-        """Fair floating spread. # C++ parity: CPISwap::fairSpread (cpiswap.cpp:151-155)."""
+        """# C++ parity: ``CPISwap::fairSpread``."""
         self.calculate()
-        leg_bps = self._leg_bps[1]
-        qassert.require(
-            leg_bps is not None and not math.isclose(leg_bps, 0.0, abs_tol=1e-30),
-            "fair spread not available",
-        )
-        assert leg_bps is not None
-        return self._spread - self.npv() / (leg_bps / 1e-4)
+        qassert.require(self._fair_spread is not None, "result not available")
+        assert self._fair_spread is not None
+        return self._fair_spread
+
+    # ---- Instrument interface ----------------------------------------
+
+    def setup_expired(self) -> None:
+        """# C++ parity: ``CPISwap::setupExpired``."""
+        super().setup_expired()
+        self._fair_rate = None
+        self._fair_spread = None
+
+    def fetch_results(self, results: PricingEngineResults) -> None:
+        """No engine gives the fair rate or spread itself: they come from the results of the legs.
+
+        # C++ parity: ``CPISwap::fetchResults``.
+        """
+        super().fetch_results(results)
+        self._fair_rate = self._fair_value(self._fixed_rate, 0)
+        self._fair_spread = self._fair_value(self._spread, 1)
 
 
 __all__ = ["CPISwap"]

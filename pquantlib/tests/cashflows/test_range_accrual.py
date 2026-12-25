@@ -35,6 +35,7 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
@@ -269,6 +270,12 @@ def _leg_unadjusted(index: Euribor, payment_adjustment: BusinessDayConvention) -
 
 
 # --- fixtures -------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = EVAL_DATE
 
 
 @pytest.fixture(scope="module")

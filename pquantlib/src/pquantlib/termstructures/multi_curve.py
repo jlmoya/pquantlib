@@ -194,38 +194,27 @@ class MultiCurve:
         self,
         internal_link: InternalCurveLink | None,
         curve: Any,
-        contributor: MultiCurveBootstrapContributor | None = None,
     ) -> Any:
         """Register a globally bootstrapped member of the cycle.
 
         # C++ parity: ``MultiCurve::addBootstrappedCurve``, multicurve.cpp:32-43.
 
-        C++ recovers the contributor with
-        ``dynamic_pointer_cast<MultiCurveBootstrapProvider>(curve)``,
-        because in C++ the bootstrap is a MEMBER of the curve. pquantlib's
-        ``PiecewiseYieldCurve`` hard-codes ``IterativeBootstrap`` as its
-        bootstrap (piecewise_yield_curve.py:30-33 documents the carve-out),
-        so a ``GlobalBootstrap`` is driven alongside the curve rather than
-        from inside it; pass it as ``contributor`` when the curve is not
-        itself a :class:`MultiCurveBootstrapProvider`.
-
         ``internal_link`` may be ``None`` when nothing in the cycle had to
         reference this curve before it existed — a case C++ cannot have,
         since there the handle is how the curve is referenced at all.
         """
-        if contributor is None:
-            qassert.require(
-                isinstance(curve, MultiCurveBootstrapProvider),
-                "curve must be a MultiCurveBootstrapProvider",
-            )
-            provider: MultiCurveBootstrapProvider = curve
-            found = provider.multi_curve_bootstrap_contributor()
-            qassert.require(
-                found is not None,
-                "curve does not provide a valid multi curve bootstrap contributor",
-            )
-            assert found is not None
-            contributor = found
+        self._require_empty(internal_link)
+        qassert.require(
+            isinstance(curve, MultiCurveBootstrapProvider),
+            "curve must be a MultiCurveBootstrapProvider",
+        )
+        provider: MultiCurveBootstrapProvider = curve
+        contributor = provider.multi_curve_bootstrap_contributor()
+        qassert.require(
+            contributor is not None,
+            "curve does not provide a valid multi curve bootstrap contributor",
+        )
+        assert contributor is not None
         # C++ parity: multicurve.cpp:41.
         self._multi_curve_bootstrap.add(contributor)
         return self._add_curve(internal_link, curve)
@@ -241,20 +230,23 @@ class MultiCurve:
         # update so that the bootstrapped members see it up to date
         # (globalbootstrap.cpp:74-75).
         """
+        self._require_empty(internal_link)
         qassert.require(curve is not None, "curve must not be null")
         # C++ parity: multicurve.cpp:51.
         self._multi_curve_bootstrap.add_observer(curve)
         return self._add_curve(internal_link, curve)
 
+    @staticmethod
+    def _require_empty(internal_link: InternalCurveLink | None) -> None:
+        """C++ parity: multicurve.cpp:35 / :48."""
+        qassert.require(
+            internal_link is None or internal_link.empty(),
+            "internal handle must be empty; was the curve added already?",
+        )
+
     def _add_curve(self, internal_link: InternalCurveLink | None, curve: Any) -> Any:
         """C++ parity: ``MultiCurve::addCurve``, multicurve.cpp:55-71."""
         if internal_link is not None:
-            # C++ parity: multicurve.cpp:35 / :48 — an already-linked handle
-            # means the curve was added twice.
-            qassert.require(
-                internal_link.empty(),
-                "internal handle must be empty; was the curve added already?",
-            )
             internal_link.link_to(curve)
 
         # C++ parity: multicurve.cpp:68 — ``registerWithObservables(curve)``,
@@ -291,14 +283,11 @@ class MultiCurve:
 
         # C++ parity: ``MultiCurve::update``, multicurve.cpp:73-76.
 
-        C++ terminates because each member is a ``LazyObject`` whose
-        ``update()`` only re-notifies when it was previously calculated, so
-        the second lap round the cycle is silent. pquantlib's
-        ``TermStructure.update`` notifies unconditionally
-        (term_structure.py:143-153), so the same "notify each member once"
-        semantics need an explicit latch here.
+        C++ observes what the members observe and not the members, so it does
+        not hear from them: neither here nor when the solve refreshes one that
+        is not bootstrapped. Here it does, and has to ignore them.
         """
-        if self._updating:
+        if self._updating or self._multi_curve_bootstrap.is_running():
             return
         self._updating = True
         try:

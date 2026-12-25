@@ -30,6 +30,7 @@ from pquantlib.instruments.cap_floor import (
     Collar,
     Floor,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -46,6 +47,12 @@ from pquantlib.time.time_unit import TimeUnit
 _REF_PATH = (
     Path(__file__).resolve().parents[3] / "migration-harness/references/cluster/l4e.json"
 )
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
 
 
 @pytest.fixture(scope="module")

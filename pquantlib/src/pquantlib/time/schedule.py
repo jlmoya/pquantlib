@@ -18,11 +18,8 @@ Python design notes:
   ``tuple``).
 - The rule-based path uses ``Schedule.from_rule(...)`` classmethod to
   avoid the C++ ctor-overload-by-positional-args ambiguity.
-- The Settings.evaluation_date fallback in the C++ backward-rule path
-  is supported: passing a null/default ``effective_date`` with rule
-  ``DateGeneration.Backward`` falls back to
-  ``ObservableSettings().evaluation_date_or_today()``. Mirrors C++
-  ``Schedule(...)`` line ~95 in schedule.cpp.
+- A null ``effective_date`` is allowed for the backward rule without a first
+  date; the start is then derived from the evaluation date, as in C++.
 """
 
 from __future__ import annotations
@@ -152,17 +149,21 @@ class Schedule:
     ) -> Schedule:
         """Mirrors C++ rule-based ``Schedule(eff, term, tenor, cal, conv, ...)``."""
         qassert.require(termination_date != Date(), "null termination date")
-        if effective_date == Date():
-            # C++ parity: when the effective date is null in the
-            # backward-rule branch, fall back to the global evaluation
-            # date (today by default). Other rules still require an
-            # explicit effective date.
-            qassert.require(
-                rule == DateGeneration.Backward,
-                "null effective date (only Backward rule supports the "
-                "Settings.evaluation_date fallback; pass an explicit effective_date)",
-            )
-            effective_date = ObservableSettings().evaluation_date_or_today()
+        # The effective date of e.g. a seasoned bond is not really necessary: a whole number of
+        # years before the last regular date is a decent placeholder.
+        if (
+            effective_date == Date()
+            and first_date == Date()
+            and rule == DateGeneration.Backward
+        ):
+            evaluation_date = ObservableSettings().evaluation_date_or_today()
+            qassert.require(evaluation_date < termination_date, "null effective date")
+            end = next_to_last_date if next_to_last_date != Date() else termination_date
+            # C++ divides integers, which truncates towards zero.
+            years = int((end - evaluation_date) / 366) + 1
+            effective_date = end - Period(years, TimeUnit.Years)
+        else:
+            qassert.require(effective_date != Date(), "null effective date")
         qassert.require(
             effective_date < termination_date,
             f"effective date ({effective_date}) later than or equal to termination date ({termination_date})",
@@ -186,7 +187,8 @@ class Schedule:
         dates: list[Date] = []
         is_regular: list[bool] = []
         null_cal = NullCalendar()
-        seed = effective_date  # default seed; overwritten below where relevant
+        # The Zero rule leaves the seed null, so C++ refuses it together with end of month.
+        seed = Date()
 
         if rule == DateGeneration.Zero:
             dates.extend([effective_date, termination_date])

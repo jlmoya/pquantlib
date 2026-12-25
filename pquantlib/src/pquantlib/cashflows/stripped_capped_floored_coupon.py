@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.capped_floored_coupon import CappedFlooredCoupon
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+from pquantlib.patterns.observer import observe
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -51,6 +52,7 @@ class StrippedCappedFlooredCoupon(FloatingRateCoupon):
             underlying.is_in_arrears(),
         )
         self._underlying: CappedFlooredCoupon = underlying
+        observe(self, underlying)
 
     # --- inspectors ----------------------------------------------------
 

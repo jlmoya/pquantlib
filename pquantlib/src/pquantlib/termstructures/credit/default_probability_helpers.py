@@ -96,13 +96,13 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         self._swap: CreditDefaultSwap | None = None
         self._swap_is_stale: bool = False
 
-        self._initialize_dates()
+        self._initialize_dates_at_construction()
         discount_curve.register_with(self)
 
     def _initialize_dates(self) -> None:
         """C++ parity: defaultprobabilityhelpers.cpp:75-108."""
-        self._evaluation_date: Date = ObservableSettings().evaluation_date_or_today()
-        self._protection_start: Date = self._evaluation_date + self._settlement_days
+        self._trade_date: Date = self._today()
+        self._protection_start: Date = self._trade_date + self._settlement_days
 
         explicit_start = self._explicit_start_date
         has_start = explicit_start is not None and explicit_start != Date()
@@ -116,7 +116,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         if self._rule in (DateGeneration.CDS2015, DateGeneration.CDS, DateGeneration.OldCDS):
             ref_date = (
                 explicit_start if has_start and explicit_start is not None
-                else self._evaluation_date
+                else self._trade_date
             )
             end_date = cds_maturity(ref_date, self._tenor, self._rule)
         else:
@@ -216,7 +216,7 @@ class SpreadCdsHelper(CdsHelper):
             ProtectionSide.Buyer, 100.0, 0.01, self._schedule, self._payment_convention,
             self._day_counter, self._settles_accrual, self._pays_at_default_time,
             self._protection_start, None, self._last_period_day_counter, self._rebates_accrual,
-            self._evaluation_date,
+            self._trade_date,
         )
 
 
@@ -260,7 +260,7 @@ class UpfrontCdsHelper(CdsHelper):
     def _initialize_dates(self) -> None:
         super()._initialize_dates()
         self._upfront_date: Date = self._calendar.advance(
-            self._evaluation_date, self._upfront_settlement_days, TimeUnit.Days,
+            self._trade_date, self._upfront_settlement_days, TimeUnit.Days,
             self._payment_convention,
         )
 
@@ -279,7 +279,7 @@ class UpfrontCdsHelper(CdsHelper):
             ProtectionSide.Buyer, 100.0, 0.01, self._running_spread, self._schedule,
             self._payment_convention, self._day_counter, self._settles_accrual,
             self._pays_at_default_time, self._protection_start, self._upfront_date, None,
-            self._last_period_day_counter, self._rebates_accrual, self._evaluation_date,
+            self._last_period_day_counter, self._rebates_accrual, self._trade_date,
         )
 
 

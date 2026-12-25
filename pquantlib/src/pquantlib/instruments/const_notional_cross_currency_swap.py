@@ -34,7 +34,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from pquantlib import qassert
-from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.currencies.currency import Currency
 from pquantlib.instruments.swap import (
@@ -302,51 +301,6 @@ class ConstNotionalCrossCurrencySwap(Swap):
 
         final_date = calendar.advance(maturity_date, payment_lag, TimeUnit.Days, leg_bdc)
         leg.append(SimpleCashFlow(nominal, final_date))
-
-    @staticmethod
-    def reject_unsupported_overnight_modifiers(
-        side: str,
-        *,
-        compound_spread: bool,
-        lookback_days: int | None,
-        observation_shift: bool,
-        lockout_days: int,
-        averaging_method: RateAveraging,
-        telescopic_value_dates: bool,
-    ) -> None:
-        """Raise unless every overnight modifier sits at its C++ default.
-
-        No C++ counterpart — this is a port guard shared by the derived swaps.
-        C++ forwards ``compoundSpreadDaily`` / ``lookbackDays`` /
-        ``observationShift`` / ``lockoutDays`` / ``averagingMethod`` /
-        ``telescopicValueDates`` to ``OvernightLeg``; PQuantLib's
-        ``OvernightIndexedCoupon`` implements none of them — it compounds the
-        plain daily fixing series and applies gearing/spread once, at coupon
-        level. Pricing a leg as though the flag were off would silently answer
-        a different question than the caller asked, so the unsupported
-        combination is rejected outright.
-        """
-        unsupported: list[str] = []
-        if compound_spread:
-            unsupported.append(f"{side}_compound_spread=True")
-        if lookback_days is not None:
-            unsupported.append(f"{side}_lookback_days={lookback_days}")
-        if observation_shift:
-            unsupported.append(f"{side}_observation_shift=True")
-        if lockout_days != 0:
-            unsupported.append(f"{side}_lockout_days={lockout_days}")
-        if averaging_method != RateAveraging.Compound:
-            unsupported.append(f"{side}_averaging_method={averaging_method.name}")
-        if telescopic_value_dates:
-            unsupported.append("telescopic_value_dates=True")
-        if unsupported:
-            raise NotImplementedError(
-                "PQuantLib's OvernightIndexedCoupon does not implement "
-                + ", ".join(unsupported)
-                + "; it compounds the plain daily fixing series and applies "
-                "gearing/spread at coupon level. Leave these at their C++ "
-                "defaults, or extend OvernightIndexedCoupon first."
-            )
 
 
 __all__ = [

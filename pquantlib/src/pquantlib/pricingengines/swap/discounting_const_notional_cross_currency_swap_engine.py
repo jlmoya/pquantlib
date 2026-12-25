@@ -33,6 +33,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.currencies.currency import Currency
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.const_notional_cross_currency_swap import (
     ConstNotionalCrossCurrencySwapEngine,
 )
@@ -40,6 +41,7 @@ from pquantlib.instruments.swap import leg_maturity_date, leg_start_date
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import ordinal
 
 
 class DiscountingConstNotionalCrossCurrencySwapEngine(
@@ -244,8 +246,7 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
                     else None
                 )
             except Exception as e:
-                msg = f"leg #{leg_no + 1}: {e}"
-                raise type(e)(msg) from e
+                raise LibraryException(f"{ordinal(leg_no + 1)} leg: {e}") from e
 
             total_npv += results.leg_npv[leg_no]
 

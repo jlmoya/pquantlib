@@ -1,0 +1,5 @@
+{
+  "empty_leg": {"npv": 4.8034207646410252, "leg_0": [-0, -0, "result not available", "result not available"], "leg_1": [4.8034207646410252, 0, 0.96068415292820508, 0.96068415292820508]},
+  "failing_leg": "2nd leg: Missing Euribor6M Actual/360 fixing for December 14th, 2023",
+  "flow_today": {"left_out": 6.7247890704974358, "included": 1.7247890704974358}
+}

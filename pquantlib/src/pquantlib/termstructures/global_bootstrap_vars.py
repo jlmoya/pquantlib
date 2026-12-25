@@ -65,13 +65,13 @@ class SimpleQuoteVariables(AdditionalBootstrapVariables):
         self,
         quotes: Sequence[SimpleQuote],
         initial_guesses: Sequence[float] | None = None,
-        lower_bounds: Sequence[float] | None = None,
+        lower_bounds: Sequence[float | None] | None = None,
     ) -> None:
         self._quotes: list[SimpleQuote] = list(quotes)
         self._initial_guesses: list[float] = (
             list(initial_guesses) if initial_guesses is not None else []
         )
-        self._lower_bounds: list[float] = (
+        self._lower_bounds: list[float | None] = (
             list(lower_bounds) if lower_bounds is not None else []
         )
         # C++ parity: globalbootstrapvars.cpp:15-16.
@@ -138,7 +138,7 @@ class SimpleQuoteVariables(AdditionalBootstrapVariables):
         """C++ ``initialGuesses_`` (globalbootstrapvars.hpp:27)."""
         return list(self._initial_guesses)
 
-    def lower_bounds(self) -> list[float]:
+    def lower_bounds(self) -> list[float | None]:
         """C++ ``lowerBounds_`` (globalbootstrapvars.hpp:27)."""
         return list(self._lower_bounds)
 

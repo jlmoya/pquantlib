@@ -42,7 +42,8 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.bond import Bond
-from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapArguments, SwapResults
+from pquantlib.math.ieee import divide
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
@@ -51,8 +52,6 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.schedule import Schedule
-
-_BASIS_POINT = 1.0e-4
 
 
 class AssetSwapArguments(SwapArguments):
@@ -347,7 +346,7 @@ class AssetSwap(Swap):
             return self._fair_spread
         if len(self._leg_bps) > 1 and self._leg_bps[1] is not None:
             assert self._npv is not None
-            self._fair_spread = self._spread - self._npv / self._leg_bps[1] * _BASIS_POINT
+            self._fair_spread = self._spread - divide(self._npv, self._leg_bps[1]) * BASIS_POINT
             return self._fair_spread
         qassert.fail("fair spread not available")
 
@@ -389,9 +388,9 @@ class AssetSwap(Swap):
             assert self._npv is not None
             assert self._npv_date_discount is not None
             float_payer = self._payer[1]
-            self._fair_clean_price = self._bond_clean_price - (
-                float_payer * self._npv * self._npv_date_discount / start_discount
-            ) / (notional / 100.0)
+            self._fair_clean_price = self._bond_clean_price - divide(
+                divide(float_payer * self._npv * self._npv_date_discount, start_discount), notional / 100.0
+            )
         else:
             accrued_amount = self._bond.accrued_amount(self._upfront_date)
             dirty_price = self._bond_clean_price + accrued_amount
@@ -399,7 +398,7 @@ class AssetSwap(Swap):
             float_leg_npv = self._leg_npv[1]
             assert bond_leg_npv is not None
             assert float_leg_npv is not None
-            fair_dirty_price = -bond_leg_npv / float_leg_npv * dirty_price
+            fair_dirty_price = divide(-bond_leg_npv, float_leg_npv) * dirty_price
             self._fair_clean_price = fair_dirty_price - accrued_amount
         return self._fair_clean_price
 
@@ -418,9 +417,9 @@ class AssetSwap(Swap):
         assert self._npv_date_discount is not None
         notional = self._bond.notional(self._upfront_date)
         bond_payer = self._payer[0]
-        self._fair_non_par_repayment = self._non_par_repayment - (
-            bond_payer * self._npv * self._npv_date_discount / end_discount
-        ) / (notional / 100.0)
+        self._fair_non_par_repayment = self._non_par_repayment - divide(
+            divide(bond_payer * self._npv * self._npv_date_discount, end_discount), notional / 100.0
+        )
         return self._fair_non_par_repayment
 
     # --- engine plumbing -----------------------------------------------

@@ -38,11 +38,6 @@ Following the house convention for nested C++ types (cf. ``RateAveraging``,
 #   objects directly (project-wide convention — see ``CmsCouponPricer``); an
 #   *empty* handle is spelled ``None``. Dereferencing an empty handle raises in
 #   C++, and ``None`` raises a ``LibraryException`` here, at the same points.
-# - ``OvernightIndexedSwapIndex``: C++ ``initialize`` dynamic_casts the swap
-#   index to ``OvernightIndexedSwapIndex`` to pick up its own
-#   ``underlyingSwap``. PQuantLib has no ``OvernightIndexedSwapIndex`` yet, so
-#   the branch is unreachable and only ``SwapIndex.underlying_swap`` is called
-#   — which is exactly what the C++ else-branch does.
 #
 # KNOWN UPSTREAM DEFECTS, REPRODUCED DELIBERATELY (see ``_optionlet_price``
 # and ``_strike_from_price``): in v1.43 the ``PriceThreshold`` strategy is
@@ -65,6 +60,7 @@ from pquantlib.math.integrals.integrator import Integrator
 from pquantlib.math.integrals.kronrod import GaussKronrodNonAdaptive
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
@@ -284,10 +280,8 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
                 _DEFAULT_INTEGRATOR_REL_ACCURACY,
             )
         )
-        if self._mean_reversion is not None:
-            self._mean_reversion.register_with(self)
-        if self._coupon_discount_curve is not None:
-            self._coupon_discount_curve.register_with(self)  # type: ignore[attr-defined]
+        # C++ does not observe this mean reversion, only one given to setMeanReversion.
+        observe(self, coupon_discount_curve)
 
         # --- state filled by initialize() ---
         self._a: float = 0.0
@@ -333,10 +327,9 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
 
     def set_mean_reversion(self, mean_reversion: Quote) -> None:
         """# C++ parity: lineartsrpricer.hpp:172-177."""
-        if self._mean_reversion is not None:
-            self._mean_reversion.unregister_with(self)
+        stop_observing(self, self._mean_reversion)
         self._mean_reversion = mean_reversion
-        self._mean_reversion.register_with(self)
+        observe(self, mean_reversion)
         self.update()
 
     def _require_mean_reversion(self) -> Quote:
@@ -437,9 +430,8 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
 
         if self._fixing_date > today:
             self._swap_tenor = swap_index.tenor()
-            # # C++ parity divergence: C++ additionally dynamic_casts the index
-            # # to OvernightIndexedSwapIndex; PQuantLib has no such class, so
-            # # only the plain SwapIndex branch exists.
+            # An overnight index answers with its overnight swap; C++ has to
+            # cast for that, because underlyingSwap is not virtual.
             swap = swap_index.underlying_swap(self._fixing_date)
             self._swap_rate_value = swap.fair_rate()
             self._annuity = 1.0e4 * abs(swap.fixed_leg_bps())

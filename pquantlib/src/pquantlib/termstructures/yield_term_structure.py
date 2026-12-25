@@ -14,9 +14,7 @@ core functionality:
    result by every active jump quote whose ``jumpTimes_[i] < t``.
 
 Subclasses implement ``_discount_impl(t)``. Three modes (delegated /
-fixed / moving) are inherited from ``TermStructure``; the moving mode
-remains deferred until Settings.evaluation_date is wired (see
-``pquantlib.termstructures.term_structure``).
+fixed / moving) are inherited from ``TermStructure``.
 
 Divergences from C++:
 
@@ -61,19 +59,27 @@ class YieldTermStructure(TermStructure):
         day_counter: DayCounter | None = None,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
+        settlement_days: int | None = None,
     ) -> None:
         # C++ uses Handle<Quote> for jumps; Python uses Quote directly
         # (Quote is itself Observable and equivalent to the Handle's
         # tracked underlying for these purposes).
-        super().__init__(reference_date=reference_date, calendar=calendar, day_counter=day_counter)
+        super().__init__(
+            reference_date=reference_date,
+            calendar=calendar,
+            day_counter=day_counter,
+            settlement_days=settlement_days,
+        )
         self._jumps: list[Quote] = list(jumps) if jumps else []
         self._jump_dates: list[Date] = list(jump_dates) if jump_dates else []
         self._jump_times: list[float] = [0.0] * len(self._jump_dates)
         self._n_jumps: int = len(self._jumps)
         self._latest_reference: Date | None = None
-        # Set up jumps if reference date is set. In delegated mode this
+        # Set up jumps if there is a reference date. In delegated mode this
         # happens at first call (via update()).
-        if reference_date is not None:
+        if settlement_days is not None:
+            self._set_jumps(super().reference_date())
+        elif reference_date is not None:
             self._set_jumps(reference_date)
         for q in self._jumps:
             q.register_with(self)

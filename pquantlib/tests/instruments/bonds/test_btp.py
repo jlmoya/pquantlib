@@ -262,12 +262,19 @@ def test_ccteu_start_date_is_not_dropped(market: Market, cpp: dict[str, Any]) ->
     assert len(bond.cashflows()) < cpp["ccteu"]["n_cashflows"]
 
 
-def test_ccteu_default_start_date_anchors_on_the_evaluation_date(
-    market: Market,
-) -> None:
-    """Omitting ``start_date`` must NOT silently reuse some other anchor."""
-    bond = _ccteu(market, start_date=None, issue_date=None)
-    assert bond.start_date().serial_number() == market.today.serial_number()
+def test_missing_start_date_follows_the_evaluation_date() -> None:
+    """The start is whole years before the maturity: the last one that is not after the evaluation date."""
+    cases = reference_reader.load("v143/inst/btpstart")["cases"]
+    assert len(cases) == 3
+    for case in cases:
+        ObservableSettings().evaluation_date = Date(case["evaluation_date"])
+        bonds: dict[str, Bond] = {
+            "ccteu": CCTEU(Date.from_ymd(15, Month.October, 2033), 0.0075),
+            "btp": BTP(Date.from_ymd(1, Month.August, 2033), 0.0435),
+        }
+        for name, bond in bonds.items():
+            assert bond.start_date().serial_number() == case[name]["start"], (case["evaluation_date"], name)
+            assert [cf.date().serial_number() for cf in bond.cashflows()] == case[name]["dates"]
 
 
 def test_ccteu_issue_date_is_not_dropped(market: Market, cpp: dict[str, Any]) -> None:

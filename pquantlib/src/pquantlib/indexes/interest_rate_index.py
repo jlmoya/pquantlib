@@ -1,6 +1,6 @@
 """InterestRateIndex — base for IBOR / swap / overnight indexes.
 
-# C++ parity: ql/indexes/interestrateindex.hpp + .cpp (v1.42.1)
+# C++ parity: ql/indexes/interestrateindex.hpp + .cpp (v1.43)
 
 Stores the common (familyName, tenor, fixingDays, currency, fixingCalendar,
 dayCounter) tuple and builds the index ``name`` deterministically as
@@ -22,6 +22,8 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.index import Index
+from pquantlib.indexes.index_manager import IndexManager
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period, short_period
@@ -70,6 +72,9 @@ class InterestRateIndex(Index):
             suffix = short_period(tenor)
         self._name: str = f"{family_name}{suffix} {day_counter.name()}"
 
+        ObservableSettings().register_with(self)
+        IndexManager().notifier(self._name).register_with(self)
+
     # --- Index interface -------------------------------------------------------
 
     def name(self) -> str:
@@ -82,23 +87,34 @@ class InterestRateIndex(Index):
         return self._fixing_calendar.is_business_day(fixing_date)
 
     def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
-        """C++ parity: InterestRateIndex::fixing in interestrateindex.cpp.
+        """The stored fixing of a past date, the forecast of a future one.
 
-        The C++ code threads ``Settings::instance().evaluationDate()`` and
-        ``enforcesTodaysHistoricFixings`` flag; PQuantLib doesn't yet expose
-        an observable Settings module, so we behave as if today == fixing_date
-        when ``forecast_todays_fixing`` is True (callers can opt in).
+        Today's fixing is the stored one if there is one, unless the caller wants the forecast or the settings
+        insist on the stored one.
+
+        # C++ parity: ``InterestRateIndex::fixing`` (interestrateindex.cpp:63-95).
         """
         qassert.require(
             self.is_valid_fixing_date(fixing_date),
             f"Fixing date {fixing_date} is not valid",
         )
-        # C++ parity: with no Settings module, we default to "always forecast"
-        # when caller asks for it. Past-fixing lookup is still available via
-        # explicit IndexManager use.
-        if self.has_historical_fixing(fixing_date) and not forecast_todays_fixing:
-            return self.past_fixing(fixing_date)
+        settings = ObservableSettings()
+        today = settings.evaluation_date_or_today()
+        if fixing_date > today or (fixing_date == today and forecast_todays_fixing):
+            return self.forecast_fixing(fixing_date)
+
+        stored = self._past_fixing_or_none(fixing_date)
+        if stored is not None:
+            return stored
+        qassert.require(
+            fixing_date == today and not settings.enforces_todays_historic_fixings,
+            f"Missing {self.name()} fixing for {fixing_date}",
+        )
         return self.forecast_fixing(fixing_date)
+
+    def _past_fixing_or_none(self, fixing_date: Date) -> float | None:
+        """``past_fixing``, with ``None`` for the null value C++ returns when there is none."""
+        return self.past_fixing(fixing_date) if self.has_historical_fixing(fixing_date) else None
 
     # --- inspectors ------------------------------------------------------------
 

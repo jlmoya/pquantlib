@@ -78,7 +78,7 @@ class MakeOIS:
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
         # C++ parity: makeois.cpp:32-40.
-        self._swap_tenor: Period | None = swap_tenor
+        self._swap_tenor: Period = swap_tenor
         self._overnight_index: OvernightIndex = overnight_index
         self._fixed_rate: float | None = fixed_rate
         self._forward_start: Period = forward_start
@@ -160,7 +160,7 @@ class MakeOIS:
             self._termination_date = None
         else:
             self._termination_date = termination_date
-            self._swap_tenor = None
+            self._swap_tenor = _ZERO_PERIOD
         return self
 
     def with_rule(self, rule: DateGeneration) -> MakeOIS:
@@ -347,7 +347,6 @@ class MakeOIS:
         """# C++ parity: makeois.cpp:96-102."""
         if self._termination_date is not None:
             return self._termination_date
-        assert self._swap_tenor is not None
         end_date = start_date + self._swap_tenor
         if (
             maturity_end_of_month

@@ -104,12 +104,14 @@ class ObservableSettings(Singleton, Observable):
 
     @evaluation_date.setter
     def evaluation_date(self, d: Date | None) -> None:
-        """Pin (or unpin, via ``None``) the global evaluation date.
+        """Pin (or unpin, via ``None`` or the null date) the global evaluation date.
 
         Notifies all registered observers — TermStructures in moving
         mode, RelativeDateBootstrapHelpers, floating SmileSections, etc.
         — so that their derived dates re-snap on next access.
         """
+        if d == Date():
+            d = None
         if d == self._evaluation_date:
             # No-op (mirrors C++ ObservableValue<Date> behavior: assign
             # and notify only on actual change).
@@ -162,9 +164,9 @@ class SavedSettings:
     #
     # Note the C++ constructor reads ``Settings::instance().evaluationDate()``
     # through ``DateProxy::operator Date()``, which RESOLVES an unset date to
-    # ``Date::todaysDate()``. Restoring therefore leaves the evaluation date
-    # anchored even if it was unset on entry — reproduced here deliberately via
-    # :meth:`ObservableSettings.evaluation_date_or_today`.
+    # ``Date::todaysDate()``. An evaluation date that was unset on entry and set
+    # inside is therefore anchored to today afterwards; one that was left alone
+    # stays unset, because the destructor compares resolved dates as well.
 
     Usage::
 
@@ -196,7 +198,7 @@ class SavedSettings:
         # no spurious observer notification is emitted — same guard as C++.
         """
         settings = ObservableSettings()
-        if settings.evaluation_date != self._evaluation_date:
+        if settings.evaluation_date_or_today() != self._evaluation_date:
             settings.evaluation_date = self._evaluation_date
         settings.include_reference_date_events = self._include_reference_date_events
         settings.include_todays_cash_flows = self._include_todays_cash_flows

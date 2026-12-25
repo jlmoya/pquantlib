@@ -19,6 +19,7 @@ from __future__ import annotations
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -59,6 +60,7 @@ class ProxyIbor(IborIndex):
         self._gearing: Quote = gearing
         self._ibor_index: IborIndex = ibor_index
         self._spread: Quote = spread
+        observe(self, ibor_index)
 
     def forecast_fixing(self, fixing_date: Date) -> float:
         """C++ parity: proxyibor.hpp lines 55-58 — gearing * proxy * spread."""

@@ -43,6 +43,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import CouponPricer
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.termstructures.extrapolator import Extrapolator
 from pquantlib.time.date import Date
 
@@ -93,6 +94,7 @@ class OvernightIndexedCouponPricer(CouponPricer):
         # ``Null<Real>`` until a caplet / floorlet has actually been priced.
         self._effective_caplet_volatility: float | None = None
         self._effective_floorlet_volatility: float | None = None
+        observe(self, caplet_volatility)
 
     def initialize(self, coupon: FloatingRateCoupon) -> None:
         """Bind the (overnight) coupon being priced.
@@ -130,7 +132,9 @@ class OvernightIndexedCouponPricer(CouponPricer):
 
         # C++ parity: ``setCapletVolatility`` (hpp:64-71).
         """
+        stop_observing(self, self._caplet_vol)
         self._caplet_vol = caplet_volatility
+        observe(self, caplet_volatility)
         self.update()
 
     def effective_volatility_input(self) -> bool:

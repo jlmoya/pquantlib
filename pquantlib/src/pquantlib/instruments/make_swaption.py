@@ -18,10 +18,8 @@ Two behaviours are load-bearing and easy to drop:
   underlying swap, priced on the index's discount curve when it has an
   exogenous one and on its forecast curve otherwise (makeswaption.cpp:78-107).
 
-Not ported: the ``OvernightIndexedSwapIndex`` branch (makeswaption.cpp:110-124),
-which builds the underlying with ``MakeOIS``. PQuantLib has no
-``OvernightIndexedSwapIndex`` class yet; when it lands, that branch belongs
-here.
+On an ``OvernightIndexedSwapIndex`` the underlying is an overnight swap. As in
+C++ it always compounds, whatever the averaging method of the index.
 """
 
 from __future__ import annotations
@@ -30,6 +28,8 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.indexes.overnight_indexed_swap_index import OvernightIndexedSwapIndex
+from pquantlib.instruments.make_ois import make_ois
 from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import (
@@ -45,6 +45,7 @@ from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.indexes.swap_index import SwapIndex
+    from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
     from pquantlib.pricingengines.pricing_engine import PricingEngine
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
@@ -204,22 +205,36 @@ class MakeSwaption:
             used_strike = self._strike
 
         bdc = index.fixed_leg_convention()
-        underlying = make_vanilla_swap(
-            index.tenor(),
-            index.ibor_index(),
-            used_strike,
-            effective_date=index.value_date(fixing_date),
-            fixed_leg_calendar=index.fixing_calendar(),
-            # C++ uses ``swapIndex_->dayCounter()``, which for a SwapIndex *is*
-            # the fixed-leg day counter it was constructed with.
-            fixed_leg_day_count=index.fixed_leg_day_counter(),
-            fixed_leg_tenor=index.fixed_leg_tenor(),
-            fixed_leg_convention=bdc,
-            fixed_leg_termination_convention=bdc,
-            swap_type=self._underlying_type,
-            nominal=self._nominal,
-            use_indexed_coupons=self._use_indexed_coupons,
-        )
+        underlying: FixedVsFloatingSwap
+        if isinstance(index, OvernightIndexedSwapIndex):
+            underlying = make_ois(
+                index.tenor(),
+                index.overnight_index(),
+                used_strike,
+                effective_date=index.value_date(fixing_date),
+                payment_calendar=index.fixing_calendar(),
+                fixed_leg_day_count=index.day_counter(),
+                payment_adjustment=bdc,
+                fixed_convention=bdc,
+                fixed_termination_convention=bdc,
+                swap_type=self._underlying_type,
+                nominal=self._nominal,
+            )
+        else:
+            underlying = make_vanilla_swap(
+                index.tenor(),
+                index.ibor_index(),
+                used_strike,
+                effective_date=index.value_date(fixing_date),
+                fixed_leg_calendar=index.fixing_calendar(),
+                fixed_leg_day_count=index.day_counter(),
+                fixed_leg_tenor=index.fixed_leg_tenor(),
+                fixed_leg_convention=bdc,
+                fixed_leg_termination_convention=bdc,
+                swap_type=self._underlying_type,
+                nominal=self._nominal,
+                use_indexed_coupons=self._use_indexed_coupons,
+            )
 
         swaption = Swaption(underlying, exercise, self._delivery, self._settlement_method)
         if self._engine is not None:

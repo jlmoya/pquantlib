@@ -126,6 +126,7 @@ def is_leap(year: int) -> bool:
     Preserves the Excel-compatible "1900 is leap" bug so serial numbers
     align with the C++ ``yearOffset`` table.
     """
+    qassert.require(1900 <= year <= 2200, "year outside valid range")
     if year == 1900:
         return True  # Excel 1900-is-leap bug, preserved for serial compatibility
     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)

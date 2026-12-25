@@ -6,10 +6,8 @@ Wraps an IborIndex (or constructs a no-fix one from explicit tenor /
 fixing days / calendar / convention / EOM / day_counter). The implied
 quote is simply ``iborIndex.fixing(fixingDate, forecast_todays_fixing=True)``.
 
-C++ ``RelativeDateRateHelper`` plumbing (auto-re-initialization on
-Settings::evaluationDate change) is deferred until Settings becomes
-observable in PQuantLib. For now the helper exposes a manual
-``initialize_dates(evaluation_date)`` so callers stay in control.
+The dates follow the evaluation date of the settings, unless a fixing date or an
+evaluation date is given.
 """
 
 from __future__ import annotations
@@ -19,7 +17,7 @@ from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -27,7 +25,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
 
-class DepositRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
+class DepositRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     """Deposit rate helper. Bootstraps a single discount-curve pillar from a deposit quote."""
 
     def __init__(
@@ -41,12 +39,12 @@ class DepositRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
         day_counter: DayCounter | None = None,
         ibor_index: IborIndex | None = None,
         evaluation_date: Date | None = None,
+        fixing_date: Date | None = None,
     ) -> None:
-        super().__init__(rate)
         # Two construction modes — mirror the C++ overload set:
         # - explicit (tenor / days / cal / conv / eom / dc), where we
         #   synthesize a "no-fix" IborIndex.
-        # - given IborIndex.
+        # - given IborIndex, with a fixing date or without.
         if ibor_index is None:
             qassert.require(
                 tenor is not None and fixing_days is not None and calendar is not None
@@ -61,16 +59,19 @@ class DepositRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
             assert convention is not None
             assert end_of_month is not None
             assert day_counter is not None
-            self._ibor_index = IborIndex(
+            index = IborIndex(
                 "no-fix", tenor, fixing_days, Currency(),
                 calendar, convention, end_of_month, day_counter,
             )
         else:
-            self._ibor_index = ibor_index
+            index = ibor_index.clone(None)
 
-        self._fixing_date: Date | None = None
-        if evaluation_date is not None:
-            self.initialize_dates(evaluation_date)
+        super().__init__(rate, fixing_date is None, evaluation_date)
+        self._ibor_index: IborIndex = index
+        self._index_on_curve: IborIndex = index
+        self._given_fixing_date: Date | None = fixing_date
+        self._fixing_date: Date
+        self._initialize_dates_at_construction()
 
     # --- BootstrapHelper interface --------------------------------------------
 
@@ -81,25 +82,25 @@ class DepositRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
         bypass historical-fixing lookup.
         """
         qassert.require(self._term_structure is not None, "term structure not set")
-        qassert.require(self._fixing_date is not None, "fixing date not initialized")
-        assert self._fixing_date is not None
-        return self._ibor_index.fixing(self._fixing_date, forecast_todays_fixing=True)
+        return self._index_on_curve.fixing(self._fixing_date, forecast_todays_fixing=True)
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
         """C++ does linkable-handle swap; PQuantLib just rebinds the index curve."""
         super().set_term_structure(ts)
-        self._ibor_index = self._ibor_index.clone(ts)
+        self._index_on_curve = self._ibor_index.clone(ts)
 
     # --- dates ----------------------------------------------------------------
 
-    def initialize_dates(self, evaluation_date: Date) -> None:
-        """Mirror C++ ``DepositRateHelper::initializeDates`` (relative-date path)."""
-        ref = self._ibor_index.fixing_calendar().adjust(
-            evaluation_date, BusinessDayConvention.Following,
-        )
-        earliest = self._ibor_index.value_date(ref)
-        self._fixing_date = self._ibor_index.fixing_date(earliest)
-        maturity = self._ibor_index.maturity_date(earliest)
+    def _initialize_dates(self) -> None:
+        """# C++ parity: ``DepositRateHelper::initializeDates`` (ratehelpers.cpp:224-240)."""
+        index = self._ibor_index
+        if self._given_fixing_date is None:
+            earliest = index.value_date(index.fixing_calendar().adjust(self._today()))
+            self._fixing_date = index.fixing_date(earliest)
+        else:
+            earliest = index.value_date(self._given_fixing_date)
+            self._fixing_date = self._given_fixing_date
+        maturity = index.maturity_date(earliest)
         self._earliest_date = earliest
         self._maturity_date = maturity
         self._latest_date = maturity

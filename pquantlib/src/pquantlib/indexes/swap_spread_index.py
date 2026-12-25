@@ -28,6 +28,7 @@ import math
 from pquantlib import qassert
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.time.date import Date
 
 
@@ -56,6 +57,9 @@ class SwapSpreadIndex(InterestRateIndex):
         self._swap_index2: SwapIndex = swap_index2
         self._gearing1: float = gearing1
         self._gearing2: float = gearing2
+
+        observe(self, swap_index1)
+        observe(self, swap_index2)
 
         # C++ builds a composite name with 4-decimal fixed gearings:
         #   "<idx1>(g1) + <idx2>(g2)"  (swapspreadindex.cpp lines 42-46).
@@ -135,6 +139,10 @@ class SwapSpreadIndex(InterestRateIndex):
         if math.isnan(f1) or math.isnan(f2):
             return math.nan
         return self._gearing1 * f1 + self._gearing2 * f2
+
+    def _past_fixing_or_none(self, fixing_date: Date) -> float | None:
+        fixing = self.past_fixing(fixing_date)
+        return None if math.isnan(fixing) else fixing
 
     def allows_native_fixings(self) -> bool:
         """C++ parity: spread indexes forbid native fixings."""

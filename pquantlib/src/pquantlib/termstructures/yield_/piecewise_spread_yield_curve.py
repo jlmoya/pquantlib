@@ -15,10 +15,6 @@ guesses, the brackets, the transforms — is inherited verbatim from
 which interpolated curve type sits underneath
 (``InterpolatedSpreadDiscountCurve`` instead of
 ``InterpolatedDiscountCurve``). See spreadbootstraptraits.hpp:13-22.
-
-# C++ parity divergence (inherited from :class:`PiecewiseYieldCurve`):
-   the C++ class is templated on the ``Bootstrap`` policy; the Python
-   port hard-codes ``IterativeBootstrap``.
 """
 
 from __future__ import annotations
@@ -30,7 +26,9 @@ import numpy as np
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
 from pquantlib.termstructures.yield_.interpolated_spread_discount_curve import (
     InterpolatedSpreadDiscountCurve,
 )
@@ -67,6 +65,8 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
             — log-linear in the spread means a piecewise-constant spread
             forward.
         accuracy: Brent inner tolerance. Default ``1e-12``.
+        bootstrap: a ``GlobalBootstrap`` for this curve; ``None`` means the
+            iterative one.
 
     Day counter, calendar and reference date are the base curve's, as in
     C++ (spreaddiscountcurve.hpp:117-137).
@@ -78,6 +78,8 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         instruments: Sequence[BootstrapHelper[Any]],
         interpolator: InterpolationFactory | None = None,
         accuracy: float = 1.0e-12,
+        *,
+        bootstrap: GlobalBootstrap | None = None,
     ) -> None:
         # C++ ``SpreadDiscountCurve`` = InterpolatedSpreadDiscountCurve<LogLinear>.
         if interpolator is None:
@@ -93,7 +95,9 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
             calendar=None,
             interpolator=interpolator,
             accuracy=accuracy,
+            bootstrap=bootstrap,
         )
+        observe(self, base_curve)
 
     # ---- inspectors forwarded to the base curve ---------------------------
     # C++ parity: spreaddiscountcurve.hpp:117-137 — the spread curve has no
