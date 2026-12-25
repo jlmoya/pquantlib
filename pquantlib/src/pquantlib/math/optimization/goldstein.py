@@ -24,8 +24,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from pquantlib.math.array import dot_product
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.optimization.line_search import LineSearch, dot_product
+from pquantlib.math.optimization.line_search import LineSearch
 
 if TYPE_CHECKING:
     from pquantlib.math.optimization.end_criteria import EndCriteria, Type

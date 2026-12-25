@@ -20,13 +20,14 @@ import numpy.typing as npt
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import dot_product
 from pquantlib.math.optimization.constraint import (
     BoundaryConstraint,
     NoConstraint,
     PositiveConstraint,
 )
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
-from pquantlib.math.optimization.line_search import LineSearch, dot_product
+from pquantlib.math.optimization.line_search import LineSearch
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.testing import reference_reader, tolerance
 

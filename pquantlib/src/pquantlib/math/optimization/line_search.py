@@ -41,26 +41,6 @@ if TYPE_CHECKING:
     from pquantlib.math.optimization.problem import Problem
 
 
-def dot_product(v1: npt.NDArray[np.float64], v2: npt.NDArray[np.float64]) -> float:
-    """Sequential inner product of two vectors.
-
-    # C++ parity: ``DotProduct`` in ql/math/array.hpp (v1.43), which is
-    # ``std::inner_product(v1.begin(), v1.end(), v2.begin(), Real(0.0))``
-    # — a strictly left-to-right accumulation.
-
-    This is deliberately NOT ``np.dot``. BLAS ``ddot`` sums with several
-    unrolled accumulators, so for anything past a handful of elements it
-    rounds differently from ``std::inner_product``. The line-search based
-    optimizers compare gradient norms against tolerances near machine
-    precision and publish their iterate trajectory, so the summation
-    order is observable.
-    """
-    total = 0.0
-    for i in range(v1.size):
-        total += float(v1[i]) * float(v2[i])
-    return total
-
-
 class LineSearch(ABC):
     """Base class for line searches.
 

@@ -41,10 +41,10 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math.array import dot_product
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.optimization.armijo import ArmijoLineSearch
 from pquantlib.math.optimization.end_criteria import Type
-from pquantlib.math.optimization.line_search import dot_product
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 
 if TYPE_CHECKING:

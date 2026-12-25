@@ -32,10 +32,10 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math.array import dot_product
 from pquantlib.math.optimization.conjugate_gradient import ConjugateGradient
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
-from pquantlib.math.optimization.line_search import dot_product
 from pquantlib.math.optimization.problem import Problem
 
 if TYPE_CHECKING:
