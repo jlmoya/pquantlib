@@ -277,7 +277,7 @@ class CreditDefaultSwap(Instrument):
     ) -> None:
         """Mirror C++ ``CreditDefaultSwap::init``.
 
-        # C++ parity: creditdefaultswap.cpp:87-186.
+        # C++ parity: creditdefaultswap.cpp:87-176.
         """
         qassert.require(len(schedule) > 0, "CreditDefaultSwap needs a non-empty schedule.")
 
@@ -363,13 +363,11 @@ class CreditDefaultSwap(Instrument):
     # ---- Instrument interface --------------------------------------------
 
     def is_expired(self) -> bool:
-        """All cashflows already paid.
+        """All coupons already paid as of the evaluation date.
 
         # C++ parity: creditdefaultswap.cpp:207-213.
         """
-        # ``hasOccurred`` walks back-to-front; without a global Settings
-        # default we use the protection start as a proxy reference date.
-        return all(cf.has_occurred(self._protection_start) for cf in reversed(self._leg))
+        return all(cf.has_occurred() for cf in reversed(self._leg))
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(

@@ -1,0 +1,122 @@
+{
+  "first_day": {
+    "eval_date": 45371,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": false,
+    "npv": 40484.416727176591,
+    "fair_spread": 0.011882092716537018,
+    "coupon_leg_npv": -215380.86430905011,
+    "coupon_leg_bps": -2153.8086430905009,
+    "default_leg_npv": 255587.61739024712,
+    "upfront_npv": -0
+  },
+  "mid_life": {
+    "eval_date": 45825,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": false,
+    "npv": -6304.7977126120823,
+    "fair_spread": 0.0094927463046719836,
+    "coupon_leg_npv": -124292.79018923795,
+    "coupon_leg_bps": -1242.9279018923794,
+    "default_leg_npv": 117987.99247662586,
+    "upfront_npv": -0
+  },
+  "friday_before_last_payment": {
+    "eval_date": 46192,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": false,
+    "npv": -25495.361226055244,
+    "fair_spread": 0.00012730661277446159,
+    "coupon_leg_npv": -25824.119342188998,
+    "coupon_leg_bps": -258.24119342188999,
+    "default_leg_npv": 328.75811613375384,
+    "upfront_npv": -0
+  },
+  "sunday_before_last_payment": {
+    "eval_date": 46194,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": false,
+    "npv": 0,
+    "fair_spread": null,
+    "coupon_leg_npv": -0,
+    "coupon_leg_bps": -0,
+    "default_leg_npv": 0,
+    "upfront_npv": -0
+  },
+  "last_payment": {
+    "eval_date": 46195,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": true,
+    "npv": 0,
+    "fair_spread": 0,
+    "coupon_leg_npv": 0,
+    "coupon_leg_bps": 0,
+    "default_leg_npv": 0,
+    "upfront_npv": 0
+  },
+  "last_payment_reference_date_events": {
+    "eval_date": 46195,
+    "include_reference_date_events": true,
+    "include_todays_cash_flows": null,
+    "is_expired": false,
+    "npv": null,
+    "fair_spread": null,
+    "coupon_leg_npv": null,
+    "coupon_leg_bps": null,
+    "default_leg_npv": null,
+    "upfront_npv": null
+  },
+  "last_payment_todays_cash_flows": {
+    "eval_date": 46195,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": true,
+    "is_expired": false,
+    "npv": null,
+    "fair_spread": null,
+    "coupon_leg_npv": null,
+    "coupon_leg_bps": null,
+    "default_leg_npv": null,
+    "upfront_npv": null
+  },
+  "last_payment_no_todays_cash_flows": {
+    "eval_date": 46195,
+    "include_reference_date_events": true,
+    "include_todays_cash_flows": false,
+    "is_expired": true,
+    "npv": 0,
+    "fair_spread": 0,
+    "coupon_leg_npv": 0,
+    "coupon_leg_bps": 0,
+    "default_leg_npv": 0,
+    "upfront_npv": 0
+  },
+  "day_after_last_payment": {
+    "eval_date": 46196,
+    "include_reference_date_events": true,
+    "include_todays_cash_flows": true,
+    "is_expired": true,
+    "npv": 0,
+    "fair_spread": 0,
+    "coupon_leg_npv": 0,
+    "coupon_leg_bps": 0,
+    "default_leg_npv": 0,
+    "upfront_npv": 0
+  },
+  "year_later": {
+    "eval_date": 46560,
+    "include_reference_date_events": false,
+    "include_todays_cash_flows": null,
+    "is_expired": true,
+    "npv": 0,
+    "fair_spread": 0,
+    "coupon_leg_npv": 0,
+    "coupon_leg_bps": 0,
+    "default_leg_npv": 0,
+    "upfront_npv": 0
+  }
+}
