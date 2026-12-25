@@ -26,49 +26,57 @@ butterfly + call-spread invariants at a fine sample of strikes — the
 from __future__ import annotations
 
 import math
-
-import pytest
+from typing import Any, cast
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.kahale_smile_section import (
     KahaleSmileSection,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.testing.reference_reader import load
+from pquantlib.testing.tolerance import tight
 
 _F = 0.05  # ATM forward
 _T = 1.0  # expiry time
 _DC = Actual365Fixed()
 
 
+def _case(source: str) -> dict[str, Any]:
+    """The C++ case of a source: grid of three points, interpolated, points deleted, nothing forced."""
+    return next(
+        c
+        for c in cast("list[dict[str, Any]]", load("v143/smilesection/kahale"))
+        if c["source"] == source
+        and len(c["grid"]) == 3
+        and c["interpolate"]
+        and c["delete"]
+        and not c["exponential"]
+        and c["left"] == -1
+    )
+
+
+def _atm_call(case: dict[str, Any]) -> float:
+    return next(p["call"] for p in case["points"] if abs(p["strike"] - _F) < 1e-12)
+
+
 # --- baseline: flat smile is repaired trivially -----------------------------
 
 
-def test_flat_smile_repair_is_no_op_at_pillars() -> None:
-    """A flat smile (no arbitrage anywhere) → Kahale leaves pillars unchanged."""
-    base = FlatSmileSection(
-        exercise_time=_T,
-        volatility=0.20,
-        day_counter=_DC,
-        atm_level=_F,
-        volatility_type=VolatilityType.ShiftedLognormal,
-        shift=0.0,
-    )
+def test_flat_smile_keeps_the_prices_at_the_grid_points() -> None:
+    """The interpolation of a flat smile goes through the prices of its grid.
+
+    The grid is given because C++ drops points of a flat smile on the default one,
+    and which of them is decided by rounding.
+    """
+    case = _case("flat_1y")
+    base = FlatSmileSection(exercise_time=_T, volatility=0.20, day_counter=_DC, atm_level=_F)
     kahale = KahaleSmileSection(
-        base=base,
-        atm=_F,
-        interpolate=True,
-        exponential_extrapolation=False,
-        delete_arbitrage_points=True,
-        gap=1e-5,
+        base=base, atm=_F, interpolate=True, delete_arbitrage_points=True, moneyness_grid=case["grid"]
     )
-    # At ATM, the repaired and base call prices should agree to LOOSE.
-    c_base = base.option_price(_F, option_type=1, discount=1.0)
-    c_kah = kahale.option_price(_F, option_type=1, discount=1.0)
-    assert math.isclose(c_base, c_kah, abs_tol=1e-3, rel_tol=1e-2), (
-        f"flat-smile ATM call mismatch: base={c_base} kahale={c_kah}"
-    )
+    assert list(kahale.core_indices()) == case["core"]
+    tight(kahale.option_price(_F), _atm_call(case))
+    tight(kahale.option_price(_F), base.option_price(_F))
 
 
 # --- peaked butterfly -------------------------------------------------------
@@ -105,14 +113,9 @@ class _PeakedSmileSection(FlatSmileSection):
 def test_peaked_butterfly_smile_repairs_to_finite_at_tail() -> None:
     """Pathological peak at ATM → input shape is non-convex; Kahale tails finite.
 
-    The L10-A Kahale port samples on a moneyness grid; on a moderately-peaked
-    source the AF region collapses to a small window around ATM and the
-    tail fits restore convexity. We test that the tail extrapolation
-    produces finite, monotone-decreasing call prices. (A *very* sharp
-    peak — peak_vol = 0.40 vs base = 0.18 — collapses the AF region to a
-    single point and the constructor raises; this is consistent with C++
-    behaviour. We use a moderate peak that exercises the deep-iter walk
-    while keeping a non-empty AF region.)
+    On a moderately peaked source the core is a small window around ATM and
+    the tail fits restore convexity: the call prices there are finite and
+    decreasing.
     """
     base = _PeakedSmileSection(
         base_vol=0.18, peak_vol=0.22, peak_strike=_F,
@@ -141,24 +144,15 @@ def test_peaked_butterfly_smile_repairs_to_finite_at_tail() -> None:
     )
 
 
-def test_peaked_butterfly_smile_collapse_raises() -> None:
-    """A very-sharp peak collapses the AF region to a single point.
-
-    The constructor raises ``empty AF region`` — matches C++ behaviour
-    when no contiguous AF window can be found.
-    """
-    base = _PeakedSmileSection(
-        base_vol=0.18, peak_vol=0.40, peak_strike=_F,
+def test_sharp_peak_keeps_a_core() -> None:
+    """A very sharp peak leaves C++ a core of one interval, not an empty one."""
+    case = _case("sharp_peak")
+    base = _PeakedSmileSection(base_vol=0.18, peak_vol=0.40, peak_strike=_F)
+    kahale = KahaleSmileSection(
+        base=base, atm=_F, interpolate=True, delete_arbitrage_points=True, moneyness_grid=case["grid"]
     )
-    with pytest.raises(LibraryException, match="empty AF region"):
-        KahaleSmileSection(
-            base=base,
-            atm=_F,
-            interpolate=True,
-            exponential_extrapolation=False,
-            delete_arbitrage_points=True,
-            gap=1e-5,
-        )
+    assert list(kahale.core_indices()) == case["core"]
+    tight(kahale.option_price(_F), _atm_call(case))
 
 
 # --- sharp call-spread spike ------------------------------------------------
