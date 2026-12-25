@@ -4,13 +4,14 @@ Reached through ``Gaussian1dNonstandardSwaptionEngine`` — the only public
 route, since ``calibrationBasket`` is a member of the protected base and
 ``MatchHelper`` is a private nested class in C++.
 
-Reference: ``migration-harness/references/v143/pe/swaption.json``, produced by
-``migration-harness/cpp/probes/v143_pe_swaption/probe.cpp``.
+References: ``migration-harness/references/v143/pe/swaption.json``, produced by
+``migration-harness/cpp/probes/v143_pe_swaption/probe.cpp``, and for the fitted
+baskets ``v143/pe/basketfit.json`` from ``v143_pe_basketfit/probe.cpp``.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Any
 
 import numpy as np
@@ -20,7 +21,7 @@ from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
-from pquantlib.exercise import EuropeanExercise
+from pquantlib.exercise import BermudanExercise, EuropeanExercise, Exercise
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.instruments.nonstandard_swap import NonstandardSwap
 from pquantlib.instruments.nonstandard_swaption import NonstandardSwaption
@@ -39,6 +40,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
@@ -48,6 +50,9 @@ _BASKET_TYPES = {
     "Naive": CalibrationBasketType.Naive,
     "MaturityStrikeByDeltaGamma": CalibrationBasketType.MaturityStrikeByDeltaGamma,
 }
+
+
+_FITS: list[dict[str, Any]] = reference_reader.load("v143/pe/basketfit")["cases"]
 
 
 @pytest.fixture(scope="module")
@@ -65,19 +70,22 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings.evaluation_date = saved
 
 
-def _build() -> tuple[NonstandardSwaption, Gaussian1dNonstandardSwaptionEngine]:
-    """The probe's standard 5y-into-5y payer swaption, as a NonstandardSwaption."""
+def _build(
+    type_: SwapType = SwapType.Payer,
+    nominals: Sequence[float] = (1.0,) * 5,
+    rates: Sequence[float] = (0.030,) * 5,
+    exercise: Exercise | None = None,
+) -> tuple[NonstandardSwaption, Gaussian1dNonstandardSwaptionEngine]:
+    """The probe's 5y-into-5y swaption; by default the standard payer one."""
     curve = mkt.forwarding_curve()
     fixed_sched = mkt.fixed_schedule()
     float_sched = mkt.float_schedule()
-    n_fix = len(fixed_sched) - 1
-    n_flt = len(float_sched) - 1
     swap = NonstandardSwap(
-        type_=SwapType.Payer,
-        fixed_nominal=[1.0] * n_fix,
-        floating_nominal=[1.0] * n_flt,
+        type_=type_,
+        fixed_nominal=list(nominals),
+        floating_nominal=[n for n in nominals for _ in range(2)],
         fixed_schedule=fixed_sched,
-        fixed_rate=[0.030] * n_fix,
+        fixed_rate=list(rates),
         fixed_day_count=Thirty360(Convention.BondBasis),
         floating_schedule=float_sched,
         ibor_index=mkt.euribor6m(curve),
@@ -85,7 +93,7 @@ def _build() -> tuple[NonstandardSwaption, Gaussian1dNonstandardSwaptionEngine]:
         spread=0.0,
         floating_day_count=Actual360(),
     )
-    nonstd = NonstandardSwaption(swap, EuropeanExercise(mkt.exercise_date()))
+    nonstd = NonstandardSwaption(swap, exercise or EuropeanExercise(mkt.exercise_date()))
     engine = Gaussian1dNonstandardSwaptionEngine(mkt.make_gsr(curve))
     nonstd.set_pricing_engine(engine)
     return nonstd, engine
@@ -141,61 +149,27 @@ def test_naive_basket(cpp: dict[str, Any]) -> None:
         tolerance.tight(helper.volatility.value(), expected["volatilities"][i])
 
 
-def test_delta_gamma_basket(cpp: dict[str, Any]) -> None:
+@pytest.mark.parametrize("case", _FITS, ids=lambda c: c["name"])
+def test_delta_gamma_basket(case: dict[str, Any]) -> None:
     """MaturityStrikeByDeltaGamma: a Levenberg-Marquardt fit through MatchHelper."""
-    expected = cpp["basket_delta_gamma"]["expected"]
-    nonstd, engine = _build()
-    tolerance.loose(nonstd.npv(), expected["exotic_npv"])
+    exercise = BermudanExercise([Date(d) for d in case["exercise_dates"]])
+    nonstd, engine = _build(SwapType(case["type"]), case["nominals"], case["rates"], exercise)
+    tolerance.tight(nonstd.npv(), case["npv"])
 
     basket = engine.calibration_basket(
-        nonstd.exercise(),
+        exercise,
         _swap_index(),
         _vol_structure(),
         CalibrationBasketType.MaturityStrikeByDeltaGamma,
     )
-    assert len(basket) == expected["basket_size"]
+    assert len(basket) == len(case["expiries"])
     for i, helper in enumerate(basket):
         swap = helper.underlying_swap()
-        assert str(helper.swaption().exercise().date(0)) == expected["expiries"][i]
-        assert str(swap.maturity_date()) == expected["maturities"][i]
-        # The calibrated (nominal, rate) pair is the output of a
-        # Levenberg-Marquardt search, so it is only reproducible to the
-        # optimiser's own stopping tolerance, not to machine precision.
-        #
-        # Derivation of the bound: EndCriteria uses xtol = gtol = ftol = 1e-8
-        # (basketgeneratingengine.cpp:173) and the residuals themselves are
-        # built from a central finite difference in the model state with
-        # h = 1e-4 (cpp:111), so the residual carries ~eps/h^2 = 2e-8 of
-        # noise on the gamma component. Along the (nominal, rate) trade-off
-        # direction the objective is nearly flat — the C++ optimum and the
-        # Python optimum have residual norms 2.4e-7 and 2.4e-7 respectively
-        # — so the position along that direction is determined only to
-        # ~sqrt(noise / curvature). Empirically the two MINPACK
-        # implementations (QuantLib's own lmdif vs SciPy's _lmder) land
-        # 1.7e-7 apart in nominal and 2.8e-9 apart in rate. Bound the rate
-        # at 1e-7 absolute and the nominal at 1e-5 relative: both are two
-        # decades tighter than the divergence that the (now fixed)
-        # diff_step/epsfcn mix-up used to produce (5.5e-7 / 2.8e-4), so
-        # this would still catch a regression there.
-        tolerance.custom(
-            swap.fixed_rate(),
-            expected["strikes"][i],
-            abs_tol=1e-7,
-            rel_tol=0.0,
-            reason=(
-                "Levenberg-Marquardt optimum along a near-flat "
-                "(nominal, rate) direction; EndCriteria tolerances are 1e-8 "
-                "and the residual itself is a finite difference with h=1e-4"
-            ),
-        )
-        tolerance.custom(
-            swap.nominal(),
-            expected["nominals"][i],
-            abs_tol=0.0,
-            rel_tol=1e-5,
-            reason="same LM flat-direction argument as the strike above",
-        )
-        tolerance.tight(helper.volatility.value(), expected["volatilities"][i])
+        assert helper.swaption().exercise().date(0).serial_number() == case["expiries"][i]
+        assert swap.maturity_date().serial_number() == case["maturities"][i]
+        tolerance.tight(swap.fixed_rate(), case["strikes"][i])
+        tolerance.tight(swap.nominal(), case["helper_nominals"][i])
+        tolerance.tight(helper.volatility.value(), case["volatilities"][i])
 
 
 def test_naive_and_delta_gamma_differ(cpp: dict[str, Any]) -> None:
