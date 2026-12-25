@@ -27,18 +27,12 @@ from pquantlib.instruments.instrument import Instrument
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.date import Date
 
 _PHI: CumulativeNormalDistribution = CumulativeNormalDistribution()
-
-
-def _normal_density(x: float) -> float:
-    """Standard normal PDF.
-
-    # C++ parity: ``NormalDistribution()(x)`` with mean=0, sigma=1.
-    """
-    return math.exp(-0.5 * x * x) / math.sqrt(2.0 * math.pi)
+_DENSITY: NormalDistribution = NormalDistribution()
 
 
 class RiskyAssetSwapOption(Instrument):
@@ -87,7 +81,7 @@ class RiskyAssetSwapOption(Instrument):
         a0 = self._asw.nominal() * self._asw.float_annuity()
 
         self._npv = a0 * std_dev * (
-            w * d * _PHI(w * d) + _normal_density(d)
+            w * d * _PHI(w * d) + _DENSITY(d)
         )
 
     def _perform_calculations(self) -> None:

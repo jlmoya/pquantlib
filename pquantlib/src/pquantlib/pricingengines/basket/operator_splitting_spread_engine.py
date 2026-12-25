@@ -41,6 +41,7 @@ from enum import IntEnum
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.constants import M_SQRT2, M_SQRTPI
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -54,8 +55,6 @@ from pquantlib.processes.generalized_black_scholes_process import (
 )
 
 _QL_EPSILON: float = float(np.finfo(np.float64).eps)
-_M_SQRTPI: float = math.sqrt(math.pi)
-_M_SQRT2: float = math.sqrt(2.0)
 
 
 def _squared(x: float) -> float:
@@ -209,8 +208,8 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
                         _squared(-(r22 * vol12) + kmr22 * vol22 + 2 * r22 * ln_r1)
                         / (8 * r24 * vol12 - 8 * kmr22 * r22 * vol22)
                     )
-                    * _M_SQRTPI
-                    * _M_SQRT2
+                    * M_SQRTPI
+                    * M_SQRT2
                     * r22
                     * r24
                     * r2
@@ -556,7 +555,7 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
                     )
                 )
             )
-        ) / (16.0 * a2 * a2 * c * e2 * f23 * _M_SQRT2 * _M_SQRTPI * vol2)
+        ) / (16.0 * a2 * a2 * c * e2 * f23 * M_SQRT2 * M_SQRTPI * vol2)
 
         return call_put_parity_price(kirk_call_npv + 0.5 * o_plt + 0.125 * oo_plt)
 

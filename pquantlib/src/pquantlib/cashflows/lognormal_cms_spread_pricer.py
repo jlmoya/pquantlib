@@ -33,7 +33,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.cms_coupon import CmsCoupon
 from pquantlib.cashflows.cms_spread_coupon import CmsSpreadCoupon
 from pquantlib.cashflows.cms_spread_coupon_pricer import CmsSpreadCouponPricer
-from pquantlib.math.constants import M_SQRT2
+from pquantlib.math.constants import M_SQRT2, M_SQRTPI
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -50,8 +50,6 @@ if TYPE_CHECKING:
     from pquantlib.quotes.quote import Quote
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
     from pquantlib.time.date import Date
-
-_M_SQRTPI: float = math.sqrt(math.pi)
 
 
 class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
@@ -331,7 +329,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
                     + self._gearing2 * self._adjusted_rate2
                     - strike
                 )
-            res += 1.0 / _M_SQRTPI * self._integrator(self._integrand)
+            res += 1.0 / M_SQRTPI * self._integrator(self._integrand)
         else:
             forward = (
                 self._gearing1 * self._adjusted_rate1 + self._gearing2 * self._adjusted_rate2

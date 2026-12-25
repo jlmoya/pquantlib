@@ -13,16 +13,11 @@ of the C++ Sun-Microsystems-derived ``ErrorFunction`` approximation.
 from __future__ import annotations
 
 import math
-import sys
 from dataclasses import dataclass, field
 
 from pquantlib import qassert
+from pquantlib.math.constants import M_SQRT_2, QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
-
-# Per ql/mathconstants.hpp the C++ macro ``M_SQRT_2`` is 1/sqrt(2), NOT sqrt(2).
-_M_SQRT_2: float = 1.0 / math.sqrt(2.0)
-_QL_EPSILON: float = sys.float_info.epsilon
-_QL_MAX_REAL: float = sys.float_info.max
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +40,7 @@ class CumulativeNormalDistribution:
         z = (x - self.average) / self.sigma
         # C++: 0.5 * (1 + erf(z * M_SQRT_2)) where M_SQRT_2 = 1/sqrt(2),
         # i.e. the standard CDF formula Phi(z) = 0.5*(1 + erf(z/sqrt(2))).
-        result = 0.5 * (1.0 + math.erf(z * _M_SQRT_2))
+        result = 0.5 * (1.0 + math.erf(z * M_SQRT_2))
         if result <= 1e-8:
             # Abramowitz-Stegun (26.2.12) asymptotic expansion for very
             # negative z. Mirrors C++ loop verbatim.
@@ -53,7 +48,7 @@ class CumulativeNormalDistribution:
             sum_ = 1.0
             i = 1.0
             g = 1.0
-            a = _QL_MAX_REAL
+            a = QL_MAX_REAL
             lasta = a
             while True:
                 lasta = a
@@ -64,7 +59,7 @@ class CumulativeNormalDistribution:
                 g *= y_
                 i += 1.0
                 a = math.fabs(a)
-                if lasta <= a or a < math.fabs(sum_ * _QL_EPSILON):
+                if lasta <= a or a < math.fabs(sum_ * QL_EPSILON):
                     break
             result = -self._gaussian(z) / z * sum_
         return result
@@ -95,4 +90,4 @@ class MaddockCumulativeNormal:
 
     def __call__(self, x: float) -> float:
         z = (x - self.average) / self.sigma
-        return 0.5 * math.erfc(-z * _M_SQRT_2)
+        return 0.5 * math.erfc(-z * M_SQRT_2)

@@ -65,6 +65,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.constants import M_SQRT1_2, M_SQRT2, M_SQRTPI
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
     CubicInterpolation,
@@ -555,17 +556,15 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         downstream test uses.
         """
         # # C++ parity: substitutions (gaussian1dmodel.cpp:226-228).
-        sqrt2 = math.sqrt(2.0)
         aa = 4.0 * a
-        ba = 2.0 * sqrt2 * b
+        ba = 2.0 * M_SQRT2 * b
         ca = 2.0 * c
-        da = sqrt2 * d
-        x0 = y0 / sqrt2
-        x1 = y1 / sqrt2
-        sqrtpi = math.sqrt(math.pi)
+        da = M_SQRT2 * d
+        x0 = y0 * M_SQRT1_2
+        x1 = y1 * M_SQRT1_2
         term_x1 = (
             0.125 * (3.0 * aa + 2.0 * ca + 4.0 * e) * math.erf(x1)
-            - (1.0 / (4.0 * sqrtpi))
+            - (1.0 / (4.0 * M_SQRTPI))
             * math.exp(-x1 * x1)
             * (
                 2.0 * aa * x1 * x1 * x1
@@ -577,7 +576,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         )
         term_x0 = (
             0.125 * (3.0 * aa + 2.0 * ca + 4.0 * e) * math.erf(x0)
-            - (1.0 / (4.0 * sqrtpi))
+            - (1.0 / (4.0 * M_SQRTPI))
             * math.exp(-x0 * x0)
             * (
                 2.0 * aa * x0 * x0 * x0

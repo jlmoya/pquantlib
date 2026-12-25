@@ -91,6 +91,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.constants import M_1_SQRTPI, M_SQRT2
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
     CubicInterpolation,
@@ -229,88 +230,6 @@ class CalibrationPoint:
     raw_smile_section: SmileSection | None = None
     min_rate_digital: float = math.nan
     max_rate_digital: float = math.nan
-
-
-def _gaussian_shifted_polynomial_integral(
-    a: float,
-    b: float,
-    c: float,
-    d: float,
-    e: float,
-    h: float,
-    x0: float,
-    x1: float,
-) -> float:
-    r"""Closed-form Gaussian integral of a shifted quartic polynomial.
-
-    # C++ parity: ``Gaussian1dModel::gaussianShiftedPolynomialIntegral``
-    # (gaussian1dmodel.cpp:285-326).
-
-    Computes
-        (2 pi)^{-1/2} \int_{x0}^{x1} p(x) exp(-x^2/2) dx
-    where
-        p(x) = a (x - h)^4 + b (x - h)^3 + c (x - h)^2 + d (x - h) + e.
-
-    Used by the MarkovFunctional bootstrap and swaption engine for
-    integrating cubic-spline payoff coefficients against the standard
-    normal kernel on a y-grid segment. The closed form decomposes the
-    polynomial moments via the recursion::
-
-        M_0(x) = N(x)
-        M_1(x) = -phi(x)
-        M_n(x) = -x^{n-1} phi(x) + (n-1) M_{n-2}(x)
-
-    where ``N`` is the standard normal CDF and ``phi`` the density. The
-    full integral is then a closed-form combination of these moments
-    evaluated at ``x0`` and ``x1`` with a binomial expansion of
-    ``(x - h)^k``.
-    """
-    # Helper aliases.
-    sqrt_2pi = math.sqrt(2.0 * math.pi)
-    phi0 = math.exp(-0.5 * x0 * x0) / sqrt_2pi
-    phi1 = math.exp(-0.5 * x1 * x1) / sqrt_2pi
-    # math.erf gives N(x) via 0.5 * (1 + erf(x / sqrt(2))).
-    n0 = 0.5 * (1.0 + math.erf(x0 / math.sqrt(2.0)))
-    n1 = 0.5 * (1.0 + math.erf(x1 / math.sqrt(2.0)))
-
-    # Moments M_n(x) = \int_{-inf}^{x} t^n phi(t) dt, evaluated at x0,x1.
-    # M_0(x) = N(x), M_1(x) = -phi(x), M_n(x) = -x^{n-1} phi(x) + (n-1) M_{n-2}(x).
-    m0_0 = n0
-    m0_1 = n1
-    m1_0 = -phi0
-    m1_1 = -phi1
-    m2_0 = -x0 * phi0 + m0_0
-    m2_1 = -x1 * phi1 + m0_1
-    m3_0 = -(x0 * x0) * phi0 + 2.0 * m1_0
-    m3_1 = -(x1 * x1) * phi1 + 2.0 * m1_1
-    m4_0 = -(x0 ** 3) * phi0 + 3.0 * m2_0
-    m4_1 = -(x1 ** 3) * phi1 + 3.0 * m2_1
-
-    # Definite integrals \int_{x0}^{x1} t^n phi(t) dt.
-    int0 = m0_1 - m0_0
-    int1 = m1_1 - m1_0
-    int2 = m2_1 - m2_0
-    int3 = m3_1 - m3_0
-    int4 = m4_1 - m4_0
-
-    # Now we need \int (x - h)^k phi(x) dx for k = 0..4. Expand via
-    # binomial.
-    h2 = h * h
-    h3 = h2 * h
-    h4 = h3 * h
-
-    # (x - h)^0 = 1
-    poly0 = int0
-    # (x - h)^1 = x - h
-    poly1 = int1 - h * int0
-    # (x - h)^2 = x^2 - 2 h x + h^2
-    poly2 = int2 - 2.0 * h * int1 + h2 * int0
-    # (x - h)^3 = x^3 - 3 h x^2 + 3 h^2 x - h^3
-    poly3 = int3 - 3.0 * h * int2 + 3.0 * h2 * int1 - h3 * int0
-    # (x - h)^4 = x^4 - 4 h x^3 + 6 h^2 x^2 - 4 h^3 x + h^4
-    poly4 = int4 - 4.0 * h * int3 + 6.0 * h2 * int2 - 4.0 * h3 * int1 + h4 * int0
-
-    return a * poly4 + b * poly3 + c * poly2 + d * poly1 + e * poly0
 
 
 def _mf_cubic(x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]) -> CubicInterpolation:
@@ -488,7 +407,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         #   e^{-x^2} decay, and they equal numpy's times e^{x^2}.
         #
         # markovfunctional.cpp:146-150 then multiplies QL's weights by
-        # e^{-x^2} / sqrt(pi), landing back on numpy's w / sqrt(pi), which is
+        # e^{-x^2} / sqrt(pi), landing back on numpy's w * M_1_SQRTPI, which is
         # what this port uses directly.
         #
         # The cancellation is algebraic, not numerical: C++ round-trips
@@ -503,8 +422,8 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         # cross-validation, and it is NOT of a size that can produce anything
         # visible at LOOSE.
         nodes, weights = np.polynomial.hermite.hermgauss(self._settings.gauss_hermite_points)
-        nodes_scaled = nodes * math.sqrt(2.0)
-        weights_scaled = weights / math.sqrt(math.pi)
+        nodes_scaled = nodes * M_SQRT2
+        weights_scaled = weights * M_1_SQRTPI
         self._gauss_hermite_x: npt.NDArray[np.float64] = nodes_scaled
         self._gauss_hermite_w: npt.NDArray[np.float64] = weights_scaled
         # Diagnostic outputs.
@@ -811,10 +730,10 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
                         discrete_deflated_annuities,
                         j,
                     )
-                    # _gaussian_shifted_polynomial_integral signature:
+                    # gaussian_shifted_polynomial_integral signature:
                     #   (quartic, cubic, quadratic, linear, const, h, x0, x1)
                     # where p(x) = a(x-h)^4 + b(x-h)^3 + c(x-h)^2 + d(x-h) + e.
-                    integral = _gaussian_shifted_polynomial_integral(
+                    integral = self.gaussian_shifted_polynomial_integral(
                         0.0, cubic, quadratic, linear,
                         float(discrete_deflated_annuities[j]),
                         float(y_arr[j]),
@@ -909,7 +828,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         # so ``aCoef = linear``, ``bCoef = quadratic``, ``cCoef = cubic``.
         #
         # The (cubic, quadratic, linear) ordering matches the order the
-        # caller wants to pass to ``_gaussian_shifted_polynomial_integral``
+        # caller wants to pass to ``gaussian_shifted_polynomial_integral``
         # (whose signature is ``(quartic, cubic, quadratic, linear, ...)``).
         #
         # This used to read scipy's ``PPoly.c`` matrix off the interpolation's
@@ -1163,14 +1082,8 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         x0: float,
         x1: float,
     ) -> float:
-        """Public wrapper for ``_gaussian_shifted_polynomial_integral``.
-
-        Used by ``MarkovFunctionalSwaptionEngine`` (and any future
-        Gaussian1d-flavoured engine) to access the closed-form
-        polynomial-integral helper without going through the
-        underscore-prefixed module-level function.
-        """
-        return _gaussian_shifted_polynomial_integral(a, b, c, d, e, h, x0, x1)
+        """Same as ``Gaussian1dModel.gaussian_shifted_polynomial_integral``."""
+        return self.gaussian_shifted_polynomial_integral(a, b, c, d, e, h, x0, x1)
 
 
 __all__ = [

@@ -886,6 +886,7 @@ target_link_libraries(v143_indexes_equity_probe PRIVATE ${QUANTLIB_LIBRARY})
 # that generate-references.sh turns every underscore in the target name into a
 # slash, so the two interpolation areas land at v143/math/interp/{cubic,kernel}.
 foreach(area
+        constants
         distributions
         integrals
         interp_cubic

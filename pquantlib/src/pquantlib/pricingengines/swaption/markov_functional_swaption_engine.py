@@ -32,7 +32,7 @@ Algorithm (matches ``swaptionPriceInternal``):
 3) Cubic-spline-interpolate ``p`` on the ``z`` axis. For each segment
    ``(z[i], z[i+1])``, integrate the cubic polynomial against the
    standard normal density via
-   ``_gaussian_shifted_polynomial_integral``.
+   ``gaussian_shifted_polynomial_integral``.
 
 4) The unscaled NPV is the sum of segment integrals + (optional)
    payoff extrapolation correction at the grid edges.

@@ -3,7 +3,7 @@
 # C++ parity: ql/math/distributions/normaldistribution.hpp +
 #             ql/math/distributions/normaldistribution.cpp (v1.42.1).
 
-The C++ class precomputes ``normalizationFactor_ = sqrt(2)/sqrt(pi)/sigma``
+The C++ class precomputes ``normalizationFactor_ = M_SQRT_2*M_1_SQRTPI/sigma``
 and ``denominator_ = 2 * sigma^2`` in the ctor and reuses them in
 ``operator()``. The Python port mirrors that with a frozen dataclass and
 derived ``__post_init__`` caches.
@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass, field
 
 from pquantlib import qassert
+from pquantlib.math.constants import M_1_SQRTPI, M_SQRT_2
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,10 +30,8 @@ class NormalDistribution:
 
     def __post_init__(self) -> None:
         qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
-        # Mirrors C++ ctor: normalizationFactor_ = M_SQRT_2 * M_1_SQRTPI / sigma_
-        # where (per ql/mathconstants.hpp) M_SQRT_2 = 1/sqrt(2) and
-        # M_1_SQRTPI = 1/sqrt(pi). Equivalent to 1/(sigma * sqrt(2*pi)).
-        norm = (1.0 / math.sqrt(2.0)) * (1.0 / math.sqrt(math.pi)) / self.sigma
+        # M_SQRT_2 is 1/sqrt(2), not sqrt(2), so this is 1/(sigma * sqrt(2*pi)).
+        norm = M_SQRT_2 * M_1_SQRTPI / self.sigma
         der_norm = self.sigma * self.sigma
         object.__setattr__(self, "_normalization_factor", norm)
         object.__setattr__(self, "_der_normalization_factor", der_norm)
