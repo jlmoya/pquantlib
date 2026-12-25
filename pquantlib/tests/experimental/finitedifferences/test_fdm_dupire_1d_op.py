@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.finitedifferences.fdm_dupire_1d_op import FdmDupire1dOp
 from pquantlib.methods.finitedifferences.meshers.uniform_grid_mesher import (
     UniformGridMesher,
@@ -92,7 +93,7 @@ def test_dupire_apply_direction_one_raises() -> None:
     mesher = UniformGridMesher(layout, [(80.0, 120.0)])
     local_vol = np.full(5, 0.2, dtype=np.float64)
     op = FdmDupire1dOp(mesher, local_vol)
-    with pytest.raises(ValueError, match="direction too large"):
+    with pytest.raises(LibraryException, match="direction too large"):
         op.apply_direction(1, np.zeros(5, dtype=np.float64))
 
 

@@ -42,6 +42,7 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
     OptionletStripper,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
 if TYPE_CHECKING:
@@ -51,6 +52,13 @@ if TYPE_CHECKING:
 
 # C++ initial guess for the implied-std-dev Newton solve.
 _FIRST_GUESS_STD_DEV: float = 0.14
+
+
+def _long_date(d: Date) -> str:
+    """The way C++ prints a date by default: July 16th, 2026."""
+    day = d.day_of_month()
+    suffix = "th" if day in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+    return f"{d.month().name} {day}{suffix}, {d.year()}"
 
 
 class OptionletStripper1(OptionletStripper):
@@ -234,11 +242,19 @@ class OptionletStripper1(OptionletStripper):
                         self._optionlet_std_devs[i][j] = (
                             math.sqrt(self._optionlet_times[i]) * sigma
                         )
-                except Exception:
-                    if self._dont_throw:
-                        self._optionlet_std_devs[i][j] = 0.0
-                    else:
-                        raise
+                except Exception as e:
+                    if not self._dont_throw:
+                        qassert.fail(
+                            "could not bootstrap optionlet:"
+                            f"\n type:    {option_type.name}"
+                            f"\n strike:  {strikes[j] * 100.0:.6f} %"
+                            f"\n atm:     {self._atm_optionlet_rate[i] * 100.0:.6f} %"
+                            f"\n price:   {self._optionlet_prices[i][j]:g}"
+                            f"\n annuity: {optionlet_annuity:g}"
+                            f"\n expiry:  {_long_date(self._optionlet_dates[i])}"
+                            f"\n error:   {e}"
+                        )
+                    self._optionlet_std_devs[i][j] = 0.0
                 self._optionlet_volatilities[i][j] = self._optionlet_std_devs[i][j] / (
                     math.sqrt(self._optionlet_times[i])
                     if self._optionlet_times[i] > 0

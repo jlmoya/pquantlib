@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.finitedifferences.fdm_zabr_op import FdmZabrOp
 from pquantlib.methods.finitedifferences.meshers.uniform_grid_mesher import (
     UniformGridMesher,
@@ -145,5 +146,5 @@ def test_zabr_apply_direction_out_of_range_raises() -> None:
     mesher = UniformGridMesher(layout, [(0.02, 0.08), (0.01, 0.05)])
     op = FdmZabrOp(mesher, beta=0.5, nu=0.4, rho=-0.2, gamma=0.7)
     u = np.zeros(20, dtype=np.float64)
-    with pytest.raises(ValueError, match="direction too large"):
+    with pytest.raises(LibraryException, match="direction too large"):
         op.apply_direction(2, u)
