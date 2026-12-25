@@ -13,11 +13,13 @@ import pytest
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.uk_rpi import UKRPI
 from pquantlib.instruments.cpi_swap import CPISwap
 from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.zero_coupon_inflation_swap import ZeroCouponInflationSwap
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import (
@@ -139,3 +141,54 @@ def test_cpi_swap(case: dict[str, Any]) -> None:
     tolerance.tight(swap.fair_rate(), case["fair_rate"])
     if case["coupons"]:
         tolerance.tight(swap.fair_spread(), case["fair_spread"])
+
+
+def _zero_coupon(
+    swap_type: SwapType, start: Date, maturity: Date, lag: Period, interpolation: InterpolationType
+) -> ZeroCouponInflationSwap:
+    return ZeroCouponInflationSwap(
+        type_=swap_type,
+        nominal=100.0,
+        start_date=start,
+        maturity=maturity,
+        fix_calendar=UnitedKingdom(),
+        fix_convention=_MODIFIED,
+        day_counter=Actual365Fixed(),
+        fixed_rate=0.03,
+        index=_index(),
+        observation_lag=lag,
+        observation_interpolation=interpolation,
+    )
+
+
+@pytest.mark.parametrize("case", _REFERENCE["zero_coupon"])
+def test_zero_coupon_inflation_swap(case: dict[str, Any]) -> None:
+    swap = _zero_coupon(
+        _swap_type(case),
+        Date.from_ymd(16, Month.June, 2020),
+        Date(case["maturity"]),
+        Period(3, TimeUnit.Months),
+        _interpolation(case),
+    )
+    # needs no engine
+    tolerance.tight(swap.fair_rate(), case["fair_rate"])
+    swap.set_pricing_engine(DiscountingSwapEngine(_flat(0.02)))
+    _check_swap(swap, case)
+    tolerance.tight(swap.fixed_leg_bps(), case["fixed_leg_bps"])
+
+
+@pytest.mark.parametrize("case", _REFERENCE["lags"])
+def test_zero_coupon_inflation_swap_observation_lag(case: dict[str, Any]) -> None:
+    lag = Period(case["length"], TimeUnit(case["units"]))
+    try:
+        _zero_coupon(
+            SwapType.Payer,
+            Date.from_ymd(16, Month.June, 2021),
+            Date.from_ymd(16, Month.May, 2025),
+            lag,
+            _interpolation(case),
+        )
+        outcome = "built"
+    except LibraryException as e:
+        outcome = str(e)
+    assert outcome == case["outcome"]
