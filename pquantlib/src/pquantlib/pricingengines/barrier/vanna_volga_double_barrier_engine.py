@@ -31,6 +31,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -332,9 +333,9 @@ class VannaVolgaDoubleBarrierEngine(
         double_no_touch = 0.0
         for j in range(-self._series, self._series):
             e_minus = 2 * j * (h - ell) - theta_tilt_minus
-            double_no_touch += np.exp(-2.0 * j * theta_tilt_minus * (h - ell)) * (
+            double_no_touch += ieee.exp(-2.0 * j * theta_tilt_minus * (h - ell)) * (
                 cnd(h + e_minus) - cnd(ell + e_minus)
-            ) - np.exp(
+            ) - ieee.exp(
                 -2.0 * j * theta_tilt_minus * (h - ell) + 2.0 * theta_tilt_minus * h
             ) * (cnd(h - 2.0 * h + e_minus) - cnd(ell - 2.0 * h + e_minus))
 

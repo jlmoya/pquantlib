@@ -45,7 +45,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
     SpreadBasketPayoff,
 )
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -247,15 +247,8 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
             for j in range(n_count):
                 n_rho[i + 1, j + 1] = float(rho[idx, p[m_count + j][1]])
 
-        # A weight of exactly 0 gives ``_s[i] == 0`` and C++'s ``Log(_s)``
-        # silently yields -inf there (``exp(mu)`` then vanishes, which is the
-        # right answer). numpy would raise under the suite's
-        # ``filterwarnings = ["error"]``, so the divide is muted explicitly
-        # rather than guarded away.
-        with np.errstate(divide="ignore"):
-            log_s = np.log(_s)
-
-        call_value = self._calculate_vanilla_call(log_s, dr0, _dq, _v, n_rho, strike)
+        # A weight of 0 gives -inf here, and its ``exp`` in the calculation 0.
+        call_value = self._calculate_vanilla_call(elementwise.log(_s), dr0, _dq, _v, n_rho, strike)
 
         if payoff.option_type() == OptionType.Call:
             results.value = max(0.0, call_value)
@@ -314,7 +307,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         x: Array, dr: float, dq: Array, v: Array, rho: Matrix, k: float
     ) -> float:
         """# C++ parity: ``calculate_vanilla_call`` (…cpp:207-291)."""
-        mu: Array = x + np.log(dq / dr) - 0.5 * v
+        mu: Array = x + elementwise.log(dq / dr) - 0.5 * v
         nu: Array = np.sqrt(v)
 
         r_sum = 0.0
@@ -367,7 +360,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
 
         with np.errstate(divide="ignore", invalid="ignore"):  # no volatility: NaN, as in C++
             d_vec: Array = (
-                sig11_inv10 - np.exp(mu[1:]) * nu[1:] / np.float64(float(nu[0]) * (r_sum + k))
+                sig11_inv10 - elementwise.exp(mu[1:]) * nu[1:] / np.float64(float(nu[0]) * (r_sum + k))
             ) / sq_sig_xy
 
         e_sig10: Array = e_mat @ sig10
