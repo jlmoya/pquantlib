@@ -49,6 +49,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 
 class EnergyVanillaSwap(EnergySwap):
@@ -86,6 +87,7 @@ class EnergyVanillaSwap(EnergySwap):
         self._receive_leg_term_structure = receive_leg_term_structure
         self._discount_term_structure = discount_term_structure
         qassert.require(len(pricing_periods) > 0, "no pricing periods")
+        index.register_with(self)
 
     # ---- inspectors ----
 
@@ -111,15 +113,22 @@ class EnergyVanillaSwap(EnergySwap):
 
     # ---- pricing ----
 
-    def _perform_calculations(self) -> None:  # noqa: PLR0915 — faithful port of a long C++ method
-        if self._index.empty() and not self._index.forward_curve_empty():
+    def _perform_calculations(self) -> None:
+        try:
+            self._price()
+        except Exception as e:
+            self.add_pricing_error(PricingErrorLevel.ERROR, str(e))
+            raise
+
+    def _price(self) -> None:  # noqa: PLR0915 — faithful port of a long C++ method
+        if self._index.empty():
+            if self._index.forward_curve_empty():
+                qassert.fail(f"index [{self._index.name()}] does not have any quotes")
             self.add_pricing_error(
                 PricingErrorLevel.WARNING,
                 f"index [{self._index.name()}] does not have any quotes; "
-                f"using forward prices",
+                f"using forward prices from [{self._index.forward_curve_name()}]",
             )
-        elif self._index.empty():
-            qassert.fail(f"index [{self._index.name()}] does not have any quotes")
 
         self._npv = 0.0
         self._additional_results = {}
@@ -163,7 +172,7 @@ class EnergyVanillaSwap(EnergySwap):
             self.add_pricing_error(
                 PricingErrorLevel.WARNING,
                 f"index [{self._index.name()}] has last quote date of "
-                f"{last_quote_date}",
+                f"{iso_date(last_quote_date)}",
             )
 
         total_quantity_amount = 0.0
@@ -181,7 +190,7 @@ class EnergyVanillaSwap(EnergySwap):
             while step_date <= pricing_period.end_date:
                 unrealized = step_date > evaluation_date
                 if step_date <= last_quote_date:
-                    quote_value = self._index.fixing(step_date)
+                    quote_value = self._index.stored_fixing(step_date)
                 else:
                     quote_value = self._index.forward_price(step_date)
 
@@ -189,8 +198,13 @@ class EnergyVanillaSwap(EnergySwap):
                     self.add_pricing_error(
                         PricingErrorLevel.WARNING,
                         f"pay quote value for curve [{self._index.name()}] "
-                        f"is 0 for date {step_date}",
+                        f"is 0 for date {iso_date(step_date)}",
                     )
+                qassert.require(
+                    quote_value is not None,
+                    f"curve [{self._index.name()}] missing value for pricing date: {step_date}",
+                )
+                assert quote_value is not None
 
                 fixed_leg_price_value = (
                     self._fixed_price.value

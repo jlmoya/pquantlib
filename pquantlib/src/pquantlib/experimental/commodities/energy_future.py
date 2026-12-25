@@ -20,6 +20,7 @@ the inherited conversion helpers, less any secondary costs.
 
 from __future__ import annotations
 
+from pquantlib import qassert
 from pquantlib.experimental.commodities.commodity import (
     PricingErrorLevel,
     SecondaryCosts,
@@ -31,6 +32,7 @@ from pquantlib.experimental.commodities.commodity_unit_cost import CommodityUnit
 from pquantlib.experimental.commodities.energy_commodity import EnergyCommodity
 from pquantlib.experimental.commodities.quantity import Quantity
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.utilities.data_formatters import iso_date
 
 
 class EnergyFuture(EnergyCommodity):
@@ -50,6 +52,8 @@ class EnergyFuture(EnergyCommodity):
         self._quantity = quantity
         self._trade_price = trade_price
         self._index = index
+        ObservableSettings().register_with(self)
+        index.register_with(self)
 
     def is_expired(self) -> bool:
         return False
@@ -95,18 +99,16 @@ class EnergyFuture(EnergyCommodity):
 
         last_quote_date = self._index.last_quote_date()
         if last_quote_date >= evaluation_date - 1:
-            quote_value = self._index.fixing(evaluation_date)
+            quote_value = self._index.stored_fixing(evaluation_date)
         else:
             quote_value = self._index.forward_price(evaluation_date)
             self.add_pricing_error(
                 PricingErrorLevel.WARNING,
-                f"curve [{self._index.name()}] has last quote date of "
-                f"{last_quote_date} using forward price",
+                f"curve [{self._index.name()}] has last quote date of {iso_date(last_quote_date)} "
+                f"using forward price from [{self._index.forward_curve_name()}]",
             )
-
-        # C++ parity: a ``quoteValue != Null<Real>()`` check guards a missing
-        # quote; Python has no Null<Real> sentinel (fixing()/forward_price()
-        # raise instead of returning a sentinel), so the guard is vestigial.
+        qassert.require(quote_value is not None, f"missing quote for [{self._index.name()}]")
+        assert quote_value is not None
 
         trade_price_value = (
             self._trade_price.amount.value

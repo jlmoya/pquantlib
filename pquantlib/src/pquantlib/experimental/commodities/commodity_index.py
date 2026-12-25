@@ -33,6 +33,8 @@ from pquantlib.experimental.commodities.commodity_type import CommodityType
 from pquantlib.experimental.commodities.exchange_contract import ExchangeContracts
 from pquantlib.experimental.commodities.unit_of_measure import UnitOfMeasure
 from pquantlib.indexes.index import Index
+from pquantlib.indexes.index_manager import IndexManager
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
@@ -63,6 +65,8 @@ class CommodityIndex(Index):
         self._exchange_contracts = exchange_contracts
         self._nearby_offset = nearby_offset
         self._forward_curve_uom_conversion_factor: float = 1.0
+        ObservableSettings().register_with(self)
+        IndexManager().notifier(name).register_with(self)
 
         if forward_curve is not None:
             self._forward_curve_uom_conversion_factor = (
@@ -89,6 +93,11 @@ class CommodityIndex(Index):
         del forecast_todays_fixing
         return self.past_fixing(fixing_date)
 
+    def stored_fixing(self, date: Date) -> float | None:
+        """Fixing of a day, or ``None`` where C++'s ``fixing`` returns a null number."""
+        qassert.require(self.is_valid_fixing_date(date), f"{date} is not a valid fixing date")
+        return self.time_series()[date]
+
     # ---- inspectors ----
 
     @property
@@ -106,6 +115,9 @@ class CommodityIndex(Index):
     @property
     def forward_curve(self) -> CommodityCurve | None:
         return self._forward_curve
+
+    def forward_curve_name(self) -> str:
+        return "" if self._forward_curve is None else self._forward_curve.name
 
     @property
     def lot_quantity(self) -> float:
@@ -127,6 +139,7 @@ class CommodityIndex(Index):
         return fwd * self._forward_curve_uom_conversion_factor
 
     def last_quote_date(self) -> Date:
+        qassert.require(not self.empty(), "empty timeseries")
         return self.time_series().last_date()
 
     def empty(self) -> bool:
