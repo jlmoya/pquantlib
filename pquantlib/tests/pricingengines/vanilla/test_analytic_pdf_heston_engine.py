@@ -7,12 +7,7 @@ ql/pricingengines/vanilla/analyticpdfhestonengine.{hpp,cpp} +
 ql/methods/finitedifferences/utilities/hestonrndcalculator.{hpp,cpp}
 @ v1.42.1 (099987f0).
 
-Tolerance: **LOOSE** — both implementations integrate a
-characteristic-function-derived PDF over the truncated log-spot grid.
-The C++ engine uses ``GaussLobattoIntegral``; the Python port uses
-``scipy.integrate.quad``. Agreement to ~1e-6 absolute on the ATM
-case; comparison is also cross-validated against the standard
-``AnalyticHestonEngine`` (also LOOSE) to confirm consistency.
+The price is also compared with that of ``AnalyticHestonEngine``.
 """
 
 from __future__ import annotations
@@ -36,7 +31,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -66,11 +61,7 @@ def _model() -> tuple[HestonModel, Date]:
     return HestonModel(process), expiry
 
 
-_REASON_PDF = (
-    "PDF-based pricing via scipy.integrate.quad on the transformed "
-    "Heston CF; ~1e-4 agreement vs C++ GaussLobattoIntegral on the "
-    "standard testbed."
-)
+_REASON_PDF = "two different integrals of the same price, one of them over a truncated range"
 
 
 def test_pdf_matches_classic_heston(refs: dict[str, Any]) -> None:
@@ -86,10 +77,4 @@ def test_pdf_matches_classic_heston(refs: dict[str, Any]) -> None:
     classic_npv = opt.npv()
 
     custom(pdf_npv, classic_npv, abs_tol=1e-4, rel_tol=1e-6, reason=_REASON_PDF)
-    custom(
-        pdf_npv,
-        float(refs["analytic_pdf_heston"]["pdf_npv"]),
-        abs_tol=1e-4,
-        rel_tol=1e-6,
-        reason=_REASON_PDF,
-    )
+    tight(pdf_npv, float(refs["analytic_pdf_heston"]["pdf_npv"]))
