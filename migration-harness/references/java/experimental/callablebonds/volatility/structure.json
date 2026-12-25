@@ -1,0 +1,212 @@
+{
+ "cases": [
+  {
+   "expected": [
+    0.3698630136986301,
+    0.08493150684931507,
+    0.13378356164383562,
+    0.006619823518972179,
+    0.10378356164383562
+   ],
+   "inputs": {},
+   "name": "dates 1M"
+  },
+  {
+   "expected": [
+    0.3698630136986301,
+    0.2493150684931507,
+    0.13394794520547948,
+    0.00663610143381909,
+    0.10394794520547947
+   ],
+   "inputs": {},
+   "name": "dates 3M"
+  },
+  {
+   "expected": [
+    0.3698630136986301,
+    1.0027397260273974,
+    0.1347013698630137,
+    0.00671096430356514,
+    0.1047013698630137
+   ],
+   "inputs": {},
+   "name": "dates 1Y"
+  },
+  {
+   "expected": [
+    0.3698630136986301,
+    10.008219178082191,
+    0.1437068493150685,
+    0.00763828466550305,
+    0.1137068493150685
+   ],
+   "inputs": {},
+   "name": "dates 10Y"
+  },
+  {
+   "expected": [
+    1.0054794520547945,
+    1.0,
+    0.14105479452054795,
+    0.02000547672878049,
+    0.11105479452054795
+   ],
+   "inputs": {},
+   "name": "dates from a Saturday"
+  },
+  {
+   "expected": [
+    1.0054794520547945,
+    0.038356164383561646,
+    0.1400931506849315,
+    0.01973363109276972,
+    0.11009315068493152
+   ],
+   "inputs": {},
+   "name": "dates 2W"
+  },
+  {
+   "expected": [
+    0.14503013698630138,
+    0.021091367320934567,
+    0.11503013698630138
+   ],
+   "inputs": {},
+   "name": "tenors 1Y 5Y"
+  },
+  {
+   "expected": [
+    0.13674246575342464,
+    0.012448591702737924,
+    0.10674246575342465
+   ],
+   "inputs": {},
+   "name": "tenors 8M 1M"
+  },
+  {
+   "expected": [
+    10.008219178082191,
+    5.005479452054795
+   ],
+   "inputs": {},
+   "name": "limits"
+  },
+  {
+   "expected": "negative bond tenor (-1Y) given",
+   "inputs": {},
+   "name": "refused negative tenor"
+  },
+  {
+   "expected": "negative bond tenor (0D) given",
+   "inputs": {},
+   "name": "refused no tenor"
+  },
+  {
+   "expected": "negative bond tenor (-3M) given",
+   "inputs": {},
+   "name": "refused negative tenor for a smile"
+  },
+  {
+   "expected": "negative bond tenor (0M) given",
+   "inputs": {},
+   "name": "refused no tenor for times"
+  },
+  {
+   "expected": "bond tenor (11Y) is past max tenor (10Y)",
+   "inputs": {},
+   "name": "refused long tenor"
+  },
+  {
+   "expected": "bond tenor (121M) is past max tenor (10Y)",
+   "inputs": {},
+   "name": "refused long tenor in months"
+  },
+  {
+   "expected": "undecidable comparison between 10Y and 3652D",
+   "inputs": {},
+   "name": "refused undecidable tenor"
+  },
+  {
+   "expected": "strike (0.00123457) is outside the curve domain [0.01,0.1]",
+   "inputs": {},
+   "name": "refused low strike"
+  },
+  {
+   "expected": "strike (0.2) is outside the curve domain [0.01,0.1]",
+   "inputs": {},
+   "name": "refused high strike"
+  },
+  {
+   "expected": "negative time (-0.0821918) given",
+   "inputs": {},
+   "name": "refused early option"
+  },
+  {
+   "expected": "time (6.00548) is past max curve time (5.00548)",
+   "inputs": {},
+   "name": "refused late option"
+  },
+  {
+   "expected": "negative bondLength (-0.5) given",
+   "inputs": {},
+   "name": "refused negative length"
+  },
+  {
+   "expected": "bondLength (12.3457) is past max curve bondLength (10.0082)",
+   "inputs": {},
+   "name": "refused long length"
+  },
+  {
+   "expected": "bond tenor (11Y) is past max tenor (10Y)",
+   "inputs": {},
+   "name": "refused tenor before strike"
+  },
+  {
+   "expected": [
+    0.31470684931506854,
+    0.19105479452054794
+   ],
+   "inputs": {},
+   "name": "extrapolated"
+  },
+  {
+   "expected": "negative bond tenor (-1Y) given",
+   "inputs": {},
+   "name": "refused negative tenor, constant"
+  },
+  {
+   "expected": "bond tenor (101Y) is past max tenor (100Y)",
+   "inputs": {},
+   "name": "refused long tenor, constant"
+  },
+  {
+   "expected": [
+    1.0054794520547945,
+    2.0,
+    0.2,
+    0.04021917808219179,
+    1.7976931348623157e+308,
+    -1.7976931348623157e+308,
+    1.7976931348623157e+308
+   ],
+   "inputs": {},
+   "name": "constant"
+  },
+  {
+   "expected": "no calendar implementation provided",
+   "inputs": {},
+   "name": "refused option tenor, no calendar"
+  },
+  {
+   "expected": [
+    0.2,
+    0.00997260273972603
+   ],
+   "inputs": {},
+   "name": "constant, moving"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/callablebonds/volatility_structure"
+}

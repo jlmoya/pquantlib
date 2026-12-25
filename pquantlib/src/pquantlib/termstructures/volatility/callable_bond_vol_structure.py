@@ -8,11 +8,6 @@ surface consumed by ``BlackCallableFixedRateBondEngine``. The quoted
 quantity is a *forward yield volatility* (Hull, Fourth Edition, Ch.20),
 not a price volatility - the engine converts yield-vol → price-vol
 internally.
-
-Only the time-based ``volatility(option_time, bond_length, strike)`` and
-``black_variance`` paths are needed by the Black engine; the date/tenor
-overloads delegate to ``convert_dates``. The full smile-section machinery
-is reproduced for parity, deferring nothing the engine relies on.
 """
 
 from __future__ import annotations
@@ -23,14 +18,13 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
-from pquantlib.time.period import Period
-from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.termstructures.volatility.smile_section import SmileSection
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
+    from pquantlib.time.period import Period
 
 
 class CallableBondVolatilityStructure(TermStructure):
@@ -142,6 +136,20 @@ class CallableBondVolatilityStructure(TermStructure):
         option_date = self.option_date_from_tenor(option_tenor)
         return self.volatility_date(option_date, bond_tenor, strike, extrapolate)
 
+    def black_variance_tenor(
+        self,
+        option_tenor: Period,
+        bond_tenor: Period,
+        strike: float,
+        extrapolate: bool = False,
+    ) -> float:
+        """Black variance for an option tenor + bond tenor.
+
+        # C++ parity: callablebondvolstructure.hpp:217-227 (inline).
+        """
+        option_date = self.option_date_from_tenor(option_tenor)
+        return self.black_variance_date(option_date, bond_tenor, strike, extrapolate)
+
     def smile_section(self, option_date: Date, bond_tenor: Period) -> SmileSection:
         """Smile section for an option date + bond tenor.
 
@@ -149,6 +157,13 @@ class CallableBondVolatilityStructure(TermStructure):
         """
         t1, t2 = self.convert_dates(option_date, bond_tenor)
         return self._smile_section_impl(t1, t2)
+
+    def smile_section_tenor(self, option_tenor: Period, bond_tenor: Period) -> SmileSection:
+        """Smile section for an option tenor + bond tenor.
+
+        # C++ parity: callablebondvolstructure.hpp:230-236 (inline).
+        """
+        return self.smile_section(self.option_date_from_tenor(option_tenor), bond_tenor)
 
     # ------------------------------------------------------------------
     # Limits (subclasses implement)
@@ -192,7 +207,8 @@ class CallableBondVolatilityStructure(TermStructure):
 
         # C++ parity: callablebondvolstructure.cpp ``convertDates``.
         """
-        end = self.calendar().advance_period(option_date, bond_tenor, self._bdc)
+        end = option_date + bond_tenor
+        qassert.require(end > option_date, f"negative bond tenor ({bond_tenor}) given")
         option_time = self.time_from_reference(option_date)
         time_length = self.day_counter().year_fraction(option_date, end)
         return option_time, time_length
@@ -264,12 +280,17 @@ class CallableBondVolatilityStructure(TermStructure):
         self, option_date: Date, bond_tenor: Period, strike: float, extrapolate: bool
     ) -> None:
         # C++ parity: callablebondvolstructure.cpp ``checkRange(Date, Period, ...)``.
-        t1, t2 = self.convert_dates(option_date, bond_tenor)
-        self._check_range_time(t1, t2, strike, extrapolate)
-
-
-# Re-export TimeUnit-built 100Y constant convenience (used by the concrete vol).
-_HUNDRED_YEARS: Period = Period(100, TimeUnit.Years)
+        self.check_time_range(self.time_from_reference(option_date), extrapolate)
+        qassert.require(bond_tenor.length > 0, f"negative bond tenor ({bond_tenor}) given")
+        anywhere = extrapolate or self.allows_extrapolation()
+        qassert.require(
+            anywhere or bond_tenor <= self.max_bond_tenor(),
+            f"bond tenor ({bond_tenor}) is past max tenor ({self.max_bond_tenor()})",
+        )
+        qassert.require(
+            anywhere or self.min_strike() <= strike <= self.max_strike(),
+            f"strike ({strike:g}) is outside the curve domain [{self.min_strike():g},{self.max_strike():g}]",
+        )
 
 
 __all__ = ["CallableBondVolatilityStructure"]
