@@ -30,6 +30,7 @@ from pquantlib.experimental.mcbasket.path_multi_asset_option import (
 )
 from pquantlib.experimental.mcbasket.path_payoff import PathPayoff
 from pquantlib.instruments.instrument import InstrumentResults
+from pquantlib.math.array import dot_product
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.monte_carlo_model import PathGeneratorTypeProtocol
 from pquantlib.methods.montecarlo.multi_path import MultiPath
@@ -93,7 +94,7 @@ class EuropeanPathMultiPathPricer(PathPricer[MultiPath]):
 
         self._payoff.value(path_matrix, self._forward_term_structures, values, exercises, states)
 
-        return float(np.dot(values, self._discounts))
+        return dot_product(values, self._discounts)
 
 
 class MCPathBasketEngine(

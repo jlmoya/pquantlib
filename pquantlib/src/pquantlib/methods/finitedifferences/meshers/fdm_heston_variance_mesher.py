@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import total
 from pquantlib.math.distributions.chi_square_distribution import (
     InverseNonCentralCumulativeChiSquareDistribution,
 )
@@ -215,7 +216,7 @@ class FdmHestonLocalVolatilityVarianceMesher(Fdm1dMesher):
 
             for step in range(1, t_avg_steps + 1):
                 t = (maturity * step) / t_avg_steps
-                vol = self._vola_estimate * (sum(acc) / len(acc))
+                vol = self._vola_estimate * (total(acc) / len(acc))
                 fwd = s0 * q_ts.discount(t) / r_ts.discount(t)
 
                 s_avg_steps = 50
@@ -233,7 +234,7 @@ class FdmHestonLocalVolatilityVarianceMesher(Fdm1dMesher):
                 ) / (1.0 - 2.0 * epsilon)
                 acc.append(leverage_avg)
 
-            self._vola_estimate *= sum(acc) / len(acc)
+            self._vola_estimate *= total(acc) / len(acc)
 
     def vola_estimate(self) -> float:
         """# C++ parity: ``Real volaEstimate() const``."""

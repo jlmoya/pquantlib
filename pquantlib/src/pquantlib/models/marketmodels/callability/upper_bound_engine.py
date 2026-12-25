@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib.math.array import total
 from pquantlib.models.marketmodels.accounting_engine import AccountingEngine
 from pquantlib.models.marketmodels.discounter import MarketModelDiscounter
 from pquantlib.models.marketmodels.products.call_specified_multiproduct import (
@@ -274,7 +275,7 @@ class UpperBoundEngine:
 
                     values = inner_stats.mean()
                     unexercised_hedge_value = (
-                        sum(values) / principal_in_numeraire_portfolio
+                        total(values) / principal_in_numeraire_portfolio
                     )
 
                     callable_hedge.disable_callability()

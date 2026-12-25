@@ -19,6 +19,7 @@ from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption
 from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.math.array import total
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -133,13 +134,13 @@ class TenorSwaptionSmileSection(SmileSection):
         )
 
         # affine-TSR model u, v.
-        sum_tauj = sum(cfs.annuity_weights())
-        sum_tauj_delta_t = sum(
+        sum_tauj = total(cfs.annuity_weights())
+        sum_tauj_delta_t = total(
             cfs.annuity_weights()[k] * (cfs.fixed_times()[-1] - cfs.fixed_times()[k])
             for k in range(len(cfs.annuity_weights()))
         )
-        sum_wi = sum(cfs.float_weights())
-        sum_wi_delta_t = sum(
+        sum_wi = total(cfs.float_weights())
+        sum_wi_delta_t = total(
             cfs.float_weights()[k] * (cfs.float_times()[-1] - cfs.float_times()[k])
             for k in range(len(cfs.float_weights()))
         )
@@ -149,11 +150,11 @@ class TenorSwaptionSmileSection(SmileSection):
 
         t_n = cfs.fixed_times()[-1]
         # skip first and last weights (notional flows).
-        sum_base = sum(
+        sum_base = total(
             cfs.float_weights()[k] * (u * (t_n - cfs.float_times()[k]) + v)
             for k in range(1, len(cfs.float_weights()) - 1)
         )
-        sum_targ = sum(
+        sum_targ = total(
             cf2.float_weights()[k] * (u * (t_n - cf2.float_times()[k]) + v)
             for k in range(1, len(cf2.float_weights()) - 1)
         )

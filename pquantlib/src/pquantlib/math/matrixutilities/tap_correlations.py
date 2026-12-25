@@ -22,7 +22,7 @@ from collections.abc import Callable
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.optimization.cost_function import CostFunction
 
@@ -195,7 +195,7 @@ class FrobeniusCostFunction(CostFunction):
         # ``sqrt(mean(values**2))``.
         """
         temp = self.values(x)
-        return float(np.dot(temp, temp))
+        return dot_product(temp, temp)
 
     def values(self, x: Array) -> Array:
         """Strictly-lower-triangular entries of ``B B^T - target``.

@@ -22,7 +22,7 @@ level — pyright cannot distinguish 1-D from 2-D ``NDArray``. Callers
 that mix ranks must validate at runtime via ``array.ndim == 1``.
 
 ``dot_product`` and ``norm2`` are the C++ free functions ``DotProduct`` and
-``Norm2``.
+``Norm2``, ``total`` is ``std::accumulate``.
 
 Construction helpers (when needed) should use ``numpy.asarray(..., dtype=float64)``
 or ``numpy.array(..., dtype=float64)`` at the call site; no factory
@@ -32,9 +32,12 @@ class is exported here.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 
 import numpy as np
 import numpy.typing as npt
+
+from pquantlib import qassert
 
 # RANK INVARIANT: 1-D. Pyright cannot enforce this at the type level
 # (NDArray has no rank parameter in current numpy stubs); callers MUST
@@ -48,10 +51,23 @@ def dot_product(v1: Array, v2: Array) -> float:
     Not ``np.dot``: BLAS adds in blocks and so rounds differently, which is
     visible where an iteration compares the result with a tolerance.
     """
-    if v1.shape[0] == 0:
+    n1, n2 = v1.shape[0], v2.shape[0]
+    qassert.require(n1 == n2, f"arrays with different sizes ({n1}, {n2}) cannot be multiplied")
+    if n1 == 0:
         return 0.0
     with np.errstate(all="ignore"):
         return float(np.cumsum(v1 * v2)[-1])
+
+
+def total(values: Iterable[float]) -> float:
+    """C++ ``std::accumulate``: a sum of numbers from the first to the last.
+
+    Python's ``sum`` corrects the rounding errors of floats, and ``numpy.sum`` adds in pairs.
+    """
+    result = 0.0
+    for value in values:
+        result += value
+    return result
 
 
 def norm2(v: Array) -> float:

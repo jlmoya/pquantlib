@@ -46,6 +46,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.general_linear_least_squares import GeneralLinearLeastSquares
 from pquantlib.math.statistics.incremental_statistics import IncrementalStatistics
 from pquantlib.methods.montecarlo.early_exercise_path_pricer import (
     EarlyExercisePathPricer,
@@ -176,18 +177,9 @@ class LongstaffSchwartzPathPricer[PathT, StateT](PathPricer[PathT]):
                     y_values.append(float(self._df[i]) * float(prices[j]))
 
             if len(self._basis) <= len(x_states):
-                # C++ parity: GeneralLinearLeastSquares solve over basis
-                #            ((longstaffschwartzpathpricer.hpp:173)).
-                # Build the regression matrix [n_itm, n_basis].
-                n_itm = len(x_states)
-                n_basis = len(self._basis)
-                x_mat = np.empty((n_itm, n_basis), dtype=np.float64)
-                for jj in range(n_itm):
-                    for ll in range(n_basis):
-                        x_mat[jj, ll] = self._basis[ll](x_states[jj])
-                y_vec = np.array(y_values, dtype=np.float64)
-                coef, *_ = np.linalg.lstsq(x_mat, y_vec, rcond=None)
-                self._coeff[i - 1] = coef.astype(np.float64, copy=False)
+                self._coeff[i - 1] = GeneralLinearLeastSquares(
+                    x_states, y_values, self._basis
+                ).coefficients()
             else:
                 # C++ parity: ``coeff_[i-1] = Array(v_.size(), 0.0)``
                 # — fall back to "always exercise if ITM" by zeroing

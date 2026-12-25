@@ -27,6 +27,7 @@ from pquantlib.experimental.credit.random_default_latent_model import (
     Root,
     factor_inverters,
 )
+from pquantlib.math.array import total
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
@@ -318,7 +319,7 @@ class RandomLossLatentModel:
     ) -> float:
         """MC estimate of expected total loss."""
         losses = self.simulate_loss_distribution(probs, n_paths)
-        return sum(losses) / float(n_paths)
+        return total(losses) / float(n_paths)
 
 
 def constant_recovery_draw(

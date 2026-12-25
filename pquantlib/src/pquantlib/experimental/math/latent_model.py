@@ -60,6 +60,7 @@ from pquantlib import qassert
 from pquantlib.experimental.math.multidim_integrator import MultidimIntegral
 from pquantlib.experimental.math.multidim_quadrature import GaussianQuadMultidimIntegrator
 from pquantlib.experimental.math.polar_student_t_rng import PolarStudentTRng
+from pquantlib.math.array import total
 from pquantlib.math.integrals.integrator import Integrator
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.math.randomnumbers.box_muller_gaussian import BoxMullerGaussianRng
@@ -436,7 +437,7 @@ class LatentModel:
                 msg = f"Name {i} provides a different number of factors"
                 raise ValueError(msg)
             self._idiosync_fctrs.append(
-                math.sqrt(1.0 - sum(w * w for w in row))
+                math.sqrt(1.0 - total(w * w for w in row))
             )
         self._copula = copula
         self._integration = integration
@@ -540,7 +541,7 @@ class LatentModel:
         is at index ``num_factors() + i_var``.
         """
         row = self._factor_weights[i_var]
-        systemic = sum(row[k] * all_factors[k] for k in range(len(row)))
+        systemic = total(row[k] * all_factors[k] for k in range(len(row)))
         idiosync = (
             all_factors[self._n_factors + i_var] * self._idiosync_fctrs[i_var]
         )
@@ -555,7 +556,9 @@ class LatentModel:
         )
         row1 = self._factor_weights[i_var1]
         row2 = self._factor_weights[i_var2]
-        return ini + sum(row1[k] * row2[k] for k in range(len(row1)))
+        for a, b in zip(row1, row2, strict=True):
+            ini += a * b
+        return ini
 
     # ---- integration ----
 

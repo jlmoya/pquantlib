@@ -28,6 +28,7 @@ import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
+from pquantlib.math.array import total
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -194,7 +195,7 @@ class InverseCumulativeBehrensFisher:
         accuracy: float = 1.0e-6,
     ) -> None:
         fac = list(factors) if factors is not None else []
-        self._norm_sqr = sum(f * f for f in fac)
+        self._norm_sqr = total(f * f for f in fac)
         self._accuracy = accuracy
         self._distrib = CumulativeBehrensFisher(degrees_freedom, factors)
 
