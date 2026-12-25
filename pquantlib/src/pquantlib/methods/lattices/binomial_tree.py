@@ -39,6 +39,9 @@ derive straight from ``BinomialTree`` and use the multiplicative layout
 # * ``LeisenReimer`` and ``Joshi4`` round an even ``steps`` up to the
 #   next odd number *before* calling the base ctor, so ``dt`` and
 #   ``driftPerStep`` are computed against the rounded count.
+# * Without volatility, or with too large a drift, coefficients become
+#   infinite or NaN. C++ checks only some of them, so the arithmetic has
+#   to carry these values instead of raising.
 """
 
 from __future__ import annotations
@@ -51,6 +54,7 @@ from pquantlib.math.distributions.binomial_distribution import (
     peizer_pratt_method2_inversion,
 )
 from pquantlib.methods.lattices.tree import Tree
+from pquantlib.pricingengines._ieee_arithmetic import div, power, sqrt
 
 if TYPE_CHECKING:
     from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -251,7 +255,7 @@ class AdditiveEQPBinomialTree(EqualProbabilitiesBinomialTree):
         # C++ parity: binomialtree.cpp:51-59.
         del strike
         super().__init__(process, end, steps)
-        self._up = -0.5 * self._drift_per_step + 0.5 * math.sqrt(
+        self._up = -0.5 * self._drift_per_step + 0.5 * sqrt(
             4.0 * process.variance_1d(0.0, self._x0, self._dt)
             - 3.0 * self._drift_per_step * self._drift_per_step
         )
@@ -280,7 +284,7 @@ class CoxRossRubinstein(EqualJumpsBinomialTree):
         del strike
         super().__init__(process, end, steps)
         self._dx = process.std_deviation_1d(0.0, self._x0, self._dt)
-        self._pu = 0.5 + 0.5 * self._drift_per_step / self._dx
+        self._pu = 0.5 + div(0.5 * self._drift_per_step, self._dx)
         self._pd = 1.0 - self._pu
         qassert.require(self._pu <= 1.0, "negative probability")
         qassert.require(self._pu >= 0.0, "negative probability")
@@ -314,7 +318,7 @@ class Trigeorgis(EqualJumpsBinomialTree):
             process.variance_1d(0.0, self._x0, self._dt)
             + self._drift_per_step * self._drift_per_step
         )
-        self._pu = 0.5 + 0.5 * self._drift_per_step / self._dx
+        self._pu = 0.5 + div(0.5 * self._drift_per_step, self._dx)
         self._pd = 1.0 - self._pu
         qassert.require(self._pu <= 1.0, "negative probability")
         qassert.require(self._pu >= 0.0, "negative probability")
@@ -352,17 +356,17 @@ class Tian(BinomialTree):
         # C++ parity: q = exp(variance), r = exp(drift) * sqrt(q).
         q = math.exp(process.variance_1d(0.0, self._x0, self._dt))
         rr = math.exp(self._drift_per_step) * math.sqrt(q)
-        disc = math.sqrt(q * q + 2.0 * q - 3.0)
+        disc = sqrt(q * q + 2.0 * q - 3.0)
         self._up: float = 0.5 * rr * q * (q + 1.0 + disc)
         self._down: float = 0.5 * rr * q * (q + 1.0 - disc)
-        self._pu: float = (rr - self._down) / (self._up - self._down)
+        self._pu: float = div(rr - self._down, self._up - self._down)
         self._pd: float = 1.0 - self._pu
         qassert.require(self._pu <= 1.0, "negative probability")
         qassert.require(self._pu >= 0.0, "negative probability")
 
     def underlying(self, i: int, index: int) -> float:
         # C++ parity: binomialtree.hpp:159-162 — ``x0 * down^(i - index) * up^index``.
-        return self._x0 * (self._down ** (i - index)) * (self._up**index)
+        return self._x0 * power(self._down, i - index) * power(self._up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         # C++ parity: binomialtree.hpp:163-165.
@@ -402,18 +406,16 @@ class LeisenReimer(BinomialTree):
         # process->variance(0, x0, end).
         variance = process.variance_1d(0.0, self._x0, end)
         ermqdt = math.exp(self._drift_per_step + 0.5 * variance / odd_steps)
-        d2 = (
-            math.log(self._x0 / strike) + self._drift_per_step * odd_steps
-        ) / math.sqrt(variance)
+        d2 = div(math.log(self._x0 / strike) + self._drift_per_step * odd_steps, math.sqrt(variance))
         self._pu: float = peizer_pratt_method2_inversion(d2, odd_steps)
         self._pd: float = 1.0 - self._pu
         pdash = peizer_pratt_method2_inversion(d2 + math.sqrt(variance), odd_steps)
-        self._up: float = ermqdt * pdash / self._pu
-        self._down: float = (ermqdt - self._pu * self._up) / (1.0 - self._pu)
+        self._up: float = div(ermqdt * pdash, self._pu)
+        self._down: float = div(ermqdt - self._pu * self._up, 1.0 - self._pu)
 
     def underlying(self, i: int, index: int) -> float:
         # C++ parity: binomialtree.hpp:178-181 — ``x0 * down^(i - index) * up^index``.
-        return self._x0 * (self._down ** (i - index)) * (self._up**index)
+        return self._x0 * power(self._down, i - index) * power(self._up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         # C++ parity: binomialtree.hpp:182-184.
@@ -447,15 +449,13 @@ class Joshi4(BinomialTree):
         qassert.require(strike > 0.0, "strike must be positive")
         variance = process.variance_1d(0.0, self._x0, end)
         ermqdt = math.exp(self._drift_per_step + 0.5 * variance / odd_steps)
-        d2 = (
-            math.log(self._x0 / strike) + self._drift_per_step * odd_steps
-        ) / math.sqrt(variance)
+        d2 = div(math.log(self._x0 / strike) + self._drift_per_step * odd_steps, math.sqrt(variance))
         k = (odd_steps - 1.0) / 2.0
         self._pu: float = self._compute_up_prob(k, d2)
         self._pd: float = 1.0 - self._pu
         pdash = self._compute_up_prob(k, d2 + math.sqrt(variance))
-        self._up: float = ermqdt * pdash / self._pu
-        self._down: float = (ermqdt - self._pu * self._up) / (1.0 - self._pu)
+        self._up: float = div(ermqdt * pdash, self._pu)
+        self._down: float = div(ermqdt - self._pu * self._up, 1.0 - self._pu)
 
     @staticmethod
     def _compute_up_prob(k: float, dj: float) -> float:
@@ -475,16 +475,16 @@ class Joshi4(BinomialTree):
         delta = -0.1025 * alpha - 0.9285 * alpha3 - 1.43 * alpha5 - 0.5 * alpha7
         p = 0.5
         rootk = math.sqrt(k)
-        p += alpha / rootk
-        p += beta / (k * rootk)
-        p += gamma / (k * k * rootk)
+        p += div(alpha, rootk)
+        p += div(beta, k * rootk)
+        p += div(gamma, k * k * rootk)
         # C++ note: "delete next line to get results for j three tree".
-        p += delta / (k * k * k * rootk)
+        p += div(delta, k * k * k * rootk)
         return p
 
     def underlying(self, i: int, index: int) -> float:
         # C++ parity: binomialtree.hpp:196-199 — ``x0 * down^(i - index) * up^index``.
-        return self._x0 * (self._down ** (i - index)) * (self._up**index)
+        return self._x0 * power(self._down, i - index) * power(self._up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         # C++ parity: binomialtree.hpp:200-202.
