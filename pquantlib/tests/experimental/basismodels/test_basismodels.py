@@ -327,8 +327,6 @@ _QUAD_K0 = 0.03
 _QUAD_MIN_STRIKE = -0.02
 _QUAD_MAX_STRIKE = 0.12
 _K_GRID: list[float] = [-0.01, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.08]
-# C++ QL_MAX_REAL; PQuantLib spells the same "no bound" as +-inf.
-_QL_MAX_REAL = 1.7976931348623157e308
 
 
 def _quad_vol(a: float, b: float, c: float, strike: float) -> float:
@@ -483,22 +481,6 @@ def _ibor(name: str, tenor: Period, curve: FlatForward) -> IborIndex:
     )
 
 
-def _check_strike_bound(actual: float, expected: float) -> None:
-    """Compare a strike bound across the ``QL_MAX_REAL`` <-> ``inf`` convention.
-
-    C++ spells "unbounded" as ``+-QL_MAX_REAL`` (a finite poison value);
-    PQuantLib spells it ``+-math.inf`` (documented in FlatSmileSection). Adding
-    a finite rate offset to either leaves it unchanged, so the two encode the
-    same fact. Every finite bound is compared numerically.
-    """
-    if expected == _QL_MAX_REAL:
-        assert actual == math.inf
-    elif expected == -_QL_MAX_REAL:
-        assert actual == -math.inf
-    else:
-        tight(actual, expected)
-
-
 def _check_section(ref: dict[str, Any], prefix: str, section: SmileSection) -> None:
     """Pin every SmileSection observable of ``section`` against the probe.
 
@@ -513,8 +495,8 @@ def _check_section(ref: dict[str, Any], prefix: str, section: SmileSection) -> N
         ref[f"{prefix}_vol_type_is_normal"]
     )
     tight(section.atm_level(), ref[f"{prefix}_atm_level"])
-    _check_strike_bound(section.min_strike(), ref[f"{prefix}_min_strike"])
-    _check_strike_bound(section.max_strike(), ref[f"{prefix}_max_strike"])
+    tight(section.min_strike(), ref[f"{prefix}_min_strike"])
+    tight(section.max_strike(), ref[f"{prefix}_max_strike"])
 
     expected_vols = ref[f"{prefix}_vols"]
     assert len(expected_vols) == len(_K_GRID)
@@ -574,8 +556,8 @@ def test_tenor_optionlet_vts_surface_metadata(bm_ref: dict[str, Any]) -> None:
     assert (vts.volatility_type() == VolatilityType.Normal) == bool(
         bm_ref["optflat_vts_vol_type_is_normal"]
     )
-    _check_strike_bound(vts.min_strike(), bm_ref["optflat_vts_min_strike"])
-    _check_strike_bound(vts.max_strike(), bm_ref["optflat_vts_max_strike"])
+    tight(vts.min_strike(), bm_ref["optflat_vts_min_strike"])
+    tight(vts.max_strike(), bm_ref["optflat_vts_max_strike"])
     exact(
         float(vts.max_date().serial_number()),
         float(bm_ref["optflat_vts_max_date_serial"]),
@@ -761,8 +743,8 @@ def test_tenor_swaption_vts_surface_metadata(bm_ref: dict[str, Any]) -> None:
     assert (vts.volatility_type() == VolatilityType.Normal) == bool(
         bm_ref["swpflat_vts_vol_type_is_normal"]
     )
-    _check_strike_bound(vts.min_strike(), bm_ref["swpflat_vts_min_strike"])
-    _check_strike_bound(vts.max_strike(), bm_ref["swpflat_vts_max_strike"])
+    tight(vts.min_strike(), bm_ref["swpflat_vts_min_strike"])
+    tight(vts.max_strike(), bm_ref["swpflat_vts_max_strike"])
     exact(
         float(vts.max_date().serial_number()),
         float(bm_ref["swpflat_vts_max_date_serial"]),
