@@ -7,20 +7,8 @@ C++ class hierarchy:
     InflationCouponPricer (abstract)
       -> CPICouponPricer    (concrete swaplet; cap/floor needs vol surface)
 
-The C++ ``CPICouponPricer`` has a single concrete class — there's no
-distinct Black/Bachelier subclass for CPI (those are only on the YoY
-side). However, the docstring + L7-C spec asks for a ``BlackCPICouponPricer``
-alias so callers can write ``BlackCPICouponPricer()`` symmetrically with
-the YoY family; we expose that as a no-op subclass.
-
-Python divergences from C++:
-
-- The C++ pricer takes the nominal-term-structure handle (and optional
-  ``CPIVolatilitySurface``) at construction. We accept both as Protocol-
-  typed optionals; the vol-surface arg is only consulted in cap/floor
-  rate paths.
-- Cap/floor methods require a CPI volatility surface (L7-D); without
-  one, they raise ``LibraryException`` rather than silently returning 0.
+C++ has models for the caplets and floorlets of YoY coupons only. ``BlackCPICouponPricer``
+is an addition of this port.
 """
 
 from __future__ import annotations
@@ -30,6 +18,9 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.inflation_coupon_pricer import InflationCouponPricer
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.ieee import sqrt
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.time.date import Date
@@ -38,6 +29,7 @@ if TYPE_CHECKING:
     from pquantlib.cashflows.cpi_coupon import CPICoupon
     from pquantlib.cashflows.inflation_coupon import InflationCoupon
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+    from pquantlib.termstructures.volatility.inflation.cpi_volatility_surface import CPIVolatilitySurface
 
 
 class CPICouponPricer(InflationCouponPricer):
@@ -47,23 +39,19 @@ class CPICouponPricer(InflationCouponPricer):
 
     Swaplet rate is the simple ``gearing * indexRatio(end)`` product —
     i.e. ``fixedRate * (CPI(end) / CPI(base))``. Cap/floor rates require
-    a ``CPIVolatilitySurface`` (deferred to L7-D).
+    a ``CPIVolatilitySurface`` and a model, see ``_optionlet_price_imp``.
     """
 
     def __init__(
         self,
         nominal_term_structure: YieldTermStructureProtocol | None = None,
-        caplet_vol: object | None = None,
+        caplet_vol: CPIVolatilitySurface | None = None,
     ) -> None:
-        """Construct a CPICouponPricer.
-
-        ``caplet_vol`` is the CPI volatility surface (L7-D); typed as
-        ``object`` here to keep the cluster decoupled from
-        ``CPIVolatilitySurface`` until L7-D lands.
-        """
         super().__init__()
         self._nominal_term_structure: YieldTermStructureProtocol | None = nominal_term_structure
-        self._caplet_vol: object | None = caplet_vol
+        self._caplet_vol: CPIVolatilitySurface | None = caplet_vol
+        observe(self, caplet_vol)
+        observe(self, nominal_term_structure)
         # Per-coupon state populated by ``initialize``:
         self._coupon: CPICoupon | None = None
         self._gearing: float = 0.0
@@ -71,7 +59,7 @@ class CPICouponPricer(InflationCouponPricer):
 
     # ---- inspectors --------------------------------------------------
 
-    def caplet_volatility(self) -> object | None:
+    def caplet_volatility(self) -> CPIVolatilitySurface | None:
         """C++ parity: ql/cashflows/cpicouponpricer.hpp:46-48 (inline)."""
         return self._caplet_vol
 
@@ -79,10 +67,14 @@ class CPICouponPricer(InflationCouponPricer):
         """C++ parity: ql/cashflows/cpicouponpricer.hpp:50-52 (inline)."""
         return self._nominal_term_structure
 
-    def set_caplet_volatility(self, caplet_vol: object) -> None:
-        """C++ parity: ql/cashflows/cpicouponpricer.cpp:38-43."""
+    def set_caplet_volatility(self, caplet_vol: CPIVolatilitySurface | None) -> None:
+        """C++ parity: ql/cashflows/cpicouponpricer.cpp:38-43.
+
+        As in C++, the pricer stays registered with the surface that it had, and does not notify.
+        """
         qassert.require(caplet_vol is not None, "empty capletVol handle")
         self._caplet_vol = caplet_vol
+        observe(self, caplet_vol)
 
     # ---- pricer wiring -----------------------------------------------
 
@@ -180,60 +172,40 @@ class CPICouponPricer(InflationCouponPricer):
         return self._optionlet_rate(option_type, eff_strike) * cpn.accrual_period() * self._discount
 
     def _optionlet_rate(self, option_type: OptionType, eff_strike: float) -> float:
-        """C++ parity: ql/cashflows/cpicouponpricer.cpp:81-107.
+        """The intrinsic value once the coupon has fixed, before that what the model of a subclass gives.
 
-        The non-vol-surface branch raises ``LibraryException`` (== C++
-        ``QL_REQUIRE(!capletVolatility().empty(), "missing optionlet
-        volatility")``); the vol-surface branch routes through
-        ``_optionlet_price_imp`` which subclasses override.
-
-        The C++ "fixingDate <= evaluationDate" branch (pricer.cpp:84-94)
-        is handled here against the L2-D ``CashFlow.has_occurred`` style:
-        we let the *caller* check whether the fixing has been published
-        (since this port has no global ``Settings::evaluationDate``).
-        If the surface is missing we raise; otherwise we delegate to
-        ``_optionlet_price_imp``.
+        # C++ parity: ``CPICouponPricer::optionletRate`` (cpicouponpricer.cpp:81-107).
         """
-        qassert.require(
-            self._caplet_vol is not None,
-            "missing optionlet volatility",
+        coupon = self._coupon_required()
+        fixing_date = coupon.fixing_date()
+        if fixing_date <= ObservableSettings().evaluation_date_or_today():
+            fixing = coupon.index_fixing()
+            return max(fixing - eff_strike if option_type == OptionType.Call else eff_strike - fixing, 0.0)
+        qassert.require(self._caplet_vol is not None, "missing optionlet volatility")
+        assert self._caplet_vol is not None
+        std_dev = sqrt(self._caplet_vol.total_variance(fixing_date, eff_strike))
+        return self._optionlet_price_imp(
+            option_type, eff_strike, coupon.index_ratio(coupon.accrual_end_date()), std_dev
         )
-        # No way to get to optionlet_price_imp in the base class without
-        # the vol surface; subclasses (BlackCPICouponPricer) override.
-        msg = (
-            "cap/floor optionlet pricing requires CPIVolatilitySurface "
-            "wiring (deferred to L7-D)"
-        )
-        raise LibraryException(msg)
+
+    def _optionlet_price_imp(
+        self, option_type: OptionType, strike: float, forward: float, std_dev: float
+    ) -> float:
+        """The undiscounted price of the optionlet, for subclasses.
+
+        # C++ parity: ``CPICouponPricer::optionletPriceImp`` (cpicouponpricer.cpp:66-71).
+        """
+        del option_type, strike, forward, std_dev
+        raise LibraryException("you must implement this to get a vol-dependent price")
 
 
 class BlackCPICouponPricer(CPICouponPricer):
-    """Black-formula CPI cap/floor pricer.
+    """CPI caplets and floorlets by the Black formula on the index ratio.
 
-    # C++ parity: C++ does not ship a distinct ``BlackCPICouponPricer``
-    # because the CPI hierarchy doesn't separate the analytic models the
-    # way YoY does (Black / Bachelier / UnitDisplacedBlack). We expose
-    # this alias to mirror the symmetric YoY API and to give the cluster
-    # a canonical entry point for L7-D's CPI cap/floor engines.
-
-    The Black-formula branch fires when a ``CPIVolatilitySurface`` is
-    plugged in. Until L7-D lands, this routes to the same
-    ``LibraryException`` as the base class for the cap/floor methods
-    (swaplet pricing works identically).
+    C++ has no CPI pricer with a model. This one is what its base class asks a user to write.
     """
 
-    def _black_price(
-        self,
-        option_type: OptionType,
-        eff_strike: float,
-        forward: float,
-        std_dev: float,
+    def _optionlet_price_imp(
+        self, option_type: OptionType, strike: float, forward: float, std_dev: float
     ) -> float:
-        """Closed-form Black call/put for the optionlet.
-
-        # C++ parity divergence: the C++ ``optionletPriceImp`` for CPI is
-        # only invoked once a vol surface is present. We expose this as
-        # a helper so the L7-D CPI cap/floor engine can call it directly
-        # once the vol surface is wired.
-        """
-        return black_formula(option_type, eff_strike, forward, std_dev)
+        return black_formula(option_type, strike, forward, std_dev)

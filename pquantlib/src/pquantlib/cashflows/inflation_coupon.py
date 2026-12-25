@@ -33,6 +33,8 @@ from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.protocols import InflationIndexProtocol
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -79,6 +81,8 @@ class InflationCoupon(Coupon):
         self._day_counter: DayCounter = day_counter
         self._fixing_days: int = fixing_days
         self._pricer: InflationCouponPricer | None = None
+        observe(self, index)
+        ObservableSettings().register_with(self)
 
     # ---- inspectors ---------------------------------------------------
 
@@ -134,18 +138,15 @@ class InflationCoupon(Coupon):
     # ---- pricer wiring ------------------------------------------------
 
     def set_pricer(self, pricer: InflationCouponPricer | None) -> None:
-        """Attach (or detach) an inflation-coupon pricer.
+        """Attach an inflation-coupon pricer; ``None`` is refused like one of the wrong type.
 
-        # C++ parity: ql/cashflows/inflationcoupon.cpp:53-61. We validate
-        # pricer-subtype compatibility via ``check_pricer_impl`` (abstract
-        # in this class — see ``CPICoupon`` / ``YoYInflationCoupon``).
+        # C++ parity: ``InflationCoupon::setPricer`` (inflationcoupon.cpp:53-61).
         """
-        if pricer is not None:
-            qassert.require(
-                self.check_pricer_impl(pricer),
-                "pricer given is wrong type",
-            )
+        qassert.require(pricer is not None and self.check_pricer_impl(pricer), "pricer given is wrong type")
+        stop_observing(self, self._pricer)
         self._pricer = pricer
+        observe(self, pricer)
+        self.update()
 
     @abstractmethod
     def check_pricer_impl(self, pricer: InflationCouponPricer) -> bool:

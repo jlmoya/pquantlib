@@ -30,11 +30,11 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.time.calendar import Calendar
-    from pquantlib.time.period import Period
     from pquantlib.time.schedule import Schedule
 
 
@@ -284,7 +284,7 @@ class FixedRateLeg:
         )
 
     def _ex_coupon_date(self, payment_date: Date) -> Date | None:
-        if self._ex_coupon_period is None:
+        if self._ex_coupon_period is None or self._ex_coupon_period == Period():
             return None
         cal = self._ex_coupon_calendar
         assert cal is not None

@@ -13,10 +13,6 @@ in:
 
 Python divergences from C++:
 
-- The C++ pricer derives from ``Observer + Observable``. We mirror with
-  ``Observable`` (matches the L2-D ``CouponPricer`` choice — observer
-  registrations against vol-curve handles are not needed until the
-  vol-dependent code paths land in L7-D).
 - ``setCouponPricer(Leg&, shared_ptr<InflationCouponPricer>)`` is
   ported as a free function on the module (``set_coupon_pricer``).
 """
@@ -84,12 +80,12 @@ class InflationCouponPricer(ABC, Observable):
 def set_coupon_pricer(leg: Iterable[CashFlow], pricer: InflationCouponPricer) -> None:
     """Attach an inflation pricer to every ``InflationCoupon`` in ``leg``.
 
-    # C++ parity: ql/cashflows/inflationcouponpricer.cpp:27-34 — the
-    # function silently skips non-inflation entries.
+    # C++ parity: ``setCouponPricer`` (inflationcouponpricer.cpp:27-34). ``InflationCoupon::setPricer`` is not
+    # virtual, so a capped or floored coupon does not hand the pricer on to its underlying coupon here.
     """
     # Local import to avoid the coupon ↔ pricer cycle at module load.
     from pquantlib.cashflows.inflation_coupon import InflationCoupon  # noqa: PLC0415
 
     for cf in leg:
         if isinstance(cf, InflationCoupon):
-            cf.set_pricer(pricer)
+            InflationCoupon.set_pricer(cf, pricer)
