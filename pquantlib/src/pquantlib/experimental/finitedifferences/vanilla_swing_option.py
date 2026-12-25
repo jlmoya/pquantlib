@@ -7,7 +7,7 @@ range ``[min_exercise_rights, max_exercise_rights]`` of exercise
 events across the swing-exercise date list. At each event the holder
 collects the underlying payoff (a :class:`StrikedTypePayoff`).
 
-Used by :class:`FdSimpleExtOUJumpSwingEngine` (W5-B scaffold).
+Used by :class:`FdSimpleBSSwingEngine` and :class:`FdSimpleExtOUJumpSwingEngine`.
 
 ``VanillaForwardPayoff`` lives in the same C++ header, so it is kept in
 the same module here.  Note the *directory* divergence: C++ has this
@@ -21,14 +21,12 @@ from __future__ import annotations
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.finitedifferences.swing_exercise import SwingExercise
-from pquantlib.instruments.instrument import Instrument
-from pquantlib.option import Option, OptionArguments
+from pquantlib.instruments.one_asset_option import OneAssetOption
+from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
-from pquantlib.pricingengines.pricing_engine import (
-    PricingEngineArguments,
-    PricingEngineResults,
-)
+from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 
 
 @final
@@ -84,7 +82,7 @@ class VanillaSwingOptionArguments(OptionArguments):
         )
 
 
-class VanillaSwingOption(Option):
+class VanillaSwingOption(OneAssetOption):
     """Vanilla swing option.
 
     # C++ parity: ``class VanillaSwingOption : public OneAssetOption``.
@@ -108,8 +106,8 @@ class VanillaSwingOption(Option):
         return self._max_exercise_rights
 
     def is_expired(self) -> bool:
-        """Always returns ``False`` — deferred to engine."""
-        return False
+        """# C++ parity: ``VanillaSwingOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy swing-option parameters into engine arguments.
@@ -124,9 +122,6 @@ class VanillaSwingOption(Option):
         assert isinstance(args, VanillaSwingOptionArguments)
         args.min_exercise_rights = self._min_exercise_rights
         args.max_exercise_rights = self._max_exercise_rights
-
-    def fetch_results(self, results: PricingEngineResults) -> None:
-        Instrument.fetch_results(self, results)
 
 
 __all__ = [

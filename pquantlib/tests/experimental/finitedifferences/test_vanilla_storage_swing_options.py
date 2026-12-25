@@ -23,6 +23,7 @@ from pquantlib.experimental.finitedifferences.vanilla_swing_option import (
     VanillaSwingOption,
     VanillaSwingOptionArguments,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import NullPayoff, OptionType, PlainVanillaPayoff
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
@@ -32,6 +33,12 @@ from pquantlib.time.month import Month
 @pytest.fixture(scope="module")
 def today() -> Date:
     return Date.from_ymd(18, Month.December, 2011)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date(today: Date) -> None:  # pyright: ignore[reportUnusedFunction]
+    """The date of the probe; the options would have expired otherwise."""
+    ObservableSettings().evaluation_date = today
 
 
 @pytest.fixture(scope="module")

@@ -186,22 +186,22 @@ class OneAssetOption(Option, ABC):
     # --- expired override -------------------------------------------------
 
     def setup_expired(self) -> None:
-        """Clear NPV + all Greeks on expiry.
+        """Zero NPV and every Greek.
 
         # C++ parity: ``OneAssetOption::setupExpired``.
         """
         super().setup_expired()
-        self._delta = None
-        self._gamma = None
-        self._theta = None
-        self._vega = None
-        self._rho = None
-        self._dividend_rho = None
-        self._itm_cash_probability = None
-        self._delta_forward = None
-        self._elasticity = None
-        self._theta_per_day = None
-        self._strike_sensitivity = None
+        self._delta = 0.0
+        self._gamma = 0.0
+        self._theta = 0.0
+        self._vega = 0.0
+        self._rho = 0.0
+        self._dividend_rho = 0.0
+        self._itm_cash_probability = 0.0
+        self._delta_forward = 0.0
+        self._elasticity = 0.0
+        self._theta_per_day = 0.0
+        self._strike_sensitivity = 0.0
 
 
 __all__ = ["OneAssetOption", "OneAssetOptionResults"]

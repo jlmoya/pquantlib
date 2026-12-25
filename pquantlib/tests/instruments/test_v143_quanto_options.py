@@ -586,11 +586,6 @@ def test_expired_quanto_greeks_are_zero_not_null(cpp: dict[str, Any]) -> None:
     quantobarrieroption.cpp:52-55), which is a different sentinel from the
     ``Null<Real>()`` that ``QuantoOptionResults::reset()`` writes. The probe
     pins both, and this test pins the pair against each other.
-
-    Only NPV and the quanto greeks are asserted: the standard greeks go
-    through ``OneAssetOption.setup_expired``, which in this port nulls them
-    instead of zeroing them (see the report — pre-existing divergence from
-    C++ ``OneAssetOption::setupExpired``).
     """
     mkt = _market(cpp)
     payoff = PlainVanillaPayoff(OptionType.Call, 105.0)
