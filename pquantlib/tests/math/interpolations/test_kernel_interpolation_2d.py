@@ -27,7 +27,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.interpolations.kernel_interpolation_2d import KernelInterpolation2D
 from pquantlib.math.kernel_functions import GaussianKernel
 from pquantlib.testing import reference_reader, tolerance
@@ -75,35 +74,11 @@ def test_cpp_layout_is_documented(cpp: dict[str, Any]) -> None:
     assert cpp["kernel_interpolation_2d"]["z_layout"] == "rows_are_x"
 
 
-def test_gaussian_values_match_cpp_within_solve_amplification(
-    cpp: dict[str, Any],
-) -> None:
-    """Gaussian-kernel surface matches C++ within ``cond(M) * eps``.
-
-    Same reasoning as the 1-D test: C++ solves the 30x30 system with pivoted
-    QR, this port with LU, and two backward-stable solves of the same system
-    agree to ``cond(M) * eps`` relative. Here ``cond(M)`` is about 6.6e4, so
-    the bound is ~1.5e-11 and the measured disagreement is ~1.1e-12 — just
-    outside TIGHT's 1e-12, which is why the derived bound is used rather than
-    the tier.
-    """
-    block = cpp["kernel_interpolation_2d"]["gaussian"]
+def test_gaussian_values_match_cpp_tight(cpp: dict[str, Any]) -> None:
+    """Gaussian-kernel surface matches C++ to TIGHT."""
     interp = _gaussian_case(cpp)
-    cond = float(np.linalg.cond(interp.kernel_matrix))
-    rel_tol = max(1e-12, cond * QL_EPSILON)
-    reason = (
-        f"linear-solve amplification: cond(M) = {cond:.3g} on the 30x30 kernel "
-        f"system, so QR (C++) and LU (numpy) agree to cond(M) * eps = "
-        f"{cond * QL_EPSILON:.3g} relative"
-    )
-    for x, y, expected in block["evals"]:
-        tolerance.custom(
-            interp(float(x), float(y)),
-            float(expected),
-            abs_tol=1e-14,
-            rel_tol=rel_tol,
-            reason=reason,
-        )
+    for x, y, expected in cpp["kernel_interpolation_2d"]["gaussian"]["evals"]:
+        tolerance.tight(interp(float(x), float(y)), float(expected), reason=f"x = {x}, y = {y}")
 
 
 def test_gaussian_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:

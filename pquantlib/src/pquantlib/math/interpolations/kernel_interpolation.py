@@ -32,18 +32,6 @@ Two details are load-bearing and reproduced exactly:
 
 ``primitive``, ``derivative`` and ``second_derivative`` all ``QL_FAIL`` in
 C++ and raise here.
-
-**Linear solve.** C++ calls ``qrSolve(M_, yVec_)`` — MINPACK ``qrfac`` +
-``qrsolv``, i.e. Householder QR with column pivoting. This port calls
-``numpy.linalg.solve`` (LAPACK ``gesv``, LU with partial pivoting), which
-is the repo's existing precedent for a square dense solve
-(``vanna_volga_barrier_engine``). For a square non-singular ``M`` the two
-compute the same mathematical solution; they differ only by rounding, and
-the difference is bounded by ``cond(M) * eps``. The cross-validation test
-derives its tolerance from ``cond(M)`` for exactly that reason rather than
-picking a round number. If/when ``qr_solve`` lands under
-``pquantlib.math.matrixutilities`` this should switch to it and the
-tolerance should tighten.
 """
 
 from __future__ import annotations
@@ -56,7 +44,8 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
+from pquantlib.math.matrixutilities.qr_decomposition import qr_solve
 
 _DEFAULT_EPSILON: float = 1.0e-7
 
@@ -136,12 +125,11 @@ class KernelInterpolation(Interpolation):
         self._m = m
 
         # Solve y = M alpha for alpha.
-        alpha = np.linalg.solve(m, y_vec)
-        self._alpha = np.ascontiguousarray(alpha, dtype=np.float64)
+        self._alpha = qr_solve(m, y_vec)
 
         # C++ parity: kernelinterpolation.hpp:114-121 — no det(M) pre-check;
         # the residual IS the singularity guard, and the comparison is strict.
-        diff = np.abs(m @ self._alpha - y_vec)
+        diff = np.abs(matrix_product(m, self._alpha) - y_vec)
         for value in diff:
             qassert.require(
                 float(value) < self._inv_prec,
