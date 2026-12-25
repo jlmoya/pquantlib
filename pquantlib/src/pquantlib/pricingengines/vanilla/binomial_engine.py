@@ -8,8 +8,8 @@ C++ uses a template parameterised by a tree-builder class:
     template <class T> class BinomialVanillaEngine : public
     VanillaOption::engine { ... };
 
-with T one of ``CoxRossRubinstein`` / ``JarrowRudd`` / ``Tian`` /
-``LeisenReimer`` (each a subclass of ``BinomialTree<T>``). The
+with T one of the trees of ``binomialtree.hpp`` or of
+``experimental/lattices/extendedbinomialtree.hpp``. The
 template uses a generic ``BlackScholesLattice<T>`` to roll back from
 maturity to t=0, and ``DiscretizedVanillaOption`` to handle exercise
 discounting.
@@ -34,26 +34,43 @@ The algorithm:
    class, not here.
 4. Roll back to ``grid[2]`` (3 nodes) for gamma and to ``grid[1]``
    (2 nodes) for delta, following Hull pp. 397-398, then to 0 for the PV.
-5. Derive theta from value/delta/gamma via the BSM PDE.
+5. Derive theta from value/delta/gamma via the BSM PDE, with the short rates
+   and the local volatility of the original process, not with step 1's.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import IntEnum
+from typing import TYPE_CHECKING, Final
 
 from pquantlib import qassert
+from pquantlib.experimental.lattices.extended_binomial_tree import (
+    ExtendedAdditiveEQPBinomialTree,
+    ExtendedBinomialTree,
+    ExtendedCoxRossRubinstein,
+    ExtendedJarrowRudd,
+    ExtendedJoshi4,
+    ExtendedLeisenReimer,
+    ExtendedTian,
+    ExtendedTrigeorgis,
+)
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.methods.lattices.binomial_tree import (
+    AdditiveEQPBinomialTree,
     BinomialTree,
     CoxRossRubinstein,
     JarrowRudd,
+    Joshi4,
     LeisenReimer,
     Tian,
+    Trigeorgis,
 )
 from pquantlib.methods.lattices.bsm_lattice import BlackScholesLattice
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.greeks import black_scholes_theta
 from pquantlib.pricingengines.vanilla.discretized_vanilla_option import (
     DiscretizedVanillaOption,
 )
@@ -66,6 +83,9 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.time_grid import TimeGrid
+
+if TYPE_CHECKING:
+    from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 
 
 class TreeBuilder(IntEnum):
@@ -88,6 +108,37 @@ class TreeBuilder(IntEnum):
     """Leisen-Reimer: uses Peizer-Pratt method-2 inversion of the
     cumulative binomial to converge much faster than CRR for European
     options; recommended default."""
+    AdditiveEQPBinomialTree = 4
+    Trigeorgis = 5
+    Joshi4 = 6
+    # the trees of experimental/lattices, which read the process again at every step
+    ExtendedJarrowRudd = 7
+    ExtendedCoxRossRubinstein = 8
+    ExtendedAdditiveEQPBinomialTree = 9
+    ExtendedTrigeorgis = 10
+    ExtendedTian = 11
+    ExtendedLeisenReimer = 12
+    ExtendedJoshi4 = 13
+
+
+_TREES: Final[
+    dict[TreeBuilder, Callable[[StochasticProcess1D, float, int, float], BinomialTree | ExtendedBinomialTree]]
+] = {
+    TreeBuilder.CoxRossRubinstein: CoxRossRubinstein,
+    TreeBuilder.JarrowRudd: JarrowRudd,
+    TreeBuilder.Tian: Tian,
+    TreeBuilder.LeisenReimer: LeisenReimer,
+    TreeBuilder.AdditiveEQPBinomialTree: AdditiveEQPBinomialTree,
+    TreeBuilder.Trigeorgis: Trigeorgis,
+    TreeBuilder.Joshi4: Joshi4,
+    TreeBuilder.ExtendedJarrowRudd: ExtendedJarrowRudd,
+    TreeBuilder.ExtendedCoxRossRubinstein: ExtendedCoxRossRubinstein,
+    TreeBuilder.ExtendedAdditiveEQPBinomialTree: ExtendedAdditiveEQPBinomialTree,
+    TreeBuilder.ExtendedTrigeorgis: ExtendedTrigeorgis,
+    TreeBuilder.ExtendedTian: ExtendedTian,
+    TreeBuilder.ExtendedLeisenReimer: ExtendedLeisenReimer,
+    TreeBuilder.ExtendedJoshi4: ExtendedJoshi4,
+}
 
 
 class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
@@ -191,7 +242,7 @@ class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults
         )
 
         grid = TimeGrid.regular(end=maturity, steps=self._time_steps)
-        tree = self._build_tree(bs, maturity, self._time_steps, payoff.strike())
+        tree = _TREES[self._tree_builder](bs, maturity, self._time_steps, payoff.strike())
         lattice = BlackScholesLattice(tree, r, maturity, self._time_steps)
 
         option = DiscretizedVanillaOption(args, process, grid)
@@ -224,54 +275,7 @@ class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults
         results.value = p0
         results.delta = delta
         results.gamma = gamma
-        results.theta = self._black_scholes_theta(
-            value=p0, delta=delta, gamma=gamma, s0=s0, r=r, q=q, sigma=v
-        )
-
-    # --- tree-builder dispatch ------------------------------------------
-
-    def _build_tree(
-        self,
-        process: GeneralizedBlackScholesProcess,
-        end: float,
-        steps: int,
-        strike: float,
-    ) -> BinomialTree:
-        """Instantiate the concrete tree for the selected builder.
-
-        # C++ parity: the ``T`` template argument of
-        # ``BinomialVanillaEngine<T>``; ``new T(bs, maturity, timeSteps_,
-        # payoff->strike())``.
-        """
-        if self._tree_builder == TreeBuilder.CoxRossRubinstein:
-            return CoxRossRubinstein(process, end, steps, strike)
-        if self._tree_builder == TreeBuilder.JarrowRudd:
-            return JarrowRudd(process, end, steps, strike)
-        if self._tree_builder == TreeBuilder.Tian:
-            return Tian(process, end, steps, strike)
-        if self._tree_builder == TreeBuilder.LeisenReimer:
-            return LeisenReimer(process, end, steps, strike)
-        msg = f"unknown tree builder: {self._tree_builder}"
-        raise RuntimeError(msg)
-
-    @staticmethod
-    def _black_scholes_theta(
-        *,
-        value: float,
-        delta: float,
-        gamma: float,
-        s0: float,
-        r: float,
-        q: float,
-        sigma: float,
-    ) -> float:
-        """Theta from value/delta/gamma using BSM PDE.
-
-        # C++ parity: ``blackScholesTheta`` in
-        # ``ql/pricingengines/greeks.hpp`` —
-        # theta = r*V - (r-q)*S*delta - 0.5*sigma^2*S^2*gamma.
-        """
-        return r * value - (r - q) * s0 * delta - 0.5 * sigma * sigma * s0 * s0 * gamma
+        results.theta = black_scholes_theta(process, p0, delta, gamma)
 
 
 __all__ = ["BinomialVanillaEngine", "TreeBuilder"]
