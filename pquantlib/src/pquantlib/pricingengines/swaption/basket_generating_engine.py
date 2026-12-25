@@ -173,7 +173,7 @@ class MatchHelper(CostFunction):
     def value(self, x: npt.NDArray[np.float64]) -> float:
         """# C++ parity: basketgeneratingengine.hpp:142-149 — RMS of ``values``."""
         vals = self.values(x)
-        return float(math.sqrt(float(np.sum(vals * vals)) / vals.size))
+        return float(ieee.sqrt(float(np.sum(vals * vals)) / vals.size))
 
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         # # C++ parity: basketgeneratingengine.hpp:151-223.

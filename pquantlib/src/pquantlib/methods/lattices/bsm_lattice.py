@@ -16,9 +16,9 @@ generic per-node loop).
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.lattices.tree_lattice_1d import TreeLattice1D
 from pquantlib.time.time_grid import TimeGrid
@@ -53,7 +53,7 @@ class BlackScholesLattice(TreeLattice1D):
         self._tree: BinomialTree | ExtendedBinomialTree = tree
         self._risk_free_rate: float = float(risk_free_rate)
         self._dt: float = end / steps
-        self._discount: float = math.exp(-self._risk_free_rate * self._dt)
+        self._discount: float = ieee.exp(-self._risk_free_rate * self._dt)
         # # C++ parity: bsmlattice.hpp:80 — pd / pu read from
         # tree.probability(0, 0, 0/1). The CRR/JR/Tian/LR trees all
         # carry constant probabilities so we cache them once.

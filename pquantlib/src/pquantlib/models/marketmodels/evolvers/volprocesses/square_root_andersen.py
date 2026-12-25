@@ -17,9 +17,8 @@ external vol process of ``SVDDFwdRatePc``. Each evolution step is split into
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -65,7 +64,7 @@ class SquareRootAndersen(MarketModelVolProcess):
             j += 1
         for i in range(1, len(evolution_times)):
             dt = (evolution_times[i] - evolution_times[i - 1]) / number_sub_steps
-            ekdt = math.exp(-self._k * dt)
+            ekdt = ieee.exp(-self._k * dt)
             qassert.require(dt > 0.0, "Steps must be of positive size.")
             for _ in range(number_sub_steps):
                 self._dt[j] = dt
@@ -105,12 +104,12 @@ class SquareRootAndersen(MarketModelVolProcess):
             * (1 - eminusk_t)
             / (2 * self._k)
         )
-        s = math.sqrt(s2)
+        s = ieee.sqrt(s2)
         psi = s * s / (m * m)
         if psi <= self._psi_c:
             psiinv = 1.0 / psi
-            b2 = 2.0 * psiinv - 1 + math.sqrt(2 * psiinv * (2 * psiinv - 1.0))
-            b = math.sqrt(b2)
+            b2 = 2.0 * psiinv - 1 + ieee.sqrt(2 * psiinv * (2 * psiinv - 1.0))
+            b = ieee.sqrt(b2)
             a = m / (1 + b2)
             return a * (b + z) * (b + z)
         p = (psi - 1.0) / (psi + 1.0)
@@ -118,7 +117,7 @@ class SquareRootAndersen(MarketModelVolProcess):
         u = self._phi(z)
         if u < p:
             return 0.0
-        return math.log((1.0 - p) / (1.0 - u)) / beta
+        return ieee.log((1.0 - p) / (1.0 - u)) / beta
 
     def next_step(self, variates: list[float]) -> float:
         # C++ parity: nextstep.
@@ -140,7 +139,7 @@ class SquareRootAndersen(MarketModelVolProcess):
                 + self._w2 * self._v_path[k + last_step_start + 1]
             )
         step_variance /= self._number_sub_steps
-        return math.sqrt(step_variance)
+        return ieee.sqrt(step_variance)
 
     def state_variables(self) -> list[float]:
         # C++ parity: stateVariables.

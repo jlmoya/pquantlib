@@ -34,6 +34,7 @@ from pquantlib.instruments.asian_option import (
     ContinuousAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.heston_process import HestonProcess
@@ -188,7 +189,7 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
         )
 
     def _integrated_dcf(self, t: float, t_total: float) -> float:
-        denominator = math.log(self._risk_free_rate.discount(t)) - math.log(
+        denominator = ieee.log(self._risk_free_rate.discount(t)) - ieee.log(
             self._dividend_yield.discount(t)
         )
         total = 0.0
@@ -198,8 +199,8 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
                 0.5
                 * (t_total - t)
                 * (
-                    -math.log(self._risk_free_rate.discount(u_dash))
-                    + math.log(self._dividend_yield.discount(u_dash))
+                    -ieee.log(self._risk_free_rate.discount(u_dash))
+                    + ieee.log(self._dividend_yield.discount(u_dash))
                     + denominator
                 )
             )
@@ -232,7 +233,7 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
         t = 0.0
         t_total = expiry_time
         tau = t_total - t
-        log_s0 = math.log(self._s0.value())
+        log_s0 = ieee.log(self._s0.value())
 
         dcf = self._risk_free_rate.discount(t_total) / self._risk_free_rate.discount(t)
         qdcf = self._dividend_yield.discount(t_total) / self._dividend_yield.discount(t)
@@ -257,7 +258,7 @@ class AnalyticContinuousGeometricAveragePriceAsianHestonEngine(
             self.phi(complex(1.0), complex(0.0), t_total, t, self._summation_cutoff).real - strike
         )
 
-        log_k = math.log(strike)
+        log_k = ieee.log(strike)
         term2_raw = 0.0
         for node, weight in zip(_GL_NODES, _GL_WEIGHTS, strict=True):
             term2_raw += weight * self._integrand(

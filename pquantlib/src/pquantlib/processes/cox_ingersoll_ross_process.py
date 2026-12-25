@@ -27,9 +27,8 @@ trees and Monte-Carlo wrappers).
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -106,14 +105,14 @@ class CoxIngersollRossProcess(StochasticProcess1D):
 
     def expectation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: coxingersollrossprocess.hpp expectation() inline.
-        return self._level + (x0 - self._level) * math.exp(-self._speed * dt)
+        return self._level + (x0 - self._level) * ieee.exp(-self._speed * dt)
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: coxingersollrossprocess.cpp variance() —
         # uses *constructor-time* x0_ and level_, not the current x0
         # argument. This idiosyncrasy is preserved for parity.
-        exponent1 = math.exp(-self._speed * dt)
-        exponent2 = math.exp(-2.0 * self._speed * dt)
+        exponent1 = ieee.exp(-self._speed * dt)
+        exponent2 = ieee.exp(-2.0 * self._speed * dt)
         fraction = (self._volatility * self._volatility) / self._speed
         return (
             self._x0 * fraction * (exponent1 - exponent2)
@@ -122,7 +121,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: coxingersollrossprocess.hpp stdDeviation() inline.
-        return math.sqrt(self.variance_1d(t0, x0, dt))
+        return ieee.sqrt(self.variance_1d(t0, x0, dt))
 
     def evolve_1d(self, t0: float, x0: float, dt: float, dw: float) -> float:
         """Andersen Quadratic-Exponential evolution step.
@@ -132,7 +131,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         Reference: Leif Andersen, "Efficient Simulation of the Heston
         Stochastic Volatility Model".
         """
-        ex = math.exp(-self._speed * dt)
+        ex = ieee.exp(-self._speed * dt)
         m = self._level + (x0 - self._level) * ex
         s2 = (
             x0 * self._volatility * self._volatility * ex / self._speed * (1.0 - ex)
@@ -142,8 +141,8 @@ class CoxIngersollRossProcess(StochasticProcess1D):
 
         if psi <= 1.5:
             two_over_psi = 2.0 / psi
-            b2 = two_over_psi - 1.0 + math.sqrt(two_over_psi * (two_over_psi - 1.0))
-            b = math.sqrt(b2)
+            b2 = two_over_psi - 1.0 + ieee.sqrt(two_over_psi * (two_over_psi - 1.0))
+            b = ieee.sqrt(b2)
             a = m / (1.0 + b2)
             return a * (b + dw) * (b + dw)
         # psi > 1.5 branch
@@ -152,4 +151,4 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         u = CumulativeNormalDistribution()(dw)
         if u <= p:
             return 0.0
-        return math.log((1.0 - p) / (1.0 - u)) / beta
+        return ieee.log((1.0 - p) / (1.0 - u)) / beta

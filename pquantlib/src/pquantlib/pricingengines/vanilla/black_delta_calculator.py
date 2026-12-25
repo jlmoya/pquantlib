@@ -18,6 +18,7 @@ import math
 import sys
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -93,8 +94,8 @@ class BlackDeltaCalculator:
         self._forward: float = spot * f_discount / d_discount
         self._phi: int = int(option_type)
 
-        self._f_exp_pos: float = self._forward * math.exp(0.5 * std_dev * std_dev)
-        self._f_exp_neg: float = self._forward * math.exp(-0.5 * std_dev * std_dev)
+        self._f_exp_pos: float = self._forward * ieee.exp(0.5 * std_dev * std_dev)
+        self._f_exp_neg: float = self._forward * ieee.exp(-0.5 * std_dev * std_dev)
 
     # --- public API -----------------------------------------------------
 
@@ -157,7 +158,7 @@ class BlackDeltaCalculator:
                 -self._phi * inv_norm(self._phi * delta / self._f_discount) * self._std_dev
                 + 0.5 * self._std_dev * self._std_dev
             )
-            return self._forward * math.exp(arg)
+            return self._forward * ieee.exp(arg)
 
         if delta_type == DeltaType.Fwd:
             qassert.require(math.fabs(delta) <= 1.0, "Forward delta out of range.")
@@ -165,7 +166,7 @@ class BlackDeltaCalculator:
                 -self._phi * inv_norm(self._phi * delta) * self._std_dev
                 + 0.5 * self._std_dev * self._std_dev
             )
-            return self._forward * math.exp(arg)
+            return self._forward * ieee.exp(arg)
 
         if delta_type in (DeltaType.PaSpot, DeltaType.PaFwd):
             # Premium-adjusted call delta is not monotonic in strike, so we
@@ -206,7 +207,7 @@ class BlackDeltaCalculator:
 
         if self._std_dev >= _QL_EPSILON:
             if strike > 0:
-                d1 = math.log(self._forward / strike) / self._std_dev + 0.5 * self._std_dev
+                d1 = ieee.log(self._forward / strike) / self._std_dev + 0.5 * self._std_dev
                 return f(self._phi * d1)
         elif self._forward < strike:
             cum_d1_pos = 0.0
@@ -220,7 +221,7 @@ class BlackDeltaCalculator:
     def _n_d1(self, strike: float) -> float:
         n_d1 = 0.0  # n(d1)
         if self._std_dev >= _QL_EPSILON and strike > 0:
-            d1 = math.log(self._forward / strike) / self._std_dev + 0.5 * self._std_dev
+            d1 = ieee.log(self._forward / strike) / self._std_dev + 0.5 * self._std_dev
             n_d1 = CumulativeNormalDistribution().derivative(d1)
         return n_d1
 
@@ -231,7 +232,7 @@ class BlackDeltaCalculator:
 
         if self._std_dev >= _QL_EPSILON:
             if strike > 0:
-                d2 = math.log(self._forward / strike) / self._std_dev - 0.5 * self._std_dev
+                d2 = ieee.log(self._forward / strike) / self._std_dev - 0.5 * self._std_dev
                 return f(self._phi * d2)
         elif self._forward < strike:
             cum_d2_pos = 0.0
@@ -245,7 +246,7 @@ class BlackDeltaCalculator:
     def _n_d2(self, strike: float) -> float:
         n_d2 = 0.0  # n(d2)
         if self._std_dev >= _QL_EPSILON and strike > 0:
-            d2 = math.log(self._forward / strike) / self._std_dev - 0.5 * self._std_dev
+            d2 = ieee.log(self._forward / strike) / self._std_dev - 0.5 * self._std_dev
             n_d2 = CumulativeNormalDistribution().derivative(d2)
         return n_d2
 

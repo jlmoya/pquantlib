@@ -27,10 +27,10 @@ none of them looks at the samples.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -69,7 +69,7 @@ class GenericGaussianStatistics:
 
         # C++ parity: gaussianstatistics.hpp:60-62.
         """
-        return math.sqrt(self.gaussian_downside_variance())
+        return ieee.sqrt(self.gaussian_downside_variance())
 
     def gaussian_regret(self, target: float) -> float:
         """Variance of the observations below ``target``, Gaussian closed form.

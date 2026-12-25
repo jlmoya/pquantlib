@@ -44,7 +44,6 @@ put-call parity on the dividend-adjusted forward.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from enum import IntEnum
 
@@ -55,6 +54,7 @@ from pquantlib.cashflows.dividend import Dividend, FixedDividend
 from pquantlib.exercise import EuropeanExercise, Exercise
 from pquantlib.instruments.basket_option import AverageBasketPayoff, BasketOption
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -238,8 +238,8 @@ class CashDividendEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionRe
         q_ts = process.dividend_yield()
         vol_ts = process.black_volatility()
 
-        r_mod = math.log(r_ts.discount(dividend_date)) / maturity
-        q_mod = math.log(q_ts.discount(dividend_date)) / maturity
+        r_mod = ieee.log(r_ts.discount(dividend_date)) / maturity
+        q_mod = ieee.log(q_ts.discount(dividend_date)) / maturity
 
         return GeneralizedBlackScholesProcess(
             x0=SimpleQuote(amount),
@@ -257,7 +257,7 @@ class CashDividendEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionRe
                 reference_date=vol_ts.reference_date(),
                 calendar=vol_ts.calendar(),
                 volatility=SimpleQuote(
-                    math.sqrt(vol_ts.black_variance(dividend_date, strike) / maturity)
+                    ieee.sqrt(vol_ts.black_variance(dividend_date, strike) / maturity)
                 ),
                 day_counter=vol_ts.day_counter(),
             ),
@@ -299,7 +299,7 @@ class CashDividendEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionRe
                 # sqrt(v[j]/v[i]) it simplifies to; kept literal because the two
                 # round differently.
                 if v[j] > QL_EPSILON:
-                    rho[i][j] = rho[j][i] = v[j] / math.sqrt(v[i] * v[j])
+                    rho[i][j] = rho[j][i] = v[j] / ieee.sqrt(v[i] * v[j])
                 else:
                     rho[i][j] = rho[j][i] = QL_EPSILON
 

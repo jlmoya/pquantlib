@@ -25,11 +25,10 @@ Details a port loses easily and that are reproduced verbatim:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.interpolations.sabr_formula import validate_sabr_parameters
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
@@ -135,8 +134,8 @@ class FdSabrVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         maturity_date = exercise.last_date()
         maturity_time = dc.year_fraction(reference_date, maturity_date)
 
-        upper_alpha = self._alpha * math.exp(
-            self._nu * math.sqrt(maturity_time) * _INV_CUM_NORMAL(0.75)
+        upper_alpha = self._alpha * ieee.exp(
+            self._nu * ieee.sqrt(maturity_time) * _INV_CUM_NORMAL(0.75)
         )
 
         cev_mesher = FdmCEV1dMesher(
@@ -152,13 +151,13 @@ class FdSabrVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
 
         norm_inv_eps = _INV_CUM_NORMAL(1.0 - self._eps)
         log_drift = -0.5 * self._nu * self._nu * maturity_time
-        vol_range = self._nu * math.sqrt(maturity_time) * norm_inv_eps * self._scaling_factor
+        vol_range = self._nu * ieee.sqrt(maturity_time) * norm_inv_eps * self._scaling_factor
 
-        x_min = math.log(self._alpha) + log_drift - vol_range
-        x_max = math.log(self._alpha) + log_drift + vol_range
+        x_min = ieee.log(self._alpha) + log_drift - vol_range
+        x_max = ieee.log(self._alpha) + log_drift + vol_range
 
         x_mesher = Concentrating1dMesher(
-            x_min, x_max, self._x_grid, (math.log(self._alpha), 0.1)
+            x_min, x_max, self._x_grid, (ieee.log(self._alpha), 0.1)
         )
 
         mesher = FdmMesherComposite(cev_mesher, x_mesher)
@@ -211,7 +210,7 @@ class FdSabrVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         )
         solver = Fdm2DimSolver(solver_desc, self._scheme_desc, op)
 
-        results.value = solver.interpolate_at(self._f0, math.log(self._alpha))
+        results.value = solver.interpolate_at(self._f0, ieee.log(self._alpha))
 
 
 __all__ = ["FdSabrVanillaEngine"]

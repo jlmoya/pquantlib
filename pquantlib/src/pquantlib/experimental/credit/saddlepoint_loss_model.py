@@ -27,7 +27,6 @@ running C++ v1.43 itself.
 
 from __future__ import annotations
 
-import math
 import weakref
 from collections.abc import Sequence
 
@@ -36,6 +35,7 @@ from pquantlib.experimental.credit.constant_loss_latent_model import (
     ConstantLossLatentmodel,
 )
 from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_PI, QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -124,11 +124,11 @@ class SaddlePointLossModel(DefaultLossModel):
             p_buffer = self._copula.conditional_default_probability_inv_p(
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
-            total += math.log(
+            total += ieee.log(
                 1.0
                 - p_buffer
                 + p_buffer
-                * math.exp(
+                * ieee.exp(
                     self._remaining_notionals[i_name]
                     * (
                         1.0
@@ -188,7 +188,7 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             total += loss_in_def * mid_factor / (1.0 - p_buffer + mid_factor)
         return total
 
@@ -209,9 +209,9 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             denominator = 1.0 - p_buffer + mid_factor
-            total += loss_in_def * loss_in_def * mid_factor / denominator - math.pow(
+            total += loss_in_def * loss_in_def * mid_factor / denominator - ieee.power(
                 loss_in_def * mid_factor / denominator, 2.0
             )
         return total
@@ -233,13 +233,13 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             suma0 = 1.0 - p_buffer + mid_factor
             suma1 = loss_in_def * mid_factor
             suma2 = loss_in_def * suma1
             suma3 = loss_in_def * suma2
             total += (
-                suma3 + (2.0 * math.pow(suma1, 3.0) / suma0 - 3.0 * suma1 * suma2) / suma0
+                suma3 + (2.0 * ieee.power(suma1, 3.0) / suma0 - 3.0 * suma1 * suma2) / suma0
             ) / suma0
         return total
 
@@ -260,7 +260,7 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             suma0 = 1.0 - p_buffer + mid_factor
             suma1 = loss_in_def * mid_factor
             suma2 = loss_in_def * suma1
@@ -273,7 +273,7 @@ class SaddlePointLossModel(DefaultLossModel):
                     - 3.0 * suma2 * suma2
                     + (
                         12.0 * suma1 * suma1 * suma2
-                        - 6.0 * math.pow(suma1, 4.0) / suma0
+                        - 6.0 * ieee.power(suma1, 4.0) / suma0
                     )
                     / suma0
                 )
@@ -304,17 +304,17 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             suma0 = 1.0 - p_buffer + mid_factor
             suma1 = loss_in_def * mid_factor
             suma2 = loss_in_def * suma1
             suma3 = loss_in_def * suma2
             suma4 = loss_in_def * suma3
 
-            deriv0 += math.log(suma0)
-            deriv2 += suma2 / suma0 - math.pow(suma1 / suma0, 2.0)
+            deriv0 += ieee.log(suma0)
+            deriv2 += suma2 / suma0 - ieee.power(suma1 / suma0, 2.0)
             deriv3 += (
-                suma3 + (2.0 * math.pow(suma1, 3.0) / suma0 - 3.0 * suma1 * suma2) / suma0
+                suma3 + (2.0 * ieee.power(suma1, 3.0) / suma0 - 3.0 * suma1 * suma2) / suma0
             ) / suma0
             deriv4 += (
                 suma4
@@ -323,7 +323,7 @@ class SaddlePointLossModel(DefaultLossModel):
                     - 3.0 * suma2 * suma2
                     + (
                         12.0 * suma1 * suma1 * suma2
-                        - 6.0 * math.pow(suma1, 4.0) / suma0
+                        - 6.0 * ieee.power(suma1, 4.0) / suma0
                     )
                     / suma0
                 )
@@ -349,13 +349,13 @@ class SaddlePointLossModel(DefaultLossModel):
                 inv_uncond_probs[i_name], i_name, mkt_factor
             )
             loss_in_def = self._loss_in_def(inv_uncond_probs, i_name, mkt_factor)
-            mid_factor = p_buffer * math.exp(loss_in_def * saddle)
+            mid_factor = p_buffer * ieee.exp(loss_in_def * saddle)
             suma0 = 1.0 - p_buffer + mid_factor
             suma1 = loss_in_def * mid_factor
             suma2 = loss_in_def * suma1
 
-            deriv0 += math.log(suma0)
-            deriv2 += suma2 / suma0 - math.pow(suma1 / suma0, 2.0)
+            deriv0 += ieee.log(suma0)
+            deriv2 += suma2 / suma0 - ieee.power(suma1 / suma0, 2.0)
         return deriv0, deriv2
 
     # ---- unconditional cumulants -----------------------------------------
@@ -488,7 +488,7 @@ class SaddlePointLossModel(DefaultLossModel):
         saddle_min = (
             1.0
             / rel_lgd_max
-            * math.log(
+            * ieee.log(
                 delta_min
                 * (1.0 - p_max_name)
                 / (p_max_name * rel_lgd_max - p_max_name * delta_min)
@@ -503,7 +503,7 @@ class SaddlePointLossModel(DefaultLossModel):
         saddle_max = (
             1.0
             / rel_lgd_max
-            * math.log(
+            * ieee.log(
                 (rel_lgd_max - delta_min) * (1.0 - p_max_name) / (p_max_name * delta_min)
             )
         )
@@ -694,9 +694,9 @@ class SaddlePointLossModel(DefaultLossModel):
             if abs(exponent) > 700.0:
                 return 0.0
             return (
-                math.exp(exponent)
+                ieee.exp(exponent)
                 * CumulativeNormalDistribution()(
-                    -abs(saddle_pt) * math.sqrt(second_val)
+                    -abs(saddle_pt) * ieee.sqrt(second_val)
                 )
                 # high order corrections:
                 * (
@@ -711,8 +711,8 @@ class SaddlePointLossModel(DefaultLossModel):
         # <-> (loss < condEL)
         if abs(exponent) > 700.0:
             return 0.0
-        return 1.0 - math.exp(exponent) * CumulativeNormalDistribution()(
-            -abs(saddle_pt) * math.sqrt(second_val)
+        return 1.0 - ieee.exp(exponent) * CumulativeNormalDistribution()(
+            -abs(saddle_pt) * ieee.sqrt(second_val)
         ) * (
             1.0
             - saddle_to3 * k3_saddle / 6.0
@@ -765,16 +765,16 @@ class SaddlePointLossModel(DefaultLossModel):
             if abs(exponent) > 700.0:
                 return 0.0
             # dangerous exponential; fix me
-            return math.exp(exponent) * CumulativeNormalDistribution()(
-                -abs(saddle_pt) * math.sqrt(second_val)
+            return ieee.exp(exponent) * CumulativeNormalDistribution()(
+                -abs(saddle_pt) * ieee.sqrt(second_val)
             )
         if saddle_pt == 0.0:  # <-> (loss == condEL)
             return 0.5
         # <-> (loss < condEL)
         if abs(exponent) > 700.0:
             return 0.0
-        return 1.0 - math.exp(exponent) * CumulativeNormalDistribution()(
-            -abs(saddle_pt) * math.sqrt(second_val)
+        return 1.0 - ieee.exp(exponent) * CumulativeNormalDistribution()(
+            -abs(saddle_pt) * ieee.sqrt(second_val)
         )
 
     def prob_over_portf_loss(self, d: Date, loss: float) -> float:
@@ -814,11 +814,11 @@ class SaddlePointLossModel(DefaultLossModel):
         return (
             (
                 1.0
-                + k4_saddle / (8.0 * math.pow(k2_saddle, 2.0))
-                - 5.0 * math.pow(k3_saddle, 2.0) / (24.0 * math.pow(k2_saddle, 3.0))
+                + k4_saddle / (8.0 * ieee.power(k2_saddle, 2.0))
+                - 5.0 * ieee.power(k3_saddle, 2.0) / (24.0 * ieee.power(k2_saddle, 3.0))
             )
-            * math.exp(k0_saddle - saddle_pt * relative_loss)
-            / math.sqrt(2.0 * M_PI * k2_saddle)
+            * ieee.exp(k0_saddle - saddle_pt * relative_loss)
+            / ieee.sqrt(2.0 * M_PI * k2_saddle)
         )
 
     def prob_density(self, d: Date, loss: float) -> float:
@@ -861,7 +861,7 @@ class SaddlePointLossModel(DefaultLossModel):
                     inv_uncond_probs[i_name], i_name, mkt_factor
                 )
             )
-            mid_factor = p_buffer * math.exp(
+            mid_factor = p_buffer * ieee.exp(
                 loss_in_def * saddle_pt / self._remaining_notional
             )
             denominator = 1.0 - p_buffer + mid_factor
@@ -955,7 +955,7 @@ class SaddlePointLossModel(DefaultLossModel):
 
         esf_partition = [0.0] * n_names
         for i_name in range(n_names):
-            u_edisp = (loss_perc - mu_tot) / math.sqrt(vola_tot)
+            u_edisp = (loss_perc - mu_tot) / ieee.sqrt(vola_tot)
             esf_partition[i_name] = mu[i_name] * CumulativeNormalDistribution()(
                 u_edisp
             ) + vola[i_name] * NormalDistribution()(u_edisp)

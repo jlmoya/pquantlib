@@ -32,11 +32,10 @@ uniform-vs-Gaussian choice is configurable, and both change every price.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_sequence_generator import (
     RandomSequenceGenerator,
@@ -94,39 +93,39 @@ class DigitalPathPricer(PathPricer[Path]):
         n = path.length()
         qassert.require(n > 1, "the path cannot be empty")
 
-        log_asset_price = math.log(path.front())
+        log_asset_price = ieee.log(path.front())
         time_grid = path.time_grid
         # One fresh uniform sequence per path, from the seed-76 generator.
         u = self._sequence_gen.next_sequence().value
-        log_strike = math.log(self._payoff.strike())
+        log_strike = ieee.log(self._payoff.strike())
         option_type = self._payoff.option_type()
 
         if option_type == OptionType.Call:
             for i in range(n - 1):
-                x = math.log(path[i + 1] / path[i])
+                x = ieee.log(path[i + 1] / path[i])
                 # "terminal or initial vol?" -- C++ evaluates the diffusion at
                 # timeGrid[i+1] with the asset value at the *start* of the step
                 # (the alternative is present but commented out upstream).
                 vol = self._diff_process.diffusion_1d(
-                    time_grid[i + 1], math.exp(log_asset_price)
+                    time_grid[i + 1], ieee.exp(log_asset_price)
                 )
                 dt = time_grid.dt(i)
                 # NOTE the asymmetry with the Put branch: log(1 - u[i]) here.
                 y = log_asset_price + 0.5 * (
-                    x + math.sqrt(x * x - 2 * vol * vol * dt * math.log(1 - float(u[i])))
+                    x + ieee.sqrt(x * x - 2 * vol * vol * dt * ieee.log(1 - float(u[i])))
                 )
                 if y >= log_strike:
                     return self._payoff.cash_payoff() * self._hit_discount(path, i)
                 log_asset_price += x
         elif option_type == OptionType.Put:
             for i in range(n - 1):
-                x = math.log(path[i + 1] / path[i])
+                x = ieee.log(path[i + 1] / path[i])
                 vol = self._diff_process.diffusion_1d(
-                    time_grid[i + 1], math.exp(log_asset_price)
+                    time_grid[i + 1], ieee.exp(log_asset_price)
                 )
                 dt = time_grid.dt(i)
                 y = log_asset_price + 0.5 * (
-                    x - math.sqrt(x * x - 2 * vol * vol * dt * math.log(float(u[i])))
+                    x - ieee.sqrt(x * x - 2 * vol * vol * dt * ieee.log(float(u[i])))
                 )
                 if y <= log_strike:
                     return self._payoff.cash_payoff() * self._hit_discount(path, i)

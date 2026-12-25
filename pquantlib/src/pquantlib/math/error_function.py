@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 from typing import Final
 
+from pquantlib.math import ieee
+
 _ERX: Final[float] = 8.45062911510467529297e-01
 _EFX: Final[float] = 1.28379167095512586316e-01
 _EFX8: Final[float] = 1.02703333676410069053e+00
@@ -107,5 +109,5 @@ class ErrorFunction:
         else:
             p = _RB0 + s * (_RB1 + s * (_RB2 + s * (_RB3 + s * (_RB4 + s * (_RB5 + s * _RB6)))))
             q = 1.0 + s * (_SB1 + s * (_SB2 + s * (_SB3 + s * (_SB4 + s * (_SB5 + s * (_SB6 + s * _SB7))))))
-        r = math.exp(-ax * ax - 0.5625 + p / q)
+        r = ieee.exp(-ax * ax - 0.5625 + p / q)
         return 1.0 - r / ax if x >= 0 else r / ax - 1.0

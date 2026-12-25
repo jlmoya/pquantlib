@@ -35,6 +35,7 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math import ieee as _ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -72,7 +73,7 @@ def _sign(x: float) -> float:
 
 def _af(x: float) -> float:
     """# C++ parity: the anonymous-namespace ``Af`` (blackformula.cpp:263-266)."""
-    return 0.5 * (1.0 + _sign(x) * _ieee.sqrt(1.0 - math.exp(-_M_2_PI * x * x)))
+    return 0.5 * (1.0 + _sign(x) * _ieee.sqrt(1.0 - ieee.exp(-_M_2_PI * x * x)))
 
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
@@ -121,9 +122,9 @@ def black_formula_implied_std_dev_approximation_rs(
     r = 2 * alpha + ((-ey + 1.0) if option_type == OptionType.Call else (ey - 1.0))
     r2 = r * r
 
-    a = math.exp((1.0 - _M_2_PI) * y)
+    a = ieee.exp((1.0 - _M_2_PI) * y)
     a_cap = (a - 1.0 / a) ** 2
-    b = math.exp(_M_2_PI * y)
+    b = ieee.exp(_M_2_PI * y)
     b_cap = 4.0 * (b + 1 / b) - 2 * k / f * (a + 1.0 / a) * (ey2 + 1 - r2)
     c_cap = (r2 - (ey - 1) ** 2) * ((ey + 1) ** 2 - r2) / ey2
 
@@ -157,7 +158,7 @@ def _np(x: float, v: float) -> float:
 
 def _nm(x: float, v: float) -> float:
     """# C++ parity: anonymous-namespace ``Nm`` (blackformula.cpp:460-462)."""
-    return math.exp(-x) * _N(x / v - 0.5 * v)
+    return ieee.exp(-x) * _N(x / v - 0.5 * v)
 
 
 def _phi(x: float, v: float) -> float:

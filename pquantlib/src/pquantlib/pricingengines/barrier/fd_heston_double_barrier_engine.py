@@ -23,8 +23,6 @@ There is no *In* branch and no dividend handling: C++ builds an empty
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.double_barrier_option import (
@@ -32,6 +30,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
     BoundaryConditionSide,
     FdmBoundaryCondition,
@@ -139,8 +138,8 @@ class FdHestonDoubleBarrierEngine(
         qassert.require(isinstance(payoff, StrikedTypePayoff), "wrong payoff type given")
         assert isinstance(payoff, StrikedTypePayoff)
 
-        x_min = math.log(args.barrier_lo)
-        x_max = math.log(args.barrier_hi)
+        x_min = ieee.log(args.barrier_lo)
+        x_max = ieee.log(args.barrier_hi)
 
         helper = process_helper(
             process.s0(),

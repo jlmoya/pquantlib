@@ -18,9 +18,8 @@ Three classes, all transcribed rather than delegated to ``scipy.stats.poisson``:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.factorial import Factorial
 from pquantlib.math.incomplete_gamma import incomplete_gamma_function
@@ -40,14 +39,14 @@ class PoissonDistribution:
         qassert.require(self._mu >= 0.0, f"mu must be non negative ({self._mu:g} not allowed)")
         # C++ leaves logMu_ uninitialised when mu == 0; operator() never reads
         # it on that path, so a NaN-free 0.0 placeholder is equivalent.
-        self._log_mu: float = math.log(self._mu) if self._mu != 0.0 else 0.0
+        self._log_mu: float = ieee.log(self._mu) if self._mu != 0.0 else 0.0
 
     def __call__(self, k: int) -> float:
         # C++ parity: poissondistribution.hpp:92-102.
         if self._mu == 0.0:
             return 1.0 if k == 0 else 0.0
         log_factorial = Factorial.ln(k)
-        return math.exp(k * math.log(self._mu) - log_factorial - self._mu)
+        return ieee.exp(k * ieee.log(self._mu) - log_factorial - self._mu)
 
 
 class CumulativePoissonDistribution:
@@ -85,7 +84,7 @@ class InverseCumulativePoisson:
     def _calc_summand(self, index: int) -> float:
         # C++ parity: poissondistribution.hpp:128-131 — exp(-lambda) *
         # lambda^index / index!, evaluated in exactly this order.
-        return math.exp(-self._lambda) * math.pow(self._lambda, index) / Factorial.get(index)
+        return ieee.exp(-self._lambda) * ieee.power(self._lambda, index) / Factorial.get(index)
 
     def __call__(self, x: float) -> float:
         # C++ parity: poissondistribution.hpp:110-126.

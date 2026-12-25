@@ -20,9 +20,9 @@ see the note in
 
 from __future__ import annotations
 
-import math
 from typing import final
 
+from pquantlib.math import ieee
 from pquantlib.math.distributions.boost_gamma import gamma_p, gamma_p_inv, lgamma
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
     BoostNonCentralChiSquared,
@@ -53,7 +53,7 @@ class SquareRootProcessRNDCalculator(RiskNeutralDensityCalculator):
 
     def _params(self, t: float) -> tuple[float, float]:
         """``(k, ncp)`` — the scale and non-centrality at horizon ``t``."""
-        e = math.exp(-self._kappa * t)
+        e = ieee.exp(-self._kappa * t)
         k = self._d / (1.0 - e)
         return k, k * self._v0 * e
 
@@ -77,7 +77,7 @@ class SquareRootProcessRNDCalculator(RiskNeutralDensityCalculator):
         alpha = 0.5 * self._df
         beta = alpha / self._theta
         # for a large alpha the first power overflows and C++ returns NaN or infinity
-        return power(beta, alpha) * power(v, alpha - 1.0) * math.exp(-beta * v - lgamma(alpha))
+        return power(beta, alpha) * power(v, alpha - 1.0) * ieee.exp(-beta * v - lgamma(alpha))
 
     def stationary_cdf(self, v: float) -> float:
         """# C++ parity: ``stationary_cdf`` — ``boost::math::gamma_p(alpha, beta*v)``."""

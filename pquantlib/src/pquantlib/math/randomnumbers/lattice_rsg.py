@@ -11,10 +11,9 @@ the origin.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 
 
@@ -61,7 +60,7 @@ class LatticeRsg:
         n = self._n
         for j in range(self._dim):
             theta = i * float(z[j]) / n
-            seq[j] = math.fmod(theta, 1.0)
+            seq[j] = ieee.fmod(theta, 1.0)
         self._i = i + 1
         return seq.copy()
 

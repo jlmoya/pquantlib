@@ -31,11 +31,10 @@ is transcribed rather than delegated.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 
@@ -105,10 +104,10 @@ class SymmetricSchurDecomposition:
                                 tang = float(ss[j, k]) / heig
                             else:
                                 beta = 0.5 * heig / float(ss[j, k])
-                                tang = 1.0 / (abs(beta) + math.sqrt(1.0 + beta * beta))
+                                tang = 1.0 / (abs(beta) + ieee.sqrt(1.0 + beta * beta))
                                 if beta < 0.0:
                                     tang = -tang
-                            cosin = 1.0 / math.sqrt(1.0 + tang * tang)
+                            cosin = 1.0 / ieee.sqrt(1.0 + tang * tang)
                             sine = tang * cosin
                             rho = sine / (1.0 + cosin)
                             heig = tang * float(ss[j, k])

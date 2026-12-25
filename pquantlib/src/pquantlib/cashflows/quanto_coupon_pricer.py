@@ -18,10 +18,9 @@ fixing, then delegates to the base IBOR pricer's ``adjustedFixing``.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -90,7 +89,7 @@ class BlackIborQuantoCouponPricer(BlackIborCouponPricer):
 
             # Hull 6th ed., p. 642 — generalised to shifted-lognormal / normal.
             if self._caplet_vol.volatility_type() == VolatilityType.ShiftedLognormal:
-                d_quanto_adj = math.exp(sigma * fxsigma * rho * t1)
+                d_quanto_adj = ieee.exp(sigma * fxsigma * rho * t1)
                 shift = self._caplet_vol.displacement()
                 fixing = (fixing + shift) * d_quanto_adj - shift
             else:

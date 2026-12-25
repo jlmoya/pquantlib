@@ -15,7 +15,6 @@ constructor default).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -113,7 +112,7 @@ class SviSmileSection(SmileSection):
         total_variance = svi_total_variance(
             self._a, self._b, self._sigma, self._rho, self._m, k
         )
-        return math.sqrt(max(0.0, total_variance / self.exercise_time()))
+        return ieee.sqrt(max(0.0, total_variance / self.exercise_time()))
 
     def _variance_impl(self, strike: float) -> float:
         # C++ SmileSection::variance default is vol^2 * t; but to match

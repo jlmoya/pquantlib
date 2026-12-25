@@ -26,8 +26,6 @@ average is ignored.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.asian_option import (
@@ -35,6 +33,7 @@ from pquantlib.instruments.asian_option import (
     ContinuousAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -135,11 +134,11 @@ class ContinuousArithmeticAsianLevyEngine(
         # Effective forward.
         if abs(b) > 1000 * QL_EPSILON:
             se = (spot / (t_full * b)) * (
-                math.exp((b - risk_free_rate) * t_remaining)
-                - math.exp(-risk_free_rate * t_remaining)
+                ieee.exp((b - risk_free_rate) * t_remaining)
+                - ieee.exp(-risk_free_rate * t_remaining)
             )
         else:
-            se = spot * t_remaining / t_full * math.exp(-risk_free_rate * t_remaining)
+            se = spot * t_remaining / t_full * ieee.exp(-risk_free_rate * t_remaining)
 
         # Strike adjusted for the seasoned accrual.
         if t_remaining < t_full:
@@ -152,38 +151,38 @@ class ContinuousArithmeticAsianLevyEngine(
             x = strike
 
         m = (
-            (math.exp(b * t_remaining) - 1.0) / b
+            (ieee.exp(b * t_remaining) - 1.0) / b
             if abs(b) > 1000 * QL_EPSILON
             else t_remaining
         )
 
         big_m = (2.0 * spot * spot / (b + volatility * volatility)) * (
             (
-                (math.exp((2.0 * b + volatility * volatility) * t_remaining) - 1.0)
+                (ieee.exp((2.0 * b + volatility * volatility) * t_remaining) - 1.0)
                 / (2.0 * b + volatility * volatility)
             )
             - m
         )
 
         d_var = big_m / (t_full * t_full)
-        v_log_var = math.log(d_var) - 2.0 * (
-            risk_free_rate * t_remaining + math.log(se)
+        v_log_var = ieee.log(d_var) - 2.0 * (
+            risk_free_rate * t_remaining + ieee.log(se)
         )
 
-        d1 = (1.0 / math.sqrt(v_log_var)) * ((math.log(d_var) / 2.0) - math.log(x))
-        d2 = d1 - math.sqrt(v_log_var)
+        d1 = (1.0 / ieee.sqrt(v_log_var)) * ((ieee.log(d_var) / 2.0) - ieee.log(x))
+        d2 = d1 - ieee.sqrt(v_log_var)
 
         n = CumulativeNormalDistribution()
 
         results.reset()
         if payoff.option_type() == OptionType.Call:
-            results.value = se * n(d1) - x * math.exp(-risk_free_rate * t_remaining) * n(d2)
+            results.value = se * n(d1) - x * ieee.exp(-risk_free_rate * t_remaining) * n(d2)
         else:
             results.value = (
                 se * n(d1)
-                - x * math.exp(-risk_free_rate * t_remaining) * n(d2)
+                - x * ieee.exp(-risk_free_rate * t_remaining) * n(d2)
                 - se
-                + x * math.exp(-risk_free_rate * t_remaining)
+                + x * ieee.exp(-risk_free_rate * t_remaining)
             )
 
     def update(self) -> None:

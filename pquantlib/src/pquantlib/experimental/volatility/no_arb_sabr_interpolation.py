@@ -32,6 +32,7 @@ from pquantlib.experimental.volatility.no_arb_sabr import (
     SIGMA_I_MAX,
     SIGMA_I_MIN,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.sabr_interpolation import SABRSpecs, as_null
 from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
@@ -103,19 +104,19 @@ class NoArbSabrSpecs:
         """
         SABRSpecs().default_values(params, param_is_fixed, forward, expiry_time, add_params)
         eps = self.eps()
-        sigma_i = params[0] * math.pow(forward, params[1] - 1.0)
+        sigma_i = params[0] * ieee.power(forward, params[1] - 1.0)
         if sigma_i < SIGMA_I_MIN:
             if not param_is_fixed[0]:
-                params[0] = SIGMA_I_MIN * (1.0 + eps) / math.pow(forward, params[1] - 1.0)
+                params[0] = SIGMA_I_MIN * (1.0 + eps) / ieee.power(forward, params[1] - 1.0)
             elif not param_is_fixed[1]:
-                params[1] = 1.0 + math.log(SIGMA_I_MIN * (1.0 + eps) / params[0]) / math.log(
+                params[1] = 1.0 + ieee.log(SIGMA_I_MIN * (1.0 + eps) / params[0]) / ieee.log(
                     forward
                 )
         if sigma_i > SIGMA_I_MAX:
             if not param_is_fixed[0]:
-                params[0] = SIGMA_I_MAX * (1.0 - eps) / math.pow(forward, params[1] - 1.0)
+                params[0] = SIGMA_I_MAX * (1.0 - eps) / ieee.power(forward, params[1] - 1.0)
             elif not param_is_fixed[1]:
-                params[1] = 1.0 + math.log(SIGMA_I_MAX * (1.0 - eps) / params[0]) / math.log(
+                params[1] = 1.0 + ieee.log(SIGMA_I_MAX * (1.0 - eps) / params[0]) / ieee.log(
                     forward
                 )
 
@@ -150,7 +151,7 @@ class NoArbSabrSpecs:
             j += 1
             sigma_i *= 1.0 - eps
             sigma_i += eps / 2.0
-            values[0] = sigma_i / math.pow(forward, float(values[1]) - 1.0)
+            values[0] = sigma_i / ieee.power(forward, float(values[1]) - 1.0)
         if not param_is_fixed[2]:
             values[2] = NU_MIN + (NU_MAX - NU_MIN) * r[j]
             j += 1
@@ -180,15 +181,15 @@ class NoArbSabrSpecs:
         x = np.zeros(4, dtype=np.float64)
         y0, y1, y2, y3 = (float(y[i]) for i in range(4))
         half_pi = math.pi / 2.0
-        x[1] = math.tan((y1 - BETA_MIN) / (BETA_MAX - BETA_MIN) * math.pi + half_pi)
-        x[0] = math.tan(
-            (y0 * math.pow(forward, y1 - 1.0) - SIGMA_I_MIN)
+        x[1] = ieee.tan((y1 - BETA_MIN) / (BETA_MAX - BETA_MIN) * math.pi + half_pi)
+        x[0] = ieee.tan(
+            (y0 * ieee.power(forward, y1 - 1.0) - SIGMA_I_MIN)
             / (SIGMA_I_MAX - SIGMA_I_MIN)
             * math.pi
             - half_pi
         )
-        x[2] = math.tan((y2 - NU_MIN) / (NU_MAX - NU_MIN) * math.pi + half_pi)
-        x[3] = math.tan((y3 - RHO_MIN) / (RHO_MAX - RHO_MIN) * math.pi + half_pi)
+        x[2] = ieee.tan((y2 - NU_MIN) / (NU_MAX - NU_MIN) * math.pi + half_pi)
+        x[3] = ieee.tan((y3 - RHO_MIN) / (RHO_MAX - RHO_MIN) * math.pi + half_pi)
         return x
 
     def direct(
@@ -223,17 +224,17 @@ class NoArbSabrSpecs:
         # check beta is admissible and adjust if need be.
         if param_is_fixed[0]:
             y[0] = params[0]
-            sigma_i = float(y[0]) * math.pow(forward, float(y[1]) - 1.0)
+            sigma_i = float(y[0]) * ieee.power(forward, float(y[1]) - 1.0)
             if sigma_i < SIGMA_I_MIN:
-                y[1] = 1.0 + math.log(SIGMA_I_MIN * (1.0 + eps) / float(y[0])) / math.log(forward)
+                y[1] = 1.0 + ieee.log(SIGMA_I_MIN * (1.0 + eps) / float(y[0])) / ieee.log(forward)
             if sigma_i > SIGMA_I_MAX:
-                y[1] = 1.0 + math.log(SIGMA_I_MAX * (1.0 - eps) / float(y[0])) / math.log(forward)
+                y[1] = 1.0 + ieee.log(SIGMA_I_MAX * (1.0 - eps) / float(y[0])) / ieee.log(forward)
         else:
             sigma_i = (
                 SIGMA_I_MIN
                 + (SIGMA_I_MAX - SIGMA_I_MIN) * (math.atan(x0) + half_pi) / math.pi
             )
-            y[0] = sigma_i / math.pow(forward, float(y[1]) - 1.0)
+            y[0] = sigma_i / ieee.power(forward, float(y[1]) - 1.0)
         if param_is_fixed[2]:
             y[2] = params[2]
         else:

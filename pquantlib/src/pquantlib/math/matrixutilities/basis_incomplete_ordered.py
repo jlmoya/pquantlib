@@ -18,11 +18,10 @@ behind ``OrthogonalizedBumpFinder`` (W11-D pathwise greeks).
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import dot_product
 from pquantlib.math.matrix import Matrix
 
@@ -58,7 +57,7 @@ class BasisIncompleteOrdered:
             for k in range(self._euclidean_dimension):
                 new_vector[k] -= inner_prod * current_basi[k]
 
-        norm = math.sqrt(dot_product(new_vector, new_vector))
+        norm = ieee.sqrt(dot_product(new_vector, new_vector))
         if norm < 1e-12:  # maybe this should be a tolerance
             return False
 
@@ -130,7 +129,7 @@ class OrthogonalProjections:
                                 for nn in range(self._dimension):
                                     ortho[k][nn] -= dot * ortho[ll][nn]
 
-                        norm_before = math.sqrt(dot_product(ortho[k], ortho[k]))
+                        norm_before = ieee.sqrt(dot_product(ortho[k], ortho[k]))
                         if norm_before < tolerance:
                             self._valid_vectors[k] = False
                         else:

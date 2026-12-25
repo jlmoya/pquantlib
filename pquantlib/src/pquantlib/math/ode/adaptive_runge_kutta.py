@@ -24,6 +24,7 @@ from collections.abc import Callable, Sequence
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 # C++ parity: adaptiverungekutta.hpp:93-95.
 _MAXSTP: Final[int] = 10000
@@ -166,7 +167,7 @@ class AdaptiveRungeKutta:
                 errmax = max(errmax, abs(yerr[i] / y_scale[i]))
             errmax /= eps
             if errmax > 1.0:
-                htemp1 = _SAFETY * h * math.pow(errmax, _PSHRINK)
+                htemp1 = _SAFETY * h * ieee.power(errmax, _PSHRINK)
                 htemp2 = h / 10
                 # C++ keeps these as explicit ternaries rather than std::min /
                 # std::max because of a VC++14 inlining bug; the shape is
@@ -178,7 +179,7 @@ class AdaptiveRungeKutta:
                 if xnew == x:
                     qassert.fail(f"Stepsize underflow ({h:g} at x = {x:g}) in AdaptiveRungeKutta::rkqs")
                 continue
-            hnext = _SAFETY * h * math.pow(errmax, _PGROW) if errmax > _ERRCON else 5.0 * h
+            hnext = _SAFETY * h * ieee.power(errmax, _PGROW) if errmax > _ERRCON else 5.0 * h
             hdid = h
             x += hdid
             for i in range(n):

@@ -21,6 +21,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.models.marketmodels.models.cot_swap_to_fwd_adapter import (
     CotSwapToFwdAdapter,
@@ -222,7 +223,7 @@ class CTSMMCapletCalibration(ABC):
             self._caplet_max_error = self._swaption_max_error = -1.0
 
             for i in range(n):
-                self._mdl_swaption_vols[i] = math.sqrt(
+                self._mdl_swaption_vols[i] = ieee.sqrt(
                     swaption_tot_covariance[i, i] / rate_times[i]
                 )
                 swaption_error = math.fabs(
@@ -233,7 +234,7 @@ class CTSMMCapletCalibration(ABC):
                     self._swaption_max_error, swaption_error
                 )
 
-                self._mdl_caplet_vols[i] = math.sqrt(
+                self._mdl_caplet_vols[i] = ieee.sqrt(
                     caplet_tot_covariance[i, i] / rate_times[i]
                 )
                 caplet_error = math.fabs(
@@ -247,8 +248,8 @@ class CTSMMCapletCalibration(ABC):
                         self._mkt_caplet_vols[i] / self._mdl_caplet_vols[i]
                     )
 
-            self._swaption_rms_error = math.sqrt(self._swaption_rms_error / n)
-            self._caplet_rms_error = math.sqrt(self._caplet_rms_error / n)
+            self._swaption_rms_error = ieee.sqrt(self._swaption_rms_error / n)
+            self._caplet_rms_error = ieee.sqrt(self._caplet_rms_error / n)
             iterations += 1
             if not (
                 iterations < max_iterations

@@ -54,10 +54,10 @@ never its digits, which are not reproducible across integrators.
 from __future__ import annotations
 
 import cmath
-import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.models.equity.heston_model import HestonModel
@@ -119,14 +119,14 @@ class _FjHelper:
     def _c(self, t: float) -> float:
         """# C++ parity: ``Fj_Helper::c`` at analytich1hwengine.cpp:69-71."""
         return self._gamma * self._gamma / (4.0 * self._kappa) * (
-            1.0 - math.exp(-self._kappa * t)
+            1.0 - ieee.exp(-self._kappa * t)
         )
 
     def _lambda_of_t(self, t: float) -> float:
         """# C++ parity: ``Fj_Helper::lambda`` at analytich1hwengine.cpp:73-76."""
         return (
-            4.0 * self._kappa * self._v0 * math.exp(-self._kappa * t)
-            / (self._gamma * self._gamma * (1.0 - math.exp(-self._kappa * t)))
+            4.0 * self._kappa * self._v0 * ieee.exp(-self._kappa * t)
+            / (self._gamma * self._gamma * (1.0 - ieee.exp(-self._kappa * t)))
         )
 
     def _lambda_approx(self, t: float) -> float:
@@ -151,8 +151,8 @@ class _FjHelper:
         ret_val = 0.0
         while True:
             k = float(i)
-            s = math.exp(
-                k * math.log(0.5 * lambda_t)
+            s = ieee.exp(
+                k * ieee.log(0.5 * lambda_t)
                 + GammaFunction.log_value(0.5 * (1.0 + d) + k)
                 - GammaFunction.log_value(k + 1.0)
                 - GammaFunction.log_value(0.5 * d + k)
@@ -166,7 +166,7 @@ class _FjHelper:
 
         qassert.require(i < _MAX_LAMBDA_ITERATIONS, "can not calculate Lambda")
 
-        ret_val *= math.sqrt(2.0 * self._c(t)) * math.exp(-0.5 * lambda_t)
+        ret_val *= ieee.sqrt(2.0 * self._c(t)) * ieee.exp(-0.5 * lambda_t)
         return ret_val
 
     # --- the term itself ------------------------------------------------
@@ -182,22 +182,22 @@ class _FjHelper:
         term = self._term
 
         if 8.0 * kappa * theta / gamma2 > 1.0:
-            a = math.sqrt(theta - gamma2 / (8.0 * kappa))
-            b = math.sqrt(v0) - a
+            a = ieee.sqrt(theta - gamma2 / (8.0 * kappa))
+            b = ieee.sqrt(v0) - a
             # The fit does not exist for all parameters. Then this is the logarithm of a negative
             # number, and the price is NaN as in C++.
             c = -log(divide(self._lambda_approx(1.0) - a, b))
         else:
-            a = math.sqrt(gamma2 / (2.0 * kappa)) * math.exp(
+            a = ieee.sqrt(gamma2 / (2.0 * kappa)) * ieee.exp(
                 GammaFunction.log_value(0.5 * (d + 1.0))
                 - GammaFunction.log_value(0.5 * d)
             )
             t1 = 0.0
             t2 = 1.0 / kappa
-            lambda_t1 = math.sqrt(v0)
+            lambda_t1 = ieee.sqrt(v0)
             lambda_t2 = self._lambda_exact(t2)
             c = log(divide(lambda_t2 - a, lambda_t1 - a)) / (t1 - t2)
-            b = math.exp(c * t1) * (lambda_t1 - a)
+            b = ieee.exp(c * t1) * (lambda_t1 - a)
 
         i4 = (
             -1.0
@@ -206,7 +206,7 @@ class _FjHelper:
             * (
                 b / c * (1.0 - cmath.exp(-c * term))
                 + a * term
-                + a / lam * (math.exp(-lam * term) - 1.0)
+                + a / lam * (ieee.exp(-lam * term) - 1.0)
                 + b / (c - lam) * cmath.exp(-c * term) * (1.0 - cmath.exp(-term * (lam - c)))
             )
         )

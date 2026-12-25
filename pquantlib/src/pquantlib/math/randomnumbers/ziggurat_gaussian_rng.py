@@ -44,9 +44,9 @@ C++ tree, against the pin in ``migration-harness/cpp/quantlib``.
 
 from __future__ import annotations
 
-import math
 from typing import Final, Protocol, runtime_checkable
 
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.random_number_generator import Sample
 
 #: # C++ parity: ``normR()`` (zigguratgaussianrng.hpp:126-128) — the right
@@ -122,8 +122,8 @@ class ZigguratGaussianRng[Rng: UInt64Generator]:
         """
         gen = self._uint64_generator
         while True:
-            x = math.log(gen.next_real()) / _NORM_R
-            y = math.log(gen.next_real())
+            x = ieee.log(gen.next_real()) / _NORM_R
+            y = ieee.log(gen.next_real())
             if not (-2.0 * y < x * x):
                 break
         return x - _NORM_R if u < 0.0 else _NORM_R - x
@@ -135,7 +135,7 @@ class ZigguratGaussianRng[Rng: UInt64Generator]:
 
 def _pdf(x: float) -> float:
     """# C++ parity: ``pdf`` (zigguratgaussianrng.hpp:129-131)."""
-    return math.exp(-x * x / 2.0)
+    return ieee.exp(-x * x / 2.0)
 
 
 #: # C++ parity: ``ZigguratGaussianRng::normX`` (zigguratgaussianrng.hpp:134-201)

@@ -61,6 +61,7 @@ from typing import Final
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close, close_enough
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -120,19 +121,12 @@ def ieee_div(a: float, b: float) -> float:
 
 def ieee_log(x: float) -> float:
     """``std::log(x)`` with IEEE-754 semantics outside the domain."""
-    if math.isnan(x) or x < 0.0:
-        return math.nan
-    if x == 0.0:
-        return -math.inf
-    return math.log(x)
+    return ieee.log(x)
 
 
 def ieee_exp(x: float) -> float:
     """``std::exp(x)`` with IEEE-754 overflow to ``+inf`` instead of raising."""
-    try:
-        return math.exp(x)
-    except OverflowError:
-        return math.inf
+    return ieee.exp(x)
 
 
 def squared(x: float) -> float:
@@ -179,7 +173,7 @@ class QdPlusBoundaryEvaluator:
         self.k: float = strike
         self.sigma: float = vol
         self.sigma2: float = vol * vol
-        self.v: float = vol * math.sqrt(t)
+        self.v: float = vol * ieee.sqrt(t)
         self.r: float = rf
         self.q: float = dy
         self.dr: float = ieee_exp(-rf * t)
@@ -192,7 +186,7 @@ class QdPlusBoundaryEvaluator:
             else ieee_div(1.0, t * (1.0 - 0.5 * rf * t * (1.0 - rf * t / 3.0)))
         )
         self.omega: float = ieee_div(2.0 * (rf - dy), self.sigma2)
-        disc = math.sqrt(squared(self.omega - 1.0) + 8.0 * ieee_div(self.ddr, self.sigma2))
+        disc = ieee.sqrt(squared(self.omega - 1.0) + 8.0 * ieee_div(self.ddr, self.sigma2))
         self.lambda_: float = 0.5 * (-(self.omega - 1.0) - disc)
         self.lambda_prime: float = ieee_div(2.0 * self.ddr * self.ddr, self.sigma2 * disc)
         self.alpha: float = ieee_div(
@@ -346,14 +340,14 @@ class QdPlusAddOnValue:
         t = z * z
         # NB: C++ shadows the member ``q_`` with a local ``q`` here.
         q_at = self._q_z(
-            2.0 * math.sqrt(max(0.0, self._t - t) / self._t) - 1.0,
+            2.0 * ieee.sqrt(max(0.0, self._t - t) / self._t) - 1.0,
             allow_extrapolation=True,
         )
-        b_t = self._xmax * ieee_exp(-math.sqrt(max(0.0, q_at)))
+        b_t = self._xmax * ieee_exp(-ieee.sqrt(max(0.0, q_at)))
 
         dr = ieee_exp(-self._r * t)
         dq = ieee_exp(-self._q * t)
-        v = self._vol * math.sqrt(t)
+        v = self._vol * ieee.sqrt(t)
 
         if v >= QL_EPSILON:
             if b_t > QL_EPSILON:
@@ -463,7 +457,7 @@ class QdPutCallParityEngine(
                     OptionType.Put,
                     k,
                     s * ieee_exp((r - q) * t),
-                    vol * math.sqrt(t),
+                    vol * ieee.sqrt(t),
                     ieee_exp(-r * t),
                 ).value(),
             )
@@ -719,7 +713,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
         # C++ uses boost's tanh-sinh when QL_BOOST_HAS_TANH_SINH is defined
         # (boost >= 1.69), which it is for every supported build; the
         # GaussLobattoIntegral fallback is dead code upstream.
-        add_on = TanhSinhIntegral(self._eps)(aov, 0.0, math.sqrt(t))
+        add_on = TanhSinhIntegral(self._eps)(aov, 0.0, ieee.sqrt(t))
 
         qassert.require(
             add_on > -10.0 * self._eps, f"negative early exercise value {add_on:g}"
@@ -731,7 +725,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
                 OptionType.Put,
                 k,
                 s * ieee_exp((r - q) * t),
-                vol * math.sqrt(t),
+                vol * ieee.sqrt(t),
                 ieee_exp(-r * t),
             ).value(),
         )

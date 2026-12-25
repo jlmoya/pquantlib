@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.array import total
 from pquantlib.math.distributions.chi_square_distribution import (
     InverseNonCentralCumulativeChiSquareDistribution,
@@ -62,7 +63,7 @@ def _interpolated_volatility(
     interp = LinearInterpolation(
         np.asarray(p_grid, dtype=np.float64), np.asarray(v_grid, dtype=np.float64)
     )
-    return lambda x: math.sqrt(interp(x, allow_extrapolation=True))
+    return lambda x: ieee.sqrt(interp(x, allow_extrapolation=True))
 
 
 class FdmHestonVarianceMesher(Fdm1dMesher):
@@ -100,11 +101,11 @@ class FdmHestonVarianceMesher(Fdm1dMesher):
                 ncp = (
                     4.0
                     * kappa
-                    * math.exp(-kappa * t)
-                    / (mixed_sigma * mixed_sigma * (1.0 - math.exp(-kappa * t)))
+                    * ieee.exp(-kappa * t)
+                    / (mixed_sigma * mixed_sigma * (1.0 - ieee.exp(-kappa * t)))
                     * v0
                 )
-                k = mixed_sigma * mixed_sigma * (1.0 - math.exp(-kappa * t)) / (4.0 * kappa)
+                k = mixed_sigma * mixed_sigma * (1.0 - ieee.exp(-kappa * t)) / (4.0 * kappa)
 
                 q_min = 0.0  # v_min = 0.0
                 q_max = max(
@@ -142,7 +143,7 @@ class FdmHestonVarianceMesher(Fdm1dMesher):
                     p_grid[i] += tp[j][1] / (e - b)
         except LibraryException:
             # C++ parity: `catch (const Error&) { // use default mesh }`.
-            vol = mixed_sigma * math.sqrt(theta / (2.0 * kappa))
+            vol = mixed_sigma * ieee.sqrt(theta / (2.0 * kappa))
             mean = theta
             upper_bound = max(v0 + 4.0 * vol, mean + 4.0 * vol)
             lower_bound = max(0.0, min(v0 - 4.0 * vol, mean - 4.0 * vol))
@@ -155,7 +156,7 @@ class FdmHestonVarianceMesher(Fdm1dMesher):
         p_grid.sort()
         self._vola_estimate: float = GaussLobattoIntegral(100000, 1e-4)(
             _interpolated_volatility(p_grid, v_grid), p_grid[0], p_grid[-1]
-        ) * math.pow(skew_hint, 1.5)
+        ) * ieee.power(skew_hint, 1.5)
 
         for i in range(1, len(v_grid)):
             if v_grid[i - 1] <= v0 <= v_grid[i]:
@@ -225,8 +226,8 @@ class FdmHestonLocalVolatilityVarianceMesher(Fdm1dMesher):
                 for i in range(s_avg_steps):
                     u[i] = epsilon + ((1.0 - 2.0 * epsilon) / (s_avg_steps - 1)) * i
                     x = _INV_CUM_NORMAL(u[i])
-                    gf = x * vol * math.sqrt(t)
-                    f = fwd * math.exp(gf)
+                    gf = x * vol * ieee.sqrt(t)
+                    f = fwd * ieee.exp(gf)
                     sig[i] = leverage_fct.local_vol_at_time(t, f, True) ** 2
 
                 leverage_avg = GaussLobattoIntegral(10000, 1e-4)(

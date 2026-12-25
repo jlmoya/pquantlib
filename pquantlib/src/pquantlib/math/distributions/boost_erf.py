@@ -16,6 +16,7 @@ import math
 from typing import Final, NamedTuple
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions._boost_polynomial import polynomial
 
 
@@ -336,7 +337,7 @@ def _erfc_tail(z: float) -> float:
     if z >= 28.0:
         return 0.0
     if z < 1.5:
-        return (_ERF[1].y + _ERF[1].ratio(z - _ERF_SHIFT[1])) * (math.exp(-z * z) / z)
+        return (_ERF[1].y + _ERF[1].ratio(z - _ERF_SHIFT[1])) * (ieee.exp(-z * z) / z)
     i = 2 if z < 2.5 else 3 if z < 4.5 else 4
     r = _ERF[i].y + _ERF[i].ratio(1.0 / z if i == 4 else z - _ERF_SHIFT[i])
     # z squared in two parts, so that the exponential keeps its accuracy
@@ -345,7 +346,7 @@ def _erfc_tail(z: float) -> float:
     lo = z - hi
     square = z * z
     error = ((hi * hi - square) + 2.0 * hi * lo) + lo * lo
-    return r * (math.exp(-square) * math.exp(-error) / z)
+    return r * (ieee.exp(-square) * ieee.exp(-error) / z)
 
 
 def _erf_inv(p: float, q: float) -> float:
@@ -353,8 +354,8 @@ def _erf_inv(p: float, q: float) -> float:
         g = p * (p + 10.0)
         return g * _INVERSE[0].y + g * _INVERSE[0].ratio(p)
     if q >= 0.25:
-        return math.sqrt(-2.0 * math.log(q)) / (_INVERSE[1].y + _INVERSE[1].ratio(q - _INVERSE_SHIFT[1]))
-    x = math.sqrt(-math.log(q))
+        return ieee.sqrt(-2.0 * ieee.log(q)) / (_INVERSE[1].y + _INVERSE[1].ratio(q - _INVERSE_SHIFT[1]))
+    x = ieee.sqrt(-ieee.log(q))
     i = 2 if x < 3.0 else 3 if x < 6.0 else 4 if x < 18.0 else 5 if x < 44.0 else 6
     return _INVERSE[i].y * x + _INVERSE[i].ratio(x - _INVERSE_SHIFT[i]) * x
 

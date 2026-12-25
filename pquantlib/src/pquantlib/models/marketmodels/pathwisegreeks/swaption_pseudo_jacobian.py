@@ -16,12 +16,12 @@ The C++ ``SwaptionPseudoJacobian`` named in the migration plan is this pair of
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
@@ -90,7 +90,7 @@ class SwaptionPseudoDerivative:
 
         self._expiry = sub_rate_times[0]
         self._variance = variance
-        self._implied_volatility = math.sqrt(variance / self._expiry)
+        self._implied_volatility = ieee.sqrt(variance / self._expiry)
 
         scale = 0.5 * (1.0 / self._expiry) / self._implied_volatility
 
@@ -178,7 +178,7 @@ class _QuickCap:
                 OptionType.Call,
                 self._strike,
                 self._current_rates[i],
-                volatility * math.sqrt(self._expiries[i]),
+                volatility * ieee.sqrt(self._expiries[i]),
                 self._annuities[i],
             )
         return price - self._price
@@ -190,7 +190,7 @@ class _QuickCap:
             vega += black_formula_vol_derivative(
                 self._strike,
                 self._current_rates[i],
-                volatility * math.sqrt(self._expiries[i]),
+                volatility * ieee.sqrt(self._expiries[i]),
                 self._expiries[i],
                 self._annuities[i],
                 0.0,
@@ -256,8 +256,8 @@ class CapPseudoDerivative:
             reset_time = rate_times[j]
             expiries[caplet_index] = reset_time
 
-            sd = math.sqrt(total_covariance[j][j])
-            displaced_implied_vols[caplet_index] = math.sqrt(
+            sd = ieee.sqrt(total_covariance[j][j])
+            displaced_implied_vols[caplet_index] = ieee.sqrt(
                 total_covariance[j][j] / reset_time
             )
 
@@ -304,7 +304,7 @@ class CapPseudoDerivative:
                         strike,
                         model_initial[rate],
                         displaced_implied_vols[rate - start_index]
-                        * math.sqrt(expiry),
+                        * ieee.sqrt(expiry),
                         expiry,
                         annuities[rate - start_index],
                         displacements[rate],

@@ -35,12 +35,12 @@ Two details a port gets wrong easily, both pinned by the probe:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -134,7 +134,7 @@ class VectorBsmProcessExtractor:
         def one(p: GeneralizedBlackScholesProcess) -> float:
             vol_ts = p.black_volatility()
             maturity = vol_ts.time_from_reference(maturity_date)
-            return vol_ts.black_vol(maturity_date, p.x0()) * math.sqrt(maturity)
+            return vol_ts.black_vol(maturity_date, p.x0()) * ieee.sqrt(maturity)
 
         return self._extract(one)
 

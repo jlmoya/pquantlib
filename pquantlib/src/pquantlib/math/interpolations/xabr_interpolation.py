@@ -15,7 +15,6 @@ calibrates again from the current parameters, as a second C++ call does.
 
 from __future__ import annotations
 
-import math
 import sys
 from collections.abc import Callable, Sequence
 from typing import Final, Protocol
@@ -23,6 +22,7 @@ from typing import Final, Protocol
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.optimization.constraint import NoConstraint
@@ -250,7 +250,7 @@ class XabrInterpolation(Interpolation):
     def _vega_weights(self) -> Array:
         weights = np.array(
             [
-                self._specs.weight(k, self._forward, math.sqrt(v * v * self._t), self._add_params)
+                self._specs.weight(k, self._forward, ieee.sqrt(v * v * self._t), self._add_params)
                 for k, v in zip(self._xs.tolist(), self._ys.tolist(), strict=True)
             ],
             dtype=np.float64,
@@ -274,7 +274,7 @@ class XabrInterpolation(Interpolation):
 
     def _interpolation_error(self) -> float:
         n = len(self._xs)
-        return math.sqrt(n * self._interpolation_squared_error() / (1 if n == 1 else n - 1))
+        return ieee.sqrt(n * self._interpolation_squared_error() / (1 if n == 1 else n - 1))
 
     def _interpolation_max_error(self) -> float:
         # C++ starts from QL_MIN_REAL, the lowest number, and std::max skips a NaN.

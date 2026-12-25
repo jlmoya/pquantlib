@@ -22,6 +22,7 @@ from collections.abc import Callable
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.optimization.cost_function import CostFunction
@@ -60,9 +61,9 @@ def triangular_angles_parametrization(angles: Array, matrix_size: int, rank: int
         sin_product = 1.0
         bound = min(i, rank - 1)
         for j in range(bound):
-            m[i, j] = math.cos(float(a[k]))
+            m[i, j] = ieee.cos(float(a[k]))
             m[i, j] *= sin_product
-            sin_product *= math.sin(float(a[k]))
+            sin_product *= ieee.sin(float(a[k]))
             k += 1
         m[i, bound] = sin_product
         for j in range(bound + 1, matrix_size):
@@ -81,8 +82,8 @@ def lmm_triangular_angles_parametrization(angles: Array, matrix_size: int, rank:
     m: Matrix = np.zeros((matrix_size, matrix_size), dtype=np.float64)
     for i in range(matrix_size):
         if i > 0:
-            cos_phi = math.cos(float(a[i - 1]))
-            sin_phi = math.sin(float(a[i - 1]))
+            cos_phi = ieee.cos(float(a[i - 1]))
+            sin_phi = ieee.sin(float(a[i - 1]))
         else:
             cos_phi = 1.0
             sin_phi = 0.0
@@ -140,11 +141,11 @@ def triangular_angles_parametrization_rank_three(
     """
     m: Matrix = np.zeros((matrix_size, 3), dtype=np.float64)
     for i in range(matrix_size):
-        t = t0 * (1 - math.exp(epsilon * float(i)))
+        t = t0 * (1 - ieee.exp(epsilon * float(i)))
         phi = math.atan(alpha * t)
-        m[i, 0] = math.cos(t) * math.cos(phi)
-        m[i, 1] = math.sin(t) * math.cos(phi)
-        m[i, 2] = -math.sin(phi)
+        m[i, 0] = ieee.cos(t) * ieee.cos(phi)
+        m[i, 1] = ieee.sin(t) * ieee.cos(phi)
+        m[i, 2] = -ieee.sin(phi)
     return m
 
 

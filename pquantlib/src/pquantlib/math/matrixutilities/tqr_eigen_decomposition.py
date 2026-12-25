@@ -29,12 +29,12 @@ the same behaviour, so it is transcribed rather than papered over.
 
 from __future__ import annotations
 
-import math
 from enum import Enum
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 
@@ -125,7 +125,7 @@ class TqrEigenDecomposition:
                     # [ d[k-1] e[k] ]
                     # [  e[k]  d[k] ]
                     # which is closer to d[k+1].
-                    t1 = math.sqrt(
+                    t1 = ieee.sqrt(
                         0.25 * (float(d[k]) * float(d[k]) + float(d[k - 1]) * float(d[k - 1]))
                         - 0.5 * float(d[k - 1]) * float(d[k])
                         + float(e[k]) * float(e[k])
@@ -152,7 +152,7 @@ class TqrEigenDecomposition:
                     h = cosine * float(e[i])
                     p = sine * float(e[i])
 
-                    e[i - 1] = math.sqrt(p * p + q * q)
+                    e[i - 1] = ieee.sqrt(p * p + q * q)
                     if float(e[i - 1]) != 0.0:
                         sine = p / float(e[i - 1])
                         cosine = q / float(e[i - 1])

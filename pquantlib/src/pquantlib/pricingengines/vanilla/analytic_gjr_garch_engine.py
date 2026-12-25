@@ -51,6 +51,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -107,19 +108,19 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         # C++ parity: analyticgjrgarchengine.cpp:106-145.
         """
         n_cdf = CumulativeNormalDistribution()(la)
-        n_pdf = math.exp(-la * la / 2.0) / (
-            math.sqrt(math.pi) * math.sqrt(2.0)
+        n_pdf = ieee.exp(-la * la / 2.0) / (
+            ieee.sqrt(math.pi) * ieee.sqrt(2.0)
         )
 
         # m1, m2, m3 — successive moments of the latent variance recursion.
         m1 = b1 + (b2 + b3 * n_cdf) * (1.0 + la * la) + b3 * la * n_pdf
         m2 = (
             b1 * b1
-            + b2 * b2 * (math.pow(la, 4) + 6.0 * la * la + 3.0)
+            + b2 * b2 * (ieee.power(la, 4) + 6.0 * la * la + 3.0)
             + (b3 * b3 + 2.0 * b2 * b3)
             * (
-                math.pow(la, 4) * n_cdf
-                + math.pow(la, 3) * n_pdf
+                ieee.power(la, 4) * n_cdf
+                + ieee.power(la, 3) * n_pdf
                 + 6.0 * la * la * n_cdf
                 + 5.0 * la * n_pdf
                 + 3.0 * n_cdf
@@ -128,68 +129,68 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             + 2.0 * b3 * b1 * (la * la * n_cdf + la * n_pdf + n_cdf)
         )
         m3 = (
-            math.pow(b1, 3)
+            ieee.power(b1, 3)
             + (3.0 * b3 * b3 * b1 + 6.0 * b1 * b2 * b3)
             * (
-                math.pow(la, 3) * n_pdf
+                ieee.power(la, 3) * n_pdf
                 + 5.0 * la * n_pdf
                 + 3.0 * n_cdf
-                + math.pow(la, 4) * n_cdf
+                + ieee.power(la, 4) * n_cdf
                 + 6.0 * la * la * n_cdf
             )
-            + math.pow(b2, 3)
-            * (15.0 + math.pow(la, 6) + 15.0 * math.pow(la, 4) + 45.0 * la * la)
-            + (math.pow(b3, 3) + 3.0 * b2 * b2 * b3 + 3.0 * b3 * b3 * b2)
+            + ieee.power(b2, 3)
+            * (15.0 + ieee.power(la, 6) + 15.0 * ieee.power(la, 4) + 45.0 * la * la)
+            + (ieee.power(b3, 3) + 3.0 * b2 * b2 * b3 + 3.0 * b3 * b3 * b2)
             * (
-                math.pow(la, 5) * n_pdf
-                + 14.0 * math.pow(la, 3) * n_pdf
+                ieee.power(la, 5) * n_pdf
+                + 14.0 * ieee.power(la, 3) * n_pdf
                 + 33.0 * la * n_pdf
                 + 15.0 * n_cdf
-                + 15.0 * math.pow(la, 4) * n_cdf
+                + 15.0 * ieee.power(la, 4) * n_cdf
                 + 45.0 * la * la * n_cdf
-                + math.pow(la, 6) * n_cdf
+                + ieee.power(la, 6) * n_cdf
             )
             + 3.0 * b1 * b1 * b2 * (1.0 + la * la)
             + 3.0 * b1 * b1 * b3 * (la * n_pdf + n_cdf + la * la * n_cdf)
-            + 3.0 * b1 * b2 * b2 * (3.0 + math.pow(la, 4) + 6.0 * la * la)
+            + 3.0 * b1 * b2 * b2 * (3.0 + ieee.power(la, 4) + 6.0 * la * la)
         )
 
         v1 = -2.0 * b2 * la - 2.0 * b3 * (n_pdf + la * n_cdf)
         v2 = (
-            -4.0 * b2 * b2 * (3.0 * la + math.pow(la, 3))
+            -4.0 * b2 * b2 * (3.0 * la + ieee.power(la, 3))
             - (4.0 * b3 * b3 + 8.0 * b2 * b3)
-            * (la * la * n_pdf + 2.0 * n_pdf + math.pow(la, 3) * n_cdf + 3.0 * la * n_cdf)
+            * (la * la * n_pdf + 2.0 * n_pdf + ieee.power(la, 3) * n_cdf + 3.0 * la * n_cdf)
             - 4.0 * b1 * b2 * la
             - 4.0 * b3 * b1 * (n_pdf + la * n_cdf)
         )
         v3 = (
             -12.0 * b3 * b1 * (b3 + 2.0 * b2)
-            * (la * la * n_pdf + 2.0 * n_pdf + math.pow(la, 3) * n_cdf + 3.0 * la * n_cdf)
-            - 6.0 * math.pow(b2, 3) * la * (15.0 + math.pow(la, 4) + 10.0 * la * la)
+            * (la * la * n_pdf + 2.0 * n_pdf + ieee.power(la, 3) * n_cdf + 3.0 * la * n_cdf)
+            - 6.0 * ieee.power(b2, 3) * la * (15.0 + ieee.power(la, 4) + 10.0 * la * la)
             - 6.0 * b3 * (b3 * b3 + 3.0 * b2 * b2 + 3.0 * b3 * b2)
             * (
                 9.0 * la * la * n_pdf
                 + 8.0 * n_pdf
                 + 15.0 * la * n_cdf
-                + math.pow(la, 4) * n_pdf
-                + math.pow(la, 5) * n_cdf
-                + 10.0 * math.pow(la, 3) * n_cdf
+                + ieee.power(la, 4) * n_pdf
+                + ieee.power(la, 5) * n_cdf
+                + 10.0 * ieee.power(la, 3) * n_cdf
             )
             - 6.0 * b1 * b1 * b2 * la
             - 6.0 * b3 * b1 * b1 * (n_pdf + la * n_cdf)
-            - 12.0 * b2 * b2 * b1 * (3.0 * la + math.pow(la, 3))
+            - 12.0 * b2 * b2 * b1 * (3.0 * la + ieee.power(la, 3))
         )
 
         z1 = b1 + b2 * (3.0 + la * la) + b3 * (la * n_pdf + 3.0 * n_cdf + la * la * n_cdf)
         z2 = (
             b1 * b1
-            + b2 * b2 * (15.0 + math.pow(la, 4) + 18.0 * la * la)
+            + b2 * b2 * (15.0 + ieee.power(la, 4) + 18.0 * la * la)
             + (b3 * b3 + 2.0 * b2 * b3)
             * (
-                math.pow(la, 3) * n_pdf
+                ieee.power(la, 3) * n_pdf
                 + 17.0 * la * n_pdf
                 + 15.0 * n_cdf
-                + math.pow(la, 4) * n_cdf
+                + ieee.power(la, 4) * n_cdf
                 + 18.0 * la * la * n_cdf
             )
             + 2.0 * b1 * b2 * (3.0 + la * la)
@@ -261,7 +262,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
                 + m2i * h1 * h1
             )
             eh3 = (
-                math.pow(b0, 3) * (
+                ieee.power(b0, 3) * (
                     (1.0 - m3i) / (1.0 - m3)
                     + 3.0 * m2 * ((1.0 - m3i) / (1.0 - m3) - m2im3i / (m2 - m3)) / (1.0 - m2)
                     + 3.0 * m1 * ((1.0 - m3i) / (1.0 - m3) - m1im3i / (m1 - m3)) / (1.0 - m1)
@@ -278,8 +279,8 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
                 + m3i * h1 * h1 * h1
             )
 
-            eh3_2 = 0.375 * math.pow(eh, -0.5) * eh2 + 0.625 * math.pow(eh, 1.5)
-            eh5_2 = 1.875 * math.pow(eh, 0.5) * eh2 - 0.875 * math.pow(eh, 2.5)
+            eh3_2 = 0.375 * ieee.power(eh, -0.5) * eh2 + 0.625 * ieee.power(eh, 1.5)
+            eh5_2 = 1.875 * ieee.power(eh, 0.5) * eh2 - 0.875 * ieee.power(eh, 2.5)
 
             s_eh += eh
             s_eh2 += eh2
@@ -306,14 +307,14 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
                 )
                 ehij = b0 * (1.0 - m1ai[i + j + 1]) / (1.0 - m1) + m1ai[i + j + 1] * h1
                 ehh3_2 = (
-                    0.375 * ehh2 / math.sqrt(ehij)
-                    + 0.75 * math.sqrt(ehij) * ehh
-                    - 0.125 * math.pow(ehij, 1.5) * eh
+                    0.375 * ehh2 / ieee.sqrt(ehij)
+                    + 0.75 * ieee.sqrt(ehij) * ehh
+                    - 0.125 * ieee.power(ehij, 1.5) * eh
                 )
                 eh3_2eh = v1 * m1ai[j] * eh5_2
                 eh3_2e3h = x1 * m1ai[j] * eh5_2
                 eh1_2eh3_2 = (
-                    0.375 * eh1_2eh2 / math.sqrt(ehij) + 0.75 * math.sqrt(ehij) * eh1_2eh
+                    0.375 * eh1_2eh2 / ieee.sqrt(ehij) + 0.75 * ieee.sqrt(ehij) * eh1_2eh
                 )
 
                 s_ehh += ehh
@@ -361,7 +362,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         )
         st4 = s_ehe2h + s_ehh + s_eh2 + 2.0 * s_eh1_2eh1_2eh
         ex3 = (
-            math.pow(big_t * r, 3)
+            ieee.power(big_t * r, 3)
             - 1.5 * big_t * big_t * r * r * s_eh
             + 3.0 * big_t * r * (sd1 / 4.0 + sd2 - sd3)
             + (st2 - st1 / 8.0 + 3.0 * st3 / 4.0 - 3.0 * st4 / 2.0)
@@ -373,8 +374,8 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             + 3.0 * s_eh1_2eh2 + s_eh3_2e3h
         )
         ex4 = (
-            math.pow(big_t * r, 4)
-            - 2.0 * math.pow(big_t * r, 3) * s_eh
+            ieee.power(big_t * r, 4)
+            - 2.0 * ieee.power(big_t * r, 3) * s_eh
             + 6.0 * big_t * big_t * r * r * (sd1 / 4.0 + sd2 - sd3)
             + big_t * r * (4.0 * st2 - st1 / 2.0 + 3.0 * st3 - 6.0 * st4)
             + (sq2 + 3.0 * sq4 / 2.0 - 2.0 * sq5)
@@ -383,8 +384,8 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         sigma = ex2 - ex * ex
         k3 = ex3 - 3.0 * sigma * ex - ex * ex * ex
         k4 = ex4 + 6.0 * ex * ex * ex2 - 3.0 * ex * ex * ex * ex - 4.0 * ex * ex3
-        k3 /= math.pow(sigma, 1.5)
-        k4 /= math.pow(sigma, 2)
+        k3 /= ieee.power(sigma, 1.5)
+        k4 /= ieee.power(sigma, 2)
         return ex, sigma, k3, k4
 
     # --- calculate ------------------------------------------------------
@@ -425,7 +426,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         # T — number of days; round to nearest int.
         big_t = round(process.days_per_year * term)
         # r — per-day risk-neutral drift.
-        r = -math.log(risk_free_discount / dividend_discount) / (
+        r = -ieee.log(risk_free_discount / dividend_discount) / (
             process.days_per_year * term
         )
         h1 = process.v0
@@ -440,28 +441,28 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         # Compute call option price.
         s = spot_price
         x = strike_price
-        stdev = math.sqrt(sigma)
+        stdev = ieee.sqrt(sigma)
         delta_ = (ex - r * big_t + sigma / 2.0) / stdev
-        d = (math.log(s / x) + (r * big_t + sigma / 2.0)) / stdev
+        d = (ieee.log(s / x) + (r * big_t + sigma / 2.0)) / stdev
         d_ = d + delta_
         cum_norm = CumulativeNormalDistribution()
         c_bs = (
-            s * math.exp(delta_ * stdev) * cum_norm(d_)
-            - x * math.exp(-r * big_t) * cum_norm(d_ - stdev)
+            s * ieee.exp(delta_ * stdev) * cum_norm(d_)
+            - x * ieee.exp(-r * big_t) * cum_norm(d_ - stdev)
         )
         a3 = (
-            s * math.exp(delta_ * stdev) * stdev
+            s * ieee.exp(delta_ * stdev) * stdev
             * (
-                (2.0 * stdev - d_) * math.exp(-d_ * d_ / 2.0) / math.sqrt(2.0 * math.pi)
+                (2.0 * stdev - d_) * ieee.exp(-d_ * d_ / 2.0) / ieee.sqrt(2.0 * math.pi)
                 + sigma * cum_norm(d_)
             )
             / 6.0
         )
         a4 = (
-            s * math.exp(delta_ * stdev) * stdev
+            s * ieee.exp(delta_ * stdev) * stdev
             * (
                 (d_ * d_ - 1.0 - 3.0 * stdev * (d_ - stdev))
-                * math.exp(-d_ * d_ / 2.0) / math.sqrt(2.0 * math.pi)
+                * ieee.exp(-d_ * d_ / 2.0) / ieee.sqrt(2.0 * math.pi)
                 - sigma * stdev * cum_norm(d_)
             )
             / 24.0

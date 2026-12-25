@@ -13,9 +13,9 @@ observable spot adds back the present value of the dividends still due::
 
 from __future__ import annotations
 
-import math
 from typing import final
 
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpIterator,
@@ -56,7 +56,7 @@ class FdmEscrowedLogInnerValueCalculator(FdmInnerValueCalculator):
 
         # C++ parity: ``FdmEscrowedLogInnerValueCalculator::innerValue``.
         """
-        s_t = math.exp(self._mesher.location(iterator, self._direction))
+        s_t = ieee.exp(self._mesher.location(iterator, self._direction))
         spot = s_t - self._escrowed_dividend_adj.dividend_adjustment(t)
 
         return self._payoff(spot)

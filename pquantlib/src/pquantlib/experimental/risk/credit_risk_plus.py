@@ -30,6 +30,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 class CreditRiskPlus:
@@ -208,7 +209,7 @@ class CreditRiskPlus:
                 if j != i:
                     sector_spec_terms[i] += (
                         self._correlation[i][j]
-                        * math.sqrt(
+                        * ieee.sqrt(
                             self._relative_default_variance[i]
                             * self._relative_default_variance[j]
                         )
@@ -226,7 +227,7 @@ class CreditRiskPlus:
                 if j != i:
                     self._ul += (
                         self._correlation[i][j]
-                        * math.sqrt(
+                        * ieee.sqrt(
                             self._relative_default_variance[i]
                             * self._relative_default_variance[j]
                         )
@@ -239,9 +240,9 @@ class CreditRiskPlus:
             tmp = self._pd[k] * self._exposure[k] * self._exposure[k]
             self._sector_ul[self._sector[k]] += tmp
             self._ul += tmp
-        self._ul = math.sqrt(self._ul)
+        self._ul = ieee.sqrt(self._ul)
         for i in range(n):
-            self._sector_ul[i] = math.sqrt(self._sector_ul[i])
+            self._sector_ul[i] = ieee.sqrt(self._sector_ul[i])
 
         # risk contributions (formula 15 in [1])
         for k in range(m):
@@ -253,7 +254,7 @@ class CreditRiskPlus:
             )
 
         # sigmaC and deduced figures
-        sigma_c = pd_sum * math.sqrt(match_ul / (self._el * self._el))
+        sigma_c = pd_sum * ieee.sqrt(match_ul / (self._el * self._el))
         alpha_c = pd_sum * pd_sum / (sigma_c * sigma_c)
         beta_c = sigma_c * sigma_c / pd_sum
         p_c = beta_c / (1.0 + beta_c)

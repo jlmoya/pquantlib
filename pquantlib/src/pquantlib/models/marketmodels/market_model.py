@@ -23,13 +23,13 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 if TYPE_CHECKING:
     from pquantlib.math.matrix import Matrix
@@ -129,7 +129,7 @@ class MarketModel(ABC):
         for j in range(steps):
             tau = evolution_time[j] - last_time
             this_variance = float(self.covariance(j)[i, i])
-            result[j] = math.sqrt(this_variance / tau)
+            result[j] = ieee.sqrt(this_variance / tau)
             last_time = evolution_time[j]
         return result
 

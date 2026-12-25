@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
 from pquantlib.models.marketmodels.models.alpha_form import AlphaForm
 
@@ -57,7 +58,7 @@ class AlphaFormLinearHyperbolic(AlphaForm):
         res = math.atan(at) - 0.5 * math.pi
         res *= at
         res += 1.0
-        return math.sqrt(res)
+        return ieee.sqrt(res)
 
     def set_alpha(self, alpha: float) -> None:
         self._alpha = alpha

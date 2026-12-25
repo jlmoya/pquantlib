@@ -32,6 +32,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
@@ -77,21 +78,21 @@ class NonCentralCumulativeChiSquareDistribution:
         df = self._df
         lam = 0.5 * self._ncp
 
-        u = math.exp(-lam)
+        u = ieee.exp(-lam)
         v = u
         x2 = 0.5 * x
         f2 = 0.5 * df
         f_x_2n = df - x
 
         t = 0.0
-        if f2 * QL_EPSILON > 0.125 and math.fabs(x2 - f2) < math.sqrt(QL_EPSILON) * f2:
+        if f2 * QL_EPSILON > 0.125 and math.fabs(x2 - f2) < ieee.sqrt(QL_EPSILON) * f2:
             # C++ parity: chisquaredistribution.cpp:50-53. ``t`` is still 0
             # here, so this reduces to exp(2)/sqrt(2*pi*(f2+1)); the guard
             # needs f2 > 0.125/QL_EPSILON ~ 5.6e14 and is unreachable in
             # practice. Kept verbatim.
-            t = math.exp((1 - t) * (2 - t / (f2 + 1))) / math.sqrt(2.0 * math.pi * (f2 + 1.0))
+            t = ieee.exp((1 - t) * (2 - t / (f2 + 1))) / ieee.sqrt(2.0 * math.pi * (f2 + 1.0))
         else:
-            t = math.exp(f2 * math.log(x2) - x2 - GammaFunction().log_value(f2 + 1))
+            t = ieee.exp(f2 * ieee.log(x2) - x2 - GammaFunction().log_value(f2 + 1))
 
         ans = v * t
 

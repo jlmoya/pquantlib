@@ -22,8 +22,6 @@ threads the term structure object directly.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
@@ -32,6 +30,7 @@ from pquantlib.legacy.libormarketmodels.lfm_covar_proxy import LfmCovarianceProx
 from pquantlib.legacy.libormarketmodels.lfm_process import LiborForwardModelProcess
 from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
 from pquantlib.legacy.libormarketmodels.lm_vol_model import LmVolatilityModel
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.models.model import AffineModel, CalibratedModel
 from pquantlib.payoffs import OptionType
@@ -188,7 +187,7 @@ class LiborForwardModel(CalibratedModel, AffineModel):
             OptionType.Call if option_type == OptionType.Put else OptionType.Put,
             cap_rate,
             forward,
-            math.sqrt(var),
+            ieee.sqrt(var),
         )
 
         npv = dis * tenor * black
@@ -287,7 +286,7 @@ class LiborForwardModel(CalibratedModel, AffineModel):
                         total += (
                             w[i] * w[j] * f[i] * f[j] * var[i - alpha - 1, j - alpha - 1]
                         )
-                volatilities[k, level - 1] = math.sqrt(total / t_alpha) / self.s_0(
+                volatilities[k, level - 1] = ieee.sqrt(total / t_alpha) / self.s_0(
                     alpha, beta
                 )
 

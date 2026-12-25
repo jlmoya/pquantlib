@@ -31,8 +31,7 @@ exp(-2*a*maturity))/a)`` (small-a limit: ``v = sigma * B * sqrt(maturity)``).
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.optimization.constraint import NoConstraint, PositiveConstraint
 from pquantlib.models.parameter import ConstantParameter, Parameter
@@ -173,14 +172,14 @@ class Vasicek(OneFactorAffineModel):
     def _a(self, t: float, t_maturity: float) -> float:
         # C++ parity: vasicek.cpp:36-49 (v1.43).
         a = self.a()
-        if a < math.sqrt(QL_EPSILON):
+        if a < ieee.sqrt(QL_EPSILON):
             # Limit of the general expression as a -> 0. This port used to
             # return 0.0 here — pricing every zero bond at exactly zero —
             # and documented that as C++ parity. It was parity with
             # v1.42.1, which had the same bug; v1.43 returns the limit.
             sigma = self.sigma()
             tau = t_maturity - t
-            return math.exp(
+            return ieee.exp(
                 -0.5 * self.lambda_() * sigma * tau * tau + sigma * sigma * tau * tau * tau / 6.0
             )
         sigma = self.sigma()
@@ -188,7 +187,7 @@ class Vasicek(OneFactorAffineModel):
         bt = self._b(t, t_maturity)
         b = self.b()
         lambda_ = self.lambda_()
-        return math.exp(
+        return ieee.exp(
             (b + lambda_ * sigma / a - 0.5 * sigma2 / (a * a)) * (bt - (t_maturity - t))
             - 0.25 * sigma2 * bt * bt / a
         )
@@ -196,9 +195,9 @@ class Vasicek(OneFactorAffineModel):
     def _b(self, t: float, t_maturity: float) -> float:
         # C++ parity: vasicek.cpp:49-55.
         a = self.a()
-        if a < math.sqrt(QL_EPSILON):
+        if a < ieee.sqrt(QL_EPSILON):
             return t_maturity - t
-        return (1.0 - math.exp(-a * (t_maturity - t))) / a
+        return (1.0 - ieee.exp(-a * (t_maturity - t))) / a
 
     # --- AffineModel option pricing -------------------------------------
 
@@ -222,10 +221,10 @@ class Vasicek(OneFactorAffineModel):
         b = self._b(maturity, bond_maturity)
         if abs(maturity) < QL_EPSILON:
             v = 0.0
-        elif a < math.sqrt(QL_EPSILON):
-            v = sigma * b * math.sqrt(maturity)
+        elif a < ieee.sqrt(QL_EPSILON):
+            v = sigma * b * ieee.sqrt(maturity)
         else:
-            v = sigma * b * math.sqrt(0.5 * (1.0 - math.exp(-2.0 * a * maturity)) / a)
+            v = sigma * b * ieee.sqrt(0.5 * (1.0 - ieee.exp(-2.0 * a * maturity)) / a)
         f = self.discount_bond_scalar(0.0, bond_maturity, self._r0)
         k = self.discount_bond_scalar(0.0, maturity, self._r0) * strike
         return black_formula(option_type, k, f, v)

@@ -15,6 +15,7 @@ import math
 from collections.abc import Callable
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 def _brent_minimize(
@@ -27,7 +28,7 @@ def _brent_minimize(
 ) -> float:
     # C++ parity: template BrentMinimize<F> in spherecylinder.cpp (anonymous ns)
     # — golden-section search (NOT Brent despite the name).
-    w = 0.5 * (3.0 - math.sqrt(5.0))
+    w = 0.5 * (3.0 - ieee.sqrt(5.0))
     x = w * low + (1 - w) * high
     if low < mid < high:
         x = mid
@@ -96,8 +97,8 @@ class SphereCylinderOptimizer:
             self._bottom_value = alpha - s
             tmp = r * r - (s * s + alpha * alpha)
             if tmp <= 0:  # max to left of maximum
-                top_value2 = math.sqrt(s * s - tmp * tmp / (4 * alpha * alpha))
-                self._top_value = alpha - math.sqrt(s * s - top_value2 * top_value2)
+                top_value2 = ieee.sqrt(s * s - tmp * tmp / (4 * alpha * alpha))
+                self._top_value = alpha - ieee.sqrt(s * s - top_value2 * top_value2)
             else:
                 self._top_value = alpha + tmp / (2.0 * alpha)
 
@@ -109,8 +110,8 @@ class SphereCylinderOptimizer:
         # C++ parity: SphereCylinderOptimizer::objectiveFunction.
         x2sq = self._s * self._s - (x1 - self._alpha) * (x1 - self._alpha)
         # a negative number is rounding error
-        x2 = math.sqrt(x2sq) if x2sq >= 0.0 else 0.0
-        x3 = math.sqrt(self._r * self._r - x1 * x1 - x2 * x2)
+        x2 = ieee.sqrt(x2sq) if x2sq >= 0.0 else 0.0
+        x3 = ieee.sqrt(self._r * self._r - x1 * x1 - x2 * x2)
 
         err = 0.0
         err += (x1 - self._z1) * (x1 - self._z1)
@@ -134,8 +135,8 @@ class SphereCylinderOptimizer:
             max_iterations,
             self._objective_function,
         )
-        y2 = math.sqrt(self._s * self._s - (y1 - self._alpha) * (y1 - self._alpha))
-        y3 = math.sqrt(self._r * self._r - y1 * y1 - y2 * y2)
+        y2 = ieee.sqrt(self._s * self._s - (y1 - self._alpha) * (y1 - self._alpha))
+        y3 = ieee.sqrt(self._r * self._r - y1 * y1 - y2 * y2)
         return y1, y2, y3
 
     def find_by_projection(self) -> tuple[float, float, float]:
@@ -146,19 +147,19 @@ class SphereCylinderOptimizer:
         flag is unused by callers).
         """
         z1moved = self._z1 - self._alpha
-        distance = math.sqrt(z1moved * z1moved + self._z2 * self._z2)
+        distance = ieee.sqrt(z1moved * z1moved + self._z2 * self._z2)
         scale = self._s / distance
         y1moved = z1moved * scale
         y1 = self._alpha + y1moved
         y2 = scale * self._z2
         residual = self._r * self._r - y1 * y1 - y2 * y2
         if residual >= 0.0:
-            return y1, y2, math.sqrt(residual)
+            return y1, y2, ieee.sqrt(residual)
         if not self.is_intersection_non_empty():
             return y1, y2, 0.0
         # intersection non-empty but projection outside sphere: rightmost point
         y1 = self._top_value
-        y2 = math.sqrt(self._r * self._r - y1 * y1)
+        y2 = ieee.sqrt(self._r * self._r - y1 * y1)
         return y1, y2, 0.0
 
 

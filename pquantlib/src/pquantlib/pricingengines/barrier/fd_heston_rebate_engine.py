@@ -18,7 +18,6 @@ lives.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -26,6 +25,7 @@ from pquantlib.cashflows.dividend import Dividend
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.barrier_option import BarrierOptionArguments, BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
     BoundaryConditionSide,
     FdmBoundaryCondition,
@@ -133,8 +133,8 @@ class FdHestonRebateEngine(
         qassert.require(isinstance(payoff, StrikedTypePayoff), "wrong payoff type given")
         assert isinstance(payoff, StrikedTypePayoff)
 
-        x_min = math.log(args.barrier) if args.barrier_type in _DOWN_TYPES else None
-        x_max = math.log(args.barrier) if args.barrier_type in _UP_TYPES else None
+        x_min = ieee.log(args.barrier) if args.barrier_type in _DOWN_TYPES else None
+        x_max = ieee.log(args.barrier) if args.barrier_type in _UP_TYPES else None
 
         helper = process_helper(
             process.s0(),

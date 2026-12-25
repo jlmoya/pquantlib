@@ -38,14 +38,13 @@ delegations — the 1-D op has a single direction.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 import numpy as np
 from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -180,7 +179,7 @@ class FdmBlackScholesOp(MatrixDecomposition):
         ) / (t2 - t1)
         a_scalar: Array = np.array([r - q - 0.5 * vc], dtype=np.float64)
         if quanto is not None:
-            a_scalar = a_scalar - quanto.quanto_adjustment(math.sqrt(vc), t1, t2)
+            a_scalar = a_scalar - quanto.quanto_adjustment(ieee.sqrt(vc), t1, t2)
         # L = (r - q - 0.5 v) * D_x + 0.5 v * D_xx - r * I
         v_arr: Array = np.full(size, vc, dtype=np.float64)
         scaled_dxx = self._dxx_map.mult(0.5 * v_arr)

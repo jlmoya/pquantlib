@@ -33,6 +33,7 @@ from typing import final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close, close_enough
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.interpolations.linear import LinearInterpolation
@@ -55,7 +56,7 @@ class _OdeIntegrationFct:
         s = 0.0
         for p, b in zip(self._points, self._betas, strict=True):
             s += 1.0 / (b + (y - p) ** 2)
-        return a / math.sqrt(s)
+        return a / ieee.sqrt(s)
 
     def solve(self, a: float, y0: float, x0: float, x1: float) -> float:
         return self._rk.solve_1d(lambda _x, y: self._jac(a, y), y0, x0, x1)
@@ -147,7 +148,7 @@ class Concentrating1dMesher(Fdm1dMesher):
 
             for i in range(1, size - 1):
                 li = transform(i * dx) if transform is not None else i * dx
-                self._locations[i] = c_point + density * math.sinh(c1 * (1.0 - li) + c2 * li)
+                self._locations[i] = c_point + density * ieee.sinh(c1 * (1.0 - li) + c2 * li)
         else:
             for i in range(1, size - 1):
                 self._locations[i] = start + i * dx * (end - start)

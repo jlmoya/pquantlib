@@ -25,7 +25,6 @@ stochastic-local-volatility model: the log-spot diffusion is scaled by
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 import numpy as np
@@ -34,7 +33,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -132,10 +131,10 @@ class FdmHestonFwdOp(MatrixDecomposition):
         upper_boundary_factor = self._map_y.upper_boundary_factor(transform_type)
 
         log_fac_low = (
-            math.exp(self._map_y.v(0)) if transform_type == TransformationType.Log else 1.0
+            ieee.exp(self._map_y.v(0)) if transform_type == TransformationType.Log else 1.0
         )
         log_fac_upp = (
-            math.exp(self._map_y.v(n + 1))
+            ieee.exp(self._map_y.v(n + 1))
             if transform_type == TransformationType.Log
             else 1.0
         )
@@ -297,7 +296,7 @@ class FdmHestonFwdOp(MatrixDecomposition):
         for iter_ in layout.iter():
             nx = iter_.coordinates[0]
             if iter_.coordinates[1] == 0:
-                x = math.exp(self._mesher.location(iter_, 0))
+                x = ieee.exp(self._mesher.location(iter_, 0))
                 spot = min(leverage_fct.max_strike(), max(leverage_fct.min_strike(), x))
                 v[nx] = max(0.01, leverage_fct.local_vol_at_time(time, spot, True))
             else:

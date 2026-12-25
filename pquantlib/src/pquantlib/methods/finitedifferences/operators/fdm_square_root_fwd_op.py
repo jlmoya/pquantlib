@@ -31,7 +31,6 @@ real nodes.
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 from typing import final
 
@@ -41,7 +40,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -218,8 +217,8 @@ class FdmSquareRootFwdOp(MatrixDecomposition):
     def _get_coeff_log(self, n: int) -> tuple[float, float, float]:
         """# C++ parity: ``getCoeffLog``."""
         s2 = self._sigma * self._sigma
-        mu = (-self._kappa * self._theta - s2 / 2.0) * math.exp(-self.v(n)) + self._kappa
-        e = math.exp(-self.v(n))
+        mu = (-self._kappa * self._theta - s2 / 2.0) * ieee.exp(-self.v(n)) + self._kappa
+        e = ieee.exp(-self.v(n))
         alpha = s2 * e / self._zetam(n) - mu * self._h(n) / self._zetam(n)
         beta = (
             -s2 * e / self._zeta(n)
@@ -308,25 +307,25 @@ class FdmSquareRootFwdOp(MatrixDecomposition):
         """# C++ parity: ``f0Log``."""
         n = 1
         s2 = self._sigma * self._sigma
-        mu = (-self._kappa * self._theta - s2 / 2.0) * math.exp(-self.v(1)) + self._kappa
+        mu = (-self._kappa * self._theta - s2 / 2.0) * ieee.exp(-self.v(1)) + self._kappa
         a = -(2 * self._h(n - 1) + self._h(n)) / self._zetam(n)
-        alpha = s2 * math.exp(-self.v(n)) / self._zetam(n) - mu * self._h(n) / self._zetam(n)
-        nu = a * math.exp(-self.v(n - 1)) + 2 * self._kappa * (
-            1 - self._theta * math.exp(-self.v(n - 1))
+        alpha = s2 * ieee.exp(-self.v(n)) / self._zetam(n) - mu * self._h(n) / self._zetam(n)
+        nu = a * ieee.exp(-self.v(n - 1)) + 2 * self._kappa * (
+            1 - self._theta * ieee.exp(-self.v(n - 1))
         ) / s2
-        return alpha / nu * math.exp(-self.v(n - 1))
+        return alpha / nu * ieee.exp(-self.v(n - 1))
 
     def _f1_log(self) -> float:
         """# C++ parity: ``f1Log``."""
         n = self._v_grid.shape[0]
         s2 = self._sigma * self._sigma
-        mu = (-self._kappa * self._theta - s2 / 2.0) * math.exp(-self.v(n)) + self._kappa
+        mu = (-self._kappa * self._theta - s2 / 2.0) * ieee.exp(-self.v(n)) + self._kappa
         a = (2 * self._h(n) + self._h(n - 1)) / self._zetap(n)
-        gamma = s2 * math.exp(-self.v(n)) / self._zetap(n) + mu * self._h(n - 1) / self._zetap(n)
-        nu = a * math.exp(-self.v(n + 1)) + 2 * self._kappa * (
-            1 - self._theta * math.exp(-self.v(n + 1))
+        gamma = s2 * ieee.exp(-self.v(n)) / self._zetap(n) + mu * self._h(n - 1) / self._zetap(n)
+        nu = a * ieee.exp(-self.v(n + 1)) + 2 * self._kappa * (
+            1 - self._theta * ieee.exp(-self.v(n + 1))
         ) / s2
-        return gamma / nu * math.exp(-self.v(n + 1))
+        return gamma / nu * ieee.exp(-self.v(n + 1))
 
     # --- zero-flux boundary rows ----------------------------------------
 

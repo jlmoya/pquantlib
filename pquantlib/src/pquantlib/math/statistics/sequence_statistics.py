@@ -29,13 +29,13 @@ Two things the C++ template does implicitly and Python must do explicitly:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Protocol
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.statistics.incremental_statistics import IncrementalStatistics
 from pquantlib.math.statistics.statistics import Statistics
@@ -185,13 +185,13 @@ class GenericSequenceStatistics[S: SequenceElementStatistics]:
                     if variances[i] == 0.0:
                         correlation[i, j] = 1.0
                     else:
-                        correlation[i, j] *= 1.0 / math.sqrt(variances[i] * variances[j])
+                        correlation[i, j] *= 1.0 / ieee.sqrt(variances[i] * variances[j])
                 elif variances[i] == 0.0 and variances[j] == 0.0:
                     correlation[i, j] = 1.0
                 elif variances[i] == 0.0 or variances[j] == 0.0:
                     correlation[i, j] = 0.0
                 else:
-                    correlation[i, j] *= 1.0 / math.sqrt(variances[i] * variances[j])
+                    correlation[i, j] *= 1.0 / ieee.sqrt(variances[i] * variances[j])
         return correlation
 
     # --- modifiers ------------------------------------------------------

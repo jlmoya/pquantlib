@@ -26,9 +26,9 @@ OU process; ``variable(t, r) = ln(r) - phi(t)`` and
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.math.optimization.constraint import PositiveConstraint
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
@@ -68,11 +68,11 @@ class _BlackKarasinskiDynamics(ShortRateDynamics):
 
     def variable(self, t: float, r: float) -> float:
         # # C++ parity: blackkarasinski.hpp:86 — ``ln(r) - fitting(t)``.
-        return math.log(r) - self._fitting(t)
+        return ieee.log(r) - self._fitting(t)
 
     def short_rate(self, t: float, variable: float) -> float:
         # # C++ parity: blackkarasinski.hpp:88 — ``exp(x + fitting(t))``.
-        return math.exp(variable + self._fitting(t))
+        return ieee.exp(variable + self._fitting(t))
 
 
 class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):

@@ -19,8 +19,7 @@ upstream behaviour and is reproduced.
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -85,14 +84,14 @@ class PearsonSpreadEngine(SpreadBlackScholesVanillaEngine):
         variance ``var1 (1 - rho**2)``, so the conditional spread option is a
         Black call/put on ``F1 | z`` struck at ``K + F2(z)``.
         """
-        sigma1 = math.sqrt(variance1)
-        sigma2 = math.sqrt(variance2)
+        sigma1 = ieee.sqrt(variance1)
+        sigma2 = ieee.sqrt(variance2)
         rho = self._rho
-        sigma1_cond = sigma1 * math.sqrt(max(1.0 - rho * rho, 0.0))
+        sigma1_cond = sigma1 * ieee.sqrt(max(1.0 - rho * rho, 0.0))
         phi = NormalDistribution()
 
         def integrand(z: float) -> float:
-            f2z = f2 * math.exp(-0.5 * variance2 + sigma2 * z)
+            f2z = f2 * ieee.exp(-0.5 * variance2 + sigma2 * z)
             effective_strike = f2z + strike
 
             if effective_strike <= 0.0:
@@ -105,11 +104,11 @@ class PearsonSpreadEngine(SpreadBlackScholesVanillaEngine):
                 # slip; diverging would make the two libraries disagree.
                 return phi(z) * max(
                     0.0,
-                    f1 * math.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1)
+                    f1 * ieee.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1)
                     - effective_strike,
                 )
 
-            f1_cond = f1 * math.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1)
+            f1_cond = f1 * ieee.exp(rho * sigma1 * z - 0.5 * rho * rho * variance1)
             black = BlackCalculator(
                 PlainVanillaPayoff(option_type, effective_strike),
                 f1_cond,

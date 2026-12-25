@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import M_SQRT2
 from pquantlib.math.distributions.boost_erf import erfc_inv
@@ -69,12 +70,12 @@ def _tail_value(x: float) -> float:
 
     if x < _X_LOW:
         # Lower-tail rational approximation.
-        z = math.sqrt(-2.0 * math.log(x))
+        z = ieee.sqrt(-2.0 * ieee.log(x))
         return (((((_C1 * z + _C2) * z + _C3) * z + _C4) * z + _C5) * z + _C6) / (
             (((_D1 * z + _D2) * z + _D3) * z + _D4) * z + 1.0
         )
     # Upper-tail rational approximation: negate the lower-tail numerator.
-    z = math.sqrt(-2.0 * math.log(1.0 - x))
+    z = ieee.sqrt(-2.0 * ieee.log(1.0 - x))
     return -(
         (((((_C1 * z + _C2) * z + _C3) * z + _C4) * z + _C5) * z + _C6)
         / ((((_D1 * z + _D2) * z + _D3) * z + _D4) * z + 1.0)
@@ -178,7 +179,7 @@ class MoroInverseCumulativeNormal:
         else:
             # Improved approximation for the tail (Moro 1995).
             result = x if x < 0.5 else 1.0 - x
-            result = math.log(-math.log(result))
+            result = ieee.log(-ieee.log(result))
             result = _MORO_C0 + result * (
                 _MORO_C1
                 + result

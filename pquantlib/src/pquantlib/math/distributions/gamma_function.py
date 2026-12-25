@@ -24,6 +24,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 # Lanczos coefficients from Numerical Recipes 2nd ed. (same as C++).
 # C++ parity: gammadistribution.cpp:62-67.
@@ -55,7 +56,7 @@ class GammaFunction:
         """
         qassert.require(x > 0.0, "positive argument required")
         temp = x + 5.5
-        temp -= (x + 0.5) * math.log(temp)
+        temp -= (x + 0.5) * ieee.log(temp)
         ser = 1.000000000190015
         ser += _C1 / (x + 1.0)
         ser += _C2 / (x + 2.0)
@@ -63,7 +64,7 @@ class GammaFunction:
         ser += _C4 / (x + 4.0)
         ser += _C5 / (x + 5.0)
         ser += _C6 / (x + 6.0)
-        return -temp + math.log(_SQRT_2PI * ser / x)
+        return -temp + ieee.log(_SQRT_2PI * ser / x)
 
     # C++ parity: ``logValue`` is the canonical camelCase name in C++.
     # Python convention is snake_case (``log_value``); expose camelCase
@@ -80,7 +81,7 @@ class GammaFunction:
         # C++ parity: ``GammaFunction::value`` — gammadistribution.cpp:84-98.
         """
         if x >= 1.0:
-            return math.exp(GammaFunction.log_value(x))
+            return ieee.exp(GammaFunction.log_value(x))
         # x < 1.0
         if x > -20.0:
             # Gamma(x) = Gamma(x+1) / x. Recurse — at most ~21 levels.
@@ -88,4 +89,4 @@ class GammaFunction:
         # Reflection formula: Gamma(-x) = -pi / (Gamma(x) sin(pi x) x).
         # NB: This is the only branch that cannot be evaluated when
         # ``x`` is a negative integer (sin(pi*x) == 0 -> 1/0).
-        return -math.pi / (GammaFunction.value(-x) * x * math.sin(math.pi * x))
+        return -math.pi / (GammaFunction.value(-x) * x * ieee.sin(math.pi * x))

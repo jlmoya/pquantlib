@@ -30,7 +30,6 @@ prices a plain :class:`~pquantlib.instruments.vanilla_option.VanillaOption`.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -38,6 +37,7 @@ from pquantlib.cashflows.dividend import Dividend
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
@@ -128,7 +128,7 @@ class AnalyticDividendEuropeanEngine(GenericEngine[OptionArguments, OneAssetOpti
         variance = vol_ts.black_variance(last_date, payoff.strike())
 
         black = BlackCalculator(
-            payoff, forward_price, math.sqrt(variance), risk_free_discount
+            payoff, forward_price, ieee.sqrt(variance), risk_free_discount
         )
 
         results.value = black.value()

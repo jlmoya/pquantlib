@@ -35,6 +35,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -88,8 +89,8 @@ class BivariateCumulativeNormalDistributionDr78:
         if min_cum_norm_dist_ab < 1e-15:
             return min_cum_norm_dist_ab
 
-        a1 = a / math.sqrt(2.0 * (1.0 - self._rho2))
-        b1 = b / math.sqrt(2.0 * (1.0 - self._rho2))
+        a1 = a / ieee.sqrt(2.0 * (1.0 - self._rho2))
+        b1 = b / ieee.sqrt(2.0 * (1.0 - self._rho2))
 
         if a <= 0.0 and b <= 0 and self._rho <= 0:
             total = 0.0
@@ -98,13 +99,13 @@ class BivariateCumulativeNormalDistributionDr78:
                     total += (
                         _DR78_X[i]
                         * _DR78_X[j]
-                        * math.exp(
+                        * ieee.exp(
                             a1 * (2.0 * _DR78_Y[i] - a1)
                             + b1 * (2.0 * _DR78_Y[j] - b1)
                             + 2.0 * self._rho * (_DR78_Y[i] - a1) * (_DR78_Y[j] - b1)
                         )
                     )
-            return math.sqrt(1.0 - self._rho2) / math.pi * total
+            return ieee.sqrt(1.0 - self._rho2) / math.pi * total
         if a <= 0 and b >= 0 and self._rho >= 0:
             biv_cum_normal_dist = BivariateCumulativeNormalDistributionDr78(-self._rho)
             return cum_norm_dist_a - biv_cum_normal_dist(a, -b)
@@ -114,7 +115,7 @@ class BivariateCumulativeNormalDistributionDr78:
         if a >= 0.0 and b >= 0.0 and self._rho <= 0.0:
             return cum_norm_dist_a + cum_norm_dist_b - 1.0 + self(-a, -b)
         if a * b * self._rho > 0.0:
-            denom = math.sqrt(a * a - 2.0 * self._rho * a * b + b * b)
+            denom = ieee.sqrt(a * a - 2.0 * self._rho * a * b + b * b)
             rho1 = (self._rho * a - b) * (1.0 if a > 0.0 else -1.0) / denom
             biv_cum_normal_dist = BivariateCumulativeNormalDistributionDr78(rho1)
 
@@ -142,8 +143,8 @@ class _Eqn3:
         self._hs: float = (h * h + k * k) / 2
 
     def __call__(self, x: float) -> float:
-        sn = math.sin(self._asr * (-x + 1) * 0.5)
-        return math.exp((sn * self._hk - self._hs) / (1.0 - sn * sn))
+        sn = ieee.sin(self._asr * (-x + 1) * 0.5)
+        return ieee.exp((sn * self._hk - self._hs) / (1.0 - sn * sn))
 
 
 class _Eqn6:
@@ -165,14 +166,14 @@ class _Eqn6:
     def __call__(self, x: float) -> float:
         xs = self._a * (-x + 1)
         xs = math.fabs(xs * xs)
-        rs = math.sqrt(1 - xs)
+        rs = ieee.sqrt(1 - xs)
         asr = -(self._bs / xs + self._hk) / 2
         if asr > -100.0:
             return (
                 self._a
-                * math.exp(asr)
+                * ieee.exp(asr)
                 * (
-                    math.exp(-self._hk * (1 - rs) / (2 * (1 + rs))) / rs
+                    ieee.exp(-self._hk * (1 - rs) / (2 * (1 + rs))) / rs
                     - (1 + self._c * xs * (1 + self._d * xs))
                 )
             )
@@ -210,7 +211,7 @@ class BivariateCumulativeNormalDistributionWe04DP:
 
         if math.fabs(self._correlation) < 0.925:
             if math.fabs(self._correlation) > 0:
-                asr = math.asin(self._correlation)
+                asr = ieee.asin(self._correlation)
                 f3 = _Eqn3(h, k, asr)
                 bvn = gauss_legendre_quad(f3)
                 bvn *= asr * (0.25 / math.pi)
@@ -235,7 +236,7 @@ class BivariateCumulativeNormalDistributionWe04DP:
             # 4.7e-16); see test_bivariate_normal_distribution.py.
             if math.fabs(self._correlation) < 1:
                 ass = (1 - self._correlation) * (1 + self._correlation)
-                a = math.sqrt(ass)
+                a = ieee.sqrt(ass)
                 bs = (h - k) * (h - k)
                 c = (4 - hk) / 8
                 d = (12 - hk) / 16
@@ -243,15 +244,15 @@ class BivariateCumulativeNormalDistributionWe04DP:
                 if asr > -100:
                     bvn = (
                         a
-                        * math.exp(asr)
+                        * ieee.exp(asr)
                         * (1 - c * (bs - ass) * (1 - d * bs / 5) / 3 + c * d * ass * ass / 5)
                     )
                 if -hk < 100:
-                    b = math.sqrt(bs)
+                    b = ieee.sqrt(bs)
                     # C++ spells the constant 2.506628274631 out rather than
                     # using sqrt(2*pi) = 2.5066282746310002; keep the literal.
                     bvn -= (
-                        math.exp(-hk / 2)
+                        ieee.exp(-hk / 2)
                         * 2.506628274631
                         * self._cumnorm(-b / a)
                         * b

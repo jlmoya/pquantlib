@@ -13,9 +13,8 @@ rate over ``[rateTimes[i-1], rateTimes[i]]``.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.models.piecewise_constant_variance import (
     PiecewiseConstantVariance,
 )
@@ -65,7 +64,7 @@ class PiecewiseConstantAbcdVariance(PiecewiseConstantVariance):
                 start_time, self._rate_times[i], self._rate_times[reset_index]
             )
             tot_time = self._rate_times[i] - start_time
-            self._volatilities[i] = math.sqrt(self._variances[i] / tot_time)
+            self._volatilities[i] = ieee.sqrt(self._variances[i] / tot_time)
 
     def get_abcd(self) -> tuple[float, float, float, float]:
         """Return the ``(a, b, c, d)`` parameters.

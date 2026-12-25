@@ -30,7 +30,6 @@ different mesh than C++.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
@@ -38,6 +37,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.cashflows.dividend import Dividend
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -139,9 +139,9 @@ class FdmBlackScholesMesher(Fdm1dMesher):
         # Grid boundaries from sigma * sqrt(T) * norminv(1-eps) * scale.
         norm_inv_eps = InverseCumulativeNormal()(1.0 - eps)
         vol_at_strike = process.black_volatility().black_vol_at_time(maturity, strike)
-        sigma_sqrt_t = vol_at_strike * math.sqrt(maturity)
-        x_min = math.log(mi) - sigma_sqrt_t * norm_inv_eps * scale_factor
-        x_max = math.log(ma) + sigma_sqrt_t * norm_inv_eps * scale_factor
+        sigma_sqrt_t = vol_at_strike * ieee.sqrt(maturity)
+        x_min = ieee.log(mi) - sigma_sqrt_t * norm_inv_eps * scale_factor
+        x_max = ieee.log(ma) + sigma_sqrt_t * norm_inv_eps * scale_factor
         if x_min_override is not None:
             x_min = x_min_override
         if x_max_override is not None:
@@ -155,9 +155,9 @@ class FdmBlackScholesMesher(Fdm1dMesher):
         # Null<Real>() && log(cPoint.first) >= xMin && <= xMax` test).
         helper: Fdm1dMesher
         c_location = c_point[0] if c_point is not None else None
-        if c_location is not None and x_min <= math.log(c_location) <= x_max:
+        if c_location is not None and x_min <= ieee.log(c_location) <= x_max:
             helper = Concentrating1dMesher(
-                x_min, x_max, size, (math.log(c_location), c_point[1] if c_point else None)
+                x_min, x_max, size, (ieee.log(c_location), c_point[1] if c_point else None)
             )
         else:
             helper = Uniform1dMesher(x_min, x_max, size)

@@ -20,12 +20,12 @@ node, ``p_min`` to pin the left one. Passing neither leaves ``sigma = 1``.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import Final
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -37,7 +37,7 @@ from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.interpolations.lagrange_interpolation import LagrangeInterpolation
 
 #: # C++ parity: ``M_SQRT2`` from ql/mathconstants.hpp.
-_M_SQRT2: Final[float] = math.sqrt(2.0)
+_M_SQRT2: Final[float] = ieee.sqrt(2.0)
 
 
 def _g(sigma: float, x: Array, inv_cdf: Callable[[float], float]) -> Array:

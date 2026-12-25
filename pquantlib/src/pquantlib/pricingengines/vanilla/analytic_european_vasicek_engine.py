@@ -41,11 +41,10 @@ Behaviour a port must copy rather than tidy
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -65,7 +64,7 @@ def _g_k(t: float, kappa: float) -> float:
     # C++ parity: free function ``g_k`` in the anonymous namespace at
     # analyticeuropeanvasicekengine.cpp:28-30.
     """
-    return (1.0 - math.exp(-kappa * t)) / kappa
+    return (1.0 - ieee.exp(-kappa * t)) / kappa
 
 
 class _IntegrandVasicek:
@@ -177,8 +176,8 @@ class AnalyticBlackVasicekEngine(GenericEngine[OptionArguments, OneAssetOptionRe
             t,
             t_end,
         )
-        sqrt_upsilon = math.sqrt(upsilon)
-        log_moneyness = math.log((s_t / k) / zcb)
+        sqrt_upsilon = ieee.sqrt(upsilon)
+        log_moneyness = ieee.log((s_t / k) / zcb)
         d_positive = (log_moneyness + upsilon / 2.0) / sqrt_upsilon
         d_negative = (log_moneyness - upsilon / 2.0) / sqrt_upsilon
         n_d1 = f(epsilon * d_positive)

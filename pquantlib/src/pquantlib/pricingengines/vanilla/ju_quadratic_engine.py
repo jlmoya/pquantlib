@@ -42,11 +42,10 @@ Delta and gamma carry the correction that the C++ source flags:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -110,7 +109,7 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         spot = process.state_variable().value()
         qassert.require(spot > 0.0, "negative or null underlying given")
         forward_price = spot * dividend_discount / risk_free_discount
-        black = BlackCalculator(payoff, forward_price, math.sqrt(variance), risk_free_discount)
+        black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), risk_free_discount)
 
         if dividend_discount >= 1.0 and payoff.option_type() == OptionType.Call:
             # Early exercise never optimal.
@@ -148,28 +147,28 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         )
         forward_sk = sk * dividend_discount / risk_free_discount
 
-        alpha = -2.0 * math.log(risk_free_discount) / variance
-        beta = 2.0 * math.log(dividend_discount / risk_free_discount) / variance
+        alpha = -2.0 * ieee.log(risk_free_discount) / variance
+        beta = 2.0 * ieee.log(dividend_discount / risk_free_discount) / variance
         h = 1 - risk_free_discount
         phi = 1.0 if payoff.option_type() == OptionType.Call else -1.0
 
         # a risk-free rate of zero makes this 0/0, and C++ then gives NaN for all three results
-        temp_root = math.sqrt((beta - 1) * (beta - 1) + divide(4 * alpha, h))
+        temp_root = ieee.sqrt((beta - 1) * (beta - 1) + divide(4 * alpha, h))
         lambda_ = (-(beta - 1) + phi * temp_root) / 2
         lambda_prime = divide(-phi * alpha, h * h * temp_root)
 
         black_sk = (
-            black_formula(payoff.option_type(), strike, forward_sk, math.sqrt(variance))
+            black_formula(payoff.option_type(), strike, forward_sk, ieee.sqrt(variance))
             * risk_free_discount
         )
         h_a = phi * (sk - strike) - black_sk
 
-        d1_sk = (math.log(forward_sk / strike) + 0.5 * variance) / math.sqrt(variance)
-        d2_sk = d1_sk - math.sqrt(variance)
-        part1 = divide(forward_sk * normal_dist(d1_sk), alpha * math.sqrt(variance))
+        d1_sk = (ieee.log(forward_sk / strike) + 0.5 * variance) / ieee.sqrt(variance)
+        d2_sk = d1_sk - ieee.sqrt(variance)
+        part1 = divide(forward_sk * normal_dist(d1_sk), alpha * ieee.sqrt(variance))
         part2 = divide(
-            -phi * forward_sk * cum_normal_dist(phi * d1_sk) * math.log(dividend_discount),
-            math.log(risk_free_discount),
+            -phi * forward_sk * cum_normal_dist(phi * d1_sk) * ieee.log(dividend_discount),
+            ieee.log(risk_free_discount),
         )
         part3 = +phi * strike * cum_normal_dist(phi * d2_sk)
         v_e_h = part1 + part2 + part3
@@ -178,23 +177,23 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         c = -((1 - h) * alpha / (2 * lambda_ + beta - 1)) * (
             divide(v_e_h, h_a) + divide(1.0, h) + lambda_prime / (2 * lambda_ + beta - 1)
         )
-        temp_spot_ratio = math.log(spot / sk)
+        temp_spot_ratio = ieee.log(spot / sk)
         chi = temp_spot_ratio * (b * temp_spot_ratio + c)
 
         if phi * (sk - spot) > 0:
-            results.value = black.value() + h_a * math.pow(spot / sk, lambda_) / (1 - chi)
-            temp_chi_prime = (2 * b / spot) * math.log(spot / sk)
+            results.value = black.value() + h_a * ieee.power(spot / sk, lambda_) / (1 - chi)
+            temp_chi_prime = (2 * b / spot) * ieee.log(spot / sk)
             chi_prime = temp_chi_prime + c / spot
             chi_double_prime = 2 * b / (spot * spot) - temp_chi_prime / spot - c / (spot * spot)
-            d1_s = (math.log(forward_price / strike) + 0.5 * variance) / math.sqrt(variance)
+            d1_s = (ieee.log(forward_price / strike) + 0.5 * variance) / ieee.sqrt(variance)
             # NOTE: the leading term is the Black-Scholes delta/gamma — the
             # C++ source flags a typo in the original Ju-Zhong paper here.
             results.delta = phi * dividend_discount * cum_normal_dist(phi * d1_s) + (
                 lambda_ / (spot * (1 - chi)) + chi_prime / ((1 - chi) * (1 - chi))
-            ) * (phi * (sk - strike) - black_sk) * math.pow(spot / sk, lambda_)
+            ) * (phi * (sk - strike) - black_sk) * ieee.power(spot / sk, lambda_)
 
             results.gamma = (
-                dividend_discount * normal_dist(phi * d1_s) / (spot * math.sqrt(variance))
+                dividend_discount * normal_dist(phi * d1_s) / (spot * ieee.sqrt(variance))
                 + (
                     2 * lambda_ * chi_prime / (spot * (1 - chi) * (1 - chi))
                     + 2 * chi_prime * chi_prime / ((1 - chi) * (1 - chi) * (1 - chi))
@@ -202,7 +201,7 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
                     + lambda_ * (lambda_ - 1) / (spot * spot * (1 - chi))
                 )
                 * (phi * (sk - strike) - black_sk)
-                * math.pow(spot / sk, lambda_)
+                * ieee.power(spot / sk, lambda_)
             )
         else:
             results.value = phi * (spot - strike)

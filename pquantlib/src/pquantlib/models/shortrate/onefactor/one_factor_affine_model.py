@@ -23,12 +23,12 @@ volatility is known).
 
 from __future__ import annotations
 
-import math
 from abc import abstractmethod
 
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.models.model import AffineModel
 from pquantlib.models.shortrate.onefactor.one_factor_model import OneFactorModel
 
@@ -88,7 +88,7 @@ class OneFactorAffineModel(OneFactorModel, AffineModel):
         with ``factors[0]``; we keep both surfaces for callers that
         already have a scalar in hand.
         """
-        return self._a(now, maturity) * math.exp(-self._b(now, maturity) * rate)
+        return self._a(now, maturity) * ieee.exp(-self._b(now, maturity) * rate)
 
     def discount_bond(
         self,

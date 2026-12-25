@@ -15,7 +15,6 @@ The survival probability uses the double-no-touch series expansion.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
 import numpy as np
@@ -147,7 +146,7 @@ class VannaVolgaDoubleBarrierEngine(
         assert args.exercise is not None
 
         t = self._t
-        sqrt_t = math.sqrt(t)
+        sqrt_t = ieee.sqrt(t)
         d_disc = self._domestic_ts.discount(t)
         f_disc = self._foreign_ts.discount(t)
 
@@ -256,7 +255,7 @@ class VannaVolgaDoubleBarrierEngine(
         atm_v = atm_vol_quote.value()
 
         def greeks(strike: float) -> tuple[float, float, float]:
-            d1 = (math.log(forward / strike) + 0.5 * atm_v**2 * t) / (atm_v * sqrt_t)
+            d1 = (ieee.log(forward / strike) + 0.5 * atm_v**2 * t) / (atm_v * sqrt_t)
             vega = spot * norm(d1) * sqrt_t * f_disc
             vanna = vega / spot * (1.0 - d1 / (atm_v * sqrt_t))
             volga = vega * d1 * (d1 - atm_v * sqrt_t) / atm_v
@@ -326,8 +325,8 @@ class VannaVolgaDoubleBarrierEngine(
             / atm_value
             - atm_value / 2.0
         ) * sqrt_t
-        h = 1.0 / atm_value * math.log(bhi / spot) / sqrt_t
-        ell = 1.0 / atm_value * math.log(blo / spot) / sqrt_t
+        h = 1.0 / atm_value * ieee.log(bhi / spot) / sqrt_t
+        ell = 1.0 / atm_value * ieee.log(blo / spot) / sqrt_t
         cnd = CumulativeNormalDistribution()
 
         double_no_touch = 0.0

@@ -15,9 +15,9 @@ move with ``x``. That is what C++ does and it is deliberate.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, final
 
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -49,11 +49,11 @@ class BSMRNDCalculator(RiskNeutralDensityCalculator):
 
     def _distribution_params(self, x: float, t: float) -> tuple[float, float]:
         """# C++ parity: ``BSMRNDCalculator::distributionParams``."""
-        std_dev = self._process.black_volatility().black_vol_at_time(t, math.exp(x)) * math.sqrt(t)
+        std_dev = self._process.black_volatility().black_vol_at_time(t, ieee.exp(x)) * ieee.sqrt(t)
         mean = (
-            math.log(self._process.x0())
+            ieee.log(self._process.x0())
             - 0.5 * std_dev * std_dev
-            + math.log(
+            + ieee.log(
                 self._process.dividend_yield().discount(t)
                 / self._process.risk_free_rate().discount(t)
             )

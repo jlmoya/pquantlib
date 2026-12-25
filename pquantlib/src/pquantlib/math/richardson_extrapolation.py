@@ -20,10 +20,10 @@ stateful or expensive ``f`` sees exactly the C++ call pattern.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.solvers1d.brent import Brent
 
 
@@ -44,8 +44,8 @@ class _RichardsonEqn:
         self._s: float = s
 
     def __call__(self, k: float) -> float:
-        return (self._ft + (self._ft - self._fdelta_h) / (math.pow(self._t, k) - 1.0)) - (
-            self._fs + (self._fs - self._fdelta_h) / (math.pow(self._s, k) - 1.0)
+        return (self._ft + (self._ft - self._fdelta_h) / (ieee.power(self._t, k) - 1.0)) - (
+            self._fs + (self._fs - self._fdelta_h) / (ieee.power(self._s, k) - 1.0)
         )
 
 
@@ -85,7 +85,7 @@ class RichardsonExtrapolation:
         qassert.require(self._n is not None, "order of convergence must be known")
         assert self._n is not None  # narrowing for the type checker
 
-        tk = math.pow(t, self._n)
+        tk = ieee.power(t, self._n)
         return (tk * self._f(self._delta_h / t) - self._fdelta_h) / (tk - 1.0)
 
     def with_unknown_order(self, t: float, s: float) -> float:
@@ -116,7 +116,7 @@ class RichardsonExtrapolation:
 
         k = Brent().solve(eqn, 1e-8, left + 0.5 * step, left, left + step)
 
-        ts = math.pow(s, k)
+        ts = ieee.power(s, k)
 
         return (ts * fs - self._fdelta_h) / (ts - 1.0)
 

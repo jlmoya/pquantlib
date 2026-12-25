@@ -49,6 +49,7 @@ import sys
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -91,13 +92,13 @@ class AmericanPayoffAtExpiry:
         self._dividend_discount: float = dividend_discount
         self._variance: float = variance
         self._knock_in: bool = knock_in
-        self._std_dev: float = math.sqrt(variance)
+        self._std_dev: float = ieee.sqrt(variance)
 
         option_type = payoff.option_type()
         self._strike: float = payoff.strike()
         self._forward: float = spot * dividend_discount / discount
 
-        self._mu: float = _div(math.log(dividend_discount / discount), variance) - 0.5
+        self._mu: float = _div(ieee.log(dividend_discount / discount), variance) - 0.5
 
         # K_ depends on the concrete binary payoff (two successive
         # dynamic_pointer_casts in C++); asset-or-nothing also shifts mu_.
@@ -108,8 +109,8 @@ class AmericanPayoffAtExpiry:
             self._k = self._forward
             self._mu += 1.0
 
-        self._log_h_s: float = math.log(self._strike / spot)
-        log_s_h = math.log(spot / self._strike)
+        self._log_h_s: float = ieee.log(self._strike / spot)
+        log_s_h = ieee.log(spot / self._strike)
 
         if option_type == OptionType.Call:
             # up-and-in (knock_in) / up-and-out cash-(at-expiry)-or-nothing
@@ -165,7 +166,7 @@ class AmericanPayoffAtExpiry:
             if self._cum_d2 == 0.0:
                 self._y = 0.0  # check needed on some extreme cases
             else:
-                self._y = math.pow(self._strike / spot, 2.0 * self._mu)
+                self._y = ieee.power(self._strike / spot, 2.0 * self._mu)
         if not knock_in:
             self._y *= -1.0
 

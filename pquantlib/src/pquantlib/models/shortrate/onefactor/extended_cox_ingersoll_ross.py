@@ -26,10 +26,10 @@ formulae verbatim.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
@@ -89,8 +89,8 @@ class _ECIRFittingImpl(ParameterImpl):
         forward = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        h = math.sqrt(self._k * self._k + 2.0 * self._sigma * self._sigma)
-        expth = math.exp(t * h)
+        h = ieee.sqrt(self._k * self._k + 2.0 * self._sigma * self._sigma)
+        expth = ieee.exp(t * h)
         temp = 2.0 * h + (self._k + h) * (expth - 1.0)
         return (
             forward
@@ -232,9 +232,9 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         b_ts = self._b(t, t_maturity)
         b_0t = self._b(0.0, t)
         b_0s = self._b(0.0, t_maturity)
-        numerator = ps * cir_a_0t * math.exp(-b_0t * self.x0())
-        denominator = pt * cir_a_0s * math.exp(-b_0s * self.x0())
-        return cir_a_ts * math.exp(b_ts * self._phi(t)) * (numerator / denominator)
+        numerator = ps * cir_a_0t * ieee.exp(-b_0t * self.x0())
+        denominator = pt * cir_a_0s * ieee.exp(-b_0s * self.x0())
+        return cir_a_ts * ieee.exp(b_ts * self._phi(t)) * (numerator / denominator)
 
     # --- option pricing -------------------------------------------------
 
@@ -258,19 +258,19 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
             return max(strike - discount_s, 0.0)
 
         sigma2 = self.sigma() * self.sigma()
-        h = math.sqrt(self.k() * self.k() + 2.0 * sigma2)
+        h = ieee.sqrt(self.k() * self.k() + 2.0 * sigma2)
         # r0_curve: the curve's instantaneous forward at 0 (NOT the model's x0,
         # which is the dy process's starting value).
         r0_curve = self.term_structure.forward_rate(
             0.0, 0.0, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
         b = self._b(maturity, bond_maturity)
-        rho = 2.0 * h / (sigma2 * (math.exp(h * maturity) - 1.0))
+        rho = 2.0 * h / (sigma2 * (ieee.exp(h * maturity) - 1.0))
         psi = (self.k() + h) / sigma2
 
         df = 4.0 * self.k() * self.theta() / sigma2
-        ncps = 2.0 * rho * rho * (r0_curve - self._phi(0.0)) * math.exp(h * maturity) / (rho + psi + b)
-        ncpt = 2.0 * rho * rho * (r0_curve - self._phi(0.0)) * math.exp(h * maturity) / (rho + psi)
+        ncps = 2.0 * rho * rho * (r0_curve - self._phi(0.0)) * ieee.exp(h * maturity) / (rho + psi + b)
+        ncpt = 2.0 * rho * rho * (r0_curve - self._phi(0.0)) * ieee.exp(h * maturity) / (rho + psi)
 
         chis = NonCentralCumulativeChiSquareDistribution(df, ncps)
         chit = NonCentralCumulativeChiSquareDistribution(df, ncpt)
@@ -280,11 +280,11 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         b_0t = self._b(0.0, maturity)
         b_0s = self._b(0.0, bond_maturity)
         discount_shift = (
-            (discount_t * cir_a_0s * math.exp(-b_0s * self.x0()))
-            / (discount_s * cir_a_0t * math.exp(-b_0t * self.x0()))
+            (discount_t * cir_a_0s * ieee.exp(-b_0s * self.x0()))
+            / (discount_s * cir_a_0t * ieee.exp(-b_0t * self.x0()))
         )
         cir_a_ts = CoxIngersollRoss._a(self, maturity, bond_maturity)
-        z = divide(math.log(cir_a_ts / strike) - math.log(discount_shift), b)
+        z = divide(ieee.log(cir_a_ts / strike) - ieee.log(discount_shift), b)
         call = (
             discount_s * chis(2.0 * z * (rho + psi + b))
             - strike * discount_t * chit(2.0 * z * (rho + psi))

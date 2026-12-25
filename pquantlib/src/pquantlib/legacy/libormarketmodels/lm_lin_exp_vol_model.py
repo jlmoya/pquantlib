@@ -15,12 +15,12 @@ The four parameters live in ``params()`` as ``ConstantParameter``s under a
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 
 from pquantlib.legacy.libormarketmodels.lm_vol_model import LmVolatilityModel
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.optimization.constraint import PositiveConstraint
 from pquantlib.models.parameter import ConstantParameter
@@ -73,7 +73,7 @@ class LmLinearExponentialVolatilityModel(LmVolatilityModel):
         for i in range(self._size):
             big_t = self._fixing_times[i]
             if big_t > t:
-                tmp[i] = (a * (big_t - t) + d) * math.exp(-b * (big_t - t)) + c
+                tmp[i] = (a * (big_t - t) + d) * ieee.exp(-b * (big_t - t)) + c
         return tmp
 
     def volatility_scalar(self, i: int, t: float, x: Array | None = None) -> float:
@@ -81,7 +81,7 @@ class LmLinearExponentialVolatilityModel(LmVolatilityModel):
         a, b, c, d = self._abcd()
         big_t = self._fixing_times[i]
         if big_t > t:
-            return (a * (big_t - t) + d) * math.exp(-b * (big_t - t)) + c
+            return (a * (big_t - t) + d) * ieee.exp(-b * (big_t - t)) + c
         return 0.0
 
     def integrated_variance(
@@ -97,9 +97,9 @@ class LmLinearExponentialVolatilityModel(LmVolatilityModel):
         big_t = self._fixing_times[i]
         big_s = self._fixing_times[j]
 
-        k1 = math.exp(b * u)
-        k2 = math.exp(b * big_s)
-        k3 = math.exp(b * big_t)
+        k1 = ieee.exp(b * u)
+        k2 = ieee.exp(b * big_s)
+        k3 = ieee.exp(b * big_t)
 
         return (
             a

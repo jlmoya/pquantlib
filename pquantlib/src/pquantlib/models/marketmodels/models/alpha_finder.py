@@ -21,6 +21,7 @@ import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
 from pquantlib.math.quadratic import Quadratic
 
@@ -29,7 +30,7 @@ if TYPE_CHECKING:
 
 # golden-section weight W = 0.5*(3 - sqrt(5))
 # C++ parity: Real W = 0.5*(3.0-std::sqrt(5.0)) (alphafinder.cpp Minimize).
-_GOLDEN_W = 0.5 * (3.0 - math.sqrt(5.0))
+_GOLDEN_W = 0.5 * (3.0 - ieee.sqrt(5.0))
 
 
 def _bisection(
@@ -247,7 +248,7 @@ class AlphaFinder:
         var_to_find = self._total_var - var_so_far
         if var_to_find < 0:
             return alpha, a, 0.0, False
-        required_sd = math.sqrt(var_to_find)
+        required_sd = ieee.sqrt(var_to_find)
         b = divide(required_sd, ratetwohomogeneousvols[stepindex + 1] * self._parametric_form(stepindex))
         ratetwovols[stepindex + 1] = required_sd
         return alpha, a, b, True

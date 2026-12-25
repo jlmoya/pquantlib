@@ -16,10 +16,9 @@ Subclasses MUST override the same hooks as :class:`BlackVolSurface`
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.experimental.volatility.black_vol_surface import BlackVolSurface
+from pquantlib.math import ieee
 from pquantlib.patterns.visitor import Visitor
 from pquantlib.time.date import Date
 
@@ -51,7 +50,7 @@ class EquityFXVolSurface(BlackVolSurface):
         """Forward (ATM) volatility between two times."""
         fwd_variance = self.atm_forward_variance_at_time(time1, time2, extrapolate)
         t = time2 - time1
-        return math.sqrt(fwd_variance / t)
+        return ieee.sqrt(fwd_variance / t)
 
     def atm_forward_variance(
         self, date1: Date, date2: Date, extrapolate: bool = False

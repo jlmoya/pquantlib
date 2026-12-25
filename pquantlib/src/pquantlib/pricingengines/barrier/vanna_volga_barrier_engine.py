@@ -12,8 +12,6 @@ sensitivities reconcile the model and market smile prices.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
@@ -27,6 +25,7 @@ from pquantlib.instruments.barrier_option import (
     BarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -126,7 +125,7 @@ class VannaVolgaBarrierEngine(
         assert args.exercise is not None
 
         t = self._t
-        sqrt_t = math.sqrt(t)
+        sqrt_t = ieee.sqrt(t)
         d_disc = self._domestic_ts.discount(t)
         f_disc = self._foreign_ts.discount(t)
 
@@ -259,7 +258,7 @@ class VannaVolgaBarrierEngine(
         atm_v = atm_vol_quote.value()
 
         def greeks(strike: float) -> tuple[float, float, float]:
-            d1 = (math.log(forward / strike) + 0.5 * atm_v**2 * t) / (atm_v * sqrt_t)
+            d1 = (ieee.log(forward / strike) + 0.5 * atm_v**2 * t) / (atm_v * sqrt_t)
             vega = spot * norm(d1) * sqrt_t * f_disc
             vanna = vega / spot * (1.0 - d1 / (atm_v * sqrt_t))
             volga = vega * d1 * (d1 - atm_v * sqrt_t) / atm_v
@@ -329,8 +328,8 @@ class VannaVolgaBarrierEngine(
             - self._foreign_ts.zero_rate(t, Compounding.Continuous).rate()
             - atm_value**2 / 2.0
         )
-        h2 = (math.log(barrier / spot) + mu * t) / (atm_value * sqrt_t)
-        h2_prime = (math.log(spot / barrier) + mu * t) / (atm_value * sqrt_t)
+        h2 = (ieee.log(barrier / spot) + mu * t) / (atm_value * sqrt_t)
+        h2_prime = (ieee.log(spot / barrier) + mu * t) / (atm_value * sqrt_t)
         if bt in (BarrierType.UpIn, BarrierType.UpOut):
             prob_touch = cnd(h2_prime) + (barrier / spot) ** (2.0 * mu / atm_value**2) * cnd(-h2)
         else:

@@ -34,6 +34,7 @@ from typing import Final, NamedTuple
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 
@@ -108,12 +109,12 @@ def enorm(x: Sequence[float]) -> float:
             temp = xabs / x3max if x3max != 0.0 else xabs
             s3 += temp * temp
     if s1 != 0.0:
-        return x1max * math.sqrt(s1 + (s2 / x1max) / x1max)
+        return x1max * ieee.sqrt(s1 + (s2 / x1max) / x1max)
     if s2 != 0.0:
         if s2 >= x3max:
-            return math.sqrt(s2 * (1.0 + (x3max / s2) * (x3max * s3)))
-        return math.sqrt(x3max * ((s2 / x3max) + (x3max * s3)))
-    return x3max * math.sqrt(s3)
+            return ieee.sqrt(s2 * (1.0 + (x3max / s2) * (x3max * s3)))
+        return ieee.sqrt(x3max * ((s2 / x3max) + (x3max * s3)))
+    return x3max * ieee.sqrt(s3)
 
 
 def _last_sum(terms: Array) -> float:
@@ -128,7 +129,7 @@ def _column_norm(x: Array) -> float:
         ordinary = (xabs > _RDWARF) & (xabs < _RGIANT / x.size)
         # zeros add nothing to any of the three sums of enorm
         if bool((ordinary | (xabs == 0.0)).all()):
-            return math.sqrt(_last_sum(xabs * xabs))
+            return ieee.sqrt(_last_sum(xabs * xabs))
     values: list[float] = x.tolist()
     return enorm(values)
 
@@ -142,7 +143,7 @@ def fdjac2(x: Array, fvec: Array, fjac: Matrix, iflag: int, epsfcn: float, fcn: 
 
     # C++ parity: lmdif.cpp:255-368.
     """
-    eps = math.sqrt(epsfcn if epsfcn >= _MACHEP else _MACHEP)
+    eps = ieee.sqrt(epsfcn if epsfcn >= _MACHEP else _MACHEP)
     wa = np.zeros(fvec.size)
     for j in range(x.size):
         temp = float(x[j])
@@ -225,7 +226,7 @@ def _update_norms(a: Matrix, j: int, rdiag: list[float], wa: list[float]) -> Non
         if rdiag[k] != 0.0:
             temp = ajk / rdiag[k]
             temp = 1.0 - temp * temp
-            rdiag[k] *= math.sqrt(0.0 if temp <= 0.0 else temp)
+            rdiag[k] *= ieee.sqrt(0.0 if temp <= 0.0 else temp)
             temp = rdiag[k] / wa[k]
             if 0.05 * temp * temp <= _MACHEP:
                 rdiag[k] = _column_norm(a[j + 1 :, k])
@@ -294,11 +295,11 @@ def qrsolv(
                 rkk = column[k]
                 if abs(rkk) < abs(sk):
                     cotan = rkk / sk
-                    sin = 0.5 / math.sqrt(0.25 + 0.25 * cotan * cotan)
+                    sin = 0.5 / ieee.sqrt(0.25 + 0.25 * cotan * cotan)
                     cos = sin * cotan
                 else:
                     tan = sk / rkk
-                    cos = 0.5 / math.sqrt(0.25 + 0.25 * tan * tan)
+                    cos = 0.5 / ieee.sqrt(0.25 + 0.25 * tan * tan)
                     sin = cos * tan
                 column[k] = cos * rkk + sin * sk
                 temp = cos * wa[k] + sin * qtbpj
@@ -421,7 +422,7 @@ def lmpar(  # noqa: PLR0915 - one routine in MINPACK too
         if par == 0.0:
             temp = 0.001 * paru
             par = _DWARF if temp <= _DWARF else temp
-        temp = math.sqrt(par)
+        temp = ieee.sqrt(par)
         x, sdiag = qrsolv(r, ipvt, [temp * d for d in diag], qtb)
         wa2 = [diag[j] * x[j] for j in range(n)]
         dxnorm = enorm(wa2)
@@ -595,7 +596,7 @@ def lmdif(  # noqa: PLR0915 - one routine in MINPACK too
                 for i in range(j + 1):
                     wa3[i] += column_r[i] * temp
             temp1 = enorm(wa3) / fnorm
-            temp2 = (math.sqrt(par) * pnorm) / fnorm
+            temp2 = (ieee.sqrt(par) * pnorm) / fnorm
             prered = temp1 * temp1 + (temp2 * temp2) / 0.5
             dirder = -(temp1 * temp1 + temp2 * temp2)
             ratio = actred / prered if prered != 0.0 else 0.0

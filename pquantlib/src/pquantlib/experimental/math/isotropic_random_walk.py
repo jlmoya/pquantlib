@@ -47,6 +47,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 
 if TYPE_CHECKING:
@@ -128,14 +129,14 @@ class IsotropicRandomWalk[Engine]:
             # Isotropic random direction.
             phi = math.pi * self._rng.next_real()
             for _ in range(self._dim - 2):
-                out[widx] = radius * math.cos(phi) * weights[widx]
+                out[widx] = radius * ieee.cos(phi) * weights[widx]
                 widx += 1
-                radius *= math.sin(phi)
+                radius *= ieee.sin(phi)
                 phi = math.pi * self._rng.next_real()
-            out[widx] = radius * math.cos(2.0 * phi) * weights[widx]
+            out[widx] = radius * ieee.cos(2.0 * phi) * weights[widx]
             # C++ parity: `*weight++` above is a post-increment, so the final
             # sin term reads the NEXT weight. See the module docstring.
-            out[widx + 1] = radius * math.sin(2.0 * phi) * weights[widx + 1]
+            out[widx + 1] = radius * ieee.sin(2.0 * phi) * weights[widx + 1]
         elif self._rng.next_real() < 0.5:
             out[0] = -radius * weights[0]
         else:

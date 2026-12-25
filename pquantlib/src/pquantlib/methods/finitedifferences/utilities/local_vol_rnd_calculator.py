@@ -19,12 +19,12 @@ changes.
 from __future__ import annotations
 
 import bisect
-import math
 from typing import TYPE_CHECKING, final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.inverse_cumulative_normal import (
@@ -136,7 +136,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
         qassert.require(idx <= len(self._xm), f"inconsistent time {t:g} given")
         if idx > 0:
             return self._xm[idx - 1]
-        return Predefined1dMesher([math.log(self._spot.value())] * self._x_grid)
+        return Predefined1dMesher([ieee.log(self._spot.value())] * self._x_grid)
 
     def rescale_time_steps(self) -> list[int]:
         """# C++ parity: ``LocalVolRNDCalculator::rescaleTimeSteps``."""
@@ -157,16 +157,16 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
 
         if t <= t_min:
             vol = self._local_vol.local_vol_at_time(0.0, self._spot.value())
-            std_dev = vol * math.sqrt(t)
-            xm = -0.5 * std_dev * std_dev + math.log(
+            std_dev = vol * ieee.sqrt(t)
+            xm = -0.5 * std_dev * std_dev + ieee.log(
                 self._spot.value() * self._q_ts.discount(t) / self._r_ts.discount(t)
             )
             return NormalDistribution(xm, std_dev)(x)
 
         if t <= self._time_grid.at(1):
             vol = self._local_vol.local_vol_at_time(0.0, self._spot.value())
-            std_dev = vol * math.sqrt(t_min)
-            xm = -0.5 * std_dev * std_dev + math.log(
+            std_dev = vol * ieee.sqrt(t_min)
+            xm = -0.5 * std_dev * std_dev + ieee.log(
                 self._spot.value()
                 * self._q_ts.discount(t_min)
                 / self._r_ts.discount(t_min)
@@ -233,7 +233,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
             step_size = 0.02 * (float(locations[-1]) - float(locations[0]))
             return InvCDFHelper(
                 self,
-                math.log(self._spot.value()),
+                ieee.log(self._spot.value()),
                 0.1 * self._local_vol_prob_eps,
                 self._max_iter,
                 step_size,
@@ -258,12 +258,12 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
         t = min(s_t, gss if (gss is not None and gss > 0.0) else 0.5 * s_t)
         vol = self._local_vol.local_vol_at_time(0.0, self._spot.value())
 
-        std_dev = vol * math.sqrt(t)
-        xm = -0.5 * std_dev * std_dev + math.log(
+        std_dev = vol * ieee.sqrt(t)
+        xm = -0.5 * std_dev * std_dev + ieee.log(
             self._spot.value() * self._q_ts.discount(t) / self._r_ts.discount(t)
         )
 
-        std_dev_of_first_step = vol * math.sqrt(s_t)
+        std_dev_of_first_step = vol * ieee.sqrt(s_t)
         norm_inv_eps = _INV_CUM_NORMAL(1.0 - self._local_vol_prob_eps)
 
         s_lower_bound = xm - norm_inv_eps * std_dev_of_first_step
@@ -274,7 +274,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
         )
 
         x = np.asarray(mesher.locations(), dtype=np.float64).copy()
-        gaussian_pdf = NormalDistribution(xm, vol * math.sqrt(t))
+        gaussian_pdf = NormalDistribution(xm, vol * ieee.sqrt(t))
         p = np.array([gaussian_pdf(float(xi)) for xi in x], dtype=np.float64)
         p = self._rescale_pdf(x, p)
 
@@ -315,13 +315,13 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
                 xm = _SIMPSON(x, x * p)
                 vols = np.array(
                     [
-                        self._local_vol.local_vol_at_time(t + dt, math.exp(float(xj)))
+                        self._local_vol.local_vol_at_time(t + dt, ieee.exp(float(xj)))
                         for xj in x
                     ],
                     dtype=np.float64,
                 )
                 vm = _SIMPSON(x, vols) / (float(x[-1]) - float(x[0]))
-                scaling_factor = vm * math.sqrt(0.5 * self._time_grid.back())
+                scaling_factor = vm * ieee.sqrt(0.5 * self._time_grid.back())
 
                 if max_left_value > self._local_vol_prob_eps:
                     s_lower_bound -= scaling_factor * (old_upper_bound - old_lower_bound)

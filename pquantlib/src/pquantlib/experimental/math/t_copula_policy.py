@@ -22,7 +22,6 @@ odd (required by the Behrens-Fisher convolution).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -30,6 +29,7 @@ from pquantlib.experimental.math.convolved_student_t import (
     CumulativeBehrensFisher,
     InverseCumulativeBehrensFisher,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import total
 from pquantlib.math.distributions.boost_student_t import BoostStudentT
 
@@ -65,7 +65,7 @@ class TCopulaPolicy:
                 t_order > 2, "Non finite variance T in latent model."
             )
             self._distributions.append(BoostStudentT(t_order))
-            self._variance_factors.append(math.sqrt((t_order - 2.0) / t_order))
+            self._variance_factors.append(ieee.sqrt((t_order - 2.0) / t_order))
 
         self._latent_cumul: list[CumulativeBehrensFisher] = []
         self._latent_inverters: list[InverseCumulativeBehrensFisher] = []
@@ -78,7 +78,7 @@ class TCopulaPolicy:
             qassert.require(
                 factors_norm < 1.0, "Non normal random factor combination."
             )
-            idiosync_fctr = math.sqrt(1.0 - factors_norm)
+            idiosync_fctr = ieee.sqrt(1.0 - factors_norm)
             norm_factor_weights = [
                 factor_weight[i] * self._variance_factors[i]
                 for i in range(len(factor_weight))

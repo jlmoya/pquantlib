@@ -17,7 +17,6 @@ The C++ hierarchy:
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from enum import Enum
 from typing import TYPE_CHECKING, overload
@@ -25,6 +24,7 @@ from typing import TYPE_CHECKING, overload
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable, observe, stop_observing
@@ -270,7 +270,7 @@ class BlackIborCouponPricer(IborCouponPricer):
         volatility = self._caplet_vol
         if volatility is None:
             raise LibraryException("missing optionlet volatility")
-        std_dev = math.sqrt(volatility.black_variance(fixing_date, eff_strike))
+        std_dev = ieee.sqrt(volatility.black_variance(fixing_date, eff_strike))
         if volatility.volatility_type() == VolatilityType.ShiftedLognormal:
             shift = volatility.displacement()
             return black_formula(option_type, eff_strike, self._adjusted_fixing(), std_dev, 1.0, shift)

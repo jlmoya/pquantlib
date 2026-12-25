@@ -41,13 +41,13 @@ signature parity and documents that it is unused.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import MonotonicCubicNaturalSpline
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -104,7 +104,7 @@ class FdmArithmeticAverageCondition(StepCondition):
         x_spacing = layout.spacing()[equity_direction]
         tmp = mesher.locations(equity_direction)
         self._x: Array = np.array(
-            [math.exp(float(tmp[i * x_spacing])) for i in range(layout.dim()[equity_direction])],
+            [ieee.exp(float(tmp[i * x_spacing])) for i in range(layout.dim()[equity_direction])],
             dtype=np.float64,
         )
 
@@ -112,7 +112,7 @@ class FdmArithmeticAverageCondition(StepCondition):
         a_spacing = layout.spacing()[average_direction]
         tmp = mesher.locations(average_direction)
         self._a: Array = np.array(
-            [math.exp(float(tmp[i * a_spacing])) for i in range(layout.dim()[average_direction])],
+            [ieee.exp(float(tmp[i * a_spacing])) for i in range(layout.dim()[average_direction])],
             dtype=np.float64,
         )
 

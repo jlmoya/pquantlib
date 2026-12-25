@@ -30,7 +30,6 @@ directional parts so that ``apply`` sums to the full ``-r I``.
 
 from __future__ import annotations
 
-import math
 from typing import Protocol, runtime_checkable
 
 import numpy as np
@@ -39,6 +38,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -169,7 +169,7 @@ class FdmHestonEquityPart:
         for iter_ in layout.iter():
             nx = iter_.coordinates[0]
             if iter_.coordinates[1] == 0:
-                x = math.exp(self._mesher.location(iter_, 0))
+                x = ieee.exp(self._mesher.location(iter_, 0))
                 spot = min(max_strike, max(min_strike, x))
                 v[nx] = max(0.01, self._leverage_fct.local_vol_at_time(time, spot, True))
             else:

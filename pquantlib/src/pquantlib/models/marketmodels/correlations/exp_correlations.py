@@ -27,11 +27,10 @@ matrix is the closed-form correlation evaluated at the interval midpoint.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.math.matrix import Matrix
 from pquantlib.models.marketmodels.correlations.time_homogeneous_forward_correlation import (
@@ -79,11 +78,11 @@ def exponential_forward_correlation(
             correlations[i, i] = 1.0
             for j in range(i):
                 if time <= rate_times[j]:
-                    value = long_term_corr + (1.0 - long_term_corr) * math.exp(
+                    value = long_term_corr + (1.0 - long_term_corr) * ieee.exp(
                         -beta
                         * abs(
-                            math.pow(rate_times[i] - time, gamma)
-                            - math.pow(rate_times[j] - time, gamma)
+                            ieee.power(rate_times[i] - time, gamma)
+                            - ieee.power(rate_times[j] - time, gamma)
                         )
                     )
                     correlations[i, j] = value

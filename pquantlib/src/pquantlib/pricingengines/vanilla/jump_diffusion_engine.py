@@ -53,13 +53,13 @@ each iteration anyway.
 
 from __future__ import annotations
 
-import math
 import sys
 from typing import Final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.poisson_distribution import PoissonDistribution
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
@@ -115,7 +115,7 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         )
         mu_plus_half_square_vol = process.log_mean_jump().value() + 0.5 * jump_square_vol
         # mean jump size
-        k = math.exp(mu_plus_half_square_vol) - 1.0
+        k = ieee.exp(mu_plus_half_square_vol) - 1.0
         lambda_ = (k + 1.0) * process.jump_intensity().value()
 
         qassert.require(args.payoff is not None, "no payoff given")
@@ -134,7 +134,7 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
         volcal = process.black_volatility().calendar()
         vol_ref_date = process.black_volatility().reference_date()
         t = voldc.year_fraction(vol_ref_date, last_date)
-        risk_free_rate = -math.log(process.risk_free_rate().discount(last_date)) / t
+        risk_free_rate = -ieee.log(process.risk_free_rate().discount(last_date)) / t
         rate_ref_date = process.risk_free_rate().reference_date()
 
         p = PoissonDistribution(lambda_ * t)
@@ -159,7 +159,7 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
             last_contribution > self._relative_accuracy and i < self._max_iterations
         ) or i < min_terms:
             # constant vol/rate assumption. It should be relaxed
-            v = math.sqrt((variance + i * jump_square_vol) / t)
+            v = ieee.sqrt((variance + i * jump_square_vol) / t)
             r = (
                 risk_free_rate
                 - process.jump_intensity().value() * k
@@ -202,7 +202,7 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
             results.value += weight * base_value
             results.delta += weight * base_delta
             results.gamma += weight * base_gamma
-            results.vega += weight * (math.sqrt(variance / t) / v) * base_vega
+            results.vega += weight * (ieee.sqrt(variance / t) / v) * base_vega
             # theta modified
             theta_correction = (
                 base_vega * ((i * jump_square_vol) / (2.0 * v * t * t))

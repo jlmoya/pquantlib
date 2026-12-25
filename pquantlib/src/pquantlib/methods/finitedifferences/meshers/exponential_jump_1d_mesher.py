@@ -20,6 +20,7 @@ import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.math.incomplete_gamma import incomplete_gamma_function
@@ -53,11 +54,11 @@ class ExponentialJump1dMesher(Fdm1dMesher):
         start = 0.0
         end = 1.0 - eps
         dx = (end - start) / (steps - 1)
-        scale = 1.0 / (1.0 - math.exp(-beta / jump_intensity))
+        scale = 1.0 / (1.0 - ieee.exp(-beta / jump_intensity))
 
         for i in range(steps):
             p = start + i * dx
-            self._locations[i] = scale * (-1.0 / eta * math.log(1.0 - p))
+            self._locations[i] = scale * (-1.0 / eta * ieee.log(1.0 - p))
 
         for i in range(steps - 1):
             self._dminus[i + 1] = self._dplus[i] = (
@@ -71,28 +72,28 @@ class ExponentialJump1dMesher(Fdm1dMesher):
     def jump_size_density_t(self, x: float, t: float) -> float:
         """# C++ parity: ``jumpSizeDensity(Real x, Time t)``."""
         a = 1.0 - self._jump_intensity / self._beta
-        norm = 1.0 - math.exp(-self._jump_intensity * t)
-        gamma_value = math.exp(GammaFunction().log_value(1.0 - self._jump_intensity / self._beta))
+        norm = 1.0 - ieee.exp(-self._jump_intensity * t)
+        gamma_value = ieee.exp(GammaFunction().log_value(1.0 - self._jump_intensity / self._beta))
         return (
             self._jump_intensity
             * gamma_value
             / norm
             * (
-                incomplete_gamma_function(a, x * math.exp(self._beta * t) * self._eta)
+                incomplete_gamma_function(a, x * ieee.exp(self._beta * t) * self._eta)
                 - incomplete_gamma_function(a, x * self._eta)
             )
-            * math.pow(self._eta, self._jump_intensity / self._beta)
-            / (self._beta * math.pow(x, a))
+            * ieee.power(self._eta, self._jump_intensity / self._beta)
+            / (self._beta * ieee.power(x, a))
         )
 
     def jump_size_density(self, x: float) -> float:
         """# C++ parity: ``jumpSizeDensity(Real x)`` — the ``t -> inf`` limit."""
         a = 1.0 - self._jump_intensity / self._beta
-        gamma_value = math.exp(GammaFunction().log_value(self._jump_intensity / self._beta))
+        gamma_value = ieee.exp(GammaFunction().log_value(self._jump_intensity / self._beta))
         return (
-            math.exp(-x * self._eta)
-            * math.pow(x, -a)
-            * math.pow(self._eta, 1.0 - a)
+            ieee.exp(-x * self._eta)
+            * ieee.power(x, -a)
+            * ieee.power(self._eta, 1.0 - a)
             / gamma_value
         )
 
@@ -107,9 +108,9 @@ class ExponentialJump1dMesher(Fdm1dMesher):
         """# C++ parity: ``jumpSizeDistribution(Real x)`` — the ``t -> inf`` limit."""
         a = self._jump_intensity / self._beta
         xmin = min(x, QL_EPSILON)
-        gamma_value = math.exp(GammaFunction().log_value(self._jump_intensity / self._beta))
+        gamma_value = ieee.exp(GammaFunction().log_value(self._jump_intensity / self._beta))
 
-        lower_eps = (math.pow(xmin, a) / a - math.pow(xmin, a + 1.0) / (a + 1.0)) / gamma_value
+        lower_eps = (ieee.power(xmin, a) / a - ieee.power(xmin, a + 1.0) / (a + 1.0)) / gamma_value
 
         return lower_eps + GaussLobattoIntegral(10000, 1e-12)(
             self.jump_size_density, xmin / self._eta, max(x, xmin / self._eta)

@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.beta import incomplete_beta_function
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
@@ -38,12 +39,12 @@ class StudentDistribution:
         # this grouping: g1 / (g2 * power * sqrt(pi * n)).
         g = GammaFunction()
         n = self._n
-        g1 = math.exp(g.log_value(0.5 * (n + 1)))
-        g2 = math.exp(g.log_value(0.5 * n))
+        g1 = ieee.exp(g.log_value(0.5 * (n + 1)))
+        g2 = ieee.exp(g.log_value(0.5 * n))
 
-        power = math.pow(1.0 + x * x / n, 0.5 * (n + 1))
+        power = ieee.power(1.0 + x * x / n, 0.5 * (n + 1))
 
-        return g1 / (g2 * power * math.sqrt(math.pi * n))
+        return g1 / (g2 * power * ieee.sqrt(math.pi * n))
 
 
 class CumulativeStudentDistribution:

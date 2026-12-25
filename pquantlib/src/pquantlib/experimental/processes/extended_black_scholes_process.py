@@ -29,11 +29,11 @@ classes likewise diverge (verified by the W7-A probe).
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 from typing import final
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
@@ -147,7 +147,7 @@ class ExtendedBlackScholesMertonProcess(GeneralizedBlackScholesProcess):
                 x0,
                 self.drift_1d(t0, x0) * dt
                 + 0.5 * (sigma**2) * (dw * dw - 1.0) * dt
-                + sigma * math.sqrt(dt) * dw,
+                + sigma * ieee.sqrt(dt) * dw,
             )
         if self._evol_disc == Discretization.Euler:
             # Usual Euler scheme.
@@ -189,7 +189,7 @@ class ExtendedBlackScholesMertonProcess(GeneralizedBlackScholesProcess):
             drift_term = 0.5 * rate1 + 0.5 * rate0
             diffusion_term = 0.5 * (sigma1 + sigma0)
             return self.apply_1d(
-                x0, drift_term * dt + diffusion_term * math.sqrt(dt) * dw
+                x0, drift_term * dt + diffusion_term * ieee.sqrt(dt) * dw
             )
         raise LibraryException("unknown discretization scheme")
 

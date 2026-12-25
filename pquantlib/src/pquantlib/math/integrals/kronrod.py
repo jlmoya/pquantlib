@@ -32,6 +32,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON, QL_MIN_POSITIVE_REAL
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 
@@ -43,7 +44,7 @@ def _rescale_error(err: float, result_abs: float, result_asc: float) -> float:
     """
     err = math.fabs(err)
     if result_asc != 0 and err != 0:
-        scale = math.pow((200 * err / result_asc), 1.5)
+        scale = ieee.power((200 * err / result_asc), 1.5)
         err = result_asc * scale if scale < 1 else result_asc
     if result_abs > QL_MIN_POSITIVE_REAL / (50 * QL_EPSILON):
         err = max(err, 50 * QL_EPSILON * result_abs)

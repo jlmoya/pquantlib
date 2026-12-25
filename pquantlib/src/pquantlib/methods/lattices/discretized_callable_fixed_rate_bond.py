@@ -28,13 +28,13 @@ value across the snap.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.instruments.callability import CallabilityType
+from pquantlib.math import ieee
 from pquantlib.methods.lattices.discretized_asset import (
     CouponAdjustment,
     DiscretizedAsset,
@@ -104,7 +104,7 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
                 ).rate()
                 + spread
             )
-            return math.exp(-zero_incl * time)
+            return ieee.exp(-zero_incl * time)
 
         for i, callability_date in enumerate(args.callability_dates):
             callability_time = day_counter.year_fraction(reference_date, callability_date)

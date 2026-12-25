@@ -28,14 +28,13 @@ what v1.43 does; ported verbatim.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
 )
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -160,7 +159,7 @@ class FdmCIRMixedPart:
 
     def set_time(self, t1: float, t2: float) -> None:
         """# C++ parity: fdmcirop.cpp:88-92 (build then ``swap``)."""
-        v = math.sqrt(
+        v = ieee.sqrt(
             self._sigma1.black_forward_variance_at_time(t1, t2, self._strike) / (t2 - t1)
         )
         size = self._mesher.layout().size()

@@ -15,7 +15,6 @@ prices via in-out parity.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
@@ -24,6 +23,7 @@ from pquantlib.cashflows.dividend import Dividend
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.barrier_option import BarrierOptionArguments, BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
     BoundaryConditionSide,
     FdmBoundaryCondition,
@@ -118,9 +118,9 @@ class FdBlackScholesRebateEngine(
         x_min: float | None = None
         x_max: float | None = None
         if barrier_type in (BarrierType.DownIn, BarrierType.DownOut):
-            x_min = math.log(args.barrier)
+            x_min = ieee.log(args.barrier)
         if barrier_type in (BarrierType.UpIn, BarrierType.UpOut):
-            x_max = math.log(args.barrier)
+            x_max = ieee.log(args.barrier)
 
         equity_mesher = FdmBlackScholesMesher(
             self._x_grid,

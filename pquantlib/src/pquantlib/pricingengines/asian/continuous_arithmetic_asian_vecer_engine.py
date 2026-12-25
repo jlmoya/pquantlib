@@ -26,6 +26,7 @@ from pquantlib.instruments.asian_option import (
 )
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.tridiagonal_operator import TridiagonalOperator
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -57,18 +58,18 @@ def _cont_strategy(t: float, t1: float, t2: float, v: float, r: float) -> float:
     if t < t1:
         if abs(r - v) >= _VECER_EPS:
             return (
-                math.exp(v * (t - t2))
-                * (1.0 - math.exp((v - r) * (t2 - t1)))
+                ieee.exp(v * (t - t2))
+                * (1.0 - ieee.exp((v - r) * (t2 - t1)))
                 / ((r - v) * (t2 - t1))
             )
-        return math.exp(v * (t - t2))
+        return ieee.exp(v * (t - t2))
     if abs(r - v) >= _VECER_EPS:
         return (
-            math.exp(v * (t - t2))
-            * (1.0 - math.exp((v - r) * (t2 - t)))
+            ieee.exp(v * (t - t2))
+            * (1.0 - ieee.exp((v - r) * (t2 - t)))
             / ((r - v) * (t2 - t1))
         )
-    return math.exp(v * (t - t2)) * (t2 - t) / (t2 - t1)
+    return ieee.exp(v * (t - t2)) * (t2 - t) / (t2 - t1)
 
 
 class ContinuousArithmeticAsianVecerEngine(
@@ -165,7 +166,7 @@ class ContinuousArithmeticAsianVecerEngine(
 
         theta = 0.5  # Crank-Nicolson.
         z_0 = (
-            _cont_strategy(0.0, t1, t2, q, r) - math.exp(-r * t) * x_strike / s_0
+            _cont_strategy(0.0, t1, t2, q, r) - ieee.exp(-r * t) * x_strike / s_0
         )
 
         qassert.require(
@@ -181,7 +182,7 @@ class ContinuousArithmeticAsianVecerEngine(
 
         def vecer_operator(time: float) -> TridiagonalOperator:
             """The second derivative times ``0.5 * sigma^2 * vecerTerm^2``; the first and the last row are zero."""
-            hedge = math.exp(-q * time) * _cont_strategy(time, t1, t2, q, r)
+            hedge = ieee.exp(-q * time) * _cont_strategy(time, t1, t2, q, r)
             gamma_op = TridiagonalOperator(n + 1)
             for i in range(1, n):
                 vecer_term = float(s_vec[i]) - hedge
@@ -224,10 +225,10 @@ class ContinuousArithmeticAsianVecerEngine(
             else:
                 expected_average = (
                     s_0
-                    * (math.exp((r - q) * t2) - math.exp((r - q) * t1))
+                    * (ieee.exp((r - q) * t2) - ieee.exp((r - q) * t1))
                     / ((r - q) * (t2 - t1))
                 )
-            asian_forward = math.exp(-r * t2) * (expected_average - x_strike)
+            asian_forward = ieee.exp(-r * t2) * (expected_average - x_strike)
             assert results.value is not None
             results.value = results.value - asian_forward
 

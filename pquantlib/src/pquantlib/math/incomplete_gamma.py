@@ -23,6 +23,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
@@ -73,7 +74,7 @@ def incomplete_gamma_function_series_repr(
         delta *= x / ap
         total += delta
         if math.fabs(delta) < math.fabs(total) * accuracy:
-            return total * math.exp(-x + a * math.log(x) - gln)
+            return total * ieee.exp(-x + a * ieee.log(x) - gln)
     qassert.fail("accuracy not reached")
 
 
@@ -106,7 +107,7 @@ def incomplete_gamma_function_continued_fraction_repr(
         delta = d * c
         h *= delta
         if math.fabs(delta - 1.0) < accuracy:
-            return math.exp(-x + a * math.log(x) - gln) * h
+            return ieee.exp(-x + a * ieee.log(x) - gln) * h
     qassert.fail("accuracy not reached")
 
 

@@ -11,12 +11,12 @@ incrementally from the running quantity ``g_[j] = tau_j (f_j + d_j) /
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import (
     LMMDriftCalculator,
@@ -100,7 +100,7 @@ class LogNormalFwdRateIpc(MarketModelEvolver):
             "mismatch between forwards and rateTimes",
         )
         for i in range(self._number_of_rates):
-            self._initial_log_forwards[i] = math.log(forwards[i] + self._displacements[i])
+            self._initial_log_forwards[i] = ieee.log(forwards[i] + self._displacements[i])
         self._calculators[self._initial_step].compute(forwards, self._initial_drifts)
 
     def set_initial_state(self, curve_state: CurveState) -> None:
@@ -134,7 +134,7 @@ class LogNormalFwdRateIpc(MarketModelEvolver):
                 drifts2 -= self._g[j] * float(c[i, j])
             self._log_forwards[i] += 0.5 * (self._drifts1[i] + drifts2) + fixed_drift[i]
             self._log_forwards[i] += float(a[i] @ brownians)
-            self._forwards[i] = math.exp(self._log_forwards[i]) - self._displacements[i]
+            self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
             self._g[i] = (
                 self._rate_taus[i]
                 * (self._forwards[i] + self._displacements[i])

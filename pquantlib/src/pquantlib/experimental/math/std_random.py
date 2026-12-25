@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import math
 
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 
 _UINT32_MAX: int = 0xFFFFFFFF
@@ -280,7 +281,7 @@ class StdCauchyDistribution:
 
     def __call__(self, engine: StdMt19937) -> float:
         """Draw one variate (consumes two engine outputs)."""
-        return self._a + self._b * math.tan(math.pi * self._uni(engine))
+        return self._a + self._b * ieee.tan(math.pi * self._uni(engine))
 
 
 class StdNormalDistribution:
@@ -336,7 +337,7 @@ class StdNormalDistribution:
                 s = u * u + v * v
                 if s <= 1.0 and s != 0.0:
                     break
-            f = math.sqrt(-2.0 * math.log(s) / s)
+            f = ieee.sqrt(-2.0 * ieee.log(s) / s)
             self._v = v * f
             self._v_hot = True
             up = u * f

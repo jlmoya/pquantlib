@@ -24,7 +24,6 @@ displacement argument and IGNORE it. Passing a non-zero displacement to
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 from typing import TYPE_CHECKING, Final
 
@@ -116,7 +115,7 @@ class Black76Spec:
         """# C++ parity: blackswaptionengine.hpp:89-95 —
         # ``sqrt(exerciseTime) * blackFormulaStdDevDerivative(...)``.
         """
-        return math.sqrt(exercise_time) * black_formula_std_dev_derivative(
+        return ieee.sqrt(exercise_time) * black_formula_std_dev_derivative(
             strike, atm_forward, std_dev, annuity, displacement
         )
 
@@ -178,7 +177,7 @@ class BachelierSpec:
     ) -> float:
         """# C++ parity: blackswaptionengine.hpp:113-118 (displacement ignored)."""
         _ = displacement
-        return math.sqrt(exercise_time) * bachelier_black_formula_std_dev_derivative(
+        return ieee.sqrt(exercise_time) * bachelier_black_formula_std_dev_derivative(
             strike, atm_forward, std_dev, annuity
         )
 
@@ -404,7 +403,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
             else 0.0
         )
 
-        std_dev = math.sqrt(variance)
+        std_dev = ieee.sqrt(variance)
         results.additional_results["stdDev"] = std_dev
         w = OptionType.Call if swap.swap_type() == SwapType.Payer else OptionType.Put
         results.value = self._spec.value(
@@ -421,7 +420,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         results.additional_results["timeToExpiry"] = exercise_time
         # not a number for a swaption that expires today
         results.additional_results["impliedVolatility"] = ieee.divide(
-            std_dev, math.sqrt(exercise_time)
+            std_dev, ieee.sqrt(exercise_time)
         )
         results.additional_results["forwardPrice"] = results.value / discount_curve.discount(exercise_date)
 

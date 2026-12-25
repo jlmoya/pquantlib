@@ -40,12 +40,12 @@ next :meth:`update`. Both behaviours are reproduced.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.ieee import divide
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
@@ -187,7 +187,7 @@ class KernelInterpolation2D(Interpolation2D):
         """
         dx = x0 - y0
         dy = x1 - y1
-        return self._kernel(math.sqrt(dx * dx + dy * dy))
+        return self._kernel(ieee.sqrt(dx * dx + dy * dy))
 
     def _gamma(self, x: float, y: float) -> float:
         # C++ parity: kernelinterpolation2d.hpp:113-127.

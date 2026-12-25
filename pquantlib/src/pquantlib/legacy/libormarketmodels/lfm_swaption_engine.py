@@ -14,8 +14,6 @@ registration (matching what other PQuantLib engines do).
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import (
@@ -24,6 +22,7 @@ from pquantlib.instruments.swaption import (
     SwaptionResults,
 )
 from pquantlib.legacy.libormarketmodels.libor_forward_model import LiborForwardModel
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -125,7 +124,7 @@ class LfmSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
         w = OptionType.Call if args.swap_type == SwapType.Payer else OptionType.Put
         vol = volatility.volatility(exercise, swap_length, fair_rate, True)
         self._results.value = (swap.fixed_leg_bps() / _BASIS_POINT) * black_formula(
-            w, fixed_rate, fair_rate, vol * math.sqrt(exercise)
+            w, fixed_rate, fair_rate, vol * ieee.sqrt(exercise)
         )
 
 

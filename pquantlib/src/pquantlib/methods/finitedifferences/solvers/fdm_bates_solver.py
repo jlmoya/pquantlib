@@ -19,10 +19,10 @@ boundary to the interpolated jump tail — exactly as C++ does.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_bates_op import FdmBatesOp
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
@@ -83,18 +83,18 @@ class FdmBatesSolver(LazyObject):
 
     def value_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmBatesSolver::valueAt`` — ``interpolateAt(log s, v)``."""
-        return self._inner().interpolate_at(math.log(s), v)
+        return self._inner().interpolate_at(ieee.log(s), v)
 
     def theta_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmBatesSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(s), v)
+        return self._inner().theta_at(ieee.log(s), v)
 
     def delta_at(self, s: float, v: float) -> float:
         """Spot delta — *not* the model-implied delta.
 
         # C++ parity: ``FdmBatesSolver::deltaAt``.
         """
-        return self._inner().derivative_x(math.log(s), v) / s
+        return self._inner().derivative_x(ieee.log(s), v) / s
 
     def gamma_at(self, s: float, v: float) -> float:
         """Spot gamma — *not* the model-implied gamma.
@@ -102,7 +102,7 @@ class FdmBatesSolver(LazyObject):
         # C++ parity: ``FdmBatesSolver::gammaAt``.
         """
         solver = self._inner()
-        x = math.log(s)
+        x = ieee.log(s)
         return (solver.derivative_xx(x, v) - solver.derivative_x(x, v)) / (s * s)
 
 

@@ -9,7 +9,6 @@ here is the one that the source file defines.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -69,7 +68,7 @@ def coterminal_swap_pseudo_roots(
     qassert.require(correlation.times() == rate_times, "correlations and volatilities intertave")
     result: list[Matrix] = []
     for i in range(1, len(rate_times)):
-        sqrt_tau = math.sqrt(rate_times[i] - rate_times[i - 1])
+        sqrt_tau = ieee.sqrt(rate_times[i] - rate_times[i - 1])
         correlations = correlation.correlation(i)
         volatilities = [variances[j].volatility(i) * sqrt_tau for j in range(correlations.shape[0])]
         result.append(correlations * np.asarray(volatilities, dtype=np.float64)[:, np.newaxis])

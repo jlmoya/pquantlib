@@ -24,6 +24,7 @@ from functools import lru_cache
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_PI_2, QL_MAX_REAL
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 from pquantlib.math.integrals.tanh_sinh_integral import DEFAULT_REL_TOLERANCE
@@ -36,8 +37,8 @@ _TWO_DIV_PI: Final[float] = 2.0 / math.pi
 _T_MIN: Final[float] = -6.1640625
 # Boost has these rows as tables. They reach further to the right than the rows it computes on demand.
 _TABLE_ROWS: Final[int] = 8
-_T_MAX_TABLE: Final[float] = math.log(
-    2.0 * _TWO_DIV_PI * math.log(2.0 * _TWO_DIV_PI * math.sqrt(QL_MAX_REAL))
+_T_MAX_TABLE: Final[float] = ieee.log(
+    2.0 * _TWO_DIV_PI * ieee.log(2.0 * _TWO_DIV_PI * ieee.sqrt(QL_MAX_REAL))
 )
 
 
@@ -53,9 +54,9 @@ def _row(row: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     t = _T_MIN
     while t + stride * h < t_max:
         t = _T_MIN + (stride * len(abscissas) + offset) * h
-        x = math.exp(M_PI_2 * math.sinh(t))
+        x = ieee.exp(M_PI_2 * ieee.sinh(t))
         abscissas.append(x)
-        weights.append(math.cosh(t) * M_PI_2 * x)
+        weights.append(ieee.cosh(t) * M_PI_2 * x)
     return tuple(abscissas), tuple(weights)
 
 

@@ -12,11 +12,10 @@ stochastic volatility", arxiv cond-mat/0203046.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.methods.finitedifferences.utilities.heston_rnd_calculator import HestonRNDCalculator
 from pquantlib.models.equity.heston_model import HestonModel
@@ -65,13 +64,13 @@ class AnalyticPDFHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
 
         # C++ parity: ``AnalyticPDFHestonEngine::cdf``.
         """
-        return self._calculator().cdf(math.log(s), t)
+        return self._calculator().cdf(ieee.log(s), t)
 
     def _weighted_payoff(self, x_t: float, t: float) -> float:
         """# C++ parity: ``AnalyticPDFHestonEngine::weightedPayoff``."""
         discount = self._model.process().risk_free_rate().discount(t)
         assert self._arguments.payoff is not None
-        payoff = self._arguments.payoff(math.exp(x_t))
+        payoff = self._arguments.payoff(ieee.exp(x_t))
         return payoff * self.pv(x_t, t) * discount if payoff != 0.0 else 0.0
 
     def calculate(self) -> None:
@@ -83,11 +82,11 @@ class AnalyticPDFHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
         process = self._model.process()
         t = process.time(exercise.last_date())
         # Eight standard deviations of ln(S) to each side of its mean.
-        x_max = 8.0 * math.sqrt(
+        x_max = 8.0 * ieee.sqrt(
             process.theta * t
-            + (process.v0 - process.theta) * (1.0 - math.exp(-process.kappa * t)) / process.kappa
+            + (process.v0 - process.theta) * (1.0 - ieee.exp(-process.kappa * t)) / process.kappa
         )
-        drift = math.log(process.s0().value()) + math.log(
+        drift = ieee.log(process.s0().value()) + ieee.log(
             process.risk_free_rate().discount(t) / process.dividend_yield().discount(t)
         )
 

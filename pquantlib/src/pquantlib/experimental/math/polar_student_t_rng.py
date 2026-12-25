@@ -18,9 +18,8 @@ Warning: do not use with a low-discrepancy sequence generator.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.random_number_generator import (
     RandomNumberGenerator,
     Sample,
@@ -50,7 +49,7 @@ class PolarStudentTRng:
             r_sqr = v * v + u * u
             if r_sqr < 1.0:
                 break
-        value = u * math.sqrt(
+        value = u * ieee.sqrt(
             self._deg_freedom
             * (r_sqr ** (-2.0 / self._deg_freedom) - 1.0)
             / r_sqr

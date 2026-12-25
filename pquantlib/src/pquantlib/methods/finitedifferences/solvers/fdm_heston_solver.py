@@ -19,10 +19,10 @@ and ``mixing_factor`` are forwarded to the operator unchanged.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_heston_op import FdmHestonOp
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
@@ -88,18 +88,18 @@ class FdmHestonSolver(LazyObject):
 
     def value_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmHestonSolver::valueAt`` — ``interpolateAt(log s, v)``."""
-        return self._inner().interpolate_at(math.log(s), v)
+        return self._inner().interpolate_at(ieee.log(s), v)
 
     def theta_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmHestonSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(s), v)
+        return self._inner().theta_at(ieee.log(s), v)
 
     def delta_at(self, s: float, v: float) -> float:
         """Spot delta — *not* the model-implied delta.
 
         # C++ parity: ``FdmHestonSolver::deltaAt``.
         """
-        return self._inner().derivative_x(math.log(s), v) / s
+        return self._inner().derivative_x(ieee.log(s), v) / s
 
     def gamma_at(self, s: float, v: float) -> float:
         """Spot gamma — *not* the model-implied gamma.
@@ -107,19 +107,19 @@ class FdmHestonSolver(LazyObject):
         # C++ parity: ``FdmHestonSolver::gammaAt``.
         """
         solver = self._inner()
-        x = math.log(s)
+        x = ieee.log(s)
         return (solver.derivative_xx(x, v) - solver.derivative_x(x, v)) / (s * s)
 
     def mean_variance_delta_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmHestonSolver::meanVarianceDeltaAt``."""
         solver = self._inner()
         alpha = self._process.rho * self._process.sigma / s
-        return self.delta_at(s, v) + alpha * solver.derivative_y(math.log(s), v)
+        return self.delta_at(s, v) + alpha * solver.derivative_y(ieee.log(s), v)
 
     def mean_variance_gamma_at(self, s: float, v: float) -> float:
         """# C++ parity: ``FdmHestonSolver::meanVarianceGammaAt``."""
         solver = self._inner()
-        x = math.log(s)
+        x = ieee.log(s)
         alpha = self._process.rho * self._process.sigma / s
         return (
             self.gamma_at(s, v)

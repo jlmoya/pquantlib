@@ -41,6 +41,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
     SpreadBasketPayoff,
 )
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -57,7 +58,7 @@ from pquantlib.processes.generalized_black_scholes_process import (
 )
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 
-_SQRT2 = math.sqrt(2.0)
+_SQRT2 = ieee.sqrt(2.0)
 
 
 class GaussianCopulaSpreadEngine(GenericEngine[OptionArguments, BasketOptionResults]):
@@ -168,7 +169,7 @@ class GaussianCopulaSpreadEngine(GenericEngine[OptionArguments, BasketOptionResu
         w = gh.weights()
 
         phi = CumulativeNormalDistribution()
-        rho_comp = math.sqrt(max(1.0 - self._rho * self._rho, 0.0))
+        rho_comp = ieee.sqrt(max(1.0 - self._rho * self._rho, 0.0))
         norm_factor = 1.0 / math.pi
 
         total = 0.0
@@ -178,8 +179,8 @@ class GaussianCopulaSpreadEngine(GenericEngine[OptionArguments, BasketOptionResu
             # At extreme GH nodes Phi(z) saturates to exactly 0 or 1; nudge it
             # inside the open interval invcdf requires.
             u1 = min(max(phi(z1), QL_EPSILON), 1.0 - QL_EPSILON)
-            s1 = math.exp(rnd1.invcdf(u1))
-            exp_x1_sq = math.exp(-xi * xi)
+            s1 = ieee.exp(rnd1.invcdf(u1))
+            exp_x1_sq = ieee.exp(-xi * xi)
 
             inner = 0.0
             for j in range(gh.order()):
@@ -187,10 +188,10 @@ class GaussianCopulaSpreadEngine(GenericEngine[OptionArguments, BasketOptionResu
                 z2perp = _SQRT2 * xj
                 z2 = self._rho * z1 + rho_comp * z2perp
                 u2 = min(max(phi(z2), QL_EPSILON), 1.0 - QL_EPSILON)
-                s2 = math.exp(rnd2.invcdf(u2))
+                s2 = ieee.exp(rnd2.invcdf(u2))
 
                 payoff_val = payoff(s1 - s2)
-                kernel = exp_x1_sq * math.exp(-xj * xj)
+                kernel = exp_x1_sq * ieee.exp(-xj * xj)
                 inner += float(w[j]) * kernel * payoff_val
             total += float(w[i]) * inner
 

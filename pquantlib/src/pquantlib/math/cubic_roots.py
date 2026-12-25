@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide, sqrt
 
 
@@ -38,14 +39,14 @@ def cubic_roots(a: float, b: float, c: float, d: float) -> tuple[float, float, f
     r2 = (2.0 * p * p * p - 9.0 * p * q + 27.0 * r) / 54.0
     roots = [nan, nan, nan]
     if r2 * r2 < q3 * q3 * q3:
-        root_q = math.sqrt(q3)
+        root_q = ieee.sqrt(q3)
         cosine = r2 / (q3 * root_q)
-        theta = math.acos(cosine) / 3.0 if abs(cosine) <= 1.0 else nan
-        st = math.sin(theta)
-        ct = math.cos(theta)
+        theta = ieee.acos(cosine) / 3.0 if abs(cosine) <= 1.0 else nan
+        st = ieee.sin(theta)
+        ct = ieee.cos(theta)
         roots[0] = -2.0 * root_q * ct - p / 3.0
-        roots[1] = -root_q * (-ct + math.sqrt(3.0) * st) - p / 3.0
-        roots[2] = root_q * (ct + math.sqrt(3.0) * st) - p / 3.0
+        roots[1] = -root_q * (-ct + ieee.sqrt(3.0) * st) - p / 3.0
+        roots[2] = root_q * (ct + ieee.sqrt(3.0) * st) - p / 3.0
     else:
         arg = r2 * r2 - q3 * q3 * q3
         big_a = (-1.0 if r2 >= 0.0 else 1.0) * math.cbrt(abs(r2) + sqrt(arg))
@@ -76,7 +77,7 @@ def _quadratic_roots(a: float, b: float, c: float) -> tuple[float, float]:
         x0_squared = -c / a
         if x0_squared < 0.0:
             return math.nan, math.nan
-        x0 = math.sqrt(x0_squared)
+        x0 = ieee.sqrt(x0_squared)
         return -x0, x0
     w = 4.0 * a * c
     discriminant = _fma(b, b, -w) + _fma(-c, 4.0 * a, w)

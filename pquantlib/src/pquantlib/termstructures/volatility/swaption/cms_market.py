@@ -10,7 +10,6 @@ what takes the time.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -22,6 +21,7 @@ from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.instruments.make_cms import MakeCms
 from pquantlib.instruments.swap import Swap
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.ieee import divide
 from pquantlib.math.matrix import Matrix
@@ -239,7 +239,7 @@ class CmsMarket(LazyObject):
         mean = 0.0
         for w, e in zip(weights.flat, errors.flat, strict=True):
             mean += float(w) * float(e) * float(e)
-        return math.sqrt(mean / errors.size)
+        return ieee.sqrt(mean / errors.size)
 
     @staticmethod
     def _weighted(errors: Matrix, weights: Matrix) -> Array:

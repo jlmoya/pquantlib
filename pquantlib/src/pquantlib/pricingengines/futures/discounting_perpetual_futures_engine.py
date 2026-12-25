@@ -26,7 +26,6 @@ Python port notes:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from enum import IntEnum
 
@@ -39,6 +38,7 @@ from pquantlib.instruments.perpetual_futures import (
     PerpetualFuturesFundingType,
     PerpetualFuturesPayoffType,
 )
+from pquantlib.math import ieee
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
@@ -285,7 +285,7 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
             / eff_dom_curve.discount(time_last)
         )
         time_step = (time_grid[-1] - time_grid[0]) / (n - 1)
-        ratio = 1.0 / (1.0 + funding_rate_last) * math.exp(-time_step * (for_rate_last - dom_rate_last))
+        ratio = 1.0 / (1.0 + funding_rate_last) * ieee.exp(-time_step * (for_rate_last - dom_rate_last))
         return total + last_term / (1.0 - ratio)
 
     def _continuous_factor(
@@ -302,8 +302,8 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
 
         def exp_ir_diff(s: float) -> float:
             if s < funding_rate_x_max:
-                return math.exp(-integrator(funding_rate_interp, 0.0, s))
-            return math.exp(
+                return ieee.exp(-integrator(funding_rate_interp, 0.0, s))
+            return ieee.exp(
                 -integrator(funding_rate_interp, 0.0, funding_rate_x_max)
                 - funding_rate_interp(funding_rate_x_max) * (s - funding_rate_x_max)
             )

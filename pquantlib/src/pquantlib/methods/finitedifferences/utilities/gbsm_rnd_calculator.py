@@ -27,10 +27,10 @@ NormalCLVModel / SquareRootCLVModel use for their CDF / inverse-CDF.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -79,7 +79,7 @@ class GBSMRNDCalculator:
         d_d = self._process.dividend_yield().discount(t, True)
 
         forward = self._process.x0() * d_d / d_r
-        std_dev = math.sqrt(vol_ts.black_variance_at_time(t, k, True))
+        std_dev = ieee.sqrt(vol_ts.black_variance_at_time(t, k, True))
 
         if forward <= k:
             calc = BlackCalculator.from_type_strike(
@@ -99,7 +99,7 @@ class GBSMRNDCalculator:
             * self._process.dividend_yield().discount(t, True)
         )
 
-        atm_variance = math.sqrt(
+        atm_variance = ieee.sqrt(
             self._process.black_volatility().black_variance_at_time(t, fwd, True)
         )
         atm_x = _INV_CUM_NORMAL(q)

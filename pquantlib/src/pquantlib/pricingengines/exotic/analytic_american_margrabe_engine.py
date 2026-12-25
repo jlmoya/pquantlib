@@ -35,8 +35,6 @@ whenever the curves are anchored at the evaluation date.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.margrabe_option import (
@@ -69,7 +67,7 @@ def _phi(s: float, gamma: float, h: float, i: float, r_t: float, b_t: float, var
     d = ieee.divide(-(ieee.log(s / h) + (b_t + (gamma - 0.5) * variance)), ieee.sqrt(variance))
     kappa = ieee.divide(2.0 * b_t, variance) + (2.0 * gamma - 1.0)
     return ieee.exp(lambda_) * (
-        _CUM(d) - math.pow(i / s, kappa) * _CUM(d - ieee.divide(2.0 * ieee.log(i / s), ieee.sqrt(variance)))
+        _CUM(d) - ieee.power(i / s, kappa) * _CUM(d - ieee.divide(2.0 * ieee.log(i / s), ieee.sqrt(variance)))
     )
 
 
@@ -110,7 +108,7 @@ def _american_call_approximation_value(s: float, x: float, rf_d: float, d_d: flo
         value = european
     else:
         value = (
-            (i - x) * math.pow(s / i, beta) * (1.0 - _phi(s, beta, i, i, r_t, b_t, variance))
+            (i - x) * ieee.power(s / i, beta) * (1.0 - _phi(s, beta, i, i, r_t, b_t, variance))
             + s * _phi(s, 1.0, i, i, r_t, b_t, variance)
             - s * _phi(s, 1.0, x, i, r_t, b_t, variance)
             - x * _phi(s, 0.0, i, i, r_t, b_t, variance)

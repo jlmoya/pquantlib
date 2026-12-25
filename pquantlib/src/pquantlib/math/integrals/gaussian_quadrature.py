@@ -51,11 +51,11 @@ descending, which is the order ``x()`` / ``weights()`` expose and the order
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.gaussian_orthogonal_polynomial import (
     GaussHermitePolynomial,
@@ -96,7 +96,7 @@ class GaussianQuadrature:
         diag[0] = orth_poly.alpha(0)
         for i in range(1, n):
             diag[i] = orth_poly.alpha(i)
-            off[i - 1] = math.sqrt(orth_poly.beta(i))
+            off[i - 1] = ieee.sqrt(orth_poly.beta(i))
 
         tqr = TqrEigenDecomposition(
             diag,

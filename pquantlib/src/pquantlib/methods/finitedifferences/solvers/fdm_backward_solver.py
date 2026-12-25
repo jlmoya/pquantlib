@@ -22,11 +22,11 @@ one go from ``from`` rather than from ``damping_to``.
 
 from __future__ import annotations
 
-import math
 from typing import Protocol, final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
@@ -103,7 +103,7 @@ def _rollback_with_scheme(
     for i in range(steps):
         now = t
         next_t = (t - dt) if (i < steps - 1) else to_t
-        if abs(to_t - next_t) < math.sqrt(QL_EPSILON):
+        if abs(to_t - next_t) < ieee.sqrt(QL_EPSILON):
             next_t = to_t
         hit = False
         for j in range(len(stopping_times) - 1, -1, -1):

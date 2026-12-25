@@ -54,6 +54,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.distributions.boost_gamma import gamma_q, gamma_q_inv
 from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
@@ -378,7 +379,7 @@ class NoArbSabrModel:
         # Adjust the model forward onto the external forward via Brent.
         try:
             brent = Brent()
-            start = math.sqrt(self._external_forward - _STRIKE_MIN)
+            start = ieee.sqrt(self._external_forward - _STRIKE_MIN)
             tmp_root = brent.solve(
                 self._forward_error,
                 _FORWARD_ACCURACY,
@@ -392,7 +393,7 @@ class NoArbSabrModel:
             # but-unadjustable parameter sets, see noarbsabr.hpp note).
             self._forward = self._external_forward
 
-        d = self._forward_error(math.sqrt(self._forward - _STRIKE_MIN))
+        d = self._forward_error(ieee.sqrt(self._forward - _STRIKE_MIN))
         self._numerical_forward = d + self._external_forward
 
     # --- density --------------------------------------------------------
@@ -416,21 +417,21 @@ class NoArbSabrModel:
         big_zf = big_f_omb / (alpha * (1.0 - beta))
         z = big_zf - zf
 
-        jmzf = math.sqrt(1.0 + 2.0 * rho * nu * zf + nu * nu * zf * zf)
-        jz = math.sqrt(1.0 - 2.0 * rho * nu * z + nu * nu * z * z)
+        jmzf = ieee.sqrt(1.0 + 2.0 * rho * nu * zf + nu * nu * zf * zf)
+        jz = ieee.sqrt(1.0 - 2.0 * rho * nu * z + nu * nu * z * z)
 
-        xz = math.log((jz - rho + nu * z) / (1.0 - rho)) / nu
+        xz = ieee.log((jz - rho + nu * z) / (1.0 - rho)) / nu
         bp_b = beta / big_f_omb
         kappa1 = (
             0.125 * nu * nu * (2.0 - 3.0 * rho * rho)
             - 0.25 * rho * nu * alpha * bp_b
         )
         gamma = 1.0 / (2.0 * (1.0 - beta))
-        sqrt_omr = math.sqrt(1.0 - rho * rho)
+        sqrt_omr = ieee.sqrt(1.0 - rho * rho)
         h = (
             0.5 * beta * rho / ((1.0 - beta) * jmzf * jmzf)
             * (
-                nu * zf * math.log(zf * jz / big_zf)
+                nu * zf * ieee.log(zf * jz / big_zf)
                 + (1.0 + rho * nu * zf) / sqrt_omr
                 * (
                     math.atan((nu * z - rho) / sqrt_omr)
@@ -444,7 +445,7 @@ class NoArbSabrModel:
             / (alpha * f ** beta * self._expiry_time)
             * zf ** (1.0 - gamma)
             * big_zf ** gamma
-            * math.exp(-(xz * xz) / (2.0 * self._expiry_time) + (h + kappa1 * self._expiry_time))
+            * ieee.exp(-(xz * xz) / (2.0 * self._expiry_time) + (h + kappa1 * self._expiry_time))
             * modified_bessel_i_exponentially_weighted(gamma, big_zf * zf / self._expiry_time)
         )
         return res
@@ -575,7 +576,7 @@ def no_arb_sabr_volatility(
             price = price - (forward - strike)
         implied_vol = black_formula_implied_std_dev(
             option_type, strike, forward, price, 1.0
-        ) / math.sqrt(expiry)
+        ) / ieee.sqrt(expiry)
     except (LibraryException, ValueError, ArithmeticError):
         implied_vol = 0.0
     if implied_vol == 0.0:

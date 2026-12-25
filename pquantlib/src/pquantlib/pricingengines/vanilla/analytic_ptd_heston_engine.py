@@ -61,6 +61,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.models.equity.piecewise_time_dependent_heston_model import (
     PiecewiseTimeDependentHestonModel,
@@ -128,8 +129,8 @@ class _FjHelper:
         self._j: int = j
         self._term: float = term
         self._v0: float = model.v0()
-        self._log_spot: float = math.log(model.s0())
-        self._log_strike: float = math.log(strike)
+        self._log_spot: float = ieee.log(model.s0())
+        self._log_strike: float = ieee.log(strike)
         self._model: PiecewiseTimeDependentHestonModel = model
 
         time_grid = model.time_grid()
@@ -235,8 +236,8 @@ class _APHelper:
         """
         self._term: float = term
         self._sigma_bs: float = sigma_bs
-        self._log_strike: float = math.log(strike)
-        self._dd: float = math.log(s0) - math.log(ratio)
+        self._log_strike: float = ieee.log(strike)
+        self._dd: float = ieee.log(s0) - ieee.log(ratio)
         self._engine: AnalyticPTDHestonEngine = engine
 
     def __call__(self, u: float) -> float:
@@ -481,7 +482,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
 
         if self._cpx_log == ComplexLogFormula.Gatheral:
             # C++ parity: .cpp:302-327.
-            c_inf = min(0.2, max(0.0001, math.sqrt(1.0 - rho_avg * rho_avg) / sigma_avg)) * (
+            c_inf = min(0.2, max(0.0001, ieee.sqrt(1.0 - rho_avg * rho_avg) / sigma_avg)) * (
                 v0 + kappa_avg * theta_avg * term
             )
 
@@ -514,7 +515,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
 
         t05 = 0.5 * time_grid.at(1)
         rho05 = model.rho(t05)
-        d_u_inf = -complex(math.sqrt(1 - rho05 * rho05), rho05) / model.sigma(t05)
+        d_u_inf = -complex(ieee.sqrt(1 - rho05 * rho05), rho05) / model.sigma(t05)
 
         last_i = bisect.bisect_left(time_grid.times, term)
 
@@ -531,7 +532,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
             rho = model.rho(t_mid)
 
             c_u_inf += (
-                -kappa * theta * tau / sigma * complex(math.sqrt(1 - rho * rho), rho)
+                -kappa * theta * tau / sigma * complex(ieee.sqrt(1 - rho * rho), rho)
             )
 
         ratio = risk_free_discount / dividend_discount
@@ -540,7 +541,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
         epsilon = (
             self._andersen_piterbarg_epsilon
             * math.pi
-            / (math.sqrt(strike * fwd_price) * risk_free_discount)
+            / (ieee.sqrt(strike * fwd_price) * risk_free_discount)
         )
         c_inf = -(c_u_inf + d_u_inf * v0).real
 
@@ -548,7 +549,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
             # C++ parity: .cpp:369-371 — a lazily invoked std::function<Real()>.
             return Integration.andersen_piterbarg_integration_limit(c_inf, epsilon, v0, term)
 
-        v_avg = (1 - math.exp(-kappa_avg * term)) * (v0 - theta_avg) / (
+        v_avg = (1 - ieee.exp(-kappa_avg * term)) * (v0 - theta_avg) / (
             kappa_avg * term
         ) + theta_avg
 
@@ -556,17 +557,17 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
             OptionType.Call,
             strike,
             fwd_price,
-            math.sqrt(v_avg * term),
+            ieee.sqrt(v_avg * term),
             risk_free_discount,
         ).value()
 
         h_cv = (
             self._integration.calculate(
                 c_inf,
-                _APHelper(term, spot_price, strike, ratio, math.sqrt(v_avg), self),
+                _APHelper(term, spot_price, strike, ratio, ieee.sqrt(v_avg), self),
                 u_m,
             )
-            * math.sqrt(strike * fwd_price)
+            * ieee.sqrt(strike * fwd_price)
             * risk_free_discount
             / math.pi
         )

@@ -42,13 +42,13 @@ still correct, and the aliasing trap is gone.
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 from typing import Final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.sobol_tables import (
@@ -317,7 +317,7 @@ class SobolRsg:
         seq = self._integer_sequence
         if self._use_gray_code:
             # C++ uses log(N)/M_LN2 + 1 to bound the number of set bits.
-            ops = int(math.log(float(big_n)) / _M_LN2) + 1
+            ops = int(ieee.log(float(big_n)) / _M_LN2) + 1
             gray = big_n ^ (big_n >> 1)
             for k in range(self._dim):
                 acc = 0

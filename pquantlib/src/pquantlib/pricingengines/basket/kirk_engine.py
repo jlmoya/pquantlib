@@ -21,8 +21,7 @@ underlying with strike ``1.0``.
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.basket.spread_black_scholes_vanilla_engine import (
     SpreadBlackScholesVanillaEngine,
@@ -64,10 +63,10 @@ class KirkEngine(SpreadBlackScholesVanillaEngine):
         """
         f = f1 / (f2 + strike)
         ratio = f2 / (f2 + strike)
-        v = math.sqrt(
+        v = ieee.sqrt(
             variance1
             + variance2 * ratio * ratio
-            - 2.0 * self._rho * math.sqrt(variance1 * variance2) * ratio
+            - 2.0 * self._rho * ieee.sqrt(variance1 * variance2) * ratio
         )
         # Note: BlackCalculator uses cumulative std-dev directly.
         black = BlackCalculator(

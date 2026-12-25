@@ -10,8 +10,7 @@ re-exported here so the C++ header maps onto one importable surface.
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -69,8 +68,8 @@ class NonCentralCumulativeChiSquareSankaranApprox:
         p = (df + 2 * ncp) / (df + ncp) ** 2
         m = (h - 1) * (1 - 3 * h)
 
-        u = (math.pow(x / (df + ncp), h) - (1 + h * p * (h - 1 - 0.5 * (2 - h) * m * p))) / (
-            h * math.sqrt(2 * p) * (1 + 0.5 * m * p)
+        u = (ieee.power(x / (df + ncp), h) - (1 + h * p * (h - 1 - 0.5 * (2 - h) * m * p))) / (
+            h * ieee.sqrt(2 * p) * (1 + 0.5 * m * p)
         )
 
         return CumulativeNormalDistribution()(u)

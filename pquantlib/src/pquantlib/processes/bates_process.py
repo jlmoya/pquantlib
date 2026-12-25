@@ -20,11 +20,10 @@ under the lognormal measure. The drift on S is corrected by
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -77,7 +76,7 @@ class BatesProcess(HestonProcess):
         self._nu: float = nu
         self._delta: float = delta
         # C++ parity: batesprocess.cpp:37 — m_ = exp(nu + 0.5*delta^2) - 1.
-        self._m: float = math.exp(nu + 0.5 * delta * delta) - 1.0
+        self._m: float = ieee.exp(nu + 0.5 * delta * delta) - 1.0
 
     # --- jump-parameter accessors ---------------------------------------
 
@@ -157,10 +156,10 @@ class BatesProcess(HestonProcess):
 
         n = InverseCumulativePoisson(self._lambda * dt)(p)
         x = super().evolve(t0, x0, dt, dw)
-        x[0] *= math.exp(
+        x[0] *= ieee.exp(
             -self._lambda * self._m * dt
             + self._nu * n
-            + self._delta * math.sqrt(n) * float(dw[heston_factors + 1])
+            + self._delta * ieee.sqrt(n) * float(dw[heston_factors + 1])
         )
         return x
 

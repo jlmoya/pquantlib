@@ -28,12 +28,11 @@ are evaluated and combined with the discount factors and strike.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
@@ -184,15 +183,15 @@ class CoxIngersollRoss(OneFactorAffineModel):
     def _a(self, t: float, t_maturity: float) -> float:
         # C++ parity: coxingersollross.cpp:64-72.
         sigma2 = self.sigma() * self.sigma()
-        h = math.sqrt(self.k() * self.k() + 2.0 * sigma2)
-        numerator = 2.0 * h * math.exp(0.5 * (self.k() + h) * (t_maturity - t))
-        denominator = 2.0 * h + (self.k() + h) * (math.exp((t_maturity - t) * h) - 1.0)
-        return math.exp(math.log(numerator / denominator) * 2.0 * self.k() * self.theta() / sigma2)
+        h = ieee.sqrt(self.k() * self.k() + 2.0 * sigma2)
+        numerator = 2.0 * h * ieee.exp(0.5 * (self.k() + h) * (t_maturity - t))
+        denominator = 2.0 * h + (self.k() + h) * (ieee.exp((t_maturity - t) * h) - 1.0)
+        return ieee.exp(ieee.log(numerator / denominator) * 2.0 * self.k() * self.theta() / sigma2)
 
     def _b(self, t: float, t_maturity: float) -> float:
         # C++ parity: coxingersollross.cpp:74-81.
-        h = math.sqrt(self.k() * self.k() + 2.0 * self.sigma() * self.sigma())
-        temp = math.exp((t_maturity - t) * h) - 1.0
+        h = ieee.sqrt(self.k() * self.k() + 2.0 * self.sigma() * self.sigma())
+        temp = ieee.exp((t_maturity - t) * h) - 1.0
         numerator = 2.0 * temp
         denominator = 2.0 * h + (self.k() + h) * temp
         return numerator / denominator
@@ -224,17 +223,17 @@ class CoxIngersollRoss(OneFactorAffineModel):
             return max(strike - discount_s, 0.0)
 
         sigma2 = self.sigma() * self.sigma()
-        h = math.sqrt(self.k() * self.k() + 2.0 * sigma2)
+        h = ieee.sqrt(self.k() * self.k() + 2.0 * sigma2)
         b = self._b(maturity, bond_maturity)
-        rho = 2.0 * h / (sigma2 * (math.exp(h * maturity) - 1.0))
+        rho = 2.0 * h / (sigma2 * (ieee.exp(h * maturity) - 1.0))
         psi = (self.k() + h) / sigma2
 
         df = 4.0 * self.k() * self.theta() / sigma2
-        ncps = 2.0 * rho * rho * self.x0() * math.exp(h * maturity) / (rho + psi + b)
-        ncpt = 2.0 * rho * rho * self.x0() * math.exp(h * maturity) / (rho + psi)
+        ncps = 2.0 * rho * rho * self.x0() * ieee.exp(h * maturity) / (rho + psi + b)
+        ncpt = 2.0 * rho * rho * self.x0() * ieee.exp(h * maturity) / (rho + psi)
         chis = NonCentralCumulativeChiSquareDistribution(df, ncps)
         chit = NonCentralCumulativeChiSquareDistribution(df, ncpt)
-        z = divide(math.log(self._a(maturity, bond_maturity) / strike), b)
+        z = divide(ieee.log(self._a(maturity, bond_maturity) / strike), b)
         call = (
             discount_s * chis(2.0 * z * (rho + psi + b))
             - strike * discount_t * chit(2.0 * z * (rho + psi))

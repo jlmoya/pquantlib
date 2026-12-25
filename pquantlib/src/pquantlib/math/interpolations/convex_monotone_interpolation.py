@@ -53,7 +53,6 @@ Documented divergences from the C++ source:
 from __future__ import annotations
 
 import bisect
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import final
@@ -61,6 +60,7 @@ from typing import final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 
@@ -282,7 +282,7 @@ class QuadraticMinHelper(SectionHelper):
             d_av = b_av * b_av - 4.0 * a_av * c_av
             if d_av >= 0.0:
                 self._split_region = True
-                av_root = (-b_av - math.sqrt(d_av)) / (2 * a_av)
+                av_root = (-b_av - ieee.sqrt(d_av)) / (2 * a_av)
                 self._x_ratio = self._f_average / av_root
                 self._x_scaling *= self._x_ratio
                 self._a = 3 * self._f_prev + 3 * self._f_next - 6 * av_root

@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.ieee import sqrt
 from pquantlib.math.interpolations.sabr_interpolation import NULL_REAL, as_null
@@ -53,7 +54,7 @@ def check_svi_parameters(
     qassert.require(abs(rho) < 1.0, f"rho ({rho:g}) must be in (-1,1)")
     qassert.require(sigma > 0.0, f"sigma ({sigma:g}) must be positive")
     qassert.require(
-        a + b * sigma * math.sqrt(1.0 - rho * rho) >= 0.0,
+        a + b * sigma * ieee.sqrt(1.0 - rho * rho) >= 0.0,
         f"a + b sigma sqrt(1-rho^2) (a={a:g}, b={b:g}, sigma={sigma:g}, "
         f"rho={rho:g}) must be non negative",
     )
@@ -75,7 +76,7 @@ def svi_total_variance(
 
     # C++ parity: ``detail::sviTotalVariance`` (sviinterpolation.hpp:49-53).
     """
-    return a + b * (rho * (k - m) + math.sqrt((k - m) * (k - m) + sigma * sigma))
+    return a + b * (rho * (k - m) + ieee.sqrt((k - m) * (k - m) + sigma * sigma))
 
 
 def svi_volatility(
@@ -100,9 +101,9 @@ def svi_volatility(
         expiry: option expiry in year fractions (positive).
         a, b, sigma, rho, m: raw SVI parameters.
     """
-    k = math.log(max(strike, 1e-6) / forward)
+    k = ieee.log(max(strike, 1e-6) / forward)
     total_variance = svi_total_variance(a, b, sigma, rho, m, k)
-    return math.sqrt(max(0.0, total_variance / expiry))
+    return ieee.sqrt(max(0.0, total_variance / expiry))
 
 
 class SviSpecs:
@@ -173,9 +174,9 @@ class SviSpecs:
                 - params[1]
                 * (
                     params[3] * (-params[4])
-                    + math.sqrt((-params[4]) * (-params[4]) + params[2] * params[2])
+                    + ieee.sqrt((-params[4]) * (-params[4]) + params[2] * params[2])
                 ),
-                -params[1] * params[2] * math.sqrt(1.0 - params[3] * params[3]) + self.eps1(),
+                -params[1] * params[2] * ieee.sqrt(1.0 - params[3] * params[3]) + self.eps1(),
             )
 
     def guess(
@@ -216,7 +217,7 @@ class SviSpecs:
             values[0] = r[j] * expiry_time - self.eps2() * (
                 float(values[1])
                 * float(values[2])
-                * math.sqrt(1.0 - float(values[3]) * float(values[3]))
+                * ieee.sqrt(1.0 - float(values[3]) * float(values[3]))
             )
 
     def inverse(
@@ -242,9 +243,9 @@ class SviSpecs:
         x = np.zeros(5, dtype=np.float64)
         y0, y1, y2, y3, y4 = (float(y[i]) for i in range(5))
         x[2] = sqrt(y2 - eps1)
-        x[3] = math.asin(y3 / eps2) if abs(y3) <= eps2 else math.nan
+        x[3] = ieee.asin(y3 / eps2) if abs(y3) <= eps2 else math.nan
         x[4] = y4
-        x[1] = math.tan(y1 / 4.0 * (1.0 + abs(y3)) / eps2 * math.pi - math.pi / 2.0)
+        x[1] = ieee.tan(y1 / 4.0 * (1.0 + abs(y3)) / eps2 * math.pi - math.pi / 2.0)
         x[0] = sqrt(y0 - eps1 + y1 * y2 * sqrt(1.0 - y3 * y3))
         return x
 
@@ -270,7 +271,7 @@ class SviSpecs:
         y = np.zeros(5, dtype=np.float64)
         x0, x1, x2, x3, x4 = (float(x[i]) for i in range(5))
         y[2] = x2 * x2 + eps1
-        y[3] = math.sin(x3) * eps2
+        y[3] = ieee.sin(x3) * eps2
         y[4] = x4
         y[1] = (
             params[1]
@@ -286,7 +287,7 @@ class SviSpecs:
             if param_is_fixed[0]
             else eps1
             + x0 * x0
-            - float(y[1]) * float(y[2]) * math.sqrt(1.0 - float(y[3]) * float(y[3]))
+            - float(y[1]) * float(y[2]) * ieee.sqrt(1.0 - float(y[3]) * float(y[3]))
         )
         return y
 

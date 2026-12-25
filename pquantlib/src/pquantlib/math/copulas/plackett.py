@@ -5,10 +5,10 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,4 +31,4 @@ class PlackettCopula:
         qassert.require(0.0 <= y <= 1.0, f"2nd argument ({y:g}) must be in [0,1]")
         t = self.theta
         a = 1.0 + (t - 1.0) * (x + y)
-        return (a - math.sqrt(a * a - 4.0 * x * y * t * (t - 1.0))) / (2.0 * (t - 1.0))
+        return (a - ieee.sqrt(a * a - 4.0 * x * y * t * (t - 1.0))) / (2.0 * (t - 1.0))

@@ -72,7 +72,6 @@ exactly what the C++ overloads that take both do (garch.cpp:512-523,
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from enum import IntEnum
 from typing import ClassVar, NamedTuple, overload
@@ -81,6 +80,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.autocovariance import autocovariances
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.optimization.constraint import Constraint
@@ -212,7 +212,7 @@ class _Garch11CostFunction(CostFunction):
         for r2 in self._r2:
             sigma2 = omega + alpha * u2 + beta * sigma2
             u2 = r2
-            retval += math.log(sigma2) + u2 / sigma2
+            retval += ieee.log(sigma2) + u2 / sigma2
         return retval / (2.0 * len(self._r2))
 
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
@@ -228,7 +228,7 @@ class _Garch11CostFunction(CostFunction):
         for i, r2 in enumerate(self._r2):
             sigma2 = omega + alpha * u2 + beta * sigma2
             u2 = r2
-            retval[i] = (math.log(sigma2) + u2 / sigma2) / norm
+            retval[i] = (ieee.log(sigma2) + u2 / sigma2) / norm
         return retval
 
     def gradient(self, grad: npt.NDArray[np.float64], x: npt.NDArray[np.float64]) -> None:
@@ -276,7 +276,7 @@ class _Garch11CostFunction(CostFunction):
         for r2 in self._r2:
             sigma2 = omega + alpha * u2 + beta * sigma2
             u2 = r2
-            retval += math.log(sigma2) + u2 / sigma2
+            retval += ieee.log(sigma2) + u2 / sigma2
             w = (sigma2 - u2) / (sigma2 * sigma2)
             g0 += w
             g1 += u2prev * w
@@ -328,7 +328,7 @@ class _FitAcfProblem(LeastSquareProblem):
         fct2fit[1] = gamma * (1 - fct2fit[0]) - beta
         for i in range(2, len(self._idx)):
             target[i] = self._acf[self._idx[i]] / a4
-            fct2fit[i] = math.pow(gamma, self._idx[i] - 1) * fct2fit[1]
+            fct2fit[i] = ieee.power(gamma, self._idx[i] - 1) * fct2fit[1]
 
     def target_value_and_gradient(
         self,
@@ -355,7 +355,7 @@ class _FitAcfProblem(LeastSquareProblem):
         grad_fct2fit[1][1] = -gamma * grad_fct2fit[0][1] - 1
         for i in range(2, len(self._idx)):
             target[i] = self._acf[self._idx[i]] / a4
-            w1 = math.pow(gamma, self._idx[i] - 1)
+            w1 = ieee.power(gamma, self._idx[i] - 1)
             fct2fit[i] = w1 * fct2fit[1]
             grad_fct2fit[i][0] = (self._idx[i] - 1) * (w1 / gamma) * fct2fit[1] + w1 * grad_fct2fit[
                 1
@@ -378,7 +378,7 @@ def _gamma_lower_from(a: float) -> float:
     # C++ parity: the shared line in garch.cpp:238 and :324.
     """
     if a <= 1.0 / 3.0 - _TOL_LEVEL:
-        return math.sqrt((1 - 3 * a) / (3 - 3 * a)) + _TOL_LEVEL
+        return ieee.sqrt((1 - 3 * a) / (3 - 3 * a)) + _TOL_LEVEL
     return _TOL_LEVEL
 
 
@@ -455,7 +455,7 @@ def _initial_guess1(acf: Sequence[float], mean_r2: float) -> _Guess:
         # C++ parity: garch.cpp:257-279 — the quadratic in beta.
         d2 = (3 * a - 1) * (2 * b * b + (1 - a) * (2 * a - 1))
         if d2 >= 0:
-            d = math.sqrt(d2)
+            d = ieee.sqrt(d2)
             root = (b - d) / (2 * a - 1)
             g = 0.0
             if root >= _TOL_LEVEL and root <= 1.0 - _TOL_LEVEL:
@@ -572,7 +572,7 @@ def _calibrate_r2_from_mode(
     # counterpart here.
 
     # C++ parity: garch.cpp:415-422.
-    max_lag = int(math.sqrt(data_size))
+    max_lag = int(ieee.sqrt(data_size))
     tmp = [x - mean_r2 for x in r2]
     acf = autocovariances(tmp, max_lag)
     qassert.require(acf[0] > 0, "Data series is constant")
@@ -882,12 +882,12 @@ class Garch11(VolatilityCompositor):
         for i in range(1, len(items)):
             date, value = items[i]
             sigma2 = omega + alpha * u * u + beta * sigma2
-            retval[date] = math.sqrt(sigma2)
+            retval[date] = ieee.sqrt(sigma2)
             u = value
         sigma2 = omega + alpha * u * u + beta * sigma2
         last = items[-1][0]
         prev = items[-2][0]
-        retval[last + (last - prev)] = math.sqrt(sigma2)
+        retval[last + (last - prev)] = ieee.sqrt(sigma2)
         return retval
 
     @staticmethod
@@ -928,7 +928,7 @@ class Garch11(VolatilityCompositor):
         for value in values:
             sigma2 = omega + alpha * u2 + beta * sigma2
             u2 = value * value
-            retval += math.log(sigma2) + u2 / sigma2
+            retval += ieee.log(sigma2) + u2 / sigma2
             n += 1
         return retval / (2 * n) if n > 0 else 0.0
 

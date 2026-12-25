@@ -66,6 +66,7 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.indexes.overnight_indexed_swap_index import OvernightIndexedSwapIndex
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_SQRT1_2, M_SQRT2, M_SQRTPI
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -549,7 +550,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         term_x1 = (
             0.125 * (3.0 * aa + 2.0 * ca + 4.0 * e) * math.erf(x1)
             - (1.0 / (4.0 * M_SQRTPI))
-            * math.exp(-x1 * x1)
+            * ieee.exp(-x1 * x1)
             * (
                 2.0 * aa * x1 * x1 * x1
                 + 3.0 * aa * x1
@@ -561,7 +562,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         term_x0 = (
             0.125 * (3.0 * aa + 2.0 * ca + 4.0 * e) * math.erf(x0)
             - (1.0 / (4.0 * M_SQRTPI))
-            * math.exp(-x0 * x0)
+            * ieee.exp(-x0 * x0)
             * (
                 2.0 * aa * x0 * x0 * x0
                 + 3.0 * aa * x0

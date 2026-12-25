@@ -54,6 +54,7 @@ from pquantlib import qassert
 from pquantlib.experimental.finitedifferences.fdm_dupire_1d_op import FdmDupire1dOp
 from pquantlib.experimental.finitedifferences.fdm_zabr_op import FdmZabrOp
 from pquantlib.experimental.finitedifferences.glued_1d_mesher import Glued1dMesher
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close
 from pquantlib.math.distributions.inverse_cumulative_normal import (
@@ -355,12 +356,12 @@ class ZabrModel:
         scale_factor = 1.5
         norm_inv_eps = _INV_CUM_NORMAL(1.0 - eps)
         alpha_i = self._alpha * power(self._forward, self._beta - 1.0)
-        sqrt_t = math.sqrt(self._expiry_time)
+        sqrt_t = ieee.sqrt(self._expiry_time)
         # nu is already standardized within this class.
-        v0 = self._alpha * math.exp(-scale_factor * norm_inv_eps * sqrt_t * self._nu)
-        v1 = self._alpha * math.exp(scale_factor * norm_inv_eps * sqrt_t * self._nu)
-        f0 = self._forward * math.exp(-scale_factor * norm_inv_eps * sqrt_t * alpha_i)
-        f1 = self._forward * math.exp(scale_factor * norm_inv_eps * sqrt_t * alpha_i)
+        v0 = self._alpha * ieee.exp(-scale_factor * norm_inv_eps * sqrt_t * self._nu)
+        v1 = self._alpha * ieee.exp(scale_factor * norm_inv_eps * sqrt_t * self._nu)
+        f0 = self._forward * ieee.exp(-scale_factor * norm_inv_eps * sqrt_t * alpha_i)
+        f1 = self._forward * ieee.exp(scale_factor * norm_inv_eps * sqrt_t * alpha_i)
         v1 = min(v1, 2.0)
         f0 = min(strike / 2.0, f0)
         f1 = max(strike * 1.5, min(f1, max(2.0, strike * 1.5)))

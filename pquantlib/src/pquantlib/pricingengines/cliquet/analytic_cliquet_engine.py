@@ -32,12 +32,11 @@ fixing) and capped/floored options.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.cliquet_option import CliquetOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import PercentageStrikePayoff, PlainVanillaPayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -145,7 +144,7 @@ class AnalyticCliquetEngine(
             forward = underlying * q_discount / discount
             variance = vol_ts.black_forward_variance(start, end, strike)
 
-            black = BlackCalculator(payoff, forward, math.sqrt(variance), discount)
+            black = BlackCalculator(payoff, forward, ieee.sqrt(variance), discount)
 
             results.value += weight * black.value()
             # The strike re-strikes with the spot, so the delta picks up the

@@ -39,11 +39,11 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from typing import override
 
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.models.calibration_helper import (
     BlackCalibrationHelper,
     CalibrationErrorType,
@@ -210,7 +210,7 @@ class HestonModelHelper(BlackCalibrationHelper):
         # hestonmodelhelper.cpp:86-92.
         """
         self.calculate()
-        std_dev = volatility * math.sqrt(self._tau)
+        std_dev = volatility * ieee.sqrt(self._tau)
         rf = self._risk_free_rate
         div = self._dividend_yield
         return black_formula(

@@ -31,8 +31,6 @@ Newton-Raphson, stopping when ``|LHS - RHS| / strike <= tolerance`` — a
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
@@ -238,14 +236,14 @@ class BaroneAdesiWhaleyApproximationEngine(
             q = (-(n - 1.0) + ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
             a = (ieee.divide(sk, q)) * (1.0 - dividend_discount * cum_normal_dist(d1))
             if spot < sk:
-                results.value = black.value() + a * math.pow(ieee.divide(spot, sk), q)
+                results.value = black.value() + a * ieee.power(ieee.divide(spot, sk), q)
             else:
                 results.value = spot - payoff.strike()
         else:
             q = (-(n - 1.0) - ieee.sqrt((n - 1.0) * (n - 1.0) + 4.0 * k)) / 2.0
             a = -(ieee.divide(sk, q)) * (1.0 - dividend_discount * cum_normal_dist(-d1))
             if spot > sk:
-                results.value = black.value() + a * math.pow(ieee.divide(spot, sk), q)
+                results.value = black.value() + a * ieee.power(ieee.divide(spot, sk), q)
             else:
                 results.value = payoff.strike() - spot
 

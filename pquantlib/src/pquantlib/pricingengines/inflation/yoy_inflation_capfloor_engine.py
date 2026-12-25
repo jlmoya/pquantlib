@@ -15,7 +15,6 @@ Subclasses (Black / Bachelier / UnitDisplacedBlack) provide ``optionlet_impl``.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -24,6 +23,7 @@ from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloorResults,
     YoYInflationCapFloorType,
 )
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
@@ -149,7 +149,7 @@ class YoYInflationCapFloorEngine(
             ):
                 strike = args.cap_rates[i]
                 if sqrt_time_check:
-                    std_devs[i] = math.sqrt(
+                    std_devs[i] = ieee.sqrt(
                         self._volatility.total_variance(fixing_date, strike, _ZERO_LAG)
                     )
                 # std_dev = 0 for already-fixed → intrinsic value.
@@ -164,7 +164,7 @@ class YoYInflationCapFloorEngine(
             ):
                 strike = args.floor_rates[i]
                 if sqrt_time_check:
-                    std_devs[i] = math.sqrt(
+                    std_devs[i] = ieee.sqrt(
                         self._volatility.total_variance(fixing_date, strike, _ZERO_LAG)
                     )
                 floorlet = self._optionlet_impl(

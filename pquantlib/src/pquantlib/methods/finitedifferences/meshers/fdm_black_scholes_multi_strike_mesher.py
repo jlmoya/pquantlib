@@ -17,11 +17,11 @@ here.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -73,26 +73,26 @@ class FdmBlackScholesMultiStrikeMesher(Fdm1dMesher):
 
         norm_inv_eps = _INV_CUM_NORMAL(1.0 - eps)
         vol_ts = process.black_volatility()
-        sigma_sqrt_t_min = vol_ts.black_vol_at_time(maturity, min_strike) * math.sqrt(maturity)
-        sigma_sqrt_t_max = vol_ts.black_vol_at_time(maturity, max_strike) * math.sqrt(maturity)
+        sigma_sqrt_t_min = vol_ts.black_vol_at_time(maturity, min_strike) * ieee.sqrt(maturity)
+        sigma_sqrt_t_max = vol_ts.black_vol_at_time(maturity, max_strike) * ieee.sqrt(maturity)
 
         x_min = min(
-            0.8 * math.log(0.8 * spot * spot / max_strike),
-            math.log(f_min)
+            0.8 * ieee.log(0.8 * spot * spot / max_strike),
+            ieee.log(f_min)
             - sigma_sqrt_t_min * norm_inv_eps * scale_factor
             - sigma_sqrt_t_min * sigma_sqrt_t_min / 2.0,
         )
         x_max = max(
-            1.2 * math.log(0.8 * spot * spot / min_strike),
-            math.log(f_max)
+            1.2 * ieee.log(0.8 * spot * spot / min_strike),
+            ieee.log(f_max)
             + sigma_sqrt_t_max * norm_inv_eps * scale_factor
             - sigma_sqrt_t_max * sigma_sqrt_t_max / 2.0,
         )
 
         helper: Fdm1dMesher
-        if c_point[0] is not None and x_min <= math.log(c_point[0]) <= x_max:
+        if c_point[0] is not None and x_min <= ieee.log(c_point[0]) <= x_max:
             helper = Concentrating1dMesher(
-                x_min, x_max, size, (math.log(c_point[0]), c_point[1])
+                x_min, x_max, size, (ieee.log(c_point[0]), c_point[1])
             )
         else:
             helper = Uniform1dMesher(x_min, x_max, size)

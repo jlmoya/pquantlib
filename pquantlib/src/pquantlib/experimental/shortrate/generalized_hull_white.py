@@ -37,7 +37,6 @@ are available via ``hw_dynamics()``. See module ``W8-D`` notes.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -53,6 +52,7 @@ from pquantlib.experimental.shortrate.linear_flat_interpolation import (
     LinearFlat,
     LinearFlatInterpolation,
 )
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.integrals.simpson import SimpsonIntegral
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -182,10 +182,10 @@ class _GeneralizedHullWhiteFittingImpl(ParameterImpl):
         forward_rate = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        if self._a < math.sqrt(QL_EPSILON):
+        if self._a < ieee.sqrt(QL_EPSILON):
             temp = self._sigma * t
         else:
-            temp = self._sigma * (1.0 - math.exp(-self._a * t)) / self._a
+            temp = self._sigma * (1.0 - ieee.exp(-self._a * t)) / self._a
         return forward_rate + 0.5 * temp * temp
 
 
@@ -434,7 +434,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
     def _b(self, t: float, t_maturity: float) -> float:
         # C++ parity: generalizedhullwhite.cpp:128-150 (eqns 30/31).
         ln_et = self._integrate_mean_reversion(0.0, t)
-        et = math.exp(ln_et)
+        et = ieee.exp(ln_et)
         b = 0.0
         n = min(int((t_maturity - t) * 365), 2000)
         if n == 0:
@@ -450,7 +450,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
             bv = self._speed_interp(_t, allow_extrapolation=True)
             c = self._speed_interp(_t + dt, allow_extrapolation=True)
             total += (dt * (2.0 / 6.0)) * (av + 4.0 * bv + c)
-            b += (2.0 * dt) / math.exp(ln_acc + total)
+            b += (2.0 * dt) / ieee.exp(ln_acc + total)
             _t += 2.0 * dt
         b *= et
         return b
@@ -466,18 +466,18 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         ln_e = ln_et
         _t = t
         vol = self._vol_interp(_t, allow_extrapolation=True)
-        eu = math.exp(ln_e)
+        eu = ieee.exp(ln_e)
         c = eu * eu * vol * vol
         _t += dt
         for _ in range(n):
             av = c
             vol = self._vol_interp(_t, allow_extrapolation=True)
             ln_e += self._speed_interp(_t, allow_extrapolation=True) * dt
-            eu = math.exp(ln_e)
+            eu = ieee.exp(ln_e)
             bv = eu * eu * vol * vol
             vol = self._vol_interp(_t + dt, allow_extrapolation=True)
             ln_e += self._speed_interp(_t + dt, allow_extrapolation=True) * dt
-            eu = math.exp(ln_e)
+            eu = ieee.exp(ln_e)
             c = eu * eu * vol * vol
             v += (dt * (2.0 / 6.0)) * (av + 4.0 * bv + c)
             _t += 2.0 * dt
@@ -493,8 +493,8 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         ).rate()
         bt_t = self._b(t, t_maturity)
         vr = self._v(0.0, t)
-        at_t = math.log(discount2 / discount1) + bt_t * forward - 0.5 * bt_t * bt_t * vr
-        return math.exp(at_t)
+        at_t = ieee.log(discount2 / discount1) + bt_t * forward - 0.5 * bt_t * bt_t * vr
+        return ieee.exp(at_t)
 
     # --- option pricing -------------------------------------------------
 
@@ -513,7 +513,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         bt_t = self._b(maturity, bond_maturity)
         vr = self._v(0.0, maturity)
         vp = vr * bt_t * bt_t
-        vol = math.sqrt(vp)
+        vol = ieee.sqrt(vp)
         f = self.term_structure.discount(bond_maturity)
         k = self.term_structure.discount(maturity) * strike
         return black_formula(option_type, k, f, vol)

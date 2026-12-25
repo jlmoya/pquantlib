@@ -42,6 +42,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import CouponPricer
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.termstructures.extrapolator import Extrapolator
@@ -438,7 +439,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
             if self._by_approx:
                 ratio = curve.discount(value_dates[first]) / curve.discount(value_dates[n])
                 accumulated += (
-                    math.log(ratio)
+                    ieee.log(ratio)
                     - self._conv_adj1(times[first], times[n])
                     - self._conv_adj2(times[first], times[n])
                 )
@@ -455,13 +456,13 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
     def _payment_delay_adjustment(self, start: float, end: float, payment: float) -> float:
         """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:356-360)."""
         mrs = self._mrs
-        return math.exp(
+        return ieee.exp(
             0.5
             * self._vol**2.0
             / mrs**3.0
-            * (math.exp(2 * mrs * start) - 1)
-            * (math.exp(-mrs * end) - math.exp(-mrs * payment))
-            * (math.exp(-mrs * end) - math.exp(-mrs * start))
+            * (ieee.exp(2 * mrs * start) - 1)
+            * (ieee.exp(-mrs * end) - ieee.exp(-mrs * payment))
+            * (ieee.exp(-mrs * end) - ieee.exp(-mrs * start))
         )
 
     def _conv_adj1(self, ts: float, te: float) -> float:
@@ -471,8 +472,8 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
             self._vol
             * self._vol
             / (4.0 * mrs**3.0)
-            * (1.0 - math.exp(-2.0 * mrs * ts))
-            * (1.0 - math.exp(-mrs * (te - ts))) ** 2.0
+            * (1.0 - ieee.exp(-2.0 * mrs * ts))
+            * (1.0 - ieee.exp(-mrs * (te - ts))) ** 2.0
         )
 
     def _conv_adj2(self, ts: float, te: float) -> float:
@@ -484,8 +485,8 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
             / (2.0 * mrs**2.0)
             * (
                 (te - ts)
-                - (1.0 - math.exp(-mrs * (te - ts))) ** 2.0 / mrs
-                - (1.0 - math.exp(-2.0 * mrs * (te - ts))) / (2.0 * mrs)
+                - (1.0 - ieee.exp(-mrs * (te - ts))) ** 2.0 / mrs
+                - (1.0 - ieee.exp(-2.0 * mrs * (te - ts))) / (2.0 * mrs)
             )
         )
 

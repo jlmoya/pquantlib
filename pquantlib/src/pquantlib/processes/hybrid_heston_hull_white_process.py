@@ -30,7 +30,6 @@ is preserved here rather than silently cleaned up.
 
 from __future__ import annotations
 
-import math
 import sys
 from enum import IntEnum
 from typing import TYPE_CHECKING
@@ -40,6 +39,7 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 
 if TYPE_CHECKING:
     from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
@@ -128,7 +128,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         self._disc_scheme: Discretization = discretization
         rho = heston_process.rho
         # "reserve for rounding errors" -- C++ comment.
-        self._max_rho: float = math.sqrt(1 - rho * rho) - math.sqrt(_QL_EPSILON)
+        self._max_rho: float = ieee.sqrt(1 - rho * rho) - ieee.sqrt(_QL_EPSILON)
         self._t_forward: float = hull_white_process.get_forward_measure_time()
         self._end_discount: float = heston_process.risk_free_rate().discount(
             self._t_forward
@@ -269,7 +269,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         rho = self._corr_equity_short_rate
         xi = heston.rho
         v0 = float(x0[1])
-        eta = math.sqrt(v0) if v0 > 0.0 else 0.0
+        eta = ieee.sqrt(v0) if v0 > 0.0 else 0.0
         s = t0
         t = t0 + dt
         t_fwd = self._t_forward
@@ -277,13 +277,13 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         dy = heston.dividend_yield().forward_rate(
             s, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        df = math.log(
+        df = ieee.log(
             heston.risk_free_rate().discount(t) / heston.risk_free_rate().discount(s)
         )
 
-        eat_fwd = math.exp(-a * t_fwd)
-        eat = math.exp(-a * t)
-        eas = math.exp(-a * s)
+        eat_fwd = ieee.exp(-a * t_fwd)
+        eat = ieee.exp(-a * t)
+        eas = ieee.exp(-a * s)
         iat = 1.0 / eat
         ias = 1.0 / eas
 
@@ -318,7 +318,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         ret[1] = (
             v0
             + nu * dt
-            + eta2 * math.sqrt(dt) * (xi * dw0 + math.sqrt(1 - xi * xi) * dw1)
+            + eta2 * ieee.sqrt(dt) * (xi * dw0 + ieee.sqrt(1 - xi * xi) * dw1)
         )
 
         if self._disc_scheme == Discretization.BSMHullWhite:
@@ -342,7 +342,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
             qassert.require(v1 > 0.0 and v2 > 0.0, "zero or negative variance given")
 
             # terminal rho must be between -maxRho and +maxRho
-            rho_t = min(self._max_rho, max(-self._max_rho, v12 / math.sqrt(v1 * v2)))
+            rho_t = min(self._max_rho, max(-self._max_rho, v12 / ieee.sqrt(v1 * v2)))
             qassert.require(
                 rho_t <= 1.0
                 and rho_t >= -1.0
@@ -352,21 +352,21 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
 
             dw_2 = (
                 rho_t * dw0
-                - rho_t * xi / math.sqrt(1 - xi * xi) * dw1
-                + math.sqrt(1 - rho_t * rho_t / (1 - xi * xi)) * dw2_raw
+                - rho_t * xi / ieee.sqrt(1 - xi * xi) * dw1
+                + ieee.sqrt(1 - rho_t * rho_t / (1 - xi * xi)) * dw2_raw
             )
             ret[2] = hw.evolve_1d(t0, r, dt, dw_2)
-            vol = math.sqrt(v1) * dw0
-            ret[0] = float(x0[0]) * math.exp(mu + vol)
+            vol = ieee.sqrt(v1) * dw0
+            ret[0] = float(x0[0]) * ieee.exp(mu + vol)
         elif self._disc_scheme == Discretization.Euler:
             dw_2 = (
                 rho * dw0
-                - rho * xi / math.sqrt(1 - xi * xi) * dw1
-                + math.sqrt(1 - rho * rho / (1 - xi * xi)) * dw2_raw
+                - rho * xi / ieee.sqrt(1 - xi * xi) * dw1
+                + ieee.sqrt(1 - rho * rho / (1 - xi * xi)) * dw2_raw
             )
             ret[2] = hw.evolve_1d(t0, r, dt, dw_2)
-            vol = eta * math.sqrt(dt) * dw0
-            ret[0] = float(x0[0]) * math.exp(mu + vol)
+            vol = eta * ieee.sqrt(dt) * dw0
+            ret[0] = float(x0[0]) * ieee.exp(mu + vol)
         else:
             # C++ parity: ``QL_FAIL("unknown discretization scheme")``.
             raise LibraryException("unknown discretization scheme")

@@ -33,6 +33,7 @@ from enum import IntEnum
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.statistics.incremental_statistics import IncrementalStatistics
 
@@ -213,7 +214,7 @@ class Histogram:
         # calculate number of bins if necessary
         if self._bins == _NULL_SIZE:
             if self._algorithm == Histogram.Algorithm.Sturges:
-                self._bins = math.ceil(math.log(float(len(self._data))) / math.log(2.0) + 1)
+                self._bins = math.ceil(ieee.log(float(len(self._data))) / ieee.log(2.0) + 1)
             elif self._algorithm == Histogram.Algorithm.FD:
                 r1 = _quantile(self._data, 0.25)
                 r2 = _quantile(self._data, 0.75)
@@ -223,7 +224,7 @@ class Histogram:
                 summary = IncrementalStatistics()
                 summary.add_sequence(self._data)
                 variance = summary.variance()
-                h = 3.5 * math.sqrt(variance) * float(len(self._data)) ** (-1.0 / 3.0)
+                h = 3.5 * ieee.sqrt(variance) * float(len(self._data)) ** (-1.0 / 3.0)
                 self._bins = math.ceil((data_max - data_min) / h)
             elif self._algorithm == Histogram.Algorithm.None_:
                 qassert.fail("a bin-partition algorithm is required")

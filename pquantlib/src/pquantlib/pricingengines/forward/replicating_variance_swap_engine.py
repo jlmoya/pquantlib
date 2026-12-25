@@ -34,7 +34,6 @@ ascending, then all puts descending).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
@@ -44,6 +43,7 @@ from pquantlib.instruments.variance_swap import (
     VarianceSwapArguments,
     VarianceSwapResults,
 )
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff, StrikedTypePayoff
 from pquantlib.position import PositionType
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -125,7 +125,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         # (replicatingvarianceswapengine.hpp:141-147).
         """
         f = call_put_strike_boundary
-        return (2.0 / self._residual_time()) * (((strike - f) / f) - math.log(strike / f))
+        return (2.0 / self._residual_time()) * (((strike - f) / f) - ieee.log(strike / f))
 
     def _compute_option_weights(
         self,
@@ -188,7 +188,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         rf_discount = self._risk_free_discount()
         return (
             2.0 * self._risk_free_rate()
-            - 2.0 / self._residual_time() * (((underlying / rf_discount - f) / f) + math.log(f / underlying))
+            - 2.0 / self._residual_time() * (((underlying / rf_discount - f) / f) + ieee.log(f / underlying))
             + options_value / rf_discount
         )
 

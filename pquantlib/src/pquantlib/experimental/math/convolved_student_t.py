@@ -28,6 +28,7 @@ import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import total
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
@@ -92,7 +93,7 @@ class CumulativeBehrensFisher:
         # cache 'a' (the exponential exponent) and its square:
         a = 0.0
         for i in range(len(df)):
-            a += math.sqrt(float(df[i])) * abs(fac[i])
+            a += ieee.sqrt(float(df[i])) * abs(fac[i])
         self._a = a
         self._a2 = a * a
 
@@ -109,7 +110,7 @@ class CumulativeBehrensFisher:
         """Coefficients of the characteristic-function polynomial of T_(2n+1)."""
         nu = 2 * n + 1
         low: list[float] = [1.0]
-        high: list[float] = [1.0, math.sqrt(float(nu))]
+        high: list[float] = [1.0, ieee.sqrt(float(nu))]
         if n == 0:
             return low
         if n == 1:
@@ -148,7 +149,7 @@ class CumulativeBehrensFisher:
         pc = self._poly_convolved
         integral = pc[0] * math.atan(x / self._a)
         squared = self._a2 + x * x
-        rootsqr = math.sqrt(squared)
+        rootsqr = ieee.sqrt(squared)
         atan2xa = math.atan2(-x, self._a)
         if len(pc) > 1:
             integral += pc[1] * x / squared
@@ -156,7 +157,7 @@ class CumulativeBehrensFisher:
             integral -= (
                 pc[exponent]
                 * Factorial.get(exponent - 1)
-                * math.sin(exponent * atan2xa)
+                * ieee.sin(exponent * atan2xa)
                 / rootsqr**float(exponent)
             )
         return 0.5 + integral / math.pi
@@ -166,13 +167,13 @@ class CumulativeBehrensFisher:
         pc = self._poly_convolved
         squared = self._a2 + x * x
         integral = pc[0] * self._a / squared
-        rootsqr = math.sqrt(squared)
+        rootsqr = ieee.sqrt(squared)
         atan2xa = math.atan2(-x, self._a)
         for exponent in range(1, len(pc)):
             integral += (
                 pc[exponent]
                 * Factorial.get(exponent)
-                * math.cos((exponent + 1) * atan2xa)
+                * ieee.cos((exponent + 1) * atan2xa)
                 / rootsqr ** float(exponent + 1)
             )
         return integral / math.pi

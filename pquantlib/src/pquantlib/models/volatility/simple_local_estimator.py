@@ -6,8 +6,7 @@
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.time.time_series import TimeSeries
 from pquantlib.volatility_model import LocalVolatilityEstimator
 
@@ -52,7 +51,7 @@ class SimpleLocalEstimator(LocalVolatilityEstimator[float]):
         for i in range(1, len(items)):
             date, cur = items[i]
             prev = items[i - 1][1]
-            retval[date] = abs(math.log(cur / prev)) / math.sqrt(self._year_fraction)
+            retval[date] = abs(ieee.log(cur / prev)) / ieee.sqrt(self._year_fraction)
         return retval
 
 

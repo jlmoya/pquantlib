@@ -38,6 +38,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close, close_enough
 from pquantlib.math.constants import M_2_PI, M_PI_2, M_SQRT2, M_SQRTPI, QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -51,7 +52,7 @@ from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.payoffs import OptionType
 
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
-_SQRT_2PI: Final[float] = math.sqrt(2.0 * math.pi)
+_SQRT_2PI: Final[float] = ieee.sqrt(2.0 * math.pi)
 
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
@@ -100,7 +101,7 @@ def black_formula(
     if strike == 0.0:
         return forward * discount if option_type == OptionType.Call else 0.0
 
-    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
     d2 = d1 - std_dev
     nd1 = _PHI(sign * d1)
     nd2 = _PHI(sign * d2)
@@ -134,7 +135,7 @@ def black_formula_std_dev_derivative(
     if std_dev == 0.0 or strike == 0.0:
         return 0.0
 
-    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
     return discount * forward * _PHI.derivative(d1)
 
 
@@ -153,7 +154,7 @@ def black_formula_vol_derivative(
     """
     return black_formula_std_dev_derivative(
         strike, forward, std_dev, discount, displacement
-    ) * math.sqrt(ttm)
+    ) * ieee.sqrt(ttm)
 
 
 def black_formula_std_dev_second_derivative(
@@ -177,8 +178,8 @@ def black_formula_std_dev_second_derivative(
     if std_dev == 0.0 or strike == 0.0:
         return 0.0
 
-    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
-    d1p = -math.log(forward / strike) / (std_dev * std_dev) + 0.5
+    d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1p = -ieee.log(forward / strike) / (std_dev * std_dev) + 0.5
     return discount * forward * NormalDistribution().derivative(d1) * d1p
 
 
@@ -228,7 +229,7 @@ def black_formula_forward_derivative(
     if strike == 0.0:
         return discount if option_type == OptionType.Call else 0.0
 
-    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
     return sign * _PHI(sign * d1) * discount
 
 
@@ -289,7 +290,7 @@ def black_formula_implied_std_dev_approximation(
         moneyness_delta_pi = moneyness_delta * moneyness_delta / math.pi
         temp2 = temp * temp - moneyness_delta_pi
         temp2 = max(temp2, 0.0)
-        temp2 = math.sqrt(temp2)
+        temp2 = ieee.sqrt(temp2)
         temp += temp2
         temp *= _SQRT_2PI
         std_dev = temp / (f + k)
@@ -333,7 +334,7 @@ def black_formula_implied_std_dev_chambers(
         ds = 0.0
         tmp = d1 * d1 + 2.0 * d2 * dc
         if abs(d2) > 1e-10 and tmp >= 0.0:
-            ds = (-d1 + math.sqrt(tmp)) / d2  # second order approximation
+            ds = (-d1 + ieee.sqrt(tmp)) / d2  # second order approximation
         elif abs(d1) > 1e-10:
             ds = dc / d1  # first order approximation
         std_dev = s0 + ds
@@ -344,7 +345,7 @@ def black_formula_implied_std_dev_chambers(
 
 def _af(x: float) -> float:
     sign = 0.0 if x == 0.0 else math.copysign(1.0, x)
-    return 0.5 * (1.0 + sign * sqrt(1.0 - math.exp(-M_2_PI * x * x)))
+    return 0.5 * (1.0 + sign * sqrt(1.0 - ieee.exp(-M_2_PI * x * x)))
 
 
 def black_formula_implied_std_dev_approximation_rs(
@@ -369,15 +370,15 @@ def black_formula_implied_std_dev_approximation_rs(
 
     ey = divide(forward, strike)
     ey2 = ey * ey
-    y = math.log(ey)
+    y = ieee.log(ey)
     alpha = divide(black_price, strike * discount)
     r = 2 * alpha + (-ey + 1.0 if call else ey - 1.0)
     r2 = r * r
 
-    a = math.exp((1.0 - M_2_PI) * y)
+    a = ieee.exp((1.0 - M_2_PI) * y)
     a_ = a - divide(1.0, a)
     a_ = a_ * a_
-    b = math.exp(M_2_PI * y)
+    b = ieee.exp(M_2_PI * y)
     b_ = 4.0 * (b + divide(1.0, b)) - 2 * strike / forward * (a + divide(1.0, a)) * (ey2 + 1 - r2)
     c = divide((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2)
 
@@ -388,7 +389,7 @@ def black_formula_implied_std_dev_approximation_rs(
         m0 = (
             strike
             * discount
-            * (ey * _af(math.sqrt(2 * y)) - 0.5 if call else 0.5 - ey * _af(-math.sqrt(2 * y)))
+            * (ey * _af(ieee.sqrt(2 * y)) - 0.5 if call else 0.5 - ey * _af(-ieee.sqrt(2 * y)))
         )
         if black_price <= m0:
             return sqrt(gamma + y) - sqrt(gamma - y)
@@ -396,7 +397,7 @@ def black_formula_implied_std_dev_approximation_rs(
     m0 = (
         strike
         * discount
-        * (0.5 * ey - _af(-math.sqrt(-2 * y)) if call else _af(math.sqrt(-2 * y)) - 0.5 * ey)
+        * (0.5 * ey - _af(-ieee.sqrt(-2 * y)) if call else _af(ieee.sqrt(-2 * y)) - 0.5 * ey)
     )
     if black_price <= m0:
         return sqrt(gamma - y) - sqrt(gamma + y)
@@ -428,7 +429,7 @@ class _BlackImpliedStdDevHelper:
         self._signed_strike: float = sign * (strike + displacement)
         self._signed_forward: float = sign * (forward + displacement)
         self._undiscounted_black_price: float = undiscounted_black_price
-        self._signed_moneyness: float = sign * math.log(divide(forward + displacement, strike + displacement))
+        self._signed_moneyness: float = sign * ieee.log(divide(forward + displacement, strike + displacement))
 
     def __call__(self, std_dev: float) -> float:
         if std_dev == 0.0:
@@ -516,7 +517,7 @@ def _lirs_np(x: float, v: float) -> float:
 
 
 def _lirs_nm(x: float, v: float) -> float:
-    return math.exp(-x) * _PHI(divide(x, v) - 0.5 * v)
+    return ieee.exp(-x) * _PHI(divide(x, v) - 0.5 * v)
 
 
 def _lirs_phi(x: float, v: float) -> float:
@@ -530,7 +531,7 @@ def _lirs_g(v: float, x: float, cs: float, w: float) -> float:
     # Boost refuses these arguments, and so ends the iteration in C++
     qassert.require(0.0 < q < 1.0, f"no quantile of the normal distribution for {q:g}")
     k = MaddockInverseCumulativeNormal()(q)
-    return k + math.sqrt(k * k + 2 * abs(x))
+    return k + ieee.sqrt(k * k + 2 * abs(x))
 
 
 def black_formula_implied_std_dev_li_rs(
@@ -611,7 +612,7 @@ def black_formula_cash_itm_probability(
     strike = strike + displacement
     if strike == 0.0:
         return 1.0 if option_type == OptionType.Call else 0.0
-    d2 = math.log(forward / strike) / std_dev - 0.5 * std_dev
+    d2 = ieee.log(forward / strike) / std_dev - 0.5 * std_dev
     return _PHI(sign * d2)
 
 
@@ -636,7 +637,7 @@ def black_formula_asset_itm_probability(
     strike = strike + displacement
     if strike == 0.0:
         return 1.0 if option_type == OptionType.Call else 0.0
-    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
     return _PHI(sign * d1)
 
 
@@ -721,7 +722,7 @@ def _inverse_phi_tilde(phi_tilde_star: float) -> float:
         )
         xbar = g * (0.3989422804014326 + xibar * g * g)
     else:
-        h = math.sqrt(-math.log(-phi_tilde_star))
+        h = ieee.sqrt(-ieee.log(-phi_tilde_star))
         xbar = (
             9.4883409779 - h * (9.6320903635 - h * (0.58556997323 + 2.1464093351 * h))
         ) / (1.0 - h * (0.65174820867 + h * (1.5120247828 + 6.6437847132e-5 * h)))
@@ -802,7 +803,7 @@ def _choi_h(eta: float) -> float:
     den = 0.0
     for coefficient in reversed(_CHOI_B):
         den = coefficient + eta * den
-    return math.sqrt(eta) * (num / den)
+    return ieee.sqrt(eta) * (num / den)
 
 
 def bachelier_black_formula_implied_vol_choi(
@@ -832,8 +833,8 @@ def bachelier_black_formula_implied_vol_choi(
     nu = max(-1.0 + QL_EPSILON, min(nu, 1.0 - QL_EPSILON))
 
     # nu / arctanh(nu) -> 1 as nu -> 0
-    eta = 1.0 if abs(nu) < math.sqrt(QL_EPSILON) else nu / math.atanh(nu)
-    return math.sqrt(math.pi / (2 * ttm)) * straddle_premium * _choi_h(eta)
+    eta = 1.0 if abs(nu) < ieee.sqrt(QL_EPSILON) else nu / ieee.atanh(nu)
+    return ieee.sqrt(math.pi / (2 * ttm)) * straddle_premium * _choi_h(eta)
 
 
 def bachelier_black_formula_asset_itm_probability(

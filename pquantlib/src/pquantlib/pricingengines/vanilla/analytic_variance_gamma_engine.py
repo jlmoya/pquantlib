@@ -23,7 +23,6 @@ port gives the same price.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
@@ -32,6 +31,7 @@ from pquantlib.experimental.variancegamma.variance_gamma_process import (
     VarianceGammaProcess,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.math.integrals.kronrod import GaussKronrodNonAdaptive
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
@@ -81,21 +81,21 @@ class _Integrand:
         self._nu: float = nu
         self._theta: float = theta
         self._omega: float = (
-            math.log(1.0 - theta * nu - (sigma * sigma * nu) / 2.0) / nu
+            ieee.log(1.0 - theta * nu - (sigma * sigma * nu) / 2.0) / nu
         )
         # Precompute the Gamma-pdf denominator (shape = t/nu, scale = nu).
         gf = GammaFunction()
-        self._gamma_denom: float = math.exp(gf.log_value(t / nu)) * (nu ** (t / nu))
+        self._gamma_denom: float = ieee.exp(gf.log_value(t / nu)) * (nu ** (t / nu))
 
     def __call__(self, x: float) -> float:
         # Conditional Black-Scholes price at subordinator value x.
-        s0_adj = self._s0 * math.exp(
+        s0_adj = self._s0 * ieee.exp(
             self._theta * x
             + self._omega * self._t
             + (self._sigma * self._sigma * x) / 2.0
         )
-        vol_adj = self._sigma * math.sqrt(x / self._t)
-        vol_adj *= math.sqrt(self._t)
+        vol_adj = self._sigma * ieee.sqrt(x / self._t)
+        vol_adj *= ieee.sqrt(self._t)
 
         bs = BlackScholesCalculator(
             self._payoff,
@@ -108,7 +108,7 @@ class _Integrand:
 
         # Weight by the Gamma density.
         gamp = (
-            (x ** (self._t / self._nu - 1.0)) * math.exp(-x / self._nu)
+            (x ** (self._t / self._nu - 1.0)) * ieee.exp(-x / self._nu)
         ) / self._gamma_denom
         return bs_price * gamp
 
@@ -184,7 +184,7 @@ class VarianceGammaEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
 
         # Adaptive upper-limit search (C++: grow by 1.5x until the tail
         # integrand falls below absErr * 1e-4).
-        infinity = 15.0 * math.sqrt(process.nu() * t)
+        infinity = 15.0 * ieee.sqrt(process.nu() * t)
         target = self._abs_err * 1e-4
         val = f(infinity)
         while abs(val) > target:

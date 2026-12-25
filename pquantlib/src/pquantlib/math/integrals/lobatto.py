@@ -20,15 +20,14 @@ match the C++ constructor; the probe uses the default form
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 
 # C++ parity: gausslobattointegral.cpp static class constants.
-_ALPHA: float = math.sqrt(2.0 / 3.0)
-_BETA: float = 1.0 / math.sqrt(5.0)
+_ALPHA: float = ieee.sqrt(2.0 / 3.0)
+_BETA: float = 1.0 / ieee.sqrt(5.0)
 _X1: float = 0.94288241569547971906
 _X2: float = 0.64185334234578130578
 _X3: float = 0.23638319966214988028

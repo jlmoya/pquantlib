@@ -18,9 +18,9 @@ already-locked intrinsic is added separately, discounted.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpIterator,
@@ -76,7 +76,7 @@ class FdmShoutLogInnerValueCalculator(FdmInnerValueCalculator):
 
         # C++ parity: ``FdmShoutLogInnerValueCalculator::innerValue``.
         """
-        s_t = math.exp(self._mesher.location(iterator, self._direction))
+        s_t = ieee.exp(self._mesher.location(iterator, self._direction))
 
         qf = self._escrowed_dividend_adj.dividend_yield().discount(
             self._maturity
@@ -89,7 +89,7 @@ class FdmShoutLogInnerValueCalculator(FdmInnerValueCalculator):
         fwd = s_t * qf / df
         std_dev = self._black_volatility.black_forward_vol_at_time(
             t, self._maturity, s_t
-        ) * math.sqrt(self._maturity - t)
+        ) * ieee.sqrt(self._maturity - t)
 
         npv = black_formula(self._payoff.option_type(), s_t, fwd, std_dev, df)
 

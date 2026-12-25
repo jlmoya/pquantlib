@@ -11,11 +11,11 @@ rate-time interval. Subclasses supply ``variances()`` / ``volatilities()`` /
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from functools import reduce
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 class PiecewiseConstantVariance(ABC):
@@ -67,4 +67,4 @@ class PiecewiseConstantVariance(ABC):
 
         # C++ parity: piecewiseconstantvariance.cpp totalVolatility.
         """
-        return math.sqrt(self.total_variance(i) / self.rate_times()[i])
+        return ieee.sqrt(self.total_variance(i) / self.rate_times()[i])

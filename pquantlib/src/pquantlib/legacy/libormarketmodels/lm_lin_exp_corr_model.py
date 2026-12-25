@@ -12,11 +12,10 @@ reconstruction, not the analytic formula, whenever ``factors < size``.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
@@ -90,7 +89,7 @@ class LmLinearExponentialCorrelationModel(LmCorrelationModel):
 
         for i in range(self._size):
             for j in range(i, self._size):
-                value = rho + (1 - rho) * math.exp(-beta * abs(float(i) - float(j)))
+                value = rho + (1 - rho) * ieee.exp(-beta * abs(float(i) - float(j)))
                 self._corr_matrix[i, j] = value
                 self._corr_matrix[j, i] = value
 

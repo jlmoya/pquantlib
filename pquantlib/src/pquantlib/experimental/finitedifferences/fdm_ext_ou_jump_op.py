@@ -26,7 +26,6 @@ linear-interpolation scheme, building a sparse ``integro_part`` matrix.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 import numpy as np
@@ -43,6 +42,7 @@ from pquantlib.experimental.finitedifferences.fdm_extended_ornstein_uhlenbeck_op
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
 from pquantlib.math.matrixutilities.sparse_matrix import prod
@@ -154,7 +154,7 @@ class FdmExtOUJumpOp(MatrixDecomposition):
             y_index = iter_.coordinates[1]
 
             for k in range(nodes.size):
-                weight = math.exp(-float(nodes[k])) * float(weights[k])
+                weight = ieee.exp(-float(nodes[k])) * float(weights[k])
 
                 ys = y + float(nodes[k]) / eta
                 if ys > float(y_loc[-1]):

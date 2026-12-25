@@ -43,6 +43,7 @@ from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.math.fast_fourier_transform import FastFourierTransform
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.option import OptionArguments
@@ -199,8 +200,8 @@ class FFTEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         for _key, (expiry_date, payoffs) in payoff_map.items():
             # n large enough for the maximum strike, rounded up to 2^k.
             max_strike = max(po.strike() for po in payoffs)
-            n_r = 2.0 * (math.log(max_strike) + self._lambda) / self._lambda
-            log2_n = int(math.log(n_r) / math.log(2.0)) + 1
+            n_r = 2.0 * (ieee.log(max_strike) + self._lambda) / self._lambda
+            log2_n = int(ieee.log(n_r) / ieee.log(2.0)) + 1
             n = 1 << log2_n
 
             # Strike range (eq. 19,20) + grid spacing (eq. 23).
@@ -233,8 +234,8 @@ class FFTEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
             strikes = np.zeros(n, dtype=np.float64)
             for i in range(n):
                 k_u = -b + self._lambda * i
-                prices[i] = (math.exp(-alpha * k_u) / math.pi) * results_fft[i].real
-                strikes[i] = math.exp(k_u)
+                prices[i] = (ieee.exp(-alpha * k_u) / math.pi) * results_fft[i].real
+                strikes[i] = ieee.exp(k_u)
 
             interp = LinearInterpolation(strikes, prices)
             inner = self._result_map.setdefault(expiry_date.serial_number(), {})

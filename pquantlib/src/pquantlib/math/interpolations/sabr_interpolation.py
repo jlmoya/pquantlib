@@ -17,6 +17,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product
 from pquantlib.math.ieee import log, power, sqrt
 from pquantlib.math.interpolations.sabr_formula import (
@@ -59,7 +60,7 @@ def xabr_interpolation_error(
     if n == 0:
         return 0.0
     squared_error = dot_product(residuals * residuals, weights)
-    return math.sqrt(n * squared_error / (1 if n == 1 else n - 1))
+    return ieee.sqrt(n * squared_error / (1 if n == 1 else n - 1))
 
 
 class SABRWrapper:
@@ -182,7 +183,7 @@ class SABRSpecs:
                 power(forward + shift, 1.0 - params[1]) if params[1] < 0.9999 else 1.0
             )
         if params[2] == NULL_REAL:
-            params[2] = math.sqrt(0.4)
+            params[2] = ieee.sqrt(0.4)
         if params[3] == NULL_REAL:
             params[3] = 0.0
 
@@ -215,7 +216,7 @@ class SABRSpecs:
             j += 1
             # adapt this to beta level
             if values[1] < 0.999:
-                values[0] *= math.pow(forward + shift, 1.0 - float(values[1]))
+                values[0] *= ieee.power(forward + shift, 1.0 - float(values[1]))
         if not param_is_fixed[2]:
             values[2] = 1.5 * r[j] + 1e-6
             j += 1
@@ -248,7 +249,7 @@ class SABRSpecs:
         y2 = float(y[2])
         x[2] = sqrt(y2 - eps1) if y2 < 25.0 + eps1 else (y2 - eps1 + 25.0) / 10.0
         y3 = float(y[3]) / self.eps2()
-        x[3] = math.asin(y3) if abs(y3) <= 1.0 else math.nan
+        x[3] = ieee.asin(y3) if abs(y3) <= 1.0 else math.nan
         return x
 
     def direct(
@@ -275,12 +276,12 @@ class SABRSpecs:
         x0 = float(x[0])
         y[0] = x0 * x0 + eps1 if abs(x0) < 5.0 else (10.0 * abs(x0) - 25.0) + eps1
         x1 = float(x[1])
-        y[1] = math.exp(-(x1 * x1)) if abs(x1) < math.sqrt(-math.log(eps1)) else eps1
+        y[1] = ieee.exp(-(x1 * x1)) if abs(x1) < ieee.sqrt(-ieee.log(eps1)) else eps1
         x2 = float(x[2])
         y[2] = x2 * x2 + eps1 if abs(x2) < 5.0 else (10.0 * abs(x2) - 25.0) + eps1
         x3 = float(x[3])
         y[3] = (
-            eps2 * math.sin(x3)
+            eps2 * ieee.sin(x3)
             if abs(x3) < 2.5 * math.pi
             else eps2 * (1.0 if x3 > 0.0 else -1.0)
         )

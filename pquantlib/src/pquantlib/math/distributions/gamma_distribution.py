@@ -24,6 +24,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
@@ -62,7 +63,7 @@ class CumulativeGammaDistribution:
                 delta *= x / ap
                 total += delta
                 if math.fabs(delta) < math.fabs(total) * _SERIES_ACCURACY:
-                    return total * math.exp(-x + a * math.log(x) - gln)
+                    return total * ieee.exp(-x + a * ieee.log(x) - gln)
         else:
             b = x + 1.0 - a
             c = QL_MAX_REAL
@@ -81,7 +82,7 @@ class CumulativeGammaDistribution:
                 delta = d * c
                 h *= delta
                 if math.fabs(delta - 1.0) < QL_EPSILON:
-                    return 1.0 - h * math.exp(-x + a * math.log(x) - gln)
+                    return 1.0 - h * ieee.exp(-x + a * ieee.log(x) - gln)
         qassert.fail("too few iterations")
 
 

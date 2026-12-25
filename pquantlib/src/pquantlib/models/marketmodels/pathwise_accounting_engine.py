@@ -52,6 +52,7 @@ from typing import TYPE_CHECKING, Protocol
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.evolution_description import money_market_measure
 from pquantlib.models.marketmodels.pathwise_discounter import (
     MarketModelPathwiseDiscounter,
@@ -325,7 +326,7 @@ def _std_error(variance: float, number_of_paths: int) -> float:
     explicitly rather than allowed to change the control flow.
     """
     arg = variance / number_of_paths
-    return math.sqrt(arg) if arg >= 0.0 else math.nan
+    return ieee.sqrt(arg) if arg >= 0.0 else math.nan
 
 
 class PathwiseVegasAccountingEngine:

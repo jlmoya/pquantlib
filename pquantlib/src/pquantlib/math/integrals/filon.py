@@ -18,10 +18,10 @@ printing, pp. 890-891, 1972.
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 
 # C++ ``Null<Real>()`` — ql/utilities/null.hpp yields
@@ -73,22 +73,22 @@ class FilonIntegral(Integrator):
 
         alpha = (
             1 / theta
-            + math.sin(2 * theta) / (2 * theta2)
-            - 2 * (math.sin(theta) * math.sin(theta)) / theta3
+            + ieee.sin(2 * theta) / (2 * theta2)
+            - 2 * (ieee.sin(theta) * ieee.sin(theta)) / theta3
         )
         beta = 2 * (
-            (1 + math.cos(theta) * math.cos(theta)) / theta2 - math.sin(2 * theta) / theta3
+            (1 + ieee.cos(theta) * ieee.cos(theta)) / theta2 - ieee.sin(2 * theta) / theta3
         )
-        gamma = 4 * (math.sin(theta) / theta3 - math.cos(theta) / theta2)
+        gamma = 4 * (ieee.sin(theta) / theta3 - ieee.cos(theta) / theta2)
 
         v = [f(e) for e in x]
 
         if self._type == FilonIntegral.Type.Cosine:
-            f1 = math.sin
-            f2 = math.cos
+            f1 = ieee.sin
+            f2 = ieee.cos
         else:
-            f1 = math.cos
-            f2 = math.sin
+            f1 = ieee.cos
+            f2 = ieee.sin
 
         c_2n_1 = 0.0
         c_2n = v[0] * f2(t * a) - 0.5 * (v[2 * n] * f2(t * b) + v[0] * f2(t * a))

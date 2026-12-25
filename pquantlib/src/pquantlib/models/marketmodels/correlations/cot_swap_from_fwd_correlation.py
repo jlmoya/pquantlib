@@ -15,12 +15,12 @@ zeroed.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.matrix import Matrix
 from pquantlib.models.marketmodels.piecewise_constant_correlation import (
     PiecewiseConstantCorrelation,
@@ -44,7 +44,7 @@ def _correlation_matrix_from_covariance(covariance: Matrix) -> Matrix:
     cov = np.asarray(covariance, dtype=np.float64)
     size = cov.shape[0]
     variances = [cov[i, i] for i in range(size)]
-    std_devs = [math.sqrt(v) for v in variances]
+    std_devs = [ieee.sqrt(v) for v in variances]
     correlation: Matrix = np.zeros((size, size), dtype=np.float64)
     for i in range(size):
         correlation[i, i] = 1.0

@@ -23,12 +23,12 @@ the ``requiredPoints = 3`` traits constant that the C++
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
@@ -90,7 +90,7 @@ class VannaVolgaInterpolation:
         self._premia_bs: list[float] = []
         self._premia_mkt: list[float] = []
         self._vegas: list[float] = []
-        sqrt_t = math.sqrt(t)
+        sqrt_t = ieee.sqrt(t)
         for i in range(3):
             self._premia_bs.append(
                 black_formula(
@@ -110,25 +110,25 @@ class VannaVolgaInterpolation:
     def value(self, k: float) -> float:
         """Smile vol at strike ``k``."""
         k0, k1, k2 = self._strikes
-        sqrt_t = math.sqrt(self._t)
+        sqrt_t = ieee.sqrt(self._t)
 
         x1 = (
             self._vega(k)
             / self._vegas[0]
-            * (math.log(k1 / k) * math.log(k2 / k))
-            / (math.log(k1 / k0) * math.log(k2 / k0))
+            * (ieee.log(k1 / k) * ieee.log(k2 / k))
+            / (ieee.log(k1 / k0) * ieee.log(k2 / k0))
         )
         x2 = (
             self._vega(k)
             / self._vegas[1]
-            * (math.log(k / k0) * math.log(k2 / k))
-            / (math.log(k1 / k0) * math.log(k2 / k1))
+            * (ieee.log(k / k0) * ieee.log(k2 / k))
+            / (ieee.log(k1 / k0) * ieee.log(k2 / k1))
         )
         x3 = (
             self._vega(k)
             / self._vegas[2]
-            * (math.log(k / k0) * math.log(k / k1))
-            / (math.log(k2 / k0) * math.log(k2 / k1))
+            * (ieee.log(k / k0) * ieee.log(k / k1))
+            / (ieee.log(k2 / k0) * ieee.log(k2 / k1))
         )
 
         c_bs = black_formula(OptionType.Call, k, self._fwd, self._atm_vol * sqrt_t, self._d_discount)
@@ -142,11 +142,11 @@ class VannaVolgaInterpolation:
         return std / sqrt_t
 
     def _vega(self, k: float) -> float:
-        d1 = (math.log(self._fwd / k) + 0.5 * self._atm_vol**2 * self._t) / (
-            self._atm_vol * math.sqrt(self._t)
+        d1 = (ieee.log(self._fwd / k) + 0.5 * self._atm_vol**2 * self._t) / (
+            self._atm_vol * ieee.sqrt(self._t)
         )
         norm = NormalDistribution()
-        return self._spot * self._d_discount * math.sqrt(self._t) * norm(d1)
+        return self._spot * self._d_discount * ieee.sqrt(self._t) * norm(d1)
 
     # --- the three C++ Interpolation::Impl overrides that are QL_FAIL stubs ---
 

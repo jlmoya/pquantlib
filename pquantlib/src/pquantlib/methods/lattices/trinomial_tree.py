@@ -45,6 +45,7 @@ import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.lattices.tree import Tree
 
 if TYPE_CHECKING:
@@ -88,7 +89,7 @@ def _preflight(
         v2_i = process.variance_1d(time_grid[i], 0.0, dt_i)
         v2_cache.append(v2_i)
         dx_floor_var = max(dx_floor_var, v2_i)
-    return dt_max, v2_cache, math.sqrt(3.0 * dx_floor_var)
+    return dt_max, v2_cache, ieee.sqrt(3.0 * dx_floor_var)
 
 
 class TrinomialTree(Tree[float]):
@@ -219,7 +220,7 @@ class TrinomialTree(Tree[float]):
             # The diffusion must be independent of x (C++ "warning"
             # tag — variance(t, 0.0, dt) is the slice variance).
             v2 = v2_cache[i]
-            v = math.sqrt(v2)
+            v = ieee.sqrt(v2)
             # Trinomial spacing: dx = v * sqrt(3) — minimum
             # node spacing that admits a centred trinomial with
             # positive probabilities for typical drift/sigma ratios.
@@ -227,7 +228,7 @@ class TrinomialTree(Tree[float]):
             # spacing collapses and the node count explodes, so v1.43 floors
             # it. Two orders of magnitude leaves uniform and typical
             # non-uniform grids (weekend rolls, one-day mismatches) untouched.
-            dx_natural = v * math.sqrt(3.0)
+            dx_natural = v * ieee.sqrt(3.0)
             dx_next = (
                 max(dx_natural, dx_floor)
                 if dt < _FLOOR_THRESHOLD * dt_max
@@ -283,7 +284,7 @@ class TrinomialTree(Tree[float]):
                     # the algebraically-equivalent dx-based one, so cached
                     # tree pricings stay bit-identical by construction rather
                     # than by floating-point coincidence.
-                    e3 = e * math.sqrt(3.0)
+                    e3 = e * ieee.sqrt(3.0)
                     p1 = (1.0 + e2 / v2 - e3 / v) / 6.0
                     p2 = (2.0 - e2 / v2) / 3.0
                     p3 = (1.0 + e2 / v2 + e3 / v) / 6.0

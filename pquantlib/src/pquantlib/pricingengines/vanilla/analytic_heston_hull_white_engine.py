@@ -48,10 +48,10 @@ Diffusion Processes with Stochastic Volatility*.
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
@@ -190,15 +190,15 @@ class AnalyticHestonHullWhiteEngine(AnalyticHestonEngine):
         a = self._a
         sigma = self._sigma
         # C++ parity: cpp:60 — strict `>` against pow(QL_EPSILON, 0.25) == 2**-13.
-        if a * t > math.pow(QL_EPSILON, 0.25):
+        if a * t > ieee.power(QL_EPSILON, 0.25):
             self._m = (
                 sigma
                 * sigma
                 / (2.0 * a * a)
                 * (
                     t
-                    + 2.0 / a * math.exp(-a * t)
-                    - 1.0 / (2.0 * a) * math.exp(-2.0 * a * t)
+                    + 2.0 / a * ieee.exp(-a * t)
+                    - 1.0 / (2.0 * a) * ieee.exp(-2.0 * a * t)
                     - 3.0 / (2.0 * a)
                 )
             )

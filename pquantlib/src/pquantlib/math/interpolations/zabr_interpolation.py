@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Final
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.ieee import log, power, sqrt
 from pquantlib.math.interpolations.sabr_interpolation import as_null
@@ -100,7 +101,7 @@ class ZabrSpecs:
                 power(forward, 1.0 - params[1]) if params[1] < 0.9999 else 1.0
             )
         if params[2] == NULL_REAL:
-            params[2] = math.sqrt(0.4)
+            params[2] = ieee.sqrt(0.4)
         if params[3] == NULL_REAL:
             params[3] = 0.0
         if params[4] == NULL_REAL:
@@ -138,7 +139,7 @@ class ZabrSpecs:
             j += 1
             # adapt this to beta level
             if values[1] < 0.999:
-                values[0] *= math.pow(forward, 1.0 - float(values[1]))
+                values[0] *= ieee.power(forward, 1.0 - float(values[1]))
         if not param_is_fixed[2]:
             values[2] = 1.5 * r[j] + 1e-6
             j += 1
@@ -170,10 +171,10 @@ class ZabrSpecs:
         y0 = float(y[0])
         x[0] = sqrt(y0 - eps1) if y0 < 25.0 + eps1 else (y0 - eps1 + 25.0) / 10.0
         x[1] = sqrt(-log(float(y[1])))
-        x[2] = math.tan(math.pi * (float(y[2]) / 5.0 - 0.5))
+        x[2] = ieee.tan(math.pi * (float(y[2]) / 5.0 - 0.5))
         y3 = float(y[3]) / self.eps2()
-        x[3] = math.asin(y3) if abs(y3) <= 1.0 else math.nan
-        x[4] = math.tan(math.pi * (float(y[4]) / 1.9 - 0.5))
+        x[3] = ieee.asin(y3) if abs(y3) <= 1.0 else math.nan
+        x[4] = ieee.tan(math.pi * (float(y[4]) / 1.9 - 0.5))
         return x
 
     def direct(
@@ -201,12 +202,12 @@ class ZabrSpecs:
         x0 = float(x[0])
         y[0] = x0 * x0 + eps1 if abs(x0) < 5.0 else (10.0 * abs(x0) - 25.0) + eps1
         x1 = float(x[1])
-        y[1] = math.exp(-(x1 * x1)) if abs(x1) < math.sqrt(-math.log(eps1)) else eps1
+        y[1] = ieee.exp(-(x1 * x1)) if abs(x1) < ieee.sqrt(-ieee.log(eps1)) else eps1
         # limit nu to 5.00
         y[2] = (math.atan(float(x[2])) / math.pi + 0.5) * 5.0
         x3 = float(x[3])
         y[3] = (
-            eps2 * math.sin(x3)
+            eps2 * ieee.sin(x3)
             if abs(x3) < 2.5 * math.pi
             else eps2 * (1.0 if x3 > 0.0 else -1.0)
         )

@@ -20,11 +20,11 @@ grows amortised-O(1) and exposes no capacity hint) and is not ported.
 from __future__ import annotations
 
 import builtins
-import math
 from collections.abc import Callable, Iterable, Sequence
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 # C++ parity: ql/utilities/null.hpp — ``Null<Real>()`` is
 # ``std::numeric_limits<float>::max()``, the sentinel ``expectationValue``
@@ -157,11 +157,11 @@ class GeneralStatistics:
 
     def standard_deviation(self) -> float:
         """Square root of :meth:`variance`."""
-        return math.sqrt(self.variance())
+        return ieee.sqrt(self.variance())
 
     def error_estimate(self) -> float:
         """Standard error of the mean, ``sigma / sqrt(N)``."""
-        return math.sqrt(self.variance() / self.samples())
+        return ieee.sqrt(self.variance() / self.samples())
 
     def skewness(self) -> float:
         """Unbiased weighted skewness.

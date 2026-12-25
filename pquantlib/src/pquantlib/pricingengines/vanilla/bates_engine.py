@@ -64,8 +64,8 @@ does not merely lose accuracy — it raises.
 from __future__ import annotations
 
 import cmath
-import math
 
+from pquantlib.math import ieee
 from pquantlib.models.equity.bates_det_jump_model import BatesDetJumpModel
 from pquantlib.models.equity.bates_double_exp_det_jump_model import (
     BatesDoubleExpDetJumpModel,
@@ -191,7 +191,7 @@ class BatesDetJumpEngine(BatesEngine):
         theta_lambda = self._det_jump_model.theta_lambda()
         # C++ parity: .cpp:80-82.
         kl_t = kappa_lambda * t
-        exp_neg_kl_t = math.exp(-kl_t)
+        exp_neg_kl_t = ieee.exp(-kl_t)
         return (kl_t - 1.0 + exp_neg_kl_t) * theta_lambda * l_term / (kl_t * lambda_) + (
             1.0 - exp_neg_kl_t
         ) * l_term / kl_t
@@ -288,7 +288,7 @@ class BatesDoubleExpDetJumpEngine(BatesDoubleExpEngine):
         theta_lambda = self._double_exp_det_jump_model.theta_lambda()
         # C++ parity: .cpp:140-142.
         kl_t = kappa_lambda * t
-        exp_neg_kl_t = math.exp(-kl_t)
+        exp_neg_kl_t = ieee.exp(-kl_t)
         return (kl_t - 1.0 + exp_neg_kl_t) * theta_lambda * l_term / (kl_t * lambda_) + (
             1.0 - exp_neg_kl_t
         ) * l_term / kl_t

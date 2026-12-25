@@ -26,9 +26,10 @@ constants:
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from enum import IntEnum
+
+from pquantlib.math import ieee
 
 
 class FdmSchemeType(IntEnum):
@@ -88,7 +89,7 @@ class FdmSchemeDesc:
     @classmethod
     def hundsdorfer(cls) -> FdmSchemeDesc:
         """# C++ parity: ``FdmSchemeDesc::Hundsdorfer`` — (0.5 + sqrt(3)/6, 0.5)."""
-        return cls(FdmSchemeType.HundsdorferType, 0.5 + math.sqrt(3.0) / 6.0, 0.5)
+        return cls(FdmSchemeType.HundsdorferType, 0.5 + ieee.sqrt(3.0) / 6.0, 0.5)
 
     @classmethod
     def modified_hundsdorfer(cls) -> FdmSchemeDesc:
@@ -96,7 +97,7 @@ class FdmSchemeDesc:
 
         Note C++ tags this ``HundsdorferType``, not a type of its own.
         """
-        return cls(FdmSchemeType.HundsdorferType, 1.0 - math.sqrt(2.0) / 2.0, 0.5)
+        return cls(FdmSchemeType.HundsdorferType, 1.0 - ieee.sqrt(2.0) / 2.0, 0.5)
 
     @classmethod
     def method_of_lines(
@@ -108,7 +109,7 @@ class FdmSchemeDesc:
     @classmethod
     def tr_bdf2(cls) -> FdmSchemeDesc:
         """# C++ parity: ``FdmSchemeDesc::TrBDF2`` — (2 - sqrt(2), 1e-8)."""
-        return cls(FdmSchemeType.TrBDF2Type, 2.0 - math.sqrt(2.0), 1e-8)
+        return cls(FdmSchemeType.TrBDF2Type, 2.0 - ieee.sqrt(2.0), 1e-8)
 
 
 __all__ = ["FdmSchemeDesc", "FdmSchemeType"]

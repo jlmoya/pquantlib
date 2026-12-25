@@ -26,6 +26,7 @@ import cmath
 import math
 from typing import TYPE_CHECKING, final
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.methods.finitedifferences.utilities.bsm_rnd_calculator import (
@@ -68,7 +69,7 @@ class HestonRNDCalculator(RiskNeutralDensityCalculator):
         max_integration_iterations: int = 10000,
     ) -> None:
         self._process: HestonProcess = heston_process
-        self._x0: float = math.log(heston_process.s0().value())
+        self._x0: float = ieee.log(heston_process.s0().value())
         self._integration_eps: float = integration_eps
         self._max_integration_iterations: int = max_integration_iterations
 
@@ -77,7 +78,7 @@ class HestonRNDCalculator(RiskNeutralDensityCalculator):
     def _c_inf(self, t: float) -> float:
         """# C++ parity: ``CpxPv_Helper`` ctor — the Fourier-domain scale."""
         p = self._process
-        return min(10.0, max(0.0001, math.sqrt(1.0 - p.rho ** 2) / p.sigma)) * (
+        return min(10.0, max(0.0001, ieee.sqrt(1.0 - p.rho ** 2) / p.sigma)) * (
             p.v0 + p.kappa * p.theta * t
         )
 
@@ -105,21 +106,21 @@ class HestonRNDCalculator(RiskNeutralDensityCalculator):
         """# C++ parity: ``CpxPv_Helper::transformPhi``."""
         if u < QL_EPSILON:
             return 0j
-        p_x = -math.log(u) / c_inf
+        p_x = -ieee.log(u) / c_inf
         return self._phi(p_x, x, t) / (u * c_inf)
 
     def _p0(self, u: float, x: float, t: float, c_inf: float) -> float:
         """# C++ parity: ``CpxPv_Helper::p0``."""
         if u < QL_EPSILON:
             return 0.0
-        p_x = max(QL_EPSILON, -math.log(u) / c_inf)
+        p_x = max(QL_EPSILON, -ieee.log(u) / c_inf)
         return (self._phi(p_x, x, t) / ((u * c_inf) * complex(0.0, p_x))).real
 
     def _x_t(self, x: float, t: float) -> float:
         """# C++ parity: ``HestonRNDCalculator::x_t``."""
         dr = self._process.risk_free_rate().discount(t)
         dq = self._process.dividend_yield().discount(t)
-        return x - self._x0 + math.log(dr / dq)
+        return x - self._x0 + ieee.log(dr / dq)
 
     # --- RiskNeutralDensityCalculator ----------------------------------
 
@@ -153,7 +154,7 @@ class HestonRNDCalculator(RiskNeutralDensityCalculator):
         kappa = proc.kappa
         theta = proc.theta
 
-        exp_vol = math.sqrt(theta + (v0 - theta) * (1.0 - math.exp(-kappa * t)) / (t * kappa))
+        exp_vol = ieee.sqrt(theta + (v0 - theta) * (1.0 - ieee.exp(-kappa * t)) / (t * kappa))
 
         rts = proc.risk_free_rate()
         bsm_process = BlackScholesMertonProcess(

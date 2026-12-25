@@ -27,6 +27,7 @@ import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 class FastFourierTransform:
@@ -47,8 +48,8 @@ class FastFourierTransform:
         if order == 0:
             return
         m = 1 << order
-        self._cs[order - 1] = math.cos(2 * math.pi / m)
-        self._sn[order - 1] = math.sin(2 * math.pi / m)
+        self._cs[order - 1] = ieee.cos(2 * math.pi / m)
+        self._sn[order - 1] = ieee.sin(2 * math.pi / m)
         for i in range(order - 1, 0, -1):
             self._cs[i - 1] = self._cs[i] * self._cs[i] - self._sn[i] * self._sn[i]
             self._sn[i - 1] = 2 * self._sn[i] * self._cs[i]
@@ -61,7 +62,7 @@ class FastFourierTransform:
         # computed in floating point, so it is the floating-point ceiling and
         # not an exact integer computation.
         """
-        return math.ceil(math.log(float(input_size)) / math.log(2.0))
+        return math.ceil(ieee.log(float(input_size)) / ieee.log(2.0))
 
     def output_size(self) -> int:
         # C++ parity: fastfouriertransform.hpp:67-70.

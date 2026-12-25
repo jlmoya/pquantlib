@@ -34,6 +34,7 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_1_SQRTPI, M_SQRT2, QL_EPSILON
 from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
@@ -562,7 +563,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         x = np.array(gauss_hermite.x(), dtype=np.float64)
         w = np.array(gauss_hermite.weights(), dtype=np.float64)
         self._normal_integral_w: _Array = np.array(
-            [wi * (math.exp(-xi * xi) * M_1_SQRTPI) for xi, wi in zip(x, w, strict=True)]
+            [wi * (ieee.exp(-xi * xi) * M_1_SQRTPI) for xi, wi in zip(x, w, strict=True)]
         )
         self._normal_integral_x: _Array = x * M_SQRT2
 
@@ -973,7 +974,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
             ts.zero_rate(t, Compounding.Continuous, Frequency.Annual).rate() for t in times
         ]
         # A small positive time, as the curve is used at 0.
-        o.model_zerorate = [-math.log(self.zerobond(t, 1.0e-10)) / t for t in times]
+        o.model_zerorate = [-ieee.log(self.zerobond(t, 1.0e-10)) / t for t in times]
         for rows in (
             o.smile_strikes,
             o.market_call_premium,

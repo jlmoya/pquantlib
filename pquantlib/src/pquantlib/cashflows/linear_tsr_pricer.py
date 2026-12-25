@@ -56,6 +56,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.cms_coupon import CmsCoupon
 from pquantlib.cashflows.cms_coupon_pricer import CmsCouponPricer, MeanRevertingPricer
 from pquantlib.cashflows.coupon import Coupon
+from pquantlib.math import ieee
 from pquantlib.math.integrals.integrator import Integrator
 from pquantlib.math.integrals.kronrod import GaussKronrodNonAdaptive
 from pquantlib.math.solvers1d.brent import Brent
@@ -356,7 +357,7 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
         a = self._require_mean_reversion().value()
         if abs(a) < _MEAN_REVERSION_CUTOFF:
             return yf
-        return (1.0 - math.exp(-a * yf)) / a
+        return (1.0 - ieee.exp(-a * yf)) / a
 
     def _singular_terms(self, option_type: OptionType, strike: float) -> float:
         """# C++ parity: lineartsrpricer.cpp:81-94."""
@@ -593,14 +594,14 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
             atm_vol = section.volatility(atm)
             shift = section.shift()
             if section.volatility_type() == VolatilityType.ShiftedLognormal:
-                upper_tmp = (atm + shift) * math.exp(
+                upper_tmp = (atm + shift) * ieee.exp(
                     self._settings.std_devs * atm_vol - 0.5 * atm_vol * atm_vol * section.exercise_time()
                 ) - shift
-                lower_tmp = (atm + shift) * math.exp(
+                lower_tmp = (atm + shift) * ieee.exp(
                     -self._settings.std_devs * atm_vol - 0.5 * atm_vol * atm_vol * section.exercise_time()
                 ) - shift
             else:
-                tmp = self._settings.std_devs * atm_vol * math.sqrt(section.exercise_time())
+                tmp = self._settings.std_devs * atm_vol * ieee.sqrt(section.exercise_time())
                 upper_tmp = atm + tmp
                 lower_tmp = atm - tmp
             upper = min(upper_tmp - shift, self._adjusted_upper_bound)

@@ -13,12 +13,12 @@ alive rate; the last rate has no corrector drift.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import (
     LMMDriftCalculator,
@@ -100,7 +100,7 @@ class LogNormalFwdRateiBalland(MarketModelEvolver):
             "mismatch between forwards and rateTimes",
         )
         for i in range(self._number_of_rates):
-            self._initial_log_forwards[i] = math.log(forwards[i] + self._displacements[i])
+            self._initial_log_forwards[i] = ieee.log(forwards[i] + self._displacements[i])
         self._calculators[self._initial_step].compute(forwards, self._initial_drifts)
 
     def set_initial_state(self, curve_state: CurveState) -> None:
@@ -128,8 +128,8 @@ class LogNormalFwdRateiBalland(MarketModelEvolver):
         if i >= alive:
             self._log_forwards[i] += fixed_drift[i]
             self._log_forwards[i] += float(a[i] @ brownians)
-            self._forwards[i] = math.exp(self._log_forwards[i]) - self._displacements[i]
-            bl_fwd = math.sqrt(initial_rates[i] * self._forwards[i])
+            self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
+            bl_fwd = ieee.sqrt(initial_rates[i] * self._forwards[i])
             g[i] = (
                 self._rate_taus[i]
                 * (bl_fwd + self._displacements[i])
@@ -142,8 +142,8 @@ class LogNormalFwdRateiBalland(MarketModelEvolver):
                 drifts2 -= g[j] * float(c[i, j])
             self._log_forwards[i] += drifts2 + fixed_drift[i]
             self._log_forwards[i] += float(a[i] @ brownians)
-            self._forwards[i] = math.exp(self._log_forwards[i]) - self._displacements[i]
-            bl_fwd = math.sqrt(initial_rates[i] * self._forwards[i])
+            self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
+            bl_fwd = ieee.sqrt(initial_rates[i] * self._forwards[i])
             g[i] = (
                 self._rate_taus[i]
                 * (bl_fwd + self._displacements[i])

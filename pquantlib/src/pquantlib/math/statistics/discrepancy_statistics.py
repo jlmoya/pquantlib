@@ -15,10 +15,10 @@ that differ only in which argument of ``max`` is the new point.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.statistics.sequence_statistics import SequenceStatistics
 
 
@@ -106,4 +106,4 @@ class DiscrepancyStatistics(SequenceStatistics):
         # C++ parity: discrepancystatistics.cpp:24-52.
         """
         n = self.samples()
-        return math.sqrt(self._adiscr / (n * n) - self._bdiscr / n * self._cdiscr + self._ddiscr)
+        return ieee.sqrt(self._adiscr / (n * n) - self._bdiscr / n * self._cdiscr + self._ddiscr)

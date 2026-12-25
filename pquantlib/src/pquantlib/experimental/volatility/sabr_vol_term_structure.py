@@ -19,9 +19,8 @@ calibration) — useful for analytic SABR pricing test fixtures.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -70,7 +69,7 @@ class SABRVolTermStructure(BlackVolatilityTermStructure):
         return QL_MAX_REAL
 
     def _black_vol_impl(self, t: float, strike: float) -> float:
-        fwd = self._s0 * math.exp(self._r * t)
+        fwd = self._s0 * ieee.exp(self._r * t)
         # C++ ``gamma`` is the SABR vol-of-vol ``nu``.
         return sabr_volatility(
             strike, fwd, t, self._alpha, self._beta, self._gamma, self._rho

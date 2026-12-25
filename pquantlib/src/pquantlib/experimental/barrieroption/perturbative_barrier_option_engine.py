@@ -81,14 +81,7 @@ def _pow(base: float, exponent: float) -> float:
     restores the C++/IEEE-754 result so the transliterated code can reach the
     same branches.
     """
-    if base < 0.0 and exponent != math.floor(exponent):
-        return math.nan
-    if base == 0.0 and exponent < 0.0:
-        return math.inf
-    try:
-        return math.pow(base, exponent)
-    except OverflowError:  # pragma: no cover - defensive, C++ returns inf
-        return math.inf
+    return ieee.power(base, exponent)
 
 
 def _fdiv(a: float, b: float) -> float:
@@ -219,10 +212,10 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
     if math.fabs(r) < 0.925:
         if math.fabs(r) > 0:
             hs = (h * h + k * k) / 2
-            asr = math.asin(r)
+            asr = ieee.asin(r)
             for i in range(1, lg + 1):
                 for is_ in (-1, 1):
-                    sn = math.sin(asr * (is_ * _XL[i - 1][ng] + 1) / 2)
+                    sn = ieee.sin(asr * (is_ * _XL[i - 1][ng] + 1) / 2)
                     bvn = bvn + _WL[i - 1][ng] * ieee.exp(ieee.divide(sn * hk - hs, 1.0 - sn * sn))
             bvn = ieee.divide(bvn * asr, 2 * twopi)
         bvn = bvn + _phid(-h) * _phid(-k)
@@ -593,7 +586,7 @@ def _sincs(x: float) -> tuple[float, float]:
         sx = _sign(1 - ee * (1 - ee / 12) / 2, x)
         cs = ee * (1 - ee * (1 - 2 * ee / 15) / 3)
     else:
-        sx = math.sin(x)
+        sx = ieee.sin(x)
         cs = 1 - sx * sx
     return sx, cs
 
@@ -907,7 +900,7 @@ def _tvtl(nu: int, limit: list[float], sigmarho: list[float], epsi: float) -> fl
 
     tvt = 0.0
     if (math.fabs(st.h1) + math.fabs(st.h2) + math.fabs(st.h3)) < eps:
-        tvt = (1 + ieee.divide(math.asin(r12) + math.asin(r13) + math.asin(st.r23), pt)) / 8.0
+        tvt = (1 + ieee.divide(ieee.asin(r12) + ieee.asin(r13) + ieee.asin(st.r23), pt)) / 8.0
     elif nu < 1 and (math.fabs(r12) + math.fabs(r13)) < eps:
         tvt = _phid(st.h1) * _bvtl(nu, st.h2, st.h3, st.r23)
     elif nu < 1 and (math.fabs(r13) + math.fabs(st.r23)) < eps:
@@ -929,9 +922,9 @@ def _tvtl(nu: int, limit: list[float], sigmarho: list[float], epsi: float) -> fl
             tvt = _bvtl(nu, st.h1, st.h2, zro) - _bvtl(nu, st.h1, -st.h3, zro)
 
         # Use numerical integration to compute probability.
-        st.rua = math.asin(r12)
-        st.rub = math.asin(r13)
-        st.ar = math.asin(st.r23)
+        st.rua = ieee.asin(r12)
+        st.rub = ieee.asin(r13)
+        st.ar = ieee.asin(st.r23)
         st.ruc = _sign(pt, st.ar) - st.ar
         tvt = tvt + ieee.divide(_adonet(zro, one, eps), 4.0 * pt)
     return max(zro, min(tvt, one))

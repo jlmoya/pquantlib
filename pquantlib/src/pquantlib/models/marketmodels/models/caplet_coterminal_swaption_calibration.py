@@ -14,12 +14,12 @@ variances (then rescales so the total is unchanged).
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
@@ -156,7 +156,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
             csp = np.array(corr_pseudo[i], dtype=np.float64, copy=True)
             for j in range(number_of_rates):
                 for k in range(csp.shape[1]):
-                    csp[j][k] *= math.sqrt(swap_time_inhomogeneous_variances[i][j])
+                    csp[j][k] *= ieee.sqrt(swap_time_inhomogeneous_variances[i][j])
             covariance_swap_pseudos.append(csp)
             marginal = csp @ csp.T
             covariance_swap_marginal_covs.append(marginal)
@@ -180,7 +180,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 correlation = 0.0
                 for k in range(number_of_factors):
                     correlation += this_pseudo[i - 1][k] * this_pseudo[i][k]
-                almost_tot_covariance[i] += correlation * math.sqrt(
+                almost_tot_covariance[i] += correlation * ieee.sqrt(
                     swap_time_inhomogeneous_variances[j][i]
                     * swap_time_inhomogeneous_variances[j][i - 1]
                 )
@@ -190,7 +190,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 correlation = 0.0
                 for k in range(number_of_factors):
                     correlation += this_pseudo[i - 1][k] * this_pseudo[i][k]
-                left_covariance[i] = correlation * math.sqrt(
+                left_covariance[i] = correlation * ieee.sqrt(
                     swap_time_inhomogeneous_variances[j][i]
                     * swap_time_inhomogeneous_variances[j][i - 1]
                 )
@@ -287,16 +287,16 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 failures += 1
                 root = minimum
             elif lowest_root or minimum > 1.0:
-                root = (-linear_part - math.sqrt(disc)) / (2.0 * quadratic_part)
+                root = (-linear_part - ieee.sqrt(disc)) / (2.0 * quadratic_part)
             else:
                 right_used = True
-                root = (-linear_part + math.sqrt(disc)) / (2.0 * quadratic_part)
+                root = (-linear_part + ieee.sqrt(disc)) / (2.0 * quadratic_part)
 
             variance_found = root * root * almost_tot_variance[i]
             variance_to_find = tot_variance[i] - variance_found
             mult = variance_to_find / swap_time_inhomogeneous_variances[i][i]
             if mult <= 0.0 and right_used:
-                root = (-linear_part - math.sqrt(disc)) / (2.0 * quadratic_part)
+                root = (-linear_part - ieee.sqrt(disc)) / (2.0 * quadratic_part)
                 variance_found = root * root * almost_tot_variance[i]
                 variance_to_find = tot_variance[i] - variance_found
                 mult = variance_to_find / swap_time_inhomogeneous_variances[i][i]
@@ -307,7 +307,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 b[i] = 0.0
             else:
                 a[i] = root
-                b[i] = math.sqrt(mult)
+                b[i] = ieee.sqrt(mult)
 
             qassert.require(
                 root >= 0.0, "negative root -- it should have not happened"
@@ -326,7 +326,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
         for k in range(number_of_steps):
             scpr = np.array(corr_pseudo[k], dtype=np.float64, copy=True)
             for j in range(number_of_rates):
-                coeff = math.sqrt(swap_time_inhomogeneous_variances[k][j])
+                coeff = ieee.sqrt(swap_time_inhomogeneous_variances[k][j])
                 for ii in range(number_of_factors):
                     scpr[j][ii] *= coeff
             qassert.require(

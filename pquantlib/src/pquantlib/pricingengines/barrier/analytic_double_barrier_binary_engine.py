@@ -42,7 +42,6 @@ Result contract (pinned in the cross-validation):
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 from pquantlib import qassert
@@ -141,7 +140,7 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         term = 0.0
         for i in range(1, max_iteration):
             term1 = ieee.divide(lo_alpha - ieee.power(-1.0, i) * hi_alpha, ieee.power(alpha, 2) + ieee.power(ieee.divide(i * _PI, z), 2))
-            term2 = math.sin(ieee.divide(i * _PI, z) * ieee.log(ieee.divide(spot, barrier_lo)))
+            term2 = ieee.sin(ieee.divide(i * _PI, z) * ieee.log(ieee.divide(spot, barrier_lo)))
             term3 = ieee.exp(-0.5 * (ieee.power(ieee.divide(i * _PI, z), 2) - beta) * variance)
             term = factor * i * term1 * term2 * term3
             tot += term
@@ -190,7 +189,7 @@ class _AnalyticDoubleBarrierBinaryEngineHelper:
         for i in range(1, max_iteration):
             factor = ieee.power(ieee.divide(i * _PI, z), 2) - beta
             term1 = ieee.divide(beta - ieee.power(ieee.divide(i * _PI, z), 2) * ieee.exp(-0.5 * factor * variance), factor)
-            term2 = math.sin(ieee.divide(i * _PI, z) * log_s_l)
+            term2 = ieee.sin(ieee.divide(i * _PI, z) * log_s_l)
             term = (ieee.divide(2.0, i * _PI)) * term1 * term2
             tot += term
         tot += 1 - ieee.divide(log_s_l, z)

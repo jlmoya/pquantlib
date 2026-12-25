@@ -8,7 +8,6 @@ be reached from an empty or a full storage; with it they are equidistant.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
@@ -30,6 +29,7 @@ from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import
     ExtendedOrnsteinUhlenbeckProcess,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.methods.finitedifferences.meshers.fdm_1d_mesher import Fdm1dMesher
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import (
@@ -142,7 +142,7 @@ class FdSimpleExtOUStorageEngine(
         def storage_value(iterator: FdmLinearOpIterator, t: float) -> float:
             """# C++ parity: ``FdmStorageValue`` (cpp:46-64)."""
             del t
-            return math.exp(mesher.location(iterator, 0)) * mesher.location(iterator, 1)
+            return ieee.exp(mesher.location(iterator, 0)) * mesher.location(iterator, 1)
 
         # 4. Step conditions
         exercise_times: list[float] = []

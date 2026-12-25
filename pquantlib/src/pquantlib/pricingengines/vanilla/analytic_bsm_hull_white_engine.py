@@ -46,11 +46,10 @@ Consequences of the delegation, which a port must reproduce
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.option import OptionArguments
@@ -113,7 +112,7 @@ class _ShiftedBlackVolTermStructure(BlackVolTermStructure):
         # C++ parity: cpp:56-60 — the t == 0 substitution is 1e-5, not QL_EPSILON.
         non_zero_maturity = 0.00001 if t == 0.0 else t
         var = self._black_variance_impl(non_zero_maturity, strike)
-        return math.sqrt(var / non_zero_maturity)
+        return ieee.sqrt(var / non_zero_maturity)
 
 
 class AnalyticBSMHullWhiteEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
@@ -195,15 +194,15 @@ class AnalyticBSMHullWhiteEngine(GenericEngine[OptionArguments, OneAssetOptionRe
         eta = process.black_volatility().black_vol(last_date, payoff.strike())
 
         # C++ parity: cpp:101 — strict `>` against pow(QL_EPSILON, 0.25) == 2**-13.
-        if a * t > math.pow(QL_EPSILON, 0.25):
+        if a * t > ieee.power(QL_EPSILON, 0.25):
             v = (
                 sigma
                 * sigma
                 / (a * a)
                 * (
                     t
-                    + 2.0 / a * math.exp(-a * t)
-                    - 1.0 / (2.0 * a) * math.exp(-2.0 * a * t)
+                    + 2.0 / a * ieee.exp(-a * t)
+                    - 1.0 / (2.0 * a) * ieee.exp(-2.0 * a * t)
                     - 3.0 / (2.0 * a)
                 )
             )
@@ -213,7 +212,7 @@ class AnalyticBSMHullWhiteEngine(GenericEngine[OptionArguments, OneAssetOptionRe
                 * sigma
                 * eta
                 / a
-                * (t - 1.0 / a * (1.0 - math.exp(-a * t)))
+                * (t - 1.0 / a * (1.0 - ieee.exp(-a * t)))
             )
         else:
             # C++ parity: cpp:110-114 — low-a algebraic limit.

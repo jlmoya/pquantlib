@@ -44,7 +44,6 @@ Three knobs, all of them load-bearing
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from enum import IntEnum
@@ -53,6 +52,7 @@ from typing import Final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -233,7 +233,7 @@ class DqFpEquation(ABC):
 
     def d(self, t: float, z: float) -> tuple[float, float]:
         """# C++ parity: ``DqFpEquation::d`` (cpp:142-147)."""
-        v = self.vol * math.sqrt(t)
+        v = self.vol * ieee.sqrt(t)
         m = ieee_div(ieee_log(z) + (self.r - self.q) * t, v) + 0.5 * v
         return (m, m - v)
 
@@ -281,7 +281,7 @@ class DqFpEquation_A(DqFpEquation):  # noqa: N801 -- C++ class name is DqFpEquat
 
     def f(self, tau: float, b: float) -> tuple[float, float, float]:
         # C++ parity: cpp:200-284.
-        v = self.vol * math.sqrt(tau)
+        v = self.vol * ieee.sqrt(tau)
 
         if tau < _TAU_FLOOR:
             if close_enough(b, self.k):
@@ -291,7 +291,7 @@ class DqFpEquation_A(DqFpEquation):  # noqa: N801 -- C++ class name is DqFpEquat
                 n_val = 0.0
                 d_val = 1.0 if b > self.k else 0.0
         else:
-            stv = math.sqrt(tau) / self.vol
+            stv = ieee.sqrt(tau) / self.vol
 
             if self.x_i:
                 k12 = 0.0
@@ -353,7 +353,7 @@ class DqFpEquation_A(DqFpEquation):  # noqa: N801 -- C++ class name is DqFpEquat
         # C++ parity: cpp:286-309.
         if tau < _TAU_FLOOR:
             if close_enough(b, self.k):
-                sq_tau = math.sqrt(tau)
+                sq_tau = ieee.sqrt(tau)
                 vol2 = self.vol * self.vol
                 dd = (
                     M_1_SQRTPI
@@ -375,7 +375,7 @@ class DqFpEquation_A(DqFpEquation):  # noqa: N801 -- C++ class name is DqFpEquat
             dp, dm = self.d(tau, ieee_div(b, self.k))
             dd = ieee_div(
                 -self.phi(dp) * dp, b * self.vol * self.vol * tau
-            ) + ieee_div(self.phi(dp), b * self.vol * math.sqrt(tau))
+            ) + ieee_div(self.phi(dp), b * self.vol * ieee.sqrt(tau))
             nd = ieee_div(-self.phi(dm) * dm, b * self.vol * self.vol * tau)
 
         return (nd, dd)
@@ -458,7 +458,7 @@ class DqFpEquation_B(DqFpEquation):  # noqa: N801 -- C++ class name is DqFpEquat
     def nd_d(self, tau: float, b: float) -> tuple[float, float]:
         # C++ parity: cpp:394-400.
         dp, dm = self.d(tau, ieee_div(b, self.k))
-        denom = b * self.vol * math.sqrt(tau)
+        denom = b * self.vol * ieee.sqrt(tau)
         return (ieee_div(self.phi(dm), denom), ieee_div(self.phi(dp), denom))
 
 
@@ -548,12 +548,12 @@ class QdFpAmericanEngine(QdPutCallParityEngine):
         ).get_put_exercise_boundary(s, k, r, q, vol, t)
 
         z_nodes = interp.nodes()
-        x_nodes = 0.5 * math.sqrt(t) * (1.0 + z_nodes)
+        x_nodes = 0.5 * ieee.sqrt(t) * (1.0 + z_nodes)
 
         def boundary(tau: float) -> float:
-            z = 2.0 * math.sqrt(abs(tau) / t) - 1.0
+            z = 2.0 * ieee.sqrt(abs(tau) / t) - 1.0
             return xmax * ieee_exp(
-                -math.sqrt(max(0.0, interp(z, allow_extrapolation=True)))
+                -ieee.sqrt(max(0.0, interp(z, allow_extrapolation=True)))
             )
 
         def h(fv: float) -> float:
@@ -606,14 +606,14 @@ class QdFpAmericanEngine(QdPutCallParityEngine):
 
         aov = QdPlusAddOnValue(t, s, k, r, q, vol, xmax, interp)
         add_on = self._iteration_scheme.get_exercise_boundary_to_price_integrator()(
-            aov, 0.0, math.sqrt(t)
+            aov, 0.0, ieee.sqrt(t)
         )
 
         european_value = BlackCalculator.from_type_strike(
             OptionType.Put,
             k,
             s * ieee_exp((r - q) * t),
-            vol * math.sqrt(t),
+            vol * ieee.sqrt(t),
             ieee_exp(-r * t),
         ).value()
 

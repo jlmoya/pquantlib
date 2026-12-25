@@ -30,12 +30,12 @@ differ only in this enum place their grid nodes differently.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from enum import IntEnum
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -163,19 +163,19 @@ class ExtendedOrnsteinUhlenbeckProcess(StochasticProcess1D):
         base = self._ou_process.expectation_1d(t0, x0, dt)
         a = self._speed
         if self._expectation_mode == Discretization.MidPoint:
-            return base + self._b(t0 + 0.5 * dt) * (1.0 - math.exp(-a * dt))
+            return base + self._b(t0 + 0.5 * dt) * (1.0 - ieee.exp(-a * dt))
         if self._expectation_mode == Discretization.Trapezodial:
             t = t0 + dt
             u = t0
             bt = self._b(t)
             bu = self._b(u)
-            ex = math.exp(-a * dt)
+            ex = ieee.exp(-a * dt)
             return base + bt - ex * bu - (bt - bu) / (a * dt) * (1.0 - ex)
         if self._expectation_mode == Discretization.GaussLobatto:
             # C++ integrand: b(x) * exp(speed * x), integrated over [t0, t0+dt].
             integral = GaussLobattoIntegral(100000, self._int_eps)
-            return base + a * math.exp(-a * (t0 + dt)) * integral(
-                lambda x: self._b(x) * math.exp(a * x), t0, t0 + dt
+            return base + a * ieee.exp(-a * (t0 + dt)) * integral(
+                lambda x: self._b(x) * ieee.exp(a * x), t0, t0 + dt
             )
         qassert.fail("unknown discretization scheme")
         raise AssertionError  # unreachable

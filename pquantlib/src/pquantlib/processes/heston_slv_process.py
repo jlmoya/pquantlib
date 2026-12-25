@@ -45,11 +45,10 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -187,7 +186,7 @@ class HestonSLVProcess(StochasticProcess):
         """
         vol = max(
             1e-8,
-            math.sqrt(float(x[1]))
+            ieee.sqrt(float(x[1]))
             * self._leverage_fct.local_vol_at_time(t, float(x[0]), True),
         )
         r = self.risk_free_rate().forward_rate(
@@ -209,11 +208,11 @@ class HestonSLVProcess(StochasticProcess):
         """
         vol = max(
             1e-8,
-            math.sqrt(float(x[1]))
+            ieee.sqrt(float(x[1]))
             * self._leverage_fct.local_vol_at_time(t, float(x[0]), True),
         )
-        sigma2 = self._mixed_sigma * math.sqrt(float(x[1]))
-        sqrhov = math.sqrt(1.0 - self._rho * self._rho)
+        sigma2 = self._mixed_sigma * ieee.sqrt(float(x[1]))
+        sqrhov = ieee.sqrt(1.0 - self._rho * self._rho)
         return np.array(
             [[vol, 0.0], [self._rho * sigma2, sqrhov * sigma2]],
             dtype=np.float64,
@@ -232,7 +231,7 @@ class HestonSLVProcess(StochasticProcess):
         """
         ret = np.empty(2, dtype=np.float64)
 
-        ex = math.exp(-self._kappa * dt)
+        ex = ieee.exp(-self._kappa * dt)
 
         v_start = float(x0[1])
         m = self._theta + (v_start - self._theta) * ex
@@ -244,15 +243,15 @@ class HestonSLVProcess(StochasticProcess):
         psi = s2 / (m * m)
 
         if psi < 1.5:
-            b2 = 2.0 / psi - 1.0 + math.sqrt(2.0 / psi * (2.0 / psi - 1.0))
-            b = math.sqrt(b2)
+            b2 = 2.0 / psi - 1.0 + ieee.sqrt(2.0 / psi * (2.0 / psi - 1.0))
+            b = ieee.sqrt(b2)
             a = m / (1.0 + b2)
             ret[1] = a * (b + float(dw[1])) * (b + float(dw[1]))
         else:
             p = (psi - 1.0) / (psi + 1.0)
             beta = (1.0 - p) / m
             u = CumulativeNormalDistribution()(float(dw[1]))
-            ret[1] = 0.0 if u <= p else math.log((1.0 - p) / (1.0 - u)) / beta
+            ret[1] = 0.0 if u <= p else ieee.log((1.0 - p) / (1.0 - u)) / beta
 
         mu = (
             self.risk_free_rate()
@@ -263,12 +262,12 @@ class HestonSLVProcess(StochasticProcess):
             .rate()
         )
 
-        rho1 = math.sqrt(1.0 - self._rho * self._rho)
+        rho1 = ieee.sqrt(1.0 - self._rho * self._rho)
 
         l_0 = self._leverage_fct.local_vol_at_time(t0, float(x0[0]), True)
         v_0 = 0.5 * (v_start + float(ret[1])) * l_0 * l_0
 
-        ret[0] = float(x0[0]) * math.exp(
+        ret[0] = float(x0[0]) * ieee.exp(
             mu * dt
             - 0.5 * v_0 * dt
             + self._rho
@@ -280,7 +279,7 @@ class HestonSLVProcess(StochasticProcess):
                 + 0.5 * (v_start + float(ret[1])) * self._kappa * dt
                 - v_start
             )
-            + rho1 * math.sqrt(v_0 * dt) * float(dw[0])
+            + rho1 * ieee.sqrt(v_0 * dt) * float(dw[0])
         )
 
         return ret

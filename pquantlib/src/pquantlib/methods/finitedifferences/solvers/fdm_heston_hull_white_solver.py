@@ -23,10 +23,10 @@ satisfies it.
 
 from __future__ import annotations
 
-import math
 from typing import Protocol, final, runtime_checkable
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_heston_hull_white_op import (
     FdmHestonHullWhiteOp,
 )
@@ -102,11 +102,11 @@ class FdmHestonHullWhiteSolver(LazyObject):
 
     def value_at(self, s: float, v: float, r: float) -> float:
         """# C++ parity: ``FdmHestonHullWhiteSolver::valueAt`` — ``interpolateAt(log s, v, r)``."""
-        return self._inner().interpolate_at(math.log(s), v, r)
+        return self._inner().interpolate_at(ieee.log(s), v, r)
 
     def theta_at(self, s: float, v: float, r: float) -> float:
         """# C++ parity: ``FdmHestonHullWhiteSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(s), v, r)
+        return self._inner().theta_at(ieee.log(s), v, r)
 
     def delta_at(self, s: float, v: float, r: float, eps: float) -> float:
         """Central difference in ``s``. # C++ parity: ``deltaAt``."""

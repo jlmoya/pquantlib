@@ -41,11 +41,11 @@ of the level's sum.
 
 from __future__ import annotations
 
-import math
 import sys
 from collections.abc import Callable
 from typing import Final
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_PI_2, QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.integrals.integrator import Integrator, RealFunction
 
@@ -55,7 +55,7 @@ _NULL_SIZE: Final[int] = 2147483647
 
 # ``std::sqrt(std::numeric_limits<Real>::epsilon())`` — the C++ default
 # relative tolerance for both DE integrators.
-DEFAULT_REL_TOLERANCE: Final[float] = math.sqrt(sys.float_info.epsilon)
+DEFAULT_REL_TOLERANCE: Final[float] = ieee.sqrt(sys.float_info.epsilon)
 
 # (pi/2) sinh(t) beyond this overflows cosh(u)**2 (u > ~354) and underflows
 # the abscissa complement 2/(e^{2u}+1); the DE weight there is below 1e-300.
@@ -96,15 +96,15 @@ def _de_level_sum(
     right_alive = True
     while left_alive or right_alive:
         t = j * h
-        u = M_PI_2 * math.sinh(t)
+        u = M_PI_2 * ieee.sinh(t)
         if u > _MAX_U:
             break
-        cosh_u = math.cosh(u)
-        w = M_PI_2 * math.cosh(t) / (cosh_u * cosh_u)
+        cosh_u = ieee.cosh(u)
+        w = M_PI_2 * ieee.cosh(t) / (cosh_u * cosh_u)
         if w < _MIN_WEIGHT:
             break
         # 1 - tanh(u), formed without cancellation.
-        complement = 2.0 / (math.exp(2.0 * u) + 1.0)
+        complement = 2.0 / (ieee.exp(2.0 * u) + 1.0)
         offset = half * complement
         # The two sides die at different t: ``a + offset`` stays distinct from
         # ``a`` until the offset underflows in absolute terms, while

@@ -17,8 +17,7 @@ the uniform RNG instance itself, mirroring C++ value-semantics.
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.random_number_generator import RandomNumberGenerator, Sample
 
 
@@ -65,7 +64,7 @@ class BoxMullerGaussianRng[Urng: RandomNumberGenerator]:
                 r = x1 * x1 + x2 * x2
                 if r < 1.0 and r != 0.0:
                     break
-            ratio = math.sqrt(-2.0 * math.log(r) / r)
+            ratio = ieee.sqrt(-2.0 * ieee.log(r) / r)
             first_value = x1 * ratio
             self._second_value = x2 * ratio
             self._weight = self._first_weight * second_weight

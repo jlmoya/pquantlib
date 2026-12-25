@@ -39,6 +39,7 @@ from pquantlib.experimental.varianceoption.variance_option import (
     VarianceOptionArguments,
     VarianceOptionResults,
 )
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -181,7 +182,7 @@ def _ivop_one_dim(
 
     # dstep grid resolution — C++ uses 256 (1-D) / 64 (2-D).
     dstep = 256.0
-    nris = math.sqrt(pi2) / dstep
+    nris = ieee.sqrt(pi2) / dstep
     mm = int(pi2 / (nris * nris))
 
     # Build the integration grid xi_j = (j - mm/2) * nris.
@@ -213,7 +214,7 @@ def _ivop_one_dim(
         caux = caux + caux2
 
         ff[j + 1] = cmath.exp(caux)
-        if math.sqrt(xi.imag * xi.imag + xi.real * xi.real) > 1.0e-06:
+        if ieee.sqrt(xi.imag * xi.imag + xi.real * xi.real) > 1.0e-06:
             contrib = -eprice / (ui * xi)
             caux = ui * xi * eprice
             caux = cmath.exp(caux)
@@ -233,10 +234,10 @@ def _ivop_one_dim(
 
     csum = csum * cmath.sqrt(complex((-1.0) ** mm, 0.0)) * nris / pi2
     vero = (
-        i0 - eprice + theta * tau + (1.0 - math.exp(-chi * tau)) * (v0 - theta) / chi
+        i0 - eprice + theta * tau + (1.0 - ieee.exp(-chi * tau)) * (v0 - theta) / chi
     )
     csum = csum + vero
-    option = math.exp(-rtax * tau) * csum.real
+    option = ieee.exp(-rtax * tau) * csum.real
     # C++ asserts impart <= 1e-12 (.cpp:194-195); the Python port
     # promotes this to a soft check because numpy's complex arithmetic
     # accumulates ~10x more rounding than the C++ ``std::complex<double>``
@@ -283,7 +284,7 @@ def _ivop_two_dim(
     ss = s + 1
 
     dstep = 64.0
-    nris = math.sqrt(pi2) / dstep
+    nris = ieee.sqrt(pi2) / dstep
     mm = int(pi2 / (nris * nris))
 
     xiv = np.empty(mm + 1, dtype=np.float64)
@@ -331,7 +332,7 @@ def _ivop_two_dim(
         sumr = sumr + payoffval * csum.real
 
     sumr = sumr * nris
-    return math.exp(-rtax * tau) * sumr
+    return ieee.exp(-rtax * tau) * sumr
 
 
 __all__ = ["IntegralHestonVarianceOptionEngine"]

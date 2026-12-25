@@ -33,12 +33,11 @@ unset). The engine refuses started and capped/floored options.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.cliquet_option import CliquetOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import PercentageStrikePayoff, PlainVanillaPayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.cliquet.analytic_cliquet_engine import (
@@ -125,7 +124,7 @@ class AnalyticPerformanceEngine(
                 start, end, underlying * moneyness.strike()
             )
 
-            black = BlackCalculator(payoff, forward, math.sqrt(variance), r_discount)
+            black = BlackCalculator(payoff, forward, ieee.sqrt(variance), r_discount)
 
             scale = discount * moneyness.strike()
 

@@ -47,6 +47,7 @@ from enum import IntEnum
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -235,7 +236,7 @@ class GJRGARCHProcess(StochasticProcess):
         """Return (N, n, q2, q3) — moments of lambda used by drift+diffusion."""
         lam = self._lambda
         n_cdf = CumulativeNormalDistribution()(lam)
-        n_pdf = math.exp(-lam * lam / 2.0) / math.sqrt(2.0 * math.pi)
+        n_pdf = ieee.exp(-lam * lam / 2.0) / ieee.sqrt(2.0 * math.pi)
         q2 = 1.0 + lam * lam
         q3 = lam * n_pdf + n_cdf + lam * lam * n_cdf
         return n_cdf, n_pdf, q2, q3
@@ -248,9 +249,9 @@ class GJRGARCHProcess(StochasticProcess):
         _N, _n, q2, q3 = self._moment_constants()  # noqa: N806 — math symbols
         v = float(x[1])
         if v > 0.0:
-            vol = math.sqrt(v)
+            vol = ieee.sqrt(v)
         elif self._disc_scheme == Discretization.Reflection:
-            vol = -math.sqrt(-v)
+            vol = -ieee.sqrt(-v)
         else:
             vol = 0.0
 
@@ -307,15 +308,15 @@ class GJRGARCHProcess(StochasticProcess):
 
         v = float(x[1])
         if v > 0.0:
-            vol = math.sqrt(v)
+            vol = ieee.sqrt(v)
         elif self._disc_scheme == Discretization.Reflection:
-            vol = -math.sqrt(-v)
+            vol = -ieee.sqrt(-v)
         else:
             # vol = 1e-8 so the diffusion still exposes correlation info
             vol = 1e-8
 
         dpy = self._days_per_year
-        sqrt_dpy = math.sqrt(dpy)
+        sqrt_dpy = ieee.sqrt(dpy)
         alpha = self._alpha
         gamma = self._gamma
 
@@ -329,7 +330,7 @@ class GJRGARCHProcess(StochasticProcess):
             + gamma * gamma * (sigma3 - sigma13 * sigma13)
             + 2.0 * alpha * gamma * (sigma23 - sigma12 * sigma13)
         )
-        rho2 = vol * vol * sqrt_dpy * math.sqrt(rho2_radicand)
+        rho2 = vol * vol * sqrt_dpy * ieee.sqrt(rho2_radicand)
 
         return np.array(
             [
@@ -349,7 +350,7 @@ class GJRGARCHProcess(StochasticProcess):
         # C++ parity: ``GJRGARCHProcess::apply`` in gjrgarchprocess.cpp:103-105.
         """
         return np.array(
-            [float(x0[0]) * math.exp(float(dx[0])), float(x0[1]) + float(dx[1])],
+            [float(x0[0]) * ieee.exp(float(dx[0])), float(x0[1]) + float(dx[1])],
             dtype=np.float64,
         )
 
@@ -375,7 +376,7 @@ class GJRGARCHProcess(StochasticProcess):
         v0 = float(x0[1])
         dw0 = float(dw[0])
         dw1 = float(dw[1])
-        sdt = math.sqrt(dt)
+        sdt = ieee.sqrt(dt)
 
         n_cdf, n_pdf, q2, q3 = self._moment_constants()
         lam = self._lambda
@@ -393,11 +394,11 @@ class GJRGARCHProcess(StochasticProcess):
         sigma23 = 2.0 * n_cdf + sigma12 * sigma13
 
         dpy = self._days_per_year
-        sqrt_dpy = math.sqrt(dpy)
+        sqrt_dpy = ieee.sqrt(dpy)
         alpha = self._alpha
         gamma = self._gamma
         rho1 = sqrt_dpy * (alpha * sigma12 + gamma * sigma13)
-        rho2 = sqrt_dpy * math.sqrt(
+        rho2 = sqrt_dpy * ieee.sqrt(
             alpha * alpha * (sigma2 - sigma12 * sigma12)
             + gamma * gamma * (sigma3 - sigma13 * sigma13)
             + 2.0 * alpha * gamma * (sigma23 - sigma12 * sigma13)
@@ -405,9 +406,9 @@ class GJRGARCHProcess(StochasticProcess):
 
         scheme = self._disc_scheme
         if scheme == Discretization.Reflection:
-            vol = math.sqrt(abs(v0))
+            vol = ieee.sqrt(abs(v0))
         else:
-            vol = math.sqrt(v0) if v0 > 0.0 else 0.0
+            vol = ieee.sqrt(v0) if v0 > 0.0 else 0.0
 
         mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
         # PartialTruncation keeps the raw (possibly negative) variance in the
@@ -417,7 +418,7 @@ class GJRGARCHProcess(StochasticProcess):
             self._beta + alpha * q2 + gamma * q3 - 1.0
         ) * v_for_nu
 
-        s1 = s0 * math.exp(mu * dt + vol * dw0 * sdt)
+        s1 = s0 * ieee.exp(mu * dt + vol * dw0 * sdt)
         base = vol * vol if scheme == Discretization.Reflection else v0
         v1 = base + nu * dt + sdt * vol * vol * (rho1 * dw0 + rho2 * dw1)
         return np.array([s1, v1], dtype=np.float64)

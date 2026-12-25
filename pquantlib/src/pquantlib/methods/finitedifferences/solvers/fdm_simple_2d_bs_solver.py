@@ -16,10 +16,10 @@ the bump size is part of the API rather than an implementation detail.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import FdmBlackScholesOp
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
@@ -69,7 +69,7 @@ class FdmSimple2dBSSolver(LazyObject):
 
     def value_at(self, s: float, a: float) -> float:
         """# C++ parity: ``FdmSimple2dBSSolver::valueAt`` — ``interpolateAt(log s, log a)``."""
-        return self._inner().interpolate_at(math.log(s), math.log(a))
+        return self._inner().interpolate_at(ieee.log(s), ieee.log(a))
 
     def delta_at(self, s: float, a: float, eps: float) -> float:
         """Central difference in ``s``. # C++ parity: ``FdmSimple2dBSSolver::deltaAt``."""
@@ -81,7 +81,7 @@ class FdmSimple2dBSSolver(LazyObject):
 
     def theta_at(self, s: float, a: float) -> float:
         """# C++ parity: ``FdmSimple2dBSSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(s), math.log(a))
+        return self._inner().theta_at(ieee.log(s), ieee.log(a))
 
 
 __all__ = ["FdmSimple2dBSSolver"]

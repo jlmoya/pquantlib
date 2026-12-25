@@ -70,6 +70,7 @@ from enum import IntEnum
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.interpolations.sabr_formula import (
     sabr_volatility,
     validate_sabr_parameters,
@@ -124,7 +125,7 @@ def _zabr_y(
     # C++ parity: ``ZabrModel::y`` (zabr.cpp:363-375).
     """
     if math.isclose(beta, 1.0, abs_tol=1e-15, rel_tol=1e-13):
-        return math.log(forward / strike) * (alpha ** (gamma - 2.0))
+        return ieee.log(forward / strike) * (alpha ** (gamma - 2.0))
     # beta != 1
     if strike < 0.0:
         sign_term = (forward ** (1.0 - beta)) + ((-strike) ** (1.0 - beta))
@@ -150,7 +151,7 @@ def _zabr_f_ode(y: float, u: float, nu: float, rho: float, gamma: float) -> floa
     B = 2.0 * rho * (1.0 - gamma) * nu + 2.0 * (1.0 - gamma) * g2 * nu * nu * y  # noqa: N806
     C = (1.0 - gamma) * (1.0 - gamma) * nu * nu  # noqa: N806
     radicand = B * B * u * u - 4.0 * A * (C * u * u - 1.0)
-    return (-B * u + math.sqrt(max(radicand, 0.0))) / (2.0 * A)
+    return (-B * u + ieee.sqrt(max(radicand, 0.0))) / (2.0 * A)
 
 
 def _zabr_x_general(
@@ -188,8 +189,8 @@ def _zabr_x_general(
         # construction; guard log()/division.
         if math.isclose(y_strike, 0.0, abs_tol=1e-15, rel_tol=1e-13):
             return 0.0
-        j = math.sqrt(1.0 + nu_use * nu_use * y_strike * y_strike - 2.0 * rho * nu_use * y_strike)
-        return math.log((j + nu_use * y_strike - rho) / (1.0 - rho)) / nu_use
+        j = ieee.sqrt(1.0 + nu_use * nu_use * y_strike * y_strike - 2.0 * rho * nu_use * y_strike)
+        return ieee.log((j + nu_use * y_strike - rho) / (1.0 - rho)) / nu_use
     # gamma != 1 — RK45 from u(0)=0 to u(y_strike).
     if math.isclose(y_strike, 0.0, abs_tol=1e-15, rel_tol=1e-13):
         return 0.0
@@ -214,7 +215,7 @@ def _zabr_lognormal_helper(strike: float, forward: float, alpha: float, beta: fl
     """
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
         return (forward ** (beta - 1.0)) * alpha
-    return math.log(forward / strike) / x
+    return ieee.log(forward / strike) / x
 
 
 def _zabr_normal_helper(strike: float, forward: float, alpha: float, beta: float, x: float) -> float:

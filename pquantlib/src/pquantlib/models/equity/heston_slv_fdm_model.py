@@ -70,7 +70,7 @@ from typing import Final
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.discrete_integrals import DiscreteSimpsonIntegral
 from pquantlib.math.interpolations.bilinear import Bilinear
@@ -263,9 +263,9 @@ def _variance_mesher(
     lower_bound = max(lower_bound, params.v_min)
 
     if params.trafo_type == TransformationType.Log:
-        lower_bound = math.log(lower_bound)
-        upper_bound = math.log(upper_bound)
-        v0_center = math.log(v0)
+        lower_bound = ieee.log(lower_bound)
+        upper_bound = ieee.log(upper_bound)
+        v0_center = ieee.log(v0)
     elif params.trafo_type in (TransformationType.Plain, TransformationType.Power):
         v0_center = v0
     else:
@@ -472,7 +472,7 @@ class HestonSLVFDMModel(LazyObject):
         t_idx = 0.0
         times: list[float] = [t_idx]
         while t_idx < t_end:
-            decay_factor = math.exp(-params.t_step_number_decay * t_idx)
+            decay_factor = ieee.exp(-params.t_step_number_decay * t_idx)
             dt = max_dt * decay_factor + min_dt * (1.0 - decay_factor)
             t_idx += dt
             times.append(min(t_end, t_idx))
@@ -527,7 +527,7 @@ class HestonSLVFDMModel(LazyObject):
 
         mesher = FdmMesherComposite(x_mesher[1], v_mesher[1])
 
-        lv0 = self._local_vol.local_vol_at_time(0.0, spot.value()) / math.sqrt(v0)
+        lv0 = self._local_vol.local_vol_at_time(0.0, spot.value()) / ieee.sqrt(v0)
 
         # Leverage matrix: (x_grid rows) x (time_grid.size() columns).
         #
@@ -554,9 +554,9 @@ class HestonSLVFDMModel(LazyObject):
         for i in range(time_grid.size()):
             locs = x_mesher[i].locations()
             if float(locs[0]) == float(locs[-1]):
-                v_strikes.append([math.exp(float(locs[0]))] * x_grid)
+                v_strikes.append([ieee.exp(float(locs[0]))] * x_grid)
             else:
-                v_strikes.append([math.exp(float(x)) for x in locs])
+                v_strikes.append([ieee.exp(float(x)) for x in locs])
 
         leverage_fct = FixedLocalVolSurface(
             reference_date=reference_date,
@@ -674,7 +674,7 @@ class HestonSLVFDMModel(LazyObject):
                         scale = p_int / vp_int
                     local_vol = self._local_vol.local_vol_at_time(t, float(x[j]))
                     # C++ names this `l`; renamed to avoid the ambiguous-name lint.
-                    lev = local_vol * math.sqrt(scale) if scale >= 0.0 else 1.0
+                    lev = local_vol * ieee.sqrt(scale) if scale >= 0.0 else 1.0
                     col[j] = min(_L_MAX, max(_L_MIN, lev))
 
                 leverage[:, i] = col
@@ -685,11 +685,11 @@ class HestonSLVFDMModel(LazyObject):
 
                 s_lower_bound = max(
                     float(x[0]),
-                    math.exp(local_vol_rnd.invcdf(params.leverage_fct_prop_eps, t)),
+                    ieee.exp(local_vol_rnd.invcdf(params.leverage_fct_prop_eps, t)),
                 )
                 s_upper_bound = min(
                     float(x[-1]),
-                    math.exp(
+                    ieee.exp(
                         local_vol_rnd.invcdf(1.0 - params.leverage_fct_prop_eps, t)
                     ),
                 )

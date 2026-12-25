@@ -23,7 +23,6 @@ too, so there is no divergence for this class.
 from __future__ import annotations
 
 import bisect
-import math
 
 import numpy as np
 
@@ -32,6 +31,7 @@ from pquantlib.legacy.libormarketmodels.lfm_covar_param import (
     LfmCovarianceParameterization,
 )
 from pquantlib.legacy.libormarketmodels.lfm_process import LiborForwardModelProcess
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
@@ -86,7 +86,7 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
             # (<http://www.quarchome.org/correlationmatrix.pdf>)
             for i in range(self._size - 1):
                 row = tmp_sqrt_corr[i, : self._factors]
-                p = math.sqrt(float(np.dot(row, row)))
+                p = ieee.sqrt(float(np.dot(row, row)))
                 sqrt_corr[i, :] = row / p
 
         self._diffusion: Matrix = np.zeros((self._size - 1, self._factors), dtype=np.float64)
@@ -110,7 +110,7 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
             )
 
             lambda_.append(
-                math.sqrt((var - cum_var) / (fixing_times[1] - fixing_times[0]))
+                ieee.sqrt((var - cum_var) / (fixing_times[1] - fixing_times[0]))
             )
 
             for q in range(self._factors):

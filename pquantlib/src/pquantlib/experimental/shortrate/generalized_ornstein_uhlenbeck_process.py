@@ -29,11 +29,11 @@ dynamics.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 
@@ -96,20 +96,20 @@ class GeneralizedOrnsteinUhlenbeckProcess(StochasticProcess1D):
     def expectation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: generalizedornsteinuhlenbeckprocess.cpp:46-49 —
         # level_ + (x0 - level_) * exp(-speed_(t0) * dt).
-        return self._level + (x0 - self._level) * math.exp(-self._speed(t0) * dt)
+        return self._level + (x0 - self._level) * ieee.exp(-self._speed(t0) * dt)
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: generalizedornsteinuhlenbeckprocess.cpp:56-67.
         speed = self._speed(t0)
         vol = self._volatility(t0)
-        if speed < math.sqrt(QL_EPSILON):
+        if speed < ieee.sqrt(QL_EPSILON):
             # Algebraic limit for small mean-reversion speed.
             return vol * vol * dt
-        return 0.5 * vol * vol / speed * (1.0 - math.exp(-2.0 * speed * dt))
+        return 0.5 * vol * vol / speed * (1.0 - ieee.exp(-2.0 * speed * dt))
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: generalizedornsteinuhlenbeckprocess.cpp:51-54.
-        return math.sqrt(self.variance_1d(t0, x0, dt))
+        return ieee.sqrt(self.variance_1d(t0, x0, dt))
 
     # --- inspectors -----------------------------------------------------
 

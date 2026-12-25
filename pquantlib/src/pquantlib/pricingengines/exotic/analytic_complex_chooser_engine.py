@@ -21,8 +21,6 @@ raises, as in C++.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.instruments.complex_chooser_option import (
     ComplexChooserOptionArguments,
 )
@@ -185,16 +183,16 @@ class AnalyticComplexChooserEngine(GenericEngine[ComplexChooserOptionArguments, 
 
         b = self._risk_free_rate(choosing) - self._dividend_yield(choosing)
         v = self._volatility(choosing)
-        d1 = ieee.divide(ieee.log(s / i) + (b + math.pow(v, 2) / 2.0) * choosing, v * ieee.sqrt(choosing))
+        d1 = ieee.divide(ieee.log(s / i) + (b + ieee.power(v, 2) / 2.0) * choosing, v * ieee.sqrt(choosing))
         d2 = d1 - v * ieee.sqrt(choosing)
 
         b = self._risk_free_rate(choosing + tc) - self._dividend_yield(choosing + tc)
         v = self._volatility(tc)
-        y1 = ieee.divide(ieee.log(s / xc) + (b + math.pow(v, 2) / 2.0) * tc, v * ieee.sqrt(tc))
+        y1 = ieee.divide(ieee.log(s / xc) + (b + ieee.power(v, 2) / 2.0) * tc, v * ieee.sqrt(tc))
 
         b = self._risk_free_rate(choosing + tp) - self._dividend_yield(choosing + tp)
         v = self._volatility(tp)
-        y2 = ieee.divide(ieee.log(s / xp) + (b + math.pow(v, 2) / 2.0) * tp, v * ieee.sqrt(tp))
+        y2 = ieee.divide(ieee.log(s / xp) + (b + ieee.power(v, 2) / 2.0) * tp, v * ieee.sqrt(tp))
 
         rho1 = ieee.sqrt(choosing / tc)
         rho2 = ieee.sqrt(choosing / tp)

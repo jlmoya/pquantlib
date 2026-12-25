@@ -23,6 +23,7 @@ from pquantlib.experimental.credit.recursive_loss_model import (
     tranche_expected_shortfall,
     tranche_loss,
 )
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -229,8 +230,8 @@ class BinomialLossModel(DefaultLossModel):
             )
             / (bskt_size * bskt_size * avg_lgd * avg_lgd)
         )
-        sum_aves = -math.pow(ceil_ave_prob - m, 2.0) - (
-            math.pow(floor_ave_prob - m, 2.0) - math.pow(ceil_ave_prob, 2.0)
+        sum_aves = -ieee.power(ceil_ave_prob - m, 2.0) - (
+            ieee.power(floor_ave_prob - m, 2.0) - ieee.power(ceil_ave_prob, 2.0)
         ) * (ceil_ave_prob - m)
         # 0/0 without any default; the density below does not read it then.
         alpha = divide(variance * bskt_size + sum_aves, variance_binom * bskt_size + sum_aves)
@@ -242,7 +243,7 @@ class BinomialLossModel(DefaultLossModel):
             density[0] = 1.0
         else:
             probs_ratio = avg_prob / (1.0 - avg_prob)
-            density[0] = math.pow(1.0 - avg_prob, float(bskt_size))
+            density[0] = ieee.power(1.0 - avg_prob, float(bskt_size))
             for i in range(1, bskt_size + 1):  # recursive to avoid factorial
                 density[i] = density[i - 1] * probs_ratio * (bskt_size - i + 1.0) / i
             # redistribute probability:

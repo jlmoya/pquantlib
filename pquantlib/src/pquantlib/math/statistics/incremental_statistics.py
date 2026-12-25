@@ -51,6 +51,7 @@ import math
 from collections.abc import Iterable
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 
 def _fdiv(numerator: float, denominator: float) -> float:
@@ -218,14 +219,14 @@ class IncrementalStatistics:
 
     def standard_deviation(self) -> float:
         """Square root of :meth:`variance`."""
-        return math.sqrt(self.variance())
+        return ieee.sqrt(self.variance())
 
     def error_estimate(self) -> float:
         """Standard error of the mean.
 
         # C++ parity: incrementalstatistics.cpp:60-62.
         """
-        return math.sqrt(self.variance() / self._count)
+        return ieee.sqrt(self.variance() / self._count)
 
     def _lazy_mean(self) -> float:
         """boost ``tag::weighted_mean``, used by skewness and kurtosis."""
@@ -251,12 +252,12 @@ class IncrementalStatistics:
         m3 = self._weighted_moment(3)
         central2 = m2 - m1 * m1
         weighted_skewness = (m3 - 3.0 * m2 * m1 + 2.0 * m1 * m1 * m1) / (
-            central2 * math.sqrt(central2)
+            central2 * ieee.sqrt(central2)
         )
         n = float(self._count)
         r1 = n / (n - 2.0)
         r2 = (n - 1.0) / (n - 2.0)
-        return math.sqrt(r1 * r2) * weighted_skewness
+        return ieee.sqrt(r1 * r2) * weighted_skewness
 
     def kurtosis(self) -> float:
         """Unbiased weighted excess kurtosis.
@@ -311,4 +312,4 @@ class IncrementalStatistics:
 
     def downside_deviation(self) -> float:
         """Square root of :meth:`downside_variance`."""
-        return math.sqrt(self.downside_variance())
+        return ieee.sqrt(self.downside_variance())

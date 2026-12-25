@@ -15,12 +15,12 @@ covariance.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 
@@ -100,7 +100,7 @@ class CovarianceDecomposition:
         correlation: Matrix = np.zeros((size, size), dtype=np.float64)
 
         for i in range(size):
-            std_devs[i] = math.sqrt(float(variances[i]))
+            std_devs[i] = ieee.sqrt(float(variances[i]))
             correlation[i, i] = 1.0
             for j in range(i):
                 qassert.require(

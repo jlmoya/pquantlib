@@ -37,6 +37,7 @@ from pquantlib.experimental.math.std_random import (
     StdNormalDistribution,
     StdUniformIntDistribution,
 )
+from pquantlib.math import ieee
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
@@ -150,7 +151,7 @@ class ExponentialIntensity(Intensity):
         self._gamma = gamma
 
     def _intensity_impl(self, value_x: float, value_y: float, distance: float) -> float:
-        return (self._beta0 - self._beta_min) * math.exp(-self._gamma * distance) + self._beta_min
+        return (self._beta0 - self._beta_min) * ieee.exp(-self._gamma * distance) + self._beta_min
 
 
 class InverseLawSquareIntensity(Intensity):

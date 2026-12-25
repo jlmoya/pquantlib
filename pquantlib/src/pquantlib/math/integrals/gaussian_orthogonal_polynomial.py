@@ -30,7 +30,6 @@ The Python port splits that in two:
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from typing import Protocol
 
@@ -115,7 +114,7 @@ class GaussLaguerrePolynomial(OrthogonalPolynomialBase):
         self._s: float = s
 
     def mu_0(self) -> float:
-        return math.exp(GammaFunction.log_value(self._s + 1))
+        return ieee.exp(GammaFunction.log_value(self._s + 1))
 
     def alpha(self, u: int) -> float:
         return 2 * u + 1 + self._s
@@ -140,7 +139,7 @@ class GaussHermitePolynomial(OrthogonalPolynomialBase):
         self._mu: float = mu
 
     def mu_0(self) -> float:
-        return math.exp(GammaFunction.log_value(self._mu + 0.5))
+        return ieee.exp(GammaFunction.log_value(self._mu + 0.5))
 
     def alpha(self, u: int) -> float:
         del u
@@ -153,7 +152,7 @@ class GaussHermitePolynomial(OrthogonalPolynomialBase):
         return u / 2.0
 
     def w(self, x: float) -> float:
-        return ieee.power(abs(x), 2 * self._mu) * math.exp(-x * x)
+        return ieee.power(abs(x), 2 * self._mu) * ieee.exp(-x * x)
 
 
 class GaussJacobiPolynomial(OrthogonalPolynomialBase):
@@ -172,7 +171,7 @@ class GaussJacobiPolynomial(OrthogonalPolynomialBase):
         self._beta: float = beta
 
     def mu_0(self) -> float:
-        return math.pow(2.0, self._alpha + self._beta + 1) * math.exp(
+        return ieee.power(2.0, self._alpha + self._beta + 1) * ieee.exp(
             GammaFunction.log_value(self._alpha + 1)
             + GammaFunction.log_value(self._beta + 1)
             - GammaFunction.log_value(self._alpha + self._beta + 2)

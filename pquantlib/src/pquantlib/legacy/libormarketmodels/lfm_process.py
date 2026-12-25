@@ -23,8 +23,6 @@ term structure directly (``IborIndex.forecast_term_structure()``).
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
@@ -35,6 +33,7 @@ from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.legacy.libormarketmodels.lfm_covar_param import (
     LfmCovarianceParameterization,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 from pquantlib.processes.euler_discretization import EulerDiscretization
@@ -164,7 +163,7 @@ class LiborForwardModelProcess(StochasticProcess):
         """# C++ parity: lfmprocess.cpp:93-101 — multiplicative, ``x0 exp(dx)``."""
         tmp = np.zeros(self._size, dtype=np.float64)
         for k in range(self._size):
-            tmp[k] = x0[k] * math.exp(dx[k])
+            tmp[k] = x0[k] * ieee.exp(dx[k])
         return tmp
 
     def evolve(
@@ -183,7 +182,7 @@ class LiborForwardModelProcess(StochasticProcess):
         """
         param = self._covar_param_or_fail()
         m = self.next_index_reset(t0)
-        sdt = math.sqrt(dt)
+        sdt = ieee.sqrt(dt)
 
         f = np.array(x0, dtype=np.float64, copy=True)
         diff = param.diffusion(t0, x0)
@@ -199,9 +198,9 @@ class LiborForwardModelProcess(StochasticProcess):
 
             r = float(np.dot(diff[k], dw)) * sdt
 
-            x = y * math.exp(d + r)
+            x = y * ieee.exp(d + r)
             self._m2[k] = x / (1 + x)
-            f[k] = x0[k] * math.exp(
+            f[k] = x0[k] * ieee.exp(
                 0.5
                 * (
                     d

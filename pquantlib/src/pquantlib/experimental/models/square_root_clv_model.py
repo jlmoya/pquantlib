@@ -24,7 +24,6 @@ As in C++, the chi-squared CDF and quantile are Boost's.
 
 from __future__ import annotations
 
-import math
 import sys
 from typing import TYPE_CHECKING, final
 
@@ -34,6 +33,7 @@ from pquantlib import qassert
 from pquantlib.experimental.math.gaussian_noncentral_chisquared_polynomial import (
     GaussNonCentralChiSquaredPolynomial,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
@@ -119,8 +119,8 @@ class SquareRootCLVModel(LazyObject):
         ncp = (
             4.0
             * kappa
-            * math.exp(-kappa * t)
-            / (sigma * sigma * (1.0 - math.exp(-kappa * t)))
+            * ieee.exp(-kappa * t)
+            / (sigma * sigma * (1.0 - ieee.exp(-kappa * t)))
             * self._sqrt_process.x0()
         )
         return df, ncp

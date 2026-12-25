@@ -74,6 +74,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.math.integrals.discrete_integrals import (
@@ -128,10 +129,10 @@ def _cexpm1(z: complex) -> complex:
     """
     if abs(z) < 1.0:
         a, b = z.real, z.imag
-        exp_1 = math.expm1(a)
-        s = math.sin(0.5 * b)
+        exp_1 = ieee.expm1(a)
+        s = ieee.sin(0.5 * b)
         cos_1 = -2 * s * s
-        return complex(exp_1 * cos_1 + exp_1 + cos_1, math.sin(b) * math.exp(a))
+        return complex(exp_1 * cos_1 + exp_1 + cos_1, ieee.sin(b) * ieee.exp(a))
     return cmath.exp(z) - 1.0
 
 
@@ -143,7 +144,7 @@ def _clog1p(z: complex) -> complex:
     """
     a, b = z.real, z.imag
     if abs(a) < 0.5 and abs(b) < 0.5:
-        return complex(0.5 * math.log1p(a * a + 2 * a + b * b), cmath.phase(1.0 + z))
+        return complex(0.5 * ieee.log1p(a * a + 2 * a + b * b), cmath.phase(1.0 + z))
     return cmath.log(1.0 + z)
 
 
@@ -195,7 +196,7 @@ def _integrand1(c_inf: float, f: Callable[[float], float]) -> Callable[[float], 
 
     def g(x: float) -> float:
         if (1.0 - x) * c_inf > QL_EPSILON:
-            return f(-math.log(0.5 - 0.5 * x) / c_inf) / ((1.0 - x) * c_inf)
+            return f(-ieee.log(0.5 - 0.5 * x) / c_inf) / ((1.0 - x) * c_inf)
         return 0.0
 
     return g
@@ -206,7 +207,7 @@ def _integrand2(c_inf: float, f: Callable[[float], float]) -> Callable[[float], 
 
     def g(x: float) -> float:
         if x * c_inf > QL_EPSILON:
-            return f(-math.log(x) / c_inf) / (x * c_inf)
+            return f(-ieee.log(x) / c_inf) / (x * c_inf)
         return 0.0
 
     return g
@@ -461,13 +462,13 @@ class Integration:
         # (.cpp:1046-1065). Two Brent solves; the second is allowed to fail and
         # its failure falls back to the first root, exactly as in C++.
         """
-        log_epsilon = math.log(epsilon)
+        log_epsilon = ieee.log(epsilon)
 
         def u_max(u: float) -> float:
             # C++ parity: anonymous-namespace ``u_Max`` (.cpp:92-108).
-            return c_inf * u + math.log(u) + log_epsilon
+            return c_inf * u + ieee.log(u) + log_epsilon
 
-        u_max_guess = -math.log(epsilon) / c_inf
+        u_max_guess = -ieee.log(epsilon) / c_inf
         u_max_step = 0.1 * u_max_guess
         root = Brent().solve(u_max, QL_EPSILON * u_max_guess, u_max_guess, u_max_step)
 
@@ -475,10 +476,10 @@ class Integration:
 
         def u_hat_max(u: float) -> float:
             # C++ parity: anonymous-namespace ``uHat_Max`` (.cpp:111-127).
-            return v0t2 * u * u + math.log(u) + log_epsilon
+            return v0t2 * u * u + ieee.log(u) + log_epsilon
 
         try:
-            u_hat_guess = math.sqrt(-math.log(epsilon) / v0t2)
+            u_hat_guess = ieee.sqrt(-ieee.log(epsilon) / v0t2)
             u_hat = Brent().solve(
                 u_hat_max, QL_EPSILON * u_hat_guess, u_hat_guess, 0.001 * u_hat_guess
             )
@@ -528,11 +529,11 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._term: float = term
         self._fwd: float = fwd
         self._strike: float = strike
-        self._freq: float = math.log(fwd / strike)
+        self._freq: float = ieee.log(fwd / strike)
         self._cpx_log: ComplexLogFormula = cpx_log
         self._engine: AnalyticHestonEngine = engine
         self._alpha: float = alpha
-        self._s_alpha: float = math.exp(alpha * self._freq)
+        self._s_alpha: float = ieee.exp(alpha * self._freq)
 
         model = engine.model()
         v0 = model.v0()
@@ -547,10 +548,10 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._psi: complex = 0j
 
         if cpx_log == ComplexLogFormula.AndersenPiterbarg:
-            self._v_avg = (1 - math.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
             return
         if cpx_log == ComplexLogFormula.AndersenPiterbargOptCV:
-            self._v_avg = -8.0 * math.log(engine.ch_f(complex(0, alpha), term).real) / term
+            self._v_avg = -8.0 * ieee.log(engine.ch_f(complex(0, alpha), term).real) / term
             return
         if cpx_log not in (
             ComplexLogFormula.AsymptoticChF,
@@ -563,12 +564,12 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         # AngledContour, which falls through into AngledContourNoCV, so the
         # later assignments run for the earlier cases too.
         if cpx_log == ComplexLogFormula.AsymptoticChF:
-            rho_bar = math.sqrt(1 - rho * rho)
+            rho_bar = ieee.sqrt(1 - rho * rho)
             self._phi = -(v0 + term * kappa * theta) / sigma * complex(rho_bar, rho)
             self._psi = (
                 complex(
                     (kappa - 0.5 * rho * sigma) * (v0 + term * kappa * theta)
-                    + kappa * theta * math.log(4 * (1 - rho * rho)),
+                    + kappa * theta * ieee.log(4 * (1 - rho * rho)),
                     -(
                         (0.5 * rho * rho * sigma - kappa * rho)
                         / rho_bar
@@ -579,12 +580,12 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 / (sigma * sigma)
             )
         if cpx_log in (ComplexLogFormula.AsymptoticChF, ComplexLogFormula.AngledContour):
-            self._v_avg = (1 - math.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
 
         r = rho - sigma * self._freq / (v0 + kappa * theta * term)
         # C++ parity: .cpp:497-499 — boost::math::sign(freq) is -1/0/+1.
         sign_freq = (self._freq > 0.0) - (self._freq < 0.0)
-        self._tan_phi = math.tan((math.pi / 12 * sign_freq) if r * self._freq < 0.0 else 0.0)
+        self._tan_phi = ieee.tan((math.pi / 12 * sign_freq) if r * self._freq < 0.0 else 0.0)
 
     def __call__(self, u: float) -> float:
         """# C++ parity: ``AP_Helper::operator()`` (.cpp:507-548)."""
@@ -617,7 +618,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 phi_bs = cmath.exp(u * complex(1, self._tan_phi) * self._phi + self._psi)
 
             return (
-                math.exp(-u * self._tan_phi * self._freq)
+                ieee.exp(-u * self._tan_phi * self._freq)
                 * (
                     cmath.exp(complex(0.0, u * self._freq))
                     * complex(1, self._tan_phi)
@@ -662,7 +663,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 OptionType.Call,
                 self._strike,
                 self._fwd,
-                math.sqrt(self._v_avg * self._term),
+                ieee.sqrt(self._v_avg * self._term),
             ).value()
 
         if cpx_log == ComplexLogFormula.AsymptoticChF:
@@ -670,7 +671,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
             phi_freq = complex(self._phi.real, self._phi.imag + self._freq)
             return (
                 self._fwd
-                - math.sqrt(self._strike * self._fwd)
+                - ieee.sqrt(self._strike * self._fwd)
                 / math.pi
                 * (
                     cmath.exp(self._psi)
@@ -735,13 +736,13 @@ class _BranchCorrectedFj:
         p = (t1 + d) / (t1 - d)
 
         e = log(abs(p)) + (d * term).real
-        if e < 0.0 or math.exp(-e) > QL_EPSILON:
+        if e < 0.0 or ieee.exp(-e) > QL_EPSILON:
             g = cmath.log((1.0 - p / ex) / (1.0 - p))
         else:
             # The exponential is too large for the formula above.
             g = d * term + cmath.log(p / (p - 1.0))
             if g.imag > math.pi or g.imag <= -math.pi:
-                im = math.fmod(g.imag, 2 * math.pi)
+                im = ieee.fmod(g.imag, 2 * math.pi)
                 if im > math.pi:
                     im -= 2 * math.pi
                 elif im <= -math.pi:
@@ -874,7 +875,7 @@ class OptimalAlpha:
         return self._evaluations
 
     def _find_minima(self, lower: float, upper: float, strike: float) -> tuple[float, float]:
-        freq = math.log(self._fwd / strike)
+        freq = ieee.log(self._fwd / strike)
 
         def log_integrand(alpha: float) -> float:
             self._evaluations += 1
@@ -903,7 +904,7 @@ class OptimalAlpha:
         return (
             a
             + sgn
-            * math.sqrt(a * a + 4 * (self._kappa * self._kappa + x * x / (self._t * self._t)) * b)
+            * ieee.sqrt(a * a + 4 * (self._kappa * self._kappa + x * x / (self._t * self._t)) * b)
         ) / (2 * self._sigma * b)
 
 
@@ -1015,10 +1016,10 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         """
         if (
             t > 0.15
-            and (v0 + t * kappa * theta) / sigma * math.sqrt(1 - rho * rho) < 0.15
+            and (v0 + t * kappa * theta) / sigma * ieee.sqrt(1 - rho * rho) < 0.15
             and (
                 (kappa - 0.5 * rho * sigma) * (v0 + t * kappa * theta)
-                + kappa * theta * math.log(4 * (1 - rho * rho))
+                + kappa * theta * ieee.log(4 * (1 - rho * rho))
             )
             / (sigma * sigma)
             < 0.1
@@ -1048,8 +1049,8 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         sigma2 = sigma * sigma
 
         kt = kappa * t
-        ekt = math.exp(kt)
-        e2kt = math.exp(2 * kt)
+        ekt = ieee.exp(kt)
+        e2kt = ieee.exp(2 * kt)
         rho2 = rho * rho
         zpi = z + 1j
 
@@ -1168,9 +1169,9 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         v0 = model.v0()
         rho = model.rho()
 
-        x = math.log(spot)
-        sx = math.log(strike)
-        dd = x - math.log(ratio)
+        x = ieee.log(spot)
+        sx = ieee.log(strike)
+        dd = x - ieee.log(ratio)
         sigma2 = sigma * sigma
         rsigma = rho * sigma
         t0 = kappa - (rsigma if j == 1 else 0.0)
@@ -1213,18 +1214,18 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                 return (
                     dd
                     - sx
-                    + (math.exp(kmr * term) * kappa * theta - kappa * theta * (kmr * term + 1.0))
+                    + (ieee.exp(kmr * term) * kappa * theta - kappa * theta * (kmr * term + 1.0))
                     / (2 * kmr * kmr)
-                    - v0 * (1.0 - math.exp(kmr * term)) / (2.0 * kmr)
+                    - v0 * (1.0 - ieee.exp(kmr * term)) / (2.0 * kmr)
                 )
             # kappa == rho*sigma — series expansion.
             return dd - sx + 0.25 * kappa * theta * term * term + 0.5 * v0 * term
         return (
             dd
             - sx
-            - (math.exp(-kappa * term) * kappa * theta + kappa * theta * (kappa * term - 1.0))
+            - (ieee.exp(-kappa * term) * kappa * theta + kappa * theta * (kappa * term - 1.0))
             / (2 * kappa * kappa)
-            - v0 * (1.0 - math.exp(-kappa * term)) / (2 * kappa)
+            - v0 * (1.0 - ieee.exp(-kappa * term)) / (2 * kappa)
         )
 
     # --- pricing ---------------------------------------------------------
@@ -1266,7 +1267,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         self._evaluations = 0
 
         if self._cpx_log in (ComplexLogFormula.Gatheral, ComplexLogFormula.BranchCorrection):
-            c_inf = min(0.2, max(0.0001, math.sqrt(1.0 - rho * rho) / sigma)) * (
+            c_inf = min(0.2, max(0.0001, ieee.sqrt(1.0 - rho * rho) / sigma)) * (
                 v0 + kappa * theta * maturity
             )
 
@@ -1277,7 +1278,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                         self.add_on_term,
                         j=j,
                         term=maturity,
-                        log_moneyness=math.log(spot) - math.log(df) - math.log(strike),
+                        log_moneyness=ieee.log(spot) - ieee.log(df) - ieee.log(strike),
                     )
 
                 def g(phi: float) -> float:
@@ -1299,8 +1300,8 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
             raise LibraryException("unknown option type")
 
         # C++ parity: .cpp:803-853 — the control-variate family.
-        c_inf = math.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
-        epsilon = self._andersen_piterbarg_epsilon * math.pi / (math.sqrt(strike * fwd) * dr)
+        c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
+        epsilon = self._andersen_piterbarg_epsilon * math.pi / (ieee.sqrt(strike * fwd) * dr)
 
         def u_m() -> float:
             return Integration.andersen_piterbarg_integration_limit(
@@ -1316,11 +1317,11 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         cv_helper = AP_Helper(maturity, fwd, strike, final_log, self, self._alpha)
         cv_value = cv_helper.control_variate_value()
 
-        v_avg = (1 - math.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta
+        v_avg = (1 - ieee.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta
         # C++ parity: .cpp:832-834 — note the test is on the ENGINE's cpxLog_,
         # not on the resolved `final_log`.
         scaling_factor = (
-            max(0.25, min(1000.0, 0.25 / math.sqrt(0.5 * v_avg * maturity)))
+            max(0.25, min(1000.0, 0.25 / ieee.sqrt(0.5 * v_avg * maturity)))
             if self._cpx_log not in (ComplexLogFormula.OptimalCV, ComplexLogFormula.AsymptoticChF)
             else 1.0
         )

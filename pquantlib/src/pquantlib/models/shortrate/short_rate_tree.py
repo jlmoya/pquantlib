@@ -30,9 +30,9 @@ Two construction modes (matching C++):
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.methods.lattices.tree_lattice_1d import TreeLattice1D
@@ -127,7 +127,7 @@ class ShortRateTree(TreeLattice1D):
         """
         x = self._tree.underlying(i, index)
         r = self._dynamics.short_rate(self._time_grid[i], x) + self._spread
-        return math.exp(-r * self._time_grid.dt(i))
+        return ieee.exp(-r * self._time_grid.dt(i))
 
     # --- numerical fitting machinery (BlackKarasinski-style) -------------
 

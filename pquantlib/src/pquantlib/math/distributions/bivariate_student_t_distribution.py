@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 from typing import Final
 
+from pquantlib.math import ieee
+
 # C++ parity: bivariatestudenttdistribution.cpp:24 — the guard below which
 # f_x collapses to 0 (the |rho| == 1 limit).
 _EPSILON: Final[float] = 1.0e-8
@@ -43,7 +45,7 @@ def _f_x(m: float, h: float, k: float, rho: float) -> float:
     # C++ parity: bivariatestudenttdistribution.cpp:40-47.
     """
     un_cor = 1 - rho * rho
-    sub = math.pow(h - rho * k, 2)
+    sub = ieee.power(h - rho * k, 2)
     denom = sub + un_cor * (m + k * k)
     if denom < _EPSILON:
         return 0.0  # limit case for rho = +/-1.0
@@ -57,7 +59,7 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
     """
     un_cor = 1.0 - rho * rho
 
-    div = 4 * math.sqrt(n * math.pi)
+    div = 4 * ieee.sqrt(n * math.pi)
     x_hk = _f_x(n, h, k, rho)
     x_kh = _f_x(n, k, h, rho)
     div_h = 1 + h * h / n
@@ -69,19 +71,19 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
         # n is even, equation (10).
         # C++ parity: bivariatestudenttdistribution.cpp:62-105.
         # first line of (10)
-        res = _arctan(math.sqrt(un_cor), -rho) / _M_TWOPI
+        res = _arctan(ieee.sqrt(un_cor), -rho) / _M_TWOPI
 
         # second line of (10)
         dg_m = 2 * (1 - x_hk)  # multiplier for dgj
         gj_m = sgn_hk * 2 / math.pi  # multiplier for g_j
         # initializations for j = 1:
-        f_j = math.sqrt(math.pi / div_k)
-        g_j = 1 + gj_m * _arctan(math.sqrt(x_hk), math.sqrt(1 - x_hk))
+        f_j = ieee.sqrt(math.pi / div_k)
+        g_j = 1 + gj_m * _arctan(ieee.sqrt(x_hk), ieee.sqrt(1 - x_hk))
         total = f_j * g_j
         if n >= 4:
             # different formulas for j = 2:
             f_j *= 0.5 / div_k
-            dgj = gj_m * math.sqrt(x_hk * (1 - x_hk))
+            dgj = gj_m * ieee.sqrt(x_hk * (1 - x_hk))
             g_j += dgj
             total += f_j * g_j
             # and then the loop for the rest of the j's:
@@ -96,13 +98,13 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
         dg_m = 2 * (1 - x_kh)
         gj_m = sgn_kh * 2 / math.pi
         # initializations for j = 1:
-        f_j = math.sqrt(math.pi / div_h)
-        g_j = 1 + gj_m * _arctan(math.sqrt(x_kh), math.sqrt(1 - x_kh))
+        f_j = ieee.sqrt(math.pi / div_h)
+        g_j = 1 + gj_m * _arctan(ieee.sqrt(x_kh), ieee.sqrt(1 - x_kh))
         total = f_j * g_j
         if n >= 4:
             # different formulas for j = 2:
             f_j *= 0.5 / div_h
-            dgj = gj_m * math.sqrt(x_kh * (1 - x_kh))
+            dgj = gj_m * ieee.sqrt(x_kh * (1 - x_kh))
             g_j += dgj
             total += f_j * g_j
             # and then the loop for the rest of the j's:
@@ -119,10 +121,10 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
     # first line of (11)
     hk = h * k
     hkcn = hk + rho * n
-    sqrt_expr = math.sqrt(h * h - 2 * rho * hk + k * k + n * un_cor)
+    sqrt_expr = ieee.sqrt(h * h - 2 * rho * hk + k * k + n * un_cor)
     res = (
         _arctan(
-            math.sqrt(float(n)) * (-(h + k) * hkcn - (hk - n) * sqrt_expr),
+            ieee.sqrt(float(n)) * (-(h + k) * hkcn - (hk - n) * sqrt_expr),
             (hk - n) * hkcn - n * (h + k) * sqrt_expr,
         )
         / _M_TWOPI
@@ -132,8 +134,8 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
         # second line of (11)
         mult = (1 - x_hk) / 2
         # initializations for j = 1:
-        f_j = 2 / math.sqrt(math.pi) / div_k
-        dgj = sgn_hk * math.sqrt(x_hk)
+        f_j = 2 / ieee.sqrt(math.pi) / div_k
+        dgj = sgn_hk * ieee.sqrt(x_hk)
         g_j = 1 + dgj
         total = f_j * g_j
         # and then the loop for the rest of the j's:
@@ -147,8 +149,8 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
         # third line of (11)
         mult = (1 - x_kh) / 2
         # initializations for j = 1:
-        f_j = 2 / math.sqrt(math.pi) / div_h
-        dgj = sgn_kh * math.sqrt(x_kh)
+        f_j = 2 / ieee.sqrt(math.pi) / div_h
+        dgj = sgn_kh * ieee.sqrt(x_kh)
         g_j = 1 + dgj
         total = f_j * g_j
         # and then the loop for the rest of the j's:

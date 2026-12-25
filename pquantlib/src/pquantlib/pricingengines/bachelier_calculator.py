@@ -49,6 +49,7 @@ import sys
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -68,7 +69,7 @@ _QL_MAX_REAL: Final[float] = sys.float_info.max
 _QL_MIN_REAL: Final[float] = -sys.float_info.max
 # C++ ``M_SQRT_2 * M_1_SQRTPI`` = (1/sqrt(2)) * (1/sqrt(pi)) = 1/sqrt(2*pi),
 # the standard-normal density at the origin (mathconstants.hpp:86, :98).
-_NORM_PDF_0: Final[float] = 1.0 / math.sqrt(2.0 * math.pi)
+_NORM_PDF_0: Final[float] = 1.0 / ieee.sqrt(2.0 * math.pi)
 
 
 class BachelierCalculator:
@@ -284,8 +285,8 @@ class BachelierCalculator:
             return 0.0
         return (
             -(
-                math.log(self._discount) * self.value()
-                + math.log(self._forward / spot) * spot * self.delta(spot)
+                ieee.log(self._discount) * self.value()
+                + ieee.log(self._forward / spot) * spot * self.delta(spot)
                 + 0.5 * self._variance * self.gamma(spot)
             )
             / maturity
@@ -300,7 +301,7 @@ class BachelierCalculator:
         qassert.require(maturity >= 0.0, "negative maturity not allowed")
         if maturity <= QL_EPSILON or self._std_dev <= QL_EPSILON:
             return 0.0
-        return self._discount * math.sqrt(maturity) * self._n_d
+        return self._discount * ieee.sqrt(maturity) * self._n_d
 
     def rho(self, maturity: float) -> float:
         """C++ parity: cpp:299-310.
@@ -361,7 +362,7 @@ class BachelierCalculator:
         """
         if maturity <= QL_EPSILON or self._std_dev <= QL_EPSILON:
             return 0.0
-        return -self._d * self._n_d * math.sqrt(maturity) / self._std_dev
+        return -self._d * self._n_d * ieee.sqrt(maturity) / self._std_dev
 
     def volga(self, maturity: float) -> float:
         """C++ parity: cpp:361-368 — ``(d^2 / sigma) * vega``."""

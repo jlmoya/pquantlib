@@ -47,7 +47,6 @@ Cross-validated against C++ v1.43 in
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from enum import IntEnum
 
@@ -55,6 +54,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import PlainVanillaPayoff
@@ -65,8 +65,8 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 # ``pow``) inside the transliterated coefficient expressions below. Binding them
 # to module-level names keeps those expressions a character-for-character match
 # for the C++ source.
-_pow = math.pow
-_sqrt = math.sqrt
+_pow = ieee.power
+_sqrt = ieee.sqrt
 
 
 class HestonExpansion(ABC):
@@ -114,7 +114,7 @@ class LPP2HestonExpansion(HestonExpansion):
         # hestonexpansionengine.cpp:106-115. Note the C++ passes ``sigma`` into
         # the ``z*`` helpers as ``delta`` and ``v0`` as ``y``.
         """
-        self._ekt: float = math.exp(kappa * term)
+        self._ekt: float = ieee.exp(kappa * term)
         self._e2kt: float = self._ekt * self._ekt
         self._e3kt: float = self._e2kt * self._ekt
         self._e4kt: float = self._e2kt * self._e2kt
@@ -126,7 +126,7 @@ class LPP2HestonExpansion(HestonExpansion):
 
     def implied_volatility(self, strike: float, forward: float) -> float:
         """# C++ parity: ``LPP2HestonExpansion::impliedVolatility`` (.cpp:121-126)."""
-        x = math.log(strike / forward)
+        x = ieee.log(strike / forward)
         c = self._coeffs
         vol = c[0] + x * (c[1] + (x * c[2]))
         return max(1e-8, vol)
@@ -264,7 +264,7 @@ class LPP3HestonExpansion(HestonExpansion):
         # C++ parity: ``LPP3HestonExpansion::LPP3HestonExpansion``
         # (.cpp:721-731).
         """
-        self._ekt: float = math.exp(kappa * term)
+        self._ekt: float = ieee.exp(kappa * term)
         self._e2kt: float = self._ekt * self._ekt
         self._e3kt: float = self._e2kt * self._ekt
         self._e4kt: float = self._e2kt * self._e2kt
@@ -277,7 +277,7 @@ class LPP3HestonExpansion(HestonExpansion):
 
     def implied_volatility(self, strike: float, forward: float) -> float:
         """# C++ parity: ``LPP3HestonExpansion::impliedVolatility`` (.cpp:733-738)."""
-        x = math.log(strike / forward)
+        x = ieee.log(strike / forward)
         c = self._coeffs
         vol = c[0] + x * (c[1] + x * (c[2] + x * (c[3])))
         return max(1e-8, vol)
@@ -762,7 +762,7 @@ class FordeHestonExpansion(HestonExpansion):
 
     def implied_volatility(self, strike: float, forward: float) -> float:
         """# C++ parity: ``FordeHestonExpansion::impliedVolatility`` (.cpp:216-222)."""
-        x = math.log(strike / forward)
+        x = ieee.log(strike / forward)
         c = self._coeffs
         var = c[0] + x * (c[1] + (x * (c[2] + x * (c[3] + (x * c[4])))))
         var = max(1e-8, var)

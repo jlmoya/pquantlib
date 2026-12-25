@@ -21,11 +21,10 @@ angle case accurate, and no numpy routine has them — this is transcribed.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product, norm2
 from pquantlib.math.matrix import Matrix
 
@@ -113,7 +112,7 @@ class HouseholderReflection:
             eps3 = eps * eps2
             eps4 = eps2 * eps2
             return (a2 - a1 * (eps / 2.0 - eps2 / 8.0 + eps3 / 16.0 - 5 / 128.0 * eps4)) / (
-                a_dot_e * math.sqrt(eps + eps2 / 4.0 - eps3 / 8.0 + 5 / 64.0 * eps4)
+                a_dot_e * ieee.sqrt(eps + eps2 / 4.0 - eps3 / 8.0 + 5 / 64.0 * eps4)
             )
         c = a_arr - na * self._e
         return c / norm2(c)

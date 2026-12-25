@@ -30,6 +30,7 @@ from pquantlib.instruments.asian_option import (
     DiscreteAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.heston_process import HestonProcess
@@ -63,7 +64,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
         self._theta = process.theta
         self._sigma = process.sigma
         self._s0 = process.s0()
-        self._log_s0 = math.log(self._s0.value())
+        self._log_s0 = ieee.log(self._s0.value())
         self._risk_free_rate = process.risk_free_rate()
         self._dividend_yield = process.dividend_yield()
 
@@ -228,7 +229,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
                 args.running_accumulator > 0.0,
                 f"positive running product required: {args.running_accumulator:g} not allowed",
             )
-            running_log = math.log(args.running_accumulator)
+            running_log = ieee.log(args.running_accumulator)
             assert args.past_fixings is not None
             past_fixings = args.past_fixings
         else:
@@ -259,10 +260,10 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
         k_star = past_fixings
 
         # log discount factors for the r-adjusted a factor (eq 16).
-        self._tr_t = -math.log(
+        self._tr_t = -ieee.log(
             self._risk_free_rate.discount(start_time) / self._dividend_yield.discount(start_time)
         )
-        self._t_r_t = -math.log(
+        self._t_r_t = -ieee.log(
             self._risk_free_rate.discount(expiry_time) / self._dividend_yield.discount(expiry_time)
         )
         self._tkr_tk = []
@@ -271,14 +272,14 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
                 self._tkr_tk.append(1.0)
             else:
                 self._tkr_tk.append(
-                    -math.log(
+                    -ieee.log(
                         self._risk_free_rate.discount(fixing_time)
                         / self._dividend_yield.discount(fixing_time)
                     )
                 )
 
         # Adjusted strike for seasoning (eq 6).
-        prefactor = math.exp(running_log / len(fixing_times))
+        prefactor = ieee.exp(running_log / len(fixing_times))
         adjusted_strike = strike / prefactor
 
         term1 = 0.5 * (
@@ -288,7 +289,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
             - adjusted_strike
         )
 
-        log_k = math.log(adjusted_strike)
+        log_k = ieee.log(adjusted_strike)
         term2_raw = 0.0
         for node, weight in zip(_GL_NODES, _GL_WEIGHTS, strict=True):
             term2_raw += weight * self._integrand(

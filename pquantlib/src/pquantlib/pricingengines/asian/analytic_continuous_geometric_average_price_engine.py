@@ -16,8 +16,6 @@ date the engine refuses, as C++ does.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
@@ -26,6 +24,7 @@ from pquantlib.instruments.asian_option import (
     ContinuousAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import PlainVanillaPayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -116,7 +115,7 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
         t_q = divdc.year_fraction(
             process.dividend_yield().reference_date(), exercise
         )
-        dividend_discount = math.exp(-dividend_yield * t_q)
+        dividend_discount = ieee.exp(-dividend_yield * t_q)
 
         spot = process.state_variable().value()
         qassert.require(spot > 0.0, "negative or null underlying")
@@ -125,7 +124,7 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
 
         # variance is divided by 3 (Kemna-Vorst).
         black = BlackCalculator(
-            payoff, forward, math.sqrt(variance / 3.0), risk_free_discount
+            payoff, forward, ieee.sqrt(variance / 3.0), risk_free_discount
         )
 
         results.value = black.value()
@@ -146,7 +145,7 @@ class AnalyticContinuousGeometricAveragePriceAsianEngine(
             args.exercise.last_date(),
         )
         results.vega = (
-            black.vega(t_v) / math.sqrt(3.0)
+            black.vega(t_v) / ieee.sqrt(3.0)
             + black.dividend_rho(t_q) * volatility / 6.0
         )
         try:

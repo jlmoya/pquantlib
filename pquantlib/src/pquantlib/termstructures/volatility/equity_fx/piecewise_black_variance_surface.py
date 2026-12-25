@@ -30,11 +30,11 @@ Time behaviour, in the four regions (``blackVarianceImpl``):
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
@@ -130,7 +130,7 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
                 InterpolatedSmileSection(
                     exercise_date=date,
                     strikes=strikes,
-                    std_devs=[float(v) * math.sqrt(t) for v in black_vols[:, j]],
+                    std_devs=[float(v) * ieee.sqrt(t) for v in black_vols[:, j]],
                     atm_level=None,
                     day_counter=day_counter,
                     reference_date=reference_date,

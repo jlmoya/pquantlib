@@ -49,6 +49,7 @@ import sys
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -91,18 +92,18 @@ class AmericanPayoffAtHit:
         self._discount: float = discount
         self._dividend_discount: float = dividend_discount
         self._variance: float = variance
-        self._std_dev: float = math.sqrt(variance)
+        self._std_dev: float = ieee.sqrt(variance)
 
         option_type = payoff.option_type()
         self._strike: float = payoff.strike()
-        self._log_h_s: float = math.log(self._strike / spot)
+        self._log_h_s: float = ieee.log(self._strike / spot)
 
         if variance >= _QL_EPSILON:
             # C++ also branches on ``discount == 0`` here, but
             # QL_REQUIRE(discount > 0.0) above makes that unreachable.
-            self._mu: float = _div(math.log(dividend_discount / discount), variance) - 0.5
+            self._mu: float = _div(ieee.log(dividend_discount / discount), variance) - 0.5
             self._lambda: float = _sqrt(
-                self._mu * self._mu - _div(2.0 * math.log(discount), variance)
+                self._mu * self._mu - _div(2.0 * ieee.log(discount), variance)
             )
             self._d1: float = _div(self._log_h_s, self._std_dev) + self._lambda * self._std_dev
             self._d2: float = self._d1 - 2.0 * self._lambda * self._std_dev
@@ -114,8 +115,8 @@ class AmericanPayoffAtHit:
         else:
             # C++ comment: "not tested yet". D1_/D2_ are left indeterminate
             # there; NaN is the honest Python analogue (see the module note).
-            self._mu = _div(math.log(dividend_discount / discount), variance) - 0.5
-            self._lambda = _sqrt(self._mu * self._mu - _div(2.0 * math.log(discount), variance))
+            self._mu = _div(ieee.log(dividend_discount / discount), variance) - 0.5
+            self._lambda = _sqrt(self._mu * self._mu - _div(2.0 * ieee.log(discount), variance))
             self._d1 = math.nan
             self._d2 = math.nan
             breached = self._log_h_s > 0

@@ -30,11 +30,10 @@ So the ``choleskydecomposition.cpp`` loops are transcribed here.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.matrix import Matrix
@@ -71,7 +70,7 @@ def cholesky_decomposition(m: Matrix, flexible: bool = False) -> Matrix:
                 qassert.require(flexible or total > 0.0, "input matrix is not positive definite")
                 # To handle positive semi-definite matrices take the square
                 # root of sum if positive, else zero.
-                result[i, i] = math.sqrt(max(total, 0.0))
+                result[i, i] = ieee.sqrt(max(total, 0.0))
             else:
                 # With positive semi-definite matrices it is possible to have
                 # result[i][i] == 0.0; in that case sum happens to be zero too.

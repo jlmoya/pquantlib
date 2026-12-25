@@ -17,7 +17,6 @@ C++ fills value, delta and gamma but **not** theta for this engine.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
@@ -25,6 +24,7 @@ from pquantlib.exercise import Exercise
 from pquantlib.instruments.asian_option import DiscreteAveragingAsianOptionArguments
 from pquantlib.instruments.average_type import AverageType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -131,11 +131,11 @@ class FdBlackScholesAsianEngine(
         # defaults to ``extrapolate = false``, so the range check is live.
         sigma_sqrt_t = self._process.black_volatility().black_vol_at_time(
             maturity, payoff.strike()
-        ) * math.sqrt(maturity)
+        ) * ieee.sqrt(maturity)
         r = sigma_sqrt_t * norm_inv_eps
 
-        x_min = min(math.log(avg) - 0.25 * r, math.log(spot) - 1.5 * r)
-        x_max = max(math.log(avg) + 0.25 * r, math.log(spot) + 1.5 * r)
+        x_min = min(ieee.log(avg) - 0.25 * r, ieee.log(spot) - 1.5 * r)
+        x_max = max(ieee.log(avg) + 0.25 * r, ieee.log(spot) + 1.5 * r)
 
         average_mesher = FdmBlackScholesMesher(
             self._a_grid, self._process, maturity, payoff.strike(), x_min, x_max

@@ -10,10 +10,9 @@ in ``[-1, 1]``.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.experimental.math.copula_sample import VectorSample
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.random_number_generator import (
     RandomNumberGenerator,
 )
@@ -41,5 +40,5 @@ class FarlieGumbelMorgensternCopulaRng:
         b = (1.0 - theta * (2.0 * u1 - 1.0)) ** 2.0 + 4.0 * theta * v2.value * (
             2.0 * u1 - 1.0
         )
-        u2 = (2.0 * v2.value) / (math.sqrt(b) - a)
+        u2 = (2.0 * v2.value) / (ieee.sqrt(b) - a)
         return VectorSample([u1, u2], v1.weight * v2.weight)

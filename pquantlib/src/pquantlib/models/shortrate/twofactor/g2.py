@@ -51,6 +51,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -106,8 +107,8 @@ class _FittingParameter:
         forward = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        temp1 = self._sigma * (1.0 - math.exp(-self._a * t)) / self._a
-        temp2 = self._eta * (1.0 - math.exp(-self._b * t)) / self._b
+        temp1 = self._sigma * (1.0 - ieee.exp(-self._a * t)) / self._a
+        temp2 = self._eta * (1.0 - ieee.exp(-self._b * t)) / self._b
         return 0.5 * temp1 * temp1 + 0.5 * temp2 * temp2 + self._rho * temp1 * temp2 + forward
 
 
@@ -194,27 +195,27 @@ class _SwaptionPricingFunction:
         self._rate: float = fixed_rate
         self._size: int = len(pay_times)
 
-        self._sigma_x: float = sigma * math.sqrt(
-            0.5 * (1.0 - math.exp(-2.0 * a * start)) / a
+        self._sigma_x: float = sigma * ieee.sqrt(
+            0.5 * (1.0 - ieee.exp(-2.0 * a * start)) / a
         )
-        self._sigma_y: float = eta * math.sqrt(
-            0.5 * (1.0 - math.exp(-2.0 * b * start)) / b
+        self._sigma_y: float = eta * ieee.sqrt(
+            0.5 * (1.0 - ieee.exp(-2.0 * b * start)) / b
         )
         self._rho_xy: float = (
-            rho * eta * sigma * (1.0 - math.exp(-(a + b) * start))
+            rho * eta * sigma * (1.0 - ieee.exp(-(a + b) * start))
         ) / ((a + b) * self._sigma_x * self._sigma_y)
 
         temp = sigma * sigma / (a * a)
         self._mu_x: float = -(
-            (temp + rho * sigma * eta / (a * b)) * (1.0 - math.exp(-a * start))
-            - 0.5 * temp * (1.0 - math.exp(-2.0 * a * start))
-            - rho * sigma * eta / (b * (a + b)) * (1.0 - math.exp(-(b + a) * start))
+            (temp + rho * sigma * eta / (a * b)) * (1.0 - ieee.exp(-a * start))
+            - 0.5 * temp * (1.0 - ieee.exp(-2.0 * a * start))
+            - rho * sigma * eta / (b * (a + b)) * (1.0 - ieee.exp(-(b + a) * start))
         )
         temp = eta * eta / (b * b)
         self._mu_y: float = -(
-            (temp + rho * sigma * eta / (a * b)) * (1.0 - math.exp(-b * start))
-            - 0.5 * temp * (1.0 - math.exp(-2.0 * b * start))
-            - rho * sigma * eta / (a * (a + b)) * (1.0 - math.exp(-(b + a) * start))
+            (temp + rho * sigma * eta / (a * b)) * (1.0 - ieee.exp(-b * start))
+            - 0.5 * temp * (1.0 - ieee.exp(-2.0 * b * start))
+            - rho * sigma * eta / (a * (a + b)) * (1.0 - ieee.exp(-(b + a) * start))
         )
 
         # Precompute A, Ba, Bb arrays.
@@ -240,7 +241,7 @@ class _SwaptionPricingFunction:
         # 1 - sum(lambda_i * exp(-Bb_i * y)) = 0 for y_bar via Brent,
         # then computes the analytical option-value contribution.
         temp = (x - self._mu_x) / self._sigma_x
-        txy = math.sqrt(1.0 - self._rho_xy * self._rho_xy)
+        txy = ieee.sqrt(1.0 - self._rho_xy * self._rho_xy)
 
         lam = np.empty(self._size, dtype=np.float64)
         for i in range(self._size):
@@ -250,7 +251,7 @@ class _SwaptionPricingFunction:
                 else self._pay_times[i] - self._pay_times[i - 1]
             )
             c = 1.0 + self._rate * tau if i == self._size - 1 else self._rate * tau
-            lam[i] = c * self._A[i] * math.exp(-self._Ba[i] * x)
+            lam[i] = c * self._A[i] * ieee.exp(-self._Ba[i] * x)
 
         # Inner Brent on f(y) = 1 - sum(lam[i] * exp(-Bb[i] * y)).
         bb = self._Bb
@@ -258,7 +259,7 @@ class _SwaptionPricingFunction:
         def f(y: float) -> float:
             value = 1.0
             for i in range(self._size):
-                value -= float(lam[i]) * math.exp(-float(bb[i]) * y)
+                value -= float(lam[i]) * ieee.exp(-float(bb[i]) * y)
             return value
 
         s1d = Brent()
@@ -272,7 +273,7 @@ class _SwaptionPricingFunction:
         value = _PHI(-self._w * h1)
 
         for i in range(self._size):
-            h2 = h1 + self._Bb[i] * self._sigma_y * math.sqrt(
+            h2 = h1 + self._Bb[i] * self._sigma_y * ieee.sqrt(
                 1.0 - self._rho_xy * self._rho_xy
             )
             kappa = -self._Bb[i] * (
@@ -280,9 +281,9 @@ class _SwaptionPricingFunction:
                 - 0.5 * txy * txy * self._sigma_y * self._sigma_y * self._Bb[i]
                 + self._rho_xy * self._sigma_y * (x - self._mu_x) / self._sigma_x
             )
-            value -= float(lam[i]) * math.exp(kappa) * _PHI(-self._w * h2)
+            value -= float(lam[i]) * ieee.exp(kappa) * _PHI(-self._w * h2)
 
-        return math.exp(-0.5 * temp * temp) * value / (self._sigma_x * math.sqrt(2.0 * math.pi))
+        return ieee.exp(-0.5 * temp * temp) * value / (self._sigma_x * ieee.sqrt(2.0 * math.pi))
 
 
 class G2(TwoFactorModel, TermStructureConsistentModel):
@@ -370,19 +371,19 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
         sigma = self.sigma()
         eta = self.eta()
         rho = self.rho()
-        temp = 1.0 - math.exp(-(a + b) * t)
-        temp1 = 1.0 - math.exp(-a * (s - t))
-        temp2 = 1.0 - math.exp(-b * (s - t))
+        temp = 1.0 - ieee.exp(-(a + b) * t)
+        temp1 = 1.0 - ieee.exp(-a * (s - t))
+        temp2 = 1.0 - ieee.exp(-b * (s - t))
         a3 = a * a * a
         b3 = b * b * b
         sigma2 = sigma * sigma
         eta2 = eta * eta
         value = (
-            0.5 * sigma2 * temp1 * temp1 * (1.0 - math.exp(-2.0 * a * t)) / a3
-            + 0.5 * eta2 * temp2 * temp2 * (1.0 - math.exp(-2.0 * b * t)) / b3
+            0.5 * sigma2 * temp1 * temp1 * (1.0 - ieee.exp(-2.0 * a * t)) / a3
+            + 0.5 * eta2 * temp2 * temp2 * (1.0 - ieee.exp(-2.0 * b * t)) / b3
             + 2.0 * rho * sigma * eta / (a * b * (a + b)) * temp1 * temp2 * temp
         )
-        return math.sqrt(value)
+        return ieee.sqrt(value)
 
     def V(self, t: float) -> float:  # noqa: N802 — math symbol from C++ source
         """Integrated variance helper for the analytical ``A(t,T)``.
@@ -394,8 +395,8 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
         sigma = self.sigma()
         eta = self.eta()
         rho = self.rho()
-        expat = math.exp(-a * t)
-        expbt = math.exp(-b * t)
+        expat = ieee.exp(-a * t)
+        expbt = ieee.exp(-b * t)
         cx = sigma / a
         cy = eta / b
         value_x = cx * cx * (t + (2.0 * expat - 0.5 * expat * expat - 1.5) / a)
@@ -419,7 +420,7 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
         return (
             self.term_structure.discount(T)
             / self.term_structure.discount(t)
-            * math.exp(0.5 * (self.V(T - t) - self.V(T) + self.V(t)))
+            * ieee.exp(0.5 * (self.V(T - t) - self.V(T) + self.V(t)))
         )
 
     def B(self, x: float, t: float) -> float:  # noqa: N802 — math symbol
@@ -427,7 +428,7 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
 
         # C++ parity: ``G2::B`` in g2.cpp:107-109.
         """
-        return (1.0 - math.exp(-x * t)) / x
+        return (1.0 - ieee.exp(-x * t)) / x
 
     # --- TwoFactorModel.dynamics override -------------------------------
 
@@ -466,7 +467,7 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
             yv = float(y)
         a = self.a()
         b = self.b()
-        return self.A(now, maturity) * math.exp(
+        return self.A(now, maturity) * ieee.exp(
             -self.B(a, maturity - now) * xv - self.B(b, maturity - now) * yv
         )
 

@@ -21,14 +21,13 @@ Inputs:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.cds_option import (
     CdsOptionArguments,
     CdsOptionResults,
 )
 from pquantlib.instruments.credit_default_swap import ProtectionSide
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -92,7 +91,7 @@ class BlackCdsOptionEngine(
         results.risky_annuity = risky_annuity
 
         time_to_exercise = ts_dc.year_fraction(settlement, exercise_date)
-        std_dev = self._volatility.value() * math.sqrt(time_to_exercise)
+        std_dev = self._volatility.value() * ieee.sqrt(time_to_exercise)
 
         call_put = (
             OptionType.Call if args.side == ProtectionSide.Buyer

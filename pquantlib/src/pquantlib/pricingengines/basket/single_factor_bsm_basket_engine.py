@@ -34,7 +34,6 @@ to scipy and happens to land on the same root".
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from enum import IntEnum
 
@@ -46,7 +45,7 @@ from pquantlib.instruments.basket_option import (
     AverageBasketPayoff,
     BasketOptionResults,
 )
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -128,7 +127,7 @@ class SumExponentialsRootSolver:
         self._f_ctr += 1
         s = 0.0
         for i in range(self._a.shape[0]):
-            s += float(self._a[i]) * math.exp(float(self._sig[i]) * x)
+            s += float(self._a[i]) * ieee.exp(float(self._sig[i]) * x)
         return s - self._k
 
     def derivative(self, x: float) -> float:
@@ -140,7 +139,7 @@ class SumExponentialsRootSolver:
         s = 0.0
         for i in range(self._a.shape[0]):
             sig_i = float(self._sig[i])
-            s += float(self._a[i]) * sig_i * math.exp(sig_i * x)
+            s += float(self._a[i]) * sig_i * ieee.exp(sig_i * x)
         return s
 
     def second_derivative(self, x: float) -> float:
@@ -153,7 +152,7 @@ class SumExponentialsRootSolver:
         s = 0.0
         for i in range(self._a.shape[0]):
             sig_i = float(self._sig[i])
-            s += float(self._a[i]) * sig_i * sig_i * math.exp(sig_i * x)
+            s += float(self._a[i]) * sig_i * sig_i * ieee.exp(sig_i * x)
         return s
 
     # --- evaluation counters ------------------------------------------------

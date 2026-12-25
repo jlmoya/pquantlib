@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, final
 import numpy as np
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.operators.fdm_square_root_fwd_op import (
     TransformationType,
@@ -42,7 +43,7 @@ if TYPE_CHECKING:
 
 _TWO_PI: float = 2.0 * math.pi
 #: ``M_1_SQRTPI * M_SQRT1_2`` in C++'s mathconstants.hpp = 1/sqrt(2 pi).
-_ONE_OVER_SQRT_TWO_PI: float = 1.0 / math.sqrt(_TWO_PI)
+_ONE_OVER_SQRT_TWO_PI: float = 1.0 / ieee.sqrt(_TWO_PI)
 
 
 class FdmHestonGreensFctAlgorithm(IntEnum):
@@ -89,7 +90,7 @@ class FdmHestonGreensFct:
         s0 = p.s0().value()
         v0 = p.v0
         l0 = self._l0
-        x0 = math.log(s0) + (r - q - 0.5 * v0 * l0 * l0) * t
+        x0 = ieee.log(s0) + (r - q - 0.5 * v0 * l0 * l0) * t
 
         rho = p.rho
         theta = p.theta
@@ -99,27 +100,27 @@ class FdmHestonGreensFct:
         layout = self._mesher.layout()
         out = np.zeros(layout.size(), dtype=np.float64)
 
-        sd_x = l0 * math.sqrt(v0 * t)
+        sd_x = l0 * ieee.sqrt(v0 * t)
         sqrt_rnd = SquareRootProcessRNDCalculator(v0, kappa, theta, sigma)
-        sd_v = sigma * math.sqrt(v0 * t)
+        sd_v = sigma * ieee.sqrt(v0 * t)
         z0 = v0 + kappa * (theta - v0) * t
         power_exponent = 1.0 - 2.0 * kappa * theta / (sigma * sigma)
 
         for it in layout.iter():
             x = self._mesher.location(it, 0)
             v_raw = self._mesher.location(it, 1)
-            v = math.exp(v_raw) if self._trafo_type == TransformationType.Log else v_raw
+            v = ieee.exp(v_raw) if self._trafo_type == TransformationType.Log else v_raw
 
             if algorithm == FdmHestonGreensFctAlgorithm.ZeroCorrelation:
-                p_x = _ONE_OVER_SQRT_TWO_PI / sd_x * math.exp(-0.5 * ((x - x0) / sd_x) ** 2)
+                p_x = _ONE_OVER_SQRT_TWO_PI / sd_x * ieee.exp(-0.5 * ((x - x0) / sd_x) ** 2)
                 ret = sqrt_rnd.pdf(v, t) * p_x
             elif algorithm == FdmHestonGreensFctAlgorithm.SemiAnalytical:
                 ret = p.pdf(x, v, t, 1e-4)
             elif algorithm == FdmHestonGreensFctAlgorithm.Gaussian:
                 ret = (
                     1.0
-                    / (_TWO_PI * sd_x * sd_v * math.sqrt(1.0 - rho * rho))
-                    * math.exp(
+                    / (_TWO_PI * sd_x * sd_v * ieee.sqrt(1.0 - rho * rho))
+                    * ieee.exp(
                         -(
                             ((x - x0) / sd_x) ** 2
                             + ((v - z0) / sd_v) ** 2
@@ -134,7 +135,7 @@ class FdmHestonGreensFct:
             if self._trafo_type == TransformationType.Log:
                 ret *= v
             elif self._trafo_type == TransformationType.Power:
-                ret *= math.pow(v, power_exponent)
+                ret *= ieee.power(v, power_exponent)
             elif self._trafo_type != TransformationType.Plain:
                 raise LibraryException("unknown transformation type")
 

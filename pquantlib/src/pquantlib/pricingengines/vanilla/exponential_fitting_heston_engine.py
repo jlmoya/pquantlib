@@ -53,6 +53,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -314,7 +315,7 @@ class ExponentialFittingHestonEngine(GenericEngine[OptionArguments, OneAssetOpti
         # C++ parity: .cpp:270 — written as three logs, NOT as log(fwd/strike);
         # the two differ in the last bits and the moneyness lookup is a
         # nearest-neighbour search, so a tie could fall the other way.
-        freq = math.log(spot) - math.log(rd / dd) - math.log(strike)
+        freq = ieee.log(spot) - ieee.log(rd / dd) - ieee.log(strike)
 
         fwd = spot * dd / rd
 
@@ -339,12 +340,12 @@ class ExponentialFittingHestonEngine(GenericEngine[OptionArguments, OneAssetOpti
 
         helper = AP_Helper(t, fwd, strike, analytic_cv, self._analytic_engine, self._alpha)
 
-        v_avg = (1 - math.exp(-kappa * t)) * (v0 - theta) / (kappa * t) + theta
+        v_avg = (1 - ieee.exp(-kappa * t)) * (v0 - theta) / (kappa * t) + theta
 
         # C++ parity: .cpp:293-298 — the test is on the RESOLVED analyticCV.
         if self._scaling is None or self._scaling == _NULL_REAL:
             scaling_factor = (
-                max(0.25, min(1000.0, 0.25 / math.sqrt(0.5 * v_avg * t)))
+                max(0.25, min(1000.0, 0.25 / ieee.sqrt(0.5 * v_avg * t)))
                 if analytic_cv != ComplexLogFormula.AsymptoticChF
                 else 1.0
             )

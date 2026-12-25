@@ -14,9 +14,9 @@ with mean-reversion speed ``a``, long-run mean ``b``, volatility
 
 from __future__ import annotations
 
-import math
 from typing import final
 
+from pquantlib.math import ieee
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process_1d import (
     StochasticProcess1D,
@@ -76,7 +76,7 @@ class SquareRootProcess(StochasticProcess1D):
 
     def diffusion_1d(self, t: float, x: float) -> float:
         # C++ parity: squarerootprocess.cpp:40-42 — volatility_ * sqrt(x).
-        return self._volatility * math.sqrt(x)
+        return self._volatility * ieee.sqrt(x)
 
     def a(self) -> float:
         # C++ parity: squarerootprocess.hpp:55 — speed_.

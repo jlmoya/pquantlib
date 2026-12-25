@@ -19,7 +19,6 @@ call price.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -32,6 +31,7 @@ from pquantlib.instruments.callable_bond import (
     CallableBondResults,
 )
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
@@ -196,7 +196,7 @@ class BlackCallableFixedRateBondEngine(
             opt_type,
             cash_strike,
             fwd_cash_price,
-            price_vol * math.sqrt(exercise_time),
+            price_vol * ieee.sqrt(exercise_time),
         )
 
         if opt_type == OptionType.Call:

@@ -24,7 +24,6 @@ normal) is selected via a ``VolatilityType`` argument on
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -34,6 +33,7 @@ from pquantlib.instruments.cap_floor import (
     CapFloorResults,
     CapFloorType,
 )
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
@@ -191,13 +191,13 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
             fixing_date = args.fixing_dates[i]
             sqrt_time = 0.0
             if fixing_date > today:
-                sqrt_time = math.sqrt(self._vol.time_from_reference(fixing_date))
+                sqrt_time = ieee.sqrt(self._vol.time_from_reference(fixing_date))
 
             # Cap leg.
             if cap_type in (CapFloorType.Cap, CapFloorType.Collar):
                 strike = args.cap_rates[i]
                 if sqrt_time > 0.0:
-                    std_devs[i] = math.sqrt(self._vol.black_variance(fixing_date, strike))
+                    std_devs[i] = ieee.sqrt(self._vol.black_variance(fixing_date, strike))
                     if self._volatility_type == VolatilityType.ShiftedLognormal:
                         vegas[i] = (
                             black_formula_std_dev_derivative(
@@ -244,7 +244,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                 floorlet_vega = 0.0
                 floorlet_delta = 0.0
                 if sqrt_time > 0.0:
-                    std_devs[i] = math.sqrt(self._vol.black_variance(fixing_date, strike))
+                    std_devs[i] = ieee.sqrt(self._vol.black_variance(fixing_date, strike))
                     if self._volatility_type == VolatilityType.ShiftedLognormal:
                         floorlet_vega = (
                             black_formula_std_dev_derivative(

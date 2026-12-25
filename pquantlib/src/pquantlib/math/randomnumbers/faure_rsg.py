@@ -22,12 +22,12 @@ Two C++ properties are easy to "fix" by accident and are kept exactly:
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 
 #: ``std::numeric_limits<long int>::max()`` on the LP64 reference build.
@@ -51,7 +51,7 @@ def _prime(absolute_index: int) -> int:
         m = primes[-1]
         while True:
             m += 2
-            limit = int(math.sqrt(m))
+            limit = int(ieee.sqrt(m))
             if all(m % p for p in primes if p <= limit):
                 break
         primes.append(m)
@@ -93,7 +93,7 @@ class FaureRsg:
             k += 1
         self._base: int = base
 
-        mbit = int(math.log(float(_LONG_MAX)) / math.log(float(base)))
+        mbit = int(ieee.log(float(_LONG_MAX)) / ieee.log(float(base)))
         self._mbit: int = mbit
         self._gray: list[list[int]] = [[0] * (mbit + 1) for _ in range(dimensionality)]
         self._bary: list[int] = [0] * (mbit + 1)

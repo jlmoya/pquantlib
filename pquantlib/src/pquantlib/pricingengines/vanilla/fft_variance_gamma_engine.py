@@ -14,12 +14,12 @@ log-spot characteristic function is the Variance-Gamma one::
 from __future__ import annotations
 
 import cmath
-import math
 from typing import final
 
 from pquantlib.experimental.variancegamma.variance_gamma_process import (
     VarianceGammaProcess,
 )
+from pquantlib.math import ieee
 from pquantlib.pricingengines.vanilla.fft_engine import FFTEngine
 from pquantlib.time.date import Date
 
@@ -82,12 +82,12 @@ class FFTVarianceGammaEngine(FFTEngine):
         s = self._process.x0()
         i1 = 1j
         omega = (
-            math.log(
+            ieee.log(
                 1.0 - self._theta * self._nu - self._sigma * self._sigma * self._nu / 2.0
             )
             / self._nu
         )
-        phi = cmath.exp(i1 * u * (math.log(s) + omega * self._t)) * (
+        phi = cmath.exp(i1 * u * (ieee.log(s) + omega * self._t)) * (
             self._dividend_discount / self._risk_free_discount
         ) ** (i1 * u)
         phi = phi * (

@@ -17,10 +17,10 @@ callers see.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_cir_op import FdmCIROp
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
@@ -84,21 +84,21 @@ class FdmCIRSolver(LazyObject):
 
     def value_at(self, s: float, r: float) -> float:
         """# C++ parity: ``FdmCIRSolver::valueAt`` — ``interpolateAt(log s, r)``."""
-        return self._inner().interpolate_at(math.log(s), r)
+        return self._inner().interpolate_at(ieee.log(s), r)
 
     def delta_at(self, s: float, r: float) -> float:
         """# C++ parity: ``FdmCIRSolver::deltaAt``."""
-        return self._inner().derivative_x(math.log(s), r) / s
+        return self._inner().derivative_x(ieee.log(s), r) / s
 
     def gamma_at(self, s: float, r: float) -> float:
         """# C++ parity: ``FdmCIRSolver::gammaAt``."""
         solver = self._inner()
-        x = math.log(s)
+        x = ieee.log(s)
         return (solver.derivative_xx(x, r) - solver.derivative_x(x, r)) / (s * s)
 
     def theta_at(self, s: float, r: float) -> float:
         """# C++ parity: ``FdmCIRSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(s), r)
+        return self._inner().theta_at(ieee.log(s), r)
 
 
 __all__ = ["FdmCIRSolver"]

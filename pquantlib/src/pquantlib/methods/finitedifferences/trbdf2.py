@@ -36,12 +36,12 @@ likewise shared, exactly as in C++ (it holds ``shared_ptr``\\ s).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Protocol, Self, runtime_checkable
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 
 
@@ -155,7 +155,7 @@ class TRBDF2[Op: TrBdf2Operator]:
         self._i: Op = op.identity(op.size())
         self._dt: float = 0.0
         self._bcs: tuple[TrBdf2BoundaryCondition[Op], ...] = tuple(bcs)
-        self._alpha: float = 2.0 - math.sqrt(2.0)
+        self._alpha: float = 2.0 - ieee.sqrt(2.0)
         # C++ leaves the four cached parts default-constructed (size-0
         # operators) until setStep is called. Seeding them with a zero-length
         # step instead keeps them independent objects, so a boundary condition

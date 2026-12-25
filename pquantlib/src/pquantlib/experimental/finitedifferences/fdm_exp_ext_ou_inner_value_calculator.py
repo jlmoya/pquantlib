@@ -18,9 +18,9 @@ The Python port mirrors this exactly.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -61,7 +61,7 @@ class FdmExpExtOUInnerValueCalculator:
         """
         u = self._mesher.location(iter_, self._direction)
         f = self._seasonal_shape(t)
-        return self._payoff(math.exp(f + u))
+        return self._payoff(ieee.exp(f + u))
 
     def avg_inner_value(self, iter_: FdmLinearOpIterator, t: float) -> float:
         """Same as ``inner_value`` — the average is degenerate at a single node.
@@ -82,7 +82,7 @@ class FdmExpExtOUInnerValueCalculator:
         """
         if self._shape is None:
             return 0.0
-        target_t = t - math.sqrt(QL_EPSILON)
+        target_t = t - ieee.sqrt(QL_EPSILON)
         # Find the first entry whose time >= target_t (lower_bound).
         # Match C++: lower_bound(begin, end, (t - eps, 0.0)) — compares
         # by `time` since pair-of-(time, value) is lex.

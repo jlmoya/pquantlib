@@ -53,7 +53,6 @@ overrides neither ``controlPathPricer`` nor ``controlPricingEngine``
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Final
 
@@ -61,6 +60,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.barrier_option import BarrierOptionArguments, BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_sequence_generator import (
     RandomSequenceGenerator,
@@ -152,11 +152,11 @@ class BarrierPathPricer(PathPricer[Path]):
                 # terminal or initial vol?
                 vol = self._diff_process.diffusion_1d(time_grid[i], asset_price)
                 dt = time_grid.dt(i)
-                x = math.log(new_asset_price / asset_price)
+                x = ieee.log(new_asset_price / asset_price)
                 y = 0.5 * (
-                    x - math.sqrt(x * x - 2 * vol * vol * dt * math.log(float(u[i])))
+                    x - ieee.sqrt(x * x - 2 * vol * vol * dt * ieee.log(float(u[i])))
                 )
-                y = asset_price * math.exp(y)
+                y = asset_price * ieee.exp(y)
                 if y <= self._barrier:
                     is_option_active = True
                     if knock_node is None:
@@ -168,14 +168,14 @@ class BarrierPathPricer(PathPricer[Path]):
                 new_asset_price = path[i + 1]
                 vol = self._diff_process.diffusion_1d(time_grid[i], asset_price)
                 dt = time_grid.dt(i)
-                x = math.log(new_asset_price / asset_price)
+                x = ieee.log(new_asset_price / asset_price)
                 y = 0.5 * (
                     x
-                    + math.sqrt(
-                        x * x - 2 * vol * vol * dt * math.log(1 - float(u[i]))
+                    + ieee.sqrt(
+                        x * x - 2 * vol * vol * dt * ieee.log(1 - float(u[i]))
                     )
                 )
-                y = asset_price * math.exp(y)
+                y = asset_price * ieee.exp(y)
                 if y >= self._barrier:
                     is_option_active = True
                     if knock_node is None:
@@ -187,11 +187,11 @@ class BarrierPathPricer(PathPricer[Path]):
                 new_asset_price = path[i + 1]
                 vol = self._diff_process.diffusion_1d(time_grid[i], asset_price)
                 dt = time_grid.dt(i)
-                x = math.log(new_asset_price / asset_price)
+                x = ieee.log(new_asset_price / asset_price)
                 y = 0.5 * (
-                    x - math.sqrt(x * x - 2 * vol * vol * dt * math.log(float(u[i])))
+                    x - ieee.sqrt(x * x - 2 * vol * vol * dt * ieee.log(float(u[i])))
                 )
-                y = asset_price * math.exp(y)
+                y = asset_price * ieee.exp(y)
                 if y <= self._barrier:
                     is_option_active = False
                     if knock_node is None:
@@ -203,14 +203,14 @@ class BarrierPathPricer(PathPricer[Path]):
                 new_asset_price = path[i + 1]
                 vol = self._diff_process.diffusion_1d(time_grid[i], asset_price)
                 dt = time_grid.dt(i)
-                x = math.log(new_asset_price / asset_price)
+                x = ieee.log(new_asset_price / asset_price)
                 y = 0.5 * (
                     x
-                    + math.sqrt(
-                        x * x - 2 * vol * vol * dt * math.log(1 - float(u[i]))
+                    + ieee.sqrt(
+                        x * x - 2 * vol * vol * dt * ieee.log(1 - float(u[i]))
                     )
                 )
-                y = asset_price * math.exp(y)
+                y = asset_price * ieee.exp(y)
                 if y >= self._barrier:
                     is_option_active = False
                     if knock_node is None:

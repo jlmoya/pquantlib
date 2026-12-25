@@ -14,7 +14,6 @@ of the nearest one.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -128,7 +127,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
         for quote in (*(self._std_devs or ()), self._atm_level):
             quote.register_with(self)
         # as in C++ it stays that of the first evaluation date
-        self._sqrt_time: float = math.sqrt(self.exercise_time())
+        self._sqrt_time: float = ieee.sqrt(self.exercise_time())
         self._flat_strike_extrapolation: bool = flat_strike_extrapolation
         self._factory: InterpolatorFactory = interpolator if interpolator is not None else _default_interpolator
         self._interp: Any = self._factory(ks, self._vols)

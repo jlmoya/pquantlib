@@ -15,12 +15,12 @@ orthonormal frame aligned with the cylinder centre + target via
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.matrixutilities.basis_incomplete_ordered import (
     BasisIncompleteOrdered,
 )
@@ -86,7 +86,7 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
 
         if success:
             solution[0] = volminus
-            solution[1] = math.sqrt(residual)
+            solution[1] = ieee.sqrt(residual)
             return success, 0.0, 0.0
 
         prioritize_caplet = caplet_swaption_priority < 0.5
@@ -94,13 +94,13 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
         if cap_success and prioritize_caplet:
             solution[0] = volminus
             solution[1] = 0  # residual negative or we'd have totally succeeded
-            swaption_error = math.sqrt(this_swap_variance) - volminus
+            swaption_error = ieee.sqrt(this_swap_variance) - volminus
             return success, swaption_error, 0.0
 
         if cap_success and not prioritize_caplet:
-            solution[0] = math.sqrt(this_swap_variance)
+            solution[0] = ieee.sqrt(this_swap_variance)
             solution[1] = 0.0
-            caplet_error = math.sqrt(q(solution[0]) + caplet_variance) - math.sqrt(
+            caplet_error = ieee.sqrt(q(solution[0]) + caplet_variance) - ieee.sqrt(
                 caplet_variance
             )
             return success, 0.0, caplet_error
@@ -108,8 +108,8 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
         # caplets have failed
         if swap_success:
             solution[0] = volminus
-            solution[1] = math.sqrt(residual)
-            caplet_error = math.sqrt(q(solution[0]) + caplet_variance) - math.sqrt(
+            solution[1] = ieee.sqrt(residual)
+            caplet_error = ieee.sqrt(q(solution[0]) + caplet_variance) - ieee.sqrt(
                 caplet_variance
             )
             return success, 0.0, caplet_error
@@ -118,11 +118,11 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
         if prioritize_caplet:
             solution[0] = volminus
             solution[1] = 0
-            swaption_error = math.sqrt(this_swap_variance) - volminus
+            swaption_error = ieee.sqrt(this_swap_variance) - volminus
             return success, swaption_error, 0.0
-        solution[0] = math.sqrt(this_swap_variance)
+        solution[0] = ieee.sqrt(this_swap_variance)
         solution[1] = 0.0
-        caplet_error = math.sqrt(q(solution[0]) + caplet_variance) - math.sqrt(
+        caplet_error = ieee.sqrt(q(solution[0]) + caplet_variance) - ieee.sqrt(
             caplet_variance
         )
         return success, 0.0, caplet_error
@@ -157,8 +157,8 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
     s2 = caplet_variance / theta - const_quadratic_term
 
     # if s2 < 0 there are no solutions so take the best we can
-    s = math.sqrt(s2) if s2 > 0 else 0.0
-    r = math.sqrt(this_swap_variance)
+    s = ieee.sqrt(s2) if s2 > 0 else 0.0
+    r = ieee.sqrt(this_swap_variance)
 
     basis = BasisIncompleteOrdered(caplet_number + 1)
     basis.add_vector(cylinder_centre)
@@ -316,7 +316,7 @@ class CTSMMCapletMaxHomogeneityCalibration(CTSMMCapletCalibration):
         new_vols: list[list[float]] = []
         these_new_vols = [0.0] * number_of_rates
         first_rate_vols = [0.0] * number_of_rates
-        first_rate_vols[0] = math.sqrt(displaced_swap_variances[0].variances()[0])
+        first_rate_vols[0] = ieee.sqrt(displaced_swap_variances[0].variances()[0])
         second_rate_vols = [0.0] * number_of_rates
         correlations = [0.0] * number_of_rates
         new_vols.append(list(first_rate_vols))
@@ -328,7 +328,7 @@ class CTSMMCapletMaxHomogeneityCalibration(CTSMMCapletCalibration):
             # calibrate caplet on forward rate i by modifying swap rate i+1's vol
             var = displaced_swap_variances[i + 1].variances()
             for j in range(i + 2):
-                second_rate_vols[j] = math.sqrt(var[j])
+                second_rate_vols[j] = ieee.sqrt(var[j])
 
             for k in range(i + 1):
                 correlation = 0.0

@@ -47,6 +47,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -55,8 +56,8 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 # The cumulant closed forms below are transliterated token-for-token from the
 # Mathematica-generated C++; binding ``pow``/``exp`` to short module-level names
 # keeps them readable as the same arithmetic.
-_pow = math.pow
-exp = math.exp
+_pow = ieee.power
+exp = ieee.exp
 
 
 class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
@@ -324,7 +325,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
 
         cum1 = self.c1(maturity)
         # C++ parity: .cpp:69-72 — the commented-out 4th-order term is NOT used.
-        w = math.sqrt(abs(self.c2(maturity)))
+        w = ieee.sqrt(abs(self.c2(maturity)))
 
         k = payoff.strike()
         spot = process.s0().value()
@@ -333,7 +334,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         df = process.risk_free_rate().discount(maturity_date)
         qf = process.dividend_yield().discount(maturity_date)
         fwd = spot * qf / df
-        x = math.log(fwd / k)
+        x = ieee.log(fwd / k)
 
         a = x + cum1 - self._l * w
         b = x + cum1 + self._l * w
@@ -352,14 +353,14 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
             return
 
         d = 1.0 / (b - a)
-        exp_a = math.exp(a)
+        exp_a = ieee.exp(a)
         s = self.ch_f(0.0, maturity).real * (exp_a - 1 - a) * d
 
         for n in range(1, self._n):
             r = n * math.pi * d
             u_n = 2.0 * d * (
-                1.0 / (1.0 + r * r) * (exp_a + r * math.sin(r * a) - math.cos(r * a))
-                - 1.0 / r * math.sin(r * a)
+                1.0 / (1.0 + r * r) * (exp_a + r * ieee.sin(r * a) - ieee.cos(r * a))
+                - 1.0 / r * ieee.sin(r * a)
             )
             s += u_n * (self.ch_f(r, maturity) * cmath.exp(complex(0, r * (x - a)))).real
 

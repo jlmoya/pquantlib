@@ -55,7 +55,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.instruments.vanilla_option import VanillaOption
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
@@ -504,13 +504,13 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
             if idx is None:
                 continue
             vol = self._calibration_set[idx][1].value()
-            std_dev = vol * math.sqrt(expiry_time)
+            std_dev = vol * ieee.sqrt(expiry_time)
             calculator = BlackCalculator.from_type_strike(
                 option_type, strike, fwd, std_dev, discount
             )
             market_npvs[k] = calculator.value() / (discount * fwd)
             market_vegas[k] = calculator.vega(expiry_time) / (discount * fwd)
-            ln_market_strikes[k] = math.log(strike / fwd)
+            ln_market_strikes[k] = ieee.log(strike / fwd)
             k += 1
 
         assert self._mesher is not None
@@ -542,8 +542,8 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
         # log-moneyness, concentrated at the money with density 0.025.
         self._mesher = FdmMesherComposite(
             Concentrating1dMesher(
-                math.log(self.min_strike() / self._spot.value()),
-                math.log(self.max_strike() / self._spot.value()),
+                ieee.log(self.min_strike() / self._spot.value()),
+                ieee.log(self.max_strike() / self._spot.value()),
                 self._n_grid_points,
                 (0.0, 0.025),
             )
@@ -566,7 +566,7 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
         npv_puts = np.empty(self._n_grid_points, dtype=np.float64)
         npv_calls = np.empty(self._n_grid_points, dtype=np.float64)
         for i in range(self._n_grid_points):
-            strike = math.exp(float(self._grid_points[i]))
+            strike = ieee.exp(float(self._grid_points[i]))
             npv_puts[i] = PlainVanillaPayoff(OptionType.Put, strike)(1.0)
             npv_calls[i] = PlainVanillaPayoff(OptionType.Call, strike)(1.0)
 
@@ -653,7 +653,7 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
         the cached interpolation is built over the interior nodes only.
         """
         fwd = entry[0]
-        k = math.log(strike / fwd)
+        k = ieee.log(strike / fwd)
         s = max(float(self._grid_points[1]), min(float(self._grid_points[-2]), k))
         return entry[2](s)
 

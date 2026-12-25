@@ -13,10 +13,10 @@ internally. This is faithfully preserved here.
 
 from __future__ import annotations
 
-import math
 import sys
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
@@ -45,7 +45,7 @@ class Ridder(Solver1D):
             # First of two function evaluations per iteration
             fx_mid = f(x_mid)
             self._evaluation_number += 1
-            s = math.sqrt(fx_mid * fx_mid - self._fx_min * self._fx_max)
+            s = ieee.sqrt(fx_mid * fx_mid - self._fx_min * self._fx_max)
             if close(s, 0.0):
                 f(self._root)
                 self._evaluation_number += 1

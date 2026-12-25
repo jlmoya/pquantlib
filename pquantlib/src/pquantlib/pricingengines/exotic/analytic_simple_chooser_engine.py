@@ -24,13 +24,12 @@ defensive ``QL_REQUIRE`` as C++.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.simple_chooser_option import (
     SimpleChooserOptionArguments,
 )
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -110,29 +109,29 @@ class AnalyticSimpleChooserEngine(
         )
 
         d = (
-            math.log(spot / strike)
+            ieee.log(spot / strike)
             + ((risk_free_rate - dividend_rate) + volatility * volatility * 0.5)
             * time_to_maturity
-        ) / (volatility * math.sqrt(time_to_maturity))
+        ) / (volatility * ieee.sqrt(time_to_maturity))
 
         y = (
-            math.log(spot / strike)
+            ieee.log(spot / strike)
             + (risk_free_rate - dividend_rate) * time_to_maturity
             + (volatility * volatility * time_to_choosing / 2.0)
-        ) / (volatility * math.sqrt(time_to_choosing))
+        ) / (volatility * ieee.sqrt(time_to_choosing))
 
         n = CumulativeNormalDistribution()
 
         results.reset()
         results.value = (
-            spot * math.exp(-dividend_rate * time_to_maturity) * n(d)
+            spot * ieee.exp(-dividend_rate * time_to_maturity) * n(d)
             - strike
-            * math.exp(-risk_free_rate * time_to_maturity)
-            * n(d - volatility * math.sqrt(time_to_maturity))
-            - spot * math.exp(-dividend_rate * time_to_maturity) * n(-y)
+            * ieee.exp(-risk_free_rate * time_to_maturity)
+            * n(d - volatility * ieee.sqrt(time_to_maturity))
+            - spot * ieee.exp(-dividend_rate * time_to_maturity) * n(-y)
             + strike
-            * math.exp(-risk_free_rate * time_to_maturity)
-            * n(-y + volatility * math.sqrt(time_to_choosing))
+            * ieee.exp(-risk_free_rate * time_to_maturity)
+            * n(-y + volatility * ieee.sqrt(time_to_choosing))
         )
 
     def update(self) -> None:

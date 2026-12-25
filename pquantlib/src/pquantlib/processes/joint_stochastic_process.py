@@ -48,7 +48,6 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -57,6 +56,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import dot_product
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt, rank_reduced_sqrt
@@ -366,7 +366,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
                 proc.std_deviation(t0, self._slice(x0, j), dt), dtype=np.float64, copy=True
             )
             for i in range(int(std_dev.shape[0])):
-                vol = math.sqrt(dot_product(std_dev[i, :], std_dev[i, :]))
+                vol = ieee.sqrt(dot_product(std_dev[i, :], std_dev[i, :]))
                 if vol > 0.0:
                     std_dev[i, :] /= vol
                 else:
@@ -376,7 +376,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
             svd = SVD(std_dev)
             s = svd.singular_values()
             w = np.zeros((int(s.size), int(s.size)), dtype=np.float64)
-            cutoff = math.sqrt(QL_EPSILON)
+            cutoff = ieee.sqrt(QL_EPSILON)
             for i in range(int(s.size)):
                 if abs(float(s[i])) > cutoff:
                     w[i, i] = 1.0 / float(s[i])

@@ -23,7 +23,6 @@ via a ``ZeroSpreadedTermStructure``.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
@@ -33,6 +32,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.interpolations.linear import LinearInterpolation
@@ -125,7 +125,7 @@ class IntegroIntegrand:
                 qassert.fail("FdmBatesOp can only deal with Dirichlet boundary conditions.")
             value_of_derivative = bc.apply_after_applying_value(x, value_of_derivative)
 
-        return math.exp(-y * y) * value_of_derivative
+        return ieee.exp(-y * y) * value_of_derivative
 
 
 class FdmBatesOp(MatrixDecomposition):
@@ -148,7 +148,7 @@ class FdmBatesOp(MatrixDecomposition):
         self._lambda: float = bates_process.lambda_
         self._delta: float = bates_process.delta
         self._nu: float = bates_process.nu
-        self._m: float = math.exp(self._nu + 0.5 * self._delta * self._delta) - 1.0
+        self._m: float = ieee.exp(self._nu + 0.5 * self._delta * self._delta) - 1.0
         self._gauss_hermite_integration: GaussHermiteIntegration = GaussHermiteIntegration(
             integro_integration_order
         )

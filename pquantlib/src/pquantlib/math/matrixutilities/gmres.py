@@ -23,13 +23,13 @@ from scipy's in what it returns and when it stops:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product, norm2
 
 #: ``Array -> Array`` operator; C++ ``GMRES::MatrixMult``.
@@ -166,7 +166,7 @@ class GMRES:
                 h[i][j] = h0
                 h[i + 1][j] = h1
 
-            nu = math.sqrt(float(h[j][j]) * float(h[j][j]) + float(h[j + 1][j]) * float(h[j + 1][j]))
+            nu = ieee.sqrt(float(h[j][j]) * float(h[j][j]) + float(h[j + 1][j]) * float(h[j + 1][j]))
 
             c[j] = float(h[j][j]) / nu
             s[j] = float(h[j + 1][j]) / nu

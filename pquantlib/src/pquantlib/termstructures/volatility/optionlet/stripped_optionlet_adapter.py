@@ -10,11 +10,10 @@ the strikes of the first date.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -106,7 +105,7 @@ class StrippedOptionletAdapter(OptionletVolatilityStructure, LazyObject):
         return InterpolatedSmileSection(
             exercise_time=t,
             strikes=strikes,
-            std_devs=[self._volatility_impl(t, k) * math.sqrt(t) for k in strikes],
+            std_devs=[self._volatility_impl(t, k) * ieee.sqrt(t) for k in strikes],
             atm_level=None,
             interpolator=_spline,
             day_counter=Actual365Fixed(),

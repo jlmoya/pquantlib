@@ -16,8 +16,6 @@ average MC engine, so it does NOT enforce ``average_type == Geometric``
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.asian_option import (
@@ -25,6 +23,7 @@ from pquantlib.instruments.asian_option import (
     DiscreteAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -82,7 +81,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
                 f"{args.running_accumulator} not allowed",
             )
             assert args.running_accumulator is not None
-            running_log = math.log(args.running_accumulator)
+            running_log = ieee.log(args.running_accumulator)
             past_fixings = args.past_fixings if args.past_fixings is not None else 0
         else:
             # Used as control variate — running_log is harmless.
@@ -133,7 +132,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
             temp += fixing_times[i - past_fixings - 1] * (n_real - float(i))
 
         variance = vola * vola / (n_real * n_real) * (time_sum + 2.0 * temp)
-        dsig_g_dsig = math.sqrt(time_sum + 2.0 * temp) / n_real
+        dsig_g_dsig = ieee.sqrt(time_sum + 2.0 * temp) / n_real
         sig_g = vola * dsig_g_dsig
         dmu_g_dsig = -(vola * time_sum) / n_real
 
@@ -152,15 +151,15 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         m = past_fixings if past_fixings > 0 else 1
         mu_g = (
             past_weight * running_log / float(m)
-            + future_weight * math.log(s)
+            + future_weight * ieee.log(s)
             + nu * time_sum / n_real
         )
-        forward_price = math.exp(mu_g + variance / 2.0)
+        forward_price = ieee.exp(mu_g + variance / 2.0)
 
         risk_free_discount = process.risk_free_rate().discount(ex_date)
 
         black = BlackCalculator(
-            payoff, forward_price, math.sqrt(variance), risk_free_discount
+            payoff, forward_price, ieee.sqrt(variance), risk_free_discount
         )
 
         results.value = black.value()
@@ -177,11 +176,11 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         cnd = CumulativeNormalDistribution()
         nd = NormalDistribution()
         if sig_g > _QL_EPSILON:
-            x_1 = (mu_g - math.log(payoff.strike()) + variance) / sig_g
+            x_1 = (mu_g - ieee.log(payoff.strike()) + variance) / sig_g
             nx_1 = cnd(x_1)
             nx_1_pdf = nd(x_1)
         else:
-            nx_1 = 1.0 if mu_g > math.log(payoff.strike()) else 0.0
+            nx_1 = 1.0 if mu_g > ieee.log(payoff.strike()) else 0.0
             nx_1_pdf = 0.0
         results.vega = (
             forward_price

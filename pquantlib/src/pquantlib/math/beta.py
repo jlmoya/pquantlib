@@ -28,6 +28,7 @@ import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
@@ -38,7 +39,7 @@ _DEFAULT_MAX_ITER: Final[int] = 100
 def beta_function(z: float, w: float) -> float:
     """Mirrors C++ inline ``betaFunction`` — beta.hpp:31-35."""
     g = GammaFunction()
-    return math.exp(g.log_value(z) + g.log_value(w) - g.log_value(z + w))
+    return ieee.exp(g.log_value(z) + g.log_value(w) - g.log_value(z + w))
 
 
 def beta_continued_fraction(
@@ -104,8 +105,8 @@ def incomplete_beta_function(
 
     # C++ parity: beta.cpp:83-85 — GammaFunction (Lanczos), not lgamma.
     g = GammaFunction()
-    result = math.exp(
-        g.log_value(a + b) - g.log_value(a) - g.log_value(b) + a * math.log(x) + b * math.log(1.0 - x)
+    result = ieee.exp(
+        g.log_value(a + b) - g.log_value(a) - g.log_value(b) + a * ieee.log(x) + b * ieee.log(1.0 - x)
     )
     if x < (a + 1.0) / (a + b + 2.0):
         return result * beta_continued_fraction(a, b, x, accuracy, max_iteration) / a

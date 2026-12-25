@@ -11,7 +11,6 @@ This module hosts two classes:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -24,6 +23,7 @@ from pquantlib.experimental.credit.default_probability_latent_model import (
 )
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
 from pquantlib.experimental.math.latent_model import CopulaPolicy, LatentModel, LMIntegration
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -227,12 +227,12 @@ class SpotRecoveryLatentModel(LatentModel):
         return self.cumulative_z(
             (
                 sum_ms
-                + math.sqrt(1.0 - cross)
-                * math.sqrt(1.0 + model_a * model_a)
+                + ieee.sqrt(1.0 - cross)
+                * ieee.sqrt(1.0 + model_a * model_a)
                 * inv_uncond_rr
-                - math.sqrt(cross) * inv_uncond_def_p
+                - ieee.sqrt(cross) * inv_uncond_def_p
             )
-            / math.sqrt(1.0 - sum_beta_loss + model_a * model_a * (1.0 - cross))
+            / ieee.sqrt(1.0 - sum_beta_loss + model_a * model_a * (1.0 - cross))
         )
 
     # ---- realised (simulation) recovery ----
@@ -261,10 +261,10 @@ class SpotRecoveryLatentModel(LatentModel):
         return self.cumulative_y(
             (
                 latent_var_sample
-                - math.sqrt(cross) * self.inverse_cumulative_y(pdef, i_name)
+                - ieee.sqrt(cross) * self.inverse_cumulative_y(pdef, i_name)
             )
-            / (model_a * math.sqrt(1.0 - cross))
-            + math.sqrt(1.0 + 1.0 / (model_a * model_a))
+            / (model_a * ieee.sqrt(1.0 - cross))
+            + ieee.sqrt(1.0 + 1.0 / (model_a * model_a))
             * self.inverse_cumulative_y(self._recoveries[i_name], i_recovery),
             i_recovery,
         )

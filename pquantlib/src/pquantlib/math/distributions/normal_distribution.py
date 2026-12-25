@@ -11,10 +11,10 @@ derived ``__post_init__`` caches.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_1_SQRTPI, M_SQRT_2
 
 
@@ -44,7 +44,7 @@ class NormalDistribution:
         # on a now-extinct Debian Alpha box. Preserved for parity.
         if exponent <= -690.0:
             return 0.0
-        return self._normalization_factor * math.exp(exponent)
+        return self._normalization_factor * ieee.exp(exponent)
 
     def derivative(self, x: float) -> float:
         """First derivative of the pdf at ``x``.

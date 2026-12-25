@@ -10,11 +10,10 @@ The correlation matrix and its spectral pseudo-square-root are computed once in
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
@@ -60,7 +59,7 @@ class LmExponentialCorrelationModel(LmCorrelationModel):
         rho = self._arguments[0](0.0)
         for i in range(self._size):
             for j in range(i, self._size):
-                value = math.exp(-rho * abs(float(i) - float(j)))
+                value = ieee.exp(-rho * abs(float(i) - float(j)))
                 self._corr_matrix[i, j] = value
                 self._corr_matrix[j, i] = value
         self._pseudo_sqrt = pseudo_sqrt(self._corr_matrix, SalvagingAlgorithm.SPECTRAL)

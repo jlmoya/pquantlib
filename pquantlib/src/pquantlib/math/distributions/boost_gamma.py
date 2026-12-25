@@ -20,12 +20,13 @@ import sys
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions._boost_polynomial import polynomial, rational
 from pquantlib.math.distributions.boost_erf import erfc
 from pquantlib.math.distributions.boost_root_finding import halley_iterate
 
 _EPSILON: Final = sys.float_info.epsilon
-_ROOT_EPSILON: Final = math.sqrt(_EPSILON)
+_ROOT_EPSILON: Final = ieee.sqrt(_EPSILON)
 _MIN_NORMAL: Final = sys.float_info.min
 _MAX: Final = sys.float_info.max
 _EULER: Final = 0.57721566490153286061
@@ -255,14 +256,14 @@ def lgamma(z: float) -> float:
     """``boost::math::lgamma`` for positive arguments."""
     qassert.require(z > 0.0, "argument of lgamma must be positive")
     if z < _ROOT_EPSILON:
-        return -math.log(z) if 4.0 * z < _EPSILON else math.log(1.0 / z - _EULER)
+        return -ieee.log(z) if 4.0 * z < _EPSILON else ieee.log(1.0 / z - _EULER)
     if z < 15.0:
         return _lgamma_small(z, z - 1.0, z - 2.0)
     if z < 100.0:
-        return math.log(tgamma(z))
-    result = (math.log(z + _G - 0.5) - 1.0) * (z - 0.5)
+        return ieee.log(tgamma(z))
+    result = (ieee.log(z + _G - 0.5) - 1.0) * (z - 0.5)
     if result * _EPSILON < 20.0:
-        result += math.log(_lanczos_scaled(z))
+        result += ieee.log(_lanczos_scaled(z))
     return result
 
 
@@ -288,7 +289,7 @@ def gamma_p_derivative(a: float, x: float) -> float:
         qassert.require(a >= 1.0, "the density of a gamma distribution with this shape is infinite at zero")
         return 1.0 if a == 1.0 else 0.0
     prefix = _regularised_prefix(a, x)
-    return math.exp(a * math.log(x) - x - lgamma(a) - math.log(x)) if prefix == 0.0 else prefix / x
+    return ieee.exp(a * ieee.log(x) - x - lgamma(a) - ieee.log(x)) if prefix == 0.0 else prefix / x
 
 
 def gamma_p_inv(a: float, p: float) -> float:
@@ -312,10 +313,10 @@ def beta(x: float, y: float) -> float:
     result = _lanczos_scaled(a) * (_lanczos_scaled(b) / _lanczos_scaled(c))
     ambh = a - 0.5 - b
     if abs(b * ambh) < cgh * 100.0 and a > 100.0:
-        result *= math.exp(ambh * math.log1p(-b / cgh))
+        result *= ieee.exp(ambh * ieee.log1p(-b / cgh))
     else:
-        result *= math.pow(agh / cgh, ambh)
-    return result * math.pow(agh * bgh / (cgh * cgh), b) * math.sqrt(math.e / bgh)
+        result *= ieee.power(agh / cgh, ambh)
+    return result * ieee.power(agh * bgh / (cgh * cgh), b) * ieee.sqrt(math.e / bgh)
 
 
 def tgamma(z: float) -> float:
@@ -326,10 +327,10 @@ def tgamma(z: float) -> float:
         return float(math.factorial(int(z) - 1))
     zgh = z + _G - 0.5
     total = rational(_LANCZOS, _LANCZOS_DENOMINATOR, z)
-    if z * math.log(zgh) > _LOG_MAX:
-        half = math.pow(zgh, z / 2.0 - 0.25)
-        return total * (half / math.exp(zgh)) * half
-    return total * (math.pow(zgh, z - 0.5) / math.exp(zgh))
+    if z * ieee.log(zgh) > _LOG_MAX:
+        half = ieee.power(zgh, z / 2.0 - 0.25)
+        return total * (half / ieee.exp(zgh)) * half
+    return total * (ieee.power(zgh, z - 0.5) / ieee.exp(zgh))
 
 
 def _incomplete(a: float, x: float, upper: bool) -> float:
@@ -348,7 +349,7 @@ def _incomplete(a: float, x: float, upper: bool) -> float:
             return _complement_if(not upper, _finite_half_q(a, x))
     if x < _ROOT_EPSILON and a > 1.0:
         # above 170 the gamma function overflows and the power is zero
-        value = 0.0 if a > 170.0 else math.pow(x, a) / tgamma(a + 1.0) * (1.0 - a * x / (a + 1.0))
+        value = 0.0 if a > 170.0 else ieee.power(x, a) / tgamma(a + 1.0) * (1.0 - a * x / (a + 1.0))
         return _complement_if(upper, value)
     if x > 1000.0 and (a < x or abs(a - 50.0) / x < 1.0):
         return _complement_if(not upper, _regularised_prefix(a, x) / x * _large_argument_series(a, x))
@@ -372,30 +373,30 @@ def _complement_if(complement: bool, value: float) -> float:
 def _regularised_prefix(a: float, x: float) -> float:
     """``x^a exp(-x) / gamma(a)``."""
     if a < 1.0:
-        return math.pow(x, a) * math.exp(-x) / tgamma(a)
+        return ieee.power(x, a) * ieee.exp(-x) / tgamma(a)
     agh = a + _G - 0.5
     d = (x - a - _G + 0.5) / agh
     if abs(d * d * a) <= 100.0 and a > 150.0:
-        prefix = math.exp(a * _log1pmx(d) + x * (0.5 - _G) / agh)
+        prefix = ieee.exp(a * _log1pmx(d) + x * (0.5 - _G) / agh)
     else:
-        alx = a * math.log(x / agh)
+        alx = a * ieee.log(x / agh)
         amx = a - x
         low = min(alx, amx)
         high = max(alx, amx)
         if low > _LOG_MIN and high < _LOG_MAX:
-            prefix = math.pow(x / agh, a) * math.exp(amx)
+            prefix = ieee.power(x / agh, a) * ieee.exp(amx)
         elif low / 2.0 > _LOG_MIN and high / 2.0 < _LOG_MAX:
-            root = math.pow(x / agh, a / 2.0) * math.exp(amx / 2.0)
+            root = ieee.power(x / agh, a / 2.0) * ieee.exp(amx / 2.0)
             prefix = root * root
         elif low / 4.0 > _LOG_MIN and high / 4.0 < _LOG_MAX and x > a:
-            root = math.pow(x / agh, a / 4.0) * math.exp(amx / 4.0)
+            root = ieee.power(x / agh, a / 4.0) * ieee.exp(amx / 4.0)
             prefix = root * root
             prefix *= prefix
         elif _LOG_MIN < amx / a < _LOG_MAX:
-            prefix = math.pow(x * math.exp(amx / a) / agh, a)
+            prefix = ieee.power(x * ieee.exp(amx / a) / agh, a)
         else:
-            prefix = math.exp(alx + amx)
-    return prefix * (math.sqrt(agh / math.e) / _lanczos_scaled(a))
+            prefix = ieee.exp(alx + amx)
+    return prefix * (ieee.sqrt(agh / math.e) / _lanczos_scaled(a))
 
 
 def _lower_series(a: float, x: float, upper: bool) -> float:
@@ -438,7 +439,7 @@ def _small_upper_part(a: float, x: float, lower: bool) -> float:
 
 def _finite_q(a: float, x: float) -> float:
     """Upper function of an integer shape."""
-    term = math.exp(-x)
+    term = ieee.exp(-x)
     total = term
     for n in range(1, int(a)):
         term = term / n * x
@@ -448,10 +449,10 @@ def _finite_q(a: float, x: float) -> float:
 
 def _finite_half_q(a: float, x: float) -> float:
     """Upper function of an integer and a half."""
-    e = erfc(math.sqrt(x))
+    e = erfc(ieee.sqrt(x))
     if e == 0.0 or a < 1.0:
         return e
-    term = math.exp(-x) / math.sqrt(math.pi * x) * x / 0.5
+    term = ieee.exp(-x) / ieee.sqrt(math.pi * x) * x / 0.5
     total = term
     for n in range(2, math.ceil(a)):
         term = term / (n - 0.5) * x
@@ -499,10 +500,10 @@ def _upper_fraction(a: float, x: float) -> float:
 def _temme(a: float, x: float) -> float:
     phi = -_log1pmx((x - a) / a)
     y = a * phi
-    z = -math.sqrt(2.0 * phi) if x < a else math.sqrt(2.0 * phi)
+    z = -ieee.sqrt(2.0 * phi) if x < a else ieee.sqrt(2.0 * phi)
     powers = [polynomial(c, z) for c in _TEMME]
-    correction = polynomial(powers, 1.0 / a) * (math.exp(-y) / math.sqrt(2.0 * math.pi * a))
-    return (-correction if x < a else correction) + erfc(math.sqrt(y)) / 2.0
+    correction = polynomial(powers, 1.0 / a) * (ieee.exp(-y) / ieee.sqrt(2.0 * math.pi * a))
+    return (-correction if x < a else correction) + erfc(ieee.sqrt(y)) / 2.0
 
 
 def _lgamma_small(z: float, zm1: float, zm2: float) -> float:
@@ -513,11 +514,11 @@ def _lgamma_small(z: float, zm1: float, zm2: float) -> float:
         if z >= 3.0:
             while z >= 3.0:
                 z -= 1.0
-                result += math.log(z)
+                result += ieee.log(z)
             zm2 = z - 2.0
         return result + _small(0, zm2 * (z + 1.0), zm2)
     if z < 1.0:
-        result = -math.log(z)
+        result = -ieee.log(z)
         zm2 = zm1
         zm1 = z
         z += 1.0
@@ -530,22 +531,22 @@ def _small(i: int, factor: float, x: float) -> float:
 
 def _tgamma1pm1(z: float) -> float:
     """``gamma(1 + z) - 1`` for positive z."""
-    return math.expm1(_lgamma_small(z + 1.0, z, z - 1.0)) if z < 2.0 else tgamma(1.0 + z) - 1.0
+    return ieee.expm1(_lgamma_small(z + 1.0, z, z - 1.0)) if z < 2.0 else tgamma(1.0 + z) - 1.0
 
 
 def _powm1(x: float, y: float) -> float:
     """``x^y - 1``."""
     if abs(y * (x - 1.0)) < 0.5 or abs(y) < 0.2:
-        log_power = y * math.log(x)
+        log_power = y * ieee.log(x)
         if log_power < 0.5:
-            return math.expm1(log_power)
-    return math.pow(x, y) - 1.0
+            return ieee.expm1(log_power)
+    return ieee.power(x, y) - 1.0
 
 
 def _log1pmx(x: float) -> float:
     """``log(1 + x) - x``."""
     if abs(x) > 0.95:
-        return math.log(1.0 + x) - x
+        return ieee.log(1.0 + x) - x
     if abs(x) < _EPSILON:
         return -x * x / 2.0
     total = 0.0
@@ -591,11 +592,11 @@ def _derivative_of_method(a: float, x: float) -> float:
     """The density as the incomplete gamma function returns it on the side, from what it has at hand."""
     is_small = a < 30.0 and a <= x + 1.0 and x < _LOG_MAX
     if is_small and a == math.floor(a) and x > 0.6:
-        prefix = math.exp(-x) * math.pow(x, a) / math.factorial(int(a) - 1)
+        prefix = ieee.exp(-x) * ieee.power(x, a) / math.factorial(int(a) - 1)
     elif is_small and a == 0.5 and x > 0.2:
-        prefix = math.sqrt(x) * math.exp(-x) / math.sqrt(math.pi)
+        prefix = ieee.sqrt(x) * ieee.exp(-x) / ieee.sqrt(math.pi)
     elif x < 1.1 and not (x < _ROOT_EPSILON and a > 1.0) and not _uses_lower_series(a, x):
-        prefix = (_powm1(x, a) + 1.0) / ((_tgamma1pm1(a) + 1.0) / a * math.exp(x))
+        prefix = (_powm1(x, a) + 1.0) / ((_tgamma1pm1(a) + 1.0) / a * ieee.exp(x))
     else:
         prefix = _regularised_prefix(a, x)
     return _MAX / 2.0 if x < 1.0 and _MAX * x < prefix else prefix / x
@@ -603,13 +604,13 @@ def _derivative_of_method(a: float, x: float) -> float:
 
 def _uses_lower_series(a: float, x: float) -> bool:
     """For x below 1.1."""
-    return -0.4 / math.log(x) < a if x < 0.5 else x * 0.75 < a
+    return -0.4 / ieee.log(x) < a if x < 0.5 else x * 0.75 < a
 
 
 def _first_guess(a: float, p: float, q: float) -> float:
     """Approximations of DiDonato and Morris."""
     if a == 1.0:
-        return -math.log(q)
+        return -ieee.log(q)
     if a < 1.0:
         return _first_guess_small(a, p, q)
     s = _normal_quantile(p, q)
@@ -617,7 +618,7 @@ def _first_guess(a: float, p: float, q: float) -> float:
     s3 = s2 * s
     s4 = s2 * s2
     s5 = s4 * s
-    root = math.sqrt(a)
+    root = ieee.sqrt(a)
     w = a + s * root + (s * s - 1.0) / 3.0
     w += (s3 - 7.0 * s) / (36.0 * root)
     w -= (3.0 * s4 + 7.0 * s2 - 16.0) / (810.0 * a)
@@ -627,27 +628,27 @@ def _first_guess(a: float, p: float, q: float) -> float:
     if p > 0.5:
         if w < 3.0 * a:
             return w
-        lb = math.log(q) + lgamma(a)
+        lb = ieee.log(q) + lgamma(a)
         if lb < -max(2.0, a * (a - 1.0)) * 2.3:
             return _far_tail(a, -lb)
-        u = -lb + (a - 1.0) * math.log(w) - math.log(1.0 + (1.0 - a) / (1.0 + w))
-        return -lb + (a - 1.0) * math.log(u) - math.log(1.0 + (1.0 - a) / (1.0 + u))
+        u = -lb + (a - 1.0) * ieee.log(w) - ieee.log(1.0 + (1.0 - a) / (1.0 + w))
+        return -lb + (a - 1.0) * ieee.log(u) - ieee.log(1.0 + (1.0 - a) / (1.0 + u))
 
     z = w
     ap1 = a + 1.0
     ap2 = a + 2.0
     if w < _FLOAT_0_15 * ap1:
-        v = math.log(p) + lgamma(ap1)
-        z = math.exp((v + w) / a)
+        v = ieee.log(p) + lgamma(ap1)
+        z = ieee.exp((v + w) / a)
         for _ in range(2):
-            z = math.exp((v + z - math.log1p(z / ap1 * (1.0 + z / ap2))) / a)
-        z = math.exp((v + z - math.log1p(z / ap1 * (1.0 + z / ap2 * (1.0 + z / (a + 3.0))))) / a)
+            z = ieee.exp((v + z - ieee.log1p(z / ap1 * (1.0 + z / ap2))) / a)
+        z = ieee.exp((v + z - ieee.log1p(z / ap1 * (1.0 + z / ap2 * (1.0 + z / (a + 3.0))))) / a)
     if z <= 0.01 * ap1 or z > 0.7 * ap1:
         return z
-    ls = math.log(_series_of_didonato(a, z))
-    v = math.log(p) + lgamma(ap1)
-    z = math.exp((v + z - ls) / a)
-    return z * (1.0 - (a * math.log(z) - z - v + ls) / (a - z))
+    ls = ieee.log(_series_of_didonato(a, z))
+    v = ieee.log(p) + lgamma(ap1)
+    z = ieee.exp((v + z - ls) / a)
+    return z * (1.0 - (a * ieee.log(z) - z - v + ls) / (a - z))
 
 
 def _first_guess_small(a: float, p: float, q: float) -> float:
@@ -655,19 +656,19 @@ def _first_guess_small(a: float, p: float, q: float) -> float:
     b = q * g
     if b > 0.6 or (b >= 0.45 and a >= 0.3):
         # the first form is unstable for p near one
-        u = math.pow(p * g * a, 1.0 / a) if b * q > 1.0e-8 and q > 1.0e-5 else math.exp(-q / a - _EULER)
+        u = ieee.power(p * g * a, 1.0 / a) if b * q > 1.0e-8 and q > 1.0e-5 else ieee.exp(-q / a - _EULER)
         return u / (1.0 - u / (a + 1.0))
     if a < 0.3 and b >= 0.35:
-        t = math.exp(-_EULER - b)
-        u = t * math.exp(t)
-        return t * math.exp(u)
-    y = -math.log(b)
+        t = ieee.exp(-_EULER - b)
+        u = t * ieee.exp(t)
+        return t * ieee.exp(u)
+    y = -ieee.log(b)
     if b > 0.1 or a >= 0.3:
-        u = y - (1.0 - a) * math.log(y)
+        u = y - (1.0 - a) * ieee.log(y)
         if b > 0.15 or a >= 0.3:
-            return y - (1.0 - a) * math.log(u) - math.log(1.0 + (1.0 - a) / (1.0 + u))
+            return y - (1.0 - a) * ieee.log(u) - ieee.log(1.0 + (1.0 - a) / (1.0 + u))
         ratio = (u * u + 2.0 * (3.0 - a) * u + (2.0 - a) * (3.0 - a)) / (u * u + (5.0 - a) * u + 2.0)
-        return y - (1.0 - a) * math.log(u) - math.log(ratio)
+        return y - (1.0 - a) * ieee.log(u) - ieee.log(ratio)
     return _far_tail(a, y)
 
 
@@ -675,7 +676,7 @@ def _far_tail(a: float, y: float) -> float:
     am1 = a - 1.0
     a2 = a * a
     a3 = a2 * a
-    c1 = am1 * math.log(y)
+    c1 = am1 * ieee.log(y)
     p2 = c1 * c1
     p3 = p2 * c1
     p4 = p2 * p2
@@ -699,7 +700,7 @@ def _far_tail(a: float, y: float) -> float:
 
 
 def _normal_quantile(p: float, q: float) -> float:
-    t = math.sqrt(-2.0 * math.log(p if p < 0.5 else q))
+    t = ieee.sqrt(-2.0 * ieee.log(p if p < 0.5 else q))
     s = t - polynomial(_QUANTILE_P, t) / polynomial(_QUANTILE_Q, t)
     return -s if p < 0.5 else s
 

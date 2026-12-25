@@ -35,13 +35,13 @@ Implementation notes:
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON, QL_MIN_POSITIVE_REAL
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess1D
 
@@ -232,7 +232,7 @@ class GsrProcessCore:
         for i in range(0, self._upper_index(t)):
             res2 = 1.0
             for j in range(i + 1, self._upper_index(t)):
-                res2 *= math.exp(
+                res2 *= ieee.exp(
                     -2.0 * self._rev(j) * (self._capped_time(j + 1, t) - self._time2(j))
                 )
             v2 = self._vol(i) * self._vol(i)
@@ -242,7 +242,7 @@ class GsrProcessCore:
                 res2 *= v2 * (ct - tt)
             else:
                 rev = self._rev(i)
-                res2 *= v2 / (2.0 * rev) * (1.0 - math.exp(-2.0 * rev * (ct - tt)))
+                res2 *= v2 / (2.0 * rev) * (1.0 - ieee.exp(-2.0 * rev * (ct - tt)))
             res += res2
 
         self._cache4[t] = res
@@ -262,7 +262,7 @@ class GsrProcessCore:
         for i in range(self._lower_index(t), self._upper_index(w)):
             res2 = 1.0
             for j in range(self._lower_index(t), i):
-                res2 *= math.exp(
+                res2 *= ieee.exp(
                     -self._rev(j) * (self._time2(j + 1) - self._floored_time(j, t))
                 )
             cap = self._capped_time(i + 1, w)
@@ -271,7 +271,7 @@ class GsrProcessCore:
                 res2 *= cap - fl
             else:
                 rev = self._rev(i)
-                res2 *= (1.0 - math.exp(-rev * (cap - fl))) / rev
+                res2 *= (1.0 - ieee.exp(-rev * (cap - fl))) / rev
             res += res2
 
         self._cache5[key] = res
@@ -297,9 +297,9 @@ class GsrProcessCore:
                 res2 *= -(fl - cap)
             else:
                 rev = self._rev(k_)
-                res2 *= (1.0 - math.exp(2.0 * rev * (fl - cap))) / (2.0 * rev)
+                res2 *= (1.0 - ieee.exp(2.0 * rev * (fl - cap))) / (2.0 * rev)
             for i in range(k_ + 1, self._upper_index(t)):
-                res2 *= math.exp(
+                res2 *= ieee.exp(
                     -2.0 * self._rev(i) * (self._capped_time(i + 1, t) - self._time2(i))
                 )
             res += res2
@@ -320,7 +320,7 @@ class GsrProcessCore:
 
         res2 = 1.0
         for i in range(self._lower_index(w), self._upper_index(t)):
-            res2 *= math.exp(
+            res2 *= ieee.exp(
                 -self._rev(i) * (self._capped_time(i + 1, t) - self._floored_time(i, w))
             )
         self._cache1[key] = res2
@@ -352,16 +352,16 @@ class GsrProcessCore:
                         vl
                         * vl
                         / (2.0 * revl)
-                        * (1.0 - math.exp(-2.0 * revl * (self._time2(el + 1) - self._time2(el))))
+                        * (1.0 - ieee.exp(-2.0 * revl * (self._time2(el + 1) - self._time2(el))))
                     )
                 # zeta_i (i > k_idx)
                 for i in range(k_idx + 1, self._upper_index(t)):
-                    res2 *= math.exp(
+                    res2 *= ieee.exp(
                         -self._rev(i) * (self._capped_time(i + 1, t) - self._time2(i))
                     )
                 # beta_j (j between l+1 and k_idx-1)
                 for j in range(el + 1, k_idx):
-                    res2 *= math.exp(
+                    res2 *= ieee.exp(
                         -2.0 * self._rev(j) * (self._time2(j + 1) - self._time2(j))
                     )
                 # zeta_k beta_k
@@ -376,8 +376,8 @@ class GsrProcessCore:
                 else:
                     rev = self._rev(k_idx)
                     res2 *= (
-                        math.exp(rev * (2.0 * tk - fl - cap))
-                        - math.exp(2.0 * rev * (tk - cap))
+                        ieee.exp(rev * (2.0 * tk - fl - cap))
+                        - ieee.exp(2.0 * rev * (tk - cap))
                     ) / rev
                 res += res2
             # l = k_idx
@@ -407,17 +407,17 @@ class GsrProcessCore:
                     * vk
                     / (2.0 * rev * rev)
                     * (
-                        math.exp(-2.0 * rev * (cap - tk))
+                        ieee.exp(-2.0 * rev * (cap - tk))
                         + 1.0
                         - (
-                            math.exp(-rev * (fl - 2.0 * tk + cap))
-                            + math.exp(-rev * (cap - fl))
+                            ieee.exp(-rev * (fl - 2.0 * tk + cap))
+                            + ieee.exp(-rev * (cap - fl))
                         )
                     )
                 )
             # zeta_i (i > k_idx)
             for i in range(k_idx + 1, self._upper_index(t)):
-                res2 *= math.exp(
+                res2 *= ieee.exp(
                     -self._rev(i) * (self._capped_time(i + 1, t) - self._time2(i))
                 )
             res += res2
@@ -449,18 +449,18 @@ class GsrProcessCore:
                     revl = self._rev(el)
                     res3 *= (
                         1.0
-                        - math.exp(
+                        - ieee.exp(
                             -revl * (self._capped_time(el + 1, self._T) - self._time2(el))
                         )
                     ) / revl
                 # zeta_i (i > k_idx)
                 for i in range(k_idx + 1, self._upper_index(t)):
-                    res3 *= math.exp(
+                    res3 *= ieee.exp(
                         -self._rev(i) * (self._capped_time(i + 1, t) - self._time2(i))
                     )
                 # gamma_j (j > k_idx)
                 for j in range(k_idx + 1, el):
-                    res3 *= math.exp(
+                    res3 *= ieee.exp(
                         -self._rev(j) * (self._time2(j + 1) - self._time2(j))
                     )
                 # zeta_k gamma_k
@@ -476,8 +476,8 @@ class GsrProcessCore:
                 else:
                     rev = self._rev(k_idx)
                     res3 *= (
-                        math.exp(rev * (cap_t - tk1))
-                        - math.exp(rev * (2.0 * fl - cap_t - tk1))
+                        ieee.exp(rev * (cap_t - tk1))
+                        - ieee.exp(rev * (2.0 * fl - cap_t - tk1))
                     ) / (2.0 * rev)
                 res2 += res3
             # l = k_idx
@@ -495,14 +495,14 @@ class GsrProcessCore:
                 rev = self._rev(k_idx)
                 res3 *= (
                     2.0
-                    - math.exp(rev * (cap_t - cap_T))
+                    - ieee.exp(rev * (cap_t - cap_T))
                     - (
-                        2.0 * math.exp(-rev * (cap_t - fl))
-                        - math.exp(rev * (2.0 * fl - cap_T - cap_t))
+                        2.0 * ieee.exp(-rev * (cap_t - fl))
+                        - ieee.exp(rev * (2.0 * fl - cap_T - cap_t))
                     )
                 ) / (2.0 * rev * rev)
             for i in range(k_idx + 1, self._upper_index(t)):
-                res3 *= math.exp(
+                res3 *= ieee.exp(
                     -self._rev(i) * (self._capped_time(i + 1, t) - self._time2(i))
                 )
             res2 += res3
@@ -627,7 +627,7 @@ class GsrProcess(ForwardMeasureProcess1D):
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: gsrprocess.cpp:73-75.
-        return math.sqrt(self.variance_1d(t0, x0, dt))
+        return ieee.sqrt(self.variance_1d(t0, x0, dt))
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: gsrprocess.cpp:77-80.

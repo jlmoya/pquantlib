@@ -16,18 +16,11 @@ from functools import lru_cache
 from typing import Final, overload
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
 _EPSILON: Final[float] = 2.220446049250313e-16
 _LARGE_X: Final[float] = 13.0
-
-
-def _exp(x: float) -> float:
-    """``std::exp``: infinity instead of an OverflowError."""
-    try:
-        return math.exp(x)
-    except OverflowError:
-        return math.inf
 
 
 def _complex_exp(x: complex) -> complex:
@@ -35,7 +28,7 @@ def _complex_exp(x: complex) -> complex:
         return cmath.exp(x)
     except OverflowError:
         # a product of infinity and zero is NaN, so a zero imaginary part stays as it is
-        return complex(math.inf * math.cos(x.imag), math.inf * math.sin(x.imag) if x.imag else x.imag)
+        return complex(math.inf * ieee.cos(x.imag), math.inf * ieee.sin(x.imag) if x.imag else x.imag)
 
 
 @lru_cache(maxsize=256)
@@ -73,12 +66,12 @@ def _i_real(nu: float, x: float, weighted: bool) -> float:
         if x == 0.0 and nu < 0.0:
             return math.copysign(math.inf, _gamma(nu))
         total = _series(nu, x, (0.5 * x) ** nu / _gamma(nu))
-        return total * _exp(-x) if weighted else total
+        return total * ieee.exp(-x) if weighted else total
     da_k = s1 = 1.0
     for eight_k, na_k in _large_x_terms(nu):
         da_k *= eight_k * x
         s1 += na_k / da_k
-    return 1.0 / math.sqrt(2 * math.pi * x) * (s1 if weighted else _exp(x) * s1)
+    return 1.0 / ieee.sqrt(2 * math.pi * x) * (s1 if weighted else ieee.exp(x) * s1)
 
 
 def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
@@ -103,12 +96,12 @@ def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
 
 def _k_real(nu: float, x: float, weighted: bool) -> float:
     difference = _i_real(-nu, x, weighted) - _i_real(nu, x, weighted)
-    return math.pi / 2 * difference / math.sin(math.pi * nu)
+    return math.pi / 2 * difference / ieee.sin(math.pi * nu)
 
 
 def _k_complex(nu: float, x: complex, weighted: bool) -> complex:
     difference = _i_complex(-nu, x, weighted) - _i_complex(nu, x, weighted)
-    return math.pi / 2 * difference / math.sin(math.pi * nu)
+    return math.pi / 2 * difference / ieee.sin(math.pi * nu)
 
 
 def _is_real(x: complex) -> bool:

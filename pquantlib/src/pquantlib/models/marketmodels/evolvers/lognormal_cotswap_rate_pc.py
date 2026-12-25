@@ -12,12 +12,12 @@ step so the corrector drift sees the predicted swap rates.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.curvestates.coterminal_swap_curve_state import (
     CoterminalSwapCurveState,
 )
@@ -98,7 +98,7 @@ class LogNormalCotSwapRatePc(MarketModelEvolver):
             "mismatch between swapRates and rateTimes",
         )
         for i in range(self._number_of_rates):
-            self._initial_log_swap_rates[i] = math.log(
+            self._initial_log_swap_rates[i] = ieee.log(
                 swap_rates[i] + self._displacements[i]
             )
         self._curve_state.set_on_coterminal_swap_rates(swap_rates)
@@ -138,7 +138,7 @@ class LogNormalCotSwapRatePc(MarketModelEvolver):
         for i in range(alive, n):
             self._log_swap_rates[i] += self._drifts1[i] + fixed_drift[i]
             self._log_swap_rates[i] += float(a[i] @ brownians)
-            self._swap_rates[i] = math.exp(self._log_swap_rates[i]) - self._displacements[i]
+            self._swap_rates[i] = ieee.exp(self._log_swap_rates[i]) - self._displacements[i]
 
         # intermediate curve state update (predictor).
         self._curve_state.set_on_coterminal_swap_rates(self._swap_rates)
@@ -149,7 +149,7 @@ class LogNormalCotSwapRatePc(MarketModelEvolver):
         # d) correct swap rates using both drifts.
         for i in range(alive, n):
             self._log_swap_rates[i] += (self._drifts2[i] - self._drifts1[i]) / 2.0
-            self._swap_rates[i] = math.exp(self._log_swap_rates[i]) - self._displacements[i]
+            self._swap_rates[i] = ieee.exp(self._log_swap_rates[i]) - self._displacements[i]
 
         # e) update curve state.
         self._curve_state.set_on_coterminal_swap_rates(self._swap_rates)

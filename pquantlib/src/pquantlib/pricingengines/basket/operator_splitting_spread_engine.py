@@ -35,7 +35,6 @@ are kept so the two files can be diffed line by line.
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 
 import numpy as np
@@ -159,7 +158,7 @@ class OperatorSplittingSpreadEngine(SpreadBlackScholesVanillaEngine):
         vol22 = vol2 * vol2
         vol23 = vol22 * vol2
 
-        if rs < math.pow(_QL_EPSILON, 0.625):
+        if rs < ieee.power(_QL_EPSILON, 0.625):
             # Degenerate branch: e = rho*vol1 - sig2 is (numerically) zero, so
             # the generic expression below would divide by zero.
             # C++ parity: operatorsplittingspreadengine.cpp:95-112.

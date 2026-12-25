@@ -17,7 +17,6 @@ This module hosts two classes:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from enum import IntEnum
 from typing import TYPE_CHECKING
@@ -33,6 +32,7 @@ from pquantlib.experimental.math.latent_model import (
 from pquantlib.experimental.math.latent_model import (
     LatentModelIntegrationType as CanonicalIntegrationType,
 )
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
 from pquantlib.quotes.quote import Quote
 
@@ -228,7 +228,7 @@ class DefaultLatentModel(LatentModel):
         pool_size = basket.size()
         pool = basket.pool()
 
-        limit = int(math.pow(2.0, pool_size))
+        limit = int(ieee.power(2.0, pool_size))
 
         p_def_cond: list[float] = []
         for i in range(pool_size):
@@ -305,7 +305,7 @@ class DefaultLatentModel(LatentModel):
             )
         else:
             e1i1j = p_i
-        return divide(e1i1j - pipj, math.sqrt(pipj * (1.0 - p_i) * (1.0 - p_j)))
+        return divide(e1i1j - pipj, ieee.sqrt(pipj * (1.0 - p_i) * (1.0 - p_j)))
 
     def prob_at_least_n_events(self, n: int, date: Date) -> float:
         """Unconditional probability of ``n`` or more defaults by ``date``.

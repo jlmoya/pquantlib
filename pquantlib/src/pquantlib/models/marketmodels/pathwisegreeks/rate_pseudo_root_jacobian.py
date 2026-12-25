@@ -23,12 +23,12 @@ The ``Matrix`` type is numpy 2-D float64 throughout, matching the C++
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import (
     LMMDriftCalculator,
 )
@@ -115,13 +115,13 @@ class RatePseudoRootJacobianNumerical:
                 b_out[i][j] = 0.0
 
             for j in range(self._alive_index, number_rates):
-                acc = math.log(old_rates[j] + self._displacements[j])
+                acc = ieee.log(old_rates[j] + self._displacements[j])
                 for k in range(self._factors):
                     acc += -0.5 * pseudo[j][k] * pseudo[j][k]
                 acc += self._drifts[j]
                 for k in range(self._factors):
                     acc += pseudo[j][k] * gaussians[k]
-                val = math.exp(acc) - self._displacements[j]
+                val = ieee.exp(acc) - self._displacements[j]
                 self._bumped_rates[j] = val
                 b_out[i][j] = val - new_rates[j]
 

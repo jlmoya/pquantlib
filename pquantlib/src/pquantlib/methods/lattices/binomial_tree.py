@@ -46,10 +46,10 @@ derive straight from ``BinomialTree`` and use the multiplicative layout
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.binomial_distribution import (
     peizer_pratt_method2_inversion,
 )
@@ -163,7 +163,7 @@ class EqualProbabilitiesBinomialTree(BinomialTree):
         # C++ parity: ``EqualProbabilitiesBinomialTree<T>::underlying``
         # (binomialtree.hpp:70-74) — exploits the forward-value centring.
         j = 2 * index - i
-        return self._x0 * math.exp(i * self._drift_per_step + j * self._up)
+        return self._x0 * ieee.exp(i * self._drift_per_step + j * self._up)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         # C++ parity: ``EqualProbabilitiesBinomialTree<T>::probability``
@@ -200,7 +200,7 @@ class EqualJumpsBinomialTree(BinomialTree):
         # C++ parity: ``EqualJumpsBinomialTree<T>::underlying``
         # (binomialtree.hpp:91-95) — equal jump, x0 centring.
         j = 2 * index - i
-        return self._x0 * math.exp(j * self._dx)
+        return self._x0 * ieee.exp(j * self._dx)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         # C++ parity: ``EqualJumpsBinomialTree<T>::probability``
@@ -314,7 +314,7 @@ class Trigeorgis(EqualJumpsBinomialTree):
         # C++ parity: binomialtree.cpp:62-74.
         del strike
         super().__init__(process, end, steps)
-        self._dx = math.sqrt(
+        self._dx = ieee.sqrt(
             process.variance_1d(0.0, self._x0, self._dt)
             + self._drift_per_step * self._drift_per_step
         )
@@ -354,8 +354,8 @@ class Tian(BinomialTree):
         del strike
         super().__init__(process, end, steps)
         # C++ parity: q = exp(variance), r = exp(drift) * sqrt(q).
-        q = math.exp(process.variance_1d(0.0, self._x0, self._dt))
-        rr = math.exp(self._drift_per_step) * math.sqrt(q)
+        q = ieee.exp(process.variance_1d(0.0, self._x0, self._dt))
+        rr = ieee.exp(self._drift_per_step) * ieee.sqrt(q)
         disc = sqrt(q * q + 2.0 * q - 3.0)
         self._up: float = 0.5 * rr * q * (q + 1.0 + disc)
         self._down: float = 0.5 * rr * q * (q + 1.0 - disc)
@@ -405,11 +405,11 @@ class LeisenReimer(BinomialTree):
         # Variance over the full period (not per step) — C++ uses
         # process->variance(0, x0, end).
         variance = process.variance_1d(0.0, self._x0, end)
-        ermqdt = math.exp(self._drift_per_step + 0.5 * variance / odd_steps)
-        d2 = divide(math.log(self._x0 / strike) + self._drift_per_step * odd_steps, math.sqrt(variance))
+        ermqdt = ieee.exp(self._drift_per_step + 0.5 * variance / odd_steps)
+        d2 = divide(ieee.log(self._x0 / strike) + self._drift_per_step * odd_steps, ieee.sqrt(variance))
         self._pu: float = peizer_pratt_method2_inversion(d2, odd_steps)
         self._pd: float = 1.0 - self._pu
-        pdash = peizer_pratt_method2_inversion(d2 + math.sqrt(variance), odd_steps)
+        pdash = peizer_pratt_method2_inversion(d2 + ieee.sqrt(variance), odd_steps)
         self._up: float = divide(ermqdt * pdash, self._pu)
         self._down: float = divide(ermqdt - self._pu * self._up, 1.0 - self._pu)
 
@@ -448,12 +448,12 @@ class Joshi4(BinomialTree):
         super().__init__(process, end, odd_steps)
         qassert.require(strike > 0.0, "strike must be positive")
         variance = process.variance_1d(0.0, self._x0, end)
-        ermqdt = math.exp(self._drift_per_step + 0.5 * variance / odd_steps)
-        d2 = divide(math.log(self._x0 / strike) + self._drift_per_step * odd_steps, math.sqrt(variance))
+        ermqdt = ieee.exp(self._drift_per_step + 0.5 * variance / odd_steps)
+        d2 = divide(ieee.log(self._x0 / strike) + self._drift_per_step * odd_steps, ieee.sqrt(variance))
         k = (odd_steps - 1.0) / 2.0
         self._pu: float = self._compute_up_prob(k, d2)
         self._pd: float = 1.0 - self._pu
-        pdash = self._compute_up_prob(k, d2 + math.sqrt(variance))
+        pdash = self._compute_up_prob(k, d2 + ieee.sqrt(variance))
         self._up: float = divide(ermqdt * pdash, self._pu)
         self._down: float = divide(ermqdt - self._pu * self._up, 1.0 - self._pu)
 
@@ -465,7 +465,7 @@ class Joshi4(BinomialTree):
         # a protected const member there. The four ``p +=`` terms are kept
         # in the C++ order (they are not associative in floating point).
         """
-        alpha = dj / math.sqrt(8.0)
+        alpha = dj / ieee.sqrt(8.0)
         alpha2 = alpha * alpha
         alpha3 = alpha * alpha2
         alpha5 = alpha3 * alpha2
@@ -474,7 +474,7 @@ class Joshi4(BinomialTree):
         gamma = (5.0 / 6.0) * alpha5 + (13.0 / 12.0) * alpha3 + (25.0 / 128.0) * alpha
         delta = -0.1025 * alpha - 0.9285 * alpha3 - 1.43 * alpha5 - 0.5 * alpha7
         p = 0.5
-        rootk = math.sqrt(k)
+        rootk = ieee.sqrt(k)
         p += divide(alpha, rootk)
         p += divide(beta, k * rootk)
         p += divide(gamma, k * k * rootk)

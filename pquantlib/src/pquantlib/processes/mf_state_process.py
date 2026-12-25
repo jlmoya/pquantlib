@@ -38,13 +38,13 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 
@@ -182,7 +182,7 @@ class MfStateProcess(StochasticProcess1D):
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: mfstateprocess.cpp:72-74.
-        return math.sqrt(self.variance_1d(t0, x0, dt))
+        return ieee.sqrt(self.variance_1d(t0, x0, dt))
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
         """Integrated variance over ``[t0, t0+dt]``.
@@ -201,7 +201,7 @@ class MfStateProcess(StochasticProcess1D):
             return (
                 1.0
                 / (2.0 * rev)
-                * (math.exp(2.0 * rev * (t + dt)) - math.exp(2.0 * rev * t))
+                * (ieee.exp(2.0 * rev * (t + dt)) - ieee.exp(2.0 * rev * t))
             )
 
         i = self._bucket(t)
@@ -219,7 +219,7 @@ class MfStateProcess(StochasticProcess1D):
                     / (2.0 * rev)
                     * vol_k
                     * vol_k
-                    * (math.exp(2.0 * rev * float(self._times[k])) - math.exp(2.0 * rev * lower))
+                    * (ieee.exp(2.0 * rev * float(self._times[k])) - ieee.exp(2.0 * rev * lower))
                 )
 
         lower_j = max(float(self._times[j - 1]) if j > 0 else 0.0, t)
@@ -232,7 +232,7 @@ class MfStateProcess(StochasticProcess1D):
                 / (2.0 * rev)
                 * vol_j
                 * vol_j
-                * (math.exp(2.0 * rev * (t + dt)) - math.exp(2.0 * rev * lower_j))
+                * (ieee.exp(2.0 * rev * (t + dt)) - ieee.exp(2.0 * rev * lower_j))
             )
 
         return v

@@ -24,12 +24,12 @@ typed signatures and branching at runtime on ``isinstance(x0, np.ndarray)``.
 
 from __future__ import annotations
 
-import math
 from typing import overload
 
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.processes.stochastic_process import (
     StochasticProcess,
     StochasticProcessDiscretization,
@@ -118,7 +118,7 @@ class EndEulerDiscretization(StochasticProcessDiscretization, StochasticProcess1
         # ``process.diffusion(t0 + dt, x0) * sqrt(dt)``
         # (endeulerdiscretization.cpp:35-45).
         """
-        sqrt_dt = math.sqrt(dt)
+        sqrt_dt = ieee.sqrt(dt)
         if isinstance(x0, np.ndarray):
             return process.diffusion(t0 + dt, x0) * sqrt_dt
         assert isinstance(process, StochasticProcess1D)

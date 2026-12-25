@@ -61,6 +61,7 @@ from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -620,11 +621,11 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
             ) + self._smile_correction(strike, initial_value, expiry, deflator)
 
         qassert.require(
-            result > -math.pow(self._EPS, 0.5),
+            result > -ieee.power(self._EPS, 0.5),
             f"RangeAccrualPricerByBgm::digitalPriceWithSmile: result< 0 Result:{result:g}",
         )
         qassert.require(
-            result / deflator <= 1.0 + math.pow(self._EPS, 0.2),
+            result / deflator <= 1.0 + ieee.power(self._EPS, 0.2),
             "RangeAccrualPricerByBgm::digitalPriceWithSmile: result/deflator > 1. "
             f"Ratio: {result / deflator:g} result: {result:g} deflator: {deflator:g}",
         )
@@ -688,7 +689,7 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         result *= deflator
 
         qassert.require(
-            abs(result / deflator) <= 1.0 + math.pow(self._EPS, 0.2),
+            abs(result / deflator) <= 1.0 + ieee.power(self._EPS, 0.2),
             "RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. "
             f"Ratio: {result / deflator:g} result: {result:g} deflator: {deflator:g}",
         )

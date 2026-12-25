@@ -25,12 +25,11 @@ the pre-v1.43 behaviour.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -112,8 +111,8 @@ class G2ForwardProcess(ForwardMeasureProcess):
         forward = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        temp1 = self._sigma * (1.0 - math.exp(-self._a * t)) / self._a
-        temp2 = self._eta * (1.0 - math.exp(-self._b * t)) / self._b
+        temp1 = self._sigma * (1.0 - ieee.exp(-self._a * t)) / self._a
+        temp2 = self._eta * (1.0 - ieee.exp(-self._b * t)) / self._b
         return (
             0.5 * temp1 * temp1
             + 0.5 * temp2 * temp2
@@ -142,22 +141,22 @@ class G2ForwardProcess(ForwardMeasureProcess):
         """``phi(t0+dt) - phi(t0)*exp(-a*dt)`` — the shift's contribution."""
         if self._term_structure is None:
             return 0.0
-        return self.phi(t0 + dt) - self.phi(t0) * math.exp(-self._a * dt)
+        return self.phi(t0 + dt) - self.phi(t0) * ieee.exp(-self._a * dt)
 
     # --- forward-measure helpers ---------------------------------------
 
     def _x_forward_drift(self, t: float, T: float) -> float:  # noqa: N803 — math symbol
         # C++ parity: g2process.cpp:186-192.
-        expat_t = math.exp(-self._a * (T - t))
-        expbt_t = math.exp(-self._b * (T - t))
+        expat_t = ieee.exp(-self._a * (T - t))
+        expbt_t = ieee.exp(-self._b * (T - t))
         return -(self._sigma * self._sigma / self._a) * (1.0 - expat_t) - (
             self._rho * self._sigma * self._eta / self._b
         ) * (1.0 - expbt_t)
 
     def _y_forward_drift(self, t: float, T: float) -> float:  # noqa: N803 — math symbol
         # C++ parity: g2process.cpp:194-200.
-        expat_t = math.exp(-self._a * (T - t))
-        expbt_t = math.exp(-self._b * (T - t))
+        expat_t = ieee.exp(-self._a * (T - t))
+        expbt_t = ieee.exp(-self._b * (T - t))
         return -(self._eta * self._eta / self._b) * (1.0 - expbt_t) - (
             self._rho * self._sigma * self._eta / self._a
         ) * (1.0 - expat_t)
@@ -167,13 +166,13 @@ class G2ForwardProcess(ForwardMeasureProcess):
         M = (  # noqa: N806 — math symbol
             (self._sigma * self._sigma) / (self._a * self._a)
             + (self._rho * self._sigma * self._eta) / (self._a * self._b)
-        ) * (1.0 - math.exp(-self._a * (t - s)))
+        ) * (1.0 - ieee.exp(-self._a * (t - s)))
         M += -(self._sigma * self._sigma) / (2.0 * self._a * self._a) * (  # noqa: N806  # pyright: ignore[reportConstantRedefinition]
-            math.exp(-self._a * (T - t)) - math.exp(-self._a * (T + t - 2.0 * s))
+            ieee.exp(-self._a * (T - t)) - ieee.exp(-self._a * (T + t - 2.0 * s))
         )
         M += -(self._rho * self._sigma * self._eta) / (self._b * (self._a + self._b)) * (  # noqa: N806  # pyright: ignore[reportConstantRedefinition]
-            math.exp(-self._b * (T - t))
-            - math.exp(-self._b * T - self._a * t + (self._a + self._b) * s)
+            ieee.exp(-self._b * (T - t))
+            - ieee.exp(-self._b * T - self._a * t + (self._a + self._b) * s)
         )
         return M
 
@@ -182,13 +181,13 @@ class G2ForwardProcess(ForwardMeasureProcess):
         M = (  # noqa: N806 — math symbol
             (self._eta * self._eta) / (self._b * self._b)
             + (self._rho * self._sigma * self._eta) / (self._a * self._b)
-        ) * (1.0 - math.exp(-self._b * (t - s)))
+        ) * (1.0 - ieee.exp(-self._b * (t - s)))
         M += -(self._eta * self._eta) / (2.0 * self._b * self._b) * (  # noqa: N806  # pyright: ignore[reportConstantRedefinition]
-            math.exp(-self._b * (T - t)) - math.exp(-self._b * (T + t - 2.0 * s))
+            ieee.exp(-self._b * (T - t)) - ieee.exp(-self._b * (T + t - 2.0 * s))
         )
         M += -(self._rho * self._sigma * self._eta) / (self._a * (self._a + self._b)) * (  # noqa: N806  # pyright: ignore[reportConstantRedefinition]
-            math.exp(-self._a * (T - t))
-            - math.exp(-self._a * T - self._b * t + (self._a + self._b) * s)
+            ieee.exp(-self._a * (T - t))
+            - ieee.exp(-self._a * T - self._b * t + (self._a + self._b) * s)
         )
         return M
 
@@ -224,7 +223,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         out[0, 0] = self._sigma
         out[0, 1] = 0.0
         out[1, 0] = self._rho * self._sigma
-        out[1, 1] = math.sqrt(1.0 - self._rho * self._rho) * self._eta
+        out[1, 1] = ieee.sqrt(1.0 - self._rho * self._rho) * self._eta
         return out
 
     def expectation(
@@ -256,12 +255,12 @@ class G2ForwardProcess(ForwardMeasureProcess):
         # C++ parity: g2process.cpp:164-178 — same rho-rescaling as G2.
         sigma1 = self._x_process.std_deviation_1d(t0, float(x0[0]), dt)
         sigma2 = self._y_process.std_deviation_1d(t0, float(x0[1]), dt)
-        expa = math.exp(-self._a * dt)
-        expb = math.exp(-self._b * dt)
+        expa = ieee.exp(-self._a * dt)
+        expb = ieee.exp(-self._b * dt)
         h = (
             (self._rho * self._sigma * self._eta) / (self._a + self._b) * (1.0 - expa * expb)
         )
-        den = (0.5 * self._sigma * self._eta) * math.sqrt(
+        den = (0.5 * self._sigma * self._eta) * ieee.sqrt(
             (1.0 - expa * expa) * (1.0 - expb * expb) / (self._a * self._b)
         )
         new_rho = h / den
@@ -269,7 +268,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         out[0, 0] = sigma1
         out[0, 1] = 0.0
         out[1, 0] = new_rho * sigma2
-        out[1, 1] = math.sqrt(1.0 - new_rho * new_rho) * sigma2
+        out[1, 1] = ieee.sqrt(1.0 - new_rho * new_rho) * sigma2
         return out
 
     def covariance(

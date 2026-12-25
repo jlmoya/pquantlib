@@ -21,12 +21,11 @@ The Python port keeps both forms — the second curve is optional.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
@@ -96,7 +95,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
         forward_price = spot * dividend_discount / risk_free_discount_for_fwd
 
-        black = BlackCalculator(payoff, forward_price, math.sqrt(variance), df)
+        black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), df)
 
         # Maturity used by the BlackCalculator Greeks is computed
         # against the engine's *own* day-counter on each curve — C++
@@ -138,7 +137,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             "riskFreeDiscount": risk_free_discount_for_fwd,
             "forward": forward_price,
             "strike": payoff.strike(),
-            "volatility": math.sqrt(variance / tte) if tte > 0.0 else 0.0,
+            "volatility": ieee.sqrt(variance / tte) if tte > 0.0 else 0.0,
             "timeToExpiry": tte,
         }
 

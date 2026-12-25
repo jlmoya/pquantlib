@@ -25,10 +25,9 @@ rounding) and the ``2**-52`` deflation epsilon.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix, matrix_product
 
@@ -45,7 +44,7 @@ def _hypot(a: float, b: float) -> float:
     if a == 0:
         return abs(b)
     c = b / a
-    return abs(a) * math.sqrt(1 + c * c)
+    return abs(a) * ieee.sqrt(1 + c * c)
 
 
 class SVD:
@@ -205,7 +204,7 @@ class SVD:
         # Main iteration loop for the singular values.
         p = n_
         pp = p - 1
-        eps = math.pow(2.0, -52.0)
+        eps = ieee.power(2.0, -52.0)
         while p > 0:
             # This section of the program inspects for negligible elements in
             # the s and e arrays. On completion the variables kase and k are
@@ -296,7 +295,7 @@ class SVD:
                 c = (sp * epm1) * (sp * epm1)
                 shift = 0.0
                 if (b != 0.0) or (c != 0.0):
-                    shift = math.sqrt(b * b + c)
+                    shift = ieee.sqrt(b * b + c)
                     if b < 0.0:
                         shift = -shift
                     shift = c / (b + shift)

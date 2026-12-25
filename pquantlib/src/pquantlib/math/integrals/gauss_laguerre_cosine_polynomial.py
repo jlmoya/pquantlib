@@ -25,10 +25,10 @@ plain ``exp(-x)`` part) and divides by the normalisation.
 
 from __future__ import annotations
 
-import math
 from abc import abstractmethod
 from math import isnan, nan
 
+from pquantlib.math import ieee
 from pquantlib.math.integrals.moment_based_gaussian_polynomial import (
     MomentBasedGaussianPolynomial,
 )
@@ -108,7 +108,7 @@ class GaussLaguerreCosinePolynomial(GaussLaguerreTrigonometricBase):
         return (self._raw_moment(i) + self._fact(i)) / self._m0_norm
 
     def w(self, x: float) -> float:
-        return math.exp(-x) * (1 + math.cos(self._u * x)) / self._m0_norm
+        return ieee.exp(-x) * (1 + ieee.cos(self._u * x)) / self._m0_norm
 
     def _m0(self) -> float:
         return 1 / (1 + self._u * self._u)
@@ -133,7 +133,7 @@ class GaussLaguerreSinePolynomial(GaussLaguerreTrigonometricBase):
         return (self._raw_moment(i) + self._fact(i)) / self._m0_norm
 
     def w(self, x: float) -> float:
-        return math.exp(-x) * (1 + math.sin(self._u * x)) / self._m0_norm
+        return ieee.exp(-x) * (1 + ieee.sin(self._u * x)) / self._m0_norm
 
     def _m0(self) -> float:
         return self._u / (1 + self._u * self._u)

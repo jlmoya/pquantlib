@@ -17,12 +17,12 @@ Static utility functions mapping between swap rates and forward rates over a
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 
 if TYPE_CHECKING:
@@ -208,4 +208,4 @@ class SwapForwardMappings:
                 this_variance += weighted * weighted
             variance += this_variance
             index += 1
-        return math.sqrt(variance / evolution.rate_times()[start_index])
+        return ieee.sqrt(variance / evolution.rate_times()[start_index])

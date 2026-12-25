@@ -30,11 +30,11 @@ Python divergences vs C++:
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process_1d import (
     StochasticProcess1D,
@@ -148,7 +148,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
 
         # C++ parity: ``GeneralizedBlackScholesProcess::apply``.
         """
-        return x0 * math.exp(dx)
+        return x0 * ieee.exp(dx)
 
     # --- closed-form overrides when strike-independent -------------------
 
@@ -169,7 +169,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
             q = self._dividend_ts.forward_rate(
                 t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
             ).rate()
-            return x0 * math.exp(dt * (r - q))
+            return x0 * ieee.exp(dt * (r - q))
         raise LibraryException("not implemented")
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
@@ -179,7 +179,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
         """
         self.local_volatility()
         if self._is_strike_independent and not self._force_discretization:
-            return math.sqrt(self.variance_1d(t0, x0, dt))
+            return ieee.sqrt(self.variance_1d(t0, x0, dt))
         return super().std_deviation_1d(t0, x0, dt)
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
@@ -216,7 +216,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
                 t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
             ).rate()
             drift = (r - q) * dt - 0.5 * var
-            return self.apply_1d(x0, math.sqrt(var) * dw + drift)
+            return self.apply_1d(x0, ieee.sqrt(var) * dw + drift)
         # Strike-dependent / forced Euler: apply(x0, mu*dt + sigma*sqrt(dt)*dw).
         # We bypass the StochasticProcess1D.evolve_1d default (which would
         # call expectation_1d and raise) and use the discretization directly.

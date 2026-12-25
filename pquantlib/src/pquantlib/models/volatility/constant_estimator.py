@@ -5,9 +5,8 @@
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.time.time_series import TimeSeries
 from pquantlib.volatility_model import VolatilityCompositor
 
@@ -76,7 +75,7 @@ class ConstantEstimator(VolatilityCompositor):
             for j in range(i - size, i):
                 sumu += u[j]
                 sumu2 += u[j] * u[j]
-            s = math.sqrt(sumu2 / size - sumu * sumu / size / (size + 1))
+            s = ieee.sqrt(sumu2 / size - sumu * sumu / size / (size + 1))
             retval[dates[i]] = s
         return retval
 

@@ -24,9 +24,9 @@ constant shape curve ``[(t_0, f_0), (t_1, f_1), ...]``.
 
 from __future__ import annotations
 
-import math
 from typing import Protocol, runtime_checkable
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
@@ -76,7 +76,7 @@ class FdmExtOUJumpModelInnerValue:
         x = self._mesher.location(iterator, 0)
         y = self._mesher.location(iterator, 1)
         f = self._resolve_shape(t)
-        return self._payoff(math.exp(f + x + y))
+        return self._payoff(ieee.exp(f + x + y))
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
         """Same as ``inner_value`` (no averaging in C++).
@@ -104,7 +104,7 @@ class FdmExtOUJumpModelInnerValue:
         if self._shape is None:
             return 0.0
         # sqrt(QL_EPSILON) ≈ 1.49e-8 — matches C++ exactly.
-        t_eps = t - math.sqrt(QL_EPSILON)
+        t_eps = t - ieee.sqrt(QL_EPSILON)
         # std::lower_bound semantics: return the first iter where
         # !(*iter < t_eps), i.e. the first entry with time >= t_eps.
         for time_pt, value in self._shape:

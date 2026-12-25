@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.beta import incomplete_beta_function
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.factorial import Factorial
@@ -36,7 +37,7 @@ def binomial_coefficient(n: int, k: int) -> float:
 
     # C++ parity: ``binomialCoefficient`` — binomialdistribution.hpp:41-45.
     """
-    return math.floor(0.5 + math.exp(binomial_coefficient_ln(n, k)))
+    return math.floor(0.5 + ieee.exp(binomial_coefficient_ln(n, k)))
 
 
 class BinomialDistribution:
@@ -62,8 +63,8 @@ class BinomialDistribution:
         else:
             qassert.require(p > 0, "negative p not allowed")
             qassert.require(p < 1.0, "p>1.0 not allowed")
-            self._log_p = math.log(p)
-            self._log_one_minus_p = math.log(1.0 - p)
+            self._log_p = ieee.log(p)
+            self._log_one_minus_p = ieee.log(1.0 - p)
 
     def __call__(self, k: int) -> float:
         # C++ parity: binomialdistribution.hpp:112-124.
@@ -75,7 +76,7 @@ class BinomialDistribution:
         # p == 0.0
         if self._log_one_minus_p == 0.0:
             return 1.0 if k == 0 else 0.0
-        return math.exp(
+        return ieee.exp(
             binomial_coefficient_ln(self._n, k) + k * self._log_p + (self._n - k) * self._log_one_minus_p
         )
 
@@ -114,9 +115,9 @@ def peizer_pratt_method2_inversion(z: float, n: int) -> float:
     qassert.require(n % 2 == 1, f"n must be an odd number: {n} not allowed")
     result = z / (n + 1.0 / 3.0 + 0.1 / (n + 1.0))
     result *= result
-    result = math.exp(-result * (n + 1.0 / 6.0))
+    result = ieee.exp(-result * (n + 1.0 / 6.0))
     sign = 1.0 if z > 0 else -1.0
-    return 0.5 + sign * math.sqrt(0.25 * (1.0 - result))
+    return 0.5 + sign * ieee.sqrt(0.25 * (1.0 - result))
 
 
 __all__ = [

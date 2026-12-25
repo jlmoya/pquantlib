@@ -18,6 +18,7 @@ import sys
 from typing import Final, final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.boost_gamma import beta
 
 _EPSILON: Final = sys.float_info.epsilon
@@ -33,11 +34,11 @@ class BoostStudentT:
         qassert.require(0.0 < df < math.inf, "degrees of freedom must be positive")
         self._df: float = df
         # density at zero
-        self._peak: float = 1.0 / (math.sqrt(df) * beta(df / 2.0, 0.5))
+        self._peak: float = 1.0 / (ieee.sqrt(df) * beta(df / 2.0, 0.5))
 
     def pdf(self, x: float) -> float:
         """Density at x."""
-        return self._peak * math.exp(-math.log1p(x * x / self._df) * (1.0 + self._df) / 2.0)
+        return self._peak * ieee.exp(-ieee.log1p(x * x / self._df) * (1.0 + self._df) / 2.0)
 
     def cdf(self, x: float) -> float:
         """Probability of a value up to x."""
@@ -54,8 +55,8 @@ class BoostStudentT:
         for _ in range(200):
             t = self._tail(x)
             # at most a factor e at once, so that the tail does not vanish
-            change = min((math.log(t) - math.log(q)) * t / (x * self.pdf(x)), 1.0)
-            x *= math.exp(change)
+            change = min((ieee.log(t) - ieee.log(q)) * t / (x * self.pdf(x)), 1.0)
+            x *= ieee.exp(change)
             if abs(change) < 1.0e-9:
                 return x if p > 0.5 else -x
         qassert.fail("no convergence in the quantile of Student's t distribution")
@@ -72,8 +73,8 @@ class BoostStudentT:
         if z == 0.0:
             return 0.0
         df = self._df
-        power = math.exp(-0.5 * df * math.log1p(x2 / df))
-        front = power * math.sqrt(x2 / (df + x2)) * self._peak * math.sqrt(df) / a
+        power = ieee.exp(-0.5 * df * ieee.log1p(x2 / df))
+        front = power * ieee.sqrt(x2 / (df + x2)) * self._peak * ieee.sqrt(df) / a
         c = 1.0
         d = 1.0 / (1.0 - (a + b) * z / (a + 1.0))
         f = d

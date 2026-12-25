@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
@@ -42,7 +43,7 @@ _quantile = NormalDist().inv_cdf
 
 
 def _cdf(x: float) -> float:
-    return 0.5 * math.erfc(-x / math.sqrt(2.0))
+    return 0.5 * math.erfc(-x / ieee.sqrt(2.0))
 
 
 class _CFunction:
@@ -62,11 +63,11 @@ class _CFunction:
 
     def __call__(self, k: float) -> float:
         if self.exponential:
-            return math.exp(-self.a * k + self.b)
+            return ieee.exp(-self.a * k + self.b)
         if self.s < QL_EPSILON:
             return max(self.f - k, 0.0) + self.a * k + self.b
         # log(f / 0) is infinite
-        d1 = math.log(self.f / k) / self.s + self.s / 2.0 if k > 0.0 else math.inf
+        d1 = ieee.log(self.f / k) / self.s + self.s / 2.0 if k > 0.0 else math.inf
         d2 = d1 - self.s
         return self.f * _cdf(d1) - k * _cdf(d2) + self.a * k + self.b
 
@@ -84,10 +85,10 @@ class _AHelper:
     def __call__(self, a: float) -> float:
         d20 = _quantile(-self._c0p + a)
         d21 = _quantile(-self._c1p + a)
-        alpha = (d20 - d21) / (math.log(self._k0) - math.log(self._k1))
-        beta = d20 - alpha * math.log(self._k0)
+        alpha = (d20 - d21) / (ieee.log(self._k0) - ieee.log(self._k1))
+        beta = d20 - alpha * ieee.log(self._k0)
         self.s = -1.0 / alpha
-        self.f = math.exp(self.s * (beta + self.s / 2.0))
+        self.f = ieee.exp(self.s * (beta + self.s / 2.0))
         qassert.require(self.f < QL_MAX_REAL, "dummy")
         self.b = self._c0 - _CFunction(self.f, self.s, a, 0.0)(self._k0)
         return _CFunction(self.f, self.s, a, self.b)(self._k1) - self._c1
@@ -107,7 +108,7 @@ class _SHelper:
     def __call__(self, s: float) -> float:
         s = max(s, 0.0)
         d2 = _quantile(-self._cp)
-        self.f = self._k * math.exp(s * d2 + s * s / 2.0)
+        self.f = self._k * ieee.exp(s * d2 + s * s / 2.0)
         qassert.require(self.f < QL_MAX_REAL, "dummy")
         if self._c_at_zero is not None:
             self.b = self._c_at_zero - self.f
@@ -253,7 +254,7 @@ class KahaleSmileSection(SmileSection):
                     )
                 if self._exponential_extrapolation:
                     qassert.require(-cp0 / c0 > 0.0, "dummy")
-                    function = _CFunction(0.0, 0.0, -cp0 / c0, math.log(c0) - cp0 / c0 * k0, exponential=True)
+                    function = _CFunction(0.0, 0.0, -cp0 / c0, ieee.log(c0) - cp0 / c0 * k0, exponential=True)
                 else:
                     helper = _SHelper(k0, c0, cp0)
                     s = self._solve(helper, 0.20, 0.0, _S_MAX)
@@ -341,7 +342,7 @@ class KahaleSmileSection(SmileSection):
                 std_dev = black_formula_implied_std_dev(
                     OptionType.Put, shifted_strike, self._f, strike - self._f + c
                 )
-            return std_dev / math.sqrt(self.exercise_time())
+            return std_dev / ieee.sqrt(self.exercise_time())
         except _FAILURES:
             return 0.0
 

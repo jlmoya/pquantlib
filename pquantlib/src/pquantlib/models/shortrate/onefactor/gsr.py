@@ -40,7 +40,6 @@ numbers or quotes, and there is one reversion or one for each piece.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -48,6 +47,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.model import CalibratedModel
 from pquantlib.models.parameter import (
     ConstantParameter,
@@ -458,7 +458,7 @@ class Gsr(Gaussian1dModel, CalibratedModel):
             )
 
         # exp(-x * G(t, T) - 0.5 * y(t) * G(t, T)^2)
-        return d * math.exp(-x * g_tT - 0.5 * p.y(t) * g_tT * g_tT)
+        return d * ieee.exp(-x * g_tT - 0.5 * p.y(t) * g_tT * g_tT)
 
     def numeraire_impl(
         self,

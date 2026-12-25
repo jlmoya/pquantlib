@@ -47,6 +47,7 @@ from pquantlib.instruments.asian_option import (
     DiscreteAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -115,7 +116,7 @@ class AnalyticDiscreteGeometricAverageStrikeAsianEngine(
             f"positive running product required: {args.running_accumulator}not allowed",
         )
         assert args.running_accumulator is not None
-        running_log = math.log(args.running_accumulator)
+        running_log = ieee.log(args.running_accumulator)
         past_fixings = args.past_fixings if args.past_fixings is not None else 0
         qassert.require(past_fixings == 0, "past fixings currently not managed")
 
@@ -190,15 +191,15 @@ class AnalyticDiscreteGeometricAverageStrikeAsianEngine(
 
         mu_g = (
             past_weight * running_log_average
-            + future_weight * math.log(underlying)
+            + future_weight * ieee.log(underlying)
             + nu * time_sum / n_real
         )
 
         f = CumulativeNormalDistribution()
 
-        sqrt_sigma_sum_2 = math.sqrt(sigma_sum_2)
+        sqrt_sigma_sum_2 = ieee.sqrt(sigma_sum_2)
         y1 = _cpp_divide(
-            math.log(underlying)
+            ieee.log(underlying)
             + (risk_free_rate - dividend_rate) * residual_time
             - mu_g
             - variance / 2.0
@@ -207,10 +208,10 @@ class AnalyticDiscreteGeometricAverageStrikeAsianEngine(
         )
         y2 = y1 - sqrt_sigma_sum_2
 
-        discounted_geo = math.exp(
+        discounted_geo = ieee.exp(
             mu_g + variance / 2.0 - risk_free_rate * residual_time
         )
-        discounted_spot = underlying * math.exp(-dividend_rate * residual_time)
+        discounted_spot = underlying * ieee.exp(-dividend_rate * residual_time)
 
         if payoff.option_type() == OptionType.Call:
             results.value = discounted_spot * f(y1) - discounted_geo * f(y2)

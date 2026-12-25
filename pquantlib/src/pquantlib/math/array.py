@@ -31,13 +31,13 @@ class is exported here.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterable
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 # RANK INVARIANT: 1-D. Pyright cannot enforce this at the type level
 # (NDArray has no rank parameter in current numpy stubs); callers MUST
@@ -72,4 +72,4 @@ def total(values: Iterable[float]) -> float:
 
 def norm2(v: Array) -> float:
     """C++ ``Norm2``. ``numpy.linalg.norm`` rounds differently."""
-    return math.sqrt(dot_product(v, v))
+    return ieee.sqrt(dot_product(v, v))

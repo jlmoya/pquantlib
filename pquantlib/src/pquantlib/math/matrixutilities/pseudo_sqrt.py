@@ -17,6 +17,7 @@ from typing import Final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.matrix import Matrix, matrix_product
@@ -147,7 +148,7 @@ def _normalize(matrix: Matrix, pseudo: Matrix) -> None:
     for i in range(matrix.shape[0]):
         norm = dot_product(pseudo[i], pseudo[i])
         if norm > 0.0:
-            pseudo[i] *= math.sqrt(float(matrix[i, i]) / norm)
+            pseudo[i] *= ieee.sqrt(float(matrix[i, i]) / norm)
 
 
 def _root_of_angles(theta: Array, size: int, lower_diagonal: bool) -> Matrix:
@@ -163,7 +164,7 @@ def _root_of_angles(theta: Array, size: int, lower_diagonal: bool) -> Matrix:
                 continue
             product = 1.0
             for j in range(min(k + 1, last)):
-                product *= math.cos(angles[j]) if j == k else math.sin(angles[j])
+                product *= ieee.cos(angles[j]) if j == k else ieee.sin(angles[j])
             result[i, k] = product
     return result
 
@@ -217,8 +218,8 @@ def _optimize_angles(target: Matrix, root: Matrix, lower_diagonal: bool) -> Matr
             cosine = _limit(float(directions[i, j]))
             for angle in angles:
                 with np.errstate(divide="ignore", invalid="ignore"):
-                    cosine = _limit(float(np.float64(cosine) / math.sin(angle)))
-            angles.append(math.acos(cosine))
+                    cosine = _limit(float(np.float64(cosine) / ieee.sin(angle)))
+            angles.append(ieee.acos(cosine))
         if count > 0 and directions[i, count] < 0.0:
             angles[-1] = -angles[-1]
         for j, angle in enumerate(angles):

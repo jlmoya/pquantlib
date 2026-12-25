@@ -13,11 +13,11 @@ Volatility Model: Efficient Monte Carlo Simulation, http://papers.ssrn.com/sol3/
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.marketmodels.brownian_generator import BrownianGeneratorFactory
@@ -113,9 +113,9 @@ class HestonSLVMCModel(LazyObject):
         n_bins = self._n_bins
         n_paths = self._calibration_paths
 
-        dx = spot * math.sqrt(QL_EPSILON)
+        dx = spot * ieee.sqrt(QL_EPSILON)
         leverage = np.zeros((n_bins, len(grid)), dtype=np.float64)
-        leverage[:, 0] = self._local_vol.local_vol_at_time(0.0, spot) / math.sqrt(v0)
+        leverage[:, 0] = self._local_vol.local_vol_at_time(0.0, spot) / ieee.sqrt(v0)
         surface = FixedLocalVolSurface(
             reference_date=heston_process.risk_free_rate().reference_date(),
             times=list(grid),
@@ -159,7 +159,7 @@ class HestonSLVMCModel(LazyObject):
                 strike = 0.5 * float(states[end - 1, 0] + states[start, 0])
                 vol = self._local_vol.local_vol_at_time(t, strike, extrapolate=True)
                 strikes.append(strike)
-                column[i] = math.sqrt(vol * vol / variance)
+                column[i] = ieee.sqrt(vol * vol / variance)
                 start = end
             surface.set_column(n, strikes, column)
 

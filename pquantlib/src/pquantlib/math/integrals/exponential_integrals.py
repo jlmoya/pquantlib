@@ -34,6 +34,7 @@ import math
 from typing import Final, overload
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import M_PI_2, QL_EPSILON, QL_MAX_REAL
 
 __all__ = ["M_EULER_MASCHERONI", "ci", "e1", "ei", "si"]
@@ -47,8 +48,8 @@ M_EULER_MASCHERONI: Final[float] = 0.5772156649015328606065121
 # are hoisted to module level because they do not depend on the argument.
 _DIST: Final[float] = 4.5
 _MAX_ERROR: Final[float] = 5.0 * QL_EPSILON
-_Z_INF: Final[float] = math.log(0.01 * QL_MAX_REAL) + math.log(100.0)
-_Z_ASYM: Final[float] = 2.0 - 1.035 * math.log(_MAX_ERROR)
+_Z_INF: Final[float] = ieee.log(0.01 * QL_MAX_REAL) + ieee.log(100.0)
+_Z_ASYM: Final[float] = 2.0 - 1.035 * ieee.log(_MAX_ERROR)
 
 
 # --- exponential_integrals_helper (.cpp:33-74) --------------------------
@@ -281,7 +282,7 @@ def _si_real(x: float) -> float:
             )
         )
 
-    return M_PI_2 - _f(x) * math.cos(x) - _g(x) * math.sin(x)
+    return M_PI_2 - _f(x) * ieee.cos(x) - _g(x) * ieee.sin(x)
 
 
 def _ci_real(x: float) -> float:
@@ -293,7 +294,7 @@ def _ci_real(x: float) -> float:
 
         # C++ ``std::log(0.0)`` is ``-inf``; Python's ``math.log`` raises on 0,
         # so the pole is spelled out. Either way Ci(0) == -inf.
-        log_x = math.log(x) if x > 0.0 else -math.inf
+        log_x = ieee.log(x) if x > 0.0 else -math.inf
 
         return (
             M_EULER_MASCHERONI
@@ -345,7 +346,7 @@ def _ci_real(x: float) -> float:
             )
         )
 
-    return _f(x) * math.sin(x) - _g(x) * math.cos(x)
+    return _f(x) * ieee.sin(x) - _g(x) * ieee.cos(x)
 
 
 # --- ExponentialIntegral::Ei / E1, complex argument ----------------------

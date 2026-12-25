@@ -40,13 +40,13 @@ MRO and Observable is the common Observer/Observable root.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
@@ -98,10 +98,10 @@ class _HullWhiteFittingImpl(ParameterImpl):
         forward = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
-        if self._a < math.sqrt(QL_EPSILON):
+        if self._a < ieee.sqrt(QL_EPSILON):
             temp = self._sigma * t
         else:
-            temp = self._sigma * (1.0 - math.exp(-self._a * t)) / self._a
+            temp = self._sigma * (1.0 - ieee.exp(-self._a * t)) / self._a
         return forward + 0.5 * temp * temp
 
 
@@ -281,9 +281,9 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
             x = trinomial.underlying(i, 0)
             value = 0.0
             for j in range(size):
-                value += float(state_prices[j]) * math.exp(-x * dt)
+                value += float(state_prices[j]) * ieee.exp(-x * dt)
                 x += dx
-            impl.set(grid[i], math.log(value / discount_bond) / dt)
+            impl.set(grid[i], ieee.log(value / discount_bond) / dt)
         return numeric_tree
 
     # --- A(t, T) override ----------------------------------------------
@@ -310,7 +310,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         bt = self._b(t, t_maturity)
         temp = self.sigma() * bt
         value = bt * forward - 0.25 * temp * temp * self._b(0.0, 2.0 * t)
-        return math.exp(value) * d2 / d1
+        return ieee.exp(value) * d2 / d1
 
     # --- option pricing -------------------------------------------------
 
@@ -333,10 +333,10 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         a = self.a()
         sigma = self.sigma()
         b = self._b(maturity, bond_maturity)
-        if a < math.sqrt(QL_EPSILON):
-            v = sigma * b * math.sqrt(maturity)
+        if a < ieee.sqrt(QL_EPSILON):
+            v = sigma * b * ieee.sqrt(maturity)
         else:
-            v = sigma * b * math.sqrt(0.5 * (1.0 - math.exp(-2.0 * a * maturity)) / a)
+            v = sigma * b * ieee.sqrt(0.5 * (1.0 - ieee.exp(-2.0 * a * maturity)) / a)
         f = self.term_structure.discount(bond_maturity)
         k = self.term_structure.discount(maturity) * strike
         return black_formula(option_type, k, f, v)
@@ -358,23 +358,23 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         """
         a = self.a()
         sigma = self.sigma()
-        if a < math.sqrt(QL_EPSILON):
-            v = sigma * self._b(bond_start, bond_maturity) * math.sqrt(maturity)
+        if a < ieee.sqrt(QL_EPSILON):
+            v = sigma * self._b(bond_start, bond_maturity) * ieee.sqrt(maturity)
         else:
             c = (
-                math.exp(-2.0 * a * (bond_start - maturity))
-                - math.exp(-2.0 * a * bond_start)
+                ieee.exp(-2.0 * a * (bond_start - maturity))
+                - ieee.exp(-2.0 * a * bond_start)
                 - 2.0 * (
-                    math.exp(-a * (bond_start + bond_maturity - 2.0 * maturity))
-                    - math.exp(-a * (bond_start + bond_maturity))
+                    ieee.exp(-a * (bond_start + bond_maturity - 2.0 * maturity))
+                    - ieee.exp(-a * (bond_start + bond_maturity))
                 )
-                + math.exp(-2.0 * a * (bond_maturity - maturity))
-                - math.exp(-2.0 * a * bond_maturity)
+                + ieee.exp(-2.0 * a * (bond_maturity - maturity))
+                - ieee.exp(-2.0 * a * bond_maturity)
             )
             # C++ parity (hullwhite.cpp:122-125): the above should be
             # positive but numerical errors can push it slightly below
             # zero; floor at 0 to avoid NaN under sqrt.
-            v = sigma / (a * math.sqrt(2.0 * a)) * math.sqrt(max(c, 0.0))
+            v = sigma / (a * ieee.sqrt(2.0 * a)) * ieee.sqrt(max(c, 0.0))
         f = self.term_structure.discount(bond_maturity)
         k = self.term_structure.discount(bond_start) * strike
         return black_formula(option_type, k, f, v)
@@ -419,7 +419,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         qassert.require(a >= 0.0, f"negative a ({a:g}) not allowed")
 
         def temp(x: float) -> float:
-            return x if a < QL_EPSILON else (1.0 - math.exp(-a * x)) / a
+            return x if a < QL_EPSILON else (1.0 - ieee.exp(-a * x)) / a
 
         delta_t = t_horizon - t
         temp_delta_t = temp(delta_t)
@@ -432,4 +432,4 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         future_rate = (100.0 - futures_price) / 100.0
         if delta_t < QL_EPSILON:
             return z
-        return (1.0 - math.exp(-z * temp_delta_t)) * (future_rate + 1.0 / delta_t)
+        return (1.0 - ieee.exp(-z * temp_delta_t)) * (future_rate + 1.0 / delta_t)

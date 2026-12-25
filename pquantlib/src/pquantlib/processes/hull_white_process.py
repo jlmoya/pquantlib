@@ -31,9 +31,8 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -86,7 +85,7 @@ class HullWhiteProcess(StochasticProcess1D):
         # limit substitutes ``sigma*t`` for ``(sigma/a)*(1-exp(-a t))``.
         """
         if self._a > QL_EPSILON:
-            alfa = (self._sigma / self._a) * (1.0 - math.exp(-self._a * t))
+            alfa = (self._sigma / self._a) * (1.0 - ieee.exp(-self._a * t))
         else:
             alfa = self._sigma * t
         alfa *= 0.5 * alfa
@@ -101,7 +100,7 @@ class HullWhiteProcess(StochasticProcess1D):
         # C++ parity: hullwhiteprocess.cpp:38-46. Note there is no ``a -> 0``
         # guard here (unlike ``alpha``): C++ divides by ``a`` unconditionally.
         alpha_drift = (
-            self._sigma * self._sigma / (2.0 * self._a) * (1.0 - math.exp(-2.0 * self._a * t))
+            self._sigma * self._sigma / (2.0 * self._a) * (1.0 - ieee.exp(-2.0 * self._a * t))
         )
         shift = 0.0001
         f = self._h.forward_rate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate()
@@ -121,7 +120,7 @@ class HullWhiteProcess(StochasticProcess1D):
         return (
             self._process.expectation_1d(t0, x0, dt)
             + self.alpha(t0 + dt)
-            - self.alpha(t0) * math.exp(-self._a * dt)
+            - self.alpha(t0) * ieee.exp(-self._a * dt)
         )
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:

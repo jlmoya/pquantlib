@@ -16,13 +16,13 @@ Five classes live in this C++ header:
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import final
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.basket_option import BasketPayoff
+from pquantlib.math import ieee
 from pquantlib.math.integrals.simpson import SimpsonIntegral
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
@@ -151,7 +151,7 @@ class FdmLogInnerValue(FdmCellAveragingInnerValue):
     """
 
     def __init__(self, payoff: Payoff, mesher: FdmMesher, direction: int) -> None:
-        super().__init__(payoff, mesher, direction, math.exp)
+        super().__init__(payoff, mesher, direction, ieee.exp)
 
 
 @final
@@ -173,7 +173,7 @@ class FdmLogBasketInnerValue(FdmInnerValueCalculator):
         """
         del t
         n = len(self._mesher.layout().dim())
-        x = [math.exp(self._mesher.location(iterator, i)) for i in range(n)]
+        x = [ieee.exp(self._mesher.location(iterator, i)) for i in range(n)]
         return self._payoff.evaluate(x)
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:

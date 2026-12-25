@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.cms_coupon import CmsCoupon
 from pquantlib.cashflows.cms_coupon_pricer import CmsCouponPricer, MeanRevertingPricer
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -122,9 +123,9 @@ class MarketQuotedOptionPricer(VanillaOptionPricer):
     def __call__(self, strike: float, option_type: OptionType, deflator: float) -> float:
         variance = self._smile.variance(strike)
         if self._volatility_structure.volatility_type() == VolatilityType.ShiftedLognormal:
-            return deflator * black_formula(option_type, strike, self._forward_value, math.sqrt(variance))
+            return deflator * black_formula(option_type, strike, self._forward_value, ieee.sqrt(variance))
         return deflator * bachelier_black_formula(
-            option_type, strike, self._forward_value, math.sqrt(variance)
+            option_type, strike, self._forward_value, ieee.sqrt(variance)
         )
 
 
@@ -166,7 +167,7 @@ class GFunctionStandard(GFunction):
         q = self._q
         delta = self._delta
         n = float(self._swap_length) * q
-        return x / math.pow(1.0 + x / q, delta) * 1.0 / (1.0 - 1.0 / math.pow(1.0 + x / q, n))
+        return x / ieee.power(1.0 + x / q, delta) * 1.0 / (1.0 - 1.0 / ieee.power(1.0 + x / q, n))
 
     def first_derivative(self, x: float) -> float:
         # C++ parity: conundrumpricer.cpp:594-606.
@@ -175,10 +176,10 @@ class GFunctionStandard(GFunction):
         n = float(self._swap_length) * q
         a = 1.0 + x / q
         aa = a - delta / q * x
-        b = math.pow(a, n - delta - 1.0) / (math.pow(a, n) - 1.0)
+        b = ieee.power(a, n - delta - 1.0) / (ieee.power(a, n) - 1.0)
 
-        sec_num = n * x * math.pow(a, n - 1.0)
-        sec_den = q * math.pow(a, delta) * (math.pow(a, n) - 1.0) * (math.pow(a, n) - 1.0)
+        sec_num = n * x * ieee.power(a, n - 1.0)
+        sec_den = q * ieee.power(a, delta) * (ieee.power(a, n) - 1.0) * (ieee.power(a, n) - 1.0)
         sec = sec_num / sec_den
 
         return aa * b - sec
@@ -191,20 +192,20 @@ class GFunctionStandard(GFunction):
         a = 1.0 + x / q
         aa = a - delta / q * x
         a1 = (1.0 - delta) / q
-        b = math.pow(a, n - delta - 1.0) / (math.pow(a, n) - 1.0)
-        num = (1.0 + delta - n) * math.pow(a, n - delta - 2.0) - (1.0 + delta) * math.pow(
+        b = ieee.power(a, n - delta - 1.0) / (ieee.power(a, n) - 1.0)
+        num = (1.0 + delta - n) * ieee.power(a, n - delta - 2.0) - (1.0 + delta) * ieee.power(
             a, 2.0 * n - delta - 2.0
         )
-        den = (math.pow(a, n) - 1.0) * (math.pow(a, n) - 1.0)
+        den = (ieee.power(a, n) - 1.0) * (ieee.power(a, n) - 1.0)
         b1 = 1.0 / q * num / den
 
-        c = x / math.pow(a, delta)
-        c1 = (math.pow(a, delta) - delta / q * x * math.pow(a, delta - 1.0)) / math.pow(a, 2 * delta)
+        c = x / ieee.power(a, delta)
+        c1 = (ieee.power(a, delta) - delta / q * x * ieee.power(a, delta - 1.0)) / ieee.power(a, 2 * delta)
 
-        d = math.pow(a, n - 1.0) / ((math.pow(a, n) - 1.0) * (math.pow(a, n) - 1.0))
+        d = ieee.power(a, n - 1.0) / ((ieee.power(a, n) - 1.0) * (ieee.power(a, n) - 1.0))
         d1 = (
-            (n - 1.0) * math.pow(a, n - 2.0) * (math.pow(a, n) - 1.0) - 2 * n * math.pow(a, 2 * (n - 1.0))
-        ) / (q * (math.pow(a, n) - 1.0) * (math.pow(a, n) - 1.0) * (math.pow(a, n) - 1.0))
+            (n - 1.0) * ieee.power(a, n - 2.0) * (ieee.power(a, n) - 1.0) - 2 * n * ieee.power(a, 2 * (n - 1.0))
+        ) / (q * (ieee.power(a, n) - 1.0) * (ieee.power(a, n) - 1.0) * (ieee.power(a, n) - 1.0))
 
         return a1 * b + aa * b1 - n / q * (c1 * d + c * d1)
 
@@ -238,7 +239,7 @@ class GFunctionExactYield(GFunction):
         product = 1.0
         for accrual in self._accruals:
             product *= 1.0 / (1.0 + accrual * x)
-        return x * math.pow(1.0 + self._accruals[0] * x, -self._delta) * (1.0 / (1.0 - product))
+        return x * ieee.power(1.0 + self._accruals[0] * x, -self._delta) * (1.0 / (1.0 - product))
 
     def first_derivative(self, x: float) -> float:
         # C++ parity: conundrumpricer.cpp:680-699.
@@ -256,9 +257,9 @@ class GFunctionExactYield(GFunction):
         der_c *= c - c * c
 
         return (
-            -delta * self._accruals[0] * math.pow(b[0], delta + 1.0) * x * c
-            + math.pow(b[0], delta) * c
-            + math.pow(b[0], delta) * x * der_c
+            -delta * self._accruals[0] * ieee.power(b[0], delta + 1.0) * x * c
+            + ieee.power(b[0], delta) * c
+            + ieee.power(b[0], delta) * x * der_c
         )
 
     def second_derivative(self, x: float) -> float:
@@ -273,16 +274,16 @@ class GFunctionExactYield(GFunction):
             b.append(temp)
             c *= temp
             s += accrual * temp
-            sum_of_square += math.pow(accrual * temp, 2.0)
+            sum_of_square += ieee.power(accrual * temp, 2.0)
         c += 1.0
         c = 1.0 / c
         der_c = s * (c - c * c)
 
         a0 = self._accruals[0]
-        return (-delta * a0 * math.pow(b[0], delta + 1.0) * c + math.pow(b[0], delta) * der_c) * (
+        return (-delta * a0 * ieee.power(b[0], delta + 1.0) * c + ieee.power(b[0], delta) * der_c) * (
             -delta * a0 * b[0] * x + 1.0 + x * (1.0 - c) * s
-        ) + math.pow(b[0], delta) * c * (
-            delta * math.pow(a0 * b[0], 2.0) * x
+        ) + ieee.power(b[0], delta) * c * (
+            delta * ieee.power(a0 * b[0], 2.0) * x
             - delta * a0 * b[0]
             - x * der_c * s
             + (1.0 - c) * s
@@ -329,13 +330,13 @@ class ObjectiveFunction:
             temp = (
                 self._accruals[i]
                 * self._swap_payment_discounts[i]
-                * math.exp(-self._shaped_swap_payment_times[i] * x)
+                * ieee.exp(-self._shaped_swap_payment_times[i] * x)
             )
             result += temp
             self._derivative -= self._shaped_swap_payment_times[i] * temp
         result *= self._rs
         self._derivative *= self._rs
-        temp = self._swap_payment_discounts[-1] * math.exp(-self._shaped_swap_payment_times[-1] * x)
+        temp = self._swap_payment_discounts[-1] * ieee.exp(-self._shaped_swap_payment_times[-1] * x)
         result += temp - self._discount_at_start
         self._derivative -= self._shaped_swap_payment_times[-1] * temp
         return result
@@ -405,13 +406,13 @@ class GFunctionWithShifts(GFunction):
         x = s - self._swap_start_time
         mean_reversion = self._mean_reversion.value()
         if mean_reversion > 0:
-            return (1.0 - math.exp(-mean_reversion * x)) / mean_reversion
+            return (1.0 - ieee.exp(-mean_reversion * x)) / mean_reversion
         return x
 
     def _function_z(self, x: float) -> float:
         # C++ parity: conundrumpricer.cpp:783-786.
-        return math.exp(-self._shaped_payment_time * x) / (
-            1.0 - self._discount_ratio * math.exp(-self._shaped_swap_payment_times[-1] * x)
+        return ieee.exp(-self._shaped_payment_time * x) / (
+            1.0 - self._discount_ratio * ieee.exp(-self._shaped_swap_payment_times[-1] * x)
         )
 
     def _der_rs_der_x(self, x: float) -> float:
@@ -419,7 +420,7 @@ class GFunctionWithShifts(GFunction):
         sqrt_denominator = 0.0
         der_sqrt_denominator = 0.0
         for i in range(len(self._accruals)):
-            e = math.exp(-self._shaped_swap_payment_times[i] * x)
+            e = ieee.exp(-self._shaped_swap_payment_times[i] * x)
             sqrt_denominator += self._accruals[i] * self._swap_payment_discounts[i] * e
             der_sqrt_denominator -= (
                 self._shaped_swap_payment_times[i] * self._accruals[i] * self._swap_payment_discounts[i] * e
@@ -427,8 +428,8 @@ class GFunctionWithShifts(GFunction):
         denominator = sqrt_denominator * sqrt_denominator
         last_t = self._shaped_swap_payment_times[-1]
         last_d = self._swap_payment_discounts[-1]
-        numerator = last_t * last_d * math.exp(-last_t * x) * sqrt_denominator
-        numerator -= (self._discount_at_start - last_d * math.exp(-last_t * x)) * der_sqrt_denominator
+        numerator = last_t * last_d * ieee.exp(-last_t * x) * sqrt_denominator
+        numerator -= (self._discount_at_start - last_d * ieee.exp(-last_t * x)) * der_sqrt_denominator
         qassert.require(denominator != 0, "GFunctionWithShifts::derRs_derX: denominator == 0")
         return numerator / denominator
 
@@ -440,19 +441,19 @@ class GFunctionWithShifts(GFunction):
         for i in range(len(self._accruals)):
             t = self._shaped_swap_payment_times[i]
             ad = self._accruals[i] * self._swap_payment_discounts[i]
-            e = math.exp(-t * x)
+            e = ieee.exp(-t * x)
             den_of_r += ad * e
             der_den_of_r -= t * ad * e
             der2_den_of_r += t * t * ad * e
 
-        denominator = math.pow(den_of_r, 4)
+        denominator = ieee.power(den_of_r, 4)
         last_t = self._shaped_swap_payment_times[-1]
         last_d = self._swap_payment_discounts[-1]
-        e_last = math.exp(-last_t * x)
+        e_last = ieee.exp(-last_t * x)
 
         num_of_der_r = last_t * last_d * e_last * den_of_r
         num_of_der_r -= (self._discount_at_start - last_d * e_last) * der_den_of_r
-        den_of_der_r = math.pow(den_of_r, 2)
+        den_of_der_r = ieee.power(den_of_r, 2)
 
         der_num_of_der_r = -last_t * last_t * last_d * e_last * den_of_r
         der_num_of_der_r += last_t * last_d * e_last * der_den_of_r
@@ -467,12 +468,12 @@ class GFunctionWithShifts(GFunction):
     def _der_z_der_x(self, x: float) -> float:
         # C++ parity: conundrumpricer.cpp:849-859.
         last_t = self._shaped_swap_payment_times[-1]
-        sqrt_denominator = 1.0 - self._discount_ratio * math.exp(-last_t * x)
+        sqrt_denominator = 1.0 - self._discount_ratio * ieee.exp(-last_t * x)
         denominator = sqrt_denominator * sqrt_denominator
         qassert.require(denominator != 0, "GFunctionWithShifts::derZ_derX: denominator == 0")
         spt = self._shaped_payment_time
-        numerator = -spt * math.exp(-spt * x) * sqrt_denominator
-        numerator -= last_t * math.exp(-spt * x) * (1.0 - sqrt_denominator)
+        numerator = -spt * ieee.exp(-spt * x) * sqrt_denominator
+        numerator -= last_t * ieee.exp(-spt * x) * (1.0 - sqrt_denominator)
         return numerator / denominator
 
     def _der2_z_der_x2(self, x: float) -> float:
@@ -480,17 +481,17 @@ class GFunctionWithShifts(GFunction):
         last_t = self._shaped_swap_payment_times[-1]
         dr = self._discount_ratio
         spt = self._shaped_payment_time
-        den_of_z = 1.0 - dr * math.exp(-last_t * x)
-        der_den_of_z = last_t * dr * math.exp(-last_t * x)
-        denominator = math.pow(den_of_z, 4)
+        den_of_z = 1.0 - dr * ieee.exp(-last_t * x)
+        der_den_of_z = last_t * dr * ieee.exp(-last_t * x)
+        denominator = ieee.power(den_of_z, 4)
         qassert.require(denominator != 0, "GFunctionWithShifts::der2Z_derX2: denominator == 0")
 
-        num_of_der_z = -spt * math.exp(-spt * x) * den_of_z
-        num_of_der_z -= last_t * math.exp(-spt * x) * (1.0 - den_of_z)
-        den_of_der_z = math.pow(den_of_z, 2)
-        der_num_of_der_z = -spt * math.exp(-spt * x) * (
-            -spt + (spt * dr - last_t * dr) * math.exp(-last_t * x)
-        ) - last_t * math.exp(-spt * x) * (spt * dr - last_t * dr) * math.exp(-last_t * x)
+        num_of_der_z = -spt * ieee.exp(-spt * x) * den_of_z
+        num_of_der_z -= last_t * ieee.exp(-spt * x) * (1.0 - den_of_z)
+        den_of_der_z = ieee.power(den_of_z, 2)
+        der_num_of_der_z = -spt * ieee.exp(-spt * x) * (
+            -spt + (spt * dr - last_t * dr) * ieee.exp(-last_t * x)
+        ) - last_t * ieee.exp(-spt * x) * (spt * dr - last_t * dr) * ieee.exp(-last_t * x)
         der_den_of_der_z = 2 * den_of_z * der_den_of_z
         numerator = der_num_of_der_z * den_of_der_z - num_of_der_z * der_den_of_der_z
         return numerator / denominator
@@ -516,11 +517,11 @@ class GFunctionWithShifts(GFunction):
         der_rs = self._der_rs_der_x(calibrated_shift)
         return (
             2.0 * self._der_z_der_x(calibrated_shift) / der_rs
-            + rs * self._der2_z_der_x2(calibrated_shift) / math.pow(der_rs, 2.0)
+            + rs * self._der2_z_der_x2(calibrated_shift) / ieee.power(der_rs, 2.0)
             - rs
             * self._der_z_der_x(calibrated_shift)
             * self._der2_rs_der_x2(calibrated_shift)
-            / math.pow(der_rs, 3.0)
+            / ieee.power(der_rs, 3.0)
         )
 
     def _calibration_of_shift(self, rs: float) -> float:
@@ -1021,8 +1022,8 @@ class NumericHaganPricer(HaganPricer):
         assert self._swap_tenor is not None
         variance = vol.black_variance(self._fixing_date, self._swap_tenor, self._swap_rate_value)
         if vol.volatility_type() == VolatilityType.ShiftedLognormal:
-            return self._swap_rate_value * math.exp(std_deviations_for_upper_limit * math.sqrt(variance))
-        return self._swap_rate_value + std_deviations_for_upper_limit * math.sqrt(variance)
+            return self._swap_rate_value * ieee.exp(std_deviations_for_upper_limit * ieee.sqrt(variance))
+        return self._swap_rate_value + std_deviations_for_upper_limit * ieee.sqrt(variance)
 
     def _reset_lower_limit(self, std_deviations_for_upper_limit: float) -> float:
         # C++ parity: conundrumpricer.cpp:425-435.
@@ -1033,7 +1034,7 @@ class NumericHaganPricer(HaganPricer):
         variance = vol.black_variance(self._fixing_date, self._swap_tenor, self._swap_rate_value)
         if vol.volatility_type() == VolatilityType.ShiftedLognormal:
             return self._lower_limit
-        return self._swap_rate_value - std_deviations_for_upper_limit * math.sqrt(variance)
+        return self._swap_rate_value - std_deviations_for_upper_limit * ieee.sqrt(variance)
 
 
 # =====================================================================
@@ -1064,8 +1065,8 @@ class AnalyticHaganPricer(HaganPricer):
 
         sign = int(option_type)
         if vol.volatility_type() == VolatilityType.ShiftedLognormal:
-            sqrt_sigma2_t = math.sqrt(variance)
-            ln_r_over_k = math.log(self._swap_rate_value / strike)
+            sqrt_sigma2_t = ieee.sqrt(variance)
+            ln_r_over_k = ieee.log(self._swap_rate_value / strike)
             d32 = (ln_r_over_k + 1.5 * variance) / sqrt_sigma2_t
             d12 = (ln_r_over_k + 0.5 * variance) / sqrt_sigma2_t
             dminus12 = (ln_r_over_k - 0.5 * variance) / sqrt_sigma2_t
@@ -1080,13 +1081,13 @@ class AnalyticHaganPricer(HaganPricer):
                 * self._annuity
                 * self._swap_rate_value
                 * (
-                    self._swap_rate_value * math.exp(variance) * n32
+                    self._swap_rate_value * ieee.exp(variance) * n32
                     - (self._swap_rate_value + strike) * n12
                     + strike * nminus12
                 )
             )
         else:
-            sqrt_sigma2_t = math.sqrt(variance)
+            sqrt_sigma2_t = ieee.sqrt(variance)
             d = (self._swap_rate_value - strike) / sqrt_sigma2_t
             n = _cumulative_normal(sign * d)
             price += sign * first_derivative_of_g * self._annuity * variance * n
@@ -1116,7 +1117,7 @@ class AnalyticHaganPricer(HaganPricer):
                 * self._annuity
                 * self._swap_rate_value
                 * self._swap_rate_value
-                * (math.exp(variance) - 1.0)
+                * (ieee.exp(variance) - 1.0)
             )
         else:
             price += first_derivative_of_g * self._annuity * variance

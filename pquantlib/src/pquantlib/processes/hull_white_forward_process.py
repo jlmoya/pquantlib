@@ -24,8 +24,7 @@ Divergences from C++:
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess1D
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
@@ -76,7 +75,7 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
         # algebraic limit substitutes ``sigma_*t`` for ``(sigma/a)*(1-exp(-at))``.
         """
         if self._a > QL_EPSILON:
-            alfa = (self._sigma / self._a) * (1.0 - math.exp(-self._a * t))
+            alfa = (self._sigma / self._a) * (1.0 - ieee.exp(-self._a * t))
         else:
             alfa = self._sigma * t
         alfa *= 0.5 * alfa
@@ -93,9 +92,9 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
         """
         if self._a > QL_EPSILON:
             coeff = (self._sigma * self._sigma) / (self._a * self._a)
-            exp1 = math.exp(-self._a * (t - s))
-            exp2 = math.exp(-self._a * (T - t))
-            exp3 = math.exp(-self._a * (T + t - 2.0 * s))
+            exp1 = ieee.exp(-self._a * (t - s))
+            exp2 = ieee.exp(-self._a * (T - t))
+            exp3 = ieee.exp(-self._a * (T + t - 2.0 * s))
             return coeff * (1.0 - exp1) - 0.5 * coeff * (exp2 - exp3)
         # a -> 0 algebraic limit
         coeff = (self._sigma * self._sigma) / 2.0
@@ -108,7 +107,7 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
         # algebraic limit returns ``T-t``.
         """
         if self._a > QL_EPSILON:
-            return (1.0 / self._a) * (1.0 - math.exp(-self._a * (T - t)))
+            return (1.0 / self._a) * (1.0 - ieee.exp(-self._a * (T - t)))
         return T - t
 
     # --- StochasticProcess1D overrides ---------------------------------
@@ -118,7 +117,7 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
         # derivative ``f_prime`` is computed by finite-difference at
         # a 1 bp shift (matches C++).
         alpha_drift = self._sigma * self._sigma / (2.0 * self._a) * (
-            1.0 - math.exp(-2.0 * self._a * t)
+            1.0 - ieee.exp(-2.0 * self._a * t)
         )
         shift = 0.0001
         f = self._h.forward_rate(t, t, Compounding.Continuous, Frequency.NoFrequency).rate()
@@ -142,7 +141,7 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
         return (
             self._process.expectation_1d(t0, x0, dt)
             + self.alpha(t0 + dt)
-            - self.alpha(t0) * math.exp(-self._a * dt)
+            - self.alpha(t0) * ieee.exp(-self._a * dt)
             - self.M_T(t0, t0 + dt, self._T)
         )
 

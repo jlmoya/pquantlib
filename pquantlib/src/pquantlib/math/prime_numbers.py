@@ -14,8 +14,9 @@ by absolute position.
 
 from __future__ import annotations
 
-import math
 from typing import ClassVar, Final
+
+from pquantlib.math import ieee
 
 # C++ parity: primenumbers.cpp:32-39 — ``firstPrimes``.
 _FIRST_PRIMES: Final[tuple[int, ...]] = (
@@ -72,7 +73,7 @@ class PrimeNumbers:
         while True:
             # skip the even numbers
             m += 2
-            n = int(math.sqrt(float(m)))
+            n = int(ieee.sqrt(float(m)))
             # i = 1 since the even numbers have already been skipped
             i = 1
             while True:

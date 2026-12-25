@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
@@ -210,7 +211,7 @@ class SimulatedAnnealing(OptimizationMethod):
         if self._ytry <= self._yb:
             self._yb = self._ytry
             self._pb = self._ptry.astype(np.float64, copy=True)
-        yflu = self._ytry - tt * math.log(self._rng.next().value)
+        yflu = self._ytry - tt * ieee.log(self._rng.next().value)
         if yflu < yhi:
             self._values[ihi] = self._ytry
             yhi = yflu
@@ -261,9 +262,9 @@ class SimulatedAnnealing(OptimizationMethod):
                 tt = -temperature
                 ilo = 0
                 ihi = 1
-                ynhi = float(self._values[0]) + tt * math.log(self._rng.next().value)
+                ynhi = float(self._values[0]) + tt * ieee.log(self._rng.next().value)
                 ylo = ynhi
-                yhi = float(self._values[1]) + tt * math.log(self._rng.next().value)
+                yhi = float(self._values[1]) + tt * ieee.log(self._rng.next().value)
                 if ylo > yhi:
                     ihi = 0
                     ilo = 1
@@ -271,7 +272,7 @@ class SimulatedAnnealing(OptimizationMethod):
                     yhi = ylo
                     ylo = ynhi
                 for i in range(2, n + 1):
-                    yt = float(self._values[i]) + tt * math.log(self._rng.next().value)
+                    yt = float(self._values[i]) + tt * ieee.log(self._rng.next().value)
                     if yt <= ylo:
                         ilo = i
                         ylo = yt
@@ -329,7 +330,7 @@ class SimulatedAnnealing(OptimizationMethod):
             if self._scheme == Scheme.ConstantFactor:
                 temperature *= 1.0 - self._epsilon
             elif iteration <= self._k:
-                temperature = self._t0 * math.pow(
+                temperature = self._t0 * ieee.power(
                     1.0 - float(iteration) / float(self._k), self._alpha
                 )
             else:

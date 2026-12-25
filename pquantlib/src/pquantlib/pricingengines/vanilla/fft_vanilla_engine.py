@@ -17,10 +17,10 @@ surface.
 from __future__ import annotations
 
 import cmath
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.pricingengines.vanilla.fft_engine import FFTEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
@@ -91,7 +91,7 @@ class FFTVanillaEngine(FFTEngine):
         i1 = 1j
         s = self._process.x0()
         phi = cmath.exp(
-            i1 * u * (math.log(s) - (self._var * self._t) / 2.0)
+            i1 * u * (ieee.log(s) - (self._var * self._t) / 2.0)
             - (self._var * u * u * self._t) / 2.0
         )
         phi = phi * (self._dividend_discount / self._risk_free_discount) ** (i1 * u)

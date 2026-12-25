@@ -26,6 +26,7 @@ import sys
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -50,7 +51,7 @@ _QL_MAX_REAL: Final[float] = sys.float_info.max
 _QL_MIN_REAL: Final[float] = -sys.float_info.max
 # C++ ``M_SQRT_2 * M_1_SQRTPI`` = sqrt(2/pi)/2 = the standard-normal
 # pdf at the origin (= 1/sqrt(2*pi)).
-_NORM_PDF_0: Final[float] = 1.0 / math.sqrt(2.0 * math.pi)
+_NORM_PDF_0: Final[float] = 1.0 / ieee.sqrt(2.0 * math.pi)
 
 
 class BlackCalculator:
@@ -359,8 +360,8 @@ class BlackCalculator:
         if close(maturity, 0.0):
             return 0.0
         return -(
-            math.log(self._discount) * self.value()
-            + math.log(self._forward / spot) * spot * self.delta(spot)
+            ieee.log(self._discount) * self.value()
+            + ieee.log(self._forward / spot) * spot * self.delta(spot)
             + 0.5 * self._variance * spot * spot * self.gamma(spot)
         ) / maturity
 
@@ -389,7 +390,7 @@ class BlackCalculator:
         dbeta_dsigma = self._dbeta_dd2 * (temp - 0.5)
         return (
             self._discount
-            * math.sqrt(maturity)
+            * ieee.sqrt(maturity)
             * (dalpha_dsigma * self._forward + dbeta_dsigma * self._x)
         )
 

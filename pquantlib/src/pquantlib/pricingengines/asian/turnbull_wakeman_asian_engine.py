@@ -40,8 +40,6 @@ path.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.asian_option import (
@@ -49,6 +47,7 @@ from pquantlib.instruments.asian_option import (
     DiscreteAveragingAsianOptionArguments,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -157,7 +156,7 @@ class TurnbullWakemanAsianEngine(
                     times[-1], effective_strike
                 )
             )
-            spot_vols.append(math.sqrt(spot_vars[-1] / times[-1]))
+            spot_vols.append(ieee.sqrt(spot_vars[-1] / times[-1]))
 
             expected_average += forwards[-1]
 
@@ -166,24 +165,24 @@ class TurnbullWakemanAsianEngine(
         expected_average_2 = 0.0
         n = len(forwards)
         for i in range(n):
-            expected_average_2 += forwards[i] * forwards[i] * math.exp(spot_vars[i])
+            expected_average_2 += forwards[i] * forwards[i] * ieee.exp(spot_vars[i])
             for j in range(i):
                 expected_average_2 += (
-                    2 * forwards[i] * forwards[j] * math.exp(spot_vars[j])
+                    2 * forwards[i] * forwards[j] * ieee.exp(spot_vars[j])
                 )
         expected_average_2 /= m * m
 
         # tn is the time of the LAST FIXING, not of the exercise date.
         tn = times[-1]
-        sigma = math.sqrt(
-            math.log(expected_average_2 / (expected_average * expected_average)) / tn
+        sigma = ieee.sqrt(
+            ieee.log(expected_average_2 / (expected_average * expected_average)) / tn
         )
 
         black = BlackCalculator.from_type_strike(
             payoff.option_type(),
             effective_strike,
             expected_average,
-            sigma * math.sqrt(tn),
+            sigma * ieee.sqrt(tn),
             discount,
         )
 

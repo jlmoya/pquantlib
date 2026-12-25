@@ -47,10 +47,10 @@ produce a NaN. Both behaviours are reproduced as-is.
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.prices import IntervalPrice
 from pquantlib.time.time_series import TimeSeries
 from pquantlib.volatility_model import LocalVolatilityEstimator
@@ -111,7 +111,7 @@ class GarmanKlassAbstract(LocalVolatilityEstimator[IntervalPrice], ABC):
         """
         retval: TimeSeries[float] = TimeSeries()
         for date, price in quote_series.items():
-            retval[date] = math.sqrt(abs(self._calculate_point(price)) / self._year_fraction)
+            retval[date] = ieee.sqrt(abs(self._calculate_point(price)) / self._year_fraction)
         return retval
 
 
@@ -126,7 +126,7 @@ class GarmanKlassSimpleSigma(GarmanKlassAbstract):
 
     def _calculate_point(self, p: IntervalPrice) -> float:
         # C++ parity: garmanklass.hpp:68-71.
-        c = math.log(_component(p.close(), "close") / _component(p.open(), "open"))
+        c = ieee.log(_component(p.close(), "close") / _component(p.open(), "open"))
         return c * c
 
 
@@ -171,12 +171,12 @@ class GarmanKlassOpenClose(GarmanKlassAbstract, ABC):
         for i in range(1, len(items)):
             date, cur = items[i]
             prev = items[i - 1][1]
-            c0 = math.log(_component(prev.close(), "close"))
-            o1 = math.log(_component(cur.open(), "open"))
+            c0 = ieee.log(_component(prev.close(), "close"))
+            o1 = ieee.log(_component(cur.open(), "open"))
             sigma2 = self._a * (o1 - c0) * (o1 - c0) / self._f + (
                 1 - self._a
             ) * self._calculate_point(cur) / (1 - self._f)
-            retval[date] = math.sqrt(sigma2 / self._year_fraction)
+            retval[date] = ieee.sqrt(sigma2 / self._year_fraction)
         return retval
 
 
@@ -210,9 +210,9 @@ class ParkinsonSigma(GarmanKlassAbstract):
     def _calculate_point(self, p: IntervalPrice) -> float:
         # C++ parity: garmanklass.hpp:123-127.
         open_ = _component(p.open(), "open")
-        u = math.log(_component(p.high(), "high") / open_)
-        d = math.log(_component(p.low(), "low") / open_)
-        return (u - d) * (u - d) / 4.0 / math.log(2.0)
+        u = ieee.log(_component(p.high(), "high") / open_)
+        d = ieee.log(_component(p.low(), "low") / open_)
+        return (u - d) * (u - d) / 4.0 / ieee.log(2.0)
 
 
 class GarmanKlassSigma3(GarmanKlassOpenClose, ParkinsonSigma):
@@ -240,9 +240,9 @@ class GarmanKlassSigma4(GarmanKlassAbstract):
     def _calculate_point(self, p: IntervalPrice) -> float:
         # C++ parity: garmanklass.hpp:148-153.
         open_ = _component(p.open(), "open")
-        u = math.log(_component(p.high(), "high") / open_)
-        d = math.log(_component(p.low(), "low") / open_)
-        c = math.log(_component(p.close(), "close") / open_)
+        u = ieee.log(_component(p.high(), "high") / open_)
+        d = ieee.log(_component(p.low(), "low") / open_)
+        c = ieee.log(_component(p.close(), "close") / open_)
         return 0.511 * (u - d) * (u - d) - 0.019 * (c * (u + d) - 2 * u * d) - 0.383 * c * c
 
 
@@ -257,10 +257,10 @@ class GarmanKlassSigma5(GarmanKlassAbstract):
     def _calculate_point(self, p: IntervalPrice) -> float:
         # C++ parity: garmanklass.hpp:162-167.
         open_ = _component(p.open(), "open")
-        u = math.log(_component(p.high(), "high") / open_)
-        d = math.log(_component(p.low(), "low") / open_)
-        c = math.log(_component(p.close(), "close") / open_)
-        return 0.5 * (u - d) * (u - d) - (2.0 * math.log(2.0) - 1.0) * c * c
+        u = ieee.log(_component(p.high(), "high") / open_)
+        d = ieee.log(_component(p.low(), "low") / open_)
+        c = ieee.log(_component(p.close(), "close") / open_)
+        return 0.5 * (u - d) * (u - d) - (2.0 * ieee.log(2.0) - 1.0) * c * c
 
 
 class GarmanKlassSigma6(GarmanKlassOpenClose, GarmanKlassSigma4):

@@ -56,7 +56,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
     SpreadBasketPayoff,
 )
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -93,7 +93,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 
 _QL_EPSILON: float = float(np.finfo(np.float64).eps)
-_M_SQRT2: float = math.sqrt(2.0)
+_M_SQRT2: float = ieee.sqrt(2.0)
 
 # C++ default for maxNrIntegrationSteps is std::numeric_limits<Size>::max().
 MAX_NR_INTEGRATION_STEPS_UNBOUNDED: int = (1 << 64) - 1
@@ -209,17 +209,17 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
 
         n = self._n
         wf: Array = weights * fwd
-        g: Array = wf / math.sqrt(float(np.dot(wf, wf)))
+        g: Array = wf / ieee.sqrt(float(np.dot(wf, wf)))
 
         sigma: Matrix = get_covariance([float(x) for x in std_dev], self._rho)
         v_star1: Array = sigma @ g
-        v_star1 = v_star1 / math.sqrt(float(np.dot(g, v_star1)))
+        v_star1 = v_star1 / ieee.sqrt(float(np.dot(g, v_star1)))
 
         chol: Matrix = cholesky_decomposition(sigma)
 
-        eps = 100 * math.sqrt(_QL_EPSILON)
+        eps = 100 * ieee.sqrt(_QL_EPSILON)
         # publication sets tol=0, pyfeng implementation sets tol=0.01
-        tol = 100 * math.sqrt(_QL_EPSILON)
+        tol = 100 * ieee.sqrt(_QL_EPSILON)
 
         flip = False
         for i in range(n):
@@ -235,10 +235,10 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                 for jj in range(i):
                     acc += float(chol[i, jj]) * float(q1[jj])
                 q1[i] = (float(v_star1[i]) - acc) / float(chol[i, i])
-            v_star1 = v_star1 / math.sqrt(float(np.dot(q1, q1)))
+            v_star1 = v_star1 / ieee.sqrt(float(np.dot(q1, q1)))
         else:
             q1 = chol.T @ g
-        q1 = q1 / math.sqrt(float(np.dot(q1, q1)))
+        q1 = q1 / ieee.sqrt(float(np.dot(q1, q1)))
 
         e1: Array = np.zeros(n, dtype=np.float64)
         e1[0] = 1.0
@@ -281,7 +281,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
         for i in range(n):
             quotes.append(SimpleQuote(float(fwd[i])))
             bv = self._processes[i].black_volatility()
-            vol = float(v_star1[i]) / math.sqrt(
+            vol = float(v_star1[i]) / ieee.sqrt(
                 bv.day_counter().year_fraction(bv.reference_date(), maturity_date)
             )
             inner_processes.append(
@@ -305,7 +305,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
             vq[i] = 0.5 * float(np.dot(v_mat[i, :], v_mat[i, :]))
 
         ghq = MultiDimGaussianIntegration(n_int_order, _gauss_hermite)
-        norm_factor = math.pow(math.pi, -0.5 * len(n_int_order))
+        norm_factor = ieee.power(math.pi, -0.5 * len(n_int_order))
 
         d_store: list[float] = []
 
@@ -316,7 +316,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                 quotes[i].set_value(float(f[i]))
             npv = option.npv()
             d_store.append(float(option.result("d")))
-            return math.exp(-float(np.dot(z, z))) * npv
+            return ieee.exp(-float(np.dot(z, z))) * npv
 
         results.value = ghq(bsm1d_pricer) * norm_factor
 
@@ -342,9 +342,9 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                 d = d_store[counter[0]]
                 counter[0] += 1
                 vz = float(np.dot(v_mat[k, :], z))
-                f = math.exp(-_M_SQRT2 * vz - float(vq[k]))
+                f = ieee.exp(-_M_SQRT2 * vz - float(vq[k]))
                 return (
-                    math.exp(-float(np.dot(z, z)))
+                    ieee.exp(-float(np.dot(z, z)))
                     * f
                     * n_dist(d + float(v_star1[k]))
                 )
@@ -362,8 +362,8 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                 def f_hat_pricer(z: Array, k: int = k) -> float:
                     # C++ parity: choibasketengine.cpp:253-259.
                     vz = float(np.dot(v_mat[k, :], z))
-                    f = math.exp(-_M_SQRT2 * vz - float(vq[k]))
-                    return math.exp(-float(np.dot(z, z))) * f
+                    f = ieee.exp(-_M_SQRT2 * vz - float(vq[k]))
+                    return ieee.exp(-float(np.dot(z, z))) * f
 
                 f_hat[k] = ghq(f_hat_pricer) * norm_factor
 

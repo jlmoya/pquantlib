@@ -14,7 +14,6 @@ so this handler is for log-spot grids.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
@@ -22,6 +21,7 @@ import numpy as np
 
 from pquantlib.cashflows.dividend import Dividend
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -67,7 +67,7 @@ class FdmDividendHandler(StepCondition):
         locations = mesher.locations(equity_direction)
         self._x: Array = np.empty(size, dtype=np.float64)
         for i in range(size):
-            self._x[i] = math.exp(float(locations[i * spacing]))
+            self._x[i] = ieee.exp(float(locations[i * spacing]))
 
     def dividend_times(self) -> list[float]:
         """# C++ parity: ``dividendTimes()``."""

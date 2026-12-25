@@ -45,11 +45,10 @@ There are no ``additionalResults`` and the tree is built once, not twice.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.instruments.barrier_option import BarrierOptionArguments, BarrierType
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close
 from pquantlib.methods.lattices.binomial_tree import (
     AdditiveEQPBinomialTree,
@@ -174,7 +173,7 @@ class BinomialBarrierEngine(
         assert barrier is not None
         optimum_steps = self._time_steps
         ratio = s0 / barrier if s0 > barrier else barrier / s0
-        divisor = math.pow(math.log(ratio), 2)
+        divisor = ieee.power(ieee.log(ratio), 2)
         if not close(divisor, 0.0):
             for i in range(1, self._time_steps):
                 # C++ ``Size(...)`` is a truncation, not a rounding.

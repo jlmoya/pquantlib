@@ -13,12 +13,12 @@ remain unbiased. Currently only single-forward-rate constraints
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -107,7 +107,7 @@ class LogNormalFwdRateEulerConstrained(ConstrainedEvolver):
             "mismatch between forwards and rateTimes",
         )
         for i in range(self._number_of_rates):
-            self._initial_log_forwards[i] = math.log(forwards[i] + self._displacements[i])
+            self._initial_log_forwards[i] = ieee.log(forwards[i] + self._displacements[i])
         self._calculators[self._initial_step].compute(forwards, self._initial_drifts)
 
     def set_initial_state(self, curve_state: CurveState) -> None:
@@ -162,7 +162,7 @@ class LogNormalFwdRateEulerConstrained(ConstrainedEvolver):
             "wrong number of isConstraintActive specified",
         )
         self._rate_constraints = [
-            math.log(rate_constraints[i] + self._displacements[i])
+            ieee.log(rate_constraints[i] + self._displacements[i])
             for i in range(len(rate_constraints))
         ]
         self._is_constraint_active = list(is_constraint_active)
@@ -213,7 +213,7 @@ class LogNormalFwdRateEulerConstrained(ConstrainedEvolver):
             weight *= weights_effect
 
         for i in range(alive, n):
-            self._forwards[i] = math.exp(self._log_forwards[i]) - self._displacements[i]
+            self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
 
         # c) update curve state.
         self._curve_state.set_on_forward_rates(self._forwards)

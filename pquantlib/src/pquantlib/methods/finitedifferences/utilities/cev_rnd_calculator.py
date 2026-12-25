@@ -19,10 +19,10 @@ so does this port.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.boost_gamma import gamma_p
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
@@ -83,9 +83,9 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
         m = (h - 1.0) * (1.0 - 3.0 * h)
 
         u = (
-            math.pow(a / (b + c), h)
+            ieee.power(a / (b + c), h)
             - (1.0 + h * p * (h - 1.0 - 0.5 * (2.0 - h) * m * p))
-        ) / (h * math.sqrt(2.0 * p) * (1.0 + 0.5 * m * p))
+        ) / (h * ieee.sqrt(2.0 * p) * (1.0 + 0.5 * m * p))
 
         return u - x
 

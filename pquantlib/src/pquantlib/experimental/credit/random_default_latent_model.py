@@ -33,6 +33,7 @@ from pquantlib.experimental.credit.one_factor_copula import (
     OneFactorStudentCopula,
     OneFactorStudentGaussianCopula,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import total
 from pquantlib.math.beta import incomplete_beta_function
 from pquantlib.math.distributions.inverse_cumulative_normal import (
@@ -357,7 +358,7 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         expected_di_dj = expected_di_dj / (self._n_sims - 1)
         expected_di = expected_di / self._n_sims
         expected_dj = expected_dj / self._n_sims
-        return (expected_di_dj - expected_di * expected_dj) / math.sqrt(
+        return (expected_di_dj - expected_di * expected_dj) / ieee.sqrt(
             expected_di * expected_dj * (1.0 - expected_di) * (1.0 - expected_dj)
         )
 
@@ -701,7 +702,7 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
 def _unit_student_inverse(n: int) -> Callable[[float], float]:
     """Inverse distribution of a Student-t variable scaled to unit variance."""
     inverse = InverseCumulativeStudent(n)
-    scale = math.sqrt((n - 2.0) / n)
+    scale = ieee.sqrt((n - 2.0) / n)
     return lambda u: scale * inverse(u)
 
 

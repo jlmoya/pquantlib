@@ -20,10 +20,10 @@ algorithm's accuracy, not the agreement between Python and C++.
 
 from __future__ import annotations
 
-import math
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
 # Mirrors the C++ ``firstFactorials`` array (indices 0..27 inclusive).
@@ -72,12 +72,12 @@ class Factorial:
         if n <= _TABULATED:
             return _FIRST_FACTORIALS[n]
         # C++ parity: factorial.cpp:55 — exp(GammaFunction().logValue(n+1)).
-        return math.exp(GammaFunction.log_value(float(n + 1)))
+        return ieee.exp(GammaFunction.log_value(float(n + 1)))
 
     @staticmethod
     def ln(n: int) -> float:
         qassert.require(n >= 0, f"Factorial.ln requires n >= 0, got {n}")
         if n <= _TABULATED:
-            return math.log(_FIRST_FACTORIALS[n])
+            return ieee.log(_FIRST_FACTORIALS[n])
         # C++ parity: factorial.cpp:64 — GammaFunction().logValue(n+1).
         return GammaFunction.log_value(float(n + 1))

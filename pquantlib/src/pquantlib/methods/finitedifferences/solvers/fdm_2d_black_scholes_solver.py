@@ -16,10 +16,10 @@ genuinely two-directional operator, so an ADI scheme is the natural choice.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_2d_black_scholes_op import (
     Fdm2dBlackScholesOp,
 )
@@ -89,35 +89,35 @@ class Fdm2dBlackScholesSolver(LazyObject):
 
     def value_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::valueAt``."""
-        return self._inner().interpolate_at(math.log(u), math.log(v))
+        return self._inner().interpolate_at(ieee.log(u), ieee.log(v))
 
     def theta_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::thetaAt``."""
-        return self._inner().theta_at(math.log(u), math.log(v))
+        return self._inner().theta_at(ieee.log(u), ieee.log(v))
 
     def delta_x_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::deltaXat`` — ``V_x/u``."""
-        return self._inner().derivative_x(math.log(u), math.log(v)) / u
+        return self._inner().derivative_x(ieee.log(u), ieee.log(v)) / u
 
     def delta_y_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::deltaYat`` — ``V_y/v``."""
-        return self._inner().derivative_y(math.log(u), math.log(v)) / v
+        return self._inner().derivative_y(ieee.log(u), ieee.log(v)) / v
 
     def gamma_x_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::gammaXat``."""
         solver = self._inner()
-        x, y = math.log(u), math.log(v)
+        x, y = ieee.log(u), ieee.log(v)
         return (solver.derivative_xx(x, y) - solver.derivative_x(x, y)) / (u * u)
 
     def gamma_y_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::gammaYat``."""
         solver = self._inner()
-        x, y = math.log(u), math.log(v)
+        x, y = ieee.log(u), ieee.log(v)
         return (solver.derivative_yy(x, y) - solver.derivative_y(x, y)) / (v * v)
 
     def gamma_xy_at(self, u: float, v: float) -> float:
         """# C++ parity: ``Fdm2dBlackScholesSolver::gammaXYat`` — ``V_xy/(u v)``."""
-        return self._inner().derivative_xy(math.log(u), math.log(v)) / (u * v)
+        return self._inner().derivative_xy(ieee.log(u), ieee.log(v)) / (u * v)
 
 
 __all__ = ["Fdm2dBlackScholesSolver"]

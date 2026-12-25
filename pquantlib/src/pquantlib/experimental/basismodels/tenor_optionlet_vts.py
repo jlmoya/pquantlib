@@ -33,11 +33,11 @@ aggregation of the base-tenor vols. Designed for normal volatilities.
 
 from __future__ import annotations
 
-import math
 from abc import ABC, abstractmethod
 
 from pquantlib import qassert
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math import ieee
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
@@ -83,7 +83,7 @@ class TwoParameterCorrelation(CorrelationStructure):
         # and may be arbitrarily far away.
         rho_inf = self._rho_inf(start1)
         beta = self._beta(start1)
-        return rho_inf + (1.0 - rho_inf) * math.exp(-beta * abs(start2 - start1))
+        return rho_inf + (1.0 - rho_inf) * ieee.exp(-beta * abs(start2 - start1))
 
 
 class TenorOptionletSmileSection(SmileSection):
@@ -216,7 +216,7 @@ class TenorOptionletSmileSection(SmileSection):
             for j in range(i + 1, len(vol_base)):
                 corr = self._correlation(self._start_time_base[i], self._start_time_base[j])
                 var += 2.0 * corr * self._v[i] * self._v[j] * vol_base[i] * vol_base[j]
-        return math.sqrt(var)
+        return ieee.sqrt(var)
 
     def min_strike(self) -> float:
         """# C++ parity: tenoroptionletvts.hpp:59-61.

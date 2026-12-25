@@ -44,6 +44,7 @@ import math
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_EPSILON
@@ -134,9 +135,9 @@ class SmileSectionRNDCalculator:
 
         t = self._smile.exercise_time()
         sigma_atm = self._smile.volatility(forward)
-        log_std = sigma_atm * math.sqrt(t)
-        k_min = max(forward * math.exp(-self._n_std * log_std), QL_EPSILON)
-        k_max = forward * math.exp(self._n_std * log_std)
+        log_std = sigma_atm * ieee.sqrt(t)
+        k_min = max(forward * ieee.exp(-self._n_std * log_std), QL_EPSILON)
+        k_max = forward * ieee.exp(self._n_std * log_std)
 
         strikes: list[float] = []
         cdf: list[float] = []
@@ -184,7 +185,7 @@ class SmileSectionRNDCalculator:
         """
         t = self._smile.exercise_time() if t is None else t
         self._check_time(t)
-        s = math.exp(x)
+        s = ieee.exp(x)
         return s * self._smile.density(s, 1.0)
 
     def cdf(self, x: float, t: float | None = None) -> float:
@@ -194,7 +195,7 @@ class SmileSectionRNDCalculator:
         """
         t = self._smile.exercise_time() if t is None else t
         self._check_time(t)
-        s = math.exp(x)
+        s = ieee.exp(x)
         return 1.0 - self._smile.digital_option_price(s, int(OptionType.Call), 1.0)
 
     def invcdf(self, p: float, t: float | None = None) -> float:
@@ -211,7 +212,7 @@ class SmileSectionRNDCalculator:
         qassert.require(0.0 < p < 1.0, f"p must be in (0, 1), got {p:g}")
         assert self._quantile_fn is not None
         p_clamped = min(max(p, float(self._cdf[0])), float(self._cdf[-1]))
-        return math.log(self._quantile_fn(p_clamped))
+        return ieee.log(self._quantile_fn(p_clamped))
 
 
 __all__ = ["SmileSectionRNDCalculator"]

@@ -19,12 +19,11 @@ normal density.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.event import SimpleEvent
 from pquantlib.experimental.credit.risky_asset_swap import RiskyAssetSwap
 from pquantlib.instruments.instrument import Instrument
+from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -73,7 +72,7 @@ class RiskyAssetSwapOption(Instrument):
         w = -1.0 if self._asw.fixed_payer() else 1.0
         today = ObservableSettings().evaluation_date_or_today()
         expiry_time = Actual365Fixed().year_fraction(today, self._expiry)
-        std_dev = self._spread_volatility * math.sqrt(expiry_time)
+        std_dev = self._spread_volatility * ieee.sqrt(expiry_time)
         d = (self._asw.spread() - self._market_spread) / std_dev
         a0 = self._asw.nominal() * self._asw.float_annuity()
 

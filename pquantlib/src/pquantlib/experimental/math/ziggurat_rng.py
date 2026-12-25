@@ -24,9 +24,9 @@ transcribed verbatim from ``zigguratrng.cpp``.
 
 from __future__ import annotations
 
-import math
 from typing import ClassVar
 
+from pquantlib.math import ieee
 from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import Sample
@@ -279,7 +279,7 @@ class ZigguratRng:
 
             # handle rejections
             if i != 0:  # upper strips
-                if (_F[i - 1] - _F[i]) * self._mt32.next_real() + _F[i] < math.exp(
+                if (_F[i - 1] - _F[i]) * self._mt32.next_real() + _F[i] < ieee.exp(
                     -0.5 * x * x
                 ):
                     return x

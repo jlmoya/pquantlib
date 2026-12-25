@@ -23,7 +23,6 @@ C++), so the initial population is low-discrepancy-deterministic.
 
 from __future__ import annotations
 
-import math
 import sys
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
@@ -39,6 +38,7 @@ from pquantlib.experimental.math.std_random import (
     StdMt19937,
     StdUniformIntDistribution,
 )
+from pquantlib.math import ieee
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
@@ -764,7 +764,7 @@ class ParticleSwarmOptimization(OptimizationMethod):
             # C++ uses QL_ENSURE (postcondition); PQuantLib maps both
             # QL_REQUIRE and QL_ENSURE onto qassert.require.
             qassert.require(phi * phi - 4.0 * phi != 0.0, "Invalid phi")
-            self._c0: float = 2.0 / abs(2.0 - phi - math.sqrt(phi * phi - 4.0 * phi))
+            self._c0: float = 2.0 / abs(2.0 - phi - ieee.sqrt(phi * phi - 4.0 * phi))
             self._c1: float = self._c0 * c1
             self._c2: float = self._c0 * c2
         else:

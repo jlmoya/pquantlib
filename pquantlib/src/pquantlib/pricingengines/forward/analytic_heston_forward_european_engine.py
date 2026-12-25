@@ -22,6 +22,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.forward_vanilla_option import ForwardOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide, power
 from pquantlib.math.integrals.gaussian_quadrature import GaussLegendreIntegration
 from pquantlib.math.modified_bessel import modified_bessel_i
@@ -102,13 +103,13 @@ class AnalyticHestonForwardEuropeanEngine(
 
         # C++ parity: ``AnalyticHestonForwardEuropeanEngine::propagator`` (cpp:252-268).
         """
-        decay = math.exp(-self._kappa_hat * reset_time)
+        decay = ieee.exp(-self._kappa_hat * reset_time)
         b = divide(4 * self._kappa_hat, self._sigma * self._sigma * (1 - decay))
         lam = b * decay * self._v0
 
-        term1 = math.exp(-0.5 * (b * var_reset + lam)) * b / 2
+        term1 = ieee.exp(-0.5 * (b * var_reset + lam)) * b / 2
         term2 = power(divide(b * var_reset, lam), 0.5 * (self._r / 2 - 1))
-        term3 = modified_bessel_i(self._r / 2 - 1, math.sqrt(lam * b * var_reset))
+        term3 = modified_bessel_i(self._r / 2 - 1, ieee.sqrt(lam * b * var_reset))
         return term1 * term2 * term3
 
     def forward_ch_f(self, spot_reset: Quote, var_reset: float) -> AnalyticHestonEngine:
@@ -141,7 +142,7 @@ class AnalyticHestonForwardEuropeanEngine(
         unit_quote = SimpleQuote(1.0)
         inner_integrator = GaussLegendreIntegration(128)
         # the strike fixes to the spot, but it is compared with the forward at expiry
-        log_moneyness = math.log(moneyness * ratio)
+        log_moneyness = ieee.log(moneyness * ratio)
 
         def integral(p1: bool) -> float:
             def integrand(nu: float) -> float:
@@ -162,7 +163,7 @@ class AnalyticHestonForwardEuropeanEngine(
     ) -> tuple[float, float]:
         """# C++ parity: ``calculateP1P2`` (cpp:291-313)."""
         engine = self.forward_ch_f(st, self._v0)
-        log_k = math.log(k * ratio / st.value())
+        log_k = ieee.log(k * ratio / st.value())
         integrator = GaussLegendreIntegration(128)
         p1 = integrator(_p12_integrand(engine, log_k, tenor, True, phi_right_limit))
         p2 = integrator(_p12_integrand(engine, log_k, tenor, False, phi_right_limit))
@@ -204,7 +205,7 @@ class AnalyticHestonForwardEuropeanEngine(
             10.0
             * (1 + max(0.0, self._rho))
             * self._sigma
-            * math.sqrt(reset_time * max(self._v0, self._theta)),
+            * ieee.sqrt(reset_time * max(self._v0, self._theta)),
         )
 
         s0 = self._s0.value()

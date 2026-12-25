@@ -28,7 +28,6 @@ confusing but is what the bootstrap needs (and what C++ documents).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 from typing import Any, Final
 
@@ -39,6 +38,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.credit.one_factor_affine_survival import (
     OneFactorAffineSurvivalStructure,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -171,7 +171,7 @@ class InterpolatedAffineHazardRateCurve(OneFactorAffineSurvivalStructure):
     def _curve_initial_intensity(self) -> float:
         """``pow(process.x0(), 2)`` — see the module-level parity note."""
         # C++ parity: interpolatedaffinehazardratecurve.hpp:297.
-        return math.pow(self._model.dynamics().process.x0(), 2)
+        return ieee.power(self._model.dynamics().process.x0(), 2)
 
     def _survival_probability_impl(self, t: float) -> float:
         # C++ parity: interpolatedaffinehazardratecurve.hpp:291-312. Rewritten
@@ -180,7 +180,7 @@ class InterpolatedAffineHazardRateCurve(OneFactorAffineSurvivalStructure):
         if t == 0.0:
             return self._model.discount_bond_scalar(0.0, t, init_val_hr)
         integral = self._deterministic_integral(t)
-        return math.exp(-integral) * self._model.discount_bond_scalar(
+        return ieee.exp(-integral) * self._model.discount_bond_scalar(
             0.0, t, init_val_hr
         )
 
@@ -195,7 +195,7 @@ class InterpolatedAffineHazardRateCurve(OneFactorAffineSurvivalStructure):
             return 1.0
         integral_t_fwd = self._deterministic_integral(t_fwd)
         integral_tp = self._deterministic_integral(t_tgt)
-        return math.exp(-(integral_tp - integral_t_fwd)) * (
+        return ieee.exp(-(integral_tp - integral_t_fwd)) * (
             self._model.discount_bond_scalar(t_fwd, t_tgt, y_val)
         )
 

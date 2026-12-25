@@ -30,6 +30,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.boost_non_central_chi_squared import (
     BoostNonCentralChiSquared,
@@ -176,7 +177,7 @@ def _si(x: float) -> float:
     y = 1 / (x * x)
     f = _pade(y, _SI_FN, _SI_FD) / x
     g = y * _pade(y, _SI_GN, _SI_GD)
-    return math.pi / 2 - f * math.cos(x) - g * math.sin(x)
+    return math.pi / 2 - f * ieee.cos(x) - g * ieee.sin(x)
 
 
 class _IntegratedVariance:
@@ -210,15 +211,15 @@ class _IntegratedVariance:
         nu = 0.5 * (4 * self._process.theta * kappa / sigma2) - 1
         decay = cmath.exp(-ga * dt)
         half_decay = cmath.exp(-0.5 * ga * dt)
-        real_decay = math.exp(-kappa * dt)
+        real_decay = ieee.exp(-kappa * dt)
 
         z = ga * half_decay / (1.0 - decay)
         log_z = -0.5 * ga * dt + cmath.log(ga / (1.0 - decay))
         alpha = 4.0 * ga * half_decay / (sigma2 * (1.0 - decay))
-        beta = 4.0 * kappa * math.exp(-0.5 * kappa * dt) / (sigma2 * (1.0 - real_decay))
+        beta = 4.0 * kappa * ieee.exp(-0.5 * kappa * dt) / (sigma2 * (1.0 - real_decay))
 
         if nu_t > 1e-8:
-            root = math.sqrt(nu_0 * nu_t)
+            root = ieee.sqrt(nu_0 * nu_t)
             ratio = modified_bessel_i(nu, root * alpha) / modified_bessel_i(nu, root * beta)
         else:
             ratio = (alpha / beta) ** nu
@@ -243,12 +244,12 @@ class _IntegratedVariance:
 
     def _ch(self, x: float, u: float) -> float:
         """The integrand of the distribution function."""
-        return _M_2_PI * math.sin(u * x) / u * self._phi(complex(u)).real
+        return _M_2_PI * ieee.sin(u * x) / u * self._phi(complex(u)).real
 
     def density(self, y: float) -> float:
         """Density of the integral at ``y``."""
         return _gauss_laguerre()(
-            lambda u: _M_2_PI * math.cos(u * y) * self._phi(complex(u)).real
+            lambda u: _M_2_PI * ieee.cos(u * y) * self._phi(complex(u)).real
         )
 
     def cornish_fisher_eps(self, eps: float) -> float:
@@ -459,9 +460,9 @@ class HestonProcess(StochasticProcess):
         """
         v = float(x[1])
         if v > 0.0:
-            vol = math.sqrt(v)
+            vol = ieee.sqrt(v)
         else:
-            vol = -math.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 0.0
+            vol = -ieee.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 0.0
         r = self._risk_free_rate.forward_rate(
             t, t, Compounding.Continuous, Frequency.Annual
         ).rate()
@@ -482,14 +483,14 @@ class HestonProcess(StochasticProcess):
         del t  # the diffusion does not depend on time
         v = float(x[1])
         if v > 0.0:
-            vol = math.sqrt(v)
+            vol = ieee.sqrt(v)
         else:
-            vol = -math.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 1e-8
+            vol = -ieee.sqrt(-v) if self._disc_scheme == Discretization.Reflection else 1e-8
         sigma_vol = self._sigma * vol
         return np.array(
             [
                 [vol, 0.0],
-                [self._rho * sigma_vol, math.sqrt(1.0 - self._rho * self._rho) * sigma_vol],
+                [self._rho * sigma_vol, ieee.sqrt(1.0 - self._rho * self._rho) * sigma_vol],
             ],
             dtype=np.float64,
         )
@@ -505,7 +506,7 @@ class HestonProcess(StochasticProcess):
         """
         return np.array(
             [
-                float(x0[0]) * math.exp(float(dx[0])),
+                float(x0[0]) * ieee.exp(float(dx[0])),
                 float(x0[1]) + float(dx[1]),
             ],
             dtype=np.float64,
@@ -555,19 +556,19 @@ class HestonProcess(StochasticProcess):
         stochastic volatility models.
         """
         scheme = self._disc_scheme
-        sdt = math.sqrt(dt)
-        sqrhov = math.sqrt(1.0 - self._rho * self._rho)
+        sdt = ieee.sqrt(dt)
+        sqrhov = ieee.sqrt(1.0 - self._rho * self._rho)
         if scheme == Discretization.Reflection:
-            vol = math.sqrt(abs(v0))
+            vol = ieee.sqrt(abs(v0))
         else:
-            vol = math.sqrt(v0) if v0 > 0.0 else 0.0
+            vol = ieee.sqrt(v0) if v0 > 0.0 else 0.0
         vol2 = self._sigma * vol
         mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
         variance = v0 if scheme == Discretization.PartialTruncation else vol * vol
         nu = self._kappa * (self._theta - variance)
         start = vol * vol if scheme == Discretization.Reflection else v0
         return (
-            s0 * math.exp(mu * dt + vol * dw[0] * sdt),
+            s0 * ieee.exp(mu * dt + vol * dw[0] * sdt),
             start + nu * dt + vol2 * sdt * (self._rho * dw[0] + sqrhov * dw[1]),
         )
 
@@ -580,14 +581,14 @@ class HestonProcess(StochasticProcess):
         """
         rho = self._rho
         sigma = self._sigma
-        sqrhov = math.sqrt(1.0 - rho * rho)
-        vol = math.sqrt(v0) if v0 > 0.0 else 0.0
+        sqrhov = ieee.sqrt(1.0 - rho * rho)
+        vol = ieee.sqrt(v0) if v0 > 0.0 else 0.0
         mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
         v1 = self._variance_distribution(v0, dw[1], dt)
         dy = (
             mu - rho / sigma * self._kappa * (self._theta - vol * vol)
-        ) * dt + vol * sqrhov * dw[0] * math.sqrt(dt)
-        return s0 * math.exp(dy + rho / sigma * (v1 - v0)), v1
+        ) * dt + vol * sqrhov * dw[0] * ieee.sqrt(dt)
+        return s0 * ieee.exp(dy + rho / sigma * (v1 - v0)), v1
 
     def _evolve_quadratic_exponential(
         self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
@@ -598,7 +599,7 @@ class HestonProcess(StochasticProcess):
         theta = self._theta
         rho = self._rho
         martingale = self._disc_scheme == Discretization.QuadraticExponentialMartingale
-        ex = math.exp(-kappa * dt)
+        ex = ieee.exp(-kappa * dt)
         m = theta + (v0 - theta) * ex
         s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + theta * sigma * sigma / (
             2 * kappa
@@ -615,14 +616,14 @@ class HestonProcess(StochasticProcess):
         a_coef = k2 + 0.5 * k4
 
         if psi < 1.5:
-            b2 = 2 / psi - 1 + math.sqrt(2 / psi * (2 / psi - 1))
-            b = math.sqrt(b2)
+            b2 = 2 / psi - 1 + ieee.sqrt(2 / psi * (2 / psi - 1))
+            b = ieee.sqrt(b2)
             a = m / (1 + b2)
             if martingale:
                 qassert.require(a_coef < 1 / (2 * a), "illegal value")
                 k0 = (
                     -a_coef * b2 * a / (1 - 2 * a_coef * a)
-                    + 0.5 * math.log(1 - 2 * a_coef * a)
+                    + 0.5 * ieee.log(1 - 2 * a_coef * a)
                     - (k1 + 0.5 * k3) * v0
                 )
             v1 = a * (b + dw[1]) * (b + dw[1])
@@ -632,12 +633,12 @@ class HestonProcess(StochasticProcess):
             u = CumulativeNormalDistribution()(dw[1])
             if martingale:
                 qassert.require(a_coef < beta, "illegal value")
-                k0 = -math.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
-            v1 = 0.0 if u <= p else math.log((1 - p) / (1 - u)) / beta
+                k0 = -ieee.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
+            v1 = 0.0 if u <= p else ieee.log((1 - p) / (1 - u)) / beta
 
         mu = self._forward_rate_spread(t0, dt)
         return (
-            s0 * math.exp(mu * dt + k0 + k1 * v0 + k2 * v1 + math.sqrt(k3 * v0 + k4 * v1) * dw[0]),
+            s0 * ieee.exp(mu * dt + k0 + k1 * v0 + k2 * v1 + ieee.sqrt(k3 * v0 + k4 * v1) * dw[0]),
             v1,
         )
 
@@ -659,7 +660,7 @@ class HestonProcess(StochasticProcess):
 
         mu = self._forward_rate_spread(t0, dt) * dt - 0.5 * vds + rho * vdw
         sig = sqrt((1 - rho * rho) * vds)
-        return s0 * math.exp(mu + sig * dw[0]), v1
+        return s0 * ieee.exp(mu + sig * dw[0]), v1
 
     def _variance_distribution(self, v: float, dw: float, dt: float) -> float:
         """The variance after ``dt`` for a normal draw ``dw``.
@@ -668,9 +669,9 @@ class HestonProcess(StochasticProcess):
         """
         sigma2 = self._sigma * self._sigma
         kappa = self._kappa
-        growth = 1 - math.exp(-kappa * dt)
+        growth = 1 - ieee.exp(-kappa * dt)
         df = 4 * self._theta * kappa / sigma2
-        ncp = 4 * kappa * math.exp(-kappa * dt) / (sigma2 * growth) * v
+        ncp = 4 * kappa * ieee.exp(-kappa * dt) / (sigma2 * growth) * v
         p = min(1.0 - QL_EPSILON, max(0.0, CumulativeNormalDistribution()(dw)))
         return (
             sigma2
@@ -718,12 +719,12 @@ class HestonProcess(StochasticProcess):
         theta = self._theta
         v0 = self._v0
 
-        k = sigma * sigma * (1 - math.exp(-kappa * t)) / (4 * kappa)
-        a = math.log(
+        k = sigma * sigma * (1 - ieee.exp(-kappa * t)) / (4 * kappa)
+        a = ieee.log(
             self._dividend_yield.discount(t) / self._risk_free_rate.discount(t)
         ) + rho / sigma * (v - v0 - kappa * theta * t)
 
-        x0 = math.log(self._s0.value())
+        x0 = ieee.log(self._s0.value())
         slope = 0.5 - rho * kappa / sigma
         upper = max(0.1, -(x - x0 - a) / slope)
         f = 0.0
@@ -733,17 +734,17 @@ class HestonProcess(StochasticProcess):
             f2 = -0.5 * f1 * f1 / (upper * (1 - rho * rho))
             df = (
                 1
-                / math.sqrt(2 * math.pi * (1 - rho * rho))
+                / ieee.sqrt(2 * math.pi * (1 - rho * rho))
                 * (
-                    -0.5 / (upper * math.sqrt(upper)) * math.exp(f2)
+                    -0.5 / (upper * ieee.sqrt(upper)) * ieee.exp(f2)
                     + 1
-                    / math.sqrt(upper)
-                    * math.exp(f2)
+                    / ieee.sqrt(upper)
+                    * ieee.exp(f2)
                     * (-0.5 / (1 - rho * rho))
                     * (-1 / (upper * upper) * f1 * f1 + 2 / upper * f1 * slope)
                 )
             )
-            f = math.exp(f2) / math.sqrt(2 * math.pi * (1 - rho * rho) * upper)
+            f = ieee.exp(f2) / ieee.sqrt(2 * math.pi * (1 - rho * rho) * upper)
             upper *= 1.5
 
         integral = _IntegratedVariance(self, v0, v, t)
@@ -759,7 +760,7 @@ class HestonProcess(StochasticProcess):
             )
 
         degrees = 4 * theta * kappa / (sigma * sigma)
-        ncp = 4 * kappa * math.exp(-kappa * t) / ((sigma * sigma) * (1 - math.exp(-kappa * t))) * v0
+        ncp = 4 * kappa * ieee.exp(-kappa * t) / ((sigma * sigma) * (1 - ieee.exp(-kappa * t))) * v0
         return (
             SegmentIntegral(100)(conditional_density, QL_EPSILON, upper)
             * BoostNonCentralChiSquared(degrees, ncp).pdf(v / k)

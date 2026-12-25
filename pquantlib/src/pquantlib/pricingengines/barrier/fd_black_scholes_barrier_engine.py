@@ -20,7 +20,6 @@ Every one of those knobs is load-bearing for the number, so none of them is
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import final
 
@@ -34,6 +33,7 @@ from pquantlib.instruments.barrier_option import (
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import (
     BoundaryConditionSide,
     FdmBoundaryCondition,
@@ -167,9 +167,9 @@ class FdBlackScholesBarrierEngine(
         x_min: float | None = None
         x_max: float | None = None
         if barrier_type in (BarrierType.DownIn, BarrierType.DownOut):
-            x_min = math.log(args.barrier)
+            x_min = ieee.log(args.barrier)
         if barrier_type in (BarrierType.UpIn, BarrierType.UpOut):
-            x_max = math.log(args.barrier)
+            x_max = ieee.log(args.barrier)
 
         equity_mesher = FdmBlackScholesMesher(
             self._x_grid,

@@ -37,7 +37,6 @@ optionally with ``reference_date`` for floating mode).
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -46,6 +45,7 @@ from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -220,7 +220,7 @@ class ZabrSmileSection(SmileSection):
         c0 = self._call_price_fct(k_max)
         c0p = (self._call_price_fct(k_max - _TAIL_EPS) - c0) / _TAIL_EPS
         self._a = c0p / c0
-        self._b = math.log(c0) + self._a * k_max
+        self._b = ieee.log(c0) + self._a * k_max
 
     # --- inspectors -------------------------------------------------------
 
@@ -284,14 +284,14 @@ class ZabrSmileSection(SmileSection):
                 OptionType(option_type),
                 strike,
                 self._forward,
-                self._model.normal_volatility(strike) * math.sqrt(self.exercise_time()),
+                self._model.normal_volatility(strike) * ieee.sqrt(self.exercise_time()),
                 discount,
             )
         assert self._call_price_fct is not None
         if strike <= self._strikes[-1]:
             call = self._call_price_fct(strike, allow_extrapolation=True)
         else:
-            call = math.exp(-self._a * strike + self._b)
+            call = ieee.exp(-self._a * strike + self._b)
         if option_type == OptionType.Call:
             return call * discount
         return (call - (self._forward - strike)) * discount
@@ -323,7 +323,7 @@ class ZabrSmileSection(SmileSection):
                 self._model.forward(),
                 self.option_price(strike, int(option_type), 1.0),
                 1.0,
-            ) / math.sqrt(self.exercise_time())
+            ) / ieee.sqrt(self.exercise_time())
         except Exception:
             return 0.0
         return implied_vol

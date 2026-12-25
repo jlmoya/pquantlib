@@ -18,10 +18,10 @@ forwarded to ``FdmBlackScholesOp``, which implements both branches.
 
 from __future__ import annotations
 
-import math
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import FdmBlackScholesOp
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.solvers.fdm_1dim_solver import NULL_REAL, Fdm1DimSolver
@@ -88,16 +88,16 @@ class FdmBlackScholesSolver(LazyObject):
 
     def value_at(self, s: float) -> float:
         """# C++ parity: ``FdmBlackScholesSolver::valueAt`` — ``interpolateAt(log s)``."""
-        return self._inner().interpolate_at(math.log(s))
+        return self._inner().interpolate_at(ieee.log(s))
 
     def delta_at(self, s: float) -> float:
         """# C++ parity: ``FdmBlackScholesSolver::deltaAt`` — ``derivativeX(log s)/s``."""
-        return self._inner().derivative_x(math.log(s)) / s
+        return self._inner().derivative_x(ieee.log(s)) / s
 
     def gamma_at(self, s: float) -> float:
         """# C++ parity: ``FdmBlackScholesSolver::gammaAt``."""
         solver = self._inner()
-        x = math.log(s)
+        x = ieee.log(s)
         return (solver.derivative_xx(x) - solver.derivative_x(x)) / (s * s)
 
     def theta_at(self, s: float) -> float:
@@ -109,7 +109,7 @@ class FdmBlackScholesSolver(LazyObject):
         port calls ``calculate()`` — a strict improvement that cannot
         change any value C++ would have returned.
         """
-        return self._inner().theta_at(math.log(s))
+        return self._inner().theta_at(ieee.log(s))
 
 
 __all__ = ["FdmBlackScholesSolver"]

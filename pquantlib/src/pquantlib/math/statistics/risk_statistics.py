@@ -35,11 +35,11 @@ textbook's:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.statistics.gaussian_statistics import GaussianStatistics
 
 
@@ -78,7 +78,7 @@ class GenericRiskStatistics:
 
         # C++ parity: riskstatistics.hpp:134-137.
         """
-        return math.sqrt(self.semi_variance())
+        return ieee.sqrt(self.semi_variance())
 
     def downside_variance(self) -> float:
         """Variance of the observations below zero.
@@ -92,7 +92,7 @@ class GenericRiskStatistics:
 
         # C++ parity: riskstatistics.hpp:144-147.
         """
-        return math.sqrt(self.downside_variance())
+        return ieee.sqrt(self.downside_variance())
 
     # --- template definitions -------------------------------------------
 

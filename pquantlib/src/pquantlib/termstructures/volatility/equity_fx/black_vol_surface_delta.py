@@ -51,6 +51,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close, close_enough
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.cubic_interpolation import (
@@ -327,7 +328,7 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
         spot = self._spot.value()
         d_discount = self._domestic_ts.discount(t)
         f_discount = self._foreign_ts.discount(t)
-        sqrt_t = math.sqrt(t)
+        sqrt_t = ieee.sqrt(t)
 
         # C++ parity: cpp:103-111 — `close_enough(t, switchTime_)` counts as
         # "at or past the switch", so the boundary uses the long-term set.

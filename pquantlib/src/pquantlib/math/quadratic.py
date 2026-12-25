@@ -11,8 +11,7 @@ point and the roots are not numbers or infinite, as in C++.
 
 from __future__ import annotations
 
-import math
-
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
 
 
@@ -68,7 +67,7 @@ class Quadratic:
         if d < 0:
             tp = self.turning_point()
             return tp, tp, False
-        d = math.sqrt(d)
+        d = ieee.sqrt(d)
         x = divide(-self._b - d, 2 * self._a)
         y = divide(-self._b + d, 2 * self._a)
         return x, y, True

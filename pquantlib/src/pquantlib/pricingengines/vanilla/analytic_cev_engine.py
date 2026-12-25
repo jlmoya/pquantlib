@@ -36,12 +36,11 @@ in the far tail, so this port must not reach for it.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.distributions.boost_gamma import gamma_p
 from pquantlib.math.distributions.boost_non_central_chi_squared import BoostNonCentralChiSquared
 from pquantlib.option import OptionArguments
@@ -104,7 +103,7 @@ class CEVCalculator:
         # (private there; ``squared(alpha_*(1.0-beta_))`` is the denominator).
         """
         denominator = self._alpha * (1.0 - self._beta)
-        return math.pow(f, 2.0 * (1.0 - self._beta)) / (denominator * denominator)
+        return ieee.power(f, 2.0 * (1.0 - self._beta)) / (denominator * denominator)
 
     # --- value ----------------------------------------------------------
 

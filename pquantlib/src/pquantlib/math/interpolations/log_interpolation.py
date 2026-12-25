@@ -31,12 +31,12 @@ Documented divergences from the C++ source:
 
 from __future__ import annotations
 
-import math
 from typing import Protocol, final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -95,12 +95,12 @@ class LogInterpolation(Interpolation):
         for i in range(int(ys.shape[0])):
             yi = float(ys[i])
             qassert.require(yi > 0.0, f"invalid value ({yi:g}) at index {i}")
-            log_y[i] = math.log(yi)
+            log_y[i] = ieee.log(yi)
         self._log_y = log_y
         self._inner = self._factory.interpolate(self._xs, log_y)
 
     def _value(self, x: float) -> float:
-        return math.exp(self._inner(x, allow_extrapolation=True))
+        return ieee.exp(self._inner(x, allow_extrapolation=True))
 
     def _primitive(self, x: float) -> float:
         del x

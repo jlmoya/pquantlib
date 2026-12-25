@@ -14,13 +14,13 @@ RMS error stops improving.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.models.caplet_coterminal_max_homogeneity import (
     CTSMMCapletMaxHomogeneityCalibration,
 )
@@ -166,7 +166,7 @@ def caplet_swaption_periodic_calibration(
 
         total_swaption_error = 0.0
         for i in range(number_big_rates):
-            model_swaption_vols[i] = math.sqrt(
+            model_swaption_vols[i] = ieee.sqrt(
                 swaption_tot_covariance[i, i]
                 / periodsmm.evolution().rate_times()[i]
             )
@@ -179,7 +179,7 @@ def caplet_swaption_periodic_calibration(
         for i in range(number_big_rates):
             model_swaption_vols_matrix[iterations_done][i] = model_swaption_vols[i]
 
-        period_swaption_rms_error = math.sqrt(
+        period_swaption_rms_error = ieee.sqrt(
             total_swaption_error / number_big_rates
         )
         error_improvement = previous_error - period_swaption_rms_error
