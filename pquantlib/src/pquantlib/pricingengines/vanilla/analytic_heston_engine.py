@@ -58,11 +58,7 @@ the repo's ``FlatForward.from_rate`` / ``TimeGrid.with_mandatory`` convention:
 * ``AnalyticHestonEngine.with_integration(model, cpx_log, integration,
   andersen_piterbarg_epsilon=1e-25, alpha=-0.5)`` -> full control.
 
-Carve-outs
-----------
-``AnalyticHestonEngine::OptimalAlpha`` (the alpha optimiser used only for
-extreme strikes) is not ported; ``alpha`` is an explicit argument here, as it is
-in C++ when ``OptimalAlpha`` is not consulted.
+As in C++ no engine calls :class:`OptimalAlpha`. It finds a good ``alpha`` for the last constructor.
 """
 
 from __future__ import annotations
@@ -96,10 +92,12 @@ from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.integrals.simpson import SimpsonIntegral
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
+from pquantlib.math.optimization.boost_minima import brent_find_minima
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
@@ -690,6 +688,146 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         raise LibraryException(f"unknown control variate: {cpx_log}")
 
 
+class OptimalAlpha:
+    """The contour shift ``alpha`` that keeps the integrand of the engine small.
+
+    # C++ parity: ``class AnalyticHestonEngine::OptimalAlpha`` (analytichestonengine.hpp:278-304,
+    # .cpp:298-447). See L. Andersen and M. Lake, Robust High-Precision Option Pricing by Fourier
+    # Transforms: Contour Deformations and Double-Exponential Quadrature.
+    """
+
+    __slots__ = (
+        "_engine",
+        "_eps",
+        "_evaluations",
+        "_fwd",
+        "_kappa",
+        "_km",
+        "_kp",
+        "_rho",
+        "_sigma",
+        "_t",
+        "_theta",
+    )
+
+    def __init__(self, t: float, engine: AnalyticHestonEngine) -> None:
+        model = engine.model()
+        process = model.process()
+        self._t: float = t
+        self._fwd: float = (
+            process.s0().value()
+            * process.dividend_yield().discount(t)
+            / process.risk_free_rate().discount(t)
+        )
+        self._kappa: float = model.kappa()
+        self._theta: float = model.theta()
+        self._sigma: float = model.sigma()
+        self._rho: float = model.rho()
+        self._eps: float = 2.0**-26
+        self._engine: AnalyticHestonEngine = engine
+        self._evaluations: int = 0
+        self._km: float = self.k(0.0, -1)
+        self._kp: float = self.k(0.0, 1)
+
+    def __call__(self, strike: float) -> float:
+        """The better one of the two minima, or -0.5 when one of them does not exist."""
+        try:
+            minus_one = self.alpha_smaller_minus_one(strike)
+            greater_zero = self.alpha_greater_zero(strike)
+        except LibraryException:
+            return -0.5
+        return minus_one[0] if minus_one[1] < greater_zero[1] else greater_zero[0]
+
+    def _critical_moment(self, guess: float, lower: float, upper: float) -> float:
+        """The moment that is infinite from time ``t`` on."""
+        return Brent().solve(
+            lambda k: self.m(k) - self._t, self._eps, guess, lower, upper
+        )
+
+    def alpha_max(self, strike: float) -> float:
+        """The largest ``alpha`` with a finite integrand."""
+        del strike  # unused in C++ too
+        eps = 1e-8
+        kp = self._kp
+        adx = self._kappa - self._sigma * self._rho
+        if adx > 0.0:
+            bound = self.k(2 * math.pi, 1)
+        elif adx == 0.0 or self._t < -2 / (self._kappa - self._sigma * self._rho * kp):
+            bound = self.k(math.pi, 1)
+        else:
+            bound = None
+
+        if bound is not None:
+            k = self._critical_moment(0.5 * (kp + bound), (1 + eps) * kp, (1 - eps) * bound)
+        else:
+            k = self._critical_moment(0.5 * (1.0 + kp), 1 + eps, (1 - eps) * kp)
+        alpha = k - 1.0
+        qassert.require(alpha >= 0.0, "alpha max must be larger than zero")
+        return alpha
+
+    def alpha_min(self, strike: float) -> float:
+        """The smallest ``alpha`` with a finite integrand."""
+        del strike  # unused in C++ too
+        bound = self.k(2 * math.pi, -1)
+        alpha = (
+            self._critical_moment(
+                0.5 * (bound + self._km), (1 - 1e-8) * bound, (1 + 1e-8) * self._km
+            )
+            - 1.0
+        )
+        qassert.require(alpha <= -1.0, "alpha min must be smaller than minus one")
+        return alpha
+
+    def alpha_greater_zero(self, strike: float) -> tuple[float, float]:
+        """The best positive ``alpha``, and the log of the integrand there."""
+        alpha_max = self.alpha_max(strike)
+        return self._find_minima(self._eps, max(2 * self._eps, (1.0 - 1e-6) * alpha_max), strike)
+
+    def alpha_smaller_minus_one(self, strike: float) -> tuple[float, float]:
+        """The best ``alpha`` below minus one, and the log of the integrand there."""
+        alpha_min = self.alpha_min(strike)
+        return self._find_minima(
+            min(-1.0 - 1e-6, -1.0 + (1.0 - 1e-6) * (alpha_min + 1.0)), -1.0 - self._eps, strike
+        )
+
+    def number_of_evaluations(self) -> int:
+        """How often the characteristic function was evaluated so far."""
+        return self._evaluations
+
+    def _find_minima(self, lower: float, upper: float, strike: float) -> tuple[float, float]:
+        freq = math.log(self._fwd / strike)
+
+        def log_integrand(alpha: float) -> float:
+            self._evaluations += 1
+            return (
+                self._engine.ln_ch_f(complex(0.0, -(alpha + 1)), self._t).real
+                - log(alpha * (alpha + 1))
+                + alpha * freq
+            )
+
+        return brent_find_minima(log_integrand, lower, upper, 26)
+
+    def m(self, k: float) -> float:
+        """The time at which the moment ``k`` of the spot becomes infinite."""
+        beta = self._kappa - self._sigma * self._rho * k
+        d2 = beta * beta - self._sigma * self._sigma * k * (k - 1)
+        if self._km <= k <= self._kp:
+            d = sqrt(d2)
+            return div(log(div(beta - d, beta + d)), d)
+        d = sqrt(-d2)
+        return div(2, d) * ((math.pi if beta > 0.0 else 0.0) - math.atan(div(d, beta)))
+
+    def k(self, x: float, sgn: int) -> float:
+        """The moment at which ``t`` times the imaginary root of the variance equation is ``x``."""
+        a = self._sigma - 2 * self._rho * self._kappa
+        b = 1 - self._rho * self._rho
+        return (
+            a
+            + sgn
+            * math.sqrt(a * a + 4 * (self._kappa * self._kappa + x * x / (self._t * self._t)) * b)
+        ) / (2 * self._sigma * b)
+
+
 class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
     """Analytic Heston engine via Fourier transform.
 
@@ -701,6 +839,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
     # ::Gatheral, ::OptimalCV, ...
     Integration = Integration
     AP_Helper = AP_Helper
+    OptimalAlpha = OptimalAlpha
     Gatheral = ComplexLogFormula.Gatheral
     BranchCorrection = ComplexLogFormula.BranchCorrection
     AndersenPiterbarg = ComplexLogFormula.AndersenPiterbarg
@@ -1144,7 +1283,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
 
         qassert.require(
             args.exercise.type() == Exercise.Type.European,
-            "not a European option",
+            "not an European option",
         )
         qassert.require(
             isinstance(args.payoff, PlainVanillaPayoff),
@@ -1161,4 +1300,4 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         self.notify_observers()
 
 
-__all__ = ["AP_Helper", "AnalyticHestonEngine", "ComplexLogFormula", "Integration"]
+__all__ = ["AP_Helper", "AnalyticHestonEngine", "ComplexLogFormula", "Integration", "OptimalAlpha"]

@@ -288,7 +288,7 @@ def test_american_exercise_throws() -> None:
         AmericanExercise(TODAY, TODAY + 365),
     )
     option.set_pricing_engine(AnalyticHestonHullWhiteEngine(model, hull_white))
-    with pytest.raises(LibraryException, match="not a European option"):
+    with pytest.raises(LibraryException, match="not an European option"):
         option.npv()
 
 
