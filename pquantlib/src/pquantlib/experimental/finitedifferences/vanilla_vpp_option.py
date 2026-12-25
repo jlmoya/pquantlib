@@ -23,6 +23,7 @@ vanilla case) is allowed.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.experimental.finitedifferences.swing_exercise import SwingExercise
 from pquantlib.instruments.basket_option import AverageBasketPayoff
 from pquantlib.instruments.multi_asset_option import MultiAssetOption
@@ -173,13 +174,8 @@ class VanillaVPPOption(MultiAssetOption):
     # -- engine plumbing --------------------------------------------------
 
     def is_expired(self) -> bool:
-        """Always returns ``False`` — deferred to engine.
-
-        # C++ parity: ``VanillaVPPOption::isExpired`` consults
-        # ``Settings::evaluationDate``. The Python port preserves the
-        # MultiAssetOption convention of deferring to the engine.
-        """
-        return False
+        """# C++ parity: ``VanillaVPPOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy the VPP parameters into the engine arguments.

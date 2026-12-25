@@ -35,6 +35,7 @@ from pquantlib.experimental.finitedifferences.swing_exercise import SwingExercis
 from pquantlib.experimental.finitedifferences.vanilla_vpp_option import (
     VanillaVPPOption,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import loose, tight
 from pquantlib.time.date import Date
@@ -85,6 +86,12 @@ _POWER_PRICES: list[float] = [
 @pytest.fixture(scope="module")
 def today() -> Date:
     return Date.from_ymd(18, Month.December, 2011)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date(today: Date) -> None:  # pyright: ignore[reportUnusedFunction]
+    """The date of the probe; the options would have expired otherwise."""
+    ObservableSettings().evaluation_date = today
 
 
 @pytest.fixture(scope="module")

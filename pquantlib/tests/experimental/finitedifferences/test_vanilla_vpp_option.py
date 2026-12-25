@@ -19,6 +19,7 @@ from pquantlib.experimental.finitedifferences.vanilla_vpp_option import (
 from pquantlib.instruments.basket_option import AverageBasketPayoff
 from pquantlib.instruments.multi_asset_option import MultiAssetOption
 from pquantlib.option import OptionArguments
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -27,6 +28,12 @@ from pquantlib.time.month import Month
 @pytest.fixture(scope="module")
 def today() -> Date:
     return Date.from_ymd(18, Month.December, 2011)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date(today: Date) -> None:  # pyright: ignore[reportUnusedFunction]
+    """The date of the probe; the options would have expired otherwise."""
+    ObservableSettings().evaluation_date = today
 
 
 @pytest.fixture(scope="module")

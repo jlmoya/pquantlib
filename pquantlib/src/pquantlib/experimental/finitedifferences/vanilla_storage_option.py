@@ -17,20 +17,18 @@ The C++ embedded payoff is a :class:`NullPayoff` — the engine
 computes the spot value from the underlying process directly. The
 exercise is required to be Bermudan (a fixed list of dates).
 
-Used by :class:`FdSimpleExtOUStorageEngine` (W5-B scaffold).
+Used by :class:`FdSimpleExtOUStorageEngine`.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.event import SimpleEvent
 from pquantlib.exercise import BermudanExercise
-from pquantlib.instruments.instrument import Instrument
-from pquantlib.option import Option, OptionArguments
+from pquantlib.instruments.one_asset_option import OneAssetOption
+from pquantlib.option import OptionArguments
 from pquantlib.payoffs import NullPayoff
-from pquantlib.pricingengines.pricing_engine import (
-    PricingEngineArguments,
-    PricingEngineResults,
-)
+from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 
 
 class VanillaStorageOptionArguments(OptionArguments):
@@ -67,14 +65,10 @@ class VanillaStorageOptionArguments(OptionArguments):
         )
 
 
-class VanillaStorageOption(Option):
+class VanillaStorageOption(OneAssetOption):
     """Vanilla gas-storage option.
 
     # C++ parity: ``class VanillaStorageOption : public OneAssetOption``.
-
-    The Python port subclasses :class:`Option` directly (no
-    ``OneAssetOption`` wrapper); the structural fields and the
-    setup_arguments / fetch_results plumbing match.
     """
 
     def __init__(
@@ -99,8 +93,8 @@ class VanillaStorageOption(Option):
         return self._change_rate
 
     def is_expired(self) -> bool:
-        """Always returns ``False`` — deferred to engine."""
-        return False
+        """# C++ parity: ``VanillaStorageOption::isExpired``."""
+        return SimpleEvent(self._exercise.last_date()).has_occurred()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Copy storage parameters into engine arguments.
@@ -116,9 +110,6 @@ class VanillaStorageOption(Option):
         args.capacity = self._capacity
         args.load = self._load
         args.change_rate = self._change_rate
-
-    def fetch_results(self, results: PricingEngineResults) -> None:
-        Instrument.fetch_results(self, results)
 
 
 __all__ = ["VanillaStorageOption", "VanillaStorageOptionArguments"]

@@ -18,12 +18,6 @@ of the whole strip seen from a state where the holder still owns
 **Location divergence (reported, not fixed).** C++ v1.43 declares
 ``VanillaSwingOption``/``SwingExercise`` in ``ql/instruments/vanillaswingoption.hpp``;
 this port keeps them under ``pquantlib.experimental.finitedifferences``.
-
-**Results carrier.** C++'s ``VanillaSwingOption`` derives from
-``OneAssetOption``, so ``VanillaSwingOption::results`` carries the Greeks that
-``calculate()`` fills. The Python ``VanillaSwingOption`` derives from ``Option``
-and its ``fetch_results`` pulls only the value, so the Greeks are read off the
-engine's own results object.
 """
 
 from __future__ import annotations

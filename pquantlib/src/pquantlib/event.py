@@ -91,4 +91,18 @@ class Event(Observable, ABC):
         visitor.visit(self)
 
 
-__all__ = ["Event"]
+class SimpleEvent(Event):
+    """An event that is only a date.
+
+    # C++ parity: ``detail::simple_event`` (ql/event.hpp:69-78).
+    """
+
+    def __init__(self, date: Date) -> None:
+        super().__init__()
+        self._date: Date = date
+
+    def date(self) -> Date:
+        return self._date
+
+
+__all__ = ["Event", "SimpleEvent"]

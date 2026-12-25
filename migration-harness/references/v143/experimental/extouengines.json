@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {"kind": "solver_2d", "name": "default", "points": [[2.7000000000000002, 0, 6.9880018117733114], [2.7000000000000002, 0.69999999999999996, 1.7552287623688099], [2.7000000000000002, 2, 0.042158126125287174], [3, 0, 10.656201552527099], [3, 0.69999999999999996, 4.4465041348901035], [3, 2, 0.31283437024236044], [3.2999999999999998, 0, 15.198334239802643], [3.2999999999999998, 0.69999999999999996, 8.5774062718211042], [3.2999999999999998, 2, 1.4290286493878235]]},
+    {"kind": "solver_3d", "name": "default", "points": [[2, 0.050000000000000003, 0, 13.867211820596564], [2, 0.050000000000000003, 0.69999999999999996, 10.975257259355951], [2, 0.050000000000000003, 2, 7.954816769734177], [2, 0.40000000000000002, 0, 14.948358896452422], [2, 0.40000000000000002, 0.69999999999999996, 11.928058658775239], [2, 0.40000000000000002, 2, 8.7310919903367683], [3, 0.050000000000000003, 0, 35.010063441934797], [3, 0.050000000000000003, 0.69999999999999996, 30.444866903697104], [3, 0.050000000000000003, 2, 24.4149689160854], [3, 0.40000000000000002, 0, 37.421519166921122], [3, 0.40000000000000002, 0.69999999999999996, 32.748831217485112], [3, 0.40000000000000002, 2, 26.501762508565466]]},
+    {"kind": "solver_2d", "name": "douglas", "points": [[2.7000000000000002, 0, 6.9885520223805804], [2.7000000000000002, 0.69999999999999996, 1.7554569244279443], [2.7000000000000002, 2, 0.041770023636972117], [3, 0, 10.656736173334464], [3, 0.69999999999999996, 4.4478502487441425], [3, 2, 0.31220835071189518], [3.2999999999999998, 0, 15.198335985624592], [3.2999999999999998, 0.69999999999999996, 8.5768530940760765], [3.2999999999999998, 2, 1.4316070486282446]]},
+    {"kind": "solver_3d", "name": "douglas", "points": [[2, 0.050000000000000003, 0, 14.197526206529846], [2, 0.050000000000000003, 0.69999999999999996, 11.27938920165608], [2, 0.050000000000000003, 2, 8.2185032440301633], [2, 0.40000000000000002, 0, 15.333279948243252], [2, 0.40000000000000002, 0.69999999999999996, 12.289656451743937], [2, 0.40000000000000002, 2, 9.0527841308242571], [3, 0.050000000000000003, 0, 35.857756492358412], [3, 0.050000000000000003, 0.69999999999999996, 31.278619532743267], [3, 0.050000000000000003, 2, 25.204366403713831], [3, 0.40000000000000002, 0, 38.39333732084539], [3, 0.40000000000000002, 0.69999999999999996, 33.708723316904781], [3, 0.40000000000000002, 2, 27.421573542775974]]},
+    {"kind": "swing", "name": "plain/0-1/call", "shape": false, "min": 0, "max": 1, "forward": false, "npv": 12.746770770922501},
+    {"kind": "swing", "name": "plain/0-1/forward", "shape": false, "min": 0, "max": 1, "forward": true, "npv": 6.4731859669025358},
+    {"kind": "swing", "name": "plain/0-3/call", "shape": false, "min": 0, "max": 3, "forward": false, "npv": 28.99077642119974},
+    {"kind": "swing", "name": "plain/0-3/forward", "shape": false, "min": 0, "max": 3, "forward": true, "npv": 17.185373821623301},
+    {"kind": "swing", "name": "plain/2-4/call", "shape": false, "min": 2, "max": 4, "forward": false, "npv": 33.544800916208935},
+    {"kind": "swing", "name": "plain/2-4/forward", "shape": false, "min": 2, "max": 4, "forward": true, "npv": 13.99851908887335},
+    {"kind": "swing", "name": "shape/0-1/call", "shape": true, "min": 0, "max": 1, "forward": false, "npv": 2.1406175481250149},
+    {"kind": "swing", "name": "shape/0-1/forward", "shape": true, "min": 0, "max": 1, "forward": true, "npv": 5.8999369748537571},
+    {"kind": "swing", "name": "shape/0-3/call", "shape": true, "min": 0, "max": 3, "forward": false, "npv": 5.596376440247453},
+    {"kind": "swing", "name": "shape/0-3/forward", "shape": true, "min": 0, "max": 3, "forward": true, "npv": 17.074815890993484},
+    {"kind": "swing", "name": "shape/2-4/call", "shape": true, "min": 2, "max": 4, "forward": false, "npv": 6.8991191717992653},
+    {"kind": "swing", "name": "shape/2-4/forward", "shape": true, "min": 2, "max": 4, "forward": true, "npv": 22.349075723330309},
+    {"kind": "storage", "name": "empty", "capacity": 8, "load": 0, "change_rate": 1, "uniform": false, "shape": false, "npv": 1.5864358726030818},
+    {"kind": "storage", "name": "filled", "capacity": 8, "load": 3, "change_rate": 1, "uniform": false, "shape": false, "npv": 62.163925256649399},
+    {"kind": "storage", "name": "uneven", "capacity": 4.5, "load": 1.2, "change_rate": 0.69999999999999996, "uniform": false, "shape": false, "npv": 25.201967520238078},
+    {"kind": "storage", "name": "tenths", "capacity": 1, "load": 0.5, "change_rate": 0.10000000000000001, "uniform": false, "shape": false, "npv": 10.273771870707115},
+    {"kind": "storage", "name": "uniform", "capacity": 8, "load": 3, "change_rate": 1, "uniform": true, "shape": false, "npv": 62.14773260502399},
+    {"kind": "storage", "name": "shape", "capacity": 8, "load": 3, "change_rate": 1, "uniform": false, "shape": true, "npv": 100.18744787812976},
+    {"kind": "vpp", "name": "plain", "n_starts": null, "shape": false, "fuel_cost_addon": 0, "npv": 44.942875787710506},
+    {"kind": "vpp", "name": "shape", "n_starts": null, "shape": true, "fuel_cost_addon": 3, "npv": 951.20449522054696},
+    {"kind": "vpp", "name": "starts", "n_starts": 1, "shape": true, "fuel_cost_addon": 3, "npv": 951.20569062140669},
+    {"kind": "error", "name": "vpp_running_hours", "message": "vpp type is not supported"},
+    {"kind": "expired", "name": "19", "days": 19, "swing": false, "storage": false, "vpp": false},
+    {"kind": "expired", "name": "20", "days": 20, "swing": true, "storage": true, "vpp": true, "swing_results": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "storage_npv": 0, "vpp_results": [0, 0, 0, 0, 0, 0, 0]},
+    {"kind": "expired", "name": "21", "days": 21, "swing": true, "storage": true, "vpp": true, "swing_results": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "storage_npv": 0, "vpp_results": [0, 0, 0, 0, 0, 0, 0]}
+  ]
+}
