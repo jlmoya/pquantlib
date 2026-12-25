@@ -19,6 +19,7 @@ from pquantlib.indexes.inflation.inflation_index import (
     inflation_period,
 )
 from pquantlib.indexes.inflation.region import EURegion
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
@@ -167,6 +168,7 @@ def test_yoy_inflation_index_ratio_mode_inspectors() -> None:
 
 def test_yoy_inflation_index_ratio_fixing_from_underlying() -> None:
     """In ratio mode, YoY fixing = underlying(d) / underlying(d-12m) - 1."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.July, 2020)
     underlying = _zero_stub()
     # Store two past fixings 12 months apart at their period starts.
     underlying.add_fixing(Date.from_ymd(1, Month.May, 2019), 100.0)
