@@ -41,8 +41,6 @@ by the ``v143/lbfgsb`` probe:
 Python-specific translations:
 
 - C++ ``Array`` / ``Matrix`` are numpy arrays (see ``pquantlib.math.array``).
-- C++ ``inverse(Matrix)`` (uBLAS LU factorization + substitution against the
-  identity) becomes ``_inverse`` below, which asks LAPACK for the same thing.
 - C++'s ``EndCriteria::Type&`` out-parameters become ``Type | None`` returns.
 - C++'s out-parameter triples become small dataclasses (``_CauchyPoint``,
   ``_LineSearchResult``).
@@ -58,9 +56,9 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product, norm2
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, inverse, matrix_product
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 
@@ -89,22 +87,6 @@ def _no_lower(low: float) -> bool:
     # C++ parity: lbfgsb.cpp:39-41 — ``l <= -0.5 * INF``.
     """
     return low <= -0.5 * _INF
-
-
-def _inverse(m: Matrix) -> Matrix:
-    """Matrix inverse by LU factorization with partial pivoting.
-
-    # C++ parity: ql/math/matrix.cpp:44-79 — ``QuantLib::inverse``, which
-    # runs uBLAS ``lu_factorize`` and then ``lu_substitute`` against the
-    # identity. ``numpy.linalg.solve`` against the identity is LAPACK's
-    # ``gesv``: the same factor-then-substitute sequence.
-
-    Raises ``numpy.linalg.LinAlgError`` on an exactly singular matrix, which
-    is where C++ raises ``"singular matrix given"``. Both are caught by the
-    correction-pair eviction loop in ``LBFGSB.minimize``.
-    """
-    n = m.shape[0]
-    return np.asarray(np.linalg.solve(m, np.eye(n, dtype=np.float64)), dtype=np.float64)
 
 
 @dataclass(slots=True)
@@ -145,8 +127,8 @@ def _build_compact_rep(s_pairs: list[Array], y_pairs: list[Array], theta: float)
     sty = np.zeros((col, col), dtype=np.float64)
     for i in range(col):
         for j in range(col):
-            sts[i, j] = float(np.dot(s_pairs[i], s_pairs[j]))
-            sty[i, j] = float(np.dot(s_pairs[i], y_pairs[j]))
+            sts[i, j] = dot_product(s_pairs[i], s_pairs[j])
+            sty[i, j] = dot_product(s_pairs[i], y_pairs[j])
 
     # middle matrix [ -D  L^T ; L  theta S^T S ] with D = diag(s_i.y_i) and
     # L the strictly lower part of S^T Y.
@@ -161,7 +143,7 @@ def _build_compact_rep(s_pairs: list[Array], y_pairs: list[Array], theta: float)
             mid[col + i, col + j] = theta * sts[i, j]
 
     rep.w = w
-    rep.m_inv = _inverse(mid)
+    rep.m_inv = inverse(mid)
     return rep
 
 
@@ -223,12 +205,12 @@ def _generalized_cauchy_point(  # noqa: PLR0915 — one-to-one with the C++ func
 
     brk.sort(key=lambda i: float(t[i]))
 
-    p = d @ rep.w if rep.col > 0 else np.zeros(0, dtype=np.float64)
+    p = matrix_product(rep.w.T, d) if rep.col > 0 else np.zeros(0, dtype=np.float64)
 
-    fp = -float(np.dot(d, d))  # first derivative of the model, m'(0)
+    fp = -dot_product(d, d)  # first derivative of the model, m'(0)
     fpp = -rep.theta * fp  # second derivative, theta d^T d - ...
     if rep.col > 0:
-        fpp -= float(np.dot(p, rep.m_inv @ p))
+        fpp -= dot_product(p, matrix_product(rep.m_inv, p))
     fpp_floor = QL_EPSILON * (fpp if fpp > 0.0 else 1.0)
 
     dt_min = -fp / fpp if fpp > 0.0 else 0.0
@@ -258,15 +240,15 @@ def _generalized_cauchy_point(  # noqa: PLR0915 — one-to-one with the C++ func
             c = c + dt * p
 
             wb = rep.w[b]
-            mc = rep.m_inv @ c
-            mp = rep.m_inv @ p
-            mwb = rep.m_inv @ wb
+            mc = matrix_product(rep.m_inv, c)
+            mp = matrix_product(rep.m_inv, p)
+            mwb = matrix_product(rep.m_inv, wb)
 
-            fp += dt * fpp + gb * gb + rep.theta * gb * zb - gb * float(np.dot(wb, mc))
+            fp += dt * fpp + gb * gb + rep.theta * gb * zb - gb * dot_product(wb, mc)
             fpp += (
                 -rep.theta * gb * gb
-                - 2.0 * gb * float(np.dot(wb, mp))
-                - gb * gb * float(np.dot(wb, mwb))
+                - 2.0 * gb * dot_product(wb, mp)
+                - gb * gb * dot_product(wb, mwb)
             )
             p = p + gb * wb
         else:
@@ -331,7 +313,7 @@ def _subspace_minimization(
 
     # reduced gradient of the model at the Cauchy point:
     #   r = [ g + theta (xcp - x) - W M c ] restricted to the free variables
-    wmc = rep.w @ (rep.m_inv @ c) if rep.col > 0 else np.zeros(n, dtype=np.float64)
+    wmc = matrix_product(rep.w, matrix_product(rep.m_inv, c)) if rep.col > 0 else np.zeros(n, dtype=np.float64)
 
     r = np.empty(nf, dtype=np.float64)
     for k, i in enumerate(free_idx):
@@ -348,7 +330,7 @@ def _subspace_minimization(
             for j in range(m2):
                 wtr[j] += float(rep.w[i, j]) * float(r[k])
 
-        v = rep.m_inv @ wtr
+        v = matrix_product(rep.m_inv, wtr)
 
         # N = I - (1/theta) M (W_free^T W_free)
         wftwf = np.zeros((m2, m2), dtype=np.float64)
@@ -357,11 +339,11 @@ def _subspace_minimization(
                 for bb in range(m2):
                     wftwf[a, bb] += float(rep.w[i, a]) * float(rep.w[i, bb])
 
-        n_mat = rep.m_inv @ wftwf
+        n_mat = matrix_product(rep.m_inv, wftwf)
         n_mat *= -1.0 / theta
         for a in range(m2):
             n_mat[a, a] += 1.0
-        v = _inverse(n_mat) @ v
+        v = matrix_product(inverse(n_mat), v)
 
         # dhat = -(1/theta) r - (1/theta^2) W_free v
         for k, i in enumerate(free_idx):
@@ -431,7 +413,7 @@ def _line_search_wolfe(  # noqa: PLR0915 — one-to-one with the C++ function bo
     c2 = 0.9
     max_iter = 30
 
-    dphi0 = float(np.dot(g0, d))
+    dphi0 = dot_product(g0, d)
     if dphi0 >= 0.0:
         return None  # not a descent direction
 
@@ -458,7 +440,7 @@ def _line_search_wolfe(  # noqa: PLR0915 — one-to-one with the C++ function bo
             best_alpha = a
             best_x = xt
             best_g = gt
-        return float(np.dot(gt, d))
+        return dot_product(gt, d)
 
     a_lo = 0.0
     a_hi = 0.0
@@ -684,22 +666,22 @@ class LBFGSB(OptimizationMethod):
                 xbar = cauchy.xcp  # fall back to the Cauchy point
 
             d: Array = xbar - x
-            dphi0 = float(np.dot(g, d))
+            dphi0 = dot_product(g, d)
 
             # fall back to the (always-descent) Cauchy direction, then to the
             # projected gradient, if the subspace step is not downhill
-            if float(np.linalg.norm(d)) < QL_EPSILON or dphi0 >= 0.0:
+            if norm2(d) < QL_EPSILON or dphi0 >= 0.0:
                 d = cauchy.xcp - x
-                dphi0 = float(np.dot(g, d))
+                dphi0 = dot_product(g, d)
 
-            if float(np.linalg.norm(d)) < QL_EPSILON:
+            if norm2(d) < QL_EPSILON:
                 ec_type = Type.StationaryPoint
                 break
 
             if dphi0 >= 0.0:
                 d = np.clip(x - g, lo, hi) - x
-                dphi0 = float(np.dot(g, d))
-                if dphi0 >= 0.0 or float(np.linalg.norm(d)) < QL_EPSILON:
+                dphi0 = dot_product(g, d)
+                if dphi0 >= 0.0 or norm2(d) < QL_EPSILON:
                     ec_type = Type.StationaryPoint
                     break
 
@@ -716,8 +698,8 @@ class LBFGSB(OptimizationMethod):
             # limited-memory update with the curvature safeguard
             s_new = search.xt - x
             y_new = search.gt - g
-            sy = float(np.dot(s_new, y_new))
-            yy = float(np.dot(y_new, y_new))
+            sy = dot_product(s_new, y_new)
+            yy = dot_product(y_new, y_new)
 
             if yy > 0.0 and sy > QL_EPSILON * yy:
                 s_pairs.append(s_new)

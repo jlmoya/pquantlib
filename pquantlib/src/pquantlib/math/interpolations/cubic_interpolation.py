@@ -62,7 +62,7 @@ from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close
 from pquantlib.math.interpolations.interpolation import Interpolation
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, inverse, matrix_product
 
 # C++ ``QL_MAX_REAL`` / ``QL_MIN_REAL`` (ql/qldefines.hpp): the largest finite
 # double and its negation. The FritschButland arm assigns them verbatim when
@@ -498,10 +498,10 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         us: Matrix = np.zeros((n, n - 2), dtype=np.float64)
         for i in range(n - 2):
             us[i + 1, i] = 1.0
-        z: Matrix = us @ np.linalg.inv(t @ us)
+        z: Matrix = matrix_product(us, inverse(matrix_product(t, us)))
         identity: Matrix = np.eye(n, dtype=np.float64)
-        v: Matrix = (identity - z @ t) @ up
-        w: Matrix = z @ s_mat
+        v: Matrix = matrix_product(identity - matrix_product(z, t), up)
+        w: Matrix = matrix_product(z, s_mat)
         q: Matrix = np.zeros((n, n), dtype=np.float64)
         if self._da == DerivativeApprox.SplineOM1:
             q[0, 0] = 1.0 / (n - 1) * dx[0] * dx[0] * dx[0]
@@ -523,11 +523,10 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                 q[i, i + 1] = 1.0 / 2 * 1.0 / (n - 1) * dx[i]
             q[n - 1, n - 2] = 1.0 / 2 * 1.0 / (n - 1) * dx[n - 2]
             q[n - 1, n - 1] = 1.0 / (n - 1) * dx[n - 2]
-        j: Matrix = (
-            identity - v @ np.linalg.inv(v.T @ q @ v) @ v.T @ q
-        ) @ w
+        middle = matrix_product(v, inverse(matrix_product(matrix_product(v.T, q), v)))
+        j: Matrix = matrix_product(identity - matrix_product(matrix_product(middle, v.T), q), w)
         y_vec: Array = np.asarray(ys, dtype=np.float64)
-        d_vec: Array = j @ y_vec
+        d_vec: Array = matrix_product(j, y_vec)
         tmp: list[float] = [0.0] * n
         for i in range(n - 1):
             tmp[i] = (float(y_vec[i + 1]) - float(y_vec[i])) / dx[i] - (
