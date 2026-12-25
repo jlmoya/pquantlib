@@ -17,7 +17,8 @@ endif()
 # against any Boost libraries directly.
 find_package(Boost REQUIRED)
 
-include_directories(${QUANTLIB_SRC_DIR} ${Boost_INCLUDE_DIRS})
+# nlohmann/json.hpp comes from third_party, not from what may be installed.
+include_directories(../third_party ${QUANTLIB_SRC_DIR} ${Boost_INCLUDE_DIRS})
 link_directories(${QUANTLIB_BUILD_DIR}/ql)
 
 # Find dynamic library (handles .dylib on macOS, .so on Linux)
@@ -828,9 +829,8 @@ target_link_libraries(v143_xccy_swaps_probe PRIVATE ${QUANTLIB_LIBRARY})
 # Emits references/v143/trinomial/g2process.json.
 # The probe body is shared verbatim with JQuantLib's harness, which builds
 # its JSON with nlohmann; only the output layer is adapted, in the local
-# common.hpp shim. nlohmann/json is header-only and lies in third_party.
+# common.hpp shim.
 add_executable(v143_trinomial_g2process_probe v143_trinomial_g2process/probe.cpp)
-target_include_directories(v143_trinomial_g2process_probe PRIVATE ../third_party)
 target_link_libraries(v143_trinomial_g2process_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # === currencies: full ISO-4217 data sweep ===
@@ -1286,7 +1286,7 @@ foreach(source ${java_probes})
     string(REPLACE "/" "_" target ${source})
     string(REPLACE ".cpp" "" target ${target})
     add_executable(${target} ${source})
-    target_include_directories(${target} PRIVATE java ../third_party)
+    target_include_directories(${target} PRIVATE java)
     target_compile_definitions(${target} PRIVATE JQML_QL_COMMIT_SHA="")
     target_link_libraries(${target} PRIVATE ${QUANTLIB_LIBRARY})
 endforeach()
