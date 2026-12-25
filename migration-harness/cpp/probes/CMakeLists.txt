@@ -866,6 +866,8 @@ target_link_libraries(v143_indexes_ibor_probe PRIVATE ${QUANTLIB_LIBRARY})
 # Emits references/v143/indexes/swap.json.
 add_executable(v143_indexes_swap_probe v143_indexes_swap/probe.cpp)
 target_link_libraries(v143_indexes_swap_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_indexes_oisaveraging_probe v143_indexes_oisaveraging/probe.cpp)
+target_link_libraries(v143_indexes_oisaveraging_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # v1.43 index coverage: the ql/indexes/region.hpp hierarchy (including the
 # name-only equality that lets a CustomRegion shadow a built-in) and the

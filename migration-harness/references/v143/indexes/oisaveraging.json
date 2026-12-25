@@ -1,0 +1,9 @@
+{
+  "fixing_serial": 46188,
+  "cases": [
+    {"simple": false, "telescopic": false, "n_fixings": 249, "overnight_leg_npv": 0.077271280648717799, "fixing": 0.040256098106973663},
+    {"simple": false, "telescopic": true, "n_fixings": 9, "overnight_leg_npv": 0.077271280648717799, "fixing": 0.040256098106973663},
+    {"simple": true, "telescopic": false, "n_fixings": 249, "overnight_leg_npv": 0.075736360736218561, "fixing": 0.040256098106973663},
+    {"simple": true, "telescopic": true, "n_fixings": 9, "overnight_leg_npv": 0.075727925495787246, "fixing": 0.040256098106973663}
+  ]
+}

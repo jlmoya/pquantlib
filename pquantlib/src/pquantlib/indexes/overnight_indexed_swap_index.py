@@ -9,18 +9,12 @@ family name, tenor, settlement days and currency are supplied.
 
 ``underlying_swap`` builds an ``OvernightIndexedSwap`` via ``make_ois`` rather
 than the vanilla-swap builder ``SwapIndex`` uses.
-
-Carve-over: PQuantLib's ``make_ois`` / ``OvernightIndexedCoupon`` implement the
-compound averaging flavour only (documented L2-D/L3-C carve-out), so
-``averaging_method`` is stored and exposed for parity but ``Simple`` is
-rejected at ``underlying_swap`` time rather than silently compounding.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.overnight_index import OvernightIndex
@@ -35,7 +29,7 @@ if TYPE_CHECKING:
 
 
 class OvernightIndexedSwapIndex(SwapIndex):
-    """OIS-rate index: annual fixed leg vs a compounded overnight leg."""
+    """OIS-rate index: annual fixed leg vs an overnight leg."""
 
     def __init__(
         self,
@@ -77,10 +71,20 @@ class OvernightIndexedSwapIndex(SwapIndex):
 
     def underlying_swap(self, fixing_date: Date) -> OvernightIndexedSwap:
         """Mirror C++ ``OvernightIndexedSwapIndex::underlyingSwap`` via ``make_ois``."""
-        qassert.require(
-            self._averaging_method == RateAveraging.Compound,
-            "only RateAveraging.Compound is implemented for the overnight leg",
-        )
+        return self._make_swap(fixing_date, self._averaging_method)
+
+    def forecast_fixing(self, fixing_date: Date) -> float:
+        """The fair rate against a compounded leg, whatever the averaging method.
+
+        ``SwapIndex::forecastFixing`` calls its own ``underlyingSwap``, which is
+        not virtual: a vanilla swap on the overnight index with a coupon a day.
+        On the single curve of this index a compounded leg is worth the same.
+
+        # C++ parity: ``SwapIndex::forecastFixing`` (swapindex.cpp:72-74).
+        """
+        return self._make_swap(fixing_date, RateAveraging.Compound).fair_rate()
+
+    def _make_swap(self, fixing_date: Date, averaging_method: RateAveraging) -> OvernightIndexedSwap:
         # Local import: instruments/ pulls in the L3 swap stack, which would
         # invert the module import order if hoisted (same reason SwapIndex
         # defers its MakeVanillaSwap import).
@@ -93,4 +97,5 @@ class OvernightIndexedSwapIndex(SwapIndex):
             effective_date=self.value_date(fixing_date),
             fixed_leg_day_count=self._day_counter,
             telescopic_value_dates=self._telescopic_value_dates,
+            averaging_method=averaging_method,
         )
