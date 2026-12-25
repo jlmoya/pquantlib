@@ -24,6 +24,7 @@ from pquantlib.cashflows.coupon_pricer import set_coupon_pricer
 from pquantlib.cashflows.ibor_leg import ibor_leg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.instruments.swap import Swap
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -60,7 +61,7 @@ class MakeCms:
         swap_tenor: Period,
         swap_index: SwapIndex,
         ibor_index: IborIndex | None = None,
-        ibor_spread: float = 0.0,
+        ibor_spread: float | None = 0.0,
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
         # # C++ parity: both MakeCms constructors (makecms.cpp:34-78).
@@ -68,7 +69,7 @@ class MakeCms:
         self._swap_tenor: Period = swap_tenor
         self._swap_index: SwapIndex = swap_index
         self._ibor_index: IborIndex = resolved_ibor
-        self._ibor_spread: float = ibor_spread
+        self._ibor_spread: float | None = ibor_spread
         self._use_atm_spread: bool = False
         self._forward_start: Period = forward_start
 
@@ -243,12 +244,6 @@ class MakeCms:
     # --- construction ------------------------------------------------------
 
     def _engine(self) -> DiscountingSwapEngine:
-        qassert.require(
-            self._discount_curve is not None,
-            "MakeCms: no discounting term structure — the swap index carries no "
-            "forecast curve and withDiscountingTermStructure was not called",
-        )
-        assert self._discount_curve is not None
         return DiscountingSwapEngine(self._discount_curve)
 
     def build(self) -> Swap:
@@ -322,11 +317,14 @@ class MakeCms:
                 f"null term structure set to this instance of {self._swap_index.name()}",
             )
             qassert.require(self._coupon_pricer is not None, "no CmsCouponPricer set (yet)")
-            probe_float_leg = self._build_float_leg(float_schedule, None)
+            probe_float_leg = self._build_float_leg(float_schedule, 0.0)
             temp = Swap.from_legs(cms_leg, probe_float_leg)
             temp.set_pricing_engine(self._engine())
             npv = temp.leg_npv(0) + temp.leg_npv(1)
-            used_spread = -npv / temp.leg_bps(1) * _BASIS_POINT
+            used_spread = divide(-npv, temp.leg_bps(1)) * _BASIS_POINT
+        else:
+            qassert.require(used_spread is not None, "null spread set")
+        assert used_spread is not None
 
         float_leg = self._build_float_leg(float_schedule, used_spread)
 
@@ -334,9 +332,7 @@ class MakeCms:
         swap.set_pricing_engine(self._engine())
         return swap
 
-    def _build_float_leg(self, schedule: Schedule, spread: float | None) -> list[CashFlow]:
-        """The IBOR leg; ``spread=None`` is the un-spread probe leg C++ builds
-        inside the ATM-spread solve (makecms.cpp:133-138)."""
+    def _build_float_leg(self, schedule: Schedule, spread: float) -> list[CashFlow]:
         return ibor_leg(
             schedule,
             self._ibor_index,
@@ -344,7 +340,7 @@ class MakeCms:
             payment_day_counter=self._float_day_count,
             payment_adjustment=self._float_convention,
             fixing_days=self._ibor_index.fixing_days(),
-            spreads=0.0 if spread is None else spread,
+            spreads=spread,
         )
 
 

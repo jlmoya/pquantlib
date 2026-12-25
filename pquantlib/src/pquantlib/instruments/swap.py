@@ -98,6 +98,9 @@ class SwapType(IntEnum):
     Receiver = -1
     Payer = 1
 
+    def __str__(self) -> str:
+        return self.name
+
 
 class SwapArguments(PricingEngineArguments):
     """Arguments carrier for swap pricing engines.
@@ -334,14 +337,14 @@ class Swap(Instrument):
 
     def leg(self, j: int) -> Leg:
         qassert.require(
-            j < len(self._legs), f"leg #{j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg #{j} doesn't exist!"
         )
         return self._legs[j]
 
     def payer(self, j: int) -> bool:
         """True iff leg ``j`` is paid by the swap holder (sign -1)."""
         qassert.require(
-            j < len(self._legs), f"leg #{j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg #{j} doesn't exist!"
         )
         return self._payer[j] < 0.0
 
@@ -370,7 +373,7 @@ class Swap(Instrument):
     def leg_npv(self, j: int) -> float:
         """Per-leg NPV. Triggers calculation if cache is dirty."""
         qassert.require(
-            j < len(self._legs), f"leg #{j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg #{j} doesn't exist!"
         )
         self.calculate()
         qassert.require(
@@ -382,7 +385,7 @@ class Swap(Instrument):
     def leg_bps(self, j: int) -> float:
         """Per-leg basis-point sensitivity. Triggers calculation."""
         qassert.require(
-            j < len(self._legs), f"leg# {j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg# {j} doesn't exist!"
         )
         self.calculate()
         qassert.require(
@@ -393,7 +396,7 @@ class Swap(Instrument):
 
     def start_discounts(self, j: int) -> float:
         qassert.require(
-            j < len(self._legs), f"leg #{j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg #{j} doesn't exist!"
         )
         self.calculate()
         qassert.require(
@@ -404,7 +407,7 @@ class Swap(Instrument):
 
     def end_discounts(self, j: int) -> float:
         qassert.require(
-            j < len(self._legs), f"leg #{j} doesn't exist!"
+            0 <= j < len(self._legs), f"leg #{j} doesn't exist!"
         )
         self.calculate()
         qassert.require(

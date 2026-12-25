@@ -24,12 +24,35 @@ from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
-from pquantlib.instruments.swap import Swap, SwapType
+from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults, SwapType
 from pquantlib.pricingengines.pricing_engine import PricingEngineResults
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
+
+
+class CPISwapArguments(SwapArguments):
+    """# C++ parity: ``CPISwap::arguments``; ``CPISwap::setupArguments`` leaves both as they are."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.type: SwapType = SwapType.Receiver
+        self.nominal: float | None = None
+
+
+class CPISwapResults(SwapResults):
+    """# C++ parity: ``CPISwap::results``."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fair_rate: float | None = None
+        self.fair_spread: float | None = None
+
+    def reset(self) -> None:
+        super().reset()
+        self.fair_rate = None
+        self.fair_spread = None
 
 
 class CPISwap(Swap):
@@ -241,13 +264,18 @@ class CPISwap(Swap):
         self._fair_spread = None
 
     def fetch_results(self, results: PricingEngineResults) -> None:
-        """No engine gives the fair rate or spread itself: they come from the results of the legs.
+        """A fair rate or spread that the engine does not give comes from the results of the legs.
 
         # C++ parity: ``CPISwap::fetchResults``.
         """
         super().fetch_results(results)
-        self._fair_rate = self._fair_value(self._fixed_rate, 0)
-        self._fair_spread = self._fair_value(self._spread, 1)
+        given = isinstance(results, CPISwapResults)
+        self._fair_rate = results.fair_rate if given else None
+        self._fair_spread = results.fair_spread if given else None
+        if self._fair_rate is None:
+            self._fair_rate = self._fair_value(self._fixed_rate, 0)
+        if self._fair_spread is None:
+            self._fair_spread = self._fair_value(self._spread, 1)
 
 
-__all__ = ["CPISwap"]
+__all__ = ["CPISwap", "CPISwapArguments", "CPISwapResults"]

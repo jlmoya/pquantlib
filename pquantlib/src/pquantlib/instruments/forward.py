@@ -27,6 +27,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import Payoff
@@ -105,6 +106,8 @@ class Forward(Instrument):
         )
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         observe(self, discount_curve)
+        # A subclass sets it when its underlying gives an income.
+        self._income_discount_curve: YieldTermStructureProtocol | None = None
         # Filled by subclass perform_calculations before base call.
         self._underlying_income: float = 0.0
         self._underlying_spot_value: float = 0.0
@@ -122,6 +125,9 @@ class Forward(Instrument):
 
     def discount_curve(self) -> YieldTermStructureProtocol | None:
         return self._discount_curve
+
+    def income_discount_curve(self) -> YieldTermStructureProtocol | None:
+        return self._income_discount_curve
 
     def value_date(self) -> Date:
         return self._value_date
@@ -168,13 +174,12 @@ class Forward(Instrument):
         # C++ parity: ``Forward::forwardValue``.
         """
         self.calculate()
-        qassert.require(
-            self._discount_curve is not None, "null term structure set to Forward"
-        )
+        qassert.require(self._discount_curve is not None, "empty Handle cannot be dereferenced")
         assert self._discount_curve is not None
-        return (
-            self._underlying_spot_value - self._underlying_income
-        ) / self._discount_curve.discount(self._maturity_date)
+        return divide(
+            self._underlying_spot_value - self._underlying_income,
+            self._discount_curve.discount(self._maturity_date),
+        )
 
     def implied_yield(
         self,
@@ -189,8 +194,8 @@ class Forward(Instrument):
         # C++ parity: ``Forward::impliedYield``.
         """
         t = day_counter.year_fraction(settlement_date, self._maturity_date)
-        compound_factor = forward_value / (
-            underlying_spot_value - self.spot_income(self._discount_curve)
+        compound_factor = divide(
+            forward_value, underlying_spot_value - self.spot_income(self._income_discount_curve)
         )
         return InterestRate.implied_rate(
             compound_factor, day_counter, compounding, Frequency.Annual, t

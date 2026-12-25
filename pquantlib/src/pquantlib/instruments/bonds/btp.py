@@ -60,6 +60,7 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import ordinal
 
 if TYPE_CHECKING:
     from pquantlib.instruments.vanilla_swap import VanillaSwap
@@ -251,7 +252,7 @@ class RendistatoBasket(Observable):
         for i in range(k):
             qassert.require(
                 self._outstandings[i] >= 0,
-                f"negative outstanding for {i} bond, maturity {self._btps[i].maturity_date()}",
+                f"negative outstanding for {ordinal(i)} bond, maturity {self._btps[i].maturity_date()}",
             )
 
         # C++ TODO (btp.cpp:117): filter out expired / zero-outstanding bonds.

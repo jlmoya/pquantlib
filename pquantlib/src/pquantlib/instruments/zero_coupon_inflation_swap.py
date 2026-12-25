@@ -29,28 +29,23 @@ from pquantlib.indexes.inflation.cpi import (
 from pquantlib.indexes.inflation.inflation_index import (
     ZeroInflationIndex,
 )
-from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapType
+from pquantlib.instruments.swap import BASIS_POINT, Swap, SwapArguments, SwapType
 from pquantlib.math.ieee import divide, power
-from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
 
-class ZeroCouponInflationSwapArguments(PricingEngineArguments):
-    """Engine arguments carrier for ZCIIS.
+class ZeroCouponInflationSwapArguments(SwapArguments):
+    """The arguments of a swap and a fixed rate, which the instrument does not set.
 
-    # C++ parity: ``ZeroCouponInflationSwap::arguments`` (zerocouponinflationswap.hpp:146-149).
-    Carries the fixed rate on top of the inherited Swap::arguments.
+    # C++ parity: ``ZeroCouponInflationSwap::arguments``.
     """
 
     def __init__(self) -> None:
+        super().__init__()
         self.fixed_rate: float = math.nan
-        # Inherit-on-demand: Swap.setup_arguments writes legs + payer
-        # before the inflation-specific data via super().setup_arguments.
-        self.legs: list[list[CashFlow]] = []
-        self.payer: list[float] = []
 
 
 class ZeroCouponInflationSwap(Swap):
@@ -96,10 +91,11 @@ class ZeroCouponInflationSwap(Swap):
         self._observation_lag: Period = observation_lag
         self._observation_interpolation: InterpolationType = observation_interpolation
         self._adjust_inf_obs_dates: bool = adjust_inflation_obs_dates
-        self._inf_calendar: Calendar = inf_calendar if inf_calendar is not None else fix_calendar
-        self._inf_convention: BusinessDayConvention = (
-            inf_convention if inf_convention is not None else fix_convention
+        self._inf_calendar: Calendar = (
+            fix_calendar if inf_calendar is None or inf_calendar.empty() else inf_calendar
         )
+        # The first convention, ``Following``, is what C++ takes for none given.
+        self._inf_convention: BusinessDayConvention = inf_convention or fix_convention
 
         availability_lag = index.availability_lag()
         if effective_interpolation_type(observation_interpolation) == InterpolationType.Linear:

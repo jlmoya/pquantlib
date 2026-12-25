@@ -19,6 +19,7 @@ extension is light.
 from __future__ import annotations
 
 from abc import abstractmethod
+from typing import cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
@@ -59,6 +60,48 @@ class FixedVsFloatingSwapArguments(SwapArguments):
         self.floating_pay_dates: list[Date] = []
         self.floating_spreads: list[float] = []
         self.floating_coupons: list[float | None] = []
+
+    def validate(self) -> None:
+        """# C++ parity: ``FixedVsFloatingSwap::arguments::validate``."""
+        super().validate()
+        fixed = len(self.fixed_pay_dates)
+        qassert.require(
+            len(self.fixed_nominals) == fixed,
+            "number of fixed nominals different from number of fixed payment dates",
+        )
+        qassert.require(
+            len(self.fixed_reset_dates) == fixed,
+            "number of fixed start dates different from number of fixed payment dates",
+        )
+        qassert.require(
+            fixed == len(self.fixed_coupons),
+            "number of fixed payment dates different from number of fixed coupon amounts",
+        )
+        floating = len(self.floating_pay_dates)
+        qassert.require(
+            len(self.floating_nominals) == floating,
+            "number of floating nominals different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_reset_dates) == floating,
+            "number of floating start dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_fixing_dates) == floating,
+            "number of floating fixing dates different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_accrual_times) == floating,
+            "number of floating accrual Times different from number of floating payment dates",
+        )
+        qassert.require(
+            len(self.floating_spreads) == floating,
+            "number of floating spreads different from number of floating payment dates",
+        )
+        qassert.require(
+            floating == len(self.floating_coupons),
+            "number of floating payment dates different from number of floating coupon amounts",
+        )
 
 
 class FixedVsFloatingSwapResults(SwapResults):
@@ -108,6 +151,7 @@ class FixedVsFloatingSwap(Swap):
         # null-DayCounter — callers must pass an explicit DayCounter (the
         # parent ``VanillaSwap`` ctor + leg builders enforce this).
         super().__init__(n_legs=2)
+        qassert.require(cast("IborIndexProtocol | None", ibor_index) is not None, "null floating index provided")
 
         self._fixed_day_count: DayCounter = fixed_day_count
         # Resolve payment_convention: caller wins, else floating
@@ -133,7 +177,7 @@ class FixedVsFloatingSwap(Swap):
         # Build the fixed leg now.
         pay_cal = (
             payment_calendar
-            if payment_calendar is not None
+            if payment_calendar is not None and not payment_calendar.empty()
             else fixed_schedule.calendar
         )
         self._legs[0] = fixed_rate_leg(

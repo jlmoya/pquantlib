@@ -9,19 +9,13 @@ lives in exactly one place, as in C++.
 ``isExpired()`` is an **AND** over the components — a composite is expired
 only once every component is. An empty composite is therefore expired
 (vacuous AND) and worth zero, which C++ relies on and this port reproduces.
-
-C++ ``CompositeInstrument::add`` additionally calls
-``instrument->alwaysForwardNotifications()``. That call exists because a C++
-``LazyObject`` which has never been recalculated stops forwarding
-notifications, so an expired component would go silent and never wake up
-again. **This port's** ``LazyObject.update`` calls ``notify_observers()``
-unconditionally (patterns/lazy_object.py) — i.e. it already behaves as C++
-does *after* ``alwaysForwardNotifications()``. There is nothing to turn on,
-so the call has no counterpart here; the behaviour it buys is the default.
 """
 
 from __future__ import annotations
 
+from typing import cast
+
+from pquantlib import qassert
 from pquantlib.instruments.instrument import Instrument
 
 
@@ -41,12 +35,12 @@ class CompositeInstrument(Instrument):
 
         C++ parity: compositeinstrument.cpp:23-38.
         """
-        # C++ parity: compositeinstrument.cpp:24 guards against a null
-        # shared_ptr. ``instrument`` is a non-optional ``Instrument`` here,
-        # so that branch is unreachable and is deliberately not reproduced.
+        qassert.require(cast("Instrument | None", instrument) is not None, "null instrument provided")
         self._components.append((instrument, multiplier))
         instrument.register_with(self)
         self.update()
+        # An expired component is not calculated and would otherwise be silent when it is alive again.
+        instrument.always_forward_notifications()
 
     def subtract(self, instrument: Instrument, multiplier: float = 1.0) -> None:
         """Short an instrument from the composite.
