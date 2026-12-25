@@ -1,25 +1,21 @@
-"""Model abstract bases — behavioral tests.
+"""Model abstract bases — behavioral tests, and calibrations against C++ v1.43.
 
-Cross-validates against the L4-A foundations probe for the
-``calibrate()`` orchestration end-to-end (the toy model drives the
-calibration error of three synthetic helpers to zero by adjusting
-its single Parameter to the average of the market values).
-
-No new C++ probe is needed — the calibration glue is composition of
-already-probed pieces (LevenbergMarquardt, Simplex, Parameter,
-Constraint). Tests focus on the orchestration semantics.
+Reference for ``calibrate()``:
+``migration-harness/references/v143/models/calibration.json``, produced by
+``migration-harness/cpp/probes/v143_models_calibration/probe.cpp``.
 """
 
 from __future__ import annotations
 
-from typing import override
+from collections.abc import Sequence
+from typing import Any, override
 
 import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.optimization.constraint import NoConstraint
-from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.constraint import BoundaryConstraint, NoConstraint
+from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.models.model import (
     CalibratedModel,
@@ -27,7 +23,10 @@ from pquantlib.models.model import (
     TermStructureConsistentModel,
 )
 from pquantlib.models.parameter import ConstantParameter, PiecewiseConstantParameter
-from pquantlib.testing import tolerance
+from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
+from pquantlib.testing import reference_reader, tolerance
+
+_CPP: dict[str, Any] = reference_reader.load("v143/models/calibration")
 
 # ---------------------------------------------------------------------
 # Minimal toy model + helper for orchestration tests (CalibrationHelper-
@@ -36,34 +35,44 @@ from pquantlib.testing import tolerance
 
 
 class _ToyHelper:
-    """Minimal CalibrationHelper-like object for orchestration tests.
-
-    Duck-types ``calibration_error()``. The Stage 4 ``CalibrationHelper``
-    ABC will formalize this protocol.
-    """
+    """Target for the sum of the model's parameters; duck-types ``calibration_error()``."""
 
     def __init__(self, model: _ToyModel, market_value: float) -> None:
         self._model: _ToyModel = model
         self._market: float = market_value
 
     def calibration_error(self) -> float:
-        return self._market - self._model.r()
+        return self._market - self._model.sum_()
 
 
 class _ToyModel(CalibratedModel):
-    """Single-parameter model whose value is just ``arguments[0]`` at t=0.
+    """Constant parameters whose sum is calibrated.
 
-    ``calibrate`` to a list of toy helpers should drive ``r`` to the
-    mean of their market values (since the optimizer minimizes
-    sum((market_i - r)^2), the minimum is the arithmetic mean).
+    The least-squares minimum is the (weighted) mean of the targets.
     """
 
-    def __init__(self, r0: float = 0.0) -> None:
-        super().__init__(1)
-        self.arguments[0] = ConstantParameter(r0, NoConstraint())
+    def __init__(self, start: Sequence[float] = (0.0,)) -> None:
+        super().__init__(len(start))
+        for i, value in enumerate(start):
+            self.arguments[i] = ConstantParameter(value, NoConstraint())
 
-    def r(self) -> float:
-        return self.arguments[0](0.0)
+    def sum_(self) -> float:
+        total = 0.0
+        for argument in self.arguments:
+            total += argument(0.0)
+        return total
+
+
+class _BondHelper:
+    """Relative error of the model's zero bond price."""
+
+    def __init__(self, model: Vasicek, maturity: float, price: float) -> None:
+        self._model: Vasicek = model
+        self._maturity: float = maturity
+        self._price: float = price
+
+    def calibration_error(self) -> float:
+        return self._model.discount_bond_scalar(0.0, self._maturity, self._model.r0()) / self._price - 1.0
 
 
 class _TwoArgModel(CalibratedModel):
@@ -113,55 +122,54 @@ def test_calibrated_model_set_params_round_trip() -> None:
 
 
 def test_calibrated_model_set_params_size_mismatch_raises() -> None:
-    m = _ToyModel(r0=0.0)
+    m = _ToyModel()
     with pytest.raises(LibraryException, match="too big"):
         m.set_params(np.array([0.1, 0.2], dtype=np.float64))
 
 
-def test_calibrate_drives_toy_model_to_mean() -> None:
-    # Three helpers with market values [0.10, 0.20, 0.30]; the LS
-    # minimum is the mean = 0.20.
-    m = _ToyModel(r0=0.0)
-    helpers = [_ToyHelper(m, 0.10), _ToyHelper(m, 0.20), _ToyHelper(m, 0.30)]
-    method = LevenbergMarquardt()
-    ec = EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12)
-    m.calibrate(helpers, method, ec)
-    tolerance.loose(m.r(), 0.20)
-    assert m.end_criteria not in (Type.MaxIterations, Type.Unknown)
+def _check_calibration(
+    model: CalibratedModel,
+    helpers: Sequence[_ToyHelper] | Sequence[_BondHelper],
+    case: dict[str, Any],
+) -> None:
+    assert int(model.end_criteria) == case["end_criteria"]
+    assert model.function_evaluation == case["function_evaluation"]
+    for got, expected in [
+        *zip(model.params(), case["params"], strict=True),
+        *zip(model.problem_values, case["problem_values"], strict=True),
+    ]:
+        tolerance.tight(float(got), expected)
+    tolerance.tight(model.value(model.params(), helpers), case["value"])
 
 
-def test_calibrate_function_evaluation_counter() -> None:
-    m = _ToyModel(r0=0.0)
-    helpers = [_ToyHelper(m, 0.10), _ToyHelper(m, 0.20)]
-    method = LevenbergMarquardt()
-    ec = EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12)
-    m.calibrate(helpers, method, ec)
-    assert m.function_evaluation > 0
+@pytest.mark.parametrize("case", _CPP["toy"], ids=lambda c: c["name"])
+def test_calibrate_toy_model(case: dict[str, Any]) -> None:
+    model = _ToyModel(case["start"])
+    helpers = [_ToyHelper(model, target) for target in case["targets"]]
+    model.calibrate(
+        helpers,
+        LevenbergMarquardt(),
+        EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12),
+        constraint=None if case["upper"] is None else BoundaryConstraint(-1.0, case["upper"]),
+        weights=case["weights"],
+        fix_parameters=[bool(f) for f in case["fixed"]],
+    )
+    _check_calibration(model, helpers, case)
 
 
-def test_calibrate_problem_values_at_optimum() -> None:
-    m = _ToyModel(r0=0.0)
-    helpers = [_ToyHelper(m, 0.10), _ToyHelper(m, 0.20), _ToyHelper(m, 0.30)]
-    method = LevenbergMarquardt()
-    ec = EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12)
-    m.calibrate(helpers, method, ec)
-    # At r=0.20, residuals are [-0.10, 0.00, +0.10].
-    pv = m.problem_values
-    assert pv.shape == (3,)
-    tolerance.loose(float(pv[0]), -0.10)
-    tolerance.loose(float(pv[1]), 0.00)
-    tolerance.loose(float(pv[2]), 0.10)
-
-
-def test_calibrate_with_weights() -> None:
-    m = _ToyModel(r0=0.0)
-    helpers = [_ToyHelper(m, 0.10), _ToyHelper(m, 0.30)]
-    method = LevenbergMarquardt()
-    ec = EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12)
-    # Weights {3, 1}: minimum is at the weighted mean
-    # (3*0.10 + 1*0.30) / 4 = 0.15.
-    m.calibrate(helpers, method, ec, weights=[3.0, 1.0])
-    tolerance.loose(m.r(), 0.15)
+@pytest.mark.parametrize("case", _CPP["vasicek"], ids=lambda c: c["name"])
+def test_calibrate_vasicek(case: dict[str, Any]) -> None:
+    model = Vasicek(case["r0"], *case["start"])
+    helpers = [_BondHelper(model, t, p) for t, p in zip(case["maturities"], case["prices"], strict=True)]
+    tolerance.tight(model.value(model.params(), helpers), case["start_value"])
+    model.calibrate(
+        helpers,
+        LevenbergMarquardt(),
+        EndCriteria(1000, 500, 1e-8, 1e-8, 1e-8),
+        weights=case["weights"],
+        fix_parameters=[bool(f) for f in case["fixed"]],
+    )
+    _check_calibration(model, helpers, case)
 
 
 def test_calibrate_no_instruments_raises() -> None:
@@ -206,7 +214,7 @@ def test_model_is_abstract() -> None:
 
 
 def test_calibrated_model_implements_model() -> None:
-    m = _ToyModel(r0=0.0)
+    m = _ToyModel()
     assert isinstance(m, Model)
 
 
@@ -218,7 +226,7 @@ def test_calibrated_model_update_notifies_observers() -> None:
             calls.append(1)
 
     obs = _Observer()
-    m = _ToyModel(r0=0.0)
+    m = _ToyModel()
     m.register_with(obs)
     m.update()
     assert len(calls) == 1
@@ -240,44 +248,9 @@ def test_generate_arguments_is_default_noop() -> None:
     assert m.generate_args_called == 1
 
 
-def test_calibrated_model_value_evaluates_rms_error() -> None:
-    m = _ToyModel(r0=0.20)
+def test_calibrated_model_value_is_the_root_of_the_sum_of_squares() -> None:
+    m = _ToyModel([0.20])
     helpers = [_ToyHelper(m, 0.10), _ToyHelper(m, 0.20), _ToyHelper(m, 0.30)]
-    # At r=0.20: residuals [-0.10, 0.00, 0.10]; RMS = sqrt(0.02) ~ 0.1414.
+    # At 0.20 the residuals are [-0.10, 0.00, 0.10].
     v = m.value(np.array([0.20], dtype=np.float64), helpers)
-    tolerance.loose(v, float(np.sqrt(0.02)))
-
-
-class _TwoParamModel(CalibratedModel):
-    """Model with two scalar parameters whose ``sum()`` is the calibrated value."""
-
-    def __init__(self) -> None:
-        super().__init__(2)
-        self.arguments[0] = ConstantParameter(0.10, NoConstraint())
-        self.arguments[1] = ConstantParameter(0.00, NoConstraint())
-
-    def sum_(self) -> float:
-        return self.arguments[0](0.0) + self.arguments[1](0.0)
-
-
-class _SumHelper:
-    def __init__(self, model: _TwoParamModel, target: float) -> None:
-        self._m: _TwoParamModel = model
-        self._t: float = target
-
-    def calibration_error(self) -> float:
-        return self._t - self._m.sum_()
-
-
-def test_calibrate_with_fix_parameters() -> None:
-    # Two-param model: r and offset. Fix r=0.10 (free=offset only);
-    # helpers want r+offset = market => offset = market - 0.10 each.
-    m = _TwoParamModel()
-    helpers = [_SumHelper(m, 0.20), _SumHelper(m, 0.20)]
-    method = LevenbergMarquardt()
-    ec = EndCriteria(1000, 100, 1e-12, 1e-12, 1e-12)
-    # Fix first param; optimize second only.
-    m.calibrate(helpers, method, ec, fix_parameters=[True, False])
-    # r should remain 0.10; offset should become 0.10.
-    tolerance.exact(m.arguments[0](0.0), 0.10)
-    tolerance.loose(m.arguments[1](0.0), 0.10)
+    tolerance.tight(v, float(np.sqrt(0.02)))
