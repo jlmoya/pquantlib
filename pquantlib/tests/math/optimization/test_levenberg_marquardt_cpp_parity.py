@@ -1,45 +1,14 @@
-"""C++ v1.43 reference pins for ``LevenbergMarquardt`` — currently DIVERGENT.
+"""``LevenbergMarquardt`` against C++ v1.43.
 
-Reference: ``migration-harness/references/v143/math/optimization.json``,
-block D.
+References:
 
-pquantlib's ``LevenbergMarquardt`` delegates to
-``scipy.optimize.least_squares(method="lm")``. C++'s is a port of MINPACK's
-``lmdif`` (ql/math/optimization/lmdif.cpp, ~1700 lines) driven by QuantLib's
-own ``EndCriteria``. SciPy wraps MINPACK too, but through a different driver
-with a different iteration budget and a different status mapping, so the two
-are not the same optimizer. Measured against this reference:
-
-* ``Problem.function_value`` is reported differently. C++ publishes
-  ``costFunction().value(x)``, i.e. ``sqrt(mean(r^2))``
-  (levenbergmarquardt.cpp:137); pquantlib publishes ``r . r``. On the 8-point
-  exponential fit that is 0.00739 against 0.03040 — a factor of 4.1, and
-  unbounded in general (the ratio is ``sqrt(m * f)`` for residual norm f).
-* the ``EndCriteria.Type`` mapping is wrong in principle, not just in detail.
-  C++ maps MINPACK ``info`` 1-4 to ``StationaryFunctionValue``, 5 to
-  ``MaxIterations`` and 6 to ``FunctionEpsilon``, so it can NEVER return
-  ``ZeroGradientNorm`` or ``StationaryPoint``. pquantlib returns
-  ``ZeroGradientNorm`` on Rosenbrock and ``StationaryPoint`` on the
-  constrained fit.
-* the iteration budget is off by a factor of (n+1). C++ passes
-  ``maxfev = maxIterations * (n + 1)`` to ``lmdif``
-  (levenbergmarquardt.cpp:58) while pquantlib passes ``max_nfev =
-  max_iterations``. The truncated-iteration trajectory shows the resulting
-  one-step lag directly: pquantlib at k = 5 sits where C++ was at k = 3.
-* the infeasible-point penalty differs. C++ fills every residual with 1e10
-  (levenbergmarquardt.cpp:165); pquantlib uses 1e30, which changes the
-  finite-difference Jacobian near the boundary and moves the constrained
-  optimum by 1.1e-4.
-* ``epsfcn`` is not ``diff_step``. MINPACK's ``fdjac2`` uses
-  ``h = sqrt(max(epsfcn, eps)) * |x_j|``; SciPy's ``diff_step`` is a plain
-  relative multiplier.
-* even the converged point misses LOOSE on a real fitting problem: 1.8e-7 in
-  ``x`` on the exponential fit (it happens to agree exactly on Rosenbrock
-  only because both land on (1, 1) to the last bit).
-
-These tests are ``xfail(strict=True)``. They document the target behaviour
-and will start FAILING — loudly — the moment ``lmdif`` is ported and the
-delegation is replaced, which is exactly the signal wanted.
+- ``v143/math/levenbergmarquardt``, section ``minimize`` (probe
+  v143_math_levenbergmarquardt): forward differences, the cost function's own
+  Jacobian by central differences and an analytic one, with and without
+  constraints, plus every error message. Its cost functions are correctly
+  rounded, so solutions and evaluation counts are compared bit by bit.
+- ``v143/math/optimization``, block D (probe v143_math_optimization): the
+  exponential fit, including its iterates one by one.
 """
 
 from __future__ import annotations
@@ -50,13 +19,15 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.optimization.constraint import (
+    BoundaryConstraint,
     Constraint,
     NoConstraint,
     PositiveConstraint,
 )
 from pquantlib.math.optimization.cost_function import CostFunction
-from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.end_criteria import NULL_REAL, EndCriteria, Type
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.testing import reference_reader, tolerance
@@ -64,143 +35,148 @@ from tests.math.optimization._cpp_cost_functions import (
     ExpFitResiduals,
     RosenbrockResiduals,
 )
+from tests.math.optimization._lm_cost_functions import Residuals
+
+_CPP: dict[str, Any] = reference_reader.load("v143/math/optimization")
+_MINIMIZE: list[dict[str, Any]] = reference_reader.load("v143/math/levenbergmarquardt")["minimize"]
+
+_CONSTRAINTS: dict[str, Constraint] = {
+    "none": NoConstraint(),
+    "positive": PositiveConstraint(),
+    "boundary": BoundaryConstraint(0.5, 2.0),
+}
+
+
+@pytest.mark.parametrize("case", _MINIMIZE, ids=lambda c: c["name"])
+def test_minimize(case: dict[str, Any]) -> None:
+    f = Residuals(case["function"], case["jacobian"] == "analytic")
+    problem = Problem(f, _CONSTRAINTS[case["constraint"]], np.array(case["start"], dtype=np.float64))
+    end_criteria = EndCriteria(case["max_iterations"], 2, 1e-10, case["function_epsilon"], 1e-10)
+    lm = LevenbergMarquardt(case["epsfcn"], case["xtol"], case["gtol"], case["jacobian"] != "none")
+    if "error" in case:
+        with pytest.raises(LibraryException) as error:
+            lm.minimize(problem, end_criteria)
+        assert str(error.value) == case["error"]
+    else:
+        assert int(lm.minimize(problem, end_criteria)) == case["type"]
+        assert problem.current_value.tolist() == case["x"]
+        tolerance.tight(problem.function_value, float(case["value"]))
+    assert problem.function_evaluation == case["evaluations"]
+    assert (f.value_calls, f.jacobian_calls) == (case["value_calls"], case["jacobian_calls"])
+
 
 _CASES: dict[
     str,
-    tuple[
-        type[CostFunction],
-        type[Constraint],
-        list[float],
-        tuple[float, float, float],
-        tuple[int, int, float, float, float],
-    ],
+    tuple[type[CostFunction], type[Constraint], list[float], bool, tuple[int, int, float, float, float]],
 ] = {
     "lm_rosenres": (
         RosenbrockResiduals,
         NoConstraint,
         [-1.2, 1.0],
-        (1e-8, 1e-8, 1e-8),
+        False,
         (2000, 100, 1e-12, 1e-12, 1e-12),
     ),
     "lm_rosenres_default": (
         RosenbrockResiduals,
         NoConstraint,
         [0.5, 0.5],
-        (1e-8, 1e-8, 1e-8),
+        False,
         (2000, 100, 1e-12, 1e-12, 1e-12),
     ),
     "lm_expfit": (
         ExpFitResiduals,
         NoConstraint,
         [1.0, -1.0],
-        (1e-8, 1e-8, 1e-8),
+        False,
+        (2000, 100, 1e-12, 1e-12, 1e-12),
+    ),
+    "lm_expfit_costjac": (
+        ExpFitResiduals,
+        NoConstraint,
+        [1.0, -1.0],
+        True,
         (2000, 100, 1e-12, 1e-12, 1e-12),
     ),
     "lm_expfit_positive": (
         ExpFitResiduals,
         PositiveConstraint,
         [1.0, 0.5],
-        (1e-8, 1e-8, 1e-8),
+        False,
         (2000, 100, 1e-12, 1e-12, 1e-12),
     ),
     "lm_expfit_maxiter": (
         ExpFitResiduals,
         NoConstraint,
         [1.0, -1.0],
-        (1e-8, 1e-8, 1e-8),
+        False,
         (3, 2, 1e-12, 1e-12, 1e-12),
     ),
     "lm_expfit_loose_ftol": (
         ExpFitResiduals,
         NoConstraint,
         [1.0, -1.0],
-        (1e-8, 1e-8, 1e-8),
+        False,
         (2000, 100, 1e-12, 1e-3, 1e-12),
     ),
 }
-
-
-@pytest.fixture(scope="module")
-def cpp() -> dict[str, Any]:
-    return reference_reader.load("v143/math/optimization")
 
 
 def _arr(values: list[float]) -> npt.NDArray[np.float64]:
     return np.array(values, dtype=np.float64)
 
 
-def _run(name: str) -> tuple[Problem, Type]:
-    make_cost, make_constraint, x0, lm_args, ec_args = _CASES[name]
-    problem = Problem(make_cost(), make_constraint(), _arr(x0))
-    lm = LevenbergMarquardt(*lm_args)
-    return problem, lm.minimize(problem, EndCriteria(*ec_args))
+def test_every_case_of_the_reference_is_run() -> None:
+    assert set(_CASES) == set(_CPP["block_d_cases"])
 
 
-def test_reference_covers_every_case(cpp: dict[str, Any]) -> None:
-    """The C++ reference also carries a ``useCostFunctionsJacobian`` case.
-
-    pquantlib's ``use_cost_functions_jacobian`` flag is accepted and ignored
-    (SciPy's ``lm`` driver has no analytic-Jacobian hook), so there is nothing
-    to run against it here — it is listed as a gap, not tested.
-    """
-    assert "lm_expfit_costjac" in cpp["block_d_cases"]
-    assert set(_CASES) < set(cpp["block_d_cases"])
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="pquantlib LevenbergMarquardt is a scipy delegation, not a port of "
-    "MINPACK lmdif; see the module docstring for the measured divergences",
-)
 @pytest.mark.parametrize("name", sorted(_CASES))
-def test_levenberg_marquardt_matches_cpp(name: str, cpp: dict[str, Any]) -> None:
-    """Target behaviour once ``lmdif`` is ported."""
-    problem, ec_type = _run(name)
-    for got, expected in zip(problem.current_value, cpp[f"{name}_x"], strict=True):
+def test_fits(name: str) -> None:
+    make_cost, make_constraint, x0, own_jacobian, ec_args = _CASES[name]
+    problem = Problem(make_cost(), make_constraint(), _arr(x0))
+    lm = LevenbergMarquardt(1e-8, 1e-8, 1e-8, own_jacobian)
+    ec_type = lm.minimize(problem, EndCriteria(*ec_args))
+    # LOOSE: this reference comes from a build with fused multiply-add, and the
+    # finite differences amplify the last digit it changes (1.6e-10 in one case)
+    for got, expected in zip(problem.current_value, _CPP[f"{name}_x"], strict=True):
         tolerance.loose(float(got), float(expected))
-    tolerance.loose(problem.function_value, float(cpp[f"{name}_f"]))
-    assert int(ec_type) == cpp[f"{name}_ec"]
-    assert problem.function_evaluation == cpp[f"{name}_nfev"]
+    tolerance.loose(problem.function_value, float(_CPP[f"{name}_f"]))
+    assert int(ec_type) == _CPP[f"{name}_ec"]
+    assert problem.function_evaluation == _CPP[f"{name}_nfev"]
+    # Levenberg-Marquardt never computes a gradient
+    assert problem.gradient_evaluation == _CPP[f"{name}_ngev"] == 0
+    assert problem.gradient_norm_value == NULL_REAL
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="pquantlib publishes r.r; C++ publishes costFunction().value(x) == "
-    "sqrt(mean(r^2)) (levenbergmarquardt.cpp:137)",
-)
-def test_reported_function_value_is_the_cost_functions_own_value(
-    cpp: dict[str, Any],
-) -> None:
-    """Independent of the algorithm: the published f(x) is the wrong quantity.
-
-    This one is a one-line fix and does not need the ``lmdif`` port.
-    """
-    problem, _ = _run("lm_expfit")
-    tolerance.loose(problem.function_value, float(cpp["lm_expfit_f"]))
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="C++ maps every MINPACK success (info 1-4) to StationaryFunctionValue "
-    "(levenbergmarquardt.cpp:117-134); pquantlib forwards scipy's status",
-)
-def test_successful_stop_is_always_stationary_function_value(
-    cpp: dict[str, Any],
-) -> None:
-    """Also independent of the algorithm: the status translation table is wrong."""
-    _, ec_type = _run("lm_rosenres")
-    assert ec_type is Type.StationaryFunctionValue
-    assert cpp["lm_rosenres_ec"] == int(Type.StationaryFunctionValue)
+@pytest.mark.parametrize("index", range(len(_CPP["lm_traj_k"])))
+def test_iterates(index: int) -> None:
+    """The exponential fit stopped after 3, 4, ... iterations."""
+    problem = Problem(ExpFitResiduals(), NoConstraint(), _arr([1.0, -1.0]))
+    end_criteria = EndCriteria(_CPP["lm_traj_k"][index], 2, 1e-12, 1e-12, 1e-12)
+    ec_type = LevenbergMarquardt(1e-8, 1e-8, 1e-8).minimize(problem, end_criteria)
+    n = _CPP["lm_traj_n"]
+    expected_x = _CPP["lm_traj_x"][n * index : n * (index + 1)]
+    for got, expected in zip(problem.current_value, expected_x, strict=True):
+        tolerance.tight(float(got), float(expected))
+    tolerance.tight(problem.function_value, float(_CPP["lm_traj_f"][index]))
+    assert int(ec_type) == _CPP["lm_traj_ec"][index]
+    assert problem.function_evaluation == _CPP["lm_traj_nfev"][index]
 
 
-def test_cpp_never_reports_zero_gradient_norm_or_stationary_point(
-    cpp: dict[str, Any],
-) -> None:
-    """Property of the C++ switch, asserted straight off the reference.
+def test_cost_function_may_change_its_argument() -> None:
+    """Each evaluation gets its own copy of the point, as in C++."""
 
-    Not xfail: this checks the REFERENCE, so it stays green either way and
-    documents what the ported mapping has to produce.
-    """
-    forbidden = {int(Type.ZeroGradientNorm), int(Type.StationaryPoint)}
-    for name in cpp["block_d_cases"]:
-        assert cpp[f"{name}_ec"] not in forbidden, name
+    class Careless(RosenbrockResiduals):
+        def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+            result = super().values(x)
+            x[:] = 0.0
+            return result
+
+    problem = Problem(Careless(), NoConstraint(), _arr([-1.2, 1.0]))
+    LevenbergMarquardt(1e-8, 1e-8, 1e-8).minimize(problem, EndCriteria(2000, 100, 1e-12, 1e-12, 1e-12))
+    assert problem.function_evaluation == _CPP["lm_rosenres_nfev"]
+
+
+def test_success_is_always_a_stationary_function_value() -> None:
+    """C++ maps every way MINPACK can succeed to this one type."""
+    types = {Type(case["type"]) for case in _MINIMIZE if "type" in case}
+    assert types == {Type.StationaryFunctionValue, Type.MaxIterations, Type.FunctionEpsilon}

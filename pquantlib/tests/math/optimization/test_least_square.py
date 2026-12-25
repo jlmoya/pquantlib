@@ -33,6 +33,7 @@ from pquantlib.math.optimization.least_square import (
     LeastSquareProblem,
     NonLinearLeastSquare,
 )
+from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.testing import reference_reader, tolerance
 from tests.math.optimization._cpp_cost_functions import EXP_T, EXP_Y, ExpFitLSP
@@ -118,6 +119,18 @@ def test_non_linear_least_square_matches_cpp(
     tolerance.exact(nlls.residual_norm, float(cpp[f"nlls_{tag}_resnorm"]))
     tolerance.exact(nlls.last_value, float(cpp[f"nlls_{tag}_lastvalue"]))
     assert nlls.exit_flag == cpp[f"nlls_{tag}_exitflag"]
+
+
+def test_non_linear_least_square_with_levenberg_marquardt(cpp: dict[str, Any]) -> None:
+    """It reads ``values``, so it minimizes the sum of the fourth powers."""
+    nlls = NonLinearLeastSquare(NoConstraint(), 1e-8, 200, LevenbergMarquardt())
+    nlls.set_initial_value(np.array([1.0, -1.0], dtype=np.float64))
+    results = nlls.perform(ExpFitLSP())
+    for got, expected in zip(results, cpp["nlls_lm_x"], strict=True):
+        tolerance.tight(float(got), float(expected))
+    tolerance.tight(nlls.residual_norm, float(cpp["nlls_lm_resnorm"]))
+    tolerance.tight(nlls.last_value, float(cpp["nlls_lm_lastvalue"]))
+    assert nlls.exit_flag == cpp["nlls_lm_exitflag"]
 
 
 def test_non_linear_least_square_defaults() -> None:

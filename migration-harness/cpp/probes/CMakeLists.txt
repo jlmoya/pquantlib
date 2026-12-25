@@ -890,6 +890,7 @@ foreach(area
         integrals
         interp_cubic
         interp_kernel
+        levenbergmarquardt
         matrixutilities
         optimization
         randomnumbers

@@ -274,7 +274,7 @@ All exotic instruments (Asian/Barrier/Basket/Cliquet/Lookback/Quanto/etc.); spec
 
 #### Optimizers (Phase 1 carry-overs closed)
 
-- **`pquantlib.math.optimization.levenberg_marquardt.LevenbergMarquardt`** — `scipy.optimize.least_squares(method='lm')` wrapper.
+- **`pquantlib.math.optimization.levenberg_marquardt.LevenbergMarquardt`** — MINPACK's `lmdif` as QuantLib carries it, iterate by iterate, with a forward difference or with the cost function's own Jacobian.
 - **`pquantlib.math.optimization.simplex.Simplex`** — `scipy.optimize.minimize(method='Nelder-Mead')` wrapper.
 
 #### Model foundations (`pquantlib.models.*`)

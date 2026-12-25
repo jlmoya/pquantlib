@@ -28,8 +28,6 @@ Methods
 - ``DifferentialEvolution`` (+ ``Candidate``, ``Configuration``) — 7
   strategies x 3 crossover types, likewise seeded
 - ``SphereCylinderOptimizer``
-- ``LevenbergMarquardt`` — **still a scipy delegation, not a port.** See
-  ``tests/math/optimization/test_levenberg_marquardt_cpp_parity.py`` for
-  the measured divergences against C++ v1.43; porting MINPACK's ``lmdif``
-  (ql/math/optimization/lmdif.cpp) is the outstanding work.
+- ``LevenbergMarquardt``, on top of MINPACK's ``lmdif`` (module ``lmdif``),
+  with a forward difference or with the cost function's own Jacobian
 """
