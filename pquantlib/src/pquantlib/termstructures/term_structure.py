@@ -31,7 +31,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.termstructures.extrapolator import Extrapolator
 from pquantlib.time.business_day_convention import BusinessDayConvention
-from pquantlib.time.calendar import Calendar
+from pquantlib.time.calendar import Calendar, EmptyCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
 
@@ -81,9 +81,8 @@ class TermStructure(Observable, Extrapolator, ABC):
         return self._day_counter
 
     def calendar(self) -> Calendar:
-        qassert.require(self._calendar is not None, "calendar not provided")
-        assert self._calendar is not None
-        return self._calendar
+        """The calendar used for the reference date; empty if none was given."""
+        return EmptyCalendar() if self._calendar is None else self._calendar
 
     def settlement_days(self) -> int:
         """Settlement days used for moving-mode reference-date calculation.

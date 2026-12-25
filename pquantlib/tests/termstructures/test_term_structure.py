@@ -11,6 +11,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.calendar import Calendar
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -75,10 +76,18 @@ def test_day_counter_required() -> None:
         ts.day_counter()
 
 
-def test_calendar_required() -> None:
+def test_calendar_is_empty_if_none_was_given() -> None:
+    """C++ returns a default Calendar, which can be passed on but answers no question."""
     ts = _StubTS(reference_date=Date.from_ymd(15, Month.June, 2026), day_counter=Actual360())
-    with pytest.raises(LibraryException, match="calendar not provided"):
-        ts.calendar()
+    calendar = ts.calendar()
+    assert calendar.empty()
+    assert calendar == _StubTS(reference_date=Date.from_ymd(1, Month.June, 2026)).calendar()
+    assert calendar != NullCalendar()
+    assert not NullCalendar().empty()
+    with pytest.raises(LibraryException, match="no calendar implementation provided"):
+        calendar.name()
+    with pytest.raises(LibraryException, match="no calendar implementation provided"):
+        calendar.is_business_day(Date.from_ymd(15, Month.June, 2026))
 
 
 def test_time_from_reference_uses_day_counter() -> None:

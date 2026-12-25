@@ -23,6 +23,7 @@ from abc import ABC, abstractmethod
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.exceptions import LibraryException
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -56,6 +57,10 @@ class Calendar(ABC):
     def _is_weekend(self, w: Weekday) -> bool: ...
 
     # --- public API --------------------------------------------------------
+
+    def empty(self) -> bool:
+        """Whether this is the calendar of a term structure that was given none."""
+        return False
 
     def is_business_day(self, d: Date) -> bool:
         if d in self._added_holidays:
@@ -259,19 +264,40 @@ class Calendar(ABC):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Calendar):
             return NotImplemented
+        if self.empty() or other.empty():
+            return self.empty() and other.empty()
         return self.name() == other.name()
 
     def __ne__(self, other: object) -> bool:
         return not self.__eq__(other)
 
     def __hash__(self) -> int:
-        return hash(self.name())
+        return hash("" if self.empty() else self.name())
 
     def __repr__(self) -> str:
-        return f"{type(self).__name__}({self.name()!r})"
+        return f"{type(self).__name__}({'' if self.empty() else repr(self.name())})"
 
     def __str__(self) -> str:
         return self.name()
+
+
+class EmptyCalendar(Calendar):
+    """A calendar without rules: it can be passed on, but every question to it is an error.
+
+    # C++ parity: ``Calendar()``, the default constructor.
+    """
+
+    def empty(self) -> bool:
+        return True
+
+    def name(self) -> str:
+        raise LibraryException("no calendar implementation provided")
+
+    def _is_business_day(self, d: Date) -> bool:
+        raise LibraryException("no calendar implementation provided")
+
+    def _is_weekend(self, w: Weekday) -> bool:
+        raise LibraryException("no calendar implementation provided")
 
 
 # --- Western / Orthodox shared bases ---------------------------------------
