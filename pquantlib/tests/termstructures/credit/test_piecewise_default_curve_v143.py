@@ -77,7 +77,7 @@ def test_curve_follows_its_market(case: dict[str, Any]) -> None:
     settings = ObservableSettings()
     settings.evaluation_date = _TODAY
     rate = SimpleQuote(0.03)
-    discount = FlatForward.with_settlement_days(0, NullCalendar(), rate, Actual365Fixed())
+    discount = FlatForward(None, rate, Actual365Fixed(), settlement_days=0, calendar=NullCalendar())
     quotes = [SimpleQuote(x) for x in (0.0060, 0.0085, 0.0110, 0.0125, 0.0135)]
     helpers = [
         SpreadCdsHelper(
@@ -91,14 +91,10 @@ def test_curve_follows_its_market(case: dict[str, Any]) -> None:
     jumps: list[Quote] | None = [jump] if case["jumps"] else None
     jump_dates = [Date.from_ymd(1, Month.July, 2027)] if case["jumps"] else None
     traits, interpolator = _TRAITS[case["name"]]
-    if case["moving"]:
-        curve = PiecewiseDefaultCurve.with_settlement_days(
-            traits, 2, WeekendsOnly(), helpers, Actual365Fixed(), interpolator, jumps=jumps, jump_dates=jump_dates
-        )
-    else:
-        curve = PiecewiseDefaultCurve(
-            traits, _TODAY, helpers, Actual365Fixed(), None, interpolator, jumps=jumps, jump_dates=jump_dates
-        )
+    curve = PiecewiseDefaultCurve(
+        traits, None if case["moving"] else _TODAY, helpers, Actual365Fixed(), WeekendsOnly(), interpolator,
+        jumps=jumps, jump_dates=jump_dates, settlement_days=2 if case["moving"] else None,
+    )
     flag = _Flag()
     curve.register_with(flag)
     changes = {

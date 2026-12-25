@@ -51,7 +51,7 @@ def test_every_case_is_read() -> None:
 
 
 def _flat_yield() -> FlatForward:
-    return FlatForward.with_settlement_days(0, NullCalendar(), 0.03, Actual365Fixed())
+    return FlatForward.from_rate(None, 0.03, Actual365Fixed(), settlement_days=0, calendar=NullCalendar())
 
 
 def _helper(

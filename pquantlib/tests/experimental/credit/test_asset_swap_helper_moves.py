@@ -29,7 +29,7 @@ _REF: dict[str, Any] = load("java/experimental/credit/asset/swap/helper")
 def test_helper_follows_the_evaluation_date(case: dict[str, Any]) -> None:
     inputs, expected = case["inputs"], case["expected"]
     ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2026)
-    discounts = FlatForward.with_settlement_days(0, TARGET(), SimpleQuote(0.04), Actual365Fixed())
+    discounts = FlatForward(None, SimpleQuote(0.04), Actual365Fixed(), settlement_days=0, calendar=TARGET())
     helper = AssetSwapHelper(
         SimpleQuote(0.005),
         Period(inputs["years"], TimeUnit.Years),

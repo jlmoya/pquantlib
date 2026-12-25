@@ -1,11 +1,13 @@
 """FlatForward — constant-rate yield term structure.
 
 # C++ parity: ql/termstructures/yield/flatforward.hpp +
-#             ql/termstructures/yield/flatforward.cpp (v1.42.1)
+#             ql/termstructures/yield/flatforward.cpp (v1.43)
 
 C++ defines four constructors (date+Quote / date+rate / settlement+Quote
-/ settlement+rate). Here ``__init__`` takes a date and a quote, and the
-classmethods ``from_rate`` and ``with_settlement_days`` do the rest.
+/ settlement+rate). ``__init__`` takes the Quote, the classmethod
+``from_rate`` a plain rate; both take either a reference date or
+``settlement_days`` with a ``calendar``, and the curve then follows the
+evaluation date.
 
 The class subclasses ``YieldTermStructure`` AND ``LazyObject`` to mirror
 the C++ double-inheritance — recomputation of the ``InterestRate``
@@ -15,6 +17,7 @@ an observer-notified ``update``.
 
 from __future__ import annotations
 
+from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.patterns.lazy_object import LazyObject
@@ -32,27 +35,34 @@ class FlatForward(YieldTermStructure, LazyObject):
 
     def __init__(
         self,
-        reference_date: Date,
+        reference_date: Date | None,
         forward: Quote,
         day_counter: DayCounter,
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.Annual,
+        *,
+        settlement_days: int | None = None,
+        calendar: Calendar | None = None,
     ) -> None:
-        """Construct from a date and a Quote handle.
+        """Construct from a Quote and either a date or a number of settlement days.
 
-        # C++ parity: FlatForward(date, Handle<Quote>, dc, comp, freq).
+        # C++ parity: FlatForward(date, Handle<Quote>, dc, comp, freq) and
+        # FlatForward(settlementDays, calendar, Handle<Quote>, dc, comp, freq).
 
         Use ``FlatForward.from_rate(...)`` for the convenience constructor
         wrapping a plain float in a SimpleQuote.
         """
-        # C++ uses ``Calendar()`` (empty NullCalendar) — we pass None which
-        # falls through to TermStructure's none-calendar mode.
-        YieldTermStructure.__init__(
-            self, reference_date=reference_date, calendar=None, day_counter=day_counter
+        qassert.require(
+            (reference_date is None) != (settlement_days is None),
+            "give exactly one of reference_date or settlement_days",
         )
-        self._set_up(forward, compounding, frequency)
-
-    def _set_up(self, forward: Quote, compounding: Compounding, frequency: Frequency) -> None:
+        YieldTermStructure.__init__(
+            self,
+            reference_date=reference_date,
+            calendar=calendar,
+            day_counter=day_counter,
+            settlement_days=settlement_days,
+        )
         LazyObject.__init__(self)
         self._forward: Quote = forward
         self._compounding: Compounding = compounding
@@ -64,39 +74,29 @@ class FlatForward(YieldTermStructure, LazyObject):
     @classmethod
     def from_rate(
         cls,
-        reference_date: Date,
+        reference_date: Date | None,
         forward_rate: float,
         day_counter: DayCounter,
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.Annual,
+        *,
+        settlement_days: int | None = None,
+        calendar: Calendar | None = None,
     ) -> FlatForward:
-        """Construct from a date and a plain rate (wraps in a SimpleQuote).
+        """Construct from a plain rate (wraps in a SimpleQuote).
 
-        # C++ parity: FlatForward(date, Rate, dc, comp, freq).
+        # C++ parity: FlatForward(date, Rate, dc, comp, freq) and
+        # FlatForward(settlementDays, calendar, Rate, dc, comp, freq).
         """
-        return cls(reference_date, SimpleQuote(forward_rate), day_counter, compounding, frequency)
-
-    @classmethod
-    def with_settlement_days(
-        cls,
-        settlement_days: int,
-        calendar: Calendar,
-        forward: Quote | float,
-        day_counter: DayCounter,
-        compounding: Compounding = Compounding.Continuous,
-        frequency: Frequency = Frequency.Annual,
-    ) -> FlatForward:
-        """Construct a curve that starts some business days after the evaluation date.
-
-        # C++ parity: FlatForward(Natural, Calendar, Handle<Quote> or Rate, dc, comp, freq).
-        """
-        quote = forward if isinstance(forward, Quote) else SimpleQuote(forward)
-        instance = cls.__new__(cls)
-        YieldTermStructure.__init__(
-            instance, settlement_days=settlement_days, calendar=calendar, day_counter=day_counter
+        return cls(
+            reference_date,
+            SimpleQuote(forward_rate),
+            day_counter,
+            compounding,
+            frequency,
+            settlement_days=settlement_days,
+            calendar=calendar,
         )
-        instance._set_up(quote, compounding, frequency)
-        return instance
 
     # ---- inspectors --------------------------------------------------------
 

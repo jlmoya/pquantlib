@@ -90,6 +90,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
       HazardRate, Linear for DefaultDensity).
     - ``accuracy``: tolerance of the root search. Default ``1e-12``.
     - ``jumps`` / ``jump_dates``: as for every default-probability curve.
+    - ``settlement_days``: with ``calendar``, instead of ``reference_date``:
+      the curve then moves with the evaluation date.
 
     The bootstrap is lazy: it runs at the first question, and again after a
     helper, its quote or the evaluation date has changed.
@@ -98,7 +100,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     def __init__(
         self,
         traits: Any,
-        reference_date: Date,
+        reference_date: Date | None,
         instruments: Sequence[BootstrapHelper[DefaultProbabilityTermStructure]],
         day_counter: DayCounter,
         calendar: Calendar | None = None,
@@ -106,7 +108,13 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         accuracy: float = 1.0e-12,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
+        *,
+        settlement_days: int | None = None,
     ) -> None:
+        qassert.require(
+            (reference_date is None) != (settlement_days is None),
+            "give exactly one of reference_date or settlement_days",
+        )
         DefaultProbabilityTermStructure.__init__(
             self,
             reference_date=reference_date,
@@ -114,47 +122,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             day_counter=day_counter,
             jumps=jumps,
             jump_dates=jump_dates,
-        )
-        self._set_up(traits, instruments, day_counter, calendar, interpolator, accuracy)
-
-    @classmethod
-    def with_settlement_days(
-        cls,
-        traits: Any,
-        settlement_days: int,
-        calendar: Calendar,
-        instruments: Sequence[BootstrapHelper[DefaultProbabilityTermStructure]],
-        day_counter: DayCounter,
-        interpolator: InterpolationFactory | None = None,
-        accuracy: float = 1.0e-12,
-        jumps: list[Quote] | None = None,
-        jump_dates: list[Date] | None = None,
-    ) -> PiecewiseDefaultCurve:
-        """A curve that starts some business days after the evaluation date and moves with it.
-
-        # C++ parity: ``PiecewiseDefaultCurve(Natural, Calendar, ...)``.
-        """
-        instance = cls.__new__(cls)
-        DefaultProbabilityTermStructure.__init__(
-            instance,
             settlement_days=settlement_days,
-            calendar=calendar,
-            day_counter=day_counter,
-            jumps=jumps,
-            jump_dates=jump_dates,
         )
-        instance._set_up(traits, instruments, day_counter, calendar, interpolator, accuracy)
-        return instance
-
-    def _set_up(
-        self,
-        traits: Any,
-        instruments: Sequence[BootstrapHelper[DefaultProbabilityTermStructure]],
-        day_counter: DayCounter,
-        calendar: Calendar | None,
-        interpolator: InterpolationFactory | None,
-        accuracy: float,
-    ) -> None:
         LazyObject.__init__(self)
         qassert.require(len(instruments) > 0, "no bootstrap helpers given")
         self._traits: Any = _instantiate(traits)
