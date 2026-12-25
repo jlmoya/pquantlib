@@ -14,6 +14,10 @@ PROBES_BUILD="$HARNESS_DIR/cpp/build/probes"
 # and results that stop on a tolerance differ by much more.
 CXX_FLAGS="-ffp-contract=off"
 
+# On x86, Boost computes the special functions of a double in the 80 bits of a long double. macOS on ARM has no such
+# type and Python has none anywhere, so there the same formulas give other last digits, and 0 instead of 1e-266.
+CXX_FLAGS="$CXX_FLAGS -DBOOST_MATH_PROMOTE_DOUBLE_POLICY=false"
+
 if [ ! -d "$QL_SRC" ]; then
   echo "ERROR: QuantLib submodule not initialized."
   echo "Run: git submodule update --init --recursive"
