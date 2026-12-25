@@ -1,0 +1,1202 @@
+{
+ "cases": [
+  {
+   "expected": "first tranche tenor is negative (-1M)",
+   "inputs": {
+    "case": 0,
+    "check": "tenors"
+   },
+   "name": "base correlation, tenors 0"
+  },
+  {
+   "expected": "first tranche tenor is negative (0D)",
+   "inputs": {
+    "case": 1,
+    "check": "tenors"
+   },
+   "name": "base correlation, tenors 1"
+  },
+  {
+   "expected": "non increasing tranche tenor: 1st is 5Y, 2nd is 18M",
+   "inputs": {
+    "case": 2,
+    "check": "tenors"
+   },
+   "name": "base correlation, tenors 2"
+  },
+  {
+   "expected": "non increasing tranche tenor: 1st is 1Y, 2nd is 12M",
+   "inputs": {
+    "case": 3,
+    "check": "tenors"
+   },
+   "name": "base correlation, tenors 3"
+  },
+  {
+   "expected": "first loss level is negative (0)",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     0.0,
+     0.06
+    ]
+   },
+   "name": "base correlation, losses 0"
+  },
+  {
+   "expected": "first loss level is negative (-0.015)",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     -0.015,
+     0.06
+    ]
+   },
+   "name": "base correlation, losses 1"
+  },
+  {
+   "expected": "First loss level larger than 100% (1.25)",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     1.25,
+     1.5
+    ]
+   },
+   "name": "base correlation, losses 2"
+  },
+  {
+   "expected": "non increasing losses: 1st is 0.03, 2nd is 0.03",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     0.03,
+     0.03
+    ]
+   },
+   "name": "base correlation, losses 3"
+  },
+  {
+   "expected": "non increasing losses: 2nd is 0.06, 3rd is 0.0575",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     0.03,
+     0.06,
+     0.0575
+    ]
+   },
+   "name": "base correlation, losses 4"
+  },
+  {
+   "expected": "Loss level 1 larger than 100% (1.0625)",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     0.03,
+     1.0625
+    ]
+   },
+   "name": "base correlation, losses 5"
+  },
+  {
+   "expected": "none",
+   "inputs": {
+    "check": "losses",
+    "levels": [
+     0.03,
+     1.0
+    ]
+   },
+   "name": "base correlation, losses 6"
+  },
+  {
+   "expected": "mismatch between number of loss levels (2) and number of rows (3) in the correl matrix",
+   "inputs": {
+    "check": "size",
+    "columns": 2,
+    "rows": 3
+   },
+   "name": "base correlation, rows"
+  },
+  {
+   "expected": "mismatch between number of tranche tenors (2) and number of columns (3) in the correl matrix",
+   "inputs": {
+    "check": "size",
+    "columns": 3,
+    "rows": 2
+   },
+   "name": "base correlation, columns"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian",
+    "correlation": -1.25
+   },
+   "name": "Gaussian copula, correlation -1.250000"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian",
+    "correlation": 1.5
+   },
+   "name": "Gaussian copula, correlation 1.500000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian",
+    "correlation": 0.0,
+    "moments": true
+   },
+   "name": "Gaussian copula, moments at 0.000000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian",
+    "correlation": 0.3,
+    "moments": true
+   },
+   "name": "Gaussian copula, moments at 0.300000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian",
+    "correlation": 1.0,
+    "moments": true
+   },
+   "name": "Gaussian copula, moments at 1.000000"
+  },
+  {
+   "expected": {
+    "correlation": 1.5,
+    "probability": "probability p=1.5 out of range [0,1]",
+    "values": [
+     {
+      "conditional": 0.07041341782721094,
+      "correlation": 0.3,
+      "y": -2.0537489090030348
+     },
+     {
+      "conditional": 0.07924845964933142,
+      "correlation": 0.6,
+      "y": -2.0537489090030348
+     }
+    ]
+   },
+   "inputs": {
+    "copula": "Gaussian",
+    "quote": true
+   },
+   "name": "Gaussian copula on a quote"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "correlation": -1.25
+   },
+   "name": "Gaussian, 10 copula, correlation -1.250000"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "correlation": 1.5
+   },
+   "name": "Gaussian, 10 copula, correlation 1.500000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "correlation": 0.0,
+    "moments": true
+   },
+   "name": "Gaussian, 10 copula, moments at 0.000000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "correlation": 0.3,
+    "moments": true
+   },
+   "name": "Gaussian, 10 copula, moments at 0.300000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "correlation": 1.0,
+    "moments": true
+   },
+   "name": "Gaussian, 10 copula, moments at 1.000000"
+  },
+  {
+   "expected": {
+    "correlation": 1.5,
+    "probability": "probability p=1.5 out of range [0,1]",
+    "values": [
+     {
+      "conditional": 0.07041341782721094,
+      "correlation": 0.3,
+      "y": -2.0537489090030348
+     },
+     {
+      "conditional": 0.07924845964933142,
+      "correlation": 0.6,
+      "y": -2.0537489090030348
+     }
+    ]
+   },
+   "inputs": {
+    "copula": "Gaussian, 10",
+    "quote": true
+   },
+   "name": "Gaussian, 10 copula on a quote"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Student",
+    "correlation": -1.25
+   },
+   "name": "Student copula, correlation -1.250000"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Student",
+    "correlation": 1.5
+   },
+   "name": "Student copula, correlation 1.500000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student",
+    "correlation": 0.0,
+    "moments": true
+   },
+   "name": "Student copula, moments at 0.000000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student",
+    "correlation": 0.3,
+    "moments": true
+   },
+   "name": "Student copula, moments at 0.300000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student",
+    "correlation": 1.0,
+    "moments": true
+   },
+   "name": "Student copula, moments at 1.000000"
+  },
+  {
+   "expected": {
+    "correlation": 1.5,
+    "probability": "probability p=1.5 out of range [0,1]",
+    "values": [
+     {
+      "conditional": 0.05123477042098007,
+      "correlation": 0.3,
+      "y": -2.1151003216031614
+     },
+     {
+      "conditional": 0.0561092991051938,
+      "correlation": 0.6,
+      "y": -2.104909364189586
+     }
+    ]
+   },
+   "inputs": {
+    "copula": "Student",
+    "quote": true
+   },
+   "name": "Student copula on a quote"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian Student",
+    "correlation": -1.25
+   },
+   "name": "Gaussian Student copula, correlation -1.250000"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Gaussian Student",
+    "correlation": 1.5
+   },
+   "name": "Gaussian Student copula, correlation 1.500000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian Student",
+    "correlation": 0.0,
+    "moments": true
+   },
+   "name": "Gaussian Student copula, moments at 0.000000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian Student",
+    "correlation": 0.3,
+    "moments": true
+   },
+   "name": "Gaussian Student copula, moments at 0.300000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "mean out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Gaussian Student",
+    "correlation": 1.0,
+    "moments": true
+   },
+   "name": "Gaussian Student copula, moments at 1.000000"
+  },
+  {
+   "expected": {
+    "correlation": 1.5,
+    "probability": "probability p=1.5 out of range [0,1]",
+    "values": [
+     {
+      "conditional": 0.054291286915864045,
+      "correlation": 0.3,
+      "y": -2.0857363730988734
+     },
+     {
+      "conditional": 0.062162061452901485,
+      "correlation": 0.6,
+      "y": -2.065822319050828
+     }
+    ]
+   },
+   "inputs": {
+    "copula": "Gaussian Student",
+    "quote": true
+   },
+   "name": "Gaussian Student copula on a quote"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Student Gaussian",
+    "correlation": -1.25
+   },
+   "name": "Student Gaussian copula, correlation -1.250000"
+  },
+  {
+   "expected": "correlation out of range [-1, +1]",
+   "inputs": {
+    "copula": "Student Gaussian",
+    "correlation": 1.5
+   },
+   "name": "Student Gaussian copula, correlation 1.500000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student Gaussian",
+    "correlation": 0.0,
+    "moments": true
+   },
+   "name": "Student Gaussian copula, moments at 0.000000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student Gaussian",
+    "correlation": 0.3,
+    "moments": true
+   },
+   "name": "Student Gaussian copula, moments at 0.300000"
+  },
+  {
+   "expected": [
+    "none",
+    "none",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "variance out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range",
+    "norm out of tolerance range"
+   ],
+   "inputs": {
+    "copula": "Student Gaussian",
+    "correlation": 1.0,
+    "moments": true
+   },
+   "name": "Student Gaussian copula, moments at 1.000000"
+  },
+  {
+   "expected": {
+    "correlation": 1.5,
+    "probability": "probability p=1.5 out of range [0,1]",
+    "values": [
+     {
+      "conditional": 0.07012235821278351,
+      "correlation": 0.3,
+      "y": -2.0555572617674036
+     },
+     {
+      "conditional": 0.07766630216072634,
+      "correlation": 0.6,
+      "y": -2.0605798454130784
+     }
+    ]
+   },
+   "inputs": {
+    "copula": "Student Gaussian",
+    "quote": true
+   },
+   "name": "Student Gaussian copula on a quote"
+  },
+  {
+   "expected": [
+    "degrees of freedom must be > 2",
+    "degrees of freedom must be > 2",
+    "degrees of freedom must be > 2",
+    "degrees of freedom must be > 2"
+   ],
+   "inputs": {
+    "degrees": true
+   },
+   "name": "Student copula, 2 degrees of freedom"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      6.0,
+      4.34749452723886,
+      6.0,
+      0.03350798631723233
+     ],
+     [
+      6.0,
+      2.654867744836975,
+      6.0,
+      0.03235126301442912
+     ],
+     [
+      2.668030344390597,
+      0.06270308826774179,
+      6.0,
+      0.03458419432845389
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 5.0
+   },
+   "name": "default times to 5.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      6.0,
+      0.9385361766588243,
+      6.0,
+      0.015642291509882802
+     ],
+     [
+      6.0,
+      3.0254483208162557,
+      6.0,
+      0.05042414062254708
+     ],
+     [
+      6.0,
+      0.3391926161422694,
+      6.0,
+      0.005653211914522882
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 5.0
+   },
+   "name": "default times to 5.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      51.0,
+      4.34749445911226,
+      51.0,
+      0.03350793762112451
+     ],
+     [
+      51.0,
+      2.6548677244167855,
+      51.0,
+      0.03235124206692473
+     ],
+     [
+      2.668030344438183,
+      0.06270311959664905,
+      51.0,
+      0.034584097834944295
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 50.0
+   },
+   "name": "default times to 50.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      23.463404071207947,
+      0.9385361661923436,
+      51.0,
+      0.0156423020373142
+     ],
+     [
+      51.0,
+      3.0254483218059254,
+      51.0,
+      0.050424342885040344
+     ],
+     [
+      8.479814782006372,
+      0.3391927525587617,
+      51.0,
+      0.005653107786072635
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 50.0
+   },
+   "name": "default times to 50.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      59.86787859511899,
+      4.347494464785274,
+      1001.0,
+      0.03350798160988004
+     ],
+     [
+      66.61357842930587,
+      2.654867834258803,
+      1001.0,
+      0.03235141381413978
+     ],
+     [
+      2.6680303444474074,
+      0.0627031201256797,
+      1001.0,
+      0.034584187998753124
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 1000.0
+   },
+   "name": "default times to 1000.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      23.463404155022385,
+      0.9385361597445793,
+      1001.0,
+      0.01564227317300783
+     ],
+     [
+      75.63620802349729,
+      3.025448320857885,
+      1001.0,
+      0.050424297156187826
+     ],
+     [
+      8.47981479228017,
+      0.33919263032135194,
+      1001.0,
+      0.005653212842121565
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 1000.0
+   },
+   "name": "default times to 1000.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      59.8678785954097,
+      4.347494288153898,
+      1937.6195174734962,
+      0.03350797965978594
+     ],
+     [
+      66.61357842932378,
+      2.654867819510016,
+      4094.4794272890454,
+      0.03235125817389599
+     ],
+     [
+      2.668030345556258,
+      0.06270312166707542,
+      3028.4211326599393,
+      0.03458418526732839
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 10000000.0
+   },
+   "name": "default times to 10000000.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      23.46340415502799,
+      0.9385361661983289,
+      4692.680831005811,
+      0.015642449310488773
+     ],
+     [
+      75.63620802356158,
+      3.0254483233791607,
+      15127.241604739627,
+      0.050424388006572986
+     ],
+     [
+      8.479814792448957,
+      0.33919263737497,
+      1695.9629586808503,
+      0.00565321338019792
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 10000000.0
+   },
+   "name": "default times to 10000000.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      59.86787836341932,
+      4.347494464626831,
+      1937.6195175736202,
+      0.03350816245176088
+     ],
+     [
+      66.6135784284788,
+      2.6548678341421272,
+      4094.479427323957,
+      0.032351068422699907
+     ],
+     [
+      2.6680303447419016,
+      0.06270312028953255,
+      3028.4211326599407,
+      0.03458419633001956
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 1000000000000.0
+   },
+   "name": "default times to 1000000000000.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      23.463404101662523,
+      0.9385359652446271,
+      4692.68083098247,
+      0.01564228782188342
+     ],
+     [
+      75.63620807810018,
+      3.025448323975222,
+      15127.241604739374,
+      0.05042435479744294
+     ],
+     [
+      8.47981479410651,
+      0.3391927780678317,
+      1695.9629584537413,
+      0.00565322403353105
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 1000000000000.0
+   },
+   "name": "default times to 1000000000000.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      59.86787796506103,
+      4.3474939247516415,
+      1937.6195168423997,
+      0.033507923391786744
+     ],
+     [
+      66.61357786569644,
+      2.6548671952619127,
+      4094.4794267467078,
+      0.03235116300391962
+     ],
+     [
+      2.668029706759163,
+      0.06270287537093372,
+      3028.421132064013,
+      0.034583904422959236
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 1e+20
+   },
+   "name": "default times to 100000000000000000000.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "none",
+    "paths": [
+     [
+      23.463403943835125,
+      0.9385359251088577,
+      4692.680830772291,
+      0.015642114630348463
+     ],
+     [
+      75.63620743218802,
+      3.0254479870947906,
+      15127.24160469858,
+      0.05042376691849616
+     ],
+     [
+      8.479814261488661,
+      0.3391925187607581,
+      1695.9629582802481,
+      0.005652616264063541
+     ]
+    ]
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 1e+20
+   },
+   "name": "default times to 100000000000000000000.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "maximum number of function evaluations (100) exceeded",
+    "paths": []
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 1e+30
+   },
+   "name": "default times to 1000000000000000019884624838656.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "maximum number of function evaluations (100) exceeded",
+    "paths": []
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 1e+30
+   },
+   "name": "default times to 1000000000000000019884624838656.000000 at 1.000000"
+  },
+  {
+   "expected": {
+    "message": "maximum number of function evaluations (100) exceeded",
+    "paths": []
+   },
+   "inputs": {
+    "correlation": 0.3,
+    "times": true,
+    "tmax": 1.7976931348623157e+308
+   },
+   "name": "default times to 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000 at 0.300000"
+  },
+  {
+   "expected": {
+    "message": "maximum number of function evaluations (100) exceeded",
+    "paths": []
+   },
+   "inputs": {
+    "correlation": 1.0,
+    "times": true,
+    "tmax": 1.7976931348623157e+308
+   },
+   "name": "default times to 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000 at 1.000000"
+  },
+  {
+   "expected": [
+    "Incompatible model and recovery sizes.",
+    "Incompatible factors and recovery sizes.",
+    "Name 1 provides a different number of factors",
+    "Non normal random factor combination."
+   ],
+   "inputs": {
+    "model": "sizes"
+   },
+   "name": "latent model, sizes"
+  },
+  {
+   "expected": [
+    [
+     0.30055725879628215,
+     0.058389242581031675,
+     0.14244208917717174,
+     0.3
+    ],
+    [
+     0.26603254136607474,
+     0.0803937253611117,
+     0.3256612789895707,
+     0.3
+    ]
+   ],
+   "inputs": {
+    "model": "Gaussian"
+   },
+   "name": "Gaussian latent model on a quote"
+  },
+  {
+   "expected": [
+    [
+     0.2995473022960205,
+     0.056785647999478835,
+     0.14977231784080017,
+     0.3
+    ],
+    [
+     0.2659254870415605,
+     0.0764737623187751,
+     0.32753827384769524,
+     0.3
+    ]
+   ],
+   "inputs": {
+    "model": "Student"
+   },
+   "name": "Student latent model on a quote"
+  },
+  {
+   "expected": {
+    "amount": 1.0,
+    "events": 3,
+    "missing": "alpha not found",
+    "steps": [
+     {
+      "names": [
+       "zeta",
+       "Beta",
+       "alpha"
+      ],
+      "seniorities": [
+       1,
+       2,
+       0
+      ]
+     },
+     {
+      "names": [
+       "gamma"
+      ],
+      "seniorities": [
+       1,
+       2,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "inputs": {
+    "pool": true
+   },
+   "name": "keys of a pool"
+  },
+  {
+   "expected": [
+    "Incoherent credit event type definition.",
+    "Incoherent credit event type definition.",
+    "none"
+   ],
+   "inputs": {
+    "types": true
+   },
+   "name": "default types"
+  },
+  {
+   "expected": [
+    "notionals empty",
+    "invalid attachment/detachment ratio",
+    "invalid attachment/detachment ratio",
+    "invalid attachment/detachment ratio",
+    "unmatched data entry sizes in basket"
+   ],
+   "inputs": {
+    "baskets": true
+   },
+   "name": "baskets"
+  },
+  {
+   "expected": [
+    "basket is empty",
+    "illegal attachment/detachment point",
+    "illegal attachment/detachment point",
+    "illegal attachment/detachment point",
+    "nominal vector size too large",
+    "none"
+   ],
+   "inputs": {
+    "cdos": true
+   },
+   "name": "CDOs"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/credit/credit_messages"
+}

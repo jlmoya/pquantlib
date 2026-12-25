@@ -614,6 +614,7 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         )
         self._accuracy = accuracy
         self._horizon_default_ps: list[float] = []
+        model.register_with(self)
 
     def model(self) -> DefaultLatentModel:
         """The underlying default latent model."""

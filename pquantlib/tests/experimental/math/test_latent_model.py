@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPolicy
 from pquantlib.experimental.math.latent_model import LatentModel, LMIntegration
 from pquantlib.experimental.math.multidim_integrator import MultidimIntegral
@@ -77,7 +78,7 @@ def test_latent_from_correlation_factory() -> None:
 
 
 def test_latent_inconsistent_factor_rows() -> None:
-    with pytest.raises(ValueError, match="different number of factors"):
+    with pytest.raises(LibraryException, match="different number of factors"):
         LatentModel([[0.5, 0.1], [0.4]], GaussianCopulaPolicy([[0.5, 0.1]]))
 
 
@@ -114,7 +115,7 @@ def test_latent_integrated_expected_value_unit_variance() -> None:
 
 def test_latent_integrated_without_facility_raises() -> None:
     lm = _gaussian_model()
-    with pytest.raises(ValueError, match="no integration facility"):
+    with pytest.raises(LibraryException, match="Integration non implemented in Latent model"):
         lm.integrated_expected_value(lambda x: 1.0)
 
 
