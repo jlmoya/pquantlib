@@ -40,6 +40,7 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.autocovariance import autocovariances
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
@@ -48,7 +49,6 @@ from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.models.volatility.garch import (
     Garch11,
     Garch11Mode,
-    _autocovariances,  # pyright: ignore[reportPrivateUsage]  # ported ql/math/autocovariance.hpp helper; pinned deliberately
 )
 from pquantlib.testing import tolerance
 from pquantlib.time.date import Date
@@ -151,7 +151,7 @@ def test_autocovariances_match_cpp(garch: dict[str, Any], returns: list[float]) 
     r2, mean_r2 = Garch11.to_r2(returns)
     max_lag = int(math.sqrt(float(len(r2))))
     assert max_lag == garch["max_lag"]
-    acf = _autocovariances([x - mean_r2 for x in r2], max_lag)
+    acf = autocovariances([x - mean_r2 for x in r2], max_lag)
     assert len(acf) == max_lag + 1
     for got, want in zip(acf, garch["acf"], strict=True):
         tolerance.tight(got, want)
