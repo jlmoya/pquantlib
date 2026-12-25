@@ -58,7 +58,6 @@ from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.patterns.lazy_object import LazyObject
-from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.termstructures.yield_.bond_helper import BondPriceType as HelperPriceType
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
@@ -571,34 +570,15 @@ class FittedBondDiscountCurve(YieldTermStructure, LazyObject):
             (reference_date is None) != (settlement_days is None),
             "give exactly one of reference_date or settlement_days",
         )
-        if settlement_days is not None:
-            # C++ parity: cpp:60 / cpp:95 —
-            # ``YieldTermStructure(settlementDays, calendar, dayCounter)``.
-            #
-            # pquantlib's YieldTermStructure.__init__ does not forward
-            # settlement_days to TermStructure (it accepts only the fixed and
-            # delegated modes), so moving mode is reached by calling
-            # TermStructure directly and then seeding the five jump-related
-            # fields YieldTermStructure would have set for ``jumps=None``.
-            # Filed as a divergence against yield_term_structure.py.
-            TermStructure.__init__(
-                self,
-                reference_date=None,
-                calendar=calendar,
-                day_counter=day_counter,
-                settlement_days=settlement_days,
-            )
-            self._jumps = []
-            self._jump_dates = []
-            self._jump_times = []
-            self._n_jumps = 0
-            self._latest_reference = None
-        else:
-            # C++ parity: cpp:79 / cpp:109 — ``YieldTermStructure(referenceDate,
-            # Calendar(), dayCounter)``; the empty calendar is ``None`` here.
-            YieldTermStructure.__init__(
-                self, reference_date=reference_date, calendar=None, day_counter=day_counter
-            )
+        # C++ parity: cpp:60 / cpp:79 / cpp:95 / cpp:109. With a reference date
+        # the calendar is the empty ``Calendar()``, which is ``None`` here.
+        YieldTermStructure.__init__(
+            self,
+            reference_date=reference_date,
+            calendar=calendar if settlement_days is not None else None,
+            day_counter=day_counter,
+            settlement_days=settlement_days,
+        )
         LazyObject.__init__(self)
 
         self._accuracy: float = accuracy
