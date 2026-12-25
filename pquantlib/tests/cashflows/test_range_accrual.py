@@ -404,9 +404,7 @@ def _check_priced_leg(
         else:
             # LOOSE: ``callSpreadPrice`` recovers the digital as
             # (C(K-eps/2) - C(K+eps/2)) / eps with eps = 1e-8. Each Black price
-            # carries ~1e-16 relative rounding — and the C++
-            # ErrorFunction-based CumulativeNormalDistribution is not
-            # bit-identical to Python's math.erf — while the numerator is only
+            # carries ~1e-16 relative rounding while the numerator is only
             # ~1e-8 * dC/dK. The quotient therefore inherits roughly
             # 1e-16 / 1e-8 * C/(dC/dK) ~ 1e-9 relative error. Measured worst
             # case here: 1.2e-9, an order inside LOOSE. Pure conditioning of

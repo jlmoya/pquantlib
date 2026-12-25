@@ -80,10 +80,6 @@ def test_galambos_matches_cpp(cpp: dict[str, Any]) -> None:
 
 def test_husler_reiss_matches_cpp(cpp: dict[str, Any]) -> None:
     block = cpp["copulas"]["husler"]
-    # Husler-Reiss composes the cumulative-normal CDF (math.erf-backed) with
-    # x^Phi(...) * y^Phi(...). Empirically diffs are ~1e-16 vs the C++
-    # reference — well under TIGHT — because both routes hit the same
-    # IEEE-754 erf within a few ULPs and the outer pow contracts the error.
     _assert_grid(HuslerReissCopula(theta=float(block["param"])), block["values"])
 
 

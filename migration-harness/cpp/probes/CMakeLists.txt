@@ -1172,3 +1172,5 @@ add_executable(v143_math_modifiedbessel_probe v143_math_modifiedbessel/probe.cpp
 target_link_libraries(v143_math_modifiedbessel_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_experimental_noarbsabrmodel_probe v143_experimental_noarbsabrmodel/probe.cpp)
 target_link_libraries(v143_experimental_noarbsabrmodel_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_math_errorfunction_probe v143_math_errorfunction/probe.cpp)
+target_link_libraries(v143_math_errorfunction_probe PRIVATE ${QUANTLIB_LIBRARY})

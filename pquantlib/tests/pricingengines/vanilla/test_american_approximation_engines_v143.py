@@ -62,38 +62,19 @@ there is no correct value to reproduce.
 
 KNOWN FAILURE — ``ju_call_one_day`` delta and gamma
 ---------------------------------------------------
-This case fails, and is left failing on purpose.  The cause is outside this
-cluster and is a genuine defect, not a tolerance question:
+This case fails, and is left failing on purpose: the stored reference is out
+of date. It comes from a C++ build with fused multiply-add. The present build,
+with ``-ffp-contract=off``, gives delta ``0.5046069827799783`` and gamma
+``0.3257749166066331``, which are 1.6e-12 and 2.7e-11 away from the reference.
 
-``pquantlib.math.error_function.ErrorFunction`` and
-``pquantlib.math.distributions.cumulative_normal_distribution.CumulativeNormalDistribution``
-both delegate to :func:`math.erf` instead of porting QuantLib's own
-Sun-derived ``ErrorFunction``.  The two are **not** interchangeable:
-comparing ``ErrorFunction()(x)`` against ``std::erf(x)`` over a uniform grid
-on [-6, 6] (step 0.0013) gives **2512 of 9231 points differing by 1 ulp** —
-27%, mid-range, not the "few extreme-range inputs" the docstring on
-``error_function.py`` claims.
-
-That 1-ulp bias enters
-:meth:`BaroneAdesiWhaleyApproximationEngine.critical_price` through the
-Newton iteration and lands ``Sk`` **65 ulps** away from C++
-(Python ``103.75566597237196`` vs C++ ``103.75566597237103``).  Ju's 1-day
-case is extraordinarily sensitive to ``Sk``: measured by perturbing ``Sk``
-one ulp at a time, ``d(delta)/delta`` is ``1.07e-12`` **per ulp** — an
-amplification of ~4800 machine epsilons, driven by ``lambda = 108.7``
-appearing as ``(S/Sk)^lambda``, by ``1/h = 7300``, and by ``1 - chi = 0.074``
-against ``chi = 0.926``.
-
-Substituting the C++ ``Sk`` into the otherwise-unchanged Python formula
-drops the delta error from ``2.67e-12`` to ``4.46e-13`` — i.e. inside TIGHT.
-So the Ju port itself is correct; the CDF primitive underneath it is not.
-Observed error, slot by slot: npv ``3.0e-13`` (passes), delta ``2.7e-12``,
-gamma ``4.6e-11``.  Every other Ju case in the table agrees to ``<= 2e-16``.
-
-Loosening the tolerance here would hide a repo-wide numerical bias in the
-most-used primitive in the library, so it is not done.  The fix — porting
-``ErrorFunction`` properly and routing ``CumulativeNormalDistribution``
-through it — moves values in every engine and must be sequenced repo-wide.
+Ju's 1-day case is extraordinarily sensitive to the critical price ``Sk``:
+``d(delta)/delta`` is ``1.07e-12`` per unit in the last place, driven by
+``lambda = 108.7`` appearing as ``(S/Sk)^lambda``, by ``1/h = 7300``, and by
+``1 - chi = 0.074`` against ``chi = 0.926``. One digit of the cdf shows. With
+``M_SQRT_2`` as the literal of mathconstants.hpp in
+:class:`~pquantlib.math.distributions.cumulative_normal_distribution.CumulativeNormalDistribution`
+the port gives the delta of the present build in every digit; ``1/sqrt(2)``
+computed at run time is one unit away from that literal.
 """
 
 from __future__ import annotations

@@ -6,8 +6,7 @@
 The C++ implementation uses ``errorFunction_(z*M_SQRT_2)`` and falls back to
 an Abramowitz-Stegun asymptotic expansion (26.2.12) when the principal
 result falls below ``1e-8``. The Python port mirrors the same dual-path
-algorithm but uses ``math.erf`` (stdlib, C99-equivalent IEEE 754) in place
-of the C++ Sun-Microsystems-derived ``ErrorFunction`` approximation.
+algorithm.
 """
 
 from __future__ import annotations
@@ -18,6 +17,9 @@ from dataclasses import dataclass, field
 from pquantlib import qassert
 from pquantlib.math.constants import M_SQRT_2, QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.error_function import ErrorFunction
+
+_ERROR_FUNCTION = ErrorFunction()
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,7 +42,7 @@ class CumulativeNormalDistribution:
         z = (x - self.average) / self.sigma
         # C++: 0.5 * (1 + erf(z * M_SQRT_2)) where M_SQRT_2 = 1/sqrt(2),
         # i.e. the standard CDF formula Phi(z) = 0.5*(1 + erf(z/sqrt(2))).
-        result = 0.5 * (1.0 + math.erf(z * M_SQRT_2))
+        result = 0.5 * (1.0 + _ERROR_FUNCTION(z * M_SQRT_2))
         if result <= 1e-8:
             # Abramowitz-Stegun (26.2.12) asymptotic expansion for very
             # negative z. Mirrors C++ loop verbatim.

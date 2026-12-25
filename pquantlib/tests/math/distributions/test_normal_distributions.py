@@ -5,9 +5,7 @@ Probe key: cluster/b -> "distributions" -> {normal_pdf, normal_cdf, inverse_norm
 Tolerances:
 - pdf: TIGHT — closed-form ``(1/sqrt(2*pi*sigma^2)) * exp(-...)`` matches
   C++ bit-for-bit up to TIGHT.
-- cdf: TIGHT for most inputs; some tail values shift by a few ULPs because
-  the C++ uses its own Sun-Microsystems-derived erf approximation while
-  the port uses ``math.erf`` (C99). Documented in error_function.py.
+- cdf: TIGHT.
 - inverse cdf: TIGHT — both sides use the same Acklam rational polynomial.
 """
 

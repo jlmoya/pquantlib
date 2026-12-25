@@ -683,11 +683,9 @@ def _tw_cancellation_floor(expected: dict[str, Any]) -> float:
     a put, ``alpha = -1 + N(d1)`` and ``beta = 1 - N(d2)``. Both subtractions
     are exact by Sterbenz, so ``alpha`` and ``beta`` inherit the *absolute*
     error of ``N(.)``, which is at most one ulp of a number bounded by 1, i.e.
-    ``eps``. PQuantLib's ``CumulativeNormalDistribution`` evaluates
-    ``0.5*(1 + erf(z/sqrt(2)))`` through ``math.erf`` where C++ QuantLib uses
-    its own ``ErrorFunction`` polynomial — a documented, repo-wide
-    substitution — so the two can and do differ in that last bit. Propagating
-    it through the two products gives
+    ``eps``. The arguments ``d1`` and ``d2`` come out of a chain of roundings,
+    so the two sides can differ in that last bit. Propagating it through the
+    two products gives
 
         |dvalue| <= df * eps * (F + K)
 

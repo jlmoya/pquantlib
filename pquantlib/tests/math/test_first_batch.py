@@ -169,15 +169,7 @@ def test_factorial_negative_input_raises() -> None:
 def test_error_function_matches_cpp(cpp: dict[str, Any]) -> None:
     ef = ErrorFunction()
     for case in cpp["error_function"]:
-        # LOOSE tier: the C++ source uses a Sun-Microsystems polynomial fit
-        # whose accuracy is ~10^-14 across most of the input range, with
-        # known divergence beyond |x| > 4 where the residual approaches 0
-        # vs C++ returning ±1 exactly.
-        tolerance.loose(
-            ef(float(case["x"])),
-            float(case["erf"]),
-            reason="C++ uses a polynomial-fit erf; Python stdlib uses C99 erf; both agree to ~1e-14",
-        )
+        tolerance.tight(ef(float(case["x"])), float(case["erf"]))
 
 
 # --- beta ---------------------------------------------------------------
