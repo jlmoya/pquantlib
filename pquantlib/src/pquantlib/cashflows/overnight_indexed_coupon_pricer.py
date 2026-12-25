@@ -110,14 +110,7 @@ class OvernightIndexedCouponPricer(CouponPricer):
         )
 
         if isinstance(coupon, CappedFlooredOvernightIndexedCoupon):
-            underlying = coupon.underlying()
-            qassert.require(
-                isinstance(underlying, OvernightIndexedCoupon),
-                "OvernightIndexedCouponPricer: CappedFlooredOvernightIndexedCoupon "
-                "underlying coupon not defined",
-            )
-            assert isinstance(underlying, OvernightIndexedCoupon)
-            self._coupon = underlying
+            self._coupon = coupon.underlying()
             return
         qassert.require(
             isinstance(coupon, OvernightIndexedCoupon),
