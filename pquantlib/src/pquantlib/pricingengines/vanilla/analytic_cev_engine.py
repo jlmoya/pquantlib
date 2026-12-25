@@ -28,33 +28,22 @@ and then splits on ``delta < 2`` — equivalently on ``beta < 1``:
 Reference: D.R. Brecher, A.E. Lindsay, *Results on the CEV Process, Past
 and Present*.
 
-Numerics
---------
-C++ calls **Boost** here, not QuantLib's own distributions:
-``boost::math::non_central_chi_squared_distribution`` and
-``boost::math::gamma_p``. QuantLib's own
+C++ calls **Boost** here, not QuantLib's own distributions. QuantLib's
 ``NonCentralCumulativeChiSquareDistribution`` is a different algorithm with an
 *absolute* 1e-12 stopping rule and disagrees with Boost by orders of magnitude
-in the far tail, so this port must not reach for it. ``scipy.stats.ncx2.cdf``
-and ``scipy.special.gammainc`` are used instead, and the choice is
-cross-validated rather than assumed: over the 77 ``cev_calc_*`` points in
-``migration-harness/references/v143/pe/hybrid.json`` — which include five
-deliberately deep-tail evaluations — they reproduce Boost to 4.4e-15 relative
-and 2.2e-16 absolute.
+in the far tail, so this port must not reach for it.
 """
 
 from __future__ import annotations
 
 import math
-from typing import cast
-
-from scipy.special import gammainc  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math.distributions.boost_gamma import gamma_p
+from pquantlib.math.distributions.boost_non_central_chi_squared import BoostNonCentralChiSquared
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -63,12 +52,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 def _nc_chi2_cdf(df: float, ncp: float, x: float) -> float:
     """``boost::math::cdf(non_central_chi_squared(df, ncp), x)``."""
-    return float(cast("float", ncx2.cdf(x, df, ncp)))  # pyright: ignore[reportUnknownMemberType]
-
-
-def _gamma_p(a: float, x: float) -> float:
-    """``boost::math::gamma_p(a, x)`` — regularized lower incomplete gamma."""
-    return float(cast("float", gammainc(a, x)))
+    return BoostNonCentralChiSquared(df, ncp).cdf(x)
 
 
 class CEVCalculator:
@@ -142,7 +126,7 @@ class CEVCalculator:
                 ) - strike * _nc_chi2_cdf(2.0 - delta, k_tilde / t, x0 / t)
             # C++ parity: analyticcevengine.cpp:60 — the extra gamma_p factor
             # exists only on the beta > 1 CALL branch.
-            g = _gamma_p(0.5 * delta - 1.0, x0 / (2.0 * t))
+            g = gamma_p(0.5 * delta - 1.0, x0 / (2.0 * t))
             return f0 * (
                 g - _nc_chi2_cdf(delta - 2.0, k_tilde / t, x0 / t)
             ) - strike * _nc_chi2_cdf(delta, x0 / t, k_tilde / t)

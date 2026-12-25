@@ -19,11 +19,7 @@ optionally clamped to the ``[pMin, pMax]`` quantile window and rescaled.
 market inverse-CDF. The mapping ``g(t, x)`` Lagrange-interpolates the
 per-maturity collocation pairs, linearly interpolating across maturities.
 
-Delegations (docs/carve-outs.md Category 3): the non-central
-chi-squared quantile uses ``scipy.stats.ncx2.ppf`` (the C++ used
-``boost::math::quantile``); the CDF uses the ported
-``NonCentralCumulativeChiSquareDistribution``; the Gauss-quadrature
-eigenproblem uses ``GaussianQuadrature`` (scipy ``eigh_tridiagonal``).
+As in C++, the chi-squared CDF and quantile are Boost's.
 """
 
 from __future__ import annotations
@@ -33,7 +29,6 @@ import sys
 from typing import TYPE_CHECKING, final
 
 import numpy as np
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs]
 
 from pquantlib import qassert
 from pquantlib.experimental.math.gaussian_noncentral_chisquared_polynomial import (
@@ -41,8 +36,8 @@ from pquantlib.experimental.math.gaussian_noncentral_chisquared_polynomial impor
 )
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.distributions.non_central_chi_square_distribution import (
-    NonCentralCumulativeChiSquareDistribution,
+from pquantlib.math.distributions.boost_non_central_chi_squared import (
+    BoostNonCentralChiSquared,
 )
 from pquantlib.math.integrals.gaussian_quadrature import GaussianQuadrature
 from pquantlib.math.interpolations.lagrange_interpolation import LagrangeInterpolation
@@ -139,18 +134,15 @@ class SquareRootCLVModel(LazyObject):
             self._lagrange_order, GaussNonCentralChiSquaredPolynomial(df, ncp)
         ).x()
         x = np.sort(x)
+        dist = BoostNonCentralChiSquared(df, ncp)
 
         x_min = max(
             float(x[0]),
-            0.0
-            if self._p_min is None
-            else float(ncx2.ppf(self._p_min, df, ncp)),  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+            0.0 if self._p_min is None else dist.quantile(self._p_min),
         )
         x_max = min(
             float(x[-1]),
-            _QL_MAX_REAL
-            if self._p_max is None
-            else float(ncx2.ppf(self._p_max, df, ncp)),  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+            _QL_MAX_REAL if self._p_max is None else dist.quantile(self._p_max),
         )
 
         b = x_min - float(x[0])
@@ -161,10 +153,10 @@ class SquareRootCLVModel(LazyObject):
         # C++ parity: squarerootclvmodel.cpp:104-119.
         x = self.collocation_points_x(d)
         df, ncp = self._non_central_chi_squared_params(d)
-        dist = NonCentralCumulativeChiSquareDistribution(df, ncp)
+        dist = BoostNonCentralChiSquared(df, ncp)
         s = np.empty(x.shape[0], dtype=np.float64)
         for i in range(s.shape[0]):
-            q = dist(float(x[i]))
+            q = dist.cdf(float(x[i]))
             s[i] = self.inv_cdf(d, q)
         return s
 

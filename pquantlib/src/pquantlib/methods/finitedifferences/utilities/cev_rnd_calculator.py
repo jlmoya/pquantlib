@@ -13,12 +13,8 @@ reproduced literally.
 Reference: D.R. Brecher, A.E. Lindsay, *Results on the CEV Process, Past and
 Present*.
 
-**Delegation, cross-validated.** C++ uses Boost's
-``non_central_chi_squared_distribution`` and ``gamma_p``. Python delegates to
-``scipy.stats.ncx2`` / ``scipy.special.gammainc``, and every branch — pdf,
-cdf, ``massAtZero``, both ``invcdf`` regimes and the Sankaran-approximation
-warm start — is pinned against the C++ probe
-(``references/v143/methods/rnd.json``).
+C++ uses Boost's ``non_central_chi_squared_distribution`` and ``gamma_p``, and
+so does this port.
 """
 
 from __future__ import annotations
@@ -26,11 +22,12 @@ from __future__ import annotations
 import math
 from typing import final
 
-from scipy.special import gammainc  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-from scipy.stats import ncx2  # pyright: ignore[reportMissingTypeStubs]
-
 from pquantlib import qassert
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.distributions.boost_gamma import gamma_p
+from pquantlib.math.distributions.boost_non_central_chi_squared import (
+    BoostNonCentralChiSquared,
+)
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -39,6 +36,7 @@ from pquantlib.methods.finitedifferences.utilities.risk_neutral_density_calculat
     InvCDFHelper,
     RiskNeutralDensityCalculator,
 )
+from pquantlib.pricingengines._ieee_arithmetic import power
 
 _INV_CUM_NORMAL = InverseCumulativeNormal()
 
@@ -64,16 +62,14 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
 
     def _x(self, f: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::X``."""
-        return math.pow(f, 2.0 * (1.0 - self._beta)) / (
-            self._alpha * (1.0 - self._beta)
-        ) ** 2
+        # NaN for f < 0, where the solver may step; Boost then refuses it
+        denominator = self._alpha * (1.0 - self._beta)
+        return power(f, 2.0 * (1.0 - self._beta)) / (denominator * denominator)
 
     def _inv_x(self, x: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::invX``."""
-        return math.pow(
-            x * (self._alpha * (1.0 - self._beta)) ** 2,
-            1.0 / (2.0 * (1.0 - self._beta)),
-        )
+        scale = self._alpha * (1.0 - self._beta)
+        return power(x * (scale * scale), 1.0 / (2.0 * (1.0 - self._beta)))
 
     def _sankaran_approx(self, c: float, t: float, x: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::sankaranApprox``."""
@@ -98,24 +94,24 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
     def mass_at_zero(self, t: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::massAtZero``."""
         if self._delta < 2.0:
-            return 1.0 - float(gammainc(-0.5 * self._delta + 1.0, self._x0 / (2.0 * t)))
+            return 1.0 - gamma_p(-0.5 * self._delta + 1.0, self._x0 / (2.0 * t))
         return 0.0
 
     def pdf(self, f: float, t: float, /) -> float:
         """# C++ parity: ``CEVRNDCalculator::pdf``."""
         y = self._x(f)
         if self._delta < 2.0:
-            base = float(ncx2.pdf(self._x0 / t, 4.0 - self._delta, y / t))  # pyright: ignore[reportUnknownMemberType]
+            base = BoostNonCentralChiSquared(4.0 - self._delta, y / t).pdf(self._x0 / t)
             return base / t * 2.0 * (1.0 - self._beta) * y / f
-        base = float(ncx2.pdf(y / t, self._delta, self._x0 / t))  # pyright: ignore[reportUnknownMemberType]
+        base = BoostNonCentralChiSquared(self._delta, self._x0 / t).pdf(y / t)
         return base / t * 2.0 * (self._beta - 1.0) * y / f
 
     def cdf(self, f: float, t: float, /) -> float:
         """# C++ parity: ``CEVRNDCalculator::cdf``."""
         y = self._x(f)
         if self._delta < 2.0:
-            return 1.0 - float(ncx2.cdf(self._x0 / t, 2.0 - self._delta, y / t))  # pyright: ignore[reportUnknownMemberType]
-        return 1.0 - float(ncx2.cdf(y / t, self._delta, self._x0 / t))  # pyright: ignore[reportUnknownMemberType]
+            return 1.0 - BoostNonCentralChiSquared(2.0 - self._delta, y / t).cdf(self._x0 / t)
+        return 1.0 - BoostNonCentralChiSquared(self._delta, self._x0 / t).cdf(y / t)
 
     def invcdf(self, p: float, t: float, /) -> float:
         """# C++ parity: ``CEVRNDCalculator::invcdf``.
@@ -145,7 +141,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
                 return InvCDFHelper(self, guess, 1e-8, 100).inverse_cdf(p, t)
             except Exception:
                 return InvCDFHelper(self, self._f0, 1e-8, 100).inverse_cdf(p, t)
-        x = t * float(ncx2.ppf(1.0 - p, self._delta, self._x0 / t))  # pyright: ignore[reportUnknownMemberType]
+        x = t * BoostNonCentralChiSquared(self._delta, self._x0 / t).quantile(1.0 - p)
         return self._inv_x(x)
 
 
