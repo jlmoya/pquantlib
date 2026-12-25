@@ -28,6 +28,7 @@ from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -72,6 +73,8 @@ class SwapIndex(InterestRateIndex):
         self._ibor_index: IborIndex = ibor_index
         self._discount: YieldTermStructureProtocol | None = discounting_term_structure
         self._exogenous_discount: bool = discounting_term_structure is not None
+        observe(self, ibor_index)
+        observe(self, discounting_term_structure)
 
     # --- InterestRateIndex interface ------------------------------------------
 

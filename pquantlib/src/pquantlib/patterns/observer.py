@@ -36,3 +36,15 @@ class Observable:
         # Snapshot the set because update() may mutate observer registration.
         for obs in list(self._observers):
             obs.update()
+
+
+def observe(observer: Observer, subject: object) -> None:
+    """Register ``observer`` with ``subject``; ``None``, the port's empty handle, notifies nobody."""
+    if isinstance(subject, Observable):
+        subject.register_with(observer)
+
+
+def stop_observing(observer: Observer, subject: object) -> None:
+    """Undo :func:`observe`."""
+    if isinstance(subject, Observable):
+        subject.unregister_with(observer)

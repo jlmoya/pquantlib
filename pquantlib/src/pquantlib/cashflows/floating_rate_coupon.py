@@ -1,6 +1,6 @@
 """FloatingRateCoupon — coupon paying an index-based rate.
 
-# C++ parity: ql/cashflows/floatingratecoupon.hpp + .cpp (v1.42.1).
+# C++ parity: ql/cashflows/floatingratecoupon.hpp + .cpp (v1.43).
 
 The C++ class binds an InterestRateIndex pointer plus fixingDays /
 gearing / spread / isInArrears / fixingConvention; ``rate()`` delegates
@@ -17,8 +17,6 @@ Python port:
   adequate at L2-D scale).
 - ``adjusted_fixing``, ``convexity_adjustment`` are concrete here mirroring
   the inline definitions in ql/cashflows/floatingratecoupon.hpp:132-148.
-- The C++ ``Settings.evaluationDate()`` observer registration is
-  omitted (no global eval-date state in this port).
 """
 
 from __future__ import annotations
@@ -28,6 +26,8 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -85,6 +85,8 @@ class FloatingRateCoupon(Coupon):
         self._is_in_arrears: bool = is_in_arrears
         self._fixing_convention: BusinessDayConvention = fixing_convention
         self._pricer: FloatingRateCouponPricer | None = None
+        observe(self, index)
+        ObservableSettings().register_with(self)
 
     # --- inspectors ----------------------------------------------------
 
@@ -142,7 +144,10 @@ class FloatingRateCoupon(Coupon):
 
         C++ parity: ql/cashflows/floatingratecoupon.cpp:62-70.
         """
+        stop_observing(self, self._pricer)
         self._pricer = pricer
+        observe(self, pricer)
+        self.update()
 
     # --- Coupon interface ----------------------------------------------
 

@@ -33,6 +33,8 @@ from pquantlib import qassert
 from pquantlib.cashflows.capped_floored_coupon import CappedFlooredCoupon
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.replication import DigitalReplication, Replication
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.position import PositionType
 
 if TYPE_CHECKING:
@@ -80,6 +82,7 @@ class DigitalCoupon(FloatingRateCoupon):
             replication = DigitalReplication()
 
         self._underlying: FloatingRateCoupon = underlying
+        observe(self, underlying)
         self._is_call_atm_included: bool = is_call_atm_included
         self._is_put_atm_included: bool = is_put_atm_included
         self._naked_option: bool = naked_option
@@ -334,14 +337,13 @@ class DigitalCoupon(FloatingRateCoupon):
         If the index has already fixed (``fixingDate < today``), the
         deterministic payoff is used; otherwise the replicated option rate.
         """
-        from pquantlib.patterns.observable_settings import ObservableSettings  # noqa: PLC0415
-
         underlying_pricer = self._underlying.pricer()
         qassert.require(underlying_pricer is not None, "pricer not set")
         fixing_date = self._underlying.fixing_date()
-        today = ObservableSettings().evaluation_date_or_today()
+        settings = ObservableSettings()
+        today = settings.evaluation_date_or_today()
         underlying_rate = 0.0 if self._naked_option else self._underlying.rate()
-        if fixing_date < today:
+        if fixing_date < today or (fixing_date == today and settings.enforces_todays_historic_fixings):
             return underlying_rate + self._call_csi * self._call_payoff() + self._put_csi * self._put_payoff()
         if fixing_date == today:
             # might have been fixed — check the index history

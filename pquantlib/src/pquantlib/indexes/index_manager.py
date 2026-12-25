@@ -6,9 +6,9 @@ C++ uses Singleton<IndexManager> with a custom case-insensitive comparator.
 Python uses pquantlib.patterns.Singleton + name.lower() normalization for
 the same effect.
 
-The C++ per-index ``Observable`` notifier subsystem is **not ported** —
-it's marked deprecated in v1.42.1, and modern client code calls
-``Index.update()`` directly. Re-add if a downstream consumer needs it.
+Every index registers with the :meth:`IndexManager.notifier` of its name, so a new fixing reaches all indexes of
+that name. C++ looks the notifiers up by exact name and the fixings without regard to case; here both ignore case,
+since the indexes that share the fixings are the ones that have to hear of a new one.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from collections.abc import Callable, Iterable
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
+from pquantlib.patterns.observer import Observable
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.date import Date
 from pquantlib.time.time_series import TimeSeries
@@ -28,6 +29,7 @@ class IndexManager(Singleton):
     def __init__(self) -> None:
         super().__init__()
         self._data: dict[str, TimeSeries[float]] = {}
+        self._notifiers: dict[str, Observable] = {}
 
     @staticmethod
     def _norm(name: str) -> str:
@@ -42,13 +44,24 @@ class IndexManager(Singleton):
             self._data[key] = TimeSeries[float]()
         return self._data[key]
 
+    def notifier(self, name: str) -> Observable:
+        """Who is notified when the fixings of ``name`` change.
+
+        # C++ parity: ``IndexManager::notifier`` (indexmanager.cpp:44-51).
+        """
+        return self._notifiers.setdefault(self._norm(name), Observable())
+
     def set_history(self, name: str, history: TimeSeries[float]) -> None:
+        self.notifier(name).notify_observers()
         self._data[self._norm(name)] = history
 
     def clear_history(self, name: str) -> None:
+        self.notifier(name).notify_observers()
         self._data.pop(self._norm(name), None)
 
     def clear_histories(self) -> None:
+        for name in list(self._data):
+            self.notifier(name).notify_observers()
         self._data.clear()
 
     def histories(self) -> list[str]:
@@ -100,6 +113,7 @@ class IndexManager(Singleton):
                 history[d] = v
             elif not close(current, v):
                 duplicated = (d, v)
+        self.notifier(name).notify_observers()
         if invalid is not None:
             qassert.fail(
                 f"At least one invalid fixing provided: "

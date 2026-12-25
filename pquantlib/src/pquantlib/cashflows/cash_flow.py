@@ -48,6 +48,13 @@ class CashFlow(Event, ABC):
     def amount(self) -> float:
         """Returns the (undiscounted) amount paid at ``date()``."""
 
+    def update(self) -> None:
+        """Pass a change on to the observers.
+
+        # C++ parity: ``LazyObject::update``; nothing is cached here.
+        """
+        self.notify_observers()
+
     def ex_coupon_date(self) -> Date:
         """Date on which this cash flow trades ex-coupon. Default: null Date.
 

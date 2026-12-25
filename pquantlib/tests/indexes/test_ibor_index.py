@@ -10,6 +10,7 @@ from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -18,6 +19,12 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from tests.indexes._mock_curves import FlatForwardMock
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
 
 
 def _make_ibor_3m(

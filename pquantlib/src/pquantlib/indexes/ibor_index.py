@@ -19,6 +19,7 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -47,6 +48,7 @@ class IborIndex(InterestRateIndex):
         self._convention: BusinessDayConvention = convention
         self._end_of_month: bool = end_of_month
         self._term_structure: YieldTermStructureProtocol | None = forecast_term_structure
+        observe(self, forecast_term_structure)
 
     # --- InterestRateIndex interface ------------------------------------------
 

@@ -33,6 +33,7 @@ from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.proxy_ibor import ProxyIbor
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
@@ -63,6 +64,12 @@ def _d(day: int, month: Month, year: int) -> Date:
 
 
 _TODAY = _d(15, Month.January, 2024)
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = _TODAY
 
 
 def _curve(rate: float = 0.03) -> FlatForward:

@@ -76,25 +76,10 @@ def refs() -> dict[str, dict[str, float]]:
 
 @pytest.fixture(autouse=True)
 def _pinned_evaluation_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
-    """Pin the global evaluation date so no case is treated as expired.
-
-    ``SwapRateHelper.implied_quote`` prices a ``VanillaSwap``, and
-    ``Swap.is_expired()`` consults ``ObservableSettings().evaluation_date``
-    through ``CashFlow.has_occurred()`` (ql/instruments/swap.cpp:68-75). Without
-    this pin the module was silently wall-clock dependent: past 2028 every case
-    reports expired and ``implied_quote()`` collapses.
-
-    Each case carries its OWN ``evaluation_date`` argument (the probe sets
-    ``Settings::instance().evaluationDate()`` per case in
-    ``migration-harness/cpp/probes/cluster_l4b/probe.cpp``), and the port threads
-    that date explicitly through every date computation — the global is read
-    only by ``is_expired()``. Pinning it to the EARLIEST of the three case dates
-    therefore leaves every case live, exactly as it was in its own C++ run,
-    without perturbing any date arithmetic.
-    """
+    """The evaluation date of most cases; the others set their own before they are priced."""
     settings = ObservableSettings()
     previous = settings.evaluation_date
-    settings.evaluation_date = min(_EVAL, _EVAL_EOM, _EVAL_MAY)
+    settings.evaluation_date = _EVAL
     try:
         yield
     finally:
@@ -324,4 +309,10 @@ def test_implied_quote_matches_cpp(
     refs: dict[str, dict[str, float]], cases: dict[str, SwapRateHelper]
 ) -> None:
     for key, helper in cases.items():
+        if key.startswith("eom"):
+            ObservableSettings().evaluation_date = _EVAL_EOM
+        elif "target_holiday" in key:
+            ObservableSettings().evaluation_date = _EVAL_MAY
+        else:
+            ObservableSettings().evaluation_date = _EVAL
         tolerance.tight(helper.implied_quote(), refs[key]["implied_quote"], reason=key)

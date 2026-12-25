@@ -39,7 +39,7 @@ def _build_vanilla(notional: float, years: int, fixed_rate: float, curve_rate: f
     curve = flat_curve(curve_rate, ref)
     idx = Euribor(Period(6, TimeUnit.Months), curve)
     cal = TARGET()
-    start = cal.advance(ref, 2, TimeUnit.Days)
+    start = cal.advance(cal.adjust(ref), 2, TimeUnit.Days)
     end = start + Period(years, TimeUnit.Years)
     fixed = Schedule.from_rule(
         start,
@@ -86,7 +86,7 @@ def price_ois(notional: float, years: int, fixed_rate: float, curve_rate: float)
     pin_evaluation_date(ref)
     curve = flat_curve(curve_rate, ref)
     cal = TARGET()
-    start = cal.advance(ref, 2, TimeUnit.Days)
+    start = cal.advance(cal.adjust(ref), 2, TimeUnit.Days)
     end = start + Period(years, TimeUnit.Years)
     sched = Schedule.from_rule(
         start,

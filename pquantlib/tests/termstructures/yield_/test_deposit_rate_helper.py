@@ -9,6 +9,7 @@ import pytest
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.testing import reference_reader
@@ -20,6 +21,12 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from tests.indexes._mock_curves import FlatForwardMock
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
 
 
 @pytest.fixture(scope="module")

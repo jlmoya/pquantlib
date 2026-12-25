@@ -26,6 +26,7 @@ from pquantlib import qassert
 from pquantlib.currencies.america import USDCurrency
 from pquantlib.daycounters.actual_actual import ActualActual, Convention
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.compounding import Compounding
@@ -73,6 +74,7 @@ class BMAIndex(InterestRateIndex):
             ActualActual(Convention.ISDA),
         )
         self._term_structure: YieldTermStructure | None = term_structure
+        observe(self, term_structure)
 
     # --- Index interface -----------------------------------------------
 

@@ -32,6 +32,8 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
@@ -202,40 +204,40 @@ class IborCoupon(FloatingRateCoupon):
 
     # --- fixing -----------------------------------------------------------
 
+    def has_fixed(self) -> bool:
+        """Whether the fixing of this coupon is a stored one and not a forecast.
+
+        # C++ parity: ``IborCoupon::hasFixed`` (iborcoupon.cpp:93-108).
+        """
+        settings = ObservableSettings()
+        today = settings.evaluation_date_or_today()
+        if self._fixing_date_cached != today:
+            return self._fixing_date_cached < today
+        if settings.enforces_todays_historic_fixings:
+            return True
+        idx = self._index
+        return isinstance(idx, IborIndex) and idx.has_historical_fixing(self._fixing_date_cached)
+
     def index_fixing(self) -> float:
-        """Recorded fixing if this coupon has fixed, otherwise the forecast.
+        """The stored fixing if this coupon has fixed, otherwise the forecast.
 
-        C++ parity: ``IborCoupon::indexFixing`` (iborcoupon.cpp:110-128) —
-        a recorded fixing wins; otherwise the rate is forecast over
-        ``(fixing_value_date, fixing_end_date)`` using the par/indexed span
-        rather than the index's canonical period.
+        The forecast spans ``fixing_value_date`` to ``fixing_end_date``: with par coupons that is not the period the
+        index itself would use.
 
-        Divergence, deliberate: C++ decides "has fixed" by comparing the
-        fixing date against ``Settings::evaluationDate()`` and only then
-        consults the history. This port has no mandatory global evaluation
-        date — curves carry their own reference date — so, exactly as
-        ``InterestRateIndex.fixing`` already does, the presence of a recorded
-        fixing IS the test. The two differ only when the history holds a
-        fixing for a date the global "today" considers future.
-
-        The index slot is typed as ``IborIndexProtocol``, which guarantees
-        only ``fixing(date)`` — not a fixing history and not a forecast
-        curve. Both C++ branches are therefore probed for, and an index
-        offering neither falls back to its own ``fixing``, which is the only
-        thing the protocol promises.
+        # C++ parity: ``IborCoupon::indexFixing`` (iborcoupon.cpp:110-128).
         """
         idx = self.ibor_index()
         fixing_date = self._fixing_date_cached
-
-        has_history = getattr(idx, "has_historical_fixing", None)
-        past_fixing = getattr(idx, "past_fixing", None)
-        if has_history is not None and past_fixing is not None and has_history(fixing_date):
-            return float(past_fixing(fixing_date))
-
-        get_ts = getattr(idx, "forecast_term_structure", None)
-        ts = get_ts() if get_ts is not None else None
-        if ts is None:
+        if not isinstance(idx, IborIndex):
+            # an index that only promises what the protocol does
             return idx.fixing(fixing_date)
+
+        self._uses_indexed_coupons()  # as in C++, there is no fixing without a pricer
+        if self.has_fixed():
+            qassert.require(
+                idx.has_historical_fixing(fixing_date), f"Missing {idx.name()} fixing for {fixing_date}"
+            )
+            return idx.past_fixing(fixing_date)
 
         value_date = self.fixing_value_date()
         end_date = self.fixing_end_date()
@@ -247,7 +249,11 @@ class IborCoupon(FloatingRateCoupon):
             f"{idx.day_counter().name()} daycounter",
         )
         # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.
-        return (ts.discount(value_date) / ts.discount(end_date) - 1.0) / spanning_time
+        curve = idx.forecast_term_structure()
+        qassert.require(curve is not None, f"null term structure set to this instance of {idx.name()}")
+        assert curve is not None
+        return (curve.discount(value_date) / curve.discount(end_date) - 1.0) / spanning_time
+
 
 class IborLeg:
     """Chained builder for a sequence of capped/floored Ibor coupons.

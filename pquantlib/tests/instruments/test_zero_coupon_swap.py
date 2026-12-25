@@ -20,6 +20,7 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.zero_coupon_swap import ZeroCouponSwap
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -34,6 +35,12 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 _REF_PATH = Path(__file__).resolve().parents[3] / "migration-harness/references/cluster/l3c.json"
+
+
+@pytest.fixture(autouse=True)
+def _evaluation_date() -> None:  # pyright: ignore[reportUnusedFunction]
+    """The evaluation date of the C++ probe."""
+    ObservableSettings().evaluation_date = Date.from_ymd(17, Month.January, 2024)
 
 
 @pytest.fixture(scope="module")
