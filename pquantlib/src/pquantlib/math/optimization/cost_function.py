@@ -49,9 +49,13 @@ class CostFunction(ABC):
         """Return ``sqrt(mean(values(x)^2))``.
 
         # C++ parity: costfunction.hpp:38-43 — default ``value`` impl.
+
+        C++ adds the squares one after the other with ``std::accumulate``;
+        ``np.sum`` adds them in blocks and can differ in the last digit.
         """
         v = self.values(x)
-        return float(np.sqrt(np.sum(v * v) / v.size))
+        total = np.add.accumulate(v * v)[-1] if v.size > 0 else np.float64(0.0)
+        return float(np.sqrt(total / v.size))
 
     def gradient(self, grad: npt.NDArray[np.float64], x: npt.NDArray[np.float64]) -> None:
         """Central-difference gradient of ``value`` at ``x``, into ``grad``.

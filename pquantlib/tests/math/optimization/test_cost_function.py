@@ -16,6 +16,11 @@ from pquantlib.math.optimization.cost_function import (
 )
 from pquantlib.testing import reference_reader, tolerance
 from tests.math.optimization._cpp_cost_functions import RosenbrockResiduals, simple_values
+from tests.math.optimization._lm_cost_functions import Residuals
+
+_SOLUTIONS: list[dict[str, Any]] = [
+    case for case in reference_reader.load("v143/math/levenbergmarquardt")["minimize"] if "x" in case
+]
 
 
 class _Quadratic(CostFunction):
@@ -45,6 +50,13 @@ def test_default_value_is_rms_of_residuals() -> None:
     x = np.array([3.0, 4.0], dtype=np.float64)
     # values = [3, 4]; mean(sq) = (9 + 16) / 2 = 12.5; sqrt = 3.5355...
     assert math.isclose(cf.value(x), math.sqrt(12.5), rel_tol=1e-15)
+
+
+@pytest.mark.parametrize("case", _SOLUTIONS, ids=lambda c: c["name"])
+def test_default_value_matches_cpp(case: dict[str, Any]) -> None:
+    """The squares are added one after the other, so the last digit agrees too."""
+    f = Residuals(case["function"], False)
+    tolerance.exact(f.value(np.array(case["x"], dtype=np.float64)), float(case["value"]))
 
 
 def test_override_value_takes_precedence() -> None:

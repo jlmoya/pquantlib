@@ -6,7 +6,7 @@ References:
   v143_math_levenbergmarquardt): forward differences, the cost function's own
   Jacobian by central differences and an analytic one, with and without
   constraints, plus every error message. Its cost functions are correctly
-  rounded, so solutions and evaluation counts are compared bit by bit.
+  rounded, so solutions, values and evaluation counts are compared bit by bit.
 - ``v143/math/optimization``, block D (probe v143_math_optimization): the
   exponential fit, including its iterates one by one.
 """
@@ -60,7 +60,7 @@ def test_minimize(case: dict[str, Any]) -> None:
     else:
         assert int(lm.minimize(problem, end_criteria)) == case["type"]
         assert problem.current_value.tolist() == case["x"]
-        tolerance.tight(problem.function_value, float(case["value"]))
+        assert problem.function_value == case["value"]
     assert problem.function_evaluation == case["evaluations"]
     assert (f.value_calls, f.jacobian_calls) == (case["value_calls"], case["jacobian_calls"])
 
