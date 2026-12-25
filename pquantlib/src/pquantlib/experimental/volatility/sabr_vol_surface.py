@@ -221,7 +221,7 @@ class SabrVolSurface(InterestRateVolSurface):
 
         vol_spreads = self.volatility_spreads_at_date(d)
         forward = self._index.fixing(d, True)
-        atm_vol = self._atm_curve.atm_vol_at_date(d, True)
+        atm_vol = self._atm_curve.atm_vol_at_date(d)
 
         # guesses = [alpha, beta, nu, rho] (C++ positional order).
         guesses = self._sabr_guesses_at_date(d)
@@ -241,7 +241,6 @@ class SabrVolSurface(InterestRateVolSurface):
             nu_is_fixed=self._is_nu_fixed,
             rho_is_fixed=self._is_rho_fixed,
             vega_weighted=self._vega_weighted,
-            day_counter=self.day_counter(),
         )
 
 

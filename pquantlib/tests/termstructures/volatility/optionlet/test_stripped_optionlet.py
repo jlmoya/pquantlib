@@ -8,6 +8,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.volatility.optionlet.stripped_optionlet import (
     StrippedOptionlet,
@@ -21,9 +22,11 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 _REF = reference_reader.load("v143/ts/strippedoptionlet")
+_INDEX = Euribor(Period(6, TimeUnit.Months))
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +53,7 @@ def _new_container() -> StrippedOptionlet:
         settlement_days=2,
         calendar=TARGET(),
         business_day_convention=BusinessDayConvention.ModifiedFollowing,
-        ibor_index=object(),  # sentinel; not used by the container
+        ibor_index=_INDEX,
         optionlet_dates=dates,
         strikes=[0.02, 0.04, 0.06],
         optionlet_volatilities=vols,
@@ -73,7 +76,7 @@ def test_container_mismatched_row_raises() -> None:
             settlement_days=2,
             calendar=TARGET(),
             business_day_convention=BusinessDayConvention.ModifiedFollowing,
-            ibor_index=object(),
+            ibor_index=_INDEX,
             optionlet_dates=[TARGET().advance(ref, 1, TimeUnit.Years)],
             strikes=[0.02, 0.04],
             optionlet_volatilities=[[0.20]],  # row too short
@@ -145,7 +148,7 @@ def _probe_container(settlement_days: int, dates: Sequence[Date]) -> StrippedOpt
         settlement_days=settlement_days,
         calendar=TARGET(),
         business_day_convention=BusinessDayConvention.ModifiedFollowing,
-        ibor_index=object(),
+        ibor_index=_INDEX,
         optionlet_dates=dates,
         strikes=[0.02, 0.04, 0.06],
         optionlet_volatilities=[

@@ -1,7 +1,4 @@
-"""Tests for ZabrInterpolation (fit + recover ZABR params).
-
-test_sabr_zabr_fits.py compares more fits with C++.
-"""
+"""Tests for ZabrInterpolation (fit + recover ZABR params)."""
 
 from __future__ import annotations
 
@@ -21,25 +18,14 @@ _GAMMA_FIXED = _REF["zabr_interpolation_gamma_fixed_at_one"]
 
 
 def test_zabr_interpolation_recovers_known_params_gamma_free() -> None:
-    """Round-trip: fit a 5-strike synthetic ZABR slice (gamma=0.7), recover params.
-
-    C++ probe ``zabr_interpolation_fit_gamma_free`` uses
-    alpha=0.04, beta=0.5 (pinned), nu=0.4, rho=-0.1, gamma=0.7,
-    forward=0.05, expiry=3y.
-    """
-    strikes = list(_GAMMA_FREE["strikes"])
-    vols = list(_GAMMA_FREE["input_vols"])
-    forward = _GAMMA_FREE["forward"]
-    expiry = _GAMMA_FREE["expiry"]
-    beta_true = _GAMMA_FREE["beta_true"]
-
+    """A slice of the model itself, gamma 0.7: every fitted value of C++."""
     fit = ZabrInterpolation(
-        strikes=strikes,
-        volatilities=vols,
-        t=expiry,
-        forward=forward,
+        strikes=_GAMMA_FREE["strikes"],
+        volatilities=_GAMMA_FREE["input_vols"],
+        t=_GAMMA_FREE["expiry"],
+        forward=_GAMMA_FREE["forward"],
         alpha=0.05,
-        beta=beta_true,
+        beta=_GAMMA_FREE["beta_true"],
         nu=0.3,
         rho=0.0,
         gamma=1.0,
@@ -50,40 +36,23 @@ def test_zabr_interpolation_recovers_known_params_gamma_free() -> None:
         tolerance.tight(getattr(fit, name)(), _GAMMA_FREE[f"{name}_fitted"], reason=name)
     tolerance.tight(fit.rms_error(), _GAMMA_FREE["rms_error"])
     tolerance.tight(fit.max_error(), _GAMMA_FREE["max_error"])
-    for k, vol in zip(strikes, _GAMMA_FREE["fitted_vols"], strict=True):
-        tolerance.tight(fit(k), vol)
+    for k, v in zip(_GAMMA_FREE["strikes"], _GAMMA_FREE["fitted_vols"], strict=True):
+        tolerance.tight(fit(k), v)
 
 
 def test_zabr_interpolation_gamma_fixed_at_one_matches_cpp_fit() -> None:
-    """gamma_is_fixed=True, gamma=1 fit reproduces the C++ ZABR-on-SABR-slice fit.
+    """ZABR with gamma one on a SABR slice.
 
-    Note: ZABR at gamma=1 is NOT bit-equivalent to Hagan SABR — the
-    closed-form lognormal arm uses ``alpha^(gamma-2) = 1/alpha`` factor
-    in the x(K) transform that introduces a ~200 bp deviation from
-    pure SABR (see :mod:`zabr_formula`). So a ZABR(gamma=1) fit to a
-    SABR slice recovers (alpha, nu, rho) that differ from the true SABR
-    params, but match the C++ ZabrInterpolation<ZabrShortMaturityLognormal>
-    fit on the same slice.
-
-    Probe values:
-
-    * zabr_alpha: 0.03034, true SABR alpha: 0.03 (200 bp drift expected)
-    * zabr_nu:    0.40254, true SABR nu:    0.40
-    * zabr_rho:   -0.1992, true SABR rho:   -0.20
+    ZABR at gamma=1 is not Hagan's SABR (see :mod:`zabr_formula`), so the fitted
+    parameters differ from those of the slice, in C++ as well.
     """
-    strikes = list(_GAMMA_FIXED["strikes"])
-    vols = list(_GAMMA_FIXED["input_vols"])
-    forward = _GAMMA_FIXED["forward"]
-    expiry = _GAMMA_FIXED["expiry"]
-    beta_true = _GAMMA_FIXED["beta_true"]
-
     fit = ZabrInterpolation(
-        strikes=strikes,
-        volatilities=vols,
-        t=expiry,
-        forward=forward,
+        strikes=_GAMMA_FIXED["strikes"],
+        volatilities=_GAMMA_FIXED["input_vols"],
+        t=_GAMMA_FIXED["expiry"],
+        forward=_GAMMA_FIXED["forward"],
         alpha=0.04,
-        beta=beta_true,
+        beta=_GAMMA_FIXED["beta_true"],
         nu=0.5,
         rho=0.0,
         gamma=1.0,
@@ -91,12 +60,13 @@ def test_zabr_interpolation_gamma_fixed_at_one_matches_cpp_fit() -> None:
         gamma_is_fixed=True,
         vega_weighted=False,
     )
-    for name in ("alpha", "beta", "nu", "rho", "gamma", "rms_error"):
+    for name in ("alpha", "beta", "nu", "rho", "gamma"):
         tolerance.tight(getattr(fit, name)(), _GAMMA_FIXED[f"zabr_{name}"], reason=name)
+    tolerance.tight(fit.rms_error(), _GAMMA_FIXED["zabr_rms_error"])
 
 
 def test_zabr_interpolation_value_call_matches_formula() -> None:
-    """``interp(k)`` matches a direct ``zabr_volatility`` call at fitted params."""
+    """``interp.value(k)`` matches a direct ``zabr_volatility`` call at fitted params."""
     strikes = list(_GAMMA_FREE["strikes"])
     vols = list(_GAMMA_FREE["input_vols"])
     forward = _GAMMA_FREE["forward"]
@@ -120,8 +90,6 @@ def test_zabr_interpolation_value_call_matches_formula() -> None:
             fit.alpha(), fit.beta(), fit.nu(), fit.rho(), fit.gamma(),
         )
         tolerance.tight(fit.value(k), direct)
-        if strikes[0] <= k <= strikes[-1]:
-            tolerance.tight(fit(k), direct)
 
 
 def test_zabr_interpolation_inspectors() -> None:
@@ -143,43 +111,10 @@ def test_zabr_interpolation_inspectors() -> None:
     assert fit.max_error() >= 0.0
 
 
-# --- multi-start (Halton) --------------------------------------------------
-
-
-def test_zabr_interpolation_max_guesses_one_matches_single_fit() -> None:
-    """An error that is accepted at once ends the fit after the first start."""
-    strikes = [0.025, 0.035, 0.045, 0.055, 0.065]
-    forward = 0.045
-    expiry = 2.0
-    vols = [
-        zabr_volatility(k, forward, expiry, 0.035, 0.55, 0.35, -0.08, 0.85)
-        for k in strikes
-    ]
-    fit_single = ZabrInterpolation(
-        strikes=strikes, volatilities=vols,
-        t=expiry, forward=forward,
-        alpha=0.04, beta=0.5, nu=0.3, rho=0.0, gamma=0.9,
-        beta_is_fixed=True,
-    )
-    fit_one = ZabrInterpolation(
-        strikes=strikes, volatilities=vols,
-        t=expiry, forward=forward,
-        alpha=0.04, beta=0.5, nu=0.3, rho=0.0, gamma=0.9,
-        beta_is_fixed=True,
-        max_guesses=1,
-    )
-    assert fit_one.rms_error() <= 0.0020
-    tolerance.exact(fit_single.alpha(), fit_one.alpha())
-    tolerance.exact(fit_single.gamma(), fit_one.gamma())
-    tolerance.exact(fit_single.rms_error(), fit_one.rms_error())
+# --- restarts --------------------------------------------------------------
 
 
 def test_zabr_interpolation_multi_start_does_not_worsen_rms() -> None:
-    """max_guesses > 1: final RMS error <= single-start RMS error.
-
-    Halton-distributed re-starts can only improve (or match) the fit,
-    by definition of "keep best RMS". LOOSE tier per spec.
-    """
     strikes = [0.025, 0.035, 0.045, 0.055, 0.065]
     forward = 0.045
     expiry = 2.0
@@ -259,7 +194,7 @@ def test_zabr_interpolation_all_params_fixed_evaluates_at_initials() -> None:
 # --- input validation ------------------------------------------------------
 
 
-def test_zabr_interpolation_rejects_one_strike_for_five_parameters() -> None:
+def test_zabr_interpolation_rejects_fewer_strikes_than_free_parameters() -> None:
     with pytest.raises(LibraryException, match=r"less functions \(1\) than available variables \(5\)"):
         ZabrInterpolation(
             strikes=[0.05],

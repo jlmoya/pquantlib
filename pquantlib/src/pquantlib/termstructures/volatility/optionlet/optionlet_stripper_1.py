@@ -13,14 +13,6 @@ whole ``StrippedOptionletBase`` read interface — lives in
 :class:`~pquantlib.termstructures.volatility.optionlet.optionlet_stripper.OptionletStripper`,
 exactly as in C++. This module contributes only the constructor's extra
 matrices and ``_perform_calculations``.
-
-PQuantLib divergences (pre-existing; see the module-level notes in
-``optionlet_stripper.py`` and the ``align()`` list in the wave report):
-
-- ``bachelier_black_formula_implied_vol`` returns 0 where C++'s
-  ``bachelierBlackFormulaImpliedVol`` recovers the input vol for the
-  shortest Normal optionlet at the far strike — see the probe key
-  ``euribor3m_normal.optionlet_volatilities[0][2]``.
 """
 
 from __future__ import annotations
@@ -51,6 +43,7 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import long_date
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -242,11 +235,19 @@ class OptionletStripper1(OptionletStripper):
                         self._optionlet_std_devs[i][j] = (
                             math.sqrt(self._optionlet_times[i]) * sigma
                         )
-                except Exception:
-                    if self._dont_throw:
-                        self._optionlet_std_devs[i][j] = 0.0
-                    else:
-                        raise
+                except Exception as e:
+                    if not self._dont_throw:
+                        qassert.fail(
+                            "could not bootstrap optionlet:"
+                            f"\n type:    {option_type.name}"
+                            f"\n strike:  {strikes[j] * 100.0:.6f} %"
+                            f"\n atm:     {self._atm_optionlet_rate[i] * 100.0:.6f} %"
+                            f"\n price:   {self._optionlet_prices[i][j]:g}"
+                            f"\n annuity: {optionlet_annuity:g}"
+                            f"\n expiry:  {long_date(self._optionlet_dates[i])}"
+                            f"\n error:   {e}"
+                        )
+                    self._optionlet_std_devs[i][j] = 0.0
                 self._optionlet_volatilities[i][j] = self._optionlet_std_devs[i][j] / (
                     math.sqrt(self._optionlet_times[i])
                     if self._optionlet_times[i] > 0
@@ -263,20 +264,20 @@ class OptionletStripper1(OptionletStripper):
         # (optionletstripper1.cpp:199-203) — calculate() only when the strike
         # floats, because a pinned strike is already final.
         if self._floating_switch_strike:
-            self._ensure_calculated()
+            self.calculate()
         return self._switch_strike
 
     def cap_floor_prices(self) -> list[list[float]]:
         """# C++ parity: ``OptionletStripper1::capFloorPrices`` (…1.cpp:184-187)."""
-        self._ensure_calculated()
+        self.calculate()
         return [list(row) for row in self._cap_floor_prices]
 
     def cap_floor_volatilities(self) -> list[list[float]]:
         """# C++ parity: ``OptionletStripper1::capFloorVolatilities`` (…1.cpp:189-192)."""
-        self._ensure_calculated()
+        self.calculate()
         return [list(row) for row in self._cap_floor_vols]
 
     def optionlet_prices(self) -> list[list[float]]:
         """# C++ parity: ``OptionletStripper1::optionletPrices`` (…1.cpp:194-197)."""
-        self._ensure_calculated()
+        self.calculate()
         return [list(row) for row in self._optionlet_prices]

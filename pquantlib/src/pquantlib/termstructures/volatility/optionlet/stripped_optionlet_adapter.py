@@ -1,26 +1,32 @@
-"""StrippedOptionletAdapter — wraps a StrippedOptionletBase as a vol surface.
+"""StrippedOptionletAdapter — stripped optionlets as a volatility structure.
 
 # C++ parity: ql/termstructures/volatility/optionlet/strippedoptionletadapter.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
 
-Builds per-fixing-time linear strike interpolants, then linearly
-interpolates over fixing times to produce ``volatility(t, strike)``.
-The C++ class also exposes smile sections — those require cubic
-interpolation across strikes which lands in the cubic-spline
-carve-out; PQuantLib defers them.
-
-Inputs:
-    A non-empty ``StrippedOptionletBase``. The adapter forwards
-    settlement_days / calendar / convention / day counter /
-    volatility_type / displacement from the base.
+Volatilities are linear in the strike for each fixing date, and then linear in
+the fixing time. Smile sections put a cubic spline through the volatilities at
+the strikes of the first date.
 """
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
-from pquantlib import qassert
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.cubic_interpolation import (
+    BoundaryCondition,
+    CubicInterpolation,
+    DerivativeApprox,
+)
 from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.termstructures.volatility.interpolated_smile_section import (
+    InterpolatedSmileSection,
+)
+from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import OptionletStripper
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
@@ -31,43 +37,56 @@ from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
 
 
-class StrippedOptionletAdapter(OptionletVolatilityStructure):
-    """Adapter from a ``StrippedOptionletBase`` to a vol surface."""
+def _spline(strikes: Array, vols: Array) -> CubicInterpolation:
+    end = BoundaryCondition.Lagrange if len(strikes) >= 4 else BoundaryCondition.SecondDerivative
+    return CubicInterpolation(strikes, vols, DerivativeApprox.Spline, False, end, 0.0, end, 0.0)
+
+
+class StrippedOptionletAdapter(OptionletVolatilityStructure, LazyObject):
+    """Adapter from a ``StrippedOptionletBase`` to a volatility structure."""
 
     def __init__(self, stripped: StrippedOptionletBase) -> None:
-        super().__init__(
+        LazyObject.__init__(self)
+        OptionletVolatilityStructure.__init__(
+            self,
             business_day_convention=stripped.business_day_convention(),
             calendar=stripped.calendar(),
             day_counter=stripped.day_counter(),
             settlement_days=stripped.settlement_days(),
         )
         self._stripped: StrippedOptionletBase = stripped
-        self._n: int = stripped.optionlet_maturities()
-        qassert.require(self._n > 0, "no optionlet maturities")
-
-        # Build per-time linear-in-strike interpolants.
         self._strike_interps: list[LinearInterpolation] = []
-        for i in range(self._n):
-            strikes = np.asarray(stripped.optionlet_strikes(i), dtype=np.float64)
-            vols = np.asarray(stripped.optionlet_volatilities(i), dtype=np.float64)
-            qassert.require(
-                len(strikes) >= 2,
-                f"need >=2 strikes for the strike-axis interpolation; "
-                f"got {len(strikes)} at row {i}",
+        stripped.register_with(self)
+
+    # --- LazyObject ------------------------------------------------------
+
+    def _perform_calculations(self) -> None:
+        self._strike_interps = [
+            LinearInterpolation(
+                np.asarray(self._stripped.optionlet_strikes(i), dtype=np.float64),
+                np.asarray(self._stripped.optionlet_volatilities(i), dtype=np.float64),
             )
-            self._strike_interps.append(LinearInterpolation(strikes, vols))
+            for i in range(self._stripped.optionlet_maturities())
+        ]
+
+    def update(self) -> None:
+        OptionletVolatilityStructure.update(self)
+        LazyObject.update(self)
+
+    def deep_update(self) -> None:
+        self._stripped.update()
+        self.update()
 
     # --- TermStructure interface -----------------------------------------
 
     def max_date(self) -> Date:
-        # C++ parity: returns the last optionlet fixing date.
         return self._stripped.optionlet_fixing_dates()[-1]
 
     def min_strike(self) -> float:
-        return float(self._stripped.optionlet_strikes(0)[0])
+        return self._stripped.optionlet_strikes(0)[0]
 
     def max_strike(self) -> float:
-        return float(self._stripped.optionlet_strikes(0)[-1])
+        return self._stripped.optionlet_strikes(0)[-1]
 
     def volatility_type(self) -> VolatilityType:
         return self._stripped.volatility_type()
@@ -75,22 +94,30 @@ class StrippedOptionletAdapter(OptionletVolatilityStructure):
     def displacement(self) -> float:
         return self._stripped.displacement()
 
-    # --- subclass hook ---------------------------------------------------
+    def optionlet_stripper(self) -> OptionletStripper | None:
+        """The stripper behind the optionlets, or None if they were given."""
+        return self._stripped if isinstance(self._stripped, OptionletStripper) else None
+
+    # --- subclass hooks --------------------------------------------------
+
+    def _smile_section_impl(self, option_date: Date | float) -> InterpolatedSmileSection:
+        t = self.time_from_reference(option_date) if isinstance(option_date, Date) else option_date
+        strikes = self._stripped.optionlet_strikes(0)
+        return InterpolatedSmileSection(
+            exercise_time=t,
+            strikes=strikes,
+            std_devs=[self._volatility_impl(t, k) * math.sqrt(t) for k in strikes],
+            atm_level=None,
+            interpolator=_spline,
+            day_counter=Actual365Fixed(),
+            volatility_type=self.volatility_type(),
+            shift=self.displacement(),
+        )
 
     def _volatility_impl(self, t: float, strike: float) -> float:
-        # # C++ parity: StrippedOptionletAdapter::volatilityImpl:
-        # for each optionlet date i, evaluate the strike interp at
-        # ``strike``; then linearly interpolate the resulting vector
-        # over the optionlet fixing times at ``t``.
-        vol_at_strike = np.asarray(
-            [
-                self._strike_interps[i](strike, allow_extrapolation=True)
-                for i in range(self._n)
-            ],
-            dtype=np.float64,
+        self.calculate()
+        vols = np.asarray(
+            [f(strike, allow_extrapolation=True) for f in self._strike_interps], dtype=np.float64
         )
         times = np.asarray(self._stripped.optionlet_fixing_times(), dtype=np.float64)
-        # Need >=2 fixing times for the time interp.
-        if len(times) < 2:
-            return float(vol_at_strike[0])
-        return LinearInterpolation(times, vol_at_strike)(t, allow_extrapolation=True)
+        return LinearInterpolation(times, vols)(t, allow_extrapolation=True)

@@ -17,9 +17,6 @@ Public API preserved for back-compat:
   ``tuple[float, float, float, float]`` (4-tuple).
 * :meth:`fitted_forward` / :meth:`recalibrate` / :meth:`smile_section_impl`
   — inherited unchanged.
-
-Documented divergences vs C++ are identical to those carried by
-:class:`XabrSwaptionVolatilityCube`.
 """
 
 from __future__ import annotations
@@ -27,6 +24,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.math.optimization.end_criteria import EndCriteria
+from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import (
     AtmSwapIndexProtocol,
@@ -57,8 +56,10 @@ class SabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             initial guess.
         is_parameter_fixed: 4-element ``(alpha_fixed, beta_fixed,
             nu_fixed, rho_fixed)`` mask shared across grid cells.
-        backward_flat / cutoff_strike: C++ ``backwardFlat`` /
-            ``cutoffStrike``; see :class:`XabrSwaptionVolatilityCube`.
+        is_atm_calibrated / end_criteria / max_error_tolerance /
+            optimization_method / error_accept / use_max_error /
+            max_guesses / backward_flat / cutoff_strike: see
+            :class:`XabrSwaptionVolatilityCube`.
     """
 
     def __init__(
@@ -78,6 +79,13 @@ class SabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
         is_parameter_fixed: tuple[bool, bool, bool, bool] = (
             False, False, False, False,
         ),
+        is_atm_calibrated: bool = False,
+        end_criteria: EndCriteria | None = None,
+        max_error_tolerance: float | None = None,
+        optimization_method: OptimizationMethod | None = None,
+        error_accept: float | None = None,
+        use_max_error: bool = False,
+        max_guesses: int = 50,
         backward_flat: bool = False,
         cutoff_strike: float = 0.0001,
     ) -> None:
@@ -93,6 +101,13 @@ class SabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             vega_weighted_smile_fit=vega_weighted_smile_fit,
             initial_guess=sabr_initial_guess,
             is_parameter_fixed=is_parameter_fixed,
+            is_atm_calibrated=is_atm_calibrated,
+            end_criteria=end_criteria,
+            max_error_tolerance=max_error_tolerance,
+            optimization_method=optimization_method,
+            error_accept=error_accept,
+            use_max_error=use_max_error,
+            max_guesses=max_guesses,
             backward_flat=backward_flat,
             cutoff_strike=cutoff_strike,
         )

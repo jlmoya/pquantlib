@@ -7,11 +7,6 @@ Defines the interface for a vector of caplet vols indexed by
 (fixing_date, strike). Subclasses implement either the static
 container (``StrippedOptionlet``) or a stripper that derives the
 matrix from cap term vols (``OptionletStripper``).
-
-C++ inherits from ``LazyObject``; PQuantLib's port skips the lazy
-caching here (subclasses can opt in via their own ``calculate`` if
-they need it). The minimal interface that downstream consumers
-(``StrippedOptionletAdapter``) require is faithfully ported.
 """
 
 from __future__ import annotations
@@ -19,13 +14,14 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
 
-class StrippedOptionletBase(ABC):
+class StrippedOptionletBase(LazyObject, ABC):
     """Abstract base interface for stripped optionlets."""
 
     @abstractmethod

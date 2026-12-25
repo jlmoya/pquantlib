@@ -1,0 +1,8404 @@
+{
+ "cases": [
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.03,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.03,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.06,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.06,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.06,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.579259709439103,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.579259709439103,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.579259709439103,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5095736956460306,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5095736956460306,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5095736956460306,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 100.03,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 100.03,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.03,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999970381,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999985395,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.006209665325776159,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.006209665325776159,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4867043861829079,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4867043861829079,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.01536735518693122,
+   "bachelier": 0.4867043861829079,
+   "call": true,
+   "cash": 0.0069373602916126265,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49840423513376836,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49840423513376836,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.8346590104964249,
+   "bachelier": 0.49840423513376836,
+   "call": true,
+   "cash": 0.06334832604716456,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 2.0246278604085788e-05,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 3.1054543253472566e-05,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.01,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.01,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.01,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9333933642949965,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 0.8852311081442921,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9210524055545166,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 0.13833862343352055,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.2791780461300845e-28,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 3.872063303467718e-28,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.04,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.04,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.04,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.553035116623614,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.553035116623614,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999310879856671,
+   "bachelier": 0.553035116623614,
+   "call": true,
+   "cash": 0.9997776602723012,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5063828041522839,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5063828041522839,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9544329001601424,
+   "bachelier": 0.5063828041522839,
+   "call": true,
+   "cash": 0.2088106097047271,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 100.01,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.01,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.01,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999983957264214,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.984497060976236,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.00022233972769886146,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 6.891201433290028e-05,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.7911893902952729,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.04556709983985763,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.4800611941616275,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.5199388058383725,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.4800611941616275,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.5199388058383725,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5007978840288801,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.49920211597111985,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5007978840288801,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.49920211597111985,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5596176923702425,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.4403823076297575,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5596176923702425,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.4403823076297575,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.8943502263331448,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.10564977366685524,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.8943502263331448,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.10564977366685524,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 2.642921630389423e-44,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0647441846349745e-43,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.4605176714911903e-12,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 2.961865009368529e-12,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.999999999999968,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999990833467514,
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": 0.999996106922893,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9930626397083874,
+   "bachelier": 0.539827837277029,
+   "call": true,
+   "cash": 0.9846326448130688,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9644249100070705,
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": 0.24337656382764716,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9366516739528354,
+   "bachelier": 0.5047871924719222,
+   "call": true,
+   "cash": 0.16534098950357518,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 100.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999995975511207,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9925371351943197,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999965184152222,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.976968263152709,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 7.619853024160525e-24,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 7.619853024160525e-24,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 7.619853024160525e-24,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.446964883376386,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.446964883376386,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 9.201128736702202e-08,
+   "bachelier": 0.446964883376386,
+   "call": true,
+   "cash": 1.745953126519595e-08,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49361719584771613,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49361719584771613,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.7278172682962069,
+   "bachelier": 0.49361719584771613,
+   "call": true,
+   "cash": 0.029127429720575693,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999997884461727,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999998753698264,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.00022233972769886146,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 6.891201433290028e-05,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0602411875693018,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 0.031958950825024035,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.7911893902952729,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.04556709983985763,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.8521432332553747,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.07292738387667624,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 2.0246278604085788e-05,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 3.1054543253472566e-05,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.001712231076268167,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.002350631969802952,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.03051931170485017,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.038096496678389824,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.009999999999999998,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9937903346742238,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9333933642949965,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 0.885231108144292,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.8662720188322418,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 0.7907252398085776,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.7756962337926054,
+   "bachelier": 0.5132956138170921,
+   "call": true,
+   "cash": 0.6764298458729834,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9210524055545166,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 0.13833862343352055,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.913884919535634,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 0.12820291719333077,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9070704421571356,
+   "bachelier": 0.5015957648662316,
+   "call": true,
+   "cash": 0.11958350914291893,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.98,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.98,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.98,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999983947915756,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.984492386046923,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999965171063587,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9769638994017078,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.999991085671635,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9633116877478669,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 2.8981425429314386e-09,
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": 4.6050082402144845e-10,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.7030857253939242,
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": 0.02460868498793145,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999970381,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999985395,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.190891672912431e-14,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.460172162722971,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 3.8930771070200265e-06,
+   "bachelier": 0.460172162722971,
+   "call": true,
+   "cash": 9.166532485838097e-07,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.01536735518693122,
+   "bachelier": 0.460172162722971,
+   "call": true,
+   "cash": 0.0069373602916126265,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4952128075280779,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.7566234361723528,
+   "bachelier": 0.4952128075280779,
+   "call": true,
+   "cash": 0.035575089992929465,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.8346590104964249,
+   "bachelier": 0.4952128075280779,
+   "call": true,
+   "cash": 0.06334832604716456,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4800611941616275,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.5199388058383725,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4800611941616275,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.5199388058383725,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4800611941616275,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.5199388058383725,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5007978840288801,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.49920211597111985,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5007978840288801,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.49920211597111985,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5007978840288801,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.49920211597111985,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5596176923702425,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.4403823076297575,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5596176923702425,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.4403823076297575,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5596176923702425,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.4403823076297575,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.8943502263331448,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.10564977366685524,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.8943502263331448,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.10564977366685524,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.8943502263331448,
+   "bachelier": 0.5,
+   "call": true,
+   "cash": 0.10564977366685524,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.97,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.97,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.97,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999965164516522,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9769617169377967,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999940567253975,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9699226758806035,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999876515748772,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9570608503573719,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 7.163458766235036e-69,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 7.163458766235036e-69,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 7.163458766235036e-69,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4077512882968953,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4077512882968953,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 5.947884771966126e-12,
+   "bachelier": 0.4077512882968953,
+   "call": true,
+   "cash": 7.131569544365213e-13,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.48883107557395056,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.48883107557395056,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.6621080995696488,
+   "bachelier": 0.48883107557395056,
+   "call": true,
+   "cash": 0.018681439284271184,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.732564298877713e-36,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 2.8981425429314386e-09,
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": 4.6050082402144845e-10,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.000906003956547885,
+   "bachelier": 0.43381616738909634,
+   "call": true,
+   "cash": 0.0003137614063865035,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.7030857253939242,
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": 0.02460868498793145,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.8044621751510015,
+   "bachelier": 0.492021686283098,
+   "call": true,
+   "cash": 0.05026064037115402,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999997884461727,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999998753698264,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999689454567465,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999797537213959,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.997649368030197,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9982877689237318,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 2.8665157186802404e-07,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0602411875693018,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 0.031958950825024035,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.11476889185570804,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 0.06660663570500347,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.20927476019142255,
+   "bachelier": 0.4734235356996349,
+   "call": true,
+   "cash": 0.13372798116775825,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.8521432332553747,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.07292738387667624,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.8616613765664795,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.07894759444548344,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.8717970828066692,
+   "bachelier": 0.49680849579953634,
+   "call": true,
+   "cash": 0.08611508046436595,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.95,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.95,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 99.95,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999910808539069,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9633020508467492,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999876471953613,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9570535497044375,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999795626972059,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9454751929640495,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.1475020959344663e-200,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 1.2620680103135472e-204,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.135174895235384e-284,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.135174895235384e-284,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.008375562335574571,
+   "bachelier": 3.135174895235384e-284,
+   "call": true,
+   "cash": 4.987646294862813e-07,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.1734848862084817e-200,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 1.2909313753956247e-204,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.720104986884227e-155,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 5.667881955578567e-159,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 4.182624065797283e-284,
+   "call": true,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.008377590641860277,
+   "bachelier": 4.182624065797283e-284,
+   "call": true,
+   "cash": 4.989899468066383e-07,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.025428742457579923,
+   "bachelier": 4.182624065797283e-284,
+   "call": true,
+   "cash": 4.2402480572301116e-06,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.7716464661977884e-155,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 5.839658401071378e-159,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.2958294794991017e-144,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 5.6920460549864335e-148,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 5.570556706492377e-130,
+   "bachelier": 0.0,
+   "call": true,
+   "cash": 3.667211658349633e-133,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.025436646679105113,
+   "bachelier": 6.444323673567786e-284,
+   "call": true,
+   "cash": 4.242882358729272e-06,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.03306668364802495,
+   "bachelier": 6.444323673567786e-284,
+   "call": true,
+   "cash": 7.205015848332774e-06,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.046925783915134134,
+   "bachelier": 6.444323673567786e-284,
+   "call": true,
+   "cash": 1.4871742739730465e-05,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.1348822266790301,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.15778448404418538,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.13490633545087288,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.1578112714196488,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.1349545465934655,
+   "bachelier": "throws",
+   "call": true,
+   "cash": 0.15786483816576824,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 10.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 10.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 10.0,
+   "call": true,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.6918854176337346,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.5797295762391528,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.6918723872736131,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.5797150981416658,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.6918463340781867,
+   "bachelier": 0.9999999999999999,
+   "call": true,
+   "cash": 0.5796861507898609,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9018463953538576,
+   "bachelier": 0.9999683287581669,
+   "call": true,
+   "cash": 0.11355136800595422,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.901845626000306,
+   "bachelier": 0.9999683287581669,
+   "call": true,
+   "cash": 0.11355051317342335,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9018440877670593,
+   "bachelier": 0.9999683287581669,
+   "call": true,
+   "cash": 0.11354880406334195,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.6709661993127514e-51,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 3.6709661993127514e-51,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.6709661993127514e-51,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.42074029056089696,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.42074029056089696,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.42074029056089696,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49042630435396944,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49042630435396944,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.49042630435396944,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 2.961865009368529e-12,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.4605176714911903e-12,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.01,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.01,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.01,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9937903346742238,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9937903346742238,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9937903346742238,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5132956138170921,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5132956138170921,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9846326448130688,
+   "bachelier": 0.5132956138170921,
+   "call": false,
+   "cash": 0.9930626397083874,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5015957648662316,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5015957648662316,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.16534098950357518,
+   "bachelier": 0.5015957648662316,
+   "call": false,
+   "cash": 0.9366516739528354,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999797537213959,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999689454567465,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.06660663570500341,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.11476889185570793,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.07894759444548344,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.8616613765664795,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 7.619853024160525e-24,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 7.619853024160525e-24,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 7.619853024160525e-24,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.446964883376386,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.446964883376386,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 6.891201433290028e-05,
+   "bachelier": 0.446964883376386,
+   "call": false,
+   "cash": 0.00022233972769886146,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.49361719584771613,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.49361719584771613,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.04556709983985763,
+   "bachelier": 0.49361719584771613,
+   "call": false,
+   "cash": 0.7911893902952729,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.7833419027231043e-179,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 9.013896800781409e-176,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": 1.6042735786481188e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.01550293902376404,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": -0.01
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 3.872063303467718e-28,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.2791780461300845e-28,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.02,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.02,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.02,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9997776602723012,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.9999310879856671,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.2088106097047271,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.9544329001601424,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5199388058383725,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.4800611941616275,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.5199388058383725,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.4800611941616275,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": -0.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": -0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": -0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.49920211597111985,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5007978840288801,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.49920211597111985,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5007978840288801,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.4403823076297575,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5596176923702425,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.4403823076297575,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5596176923702425,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.10564977366685524,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.8943502263331448,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.10564977366685524,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.8943502263331448,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999985395,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999970381,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 3.190891672912431e-14,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 9.166532485838097e-07,
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": 3.8930771070200265e-06,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0069373602916126265,
+   "bachelier": 0.460172162722971,
+   "call": false,
+   "cash": 0.01536735518693122,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.035575089992929465,
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": 0.7566234361723528,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.06334832604716456,
+   "bachelier": 0.4952128075280779,
+   "call": false,
+   "cash": 0.8346590104964249,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 2.6766826463207964e-209,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 2.703180861245878e-205,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 4.253063868439932e-163,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.433891254527331e-159,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 4.0244887927753936e-07,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.007462864805680258,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": 3.4815847778091324e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.02303173684729093,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 3.129082693609536e-58,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 6.2196944279803365e-59,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.04,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.04,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.04,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.553035116623614,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.553035116623614,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999079887126,
+   "bachelier": 0.553035116623614,
+   "call": false,
+   "cash": 0.9999999825404687,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5063828041522839,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5063828041522839,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.27218273170379315,
+   "bachelier": 0.5063828041522839,
+   "call": false,
+   "cash": 0.9708725702794243,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 3.8720633034678016e-28,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.279178046130112e-28,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 2.1155382728954564e-07,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.2463017362573936e-07,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.02,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.02,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.02,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9997776602723012,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.9999310879856671,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9397588124306981,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.968041049174976,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.2088106097047271,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.9544329001601424,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.14785676674462528,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.9270726161233238,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999797537213959,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999689454567465,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9982877689237318,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.997649368030197,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9694806882951499,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9619035033216101,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.006209665325776159,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.06660663570500347,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.11476889185570804,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.1337279811677582,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.20927476019142244,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.22430376620739456,
+   "bachelier": 0.4867043861829079,
+   "call": false,
+   "cash": 0.3235701541270166,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.07894759444548344,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.8616613765664795,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.08611508046436595,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.8717970828066692,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.09292955784286439,
+   "bachelier": 0.49840423513376836,
+   "call": false,
+   "cash": 0.8804164908570811,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.8350301051914686e-179,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 9.272376392962834e-176,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 4.330950201285077e-163,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.4598585499696052e-159,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.36169327044551e-143,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 2.7565499451509457e-140,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.02
+  },
+  {
+   "asset": 1.6052084243489695e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.015507613953077037,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 3.482893641326701e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.023036100598292253,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": 8.914328365083879e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.03668831225213315,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.02
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0544677439897289e-71,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.7477248818540155e-72,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.05,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.05,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.05,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999971018576,
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": 0.9999999995394993,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.2969142746060757,
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": 0.9753913150120685,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0647441846349745e-43,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 2.642921630389423e-44,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 2.961865009368529e-12,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.4605176714911903e-12,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.03,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.03,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.999999999999968,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.999999999999968,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.999999999999968,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.539827837277029,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.999996106922893,
+   "bachelier": 0.539827837277029,
+   "call": false,
+   "cash": 0.9999990833467514,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9846326448130688,
+   "bachelier": 0.539827837277029,
+   "call": false,
+   "cash": 0.9930626397083874,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5047871924719222,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.24337656382764716,
+   "bachelier": 0.5047871924719222,
+   "call": false,
+   "cash": 0.9644249100070705,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.16534098950357518,
+   "bachelier": 0.5047871924719222,
+   "call": false,
+   "cash": 0.9366516739528354,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5199388058383725,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.4800611941616275,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5199388058383725,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.4800611941616275,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.5199388058383725,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.4800611941616275,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": -0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": -0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": -0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.49920211597111985,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5007978840288801,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.49920211597111985,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5007978840288801,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.49920211597111985,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5007978840288801,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4403823076297575,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5596176923702425,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4403823076297575,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5596176923702425,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.4403823076297575,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.5596176923702425,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.10564977366685524,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.8943502263331448,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.10564977366685524,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.8943502263331448,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.10564977366685524,
+   "bachelier": 0.5,
+   "call": false,
+   "cash": 0.8943502263331448,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.03
+  },
+  {
+   "asset": 4.3704318414628264e-163,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.4730197537180126e-159,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 5.967984064722603e-152,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.5093577477014903e-148,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 6.185715216747562e-137,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.0438075412524074e-133,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.03
+  },
+  {
+   "asset": 3.483548347782417e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.023038283062203346,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 5.943274602460136e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.030077324119396454,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": 1.2348425122765683e-05,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.04293914964262813,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.03
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 6.884395865870579e-96,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 8.564398748570972e-97,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.07,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.07,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.07,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5922487117031048,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5922487117031048,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999940521,
+   "bachelier": 0.5922487117031048,
+   "call": false,
+   "cash": 0.9999999999992868,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5111689244260494,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5111689244260494,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.3378919004303512,
+   "bachelier": 0.5111689244260494,
+   "call": false,
+   "cash": 0.9813185607157289,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0544677439897289e-71,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.7477248818540155e-72,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 8.499654297489972e-23,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 3.1556750015089683e-23,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.05,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.05,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.05,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999971018576,
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": 0.9999999995394993,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9990939960434522,
+   "bachelier": 0.5661838326109037,
+   "call": false,
+   "cash": 0.9996862385936135,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.2969142746060757,
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": 0.9753913150120685,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.1955378248489985,
+   "bachelier": 0.5079783137169019,
+   "call": false,
+   "cash": 0.9497393596288459,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 2.1155382728954564e-07,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 1.2463017362573936e-07,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 3.1054543253472566e-05,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 2.0246278604085788e-05,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.002350631969802952,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.001712231076268167,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.020000000000000004,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.020000000000000004,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.020000000000000004,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999997133484282,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9397588124306981,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.968041049174976,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.885231108144292,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.9333933642949965,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.7907252398085775,
+   "bachelier": 0.5265764643003651,
+   "call": false,
+   "cash": 0.8662720188322417,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.14785676674462528,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.9270726161233238,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.13833862343352055,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.9210524055545166,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.12820291719333077,
+   "bachelier": 0.5031915042004637,
+   "call": false,
+   "cash": 0.913884919535634,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.3968938686525987e-143,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 2.826961656366306e-140,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 6.289315268902615e-137,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.0610776651170007e-133,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 9.335604550019084e-127,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 1.182073892580106e-123,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 0.05
+  },
+  {
+   "asset": 8.919146093133712e-06,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.03669794915325075,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 1.2352804638682269e-05,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.042946450295562544,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": 2.043730279410738e-05,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.05452480703595053,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 0.05
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 90.02,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 90.02,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 90.02,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.01,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9916244376644254,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999995012353705,
+   "displacement": 0.03,
+   "forward": -0.02,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": "throws",
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 90.0,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 90.0,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 90.0,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": "throws",
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": "throws",
+   "displacement": 0.0,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9916224093581397,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999995010100532,
+   "displacement": 0.01,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9745712575424201,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999957597519428,
+   "displacement": 0.03,
+   "forward": 0.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 89.97,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 89.97,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.0,
+   "bachelier": 89.97,
+   "call": false,
+   "cash": 1.0,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9999999999999999,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999999999999999,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9745633533208948,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999957571176412,
+   "displacement": 0.0,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9669333163519751,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999927949841516,
+   "displacement": 0.01,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.9530742160848659,
+   "bachelier": 0.9999999999999999,
+   "call": false,
+   "cash": 0.9999851282572603,
+   "displacement": 0.03,
+   "forward": 0.03,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.8651177733209698,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.8422155159558147,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.8650936645491272,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.8421887285803512,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.8650454534065345,
+   "bachelier": "throws",
+   "call": false,
+   "cash": 0.8421351618342318,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": -0.1,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 1.0,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 0.0,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.0,
+   "strike": 90.0
+  },
+  {
+   "asset": 3.1585003629414815e-153,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 3.5099763053090153e-153,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 3.3985996837957743e-153,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 3.7767518284795223e-153,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 3.934667143202286e-153,
+   "bachelier": 0.0,
+   "call": false,
+   "cash": 4.372368945158555e-153,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.004,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.3081145823662654,
+   "bachelier": 6.352273120201253e-244,
+   "call": false,
+   "cash": 0.4202704237608472,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.3081276127263869,
+   "bachelier": 6.352273120201253e-244,
+   "call": false,
+   "cash": 0.4202849018583342,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.30815366592181326,
+   "bachelier": 6.352273120201253e-244,
+   "call": false,
+   "cash": 0.42031384921013915,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 0.3,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.09815360464614242,
+   "bachelier": 3.167124183311998e-05,
+   "call": false,
+   "cash": 0.8864486319940458,
+   "displacement": 0.0,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.09815437399969396,
+   "bachelier": 3.167124183311998e-05,
+   "call": false,
+   "cash": 0.8864494868265766,
+   "displacement": 0.01,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  },
+  {
+   "asset": 0.09815591223294079,
+   "bachelier": 3.167124183311998e-05,
+   "call": false,
+   "cash": 0.8864511959366581,
+   "displacement": 0.03,
+   "forward": 100.0,
+   "std_dev": 2.5,
+   "strike": 90.0
+  }
+ ]
+}

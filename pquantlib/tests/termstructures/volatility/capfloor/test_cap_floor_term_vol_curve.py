@@ -51,30 +51,9 @@ def test_volatility_at_node_matches_probe() -> None:
     tolerance.tight(curve.volatility(d2y, 0.05, True), _CURVE["v_at_2y"])
 
 
-def test_volatility_at_intermediate_uses_linear_interp() -> None:
-    # C++ ``CapFloorTermVolCurve`` hard-wires natural cubic-spline
-    # interpolation (``CubicInterpolation::Spline,
-    # SecondDerivative=0``). PQuantLib uses ``LinearInterpolation``
-    # because cubic-spline is in the L1 carve-out (see
-    # ``phase1-completion.md``). Therefore the *intermediate* value
-    # diverges from the C++ probe value by ~0.07e-2 — we assert
-    # internal coherence (linear interp through the two surrounding
-    # pillars) and document the divergence.
+def test_volatility_between_nodes_matches_probe() -> None:
     curve = _new_curve()
-    d2_5y = Date(_CURVE["d2_5y_serial"])
-    # Linear interp on (t_2y, 0.18) and (t_3y, 0.16) at t = 2.5y
-    # serial.
-    dc = Actual365Fixed()
-    t_2y = dc.year_fraction(_eval_date(), Date(_CURVE["d2y_serial"]))
-    # 3-year pillar — derived from advance per TARGET; mirror the
-    # ctor's option_date_from_tenor advance.
-    t_3y = dc.year_fraction(
-        _eval_date(), TARGET().advance(_eval_date(), 3, TimeUnit.Years)
-    )
-    t_2_5y = dc.year_fraction(_eval_date(), d2_5y)
-    u = (t_2_5y - t_2y) / (t_3y - t_2y)
-    expected_linear = (1 - u) * 0.18 + u * 0.16
-    tolerance.tight(curve.volatility(d2_5y, 0.05, True), expected_linear)
+    tolerance.tight(curve.volatility(Date(_CURVE["d2_5y_serial"]), 0.05, True), _CURVE["v_at_2_5y"])
 
 
 def test_max_date_returns_last_pillar() -> None:

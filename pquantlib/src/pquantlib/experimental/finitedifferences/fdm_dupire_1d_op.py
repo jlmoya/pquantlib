@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
@@ -86,13 +87,11 @@ class FdmDupire1dOp:
     def apply_direction(self, direction: int, r: Array) -> Array:
         """Directional apply — direction 0 only.
 
-        # C++ parity: ``FdmDupire1dOp::apply_direction`` — fails on
-        # ``direction > 0`` in C++; the Python port returns zeros
-        # for robustness when the solver iterates over directions.
+        # C++ parity: ``FdmDupire1dOp::apply_direction``.
         """
         if direction == 0:
             return self._map_t.apply(r)
-        raise ValueError(f"FdmDupire1dOp: direction too large, got {direction}")
+        qassert.fail("direction too large")
 
     def solve_splitting(self, direction: int, r: Array, dt: float) -> Array:
         """Splitting solve — direction 0 only.
@@ -102,7 +101,7 @@ class FdmDupire1dOp:
         """
         if direction == 0:
             return self._map_t.solve_splitting(r, dt, 1.0)
-        raise ValueError(f"FdmDupire1dOp: direction too large, got {direction}")
+        qassert.fail("direction too large")
 
     def preconditioner(self, r: Array, dt: float) -> Array:
         """Preconditioner = solve along direction 0.

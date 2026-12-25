@@ -1,11 +1,11 @@
-"""ZABR smile interpolation between the volatilities of one expiry.
+"""ZabrInterpolation — fits ZABR (alpha, beta, nu, rho, gamma) to a strike-vol slice.
 
 # C++ parity: ql/math/interpolations/zabrinterpolation.hpp (v1.43).
 
 :class:`ZabrSpecs` is the model policy, :class:`ZabrInterpolation` the
-calibration of :class:`XabrInterpolation` with that policy, and :class:`Zabr`
-the interpolation factory and traits class. The C++ template argument
-``Evaluation`` is an argument here.
+calibration (:class:`~pquantlib.math.interpolations.xabr_interpolation.XabrInterpolation`)
+with that policy, and :class:`Zabr` the factory. The C++ template argument
+``Evaluation`` is an argument of all three.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
 from pquantlib.math.interpolations.zabr_formula import ZabrEvaluation
 from pquantlib.math.optimization.end_criteria import NULL_REAL, EndCriteria
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
-from pquantlib.pricingengines._ieee_arithmetic import asin, log, power, sqrt
+from pquantlib.pricingengines._ieee_arithmetic import log, power, sqrt
 from pquantlib.pricingengines.black_formula import black_formula_std_dev_derivative
 
 if TYPE_CHECKING:
@@ -171,7 +171,8 @@ class ZabrSpecs:
         x[0] = sqrt(y0 - eps1) if y0 < 25.0 + eps1 else (y0 - eps1 + 25.0) / 10.0
         x[1] = sqrt(-log(float(y[1])))
         x[2] = math.tan(math.pi * (float(y[2]) / 5.0 - 0.5))
-        x[3] = asin(float(y[3]) / self.eps2())
+        y3 = float(y[3]) / self.eps2()
+        x[3] = math.asin(y3) if abs(y3) <= 1.0 else math.nan
         x[4] = math.tan(math.pi * (float(y[4]) / 1.9 - 0.5))
         return x
 
@@ -262,19 +263,19 @@ class ZabrSpecs:
 class ZabrInterpolation(XabrInterpolation):
     """Fit ZABR ``(alpha, beta, nu, rho, gamma)`` to a strike-vol slice.
 
-    # C++ parity: ``ZabrInterpolation<Evaluation>`` (zabrinterpolation.hpp:121-166).
+    # C++ parity: ``ZabrInterpolation<Evaluation>`` (zabrinterpolation.hpp:122-166).
 
     Args:
         strikes / volatilities: the slice, strikes ascending.
         t: option expiry in year fractions (positive).
-        forward: ATM forward (positive).
+        forward: ATM forward.
         alpha, beta, nu, rho, gamma: start values; ``None`` or
             :data:`NULL_REAL` asks for the :meth:`ZabrSpecs.default_values`
-            rule, and such a parameter is free even if its ``*_is_fixed`` flag
-            is set.
+            rule, and such a parameter is free even if its ``*_is_fixed``
+            flag is set.
         alpha_is_fixed .. gamma_is_fixed: pin a parameter at its start value.
         vega_weighted .. max_guesses: see :class:`XabrInterpolation`.
-        evaluation: how the model volatilities are computed.
+        evaluation: how the model turns its parameters into volatilities.
     """
 
     def __init__(

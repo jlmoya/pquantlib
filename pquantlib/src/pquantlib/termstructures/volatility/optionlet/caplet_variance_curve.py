@@ -21,6 +21,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
+from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
@@ -75,6 +76,15 @@ class CapletVarianceCurve(OptionletVolatilityStructure):
 
     def displacement(self) -> float:
         return self._displacement
+
+    def _smile_section_impl(self, option_date: Date | float) -> FlatSmileSection:
+        if isinstance(option_date, Date):
+            option_date = self.time_from_reference(option_date)
+        # dummy strike
+        volatility = self._black_curve.black_vol_at_time(option_date, 0.05, extrapolate=True)
+        return FlatSmileSection(
+            exercise_time=option_date, volatility=volatility, day_counter=self.day_counter()
+        )
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         # # C++ parity: CapletVarianceCurve::volatilityImpl — delegates

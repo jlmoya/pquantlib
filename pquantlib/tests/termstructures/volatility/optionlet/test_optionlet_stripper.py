@@ -273,19 +273,6 @@ _GRID_SCENARIOS = {
     "euribor3m_shifted": _euribor3m_shifted,
 }
 
-# Scenarios whose stripped ShiftedLognormal vols are also cross-validated.
-# On the moving surface the stripped vols are not the flat 18% that went in: the
-# cap engine counts time from the evaluation date, the stripper from the date of
-# the surface. The excluded Normal scenario has a recorded divergence that is NOT
-# in OptionletStripper — see the "known divergences" section at the end.
-_VOL_SCENARIOS = [
-    "euribor3m_flat18",
-    "euribor3m_freq6m",
-    "euribor3m_moving_settlement",
-    "euribor3m_shifted",
-    "euribor6m_holiday_evaldate",
-]
-
 
 def _iso(dates: Sequence[_Date]) -> list[str]:
     """``Date.__str__`` is the ISO form, matching probe.cpp's ``io::iso_date``."""
@@ -529,7 +516,7 @@ def test_optionlet_strikes_rows_match_cpp(key: str) -> None:
             tolerance.exact(got, want)
 
 
-@pytest.mark.parametrize("key", _VOL_SCENARIOS)
+@pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_stripped_optionlet_volatilities_match_cpp(key: str) -> None:
     """LOOSE — the cells are Newton-solver outputs (see the module docstring)."""
     expected, stripper = _GRID_SCENARIOS[key]()
@@ -819,26 +806,6 @@ def test_stripper2_matches_cpp() -> None:
             stripper2.optionlet_volatilities(i), expected["optionlet_volatilities"][i], strict=True
         ):
             tolerance.loose(got, want)
-
-
-# --------------------------------------------------------------------------
-# Known, recorded divergences. These assert the CURRENT PQuantLib answer AND
-# the C++ answer so the gap is visible and cannot silently widen or vanish.
-# --------------------------------------------------------------------------
-
-
-def test_normal_branch_divergence_is_known() -> None:
-    """The shortest Normal optionlet at the far strike comes back 0 here.
-
-    C++ ``bachelierBlackFormulaImpliedVol`` recovers the 0.006 input
-    (optionletstripper1.cpp:148-154); PQuantLib's
-    ``bachelier_black_formula_implied_vol`` returns 0 for the same inputs.
-    Every other cell in the Normal grid agrees to 5.2e-8 or better. Flagged
-    for align(pricingengines/black_formula); NOT a base-class issue.
-    """
-    expected, stripper = _euribor3m_normal()
-    assert abs(float(expected["optionlet_volatilities"][0][2]) - 0.006) < 1e-12
-    assert stripper.optionlet_volatilities(0)[2] == 0.0  # DIVERGENCE
 
 
 def test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars() -> None:

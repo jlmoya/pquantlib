@@ -1,10 +1,10 @@
-"""SABR smile interpolation between the volatilities of one expiry.
+"""SABRInterpolation — fits SABR (alpha, beta, nu, rho) to a strike-vol slice.
 
 # C++ parity: ql/math/interpolations/sabrinterpolation.hpp (v1.43).
 
 :class:`SABRSpecs` is the model policy, :class:`SABRInterpolation` the
-calibration of :class:`XabrInterpolation` with that policy, and :class:`SABR`
-the interpolation factory and traits class.
+calibration (:class:`~pquantlib.math.interpolations.xabr_interpolation.XabrInterpolation`)
+with that policy, and :class:`SABR` the factory.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from typing import Final
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
@@ -24,7 +25,7 @@ from pquantlib.math.interpolations.sabr_formula import (
 from pquantlib.math.interpolations.xabr_interpolation import XabrInterpolation
 from pquantlib.math.optimization.end_criteria import NULL_REAL, EndCriteria
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
-from pquantlib.pricingengines._ieee_arithmetic import asin, log, power, sqrt
+from pquantlib.pricingengines._ieee_arithmetic import log, power, sqrt
 from pquantlib.pricingengines.black_formula import black_formula_std_dev_derivative
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
@@ -36,6 +37,29 @@ def as_null(value: float | None) -> float:
     # ``*Specs`` classes test against (ql/utilities/null.hpp).
     """
     return NULL_REAL if value is None else float(value)
+
+
+def xabr_interpolation_error(
+    residuals: npt.NDArray[np.float64], weights: npt.NDArray[np.float64]
+) -> float:
+    """RMS-like fit error every XABR interpolation reports.
+
+    # C++ parity: ``XABRInterpolationImpl::interpolationError``
+    # (xabrinterpolation.hpp:246-251 @ v1.43)::
+    #
+    #     squaredError = sum_i w_i * e_i^2
+    #     error        = sqrt(n * squaredError / (n == 1 ? 1 : n - 1))
+    #
+    # Note the ``n - 1`` denominator: this is NOT ``sqrt(mean(e^2))``. With
+    # the default flat weights ``w_i = 1/n`` it collapses to
+    # ``sqrt(sum(e^2) / (n - 1))``, which is larger than the plain RMS by
+    # ``sqrt(n / (n - 1))``.
+    """
+    n = residuals.size
+    if n == 0:
+        return 0.0
+    squared_error = float(np.sum(residuals * residuals * weights))
+    return math.sqrt(n * squared_error / (1 if n == 1 else n - 1))
 
 
 class SABRWrapper:
@@ -66,8 +90,8 @@ class SABRWrapper:
     ) -> None:
         self._t: float = t
         self._forward: float = forward
-        # not a copy: C++ keeps a reference, so the model follows the parameters that
-        # the calibration writes back after its last start
+        # Not a copy: C++ keeps a reference, so the model of the last start answers
+        # with the best parameters once the calibration has stored them.
         self._params: Sequence[float] = params
         self._shift: float = 0.0 if len(add_params) == 0 else float(add_params[0])
         qassert.require(
@@ -223,7 +247,8 @@ class SABRSpecs:
         x[1] = sqrt(-log(float(y[1])))
         y2 = float(y[2])
         x[2] = sqrt(y2 - eps1) if y2 < 25.0 + eps1 else (y2 - eps1 + 25.0) / 10.0
-        x[3] = asin(float(y[3]) / self.eps2())
+        y3 = float(y[3]) / self.eps2()
+        x[3] = math.asin(y3) if abs(y3) <= 1.0 else math.nan
         return x
 
     def direct(
@@ -297,15 +322,14 @@ class SABRInterpolation(XabrInterpolation):
     Args:
         strikes / volatilities: the slice, strikes ascending.
         t: option expiry in year fractions (positive).
-        forward: ATM forward; ``forward + shift`` has to be positive.
+        forward: ATM forward.
         alpha, beta, nu, rho: start values; ``None`` or :data:`NULL_REAL`
             asks for the :meth:`SABRSpecs.default_values` rule, and such a
             parameter is free even if its ``*_is_fixed`` flag is set.
         alpha_is_fixed .. rho_is_fixed: pin a parameter at its start value.
         vega_weighted .. max_guesses: see :class:`XabrInterpolation`.
-        shift: displacement of the shifted lognormal model.
-        volatility_type: what ``volatilities`` are. The vega weights are the
-            lognormal ones for both types, as in C++.
+        shift: shift of the strikes and of the forward.
+        volatility_type: what the volatilities are.
     """
 
     def __init__(
@@ -331,7 +355,7 @@ class SABRInterpolation(XabrInterpolation):
         shift: float = 0.0,
         volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
     ) -> None:
-        # the base class calibrates in its constructor and needs the type there
+        # The base class calibrates in its constructor.
         self._volatility_type: VolatilityType = volatility_type
         super().__init__(
             SABRSpecs(),
@@ -351,9 +375,8 @@ class SABRInterpolation(XabrInterpolation):
         )
 
     def _value(self, x: float) -> float:
-        model = self._model
-        assert isinstance(model, SABRWrapper)
-        return model.volatility(x, self._volatility_type)
+        assert isinstance(self._model, SABRWrapper)
+        return self._model.volatility(x, self._volatility_type)
 
     def alpha(self) -> float:
         return self._params[0]
@@ -379,13 +402,16 @@ class SABR:
 
     # C++ parity: ``class SABR`` (sabrinterpolation.hpp:198-245).
 
-    Holds the fit configuration and stamps out a :class:`SABRInterpolation`
-    per strike/vol slice. ``global_`` is the C++ static traits flag that tells
-    the interpolated-curve machinery this interpolation is fitted over all
-    points at once rather than piecewise.
+    Holds the fit configuration and stamps out a
+    :class:`SabrInterpolation` per strike/vol slice, so a caller can
+    configure the smile model once and hand the factory to something that
+    interpolates many slices. ``global`` is the C++ static traits flag that
+    tells the interpolated-curve machinery this interpolation is fitted over
+    all points at once rather than piecewise.
 
     Note the C++ default for ``vega_weighted`` differs between ``SABR``
-    (``false``) and ``SABRInterpolation`` (``true``).
+    (``false``) and ``SABRInterpolation`` (``true``); the factory default is
+    reproduced here.
     """
 
     #: C++ ``static const bool global = true``.
@@ -431,12 +457,12 @@ class SABR:
 
     def interpolate(
         self, strikes: Sequence[float], volatilities: Sequence[float]
-    ) -> SABRInterpolation:
-        """Fit a :class:`SABRInterpolation` to one strike/vol slice.
+    ) -> SabrInterpolation:
+        """Fit a :class:`SabrInterpolation` to one strike/vol slice.
 
         # C++ parity: ``SABR::interpolate`` (sabrinterpolation.hpp:222-230).
         """
-        return SABRInterpolation(
+        return SabrInterpolation(
             strikes,
             volatilities,
             self._t,
@@ -467,4 +493,5 @@ __all__ = [
     "SABRWrapper",
     "SabrInterpolation",
     "as_null",
+    "xabr_interpolation_error",
 ]

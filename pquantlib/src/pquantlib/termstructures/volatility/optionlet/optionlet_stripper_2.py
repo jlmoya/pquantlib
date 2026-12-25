@@ -95,6 +95,9 @@ class OptionletStripper2(OptionletStripper):
             "different day counters provided",
         )
 
+        optionlet_stripper_1.register_with(self)
+        atm_cap_floor_term_vol_curve.register_with(self)
+
         self._n_expiries: int = len(self._curve.option_tenors())
 
         # State populated by _perform_calculations.
@@ -106,17 +109,17 @@ class OptionletStripper2(OptionletStripper):
 
     def atm_cap_floor_strikes(self) -> list[float]:
         """# C++ parity: optionletstripper2.cpp:143-146."""
-        self._ensure_calculated()
+        self.calculate()
         return list(self._atm_strikes)
 
     def atm_cap_floor_prices(self) -> list[float]:
         """# C++ parity: optionletstripper2.cpp:148-151."""
-        self._ensure_calculated()
+        self.calculate()
         return list(self._atm_prices)
 
     def spreads_vol(self) -> list[float]:
         """# C++ parity: optionletstripper2.cpp:138-141."""
-        self._ensure_calculated()
+        self.calculate()
         return list(self._spreads_vol)
 
     # --- internal -------------------------------------------------------

@@ -1,14 +1,6 @@
 """Tests for CapFloorTermVolSurface.
 
 Cross-validated against L8-C C++ probe (cluster/l8c.json).
-
-C++ ``CapFloorTermVolSurface`` hard-wires bicubic-spline 2-D
-interpolation; PQuantLib uses bilinear (the bicubic spline is in
-the L1 carve-out — see ``phase1-completion.md``). At pillar nodes
-the two agree exactly; intermediate-strike values on locally linear
-smiles also agree. Off-node time values diverge in the cubic
-corrections — we assert TIGHT at nodes and use a custom-derived
-expected for the one intermediate point.
 """
 
 from __future__ import annotations

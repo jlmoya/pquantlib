@@ -43,6 +43,8 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.indexes.overnight_index import OvernightIndex
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import Observable
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_surface import (
     CapFloorTermVolSurface,
 )
@@ -75,6 +77,7 @@ class OptionletStripper(StrippedOptionletBase):
     ) -> None:
         # # C++ parity: OptionletStripper::OptionletStripper
         # (optionletstripper.cpp:30-85).
+        super().__init__()
         self._term_vol_surface: CapFloorTermVolSurface = term_vol_surface
         self._ibor_index: IborIndex = ibor_index
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
@@ -98,6 +101,12 @@ class OptionletStripper(StrippedOptionletBase):
                 optionlet_frequency is not None,
                 "an optionlet frequency is required when using an overnight index",
             )
+
+        # an index does not pass on the changes of its curve, so that one is observed too
+        for source in (term_vol_surface, ibor_index, ibor_index.forecast_term_structure(), discount_curve):
+            if isinstance(source, Observable):
+                source.register_with(self)
+        ObservableSettings().register_with(self)
 
         # # C++ parity: optionletstripper.cpp:58-73 — optionlet tenors and
         # cap/floor lengths. ``capFloorLengths_`` runs one tenor ahead of
@@ -137,19 +146,11 @@ class OptionletStripper(StrippedOptionletBase):
         self._optionlet_payment_dates: list[Date] = [Date()] * self._n_option_tenors
         self._optionlet_accrual_periods: list[float] = [0.0] * self._n_option_tenors
 
-        self._calculated: bool = False
-
     # --- LazyObject ------------------------------------------------------
 
     @abstractmethod
     def _perform_calculations(self) -> None:
         """Fill the mutable grid. # C++ parity: ``LazyObject::performCalculations``."""
-
-    def _ensure_calculated(self) -> None:
-        """# C++ parity: ``LazyObject::calculate()``."""
-        if not self._calculated:
-            self._perform_calculations()
-            self._calculated = True
 
     def _discount_handle(self) -> YieldTermStructureProtocol:
         """The discount curve, defaulting to the index's forwarding curve.
@@ -173,7 +174,7 @@ class OptionletStripper(StrippedOptionletBase):
 
     def optionlet_strikes(self, i: int) -> list[float]:
         # # C++ parity: optionletstripper.cpp:87-94.
-        self._ensure_calculated()
+        self.calculate()
         qassert.require(
             i < len(self._optionlet_strikes),
             f"index ({i}) must be less than optionletStrikes size "
@@ -183,7 +184,7 @@ class OptionletStripper(StrippedOptionletBase):
 
     def optionlet_volatilities(self, i: int) -> list[float]:
         # # C++ parity: optionletstripper.cpp:96-104.
-        self._ensure_calculated()
+        self.calculate()
         qassert.require(
             i < len(self._optionlet_volatilities),
             f"index ({i}) must be less than optionletVolatilities size "
@@ -193,12 +194,12 @@ class OptionletStripper(StrippedOptionletBase):
 
     def optionlet_fixing_dates(self) -> list[Date]:
         # # C++ parity: optionletstripper.cpp:110-113.
-        self._ensure_calculated()
+        self.calculate()
         return list(self._optionlet_dates)
 
     def optionlet_fixing_times(self) -> list[float]:
         # # C++ parity: optionletstripper.cpp:115-118.
-        self._ensure_calculated()
+        self.calculate()
         return list(self._optionlet_times)
 
     def optionlet_maturities(self) -> int:
@@ -208,7 +209,7 @@ class OptionletStripper(StrippedOptionletBase):
 
     def atm_optionlet_rates(self) -> list[float]:
         # # C++ parity: optionletstripper.cpp:134-137.
-        self._ensure_calculated()
+        self.calculate()
         return list(self._atm_optionlet_rate)
 
     def day_counter(self) -> DayCounter:
@@ -247,12 +248,12 @@ class OptionletStripper(StrippedOptionletBase):
 
     def optionlet_payment_dates(self) -> list[Date]:
         # # C++ parity: optionletstripper.cpp:124-127.
-        self._ensure_calculated()
+        self.calculate()
         return list(self._optionlet_payment_dates)
 
     def optionlet_accrual_periods(self) -> list[float]:
         # # C++ parity: optionletstripper.cpp:129-132.
-        self._ensure_calculated()
+        self.calculate()
         return list(self._optionlet_accrual_periods)
 
     def term_vol_surface(self) -> CapFloorTermVolSurface:

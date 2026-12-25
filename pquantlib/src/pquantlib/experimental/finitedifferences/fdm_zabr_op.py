@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from pquantlib import qassert
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -171,7 +172,7 @@ class FdmZabrOp:
             return self._dx_map.get_map().apply(r)
         if direction == 1:
             return self._dy_map.get_map().apply(r)
-        raise ValueError(f"FdmZabrOp: direction too large, got {direction}")
+        qassert.fail("direction too large")
 
     def solve_splitting(self, direction: int, r: Array, dt: float) -> Array:
         """Splitting solve along ``direction``.
@@ -182,7 +183,7 @@ class FdmZabrOp:
             return self._dx_map.get_map().solve_splitting(r, dt, 1.0)
         if direction == 1:
             return self._dy_map.get_map().solve_splitting(r, dt, 1.0)
-        raise ValueError(f"FdmZabrOp: direction too large, got {direction}")
+        qassert.fail("direction too large")
 
     def preconditioner(self, r: Array, dt: float) -> Array:
         """Preconditioner = solve along direction 0.

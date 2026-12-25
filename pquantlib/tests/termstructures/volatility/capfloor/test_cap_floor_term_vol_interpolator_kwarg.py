@@ -1,12 +1,6 @@
-"""L9-A opt-in: interpolator= kwarg wired into CapFloorTermVolCurve + Surface.
+"""The ``interpolator`` argument of CapFloorTermVolCurve and CapFloorTermVolSurface, which C++ does not have.
 
-Smoke-test the L9-A opt-in upgrade to the L8-C capfloor surfaces.
-Backward compatibility: the default kwargs (Linear / Bilinear) reproduce
-the L8-C behaviour to TIGHT (verified by the unchanged L8-C test
-suites). These tests verify that passing the cubic-family interpolators
-from L9-A succeeds, evaluates within the LOOSE neighborhood of the
-linear default at pillar nodes (which both interpolators pass through),
-and produces sensibly-different intermediate values.
+The defaults are the splines that C++ always uses; the comparison with C++ is in test_cap_floor_term_vol_grid.py.
 """
 
 from __future__ import annotations
@@ -21,6 +15,7 @@ from pquantlib.math.interpolations.cubic_interpolation import (
     CubicNaturalSpline,
     MonotonicCubicNaturalSpline,
 )
+from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (
     CapFloorTermVolCurve,
 )
@@ -71,24 +66,12 @@ def test_curve_accepts_cubic_interpolators(
     tolerance.tight(actual_2y, expected_2y)
 
 
-def test_curve_default_is_linear() -> None:
-    # Backward compatibility — default kwargs reproduce L8-C exactly.
-    default_curve = CapFloorTermVolCurve(**_curve_inputs())  # type: ignore[arg-type]
-    # Intermediate maturity between 2y and 3y pillars.
-    d_mid = TARGET().advance_period(_ref_date(), Period(30, TimeUnit.Months))
-    # Linear interpolation at the midpoint of 0.19 and 0.20 should be
-    # approximately their average (the year-fractions are not exactly
-    # symmetric so we tier LOOSE).
-    v_mid = default_curve.volatility(d_mid, 0.05, extrapolate=True)
-    assert 0.185 < v_mid < 0.205
-
-
 def test_curve_cubic_off_pillar_differs_from_linear() -> None:
     # Same curve, two interpolators — across off-pillar points the
     # cubic spline must produce some non-trivial difference vs the
     # linear curve (otherwise the kwarg wiring is silently broken).
     inputs = _curve_inputs()
-    linear_curve = CapFloorTermVolCurve(**inputs)  # type: ignore[arg-type]
+    linear_curve = CapFloorTermVolCurve(**inputs, interpolator=LinearInterpolation)  # type: ignore[arg-type]
     cubic_curve = CapFloorTermVolCurve(**inputs, interpolator=CubicNaturalSpline)  # type: ignore[arg-type]
     # Sample multiple off-pillar maturities; with a 4-point input the
     # cubic and linear should diverge at least at one point — pick a
@@ -146,7 +129,7 @@ def test_surface_accepts_bicubic_interpolator() -> None:
     tolerance.tight(v, 0.21)
 
 
-def test_surface_default_is_bilinear() -> None:
+def test_surface_default_goes_through_the_pillars() -> None:
     surf = CapFloorTermVolSurface(**_surface_inputs())  # type: ignore[arg-type]
     d2y = TARGET().advance_period(_ref_date(), Period(2, TimeUnit.Years))
     v = surf.volatility(d2y, 0.03, extrapolate=True)

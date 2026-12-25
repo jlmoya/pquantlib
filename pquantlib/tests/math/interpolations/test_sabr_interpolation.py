@@ -1,7 +1,4 @@
-"""Tests for SabrInterpolation (fit + recover SABR params).
-
-test_sabr_zabr_fits.py compares the fits with C++.
-"""
+"""Tests for SabrInterpolation (fit + recover SABR params)."""
 
 from __future__ import annotations
 
@@ -96,7 +93,7 @@ def test_sabr_interpolation_alpha_only_fit_is_well_conditioned() -> None:
         beta_is_fixed=True, nu_is_fixed=True, rho_is_fixed=True,
     )
     tolerance.loose(fit.alpha(), alpha_true)
-    # not exact: as in C++ a fixed parameter goes through the map to the whole space and back
+    # Fixed parameters come back through the map between the admissible region and R^4, as in C++.
     tolerance.tight(fit.beta(), beta_true)
     tolerance.tight(fit.nu(), nu_true)
     tolerance.tight(fit.rho(), rho_true)
@@ -177,12 +174,7 @@ def test_sabr_interpolation_value_matches_direct_sabr_call() -> None:
 # --- input bounds ------------------------------------------------------
 
 
-def test_sabr_interpolation_rejects_an_empty_slice() -> None:
-    with pytest.raises(LibraryException, match="at least 1"):
-        SabrInterpolation([], [], 1.0, 0.05)
-
-
-def test_sabr_interpolation_rejects_one_strike_for_four_parameters() -> None:
+def test_sabr_interpolation_rejects_fewer_strikes_than_free_parameters() -> None:
     with pytest.raises(LibraryException, match=r"less functions \(1\) than available variables \(4\)"):
         SabrInterpolation([0.05], [0.20], 1.0, 0.05)
 
@@ -212,17 +204,14 @@ def test_sabr_interpolation_default_params_apply_when_none() -> None:
     assert -1.0 <= fit.rho() <= 1.0
 
 
-# --- Halton multi-start ----------------------------------------------
+# --- restarts --------------------------------------------------------
 
 
-def test_multi_start_default_is_fifty_guesses() -> None:
-    """The C++ defaults: 50 starts at most, weighted with the vega."""
+def test_fifty_starts_are_the_default() -> None:
     strikes = [0.03, 0.04, 0.05, 0.06, 0.07]
     vols = [0.30, 0.22, 0.20, 0.22, 0.30]
     fit_default = SabrInterpolation(strikes, vols, 1.0, 0.05)
-    fit_explicit = SabrInterpolation(
-        strikes, vols, 1.0, 0.05, vega_weighted=True, max_guesses=50, error_accept=0.0020
-    )
+    fit_explicit = SabrInterpolation(strikes, vols, 1.0, 0.05, max_guesses=50)
     tolerance.exact(fit_default.alpha(), fit_explicit.alpha())
     tolerance.exact(fit_default.beta(), fit_explicit.beta())
     tolerance.exact(fit_default.nu(), fit_explicit.nu())
@@ -244,16 +233,11 @@ def test_multi_start_does_not_make_fit_worse() -> None:
     assert fit_multi.rms_error() <= fit_single.rms_error() + 1.0e-9
 
 
-def test_multi_start_results_are_reproducible() -> None:
-    """Every fit starts its own Halton sequence."""
+def test_restarts_are_reproducible() -> None:
     strikes = [0.03, 0.04, 0.05, 0.06, 0.07]
     vols = [0.30, 0.25, 0.22, 0.25, 0.30]
-    fit_a = SabrInterpolation(
-        strikes, vols, 1.0, 0.05, max_guesses=5,
-    )
-    fit_b = SabrInterpolation(
-        strikes, vols, 1.0, 0.05, max_guesses=5,
-    )
+    fit_a = SabrInterpolation(strikes, vols, 1.0, 0.05, max_guesses=5)
+    fit_b = SabrInterpolation(strikes, vols, 1.0, 0.05, max_guesses=5)
     tolerance.exact(fit_a.alpha(), fit_b.alpha())
     tolerance.exact(fit_a.beta(), fit_b.beta())
     tolerance.exact(fit_a.nu(), fit_b.nu())

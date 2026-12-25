@@ -1,68 +1,38 @@
-"""SviInterpolatedSmileSection — fit SVI to a strike-vol slice.
+"""SviInterpolatedSmileSection — SVI fitted to the volatilities of one expiry.
 
 # C++ parity: ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp} (v1.43).
-
-Fits a :class:`SviInterpolation` to a market strike-vol slice and reads the
-smile from it.
-
-PQuantLib divergences:
-
-* **Constructor surface.** C++ exposes parallel "all quotes" and "no
-  quotes" constructors. We collapse onto the raw-float / no-Quote
-  signature; the ``hasFloatingStrikes`` flag (ATM-relative strikes) is
-  supported via the ``has_floating_strikes`` kwarg.
-* **LazyObject.** C++ defers the fit to first ``calculate()``. We fit
-  eagerly in ``__init__``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
-from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.volatility.svi_interpolation import SviInterpolation
-from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
-from pquantlib.termstructures.volatility.smile_section import SmileSection
+from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.volatility.xabr_interpolated_smile_section import (
+    XabrInterpolatedSmileSection,
+)
 from pquantlib.time.date import Date
 
 
-class SviInterpolatedSmileSection(SmileSection):
-    """Smile section fitted from market strike-vol data via raw SVI.
+class SviInterpolatedSmileSection(XabrInterpolatedSmileSection[SviInterpolation]):
+    """Smile section fitted with raw SVI.
 
-    Args:
-        option_date: option expiry date.
-        forward: ATM forward.
-        strikes: market strike grid. When ``has_floating_strikes`` is
-            ``True`` these are ATM-relative offsets (the actual strikes
-            are ``forward + strikes[i]``); otherwise absolute strikes.
-        vols: market vols (same length as strikes). When
-            ``has_floating_strikes`` is ``True`` and ``atm_volatility``
-            is given, ``vols`` are ATM-relative vol spreads (the fitted
-            vols are ``atm_volatility + vols[i]``).
-        atm_volatility: ATM vol, required only when
-            ``has_floating_strikes`` is ``True``.
-        has_floating_strikes: treat ``strikes`` / ``vols`` as
-            ATM-relative offsets / spreads. Default ``False``.
-        a, b, sigma, rho, m: SVI initial values (None → defaultValues).
-        a_is_fixed .. m_is_fixed: pin a parameter during the fit.
-        vega_weighted: vega-weight residuals during the fit.
-        end_criteria / method: the optimizer; default as in
-            :class:`SviInterpolation`.
-        day_counter: day counter for ``option_date`` → exercise time;
-            default :class:`Actual365Fixed` (matches C++).
-        reference_date: reference date; ``None`` → floating mode.
+    ``a`` to ``m`` are start values, None for the default, and ``a_is_fixed`` to
+    ``m_is_fixed`` keep them; see :class:`XabrInterpolatedSmileSection` for the rest.
     """
 
     def __init__(
         self,
         *,
         option_date: Date,
-        forward: float,
+        forward: float | Quote,
         strikes: Sequence[float],
-        vols: Sequence[float],
-        atm_volatility: float | None = None,
+        vols: Sequence[float | Quote],
+        atm_volatility: float | Quote | None = None,
         has_floating_strikes: bool = False,
         a: float | None = None,
         b: float | None = None,
@@ -80,99 +50,48 @@ class SviInterpolatedSmileSection(SmileSection):
         day_counter: DayCounter | None = None,
         reference_date: Date | None = None,
     ) -> None:
-        dc = day_counter if day_counter is not None else Actual365Fixed()
         super().__init__(
-            exercise_date=option_date,
-            day_counter=dc,
-            reference_date=reference_date,
-        )
-        self._forward: float = forward
-
-        # Resolve actual strikes + vols (C++ performCalculations).
-        if has_floating_strikes:
-            from pquantlib import qassert  # noqa: PLC0415
-
-            qassert.require(
-                atm_volatility is not None,
-                "has_floating_strikes requires atm_volatility",
-            )
-            assert atm_volatility is not None
-            actual_strikes = [forward + float(k) for k in strikes]
-            actual_vols = [atm_volatility + float(v) for v in vols]
-        else:
-            actual_strikes = [float(k) for k in strikes]
-            actual_vols = [float(v) for v in vols]
-
-        self._actual_strikes: list[float] = actual_strikes
-        self._interp: SviInterpolation = SviInterpolation(
-            actual_strikes,
-            actual_vols,
-            self.exercise_time(),
-            forward,
-            a=a,
-            b=b,
-            sigma=sigma,
-            rho=rho,
-            m=m,
-            a_is_fixed=a_is_fixed,
-            b_is_fixed=b_is_fixed,
-            sigma_is_fixed=sigma_is_fixed,
-            rho_is_fixed=rho_is_fixed,
-            m_is_fixed=m_is_fixed,
+            option_date=option_date,
+            forward=forward,
+            strikes=strikes,
+            vols=vols,
+            atm_volatility=atm_volatility,
+            has_floating_strikes=has_floating_strikes,
             vega_weighted=vega_weighted,
             end_criteria=end_criteria,
-            optimization_method=method,
+            method=method,
+            day_counter=day_counter,
+            reference_date=reference_date,
+        )
+        self._params: tuple[float | None, ...] = (a, b, sigma, rho, m)
+        self._is_fixed: tuple[bool, ...] = (
+            a_is_fixed, b_is_fixed, sigma_is_fixed, rho_is_fixed, m_is_fixed,
         )
 
-    # --- inspectors -----------------------------------------------------
+    def _fit(self, strikes: list[float], vols: list[float], forward: float) -> SviInterpolation:
+        a, b, sigma, rho, m = self._params
+        a_is_fixed, b_is_fixed, sigma_is_fixed, rho_is_fixed, m_is_fixed = self._is_fixed
+        return SviInterpolation(
+            strikes, vols, self.exercise_time(), forward,
+            a, b, sigma, rho, m,
+            a_is_fixed, b_is_fixed, sigma_is_fixed, rho_is_fixed, m_is_fixed,
+            self._vega_weighted, self._end_criteria, self._method,
+        )
 
     def a(self) -> float:
-        return self._interp.a()
+        return self._fitted().a()
 
     def b(self) -> float:
-        return self._interp.b()
+        return self._fitted().b()
 
     def sigma(self) -> float:
-        return self._interp.sigma()
+        return self._fitted().sigma()
 
     def rho(self) -> float:
-        return self._interp.rho()
+        return self._fitted().rho()
 
     def m(self) -> float:
-        return self._interp.m()
-
-    def rms_error(self) -> float:
-        return self._interp.rms_error()
-
-    def max_error(self) -> float:
-        return self._interp.max_error()
-
-    def end_criteria(self) -> Type:
-        return self._interp.end_criteria()
-
-    def converged(self) -> bool:
-        return self._interp.converged()
-
-    # --- SmileSection ---------------------------------------------------
-
-    def min_strike(self) -> float:
-        # C++: actualStrikes_.front()
-        return self._actual_strikes[0]
-
-    def max_strike(self) -> float:
-        # C++: actualStrikes_.back()
-        return self._actual_strikes[-1]
-
-    def atm_level(self) -> float:
-        # C++: forwardValue_
-        return self._forward
-
-    def _volatility_impl(self, strike: float) -> float:
-        return self._interp.value(strike)
-
-    def _variance_impl(self, strike: float) -> float:
-        v = self._interp.value(strike)
-        return v * v * self.exercise_time()
+        return self._fitted().m()
 
 
 __all__ = ["SviInterpolatedSmileSection"]

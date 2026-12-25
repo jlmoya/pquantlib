@@ -29,6 +29,7 @@ from pquantlib.instruments.cap_floor import (
     CapFloorResults,
     CapFloorType,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import (
@@ -55,7 +56,7 @@ class AffineModelLike(Protocol):
 
     def discount_bond_option(
         self,
-        option_type: int,
+        option_type: OptionType,
         strike: float,
         maturity: float,
         bond_maturity: float,
@@ -112,13 +113,19 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
         cap_type = args.type
         n = len(args.end_dates)
 
+        settings = ObservableSettings()
+        include_ref_date_payments = settings.include_reference_date_events
+        if (
+            ref_date == settings.evaluation_date_or_today()
+            and settings.include_todays_cash_flows is not None
+        ):
+            include_ref_date_payments = settings.include_todays_cash_flows
+
         for i in range(n):
             fixing_time = dc.year_fraction(ref_date, args.fixing_dates[i])
             payment_time = dc.year_fraction(ref_date, args.end_dates[i])
 
-            # Skip strictly-past payments (matches C++ default — we
-            # don't separately track ``includeReferenceDateEvents``).
-            if payment_time <= 0.0:
+            if payment_time < 0.0 or (payment_time == 0.0 and not include_ref_date_payments):
                 continue
 
             tenor = args.accrual_times[i]
@@ -134,7 +141,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         * args.nominals[i]
                         * tenor
                         * args.gearings[i]
-                        * max(0.0, fixing - strike)
+                        * max(fixing - strike, 0.0)  # NaN without a rate, where 0 would look like a price
                     )
                 if cap_type in (CapFloorType.Floor, CapFloorType.Collar):
                     discount = self._model.discount(payment_time)
@@ -158,7 +165,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         * args.gearings[i]
                         * temp
                         * self._model.discount_bond_option(
-                            int(OptionType.Put),
+                            OptionType.Put,
                             1.0 / temp,
                             maturity,
                             payment_time,
@@ -173,7 +180,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         * temp
                         * mult
                         * self._model.discount_bond_option(
-                            int(OptionType.Call),
+                            OptionType.Call,
                             1.0 / temp,
                             maturity,
                             payment_time,

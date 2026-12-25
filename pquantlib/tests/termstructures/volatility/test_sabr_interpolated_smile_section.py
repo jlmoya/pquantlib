@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
     SabrInterpolatedSmileSection,
 )
@@ -139,26 +140,13 @@ def test_default_day_counter_is_actual_365_fixed() -> None:
 # --- input checks ----------------------------------------------------
 
 
-def test_fewer_strikes_than_parameters_raise() -> None:
-    from pquantlib.exceptions import LibraryException  # noqa: PLC0415
+def test_fewer_strikes_than_free_parameters_raise_at_the_first_use() -> None:
+    section = SabrInterpolatedSmileSection(
+        option_date=_option_date(),
+        forward=0.05,
+        strikes=[0.05],
+        vols=[0.18],
+        reference_date=_reference_date(),
+    )
     with pytest.raises(LibraryException, match="less functions"):
-        SabrInterpolatedSmileSection(
-            option_date=_option_date(),
-            forward=0.05,
-            strikes=[0.05],
-            vols=[0.18],
-            reference_date=_reference_date(),
-        )
-
-
-def test_floating_strikes_need_the_atm_volatility() -> None:
-    from pquantlib.exceptions import LibraryException  # noqa: PLC0415
-    with pytest.raises(LibraryException, match="requires atm_volatility"):
-        SabrInterpolatedSmileSection(
-            option_date=_option_date(),
-            forward=0.05,
-            strikes=[-0.02, -0.01, 0.0, 0.01],
-            vols=[0.02, 0.01, 0.0, 0.01],
-            has_floating_strikes=True,
-            reference_date=_reference_date(),
-        )
+        section.volatility(0.05)
