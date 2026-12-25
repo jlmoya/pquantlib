@@ -11,22 +11,24 @@ Static utility functions mapping between swap rates and forward rates over a
 - ``coterminal_swap_zed_matrix`` / ``coinitial_swap_zed_matrix`` /
   ``cm_swap_zed_matrix`` — Z-matrices switching base from forward to swap
   rates.
-
-Divergence: ``swaptionImpliedVolatility`` (freezing-coefficient swaption
-implied vol) is deferred — it needs a concrete ``MarketModel`` with a
-``pseudo_root``, which lands with the W9-B/C model concretes. The static
-jacobian/Z-matrix helpers it builds on ARE ported here.
+- ``swaption_implied_volatility`` — swaption volatility in a market model with
+  frozen coefficients.
 """
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import numpy as np
 
+from pquantlib import qassert
+from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
+
 if TYPE_CHECKING:
     from pquantlib.math.matrix import Matrix
     from pquantlib.models.marketmodels.curve_state import CurveState
+    from pquantlib.models.marketmodels.market_model import MarketModel
 
 
 class SwapForwardMappings:
@@ -177,3 +179,33 @@ class SwapForwardMappings:
             for j in range(i, n):
                 z_matrix[i, j] *= (f[j] + displacement) / (sr[i] + displacement)
         return z_matrix
+
+    @staticmethod
+    def swaption_implied_volatility(vol_structure: MarketModel, start_index: int, end_index: int) -> float:
+        """Volatility of the swaption on the rates from ``start_index`` up to ``end_index``.
+
+        # C++ parity: swapforwardmappings.cpp
+        SwapForwardMappings::swaptionImpliedVolatility.
+        """
+        qassert.require(
+            start_index < end_index, "start index must be before end index in swaptionImpliedVolatility"
+        )
+        evolution = vol_structure.evolution()
+        cs = LMMCurveState(evolution.rate_times())
+        cs.set_on_forward_rates(vol_structure.initial_rates())
+        displacement = vol_structure.displacements()[0]
+        zed = SwapForwardMappings.cm_swap_zed_matrix(cs, end_index - start_index, displacement)
+
+        variance = 0.0
+        index = 0
+        while index < evolution.number_of_steps() and start_index >= evolution.first_alive_rate()[index]:
+            pseudo = vol_structure.pseudo_root(index)
+            this_variance = 0.0
+            for f in range(vol_structure.number_of_factors()):
+                weighted = 0.0
+                for j in range(start_index, end_index):
+                    weighted += float(zed[start_index, j]) * float(pseudo[j, f])
+                this_variance += weighted * weighted
+            variance += this_variance
+            index += 1
+        return math.sqrt(variance / evolution.rate_times()[start_index])

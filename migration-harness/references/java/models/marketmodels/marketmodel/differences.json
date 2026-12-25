@@ -1,0 +1,116 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "instantaneous": [
+     [
+      0.13228756555322957,
+      0.0,
+      0.0
+     ],
+     [
+      0.12328828005937961,
+      0.12328828005937961,
+      0.0
+     ],
+     [
+      0.11090536506409414,
+      0.11090536506409414,
+      0.1109053650640942
+     ]
+    ],
+    "instantaneous, negative": [
+     null,
+     null,
+     0.0
+    ],
+    "negative": [
+     null,
+     null,
+     null
+    ],
+    "rates": [
+     0.13228756555322957,
+     0.12328828005937958,
+     0.11090536506409417
+    ]
+   },
+   "inputs": {},
+   "name": "volatilities"
+  },
+  {
+   "expected": [
+    [
+     [
+      0.18186533479473213,
+      0.1363990010960491,
+      0.1273057343563125
+     ],
+     [
+      0.16887495373796554,
+      0.22516660498395405,
+      0.14635829323957014
+     ],
+     [
+      0.18792751262122318,
+      0.17450411886256437,
+      0.26846787517317594
+     ]
+    ],
+    [
+     [
+      0.1905255888325765,
+      0.12384163274117471,
+      0.1143153532995459
+     ],
+     [
+      0.15198745836416896,
+      0.23382685902179845,
+      0.12860477246198912
+     ],
+     [
+      0.16627687752661222,
+      0.15242047106606119,
+      0.27712812921102037
+     ]
+    ],
+    [
+     [
+      0.28169132042006545,
+      0.15493022623103597,
+      0.14084566021003272
+     ],
+     [
+      0.1886107101943047,
+      0.34292856398964494,
+      0.15431785379534022
+     ],
+     [
+      0.20208290377961216,
+      0.18187461340165093,
+      0.4041658075592243
+     ]
+    ]
+   ],
+   "inputs": {},
+   "name": "pseudo roots"
+  },
+  {
+   "expected": [
+    "initialRates do not match",
+    "Evolution times do not match",
+    "initialRates do not match",
+    "Evolution times do not match",
+    "the index given is greater than the number of steps",
+    "correlations and volatilities intertave",
+    "invalid step index",
+    "start index must be before end index in swaptionImpliedVolatility",
+    "start index must be before end index in swaptionImpliedVolatility"
+   ],
+   "inputs": {},
+   "name": "messages"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/marketmodels/marketmodel_differences"
+}
