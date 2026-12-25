@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
     SabrInterpolatedSmileSection,
 )
@@ -141,33 +140,13 @@ def test_default_day_counter_is_actual_365_fixed() -> None:
 # --- input checks ----------------------------------------------------
 
 
-def test_fewer_than_two_strikes_raises() -> None:
-    from pquantlib.exceptions import LibraryException  # noqa: PLC0415
-    with pytest.raises(LibraryException, match="at least 2"):
-        SabrInterpolatedSmileSection(
-            option_date=_option_date(),
-            forward=0.05,
-            strikes=[0.05],
-            vols=[0.18],
-            reference_date=_reference_date(),
-        )
-
-
-# --- Halton multi-start coverage -------------------------------------
-
-
-def test_multi_start_returns_no_worse_fit() -> None:
-    """max_guesses > 1 should never produce a worse RMS than single-start."""
-    sec_single = _fixture()
-    sec_multi = SabrInterpolatedSmileSection(
+def test_fewer_strikes_than_free_parameters_raise_at_the_first_use() -> None:
+    section = SabrInterpolatedSmileSection(
         option_date=_option_date(),
-        forward=_SIS["forward"],
-        strikes=_SIS["strikes"],
-        vols=_SIS["input_vols"],
-        day_counter=Actual365Fixed(),
+        forward=0.05,
+        strikes=[0.05],
+        vols=[0.18],
         reference_date=_reference_date(),
-        max_guesses=5,
     )
-    # Both should converge to the true SABR params on synthetic input.
-    assert sec_multi.rms_error() <= sec_single.rms_error() + 1.0e-9
-    assert not math.isnan(sec_multi.rms_error())
+    with pytest.raises(LibraryException, match="less functions"):
+        section.volatility(0.05)

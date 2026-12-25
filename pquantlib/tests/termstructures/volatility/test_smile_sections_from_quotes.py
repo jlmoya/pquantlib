@@ -17,8 +17,10 @@ from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.interpolated_smile_section import InterpolatedSmileSection
+from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import SabrInterpolatedSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.termstructures.volatility.zabr_interpolated_smile_section import ZabrInterpolatedSmileSection
 from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
@@ -79,9 +81,26 @@ def _no_arb_sabr(m: _Market) -> NoArbSabrInterpolatedSmileSection:
     )
 
 
+def _sabr(m: _Market) -> SabrInterpolatedSmileSection:
+    return SabrInterpolatedSmileSection(**m.slice(), beta=0.6, beta_is_fixed=True)
+
+
+def _shifted_sabr(m: _Market) -> SabrInterpolatedSmileSection:
+    return SabrInterpolatedSmileSection(
+        **m.slice(), alpha=0.05, beta=0.5, nu=0.3, rho=0.1, vega_weighted=False, day_counter=Actual360(), shift=0.01
+    )
+
+
+def _zabr(m: _Market) -> ZabrInterpolatedSmileSection:
+    return ZabrInterpolatedSmileSection(**m.slice(), beta=0.6, gamma=1.0, beta_is_fixed=True, gamma_is_fixed=True)
+
+
 _FITTED: dict[str, tuple[Callable[[_Market], Any], tuple[str, ...]]] = {
     "svi": (_svi, ("a", "b", "sigma", "rho", "m")),
     "no_arb_sabr": (_no_arb_sabr, ("alpha", "beta", "nu", "rho")),
+    "sabr": (_sabr, ("alpha", "beta", "nu", "rho")),
+    "shifted_sabr": (_shifted_sabr, ("alpha", "beta", "nu", "rho")),
+    "zabr": (_zabr, ("alpha", "beta", "nu", "rho", "gamma")),
 }
 
 

@@ -40,7 +40,7 @@ _HALTON_SEED: Final[int] = 42
 class XabrModelInstance(Protocol):
     """What ``Model::type`` has to offer: a volatility for a strike."""
 
-    def volatility(self, strike: float) -> float: ...
+    def volatility(self, strike: float, /) -> float: ...
 
 
 class XabrSpecs(Protocol):
@@ -233,8 +233,8 @@ class XabrInterpolation(Interpolation):
 
         self._params[: len(best_parameters)] = best_parameters
 
-        # The model is still the one of the last start, also when an earlier one was
-        # better: C++ does not bind the best parameters again (xabrinterpolation.hpp:225-229).
+        # C++ does not build a model of the best parameters (xabrinterpolation.hpp:225-229).
+        # A model that copied its parameters is still the one of the last start here.
         self._error = self._interpolation_error()
         self._max_error = self._interpolation_max_error()
 

@@ -39,14 +39,21 @@ Hagan paper / C++ source.
 from __future__ import annotations
 
 import math
+import sys
 
 from pquantlib import qassert
+from pquantlib.math.closeness import close
+from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 # Threshold for switching between the (z / x(z)) closed form and its
-# Taylor expansion near ATM. Matches the C++ `m = 10` constant in
-# `sabr.cpp:69` (`if (std::fabs(z*z) > QL_EPSILON * m)`).
-_TAYLOR_BRANCH_THRESHOLD: float = 1.0e-15  # ~ QL_EPSILON (DBL_EPSILON) * 10
+# Taylor expansion near ATM, sabr.cpp:69 (``QL_EPSILON * m``).
+_TAYLOR_BRANCH_THRESHOLD: float = sys.float_info.epsilon * 10
+
+
+def _rate(x: float) -> str:
+    """# C++ parity: ``io::rate`` (utilities/dataformatters.cpp)."""
+    return f"{x * 100.0:.6f} %"
 
 
 # --- bounds ------------------------------------------------------------
@@ -70,9 +77,9 @@ def validate_sabr_parameters(
     qassert.require(alpha > 0.0, f"alpha must be positive: {alpha} not allowed")
     qassert.require(
         0.0 <= beta <= 1.0,
-        f"beta must be in [0, 1]: {beta} not allowed",
+        f"beta must be in (0.0, 1.0): {beta} not allowed",
     )
-    qassert.require(nu >= 0.0, f"nu must be non-negative: {nu} not allowed")
+    qassert.require(nu >= 0.0, f"nu must be non negative: {nu} not allowed")
     qassert.require(rho * rho < 1.0, f"rho square must be less than one: {rho} not allowed")
 
 
@@ -96,7 +103,7 @@ def _unsafe_sabr_lognormal_volatility(
     A = (forward * strike) ** one_minus_beta  # noqa: N806
     sqrt_a = math.sqrt(A)
     # Use exact log when forward != strike; degenerate-friendly when equal.
-    if not math.isclose(forward, strike, abs_tol=1e-15, rel_tol=1e-12):
+    if not close(forward, strike):
         log_m = math.log(forward / strike)
     else:
         epsilon = (forward - strike) / strike
@@ -104,8 +111,9 @@ def _unsafe_sabr_lognormal_volatility(
     z = (nu / alpha) * sqrt_a * log_m
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
-    tmp = (math.sqrt(B) + z - rho) / (1.0 - rho)
-    xx = math.log(tmp)
+    # the argument of the logarithm rounds to zero for a large negative z
+    tmp = (sqrt(B) + z - rho) / (1.0 - rho)
+    xx = log(tmp)
     D = sqrt_a * (1.0 + C / 24.0 + C * C / 1920.0)  # noqa: N806
     d = 1.0 + expiry_time * (
         one_minus_beta * one_minus_beta * alpha * alpha / (24.0 * A)
@@ -115,7 +123,7 @@ def _unsafe_sabr_lognormal_volatility(
     # Taylor-expansion branch near ATM to avoid catastrophic cancellation
     # of (z / x(z)) when z is sub-epsilon.
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = z / xx
+        multiplier = div(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
     return (alpha / D) * multiplier * d
@@ -138,7 +146,7 @@ def _unsafe_sabr_normal_volatility(
     minus_beta = -beta
     A = (forward * strike) ** one_minus_beta  # noqa: N806
     sqrt_a = math.sqrt(A)
-    if not math.isclose(forward, strike, abs_tol=1e-15, rel_tol=1e-12):
+    if not close(forward, strike):
         log_m = math.log(forward / strike)
     else:
         epsilon = (forward - strike) / strike
@@ -147,8 +155,9 @@ def _unsafe_sabr_normal_volatility(
     B = 1.0 - 2.0 * rho * z + z * z  # noqa: N806
     C = one_minus_beta * one_minus_beta * log_m * log_m  # noqa: N806
     D = log_m * log_m  # noqa: N806
-    tmp = (math.sqrt(B) + z - rho) / (1.0 - rho)
-    xx = math.log(tmp)
+    # the argument of the logarithm rounds to zero for a large negative z
+    tmp = (sqrt(B) + z - rho) / (1.0 - rho)
+    xx = log(tmp)
     E_1 = 1.0 + D / 24.0 + D * D / 1920.0  # noqa: N806
     E_2 = 1.0 + C / 24.0 + C * C / 1920.0  # noqa: N806
     E = E_1 / E_2  # noqa: N806
@@ -158,7 +167,7 @@ def _unsafe_sabr_normal_volatility(
         + (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
     )
     if abs(z * z) > _TAYLOR_BRANCH_THRESHOLD:
-        multiplier = z / xx
+        multiplier = div(z, xx)
     else:
         multiplier = 1.0 - 0.5 * rho * z - (3.0 * rho * rho - 2.0) * z * z / 12.0
     F_scale = alpha * (forward * strike) ** (beta / 2.0)  # noqa: N806
@@ -251,10 +260,10 @@ def sabr_volatility(
         SABR volatility (lognormal or absolute, depending on
         ``volatility_type``).
     """
-    qassert.require(strike > 0.0, f"strike must be positive: {strike} not allowed")
+    qassert.require(strike > 0.0, f"strike must be positive: {_rate(strike)} not allowed")
     qassert.require(
         forward > 0.0,
-        f"at-the-money forward rate must be positive: {forward} not allowed",
+        f"at the money forward rate must be positive: {_rate(forward)} not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,
@@ -313,11 +322,12 @@ def shifted_sabr_volatility(
     """
     qassert.require(
         strike + shift > 0.0,
-        f"strike+shift must be positive: {strike}+{shift} not allowed",
+        f"strike+shift must be positive: {_rate(strike)}+{_rate(shift)} not allowed",
     )
     qassert.require(
         forward + shift > 0.0,
-        f"at-the-money forward+shift must be positive: {forward}+{shift} not allowed",
+        "at the money forward rate + shift must be positive: "
+        f"{_rate(forward)} {_rate(shift)} not allowed",
     )
     qassert.require(
         expiry_time >= 0.0,

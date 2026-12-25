@@ -360,7 +360,7 @@ def _sabr(case: dict[str, Any]) -> SabrInterpolation:
     return SabrInterpolation(
         strikes=case["strikes"],
         volatilities=case["vols"],
-        expiry_time=case["t"],
+        t=case["t"],
         forward=case["forward"],
         alpha=case["alpha"],
         beta=case["beta"],

@@ -962,10 +962,10 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             else (guess[0], guess[1], guess[2], guess[3], guess[4])
         )
         interp = ZabrInterpolation(
-            strikes=strikes,
-            volatilities=vols,
-            expiry_time=option_time,
-            forward=forward,
+            strikes,
+            vols,
+            option_time,
+            forward,
             alpha=a0,
             beta=b0,
             nu=n0,

@@ -28,11 +28,6 @@ Divergences from C++:
 
 * **No ``Handle`` wrapper.** The ATM curve and vol-spread quotes are
   held directly; the surface registers as their observer.
-* **Spread -> absolute conversion.** C++ ``SabrInterpolatedSmileSection``
-  has a ``hasFloatingStrikes`` mode that adds ``forward`` /
-  ``atmVol`` internally; PQuantLib's port keeps absolute strikes, so we
-  perform the ``forward + spread`` / ``atm_vol + vol_spread`` conversion
-  here before fitting.
 """
 
 from __future__ import annotations
@@ -227,19 +222,17 @@ class SabrVolSurface(InterestRateVolSurface):
 
         vol_spreads = self.volatility_spreads_at_date(d)
         forward = self._index.fixing(d, True)
-        atm_vol = self._atm_curve.atm_vol_at_date(d, True)
-
-        # Convert ATM-relative spreads to an absolute smile slice.
-        strikes = [forward + s for s in self._atm_rate_spreads]
-        vols = [atm_vol + vs for vs in vol_spreads]
+        atm_vol = self._atm_curve.atm_vol_at_date(d)
 
         # guesses = [alpha, beta, nu, rho] (C++ positional order).
         guesses = self._sabr_guesses_at_date(d)
         return SabrInterpolatedSmileSection(
             option_date=d,
             forward=forward,
-            strikes=strikes,
-            vols=vols,
+            strikes=self._atm_rate_spreads,
+            has_floating_strikes=True,
+            atm_volatility=atm_vol,
+            vols=vol_spreads,
             alpha=guesses[0],
             beta=guesses[1],
             nu=guesses[2],
@@ -249,7 +242,6 @@ class SabrVolSurface(InterestRateVolSurface):
             nu_is_fixed=self._is_nu_fixed,
             rho_is_fixed=self._is_rho_fixed,
             vega_weighted=self._vega_weighted,
-            day_counter=self.day_counter(),
         )
 
 
