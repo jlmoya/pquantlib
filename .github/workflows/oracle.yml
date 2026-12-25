@@ -3,7 +3,8 @@ name: oracle
 # Runs every C++ probe on Linux and makes migration-harness/references-linux: the references that differ from those made
 # on macOS. Start it by hand, or push to a branch oracle/<name>, whenever a probe or the QuantLib version changes; then
 # commit the folder from the artifact.
-# A branch oracle/xcode-27 or oracle/macos-26 runs it on macOS and compares with the references made on Jose's Mac.
+# A branch oracle/macos makes the references themselves: this machine gives every digit that Jose's Mac gives (the label
+# macos-26 does not).
 
 on:
   workflow_dispatch:
@@ -22,7 +23,7 @@ env:
 jobs:
   references:
     # Standard machines only: they are free for a public repository.
-    runs-on: ${{ contains(github.ref_name, 'xcode-27') && 'xcode-27' || contains(github.ref_name, 'macos-26') && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ contains(github.ref_name, 'macos') && 'xcode-27' || 'ubuntu-latest' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v7
