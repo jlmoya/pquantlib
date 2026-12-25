@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
+
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.volatility.optionlet.stripped_optionlet import (
     StrippedOptionlet,
 )
@@ -13,12 +16,22 @@ from pquantlib.termstructures.volatility.optionlet.stripped_optionlet_adapter im
     StrippedOptionletAdapter,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
-from pquantlib.testing import tolerance
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_unit import TimeUnit
+
+_REF = reference_reader.load("v143/ts/strippedoptionlet")
+
+
+@pytest.fixture(autouse=True)
+def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """The option dates below are counted from 15 January 2024."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2024)
+    yield
+    ObservableSettings().evaluation_date = None
 
 
 def _new_container() -> StrippedOptionlet:
@@ -124,3 +137,50 @@ def test_adapter_max_date_from_container() -> None:
     c = _new_container()
     adapter = StrippedOptionletAdapter(c)
     assert adapter.max_date() == c.optionlet_fixing_dates()[-1]
+
+
+def _probe_container(settlement_days: int, dates: Sequence[Date]) -> StrippedOptionlet:
+    ObservableSettings().evaluation_date = Date.from_ymd(12, Month.January, 2024)
+    return StrippedOptionlet(
+        settlement_days=settlement_days,
+        calendar=TARGET(),
+        business_day_convention=BusinessDayConvention.ModifiedFollowing,
+        ibor_index=object(),
+        optionlet_dates=dates,
+        strikes=[0.02, 0.04, 0.06],
+        optionlet_volatilities=[
+            [0.22 - 0.02 * i - 0.02 * j for j in range(3)] for i in range(len(dates))
+        ],
+        day_counter=Actual365Fixed(),
+    )
+
+
+@pytest.mark.parametrize("settlement_days", [0, 2])
+def test_fixing_times_start_at_the_settlement_date(settlement_days: int) -> None:
+    """# C++ parity: strippedoptionlet.cpp:75-79.
+
+    Reference: migration-harness/references/v143/ts/strippedoptionlet.json
+    Probe:     migration-harness/cpp/probes/v143_ts_strippedoptionlet/probe.cpp
+    """
+    expected = _REF[f"settlement_days_{settlement_days}"]
+    dates = [
+        Date.from_ymd(13, Month.January, 2025),
+        Date.from_ymd(12, Month.January, 2026),
+        Date.from_ymd(12, Month.January, 2027),
+    ]
+    c = _probe_container(settlement_days, dates)
+    for actual, t in zip(c.optionlet_fixing_times(), expected["fixing_times"], strict=True):
+        tolerance.tight(actual, t)
+    adapter = StrippedOptionletAdapter(c)
+    assert adapter.reference_date().serial_number() == expected["reference_date"]
+    for serial, strike, vol in expected["volatility"]:
+        tolerance.tight(adapter.volatility(Date(serial), strike), vol)
+
+
+def test_first_option_date_must_be_after_the_evaluation_date() -> None:
+    """# C++ parity: strippedoptionlet.cpp:90-91."""
+    today = Date.from_ymd(12, Month.January, 2024)
+    with pytest.raises(LibraryException) as e:
+        _probe_container(0, [today, Date.from_ymd(12, Month.January, 2026)])
+    # The port prints dates in ISO form.
+    assert str(e.value) == _REF["first_date_today"].replace("January 12th, 2024", str(today))

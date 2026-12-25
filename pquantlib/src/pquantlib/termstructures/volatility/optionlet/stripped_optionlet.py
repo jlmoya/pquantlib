@@ -16,6 +16,7 @@ from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.volatility.optionlet.stripped_optionlet_base import (
     StrippedOptionletBase,
 )
@@ -23,6 +24,7 @@ from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
+from pquantlib.time.time_unit import TimeUnit
 
 
 class StrippedOptionlet(StrippedOptionletBase):
@@ -49,6 +51,11 @@ class StrippedOptionlet(StrippedOptionletBase):
             f"vol rows ({len(optionlet_volatilities)}) mismatch dates "
             f"({len(optionlet_dates)})",
         )
+        evaluation_date = ObservableSettings().evaluation_date_or_today()
+        qassert.require(
+            optionlet_dates[0] > evaluation_date,
+            f"first option date ({optionlet_dates[0]}) is in the past",
+        )
         for i, row in enumerate(optionlet_volatilities):
             qassert.require(
                 len(row) == len(strikes),
@@ -69,17 +76,11 @@ class StrippedOptionlet(StrippedOptionletBase):
         self._volatility_type: VolatilityType = volatility_type
         self._displacement: float = displacement
 
-        # Optionlet fixing times — derived against the first optionlet
-        # date as a proxy reference. The C++ class chains times off
-        # the term-vol surface's reference; PQuantLib uses the
-        # explicit-fixing-date form. Real consumers
-        # (``OptionletStripper1``, the adapter) override
-        # ``optionlet_fixing_times`` indirectly via their own
-        # reference-date wiring, so this proxy is only used by
-        # standalone ``StrippedOptionlet`` instances built from already-
-        # stripped vols.
+        # # C++ parity: strippedoptionlet.cpp:75-79. The same date that
+        # StrippedOptionletAdapter uses as its reference date.
+        ref_date = calendar.advance(evaluation_date, settlement_days, TimeUnit.Days)
         self._optionlet_times: list[float] = [
-            day_counter.year_fraction(optionlet_dates[0], d) for d in optionlet_dates
+            day_counter.year_fraction(ref_date, d) for d in optionlet_dates
         ]
         # ATM rates default to NaN; a stripper subclass can override.
         self._atm_rates: list[float] = [float("nan")] * len(optionlet_dates)
