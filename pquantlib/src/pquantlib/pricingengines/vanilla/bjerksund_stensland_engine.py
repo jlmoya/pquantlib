@@ -739,9 +739,7 @@ class BjerksundStenslandApproximationEngine(
 
         process = self._process
         last_date = ex.last_date()
-        variance = process.black_volatility().black_variance(
-            last_date, original_payoff.strike(), extrapolate=True
-        )
+        variance = process.black_volatility().black_variance(last_date, original_payoff.strike())
         dividend_discount = process.dividend_yield().discount(last_date)
         risk_free_discount = process.risk_free_rate().discount(last_date)
         spot = process.state_variable().value()

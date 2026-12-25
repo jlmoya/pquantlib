@@ -1,0 +1,104 @@
+{
+ "cases": [
+  {
+   "engine": "analytic_bsm_hull_white",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "analytic_digital_american",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "analytic_dividend_european",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "analytic_european",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "barone_adesi_whaley",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "binomial",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "bjerksund_stensland",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "integral",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "ju_quadratic",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "jump_diffusion",
+   "extrapolate": false,
+   "npv": "throws"
+  },
+  {
+   "engine": "analytic_bsm_hull_white",
+   "extrapolate": true,
+   "npv": "throws"
+  },
+  {
+   "engine": "analytic_digital_american",
+   "extrapolate": true,
+   "npv": 8.743398565940192
+  },
+  {
+   "engine": "analytic_dividend_european",
+   "extrapolate": true,
+   "npv": 12.360047100679976
+  },
+  {
+   "engine": "analytic_european",
+   "extrapolate": true,
+   "npv": 12.360047100679976
+  },
+  {
+   "engine": "barone_adesi_whaley",
+   "extrapolate": true,
+   "npv": 13.44593316123008
+  },
+  {
+   "engine": "binomial",
+   "extrapolate": true,
+   "npv": 12.472242256643773
+  },
+  {
+   "engine": "bjerksund_stensland",
+   "extrapolate": true,
+   "npv": 13.272899200007664
+  },
+  {
+   "engine": "integral",
+   "extrapolate": true,
+   "npv": 12.36003393234523
+  },
+  {
+   "engine": "ju_quadratic",
+   "extrapolate": true,
+   "npv": 13.342757931967268
+  },
+  {
+   "engine": "jump_diffusion",
+   "extrapolate": true,
+   "npv": 13.176078996200838
+  }
+ ]
+}

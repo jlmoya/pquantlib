@@ -96,9 +96,7 @@ class AnalyticDigitalAmericanEngine(GenericEngine[OptionArguments, OneAssetOptio
         qassert.require(spot > 0.0, "negative or null underlying given")
 
         last_date = exercise.last_date()
-        variance = process.black_volatility().black_variance(
-            last_date, payoff.strike(), extrapolate=True
-        )
+        variance = process.black_volatility().black_variance(last_date, payoff.strike())
         dividend_discount = process.dividend_yield().discount(last_date)
         risk_free_discount = process.risk_free_rate().discount(last_date)
 
