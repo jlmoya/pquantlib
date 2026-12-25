@@ -10,7 +10,8 @@ ZABR price discrepancy localises to the PDE rather than to the grid.
 Both C++ constructors are covered: the single-critical-point sinh map
 (with and without the required-point reparameterisation, and with the
 critical point sitting on either endpoint) and the multi-critical-point
-ODE construction.
+ODE construction. A second reference, java/methods/finitedifferences/meshers/
+concentrating1d/mesher.json, has dense and asymmetric grids.
 """
 
 from __future__ import annotations
@@ -99,6 +100,36 @@ def test_spacings_match_cpp(cpp: dict[str, Any], key: str) -> None:
         tolerance.tight(m.dplus(i), float(expected))
     for i, expected in enumerate(block["dminus"]):
         tolerance.tight(m.dminus(i + 1), float(expected))
+
+
+@pytest.mark.parametrize(
+    "case",
+    reference_reader.load("java/methods/finitedifferences/meshers/concentrating1d/mesher")["cases"],
+    ids=lambda c: c["name"],
+)
+def test_dense_and_asymmetric_grids_match_cpp(case: dict[str, Any]) -> None:
+    i = case["inputs"]
+    if "points" in i:
+        points = [(p["location"], p["density"], p["require"]) for p in i["points"]]
+        mesher = Concentrating1dMesher(
+            i["start"], i["end"], i["size"], critical_points=points, tol=i["tol"]
+        )
+    else:
+        mesher = Concentrating1dMesher(
+            i["start"], i["end"], i["size"], (i["cPoint"], i["density"]), i["require"]
+        )
+    assert mesher.size() == len(case["expected"])
+    for k, expected in enumerate(case["expected"]):
+        if case["name"] == "dense_right":
+            tolerance.custom(
+                mesher.location(k),
+                expected,
+                abs_tol=1e-14,
+                rel_tol=2e-10,
+                reason="C++'s own grid moves by 1.1e-10 when 0.9 changes in its last bit",
+            )
+        else:
+            tolerance.tight(mesher.location(k), expected)
 
 
 def test_required_point_is_exactly_on_the_grid() -> None:
