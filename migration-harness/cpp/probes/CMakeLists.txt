@@ -908,6 +908,8 @@ add_executable(v143_ts_strippedoptionlet_probe v143_ts_strippedoptionlet/probe.c
 target_link_libraries(v143_ts_strippedoptionlet_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_capstripping_probe v143_ts_capstripping/probe.cpp)
 target_link_libraries(v143_ts_capstripping_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_ts_strippersettlement_probe v143_ts_strippersettlement/probe.cpp)
+target_link_libraries(v143_ts_strippersettlement_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_discountcurve_probe v143_ts_discountcurve/probe.cpp)
 target_link_libraries(v143_ts_discountcurve_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_yieldadapters_probe v143_ts_yieldadapters/probe.cpp)

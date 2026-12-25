@@ -220,28 +220,11 @@ class OptionletStripper(StrippedOptionletBase):
         return self._term_vol_surface.calendar()
 
     def settlement_days(self) -> int:
-        """Settlement days of the underlying term-vol surface.
+        """Settlement days of the term-vol surface; raises if it has a fixed reference date.
 
-        # C++ parity: optionletstripper.cpp:148-150 — a bare forward to
-        # ``termVolSurface_->settlementDays()``.
-
-        DIVERGENCE (pre-existing, preserved here so this refactor moves no
-        numbers): C++ ``TermStructure::settlementDays()`` QL_REQUIREs
-        ``settlementDays_ != Null<Natural>()`` (ql/termstructure.hpp:127-131),
-        i.e. it THROWS for a fixed-reference-date surface, and the probe pins
-        that (``settlement_days_throws`` is ``true`` for every fixed-reference
-        scenario in ``v143/ts/optionletstripper.json``). Swallowing it and
-        returning 0 lets ``StrippedOptionletAdapter`` — and therefore
-        ``OptionletStripper2`` — be built on a fixed-reference surface, which
-        C++ rejects outright (probe key
-        ``stripper2_euribor3m_flat18.fixed_reference_date_surface_throws``).
-        Flagged for a separate ``align(termstructures/volatility)`` commit; the
-        existing OptionletStripper2 tests depend on the swallow.
+        # C++ parity: optionletstripper.cpp:148-150, ql/termstructure.hpp:127-131.
         """
-        try:
-            return self._term_vol_surface.settlement_days()
-        except Exception:
-            return 0
+        return self._term_vol_surface.settlement_days()
 
     def business_day_convention(self) -> BusinessDayConvention:
         # # C++ parity: optionletstripper.cpp:152-154.

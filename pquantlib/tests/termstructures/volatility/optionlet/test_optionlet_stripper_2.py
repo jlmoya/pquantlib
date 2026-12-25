@@ -67,7 +67,8 @@ def _setup_pair() -> tuple[OptionletStripper1, CapFloorTermVolCurve]:
         Actual365Fixed(),
     )
     euribor = Euribor(Period(3, TimeUnit.Months), curve)
-    # Flat 18% surface across 3 strikes + 4 tenors.
+    # Flat 18% surface across 3 strikes + 4 tenors. It has to float with the evaluation
+    # date: C++ OptionletStripper2 throws on a surface with a fixed reference date.
     vols = np.full((4, 3), 0.18, dtype=np.float64)
     surface = CapFloorTermVolSurface(
         business_day_convention=BusinessDayConvention.ModifiedFollowing,
@@ -81,7 +82,7 @@ def _setup_pair() -> tuple[OptionletStripper1, CapFloorTermVolCurve]:
         volatilities=vols,
         calendar=TARGET(),
         day_counter=Actual365Fixed(),
-        reference_date=eval_date,
+        settlement_days=0,
     )
     stripper1 = OptionletStripper1(
         surface,
@@ -99,7 +100,7 @@ def _setup_pair() -> tuple[OptionletStripper1, CapFloorTermVolCurve]:
         vols=[0.18, 0.18, 0.18],
         calendar=TARGET(),
         day_counter=Actual365Fixed(),
-        reference_date=eval_date,
+        settlement_days=0,
     )
     return stripper1, term_vol_curve
 
@@ -231,7 +232,7 @@ def test_day_counter_mismatch_rejected() -> None:
         vols=[0.18, 0.18],
         calendar=TARGET(),
         day_counter=Actual360(),  # mismatched with stripper1's surface (A365F)
-        reference_date=_eval_date(),
+        settlement_days=0,
     )
     with pytest.raises(LibraryException, match="day counter"):
         OptionletStripper2(

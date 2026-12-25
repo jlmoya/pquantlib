@@ -60,6 +60,9 @@ from pquantlib.indexes.ibor.eonia import Eonia
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (
+    CapFloorTermVolCurve,
+)
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_surface import (
     CapFloorTermVolSurface,
 )
@@ -69,12 +72,19 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
 from pquantlib.termstructures.volatility.optionlet.optionlet_stripper_1 import (
     OptionletStripper1,
 )
+from pquantlib.termstructures.volatility.optionlet.optionlet_stripper_2 import (
+    OptionletStripper2,
+)
+from pquantlib.termstructures.volatility.optionlet.stripped_optionlet_adapter import (
+    StrippedOptionletAdapter,
+)
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
+from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
@@ -82,6 +92,7 @@ if TYPE_CHECKING:
     from pquantlib.time.date import Date as _Date
 
 _REF = reference_reader.load("v143/ts/optionletstripper")
+_SETTLEMENT_REF = reference_reader.load("v143/ts/strippersettlement")
 
 _Y = TimeUnit.Years
 _M = TimeUnit.Months
@@ -389,21 +400,66 @@ def test_settlement_days_forwards_from_a_moving_reference_surface() -> None:
     )
 
 
-def test_fixed_reference_surface_settlement_days_is_a_known_divergence() -> None:
-    """C++ THROWS here; PQuantLib returns 0.
+@pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
+def test_settlement_days_throw_on_a_fixed_reference_surface(key: str) -> None:
+    """# C++ parity: optionletstripper.cpp:148-150, ql/termstructure.hpp:127-131."""
+    expected, stripper = _GRID_SCENARIOS[key]()
+    if expected["settlement_days_throws"]:
+        with pytest.raises(LibraryException, match="settlement days not provided for this instance"):
+            stripper.settlement_days()
+    else:
+        assert stripper.settlement_days() == expected["settlement_days"]
 
-    ql/termstructure.hpp:127-131 QL_REQUIREs ``settlementDays_ !=
-    Null<Natural>()``, so ``settlementDays()`` on a fixed-reference-date
-    surface is an error in C++ — pinned as
-    ``settlement_days_throws: true``. ``OptionletStripper.settlement_days``
-    swallows it because ``StrippedOptionletAdapter.__init__`` reads it, and
-    OptionletStripper2's existing tests are built on fixed-reference
-    surfaces. Recorded, not silently accepted; flagged for align().
+
+@pytest.mark.parametrize("key", list(_SETTLEMENT_REF))
+def test_strippers_and_adapter_need_settlement_days(key: str) -> None:
+    """The adapter reads them in its constructor, OptionletStripper2 when it calculates.
+
+    Reference: migration-harness/references/v143/ts/strippersettlement.json
+    Probe:     migration-harness/cpp/probes/v143_ts_strippersettlement/probe.cpp
     """
-    expected, stripper = _euribor3m_flat18()
-    assert expected["settlement_days_throws"] is True
-    assert expected["settlement_days"] is None
-    assert stripper.settlement_days() == 0  # DIVERGENCE, see docstring
+    expected = _SETTLEMENT_REF[key]
+    eval_date = Date.from_ymd(15, Month.January, 2024)
+    ObservableSettings().evaluation_date = eval_date
+    days = None if key == "reference_date" else int(key.removeprefix("settlement_days_"))
+    reference_date = eval_date if days is None else None
+    surface = CapFloorTermVolSurface(
+        business_day_convention=BusinessDayConvention.ModifiedFollowing,
+        option_tenors=_TENORS_4,
+        strikes=_STRIKES_3,
+        volatilities=np.full((4, 3), 0.18),
+        calendar=TARGET(),
+        day_counter=Actual365Fixed(),
+        reference_date=reference_date,
+        settlement_days=days,
+    )
+    curve = CapFloorTermVolCurve(
+        business_day_convention=BusinessDayConvention.ModifiedFollowing,
+        option_tenors=_TENORS_4[:3],
+        vols=[0.18, 0.18, 0.18],
+        calendar=TARGET(),
+        day_counter=Actual365Fixed(),
+        reference_date=reference_date,
+        settlement_days=days,
+    )
+    index = Euribor(Period(3, _M), FlatForward(eval_date, SimpleQuote(0.03), Actual365Fixed()))
+    stripper1 = OptionletStripper1(surface, index)
+
+    def outcome(f: Callable[[], object]) -> object:
+        try:
+            value = f()
+        except LibraryException as e:
+            return str(e)
+        return value if isinstance(value, int) else "ok"
+
+    assert outcome(stripper1.settlement_days) == expected["stripper1_settlement_days"]
+    assert outcome(lambda: StrippedOptionletAdapter(stripper1)) == expected["adapter"]
+    assert expected["stripper2_construction"] == "ok"
+    stripper2 = OptionletStripper2(
+        optionlet_stripper_1=stripper1, atm_cap_floor_term_vol_curve=curve
+    )
+    assert outcome(stripper2.settlement_days) == expected["stripper2_settlement_days"]
+    assert outcome(stripper2.atm_cap_floor_strikes) == expected["stripper2_calculation"]
 
 
 # --------------------------------------------------------------------------
@@ -688,28 +744,44 @@ def test_switch_strike_only_calculates_when_it_floats() -> None:
 # --------------------------------------------------------------------------
 
 
-def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
-    """# C++ parity: optionletstripper2.cpp:39-44 — the base is re-derived."""
-    from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (  # noqa: PLC0415
-        CapFloorTermVolCurve,
-    )
-    from pquantlib.termstructures.volatility.optionlet.optionlet_stripper_2 import (  # noqa: PLC0415
-        OptionletStripper2,
-    )
-
-    expected, stripper1 = _euribor3m_flat18()
+def _stripper2_flat18() -> tuple[dict[str, Any], OptionletStripper1, OptionletStripper2]:
+    """probe.cpp:410-433 — surface, curve and discount curve all two days after today."""
+    expected = _REF["stripper2_euribor3m_flat18"]
     eval_date = Date(expected["eval_date_serial"])
+    ObservableSettings().evaluation_date = eval_date
+    days = expected["surface_settlement_days"]
+    index = Euribor(
+        Period(3, _M),
+        FlatForward(TARGET().advance(eval_date, 2, _D), SimpleQuote(0.03), Actual365Fixed()),
+    )
+    surface = CapFloorTermVolSurface(
+        business_day_convention=BusinessDayConvention.ModifiedFollowing,
+        option_tenors=_TENORS_4,
+        strikes=_STRIKES_3,
+        volatilities=np.full((4, 3), 0.18),
+        calendar=TARGET(),
+        day_counter=Actual365Fixed(),
+        settlement_days=days,
+    )
     curve = CapFloorTermVolCurve(
         business_day_convention=BusinessDayConvention.ModifiedFollowing,
-        option_tenors=[Period(1, _Y), Period(2, _Y), Period(3, _Y)],
+        option_tenors=_TENORS_4[:3],
         vols=[0.18, 0.18, 0.18],
         calendar=TARGET(),
         day_counter=Actual365Fixed(),
-        reference_date=eval_date,
+        settlement_days=days,
     )
-    stripper2 = OptionletStripper2(
-        optionlet_stripper_1=stripper1, atm_cap_floor_term_vol_curve=curve
+    stripper1 = OptionletStripper1(surface, index)
+    return (
+        expected,
+        stripper1,
+        OptionletStripper2(optionlet_stripper_1=stripper1, atm_cap_floor_term_vol_curve=curve),
     )
+
+
+def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
+    """# C++ parity: optionletstripper2.cpp:39-44 — the base is re-derived."""
+    expected, stripper1, stripper2 = _stripper2_flat18()
     # Constructor-time state, so available without any calculation.
     assert stripper2._calculated is False  # pyright: ignore[reportPrivateUsage]
     assert stripper2.optionlet_maturities() == expected["optionlet_maturities"]
@@ -722,6 +794,31 @@ def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
     assert stripper2.optionlet_payment_dates() == stripper1.optionlet_payment_dates()
     assert stripper2.atm_optionlet_rates() == stripper1.atm_optionlet_rates()
     assert stripper2._calculated is True  # pyright: ignore[reportPrivateUsage]
+    assert [d.serial_number() for d in stripper2.optionlet_fixing_dates()] == (
+        expected["optionlet_fixing_dates_serial"]
+    )
+
+
+def test_stripper2_matches_cpp() -> None:
+    """LOOSE where the values are roots of the Newton and Brent solvers."""
+    expected, _, stripper2 = _stripper2_flat18()
+    for got, want in zip(
+        stripper2.atm_cap_floor_strikes(), expected["atm_cap_floor_strikes"], strict=True
+    ):
+        tolerance.tight(got, want)
+    for got, want in zip(
+        stripper2.atm_cap_floor_prices(), expected["atm_cap_floor_prices"], strict=True
+    ):
+        tolerance.tight(got, want)
+    for got, want in zip(stripper2.spreads_vol(), expected["spreads_vol"], strict=True):
+        tolerance.loose(got, want)
+    rows = range(stripper2.optionlet_maturities())
+    assert [len(stripper2.optionlet_strikes(i)) for i in rows] == expected["row_widths"]
+    for i in rows:
+        for got, want in zip(
+            stripper2.optionlet_volatilities(i), expected["optionlet_volatilities"][i], strict=True
+        ):
+            tolerance.loose(got, want)
 
 
 # --------------------------------------------------------------------------

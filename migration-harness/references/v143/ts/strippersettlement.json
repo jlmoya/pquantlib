@@ -1,0 +1,23 @@
+{
+  "reference_date": {
+    "stripper1_settlement_days": "settlement days not provided for this instance",
+    "adapter": "settlement days not provided for this instance",
+    "stripper2_construction": "ok",
+    "stripper2_settlement_days": "settlement days not provided for this instance",
+    "stripper2_calculation": "settlement days not provided for this instance"
+  },
+  "settlement_days_0": {
+    "stripper1_settlement_days": 0,
+    "adapter": "ok",
+    "stripper2_construction": "ok",
+    "stripper2_settlement_days": 0,
+    "stripper2_calculation": "ok"
+  },
+  "settlement_days_2": {
+    "stripper1_settlement_days": 2,
+    "adapter": "ok",
+    "stripper2_construction": "ok",
+    "stripper2_settlement_days": 2,
+    "stripper2_calculation": "ok"
+  }
+}
