@@ -1,0 +1,142 @@
+{
+  "base": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.016832582229307592,
+    "hazard_midpoint": 0.016832582229307592,
+    "hazard_isda": 0.016834126560840209,
+    "spread_default_model": 0.0099999999999714571,
+    "spread_midpoint": 0.0099999999999714571,
+    "spread_isda": 0.0099999999999726905
+  },
+  "seller_upfront": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 1, "spread": 0.01, "upfront": 0.029999999999999999, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.028334613793676213,
+    "hazard_midpoint": 0.028334613793676213,
+    "hazard_isda": 0.028337216640998218,
+    "spread_default_model": 0.016833708315224287,
+    "spread_midpoint": 0.016833708315224287,
+    "spread_isda": 0.016832894249424163
+  },
+  "buyer_upfront": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0.029999999999999999, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.028334613798666478,
+    "hazard_midpoint": 0.028334613798666478,
+    "hazard_isda": 0.028337216645980809,
+    "spread_default_model": 0.016833708318189238,
+    "spread_midpoint": 0.016833708318189238,
+    "spread_isda": 0.016832894252383792
+  },
+  "buyer_negative_upfront": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": -0.02, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.0095038667801920686,
+    "hazard_midpoint": 0.0095038667801920686,
+    "hazard_isda": 0.0095047378220452176,
+    "spread_default_model": 0.0056460008331388643,
+    "spread_midpoint": 0.0056460008331388643,
+    "spread_isda": 0.0056461780050656172
+  },
+  "target": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 150000, "recovery": 0.25, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.022506380161320168,
+    "hazard_midpoint": 0.017955951677341514,
+    "hazard_isda": 0.017957339759774999,
+    "spread_default_model": 0.0099999999999853175,
+    "spread_midpoint": 0.0099999999999853175,
+    "spread_isda": 0.0099999999999858483
+  },
+  "target_tight_accuracy": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 150000, "recovery": 0.25, "accuracy": 9.9999999999999998e-13, "day_counter": "act365",
+    "hazard_default_arguments": 0.022506380161320168,
+    "hazard_midpoint": 0.017955951683645562,
+    "hazard_isda": 0.017957339765949171,
+    "spread_default_model": 0.0099999999999853175,
+    "spread_midpoint": 0.0099999999999853175,
+    "spread_isda": 0.0099999999999858483
+  },
+  "target_coarse_accuracy": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 150000, "recovery": 0.25, "accuracy": 0.001, "day_counter": "act365",
+    "hazard_default_arguments": 0.022506380161320168,
+    "hazard_midpoint": 0.018087777777777782,
+    "hazard_isda": 0.018087777777777782,
+    "spread_default_model": 0.0099999999999853175,
+    "spread_midpoint": 0.0099999999999853175,
+    "spread_isda": 0.0099999999999858483
+  },
+  "spot_discount_curve": {
+    "eval_date": 46190, "curve_date": 46192, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.016832582229307596,
+    "hazard_midpoint": 0.016832582229307596,
+    "hazard_isda": null,
+    "spread_default_model": 0.0099999999999714536,
+    "spread_midpoint": 0.0099999999999714536,
+    "spread_isda": null
+  },
+  "hazard_curve_act360": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act360",
+    "hazard_default_arguments": 0.016601998910638332,
+    "hazard_midpoint": 0.016601998910638332,
+    "hazard_isda": null,
+    "spread_default_model": 0.0099999999996946334,
+    "spread_midpoint": 0.0099999999996946334,
+    "spread_isda": null
+  },
+  "weekend": {
+    "eval_date": 46193, "curve_date": 46193, "start": 46193, "protection_start": 46193,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.016853336856718283,
+    "hazard_midpoint": 0.016853336856718283,
+    "hazard_isda": null,
+    "spread_default_model": 0.0099999999999860773,
+    "spread_midpoint": 0.0099999999999860773,
+    "spread_isda": null
+  },
+  "seasoned": {
+    "eval_date": 46190, "curve_date": 46190, "start": 45371, "protection_start": 45383,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.017767132264949623,
+    "hazard_midpoint": 0.017767132264949623,
+    "hazard_isda": 0.017768762532951728,
+    "spread_default_model": 0.010000000001549842,
+    "spread_midpoint": 0.010000000001549842,
+    "spread_isda": 0.010000000001762729
+  },
+  "no_running_spread": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0, "upfront": 0.029999999999999999, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": null,
+    "hazard_midpoint": null,
+    "hazard_isda": null,
+    "spread_default_model": null,
+    "spread_midpoint": null,
+    "spread_isda": null
+  },
+  "distressed": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.25, "upfront": 0, "target": 0, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": 0.42065517329398661,
+    "hazard_midpoint": 0.42065517329398661,
+    "hazard_isda": 0.421120332567327,
+    "spread_default_model": 0.25000000000034206,
+    "spread_midpoint": 0.25000000000034206,
+    "spread_isda": 0.25000000000014794
+  },
+  "unreachable_target": {
+    "eval_date": 46190, "curve_date": 46190, "start": 46101, "protection_start": 46190,
+    "side": 0, "spread": 0.01, "upfront": 0, "target": 9000000, "recovery": 0.40000000000000002, "accuracy": 1e-08, "day_counter": "act365",
+    "hazard_default_arguments": null,
+    "hazard_midpoint": null,
+    "hazard_isda": null,
+    "spread_default_model": 0.0099999999999714571,
+    "spread_midpoint": 0.0099999999999714571,
+    "spread_isda": 0.0099999999999726905
+  }
+}

@@ -32,7 +32,7 @@ from pquantlib.pricingengines.credit.isda_cds_engine import (
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import loose, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.compounding import Compounding
@@ -187,24 +187,11 @@ def test_implied_hazard_rate_recovers_input_lambda(
     loose(implied, ref["implied_hazard_rate"]["hazard"])
 
 
-def test_conventional_spread_returns_par_hazard_rate(
+def test_conventional_spread_returns_the_fair_spread(
     cds_setup: tuple[Date, CreditDefaultSwap, FlatForward, FlatHazardRate],
     ref: dict[str, Any],
 ) -> None:
-    """conventional_spread at target_NPV=0 returns the par hazard rate.
-
-    Mathematical contract: under MidPoint engine with the conventional
-    recovery, the returned hazard h must zero the CDS NPV. For a 2%
-    running spread + 40% recovery, h ≈ spread / (1-recovery) ≈ 0.033
-    (with a small Act/360 adjustment).
-
-    # C++ parity divergence: the C++ probe at
-    # ``conventional_spread_midpoint`` returns 0.02 instead of ~0.033.
-    # This appears to be the initial SimpleQuote value falling through
-    # the Brent solver without re-evaluation. The Python port returns
-    # the mathematically-correct par hazard rate. We verify the
-    # contract by re-pricing at h and confirming NPV is near 0.
-    """
+    """Without an upfront the conventional spread is the running spread."""
     _, cds, discount, _ = cds_setup
     cs = cds.conventional_spread(
         conventional_recovery=0.4,
@@ -212,23 +199,4 @@ def test_conventional_spread_returns_par_hazard_rate(
         day_counter=Actual365Fixed(),
         model=PricingModel.Midpoint,
     )
-    # Mathematical contract: 0.025 < h < 0.05 (between spread and
-    # 2*spread). The exact value depends on the Act/360 conversion;
-    # C++-aligned algebra predicts spread / (1-recovery) * 365/360 ≈
-    # 0.0338.
-    assert 0.025 < cs < 0.05
-
-    # Reference value sanity: stamp it explicitly so a refresh of the
-    # probe (after our note above is investigated) will fail the test.
-    _ = ref  # acknowledge fixture
-    # Verify NPV near zero at the returned hazard.
-    from pquantlib.pricingengines.credit.midpoint_cds_engine import (  # noqa: PLC0415
-        MidPointCdsEngine,
-    )
-
-    eval_date = cds.protection_start_date()
-    flat = FlatHazardRate.from_rate(eval_date, cs, Actual365Fixed())
-    # set_pricing_engine resets the LazyObject's _calculated flag.
-    cds.set_pricing_engine(MidPointCdsEngine(flat, 0.4, discount))
-    # NPV at par hazard should be near 0.
-    assert abs(cds.npv()) < 1.0  # 1 dollar tolerance on 10M notional CDS
+    tight(cs, ref["conventional_spread_midpoint"])

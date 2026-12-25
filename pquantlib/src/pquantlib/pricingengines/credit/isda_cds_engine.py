@@ -44,7 +44,6 @@ Actual/365 (Fixed) and start on the evaluation date.
 
 from __future__ import annotations
 
-import math
 from enum import IntEnum
 from typing import Any, cast
 
@@ -63,6 +62,7 @@ from pquantlib.math.interpolations.forward_flat import ForwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines._ieee_arithmetic import log
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
@@ -321,8 +321,8 @@ class IsdaCdsEngine(
                 i = len(nodes)  # early exit
             p1 = self._discount_curve.discount(d1)
             q1 = self._probability.survival_probability(d1)
-            fhat = math.log(p0) - math.log(p1)
-            hhat = math.log(q0) - math.log(q1)
+            fhat = log(p0) - log(p1)
+            hhat = log(q0) - log(q1)
             fhphh = fhat + hhat
             if fhphh < 1e-4 and self._numerical_fix == NumericalFix.Taylor:
                 fhphhq = fhphh * fhphh
@@ -392,8 +392,8 @@ class IsdaCdsEngine(
                     t1 = self._discount_curve.time_from_reference(nd)
                     p1 = self._discount_curve.discount(nd)
                     q1 = self._probability.survival_probability(nd)
-                    fhat = math.log(p_prev) - math.log(p1)
-                    hhat = math.log(q_prev) - math.log(q1)
+                    fhat = log(p_prev) - log(p1)
+                    hhat = log(q_prev) - log(q1)
                     fhphh = fhat + hhat
                     if fhphh < 1e-4 and self._numerical_fix == NumericalFix.Taylor:
                         fhphhq = fhphh * fhphh

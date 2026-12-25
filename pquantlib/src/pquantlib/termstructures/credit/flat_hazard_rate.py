@@ -109,7 +109,11 @@ class FlatHazardRate(HazardRateStructure):
 
         # C++ parity: flathazardrate.hpp:72-74 inline.
         """
-        return math.exp(-self._hazard_rate_quote.value() * t)
+        try:
+            return math.exp(-self._hazard_rate_quote.value() * t)
+        except OverflowError:
+            # std::exp gives infinity; a solver may try such a rate.
+            return math.inf
 
 
 __all__ = ["FlatHazardRate"]

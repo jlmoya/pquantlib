@@ -28,7 +28,7 @@ defaults to the day before.
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
@@ -37,17 +37,24 @@ from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.claim import Claim, FaceValueClaim
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
 )
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule, previous_twentieth
 from pquantlib.time.time_unit import TimeUnit
+
+if TYPE_CHECKING:
+    from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
 class ProtectionSide(IntEnum):
@@ -508,66 +515,68 @@ class CreditDefaultSwap(Instrument):
         qassert.require(self._accrual_rebate_npv is not None, "accrual rebate NPV not available")
         return cast("float", self._accrual_rebate_npv)
 
-    # ---- implied_hazard_rate + conventional_spread ----------------------
+    # ---- implied quotes ------------------------------------------------
 
     def implied_hazard_rate(
         self,
         target_npv: float,
-        discount_curve: object,
-        day_counter: object,
+        discount_curve: YieldTermStructure,
+        day_counter: DayCounter,
         recovery_rate: float = 0.4,
-        accuracy: float = 1e-8,
-        max_iterations: int = 100,
-        guess: float | None = None,
+        accuracy: float = 1.0e-8,
         model: PricingModel = PricingModel.Midpoint,
     ) -> float:
-        """Solve for the flat hazard rate that reproduces ``target_npv``.
+        """Flat hazard rate at which the swap is worth ``target_npv``.
 
-        # C++ parity: ``CreditDefaultSwap::impliedHazardRate``
-        # (creditdefaultswap.cpp:340-381).
-
-        Builds a ``FlatHazardRate(rate)`` probability term structure
-        plus a MidPoint / ISDA engine, then runs Brent over the hazard
-        rate. Returns the rate that makes
-        ``engine_result.value == target_npv``.
-
-        Local imports prevent the instruments → termstructures/credit →
-        instruments cycle.
+        # C++ parity: creditdefaultswap.cpp:340-381.
         """
-        # Local imports: avoid circular import with FlatHazardRate /
-        # IsdaCdsEngine / MidPointCdsEngine via the instruments tree.
-        from pquantlib.math.solvers1d.brent import Brent  # noqa: PLC0415
+        hazard_rate, _ = self._solve_flat_hazard_rate(
+            target_npv, discount_curve, day_counter, recovery_rate, accuracy, model
+        )
+        return hazard_rate
+
+    def conventional_spread(
+        self,
+        conventional_recovery: float,
+        discount_curve: YieldTermStructure,
+        day_counter: DayCounter,
+        model: PricingModel = PricingModel.Midpoint,
+    ) -> float:
+        """Running spread that makes the swap worth zero, for an upfront quote.
+
+        It is the fair spread at the flat hazard rate at which this swap, with
+        its upfront, has no value.
+
+        # C++ parity: creditdefaultswap.cpp:383-423.
+        """
+        _, results = self._solve_flat_hazard_rate(
+            0.0, discount_curve, day_counter, conventional_recovery, 1.0e-9, model
+        )
+        qassert.require(results.fair_spread is not None, "fair spread not available")
+        return cast("float", results.fair_spread)
+
+    def _solve_flat_hazard_rate(
+        self,
+        target_npv: float,
+        discount_curve: YieldTermStructure,
+        day_counter: DayCounter,
+        recovery_rate: float,
+        accuracy: float,
+        model: PricingModel,
+    ) -> tuple[float, CreditDefaultSwapResults]:
+        """Solve for the hazard rate; also return the engine results there."""
+        # The engines import this module.
         from pquantlib.pricingengines.credit.isda_cds_engine import (  # noqa: PLC0415
             IsdaCdsEngine,
         )
         from pquantlib.pricingengines.credit.midpoint_cds_engine import (  # noqa: PLC0415
             MidPointCdsEngine,
         )
-        from pquantlib.quotes.simple_quote import SimpleQuote  # noqa: PLC0415
-        from pquantlib.termstructures.credit.flat_hazard_rate import (  # noqa: PLC0415
-            FlatHazardRate,
+
+        flat_rate = SimpleQuote(0.0)
+        probability = FlatHazardRate.with_settlement_days(
+            0, WeekendsOnly(), flat_rate, day_counter
         )
-        from pquantlib.termstructures.yield_term_structure import (  # noqa: PLC0415
-            YieldTermStructure,
-        )
-
-        del max_iterations  # Brent's default max iterations is 100.
-
-        # Build the probe FlatHazardRate(rate) curve.
-        flat_rate_quote = SimpleQuote(0.02 if guess is None else float(guess))
-        assert isinstance(discount_curve, YieldTermStructure)
-        # FlatHazardRate uses the discount curve's reference date as its
-        # anchor — the C++ engine uses a moving-mode (settlement_days=0)
-        # WeekendsOnly variant; PQuantLib uses the fixed-date constructor
-        # which is equivalent at the reference date.
-        from pquantlib.daycounters.day_counter import DayCounter  # noqa: PLC0415
-
-        assert isinstance(day_counter, DayCounter)
-        probability = FlatHazardRate(
-            discount_curve.reference_date(), flat_rate_quote, day_counter,
-        )
-
-        # Pick the engine.
         engine: MidPointCdsEngine | IsdaCdsEngine
         if model == PricingModel.Midpoint:
             engine = MidPointCdsEngine(probability, recovery_rate, discount_curve)
@@ -576,51 +585,17 @@ class CreditDefaultSwap(Instrument):
         else:
             qassert.fail(f"unknown CDS pricing model: {model}")
 
-        # Drive the engine directly (matches C++ approach — bypass the
-        # instrument's lazy machinery so we can mutate the hazard rate
-        # in the inner loop).
-        engine_args = engine.get_arguments()
-        engine_results = engine.get_results()
-        self.setup_arguments(engine_args)
+        self.setup_arguments(engine.get_arguments())
+        results = engine.get_results()
 
-        def f(x: float) -> float:
-            flat_rate_quote.set_value(x)
+        def npv_error(guess: float) -> float:
+            flat_rate.set_value(guess)
             engine.calculate()
-            value = engine_results.value
-            assert value is not None
-            return value - target_npv
+            assert results.value is not None
+            return results.value - target_npv
 
-        # C++ initial guess: spread / (1 - recovery) * 365/360.
-        x0 = self._running_spread / (1.0 - recovery_rate) * 365.0 / 360.0
-        if guess is not None:
-            x0 = guess
-        step = 0.1 * x0 if x0 != 0.0 else 0.01
-        return Brent().solve(f, accuracy, x0, step)
-
-    def conventional_spread(
-        self,
-        conventional_recovery: float,
-        discount_curve: object,
-        day_counter: object,
-        model: PricingModel = PricingModel.ISDA,
-        accuracy: float = 1e-8,
-    ) -> float:
-        """Conventional par spread under the ISDA convention.
-
-        # C++ parity: ``CreditDefaultSwap::conventionalSpread``
-        # (creditdefaultswap.cpp:383-422).
-
-        Same Brent approach as :meth:`implied_hazard_rate` but with
-        ``target_npv = 0`` and the conventional recovery rate.
-        """
-        return self.implied_hazard_rate(
-            target_npv=0.0,
-            discount_curve=discount_curve,
-            day_counter=day_counter,
-            recovery_rate=conventional_recovery,
-            accuracy=accuracy,
-            model=model,
-        )
+        guess = self._running_spread / (1.0 - recovery_rate) * 365.0 / 360.0
+        return Brent().solve(npv_error, accuracy, guess, 0.1 * guess), results
 
 
 _QUARTER: Period = Period(3, TimeUnit.Months)

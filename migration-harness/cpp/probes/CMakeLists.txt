@@ -1003,6 +1003,8 @@ add_executable(v143_inst_cdsinit_probe v143_inst_cdsinit/probe.cpp)
 target_link_libraries(v143_inst_cdsinit_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_inst_cdsexpiry_probe v143_inst_cdsexpiry/probe.cpp)
 target_link_libraries(v143_inst_cdsexpiry_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_inst_cdsimplied_probe v143_inst_cdsimplied/probe.cpp)
+target_link_libraries(v143_inst_cdsimplied_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_isdacds_probe v143_pe_isdacds/probe.cpp)
 target_link_libraries(v143_pe_isdacds_probe PRIVATE ${QUANTLIB_LIBRARY})
 
