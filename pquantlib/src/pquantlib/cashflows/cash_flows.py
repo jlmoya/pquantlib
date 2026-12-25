@@ -26,9 +26,8 @@ in the v1.43 ``bondswap`` wave and is cross-validated against C++ v1.43 in
 ``basis_point_value``, ``yield_value_basis_point``, ``npv_z_spread`` and
 ``z_spread``.
 
-Deferred carve-outs:
-- Settings.evaluationDate fallback for ``settlement_date=None`` (callers
-  must supply explicitly).
+As in C++, a missing settlement date is the evaluation date, a missing npv date is the settlement date, and a
+missing ``include_settlement_date_flows`` leaves the choice to the settings.
 """
 
 from __future__ import annotations
@@ -40,9 +39,11 @@ from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.duration import Duration
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.math.solvers1d.solver_1d import Solver1D
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.zero_spreaded_term_structure import (
@@ -78,6 +79,18 @@ _DEFAULT_IRR_ACCURACY: float = 1.0e-10
 _DEFAULT_IRR_MAX_ITER: int = 100
 
 
+def _settlement_or_evaluation_date(settlement_date: Date | None) -> Date:
+    if settlement_date is None or settlement_date == Date():
+        return ObservableSettings().evaluation_date_or_today()
+    return settlement_date
+
+
+def _settlement_and_npv_dates(settlement_date: Date | None, npv_date: Date | None) -> tuple[Date, Date]:
+    """Fill in missing dates: the evaluation date, and the settlement date as npv date."""
+    settlement = _settlement_or_evaluation_date(settlement_date)
+    return settlement, settlement if npv_date is None or npv_date == Date() else npv_date
+
+
 def _stepwise_discount_time(
     cf: CashFlow,
     dc: DayCounter,
@@ -108,7 +121,7 @@ def _stepwise_discount_time(
 def _simple_duration_impl(
     leg: Sequence[CashFlow],
     y: InterestRate,
-    include_settlement_date_flows: bool,
+    include_settlement_date_flows: bool | None,
     settlement_date: Date,
     npv_date: Date,
 ) -> float:
@@ -137,7 +150,7 @@ def _simple_duration_impl(
 def _modified_duration_impl(
     leg: Sequence[CashFlow],
     y: InterestRate,
-    include_settlement_date_flows: bool,
+    include_settlement_date_flows: bool | None,
     settlement_date: Date,
     npv_date: Date,
 ) -> float:
@@ -161,19 +174,19 @@ def _modified_duration_impl(
         if y.compounding() == Compounding.Simple:
             dpdy -= c * b * b * t
         elif y.compounding() == Compounding.Compounded:
-            dpdy -= c * t * b / (1.0 + r / n)
+            dpdy -= divide(c * t * b, 1.0 + r / n)
         elif y.compounding() == Compounding.Continuous:
             dpdy -= c * b * t
         elif y.compounding() == Compounding.SimpleThenCompounded:
             if t <= 1.0 / n:
                 dpdy -= c * b * b * t
             else:
-                dpdy -= c * t * b / (1.0 + r / n)
+                dpdy -= divide(c * t * b, 1.0 + r / n)
         elif y.compounding() == Compounding.CompoundedThenSimple:
             if t > 1.0 / n:
                 dpdy -= c * b * b * t
             else:
-                dpdy -= c * t * b / (1.0 + r / n)
+                dpdy -= divide(c * t * b, 1.0 + r / n)
         else:
             qassert.fail(f"unknown compounding convention ({int(y.compounding())})")
         last_date = cf.date()
@@ -185,7 +198,7 @@ def _modified_duration_impl(
 def _macaulay_duration_impl(
     leg: Sequence[CashFlow],
     y: InterestRate,
-    include_settlement_date_flows: bool,
+    include_settlement_date_flows: bool | None,
     settlement_date: Date,
     npv_date: Date,
 ) -> float:
@@ -229,8 +242,8 @@ class CashFlows:
             day_counter: DayCounter,
             compounding: Compounding,
             frequency: Frequency,
-            include_settlement_date_flows: bool,
-            settlement_date: Date,
+            include_settlement_date_flows: bool | None = None,
+            settlement_date: Date | None = None,
             npv_date: Date | None = None,
         ) -> None:
             self._leg = leg
@@ -239,8 +252,7 @@ class CashFlows:
             self._compounding = compounding
             self._frequency = frequency
             self._include_settlement_date_flows = include_settlement_date_flows
-            self._settlement_date = settlement_date
-            self._npv_date = npv_date if npv_date is not None else settlement_date
+            self._settlement_date, self._npv_date = _settlement_and_npv_dates(settlement_date, npv_date)
             self._check_sign()
 
         def _rate(self, y: float) -> InterestRate:
@@ -312,7 +324,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         discount_curve: YieldTermStructureProtocol,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -322,8 +334,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        settle = settlement_date if settlement_date is not None else discount_curve.reference_date()
-        npv_d = npv_date if npv_date is not None else settle
+        settle, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         total = 0.0
         for cf in leg:
             if not cf.has_occurred(settle, include_settlement_date_flows) and not cf.trading_ex_coupon(
@@ -337,7 +348,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         discount_curve: YieldTermStructureProtocol,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> tuple[float, float]:
@@ -354,8 +365,7 @@ class CashFlows:
         bps = 0.0
         if not leg:
             return (npv, bps)
-        settle = settlement_date if settlement_date is not None else discount_curve.reference_date()
-        npv_d = npv_date if npv_date is not None else settle
+        settle, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         for cf in leg:
             if not cf.has_occurred(settle, include_settlement_date_flows) and not cf.trading_ex_coupon(
                 settle
@@ -372,7 +382,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         yield_rate: InterestRate,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -382,11 +392,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None, "settlement_date is required (no Settings.evaluationDate)"
-        )
-        assert settlement_date is not None
-        npv_d = npv_date if npv_date is not None else settlement_date
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         npv = 0.0
         discount = 1.0
         last_date = npv_d
@@ -412,7 +418,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         discount_curve: YieldTermStructureProtocol,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -428,8 +434,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        settle = settlement_date if settlement_date is not None else discount_curve.reference_date()
-        npv_d = npv_date if npv_date is not None else settle
+        settle, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         bps_sum = 0.0
         for cf in leg:
             if cf.has_occurred(settle, include_settlement_date_flows) or cf.trading_ex_coupon(settle):
@@ -448,7 +453,7 @@ class CashFlows:
         leg: Sequence[CashFlow],
         rate: InterestRate,
         duration_type: Duration = Duration.Modified,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -458,12 +463,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
-        npv_d = npv_date if npv_date is not None else settlement_date
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         if duration_type == Duration.Simple:
             return _simple_duration_impl(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
         if duration_type == Duration.Modified:
@@ -481,7 +481,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         rate: InterestRate,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -491,12 +491,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
-        npv_d = npv_date if npv_date is not None else settlement_date
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         dc = rate.day_counter()
         p_val = 0.0
         t = 0.0
@@ -516,19 +511,19 @@ class CashFlows:
             if rate.compounding() == Compounding.Simple:
                 d2pdy2 += c * 2.0 * b * b * b * t * t
             elif rate.compounding() == Compounding.Compounded:
-                d2pdy2 += c * b * t * (n * t + 1.0) / (n * (1.0 + r / n) * (1.0 + r / n))
+                d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
             elif rate.compounding() == Compounding.Continuous:
                 d2pdy2 += c * b * t * t
             elif rate.compounding() == Compounding.SimpleThenCompounded:
                 if t <= 1.0 / n:
                     d2pdy2 += c * 2.0 * b * b * b * t * t
                 else:
-                    d2pdy2 += c * b * t * (n * t + 1.0) / (n * (1.0 + r / n) * (1.0 + r / n))
+                    d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
             elif rate.compounding() == Compounding.CompoundedThenSimple:
                 if t > 1.0 / n:
                     d2pdy2 += c * 2.0 * b * b * b * t * t
                 else:
-                    d2pdy2 += c * b * t * (n * t + 1.0) / (n * (1.0 + r / n) * (1.0 + r / n))
+                    d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
             else:
                 qassert.fail(f"unknown compounding convention ({int(rate.compounding())})")
             last_date = cf.date()
@@ -571,8 +566,8 @@ class CashFlows:
     def is_expired(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> bool:
         """All cash flows have occurred at ``settlement_date``.
 
@@ -588,8 +583,8 @@ class CashFlows:
     def previous_cash_flow_date(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """Date of the most recent already-occurred cash flow (or null Date).
 
@@ -604,8 +599,8 @@ class CashFlows:
     def next_cash_flow_date(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """Date of the next-to-occur cash flow (or null Date).
 
@@ -620,8 +615,8 @@ class CashFlows:
     def _next_cash_flow_index(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> int:
         """Index of the next-to-occur cash flow, or ``len(leg)`` if none.
 
@@ -637,8 +632,8 @@ class CashFlows:
     def _previous_cash_flow_index(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> int:
         """Index of the most-recent already-occurred cf, or ``-1`` if none.
 
@@ -653,13 +648,14 @@ class CashFlows:
     def accrued_amount(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """Accrued amount across coupons sharing the next-payment date.
 
         C++ parity: ql/cashflows/cashflows.cpp:376-393.
         """
+        settlement_date = _settlement_or_evaluation_date(settlement_date)
         idx = cls._next_cash_flow_index(leg, include_settlement_date_flows, settlement_date)
         if idx == len(leg):
             return 0.0
@@ -722,8 +718,8 @@ class CashFlows:
     def next_coupon_rate(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """Aggregate next-coupon rate (across same-date coupons).
 
@@ -736,8 +732,8 @@ class CashFlows:
     def previous_coupon_rate(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """Aggregate previous-coupon rate (across same-date coupons).
 
@@ -758,8 +754,8 @@ class CashFlows:
     def previous_cash_flow(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> CashFlow | None:
         """Most recent already-occurred cashflow, or ``None``.
 
@@ -774,8 +770,8 @@ class CashFlows:
     def next_cash_flow(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> CashFlow | None:
         """Next-to-occur cashflow, or ``None``.
 
@@ -788,8 +784,8 @@ class CashFlows:
     def previous_cash_flow_amount(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """Total amount paid on the previous payment date.
 
@@ -812,8 +808,8 @@ class CashFlows:
     def next_cash_flow_amount(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """Total amount paid on the next payment date.
 
@@ -834,8 +830,8 @@ class CashFlows:
     def _first_coupon_at_next_payment_date(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Coupon | None:
         """First ``Coupon`` sharing the next cashflow's payment date, else ``None``.
 
@@ -859,8 +855,8 @@ class CashFlows:
     def nominal(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """C++ parity: cashflows.cpp:231-244."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -872,8 +868,8 @@ class CashFlows:
     def accrual_start_date(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """C++ parity: cashflows.cpp:246-260 — null ``Date`` when no Coupon."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -885,8 +881,8 @@ class CashFlows:
     def accrual_end_date(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """C++ parity: cashflows.cpp:262-276."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -898,8 +894,8 @@ class CashFlows:
     def reference_period_start(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """C++ parity: cashflows.cpp:278-292."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -911,8 +907,8 @@ class CashFlows:
     def reference_period_end(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> Date:
         """C++ parity: cashflows.cpp:294-308."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -924,8 +920,8 @@ class CashFlows:
     def accrual_period(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """C++ parity: cashflows.cpp:310-323."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -937,8 +933,8 @@ class CashFlows:
     def accrual_days(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> int:
         """C++ parity: cashflows.cpp:325-338."""
         cp = cls._first_coupon_at_next_payment_date(
@@ -950,27 +946,27 @@ class CashFlows:
     def accrued_period(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> float:
         """C++ parity: cashflows.cpp:340-356."""
         cp = cls._first_coupon_at_next_payment_date(
             leg, include_settlement_date_flows, settlement_date
         )
-        return 0.0 if cp is None else cp.accrued_period(settlement_date)
+        return 0.0 if cp is None else cp.accrued_period(_settlement_or_evaluation_date(settlement_date))
 
     @classmethod
     def accrued_days(
         cls,
         leg: Sequence[CashFlow],
-        include_settlement_date_flows: bool | None,
-        settlement_date: Date,
+        include_settlement_date_flows: bool | None = None,
+        settlement_date: Date | None = None,
     ) -> int:
         """C++ parity: cashflows.cpp:358-374."""
         cp = cls._first_coupon_at_next_payment_date(
             leg, include_settlement_date_flows, settlement_date
         )
-        return 0 if cp is None else cp.accrued_days(settlement_date)
+        return 0 if cp is None else cp.accrued_days(_settlement_or_evaluation_date(settlement_date))
 
     # ===================================================================
     # atmRate / basisPointValue / yieldValueBasisPoint / z-spread
@@ -981,7 +977,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         discount_curve: YieldTermStructureProtocol,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
         target_npv: float | None = None,
@@ -1001,8 +997,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        settle = settlement_date if settlement_date is not None else discount_curve.reference_date()
-        npv_d = npv_date if npv_date is not None else settle
+        settle, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         npv = 0.0
         bps_sum = 0.0
         non_sens_npv = 0.0
@@ -1029,7 +1024,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         yield_rate: InterestRate,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -1041,11 +1036,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
+        settlement_date, npv_date = _settlement_and_npv_dates(settlement_date, npv_date)
         flat_rate = FlatForward.from_rate(
             settlement_date,
             yield_rate.rate(),
@@ -1060,7 +1051,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         yield_rate: InterestRate,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -1070,12 +1061,7 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
-        npv_d = npv_date if npv_date is not None else settlement_date
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         npv = cls.npv_yield(leg, yield_rate, include_settlement_date_flows, settlement_date, npv_d)
         modified_duration = cls.duration(
             leg, yield_rate, Duration.Modified, include_settlement_date_flows, settlement_date, npv_d
@@ -1095,7 +1081,7 @@ class CashFlows:
         cls,
         leg: Sequence[CashFlow],
         yield_rate: InterestRate,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -1106,18 +1092,13 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
-        npv_d = npv_date if npv_date is not None else settlement_date
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
         npv = cls.npv_yield(leg, yield_rate, include_settlement_date_flows, settlement_date, npv_d)
         modified_duration = cls.duration(
             leg, yield_rate, Duration.Modified, include_settlement_date_flows, settlement_date, npv_d
         )
         shift = 0.01
-        return (1.0 / (-npv * modified_duration)) * shift
+        return divide(1.0, -npv * modified_duration) * shift
 
     @classmethod
     def npv_z_spread(
@@ -1127,7 +1108,7 @@ class CashFlows:
         z_spread: float,
         compounding: Compounding,
         frequency: Frequency,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
@@ -1137,11 +1118,6 @@ class CashFlows:
         """
         if not leg:
             return 0.0
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
         spreaded = ZeroSpreadedTermStructure(
             discount_curve, SimpleQuote(z_spread), compounding, frequency
         )
@@ -1157,7 +1133,7 @@ class CashFlows:
         discount_curve: YieldTermStructure,
         compounding: Compounding,
         frequency: Frequency,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
         accuracy: float = _DEFAULT_IRR_ACCURACY,
@@ -1170,11 +1146,6 @@ class CashFlows:
         step of 0.01 and the objective is ``npv - NPV(spread)`` — that sign
         order matters for a bracketing solver's first step.
         """
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
         quote = SimpleQuote(0.0)
         spreaded = ZeroSpreadedTermStructure(discount_curve, quote, compounding, frequency)
 
@@ -1200,7 +1171,7 @@ class CashFlows:
         day_counter: DayCounter,
         compounding: Compounding,
         frequency: Frequency,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
         accuracy: float = _DEFAULT_IRR_ACCURACY,
@@ -1246,7 +1217,7 @@ class CashFlows:
         day_counter: DayCounter,
         compounding: Compounding,
         frequency: Frequency,
-        include_settlement_date_flows: bool = False,
+        include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
         accuracy: float = _DEFAULT_IRR_ACCURACY,
@@ -1259,12 +1230,6 @@ class CashFlows:
         evaluations — the caller configures the solver — and there is
         deliberately no ``maxIterations`` parameter.
         """
-        qassert.require(
-            settlement_date is not None,
-            "settlement_date is required (no Settings.evaluationDate)",
-        )
-        assert settlement_date is not None
-
         obj_function = cls.IrrFinder(
             leg,
             target_npv,

@@ -32,6 +32,7 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import divide, exp, power
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -123,22 +124,22 @@ class InterestRate:
         if comp == Compounding.Simple:
             return 1.0 + r * t
         if comp == Compounding.Compounded:
-            return math.pow(1.0 + r / self._freq, self._freq * t)
+            return power(1.0 + r / self._freq, self._freq * t)
         if comp == Compounding.Continuous:
-            return math.exp(r * t)
+            return exp(r * t)
         if comp == Compounding.SimpleThenCompounded:
             if t <= 1.0 / self._freq:
                 return 1.0 + r * t
-            return math.pow(1.0 + r / self._freq, self._freq * t)
+            return power(1.0 + r / self._freq, self._freq * t)
         if comp == Compounding.CompoundedThenSimple:
             if t > 1.0 / self._freq:
                 return 1.0 + r * t
-            return math.pow(1.0 + r / self._freq, self._freq * t)
+            return power(1.0 + r / self._freq, self._freq * t)
         qassert.fail("unknown compounding convention")  # pragma: no cover
 
     def discount_factor(self, t: float) -> float:
         """Discount factor implied by this rate over time ``t``."""
-        return 1.0 / self.compound_factor(t)
+        return divide(1.0, self.compound_factor(t))
 
     def discount_factor_dates(
         self,
