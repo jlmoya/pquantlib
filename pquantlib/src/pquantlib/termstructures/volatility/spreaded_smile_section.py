@@ -109,9 +109,7 @@ class SpreadedSmileSection(SmileSection):
     # --- core -----------------------------------------------------------
 
     def _volatility_impl(self, strike: float) -> float:
-        v = self._base.volatility(strike) + self._spread.value()
-        # Vol may not be negative; pin to zero if the spread drives it below.
-        return max(v, 0.0)
+        return self._base.volatility(strike) + self._spread.value()
 
     def _variance_impl(self, strike: float) -> float:
         v = self._volatility_impl(strike)

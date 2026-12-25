@@ -19,6 +19,7 @@ from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
+from pquantlib.termstructures.volatility.spreaded_smile_section import SpreadedSmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
 
@@ -68,6 +69,11 @@ class SpreadedOptionletVolatility(OptionletVolatilityStructure):
         return self._base.displacement()
 
     # --- impl -----------------------------------------------------------
+
+    def _smile_section_impl(self, option_date: Date | float) -> SpreadedSmileSection:
+        return SpreadedSmileSection(
+            base=self._base.smile_section(option_date, True), vol_spread=self._spread
+        )
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         # # C++ parity: SpreadedOptionletVolatility::volatilityImpl —

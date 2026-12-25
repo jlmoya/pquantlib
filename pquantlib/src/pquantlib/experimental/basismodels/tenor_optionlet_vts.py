@@ -12,7 +12,6 @@ aggregation of the base-tenor vols. Designed for normal volatilities.
 # holds ``std::vector<ext::shared_ptr<SmileSection>> baseSmileSection_``, one
 # per base-tenor FRA, obtained from ``baseVTS_->smileSection(fixingDate, true)``,
 # and reads it back with ``volatility(strike, Normal, 0.0)``. PQuantLib's
-# ``OptionletVolatilityStructure`` has no ``smile_section`` accessor and
 # ``SmileSection`` has no volatility-type-converting overload, so this class
 # keeps the base structure plus the per-FRA fixing dates and reads the base vol
 # as ``baseVTS.volatility(fixingDate, strike, True)``.
@@ -48,7 +47,6 @@ from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
-from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
@@ -297,22 +295,10 @@ class TenorOptionletVTS(OptionletVolatilityStructure):
 
     # --- transformation --------------------------------------------------------
 
-    def smile_section(
-        self, option_date: Period | Date | float, extrapolate: bool = False
-    ) -> TenorOptionletSmileSection:
-        """Smile section at ``option_date`` (Period / Date / Time).
-
-        # C++ parity: ``OptionletVolatilityStructure::smileSection`` dispatch
-        # (optionletvolatilitystructure.hpp:142-205) onto
-        # ``TenorOptionletVTS::smileSectionImpl`` (tenoroptionletvts.hpp:115-117).
-        """
-        if isinstance(option_date, Period):
-            return self.smile_section(self.option_date_from_tenor(option_date), extrapolate)
-        if isinstance(option_date, Date):
-            self.check_range(option_date, extrapolate)
-            return TenorOptionletSmileSection(self, self.time_from_reference(option_date))
-        self.check_time_range(option_date, extrapolate)
-        return TenorOptionletSmileSection(self, option_date)
+    def _smile_section_impl(self, option_date: Date | float) -> TenorOptionletSmileSection:
+        """# C++ parity: ``TenorOptionletVTS::smileSectionImpl`` (tenoroptionletvts.hpp:115-117)."""
+        t = self.time_from_reference(option_date) if isinstance(option_date, Date) else option_date
+        return TenorOptionletSmileSection(self, t)
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         """# C++ parity: TenorOptionletVTS::volatilityImpl (hpp:119-121).

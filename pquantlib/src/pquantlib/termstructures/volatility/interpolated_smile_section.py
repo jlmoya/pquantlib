@@ -1,27 +1,20 @@
 """InterpolatedSmileSection — strike-vol slice with cubic interpolation.
 
 # C++ parity: ql/termstructures/volatility/interpolatedsmilesection.hpp
-# (v1.42.1).
+# (v1.43).
 
-The C++ template takes an ``Interpolator`` policy (typically ``Linear``
-in the swaption-vol-cube wiring, but free to be ``Cubic``, ``Pchip``, etc.).
-PQuantLib defaults to **``CubicNaturalSpline``** from L9-A — the choice
-required by the Phase 9 plan for InterpolatedSmileSection. Other
-interpolators can be passed via ``interpolator=Linear`` etc. The
-constructor stores the raw vols (not std-devs as in C++) and wraps them
-in the interpolator directly; we re-evaluate the interpolation each
-call so that the section can be lazily refreshed after a strike update.
+The C++ template takes an ``Interpolator`` policy; here ``interpolator`` is a
+factory, natural cubic spline by default. The smile is given as in C++ by
+standard deviations, numbers or quotes, or directly by volatilities. It is lazy
+and follows its quotes.
 
-The C++ class also exposes a ``flatStrikeExtrapolation`` flag — at
-out-of-pillar strikes the interpolated vol is clamped to the nearest
-pillar's vol rather than extrapolated. We preserve this flag.
-
-Both constructor overloads from C++ (Time and Date anchors) are folded
-into a single Python constructor with the standard keyword scheme.
+With ``flat_strike_extrapolation`` the volatility outside the strikes is that
+of the nearest one.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -32,6 +25,10 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
+from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.pricingengines import _ieee_arithmetic as ieee
+from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
@@ -49,14 +46,18 @@ def _default_interpolator(strikes: Array, vols: Array) -> CubicNaturalSpline:
     return CubicNaturalSpline(strikes, vols)
 
 
-class InterpolatedSmileSection(SmileSection):
+def _quote(value: float | Quote | None) -> Quote:
+    return value if isinstance(value, Quote) else SimpleQuote(value)
+
+
+class InterpolatedSmileSection(SmileSection, LazyObject):
     """Strike-vol slice with interpolation (cubic-natural by default).
 
     Args:
         strikes: x-axis (strikes); must be sorted ascending.
-        volatilities: y-axis (raw vols, *not* std-devs — diverges from
-            the C++ template that stores std-dev quotes).
-        atm_level: ATM forward.
+        volatilities: volatilities at the strikes, or
+        std_devs: standard deviations at the strikes, as numbers or quotes.
+        atm_level: ATM forward, a number or a quote; without it ``atm_level()`` fails.
         exercise_time / exercise_date / day_counter / reference_date:
             same construction modes as :class:`SmileSection`. When
             ``exercise_date`` is given without a day-counter, defaults
@@ -74,8 +75,9 @@ class InterpolatedSmileSection(SmileSection):
         self,
         *,
         strikes: Sequence[float],
-        volatilities: Sequence[float],
-        atm_level: float,
+        volatilities: Sequence[float] | None = None,
+        std_devs: Sequence[float | Quote] | None = None,
+        atm_level: float | Quote | None,
         exercise_time: float | None = None,
         exercise_date: Date | None = None,
         day_counter: DayCounter | None = None,
@@ -87,7 +89,9 @@ class InterpolatedSmileSection(SmileSection):
     ) -> None:
         if exercise_date is not None and day_counter is None:
             day_counter = Actual365Fixed()
-        super().__init__(
+        LazyObject.__init__(self)
+        SmileSection.__init__(
+            self,
             exercise_date=exercise_date,
             exercise_time=exercise_time,
             day_counter=day_counter,
@@ -97,13 +101,22 @@ class InterpolatedSmileSection(SmileSection):
         )
 
         ks = np.ascontiguousarray(strikes, dtype=np.float64)
-        vs = np.ascontiguousarray(volatilities, dtype=np.float64)
+        qassert.require(
+            (volatilities is None) is not (std_devs is None),
+            "either volatilities or standard deviations are needed",
+        )
+        self._std_devs: list[Quote] | None = None if std_devs is None else [_quote(s) for s in std_devs]
+        self._vols: Array = (
+            np.zeros(len(std_devs))
+            if std_devs is not None
+            else np.ascontiguousarray(volatilities, dtype=np.float64)
+        )
         qassert.require(
             ks.size >= 2,
             "InterpolatedSmileSection needs at least 2 strike pillars",
         )
         qassert.require(
-            ks.size == vs.size,
+            ks.size == self._vols.size,
             "strikes and volatilities must have the same length",
         )
         qassert.require(
@@ -111,11 +124,25 @@ class InterpolatedSmileSection(SmileSection):
             "strikes must be strictly sorted in ascending order",
         )
         self._strikes: Array = ks
-        self._vols: Array = vs
-        self._atm_level: float = atm_level
+        self._atm_level: Quote = _quote(atm_level)
+        for quote in (*(self._std_devs or ()), self._atm_level):
+            quote.register_with(self)
+        # as in C++ it stays that of the first evaluation date
+        self._sqrt_time: float = math.sqrt(self.exercise_time())
         self._flat_strike_extrapolation: bool = flat_strike_extrapolation
-        factory = interpolator if interpolator is not None else _default_interpolator
-        self._interp: Any = factory(ks, vs)
+        self._factory: InterpolatorFactory = interpolator if interpolator is not None else _default_interpolator
+        self._interp: Any = self._factory(ks, self._vols)
+
+    # --- LazyObject ----------------------------------------------------
+
+    def _perform_calculations(self) -> None:
+        if self._std_devs is not None:
+            self._vols = np.asarray([ieee.div(q.value(), self._sqrt_time) for q in self._std_devs])
+            self._interp = self._factory(self._strikes, self._vols)
+
+    def update(self) -> None:
+        SmileSection.update(self)
+        LazyObject.update(self)
 
     # --- SmileSection overrides ---------------------------------------
 
@@ -126,14 +153,11 @@ class InterpolatedSmileSection(SmileSection):
         return float(self._strikes[-1])
 
     def atm_level(self) -> float:
-        return self._atm_level
+        return self._atm_level.value()
 
     def _volatility_impl(self, strike: float) -> float:
-        if self._flat_strike_extrapolation:
-            if strike < self.min_strike():
-                strike = self.min_strike()
-            elif strike > self.max_strike():
-                strike = self.max_strike()
-        # Allow modest off-pillar extrapolation by passing through the
-        # interpolator. Negative vols are clamped to zero to match C++.
+        self.calculate()
+        if self._flat_strike_extrapolation and not self.min_strike() <= strike <= self.max_strike():
+            nearest = self.min_strike() if strike < self.min_strike() else self.max_strike()
+            return float(self._interp(nearest, allow_extrapolation=True))
         return max(float(self._interp(strike, allow_extrapolation=True)), 0.0)
