@@ -1184,6 +1184,8 @@ add_executable(v143_pe_volrange_probe v143_pe_volrange/probe.cpp)
 target_link_libraries(v143_pe_volrange_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_itmprobability_probe v143_pe_itmprobability/probe.cpp)
 target_link_libraries(v143_pe_itmprobability_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_pe_analyticcapfloor_probe v143_pe_analyticcapfloor/probe.cpp)
+target_link_libraries(v143_pe_analyticcapfloor_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- probes copied unchanged from JQuantLib ---
 # java/common.hpp stands in for JQuantLib's: the document goes to stdout instead of a file.

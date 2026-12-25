@@ -1,0 +1,508 @@
+{
+ "cases": [
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45491,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.008088748101105499,
+    "hull_white_collar": 0.005470430917561681,
+    "hull_white_floor": 0.020996987635761848,
+    "vasicek_cap": 0.007797921564552686,
+    "vasicek_collar": 0.00504589701631079,
+    "vasicek_floor": 0.021517140535571265
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45490,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 0.008093612361882881,
+    "hull_white_collar": 0.005471358587546457,
+    "hull_white_floor": 0.02099754516917407,
+    "vasicek_cap": 0.007803362232105092,
+    "vasicek_collar": 0.00504740290894999,
+    "vasicek_floor": 0.021516577976422653
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 0.0035387481011054977,
+    "hull_white_collar": 0.0009204309175616807,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 0.0032479215645526863,
+    "vasicek_collar": 0.0004958970163107907,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 1.720316308005896e+38,
+    "hull_white_collar": 1.720316308005896e+38,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 1.720316308005896e+38,
+    "vasicek_collar": 1.720316308005896e+38,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 1.720316308005896e+38,
+    "hull_white_collar": 1.720316308005896e+38,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 1.720316308005896e+38,
+    "vasicek_collar": 1.720316308005896e+38,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45491,
+   "values": {
+    "hull_white_cap": 1.720316308005896e+38,
+    "hull_white_collar": 1.720316308005896e+38,
+    "hull_white_floor": 0.019985876524650736,
+    "vasicek_cap": 1.720316308005896e+38,
+    "vasicek_collar": 1.720316308005896e+38,
+    "vasicek_floor": 0.020506029424460153
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": false,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": null,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": false,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  },
+  {
+   "evaluation_date": 45492,
+   "include_reference_date_events": true,
+   "include_todays_cash_flows": true,
+   "reference_date": 45490,
+   "values": {
+    "hull_white_cap": 1.720170205154055e+38,
+    "hull_white_collar": 1.720170205154055e+38,
+    "hull_white_floor": 0.019986519929606563,
+    "vasicek_cap": 1.7201749147285272e+38,
+    "vasicek_collar": 1.7201749147285272e+38,
+    "vasicek_floor": 0.02050554996881589
+   }
+  }
+ ]
+}
