@@ -447,6 +447,28 @@ def test_percentile_and_expected_shortfall_match_cpp(
     )
 
 
+def test_basket_statistics_come_from_the_model(
+    model_setup: tuple[fx.CreditLossFixture, SaddlePointLossModel, list[float]],
+    cpp_ref: dict[str, Any],
+) -> None:
+    f, model, _inv = model_setup
+    f.basket.set_loss_model(model)
+    d = f.calc_date
+    levels = cpp_ref["saddle_percentile_levels"]
+    _tight_all(
+        [f.basket.prob_over_loss(d, x) for x in cpp_ref["saddle_tranche_fractions"]],
+        cpp_ref["saddle_prob_over_loss"],
+    )
+    _tight_all([f.basket.percentile(d, q) for q in levels], cpp_ref["saddle_percentile"])
+    _tight_all(
+        [f.basket.expected_shortfall(d, q) for q in levels],
+        cpp_ref["saddle_expected_shortfall"],
+    )
+    tolerance.tight(
+        f.basket.remaining_tranche_notional(), cpp_ref["saddle_remaining_tranche_notional"]
+    )
+
+
 def test_percentile_before_evaluation_date_is_zero(
     model_setup: tuple[fx.CreditLossFixture, SaddlePointLossModel, list[float]],
 ) -> None:

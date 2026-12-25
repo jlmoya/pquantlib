@@ -26,13 +26,15 @@ during pricing.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.instruments.claim import Claim, FaceValueClaim
 from pquantlib.patterns.observer import Observable
+from pquantlib.pricingengines._ieee_arithmetic import div
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -197,6 +199,16 @@ class Basket(Observable):
         """
         return self._basket_notional
 
+    def remaining_tranche_notional(self) -> float:
+        """Tranche notional after settled defaults (eval-date snapshot).
+
+        # C++ parity: ``Basket::remainingTrancheNotional`` (basket.hpp:206-209).
+        # It calculates first, so it needs a loss model. Without defaulted-name
+        # accounting it is the inception tranche.
+        """
+        self._require_loss_model()
+        return self._detachment_amount - self._attachment_amount
+
     # ---- Observer interface ------------------------------------------------
 
     def update(self) -> None:
@@ -245,19 +257,52 @@ class Basket(Observable):
         # currently set ``cumulated_loss = 0`` (no defaulted-name
         # accounting; see ``remaining_notional`` divergence note).
         """
-        qassert.require(
-            self._loss_model is not None,
-            "Basket has no default loss model assigned.",
-        )
-        assert self._loss_model is not None
-        return self._loss_model.expected_tranche_loss(d)
+        return self._require_loss_model().expected_tranche_loss(d)
+
+    def prob_over_loss(self, d: Date, loss_fraction: float) -> float:
+        """Probability of losing ``loss_fraction`` or more of the tranche.
+
+        # C++ parity: ``Basket::probOverLoss`` (basket.cpp:301-319), which
+        # restates the inception fraction in units of the remaining tranche.
+        """
+        prob_over = self._model_statistic("prob_over_loss", "probOverLoss")
+        width = self._detachment_amount - self._attachment_amount
+        x_ptfl = self._attachment_amount + width * loss_fraction
+        if x_ptfl < 0.0:
+            return 1.0
+        return float(prob_over(d, div(x_ptfl - self._attachment_amount, width)))
+
+    def percentile(self, d: Date, prob: float) -> float:
+        """Value at risk at the ``prob`` percentile (basket.cpp:321-324)."""
+        return float(self._model_statistic("percentile", "percentile")(d, prob))
+
+    def expected_shortfall(self, d: Date, prob: float) -> float:
+        """Expected shortfall at the ``prob`` percentile (basket.cpp:336-339)."""
+        return float(self._model_statistic("expected_shortfall", "eSF")(d, prob))
+
+    def split_var_level(self, d: Date, loss: float) -> list[float]:
+        """Fraction of the VaR owed to each name (basket.cpp:331-334)."""
+        split = self._model_statistic("split_var_level", "splitVaRLevel")
+        return [float(x) for x in split(d, loss)]
+
+    def loss_distribution(self, d: Date) -> dict[float, float]:
+        """Full loss distribution, loss to probability (basket.cpp:341-344)."""
+        return dict(self._model_statistic("loss_distribution", "lossDistribution")(d))
 
     # ---- default-event queries --------------------------------------------
     #
-    # The three delegations below are what let a real Basket satisfy
+    # The delegations below are what let a real Basket satisfy
     # BasketProtocol, i.e. what lets IntegralNtdEngine price a real basket
     # rather than only a test stub. In C++ they are three-line forwards to
     # the loss model (basket.cpp:346-375).
+
+    def default_correlation(self, d: Date, i_name: int, j_name: int) -> float:
+        """Pearson correlation of the defaults of two names by ``d``.
+
+        # C++ parity: ``Basket::defaultCorrelation`` (basket.cpp:358-362).
+        """
+        correlation = self._model_statistic("default_correlation", "defaultCorrelation")
+        return float(correlation(d, i_name, j_name))
 
     def _require_loss_model(self) -> DefaultLossModel:
         qassert.require(
@@ -267,19 +312,24 @@ class Basket(Observable):
         assert self._loss_model is not None
         return self._loss_model
 
+    def _model_statistic(self, name: str, cpp_name: str) -> Callable[..., Any]:
+        """The loss model's method ``name``; the models offer different subsets.
+
+        # C++ parity: the defaults of ``DefaultLossModel``
+        # (defaultlossmodel.hpp:60-134) fail with this text.
+        """
+        method = getattr(self._require_loss_model(), name, None)
+        qassert.require(callable(method), f"{cpp_name} Not implemented for this model.")
+        assert method is not None
+        return method
+
     def prob_at_least_n_events(self, n: int, d: Date) -> float:
         """Probability of ``n`` or more defaults in the basket by ``d``.
 
         # C++ parity: ``Basket::probAtLeastNEvents`` (basket.cpp:365-369) —
         # ``calculate(); return lossModel_->probAtLeastNEvents(n, d);``.
         """
-        model = self._require_loss_model()
-        prob_at_least = getattr(model, "prob_at_least_n_events", None)
-        qassert.require(
-            callable(prob_at_least),
-            "loss model does not provide prob_at_least_n_events",
-        )
-        assert prob_at_least is not None
+        prob_at_least = self._model_statistic("prob_at_least_n_events", "probAtLeastNEvents")
         return float(prob_at_least(n, d))
 
     def probs_being_nth_event(self, n: int, d: Date) -> list[float]:
@@ -291,13 +341,7 @@ class Basket(Observable):
         # no defaulted-name accounting (see :meth:`remaining_notional`), so
         # ``alreadyDefaulted`` is always 0 and the guard never fires.
         """
-        model = self._require_loss_model()
-        probs = getattr(model, "probs_being_nth_event", None)
-        qassert.require(
-            callable(probs),
-            "loss model does not provide probs_being_nth_event",
-        )
-        assert probs is not None
+        probs = self._model_statistic("probs_being_nth_event", "probsBeingNthEvent")
         return [float(p) for p in probs(n, d)]
 
     def recovery_rate(self, d: Date, i_name: int) -> float:
@@ -306,13 +350,7 @@ class Basket(Observable):
         # C++ parity: ``Basket::recoveryRate`` (basket.cpp:371-375) —
         # ``lossModel_->expectedRecovery(d, iName, pool_->defaultKeys()[iName])``.
         """
-        model = self._require_loss_model()
-        expected_recovery = getattr(model, "expected_recovery", None)
-        qassert.require(
-            callable(expected_recovery),
-            "loss model does not provide expected_recovery",
-        )
-        assert expected_recovery is not None
+        expected_recovery = self._model_statistic("expected_recovery", "expected recovery")
         return float(expected_recovery(d, i_name, self._pool.default_keys()[i_name]))
 
 

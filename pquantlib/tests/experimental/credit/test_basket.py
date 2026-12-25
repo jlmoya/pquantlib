@@ -183,3 +183,27 @@ def test_basket_expected_tranche_loss_without_model_raises() -> None:
     today = Date.from_ymd(15, Month.January, 2024)
     with pytest.raises(LibraryException):
         basket.expected_tranche_loss(today)
+
+
+def test_basket_refuses_statistics_its_model_lacks() -> None:
+    """The texts of the DefaultLossModel defaults, defaultlossmodel.hpp:60-134."""
+    basket = _make_5_issuer_basket()
+    d = Date.from_ymd(15, Month.January, 2024)
+    with pytest.raises(LibraryException, match="Basket has no default loss model assigned"):
+        basket.percentile(d, 0.9)
+    with pytest.raises(LibraryException, match="Basket has no default loss model assigned"):
+        basket.remaining_tranche_notional()
+    basket.set_loss_model(_StubLossModel(etl=12345.0))
+    for name, call in (
+        ("probOverLoss", lambda: basket.prob_over_loss(d, 0.5)),
+        ("percentile", lambda: basket.percentile(d, 0.9)),
+        ("eSF", lambda: basket.expected_shortfall(d, 0.9)),
+        ("splitVaRLevel", lambda: basket.split_var_level(d, 10.0)),
+        ("lossDistribution", lambda: basket.loss_distribution(d)),
+        ("probsBeingNthEvent", lambda: basket.probs_being_nth_event(1, d)),
+        ("defaultCorrelation", lambda: basket.default_correlation(d, 0, 1)),
+        ("probAtLeastNEvents", lambda: basket.prob_at_least_n_events(1, d)),
+        ("expected recovery", lambda: basket.recovery_rate(d, 0)),
+    ):
+        with pytest.raises(LibraryException, match=f"{name} Not implemented for this model"):
+            call()
