@@ -1,6 +1,6 @@
 """BatesProcess — Heston stochastic volatility + Merton log-normal jumps.
 
-# C++ parity: ql/processes/batesprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/batesprocess.{hpp,cpp} (v1.43).
 
 The Bates process extends the Heston square-root vol process with a
 compound-Poisson log-normal jump-diffusion in the spot::
@@ -15,22 +15,7 @@ with ``m = exp(nu + 0.5 * delta^2) - 1`` the expected jump multiplier
 under the lognormal measure. The drift on S is corrected by
 ``-lambda * m`` so the discounted spot remains a martingale.
 
-L4-C scope (this module): the parameter accessors + the drift
-correction. The ``evolve`` MC-time-step (which needs an
-``InverseCumulativePoisson`` sampler) is deferred — none of the L4-C
-analytic-engine calibration paths exercise it.
-
-Divergences from C++:
-
-* ``Handle<Quote>`` / ``Handle<YieldTermStructure>`` collapse to direct
-  references.
-* The C++ ``HestonProcess::Discretization`` enum is not threaded
-  through (pquantlib's HestonProcess drops it; see hestonprocess.py).
-* ``evolve`` is not overridden — calls fall through to the base
-  StochasticProcess.evolve which uses the Euler discretization. The
-  L5 MC engine port can refine if needed.
-* The C++ ``CumulativeNormalDistribution`` member ``cumNormalDist_``
-  used by ``evolve`` is omitted (no evolve override).
+``Handle<Quote>`` and ``Handle<YieldTermStructure>`` are direct references here, as in the other processes.
 """
 
 from __future__ import annotations
@@ -40,7 +25,12 @@ import math
 import numpy as np
 import numpy.typing as npt
 
-from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.distributions.cumulative_normal_distribution import (
+    CumulativeNormalDistribution,
+)
+from pquantlib.math.distributions.poisson_distribution import InverseCumulativePoisson
+from pquantlib.processes.heston_process import Discretization, HestonProcess
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
@@ -49,7 +39,7 @@ class BatesProcess(HestonProcess):
     """Heston process + Merton compound-Poisson log-normal jumps.
 
     # C++ parity: ``class BatesProcess : public HestonProcess`` in
-    # ql/processes/batesprocess.hpp:49-70 (v1.42.1).
+    # ql/processes/batesprocess.hpp:49-70 (v1.43).
     """
 
     __slots__ = ("_delta", "_lambda", "_m", "_nu")
@@ -68,6 +58,7 @@ class BatesProcess(HestonProcess):
         lambda_: float,
         nu: float,
         delta: float,
+        discretization: Discretization = Discretization.FullTruncation,
     ) -> None:
         # Python convention: ``lambda_`` keyword because ``lambda`` is
         # reserved. The C++ field is ``lambda_``; same.
@@ -80,6 +71,7 @@ class BatesProcess(HestonProcess):
             theta=theta,
             sigma=sigma,
             rho=rho,
+            discretization=discretization,
         )
         self._lambda: float = lambda_
         self._nu: float = nu
@@ -130,12 +122,9 @@ class BatesProcess(HestonProcess):
     # --- HestonProcess / StochasticProcess overrides --------------------
 
     def factors(self) -> int:
-        """Number of independent Brownian factors = HestonFactors + 2 = 4.
+        """The factors of the Heston process, and one each for the number and the size of the jumps.
 
         # C++ parity: ``BatesProcess::factors`` in batesprocess.cpp:65-67.
-
-        Two extra factors drive the Poisson arrival + the log-normal
-        jump size (used by the MC evolve, which is deferred).
         """
         return super().factors() + 2
 
@@ -147,6 +136,33 @@ class BatesProcess(HestonProcess):
         drift_heston = super().drift(t, x)
         drift_heston[0] -= self._lambda * self._m
         return drift_heston
+
+    def evolve(
+        self,
+        t0: float,
+        x0: npt.NDArray[np.float64],
+        dt: float,
+        dw: npt.NDArray[np.float64],
+    ) -> npt.NDArray[np.float64]:
+        """A step of the Heston process times the jumps in it.
+
+        # C++ parity: ``BatesProcess::evolve`` in batesprocess.cpp:46-63.
+        """
+        heston_factors = super().factors()
+        p = CumulativeNormalDistribution()(float(dw[heston_factors]))
+        if p < 0.0:
+            p = 0.0
+        elif p >= 1.0:
+            p = 1.0 - QL_EPSILON
+
+        n = InverseCumulativePoisson(self._lambda * dt)(p)
+        x = super().evolve(t0, x0, dt, dw)
+        x[0] *= math.exp(
+            -self._lambda * self._m * dt
+            + self._nu * n
+            + self._delta * math.sqrt(n) * float(dw[heston_factors + 1])
+        )
+        return x
 
 
 __all__ = ["BatesProcess"]

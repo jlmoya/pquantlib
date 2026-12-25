@@ -1186,6 +1186,8 @@ add_executable(v143_pe_hestonbranch_probe v143_pe_hestonbranch/probe.cpp)
 target_link_libraries(v143_pe_hestonbranch_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_processes_hestondensity_probe v143_processes_hestondensity/probe.cpp)
 target_link_libraries(v143_processes_hestondensity_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_processes_bates_probe v143_processes_bates/probe.cpp)
+target_link_libraries(v143_processes_bates_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- probes copied unchanged from JQuantLib ---
 # java/common.hpp stands in for JQuantLib's: the document goes to stdout instead of a file.
