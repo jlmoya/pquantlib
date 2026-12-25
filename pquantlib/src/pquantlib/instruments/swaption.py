@@ -23,22 +23,16 @@ Divergences from C++:
   shared ``_NullSwaptionPayoff`` sentinel to ``Option.__init__``.
   ``setup_arguments`` overwrites the bundled payoff to ``None`` so
   no engine ever sees it.
-- C++ ``deepUpdate`` / ``alwaysForwardNotifications`` are LazyObject
-  cache-invalidation primitives that aren't separately surfaced in
-  PQuantLib's LazyObject port (notification fan-out works by
-  re-registration on each engine swap instead). We expose
-  ``deep_update`` as a synonym for ``update`` so callers can write
-  forward-compatible code.
-- ``implied_volatility`` is deferred — depends on
-  ``BlackSwaptionEngine`` + ``NewtonSafe`` and is not exercised by
-  any Phase 4 test path. Re-add when a calibration test asks for it.
+- C++ nests ``PriceType`` in the class; here it is ``SwaptionPriceType``.
 """
 
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import TYPE_CHECKING, Any
 
 from pquantlib import qassert
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.fixed_vs_floating_swap import (
@@ -47,9 +41,16 @@ from pquantlib.instruments.fixed_vs_floating_swap import (
 )
 from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.instruments.swap import SwapType
+from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.option import Option, OptionArguments
 from pquantlib.payoffs import Payoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+
+if TYPE_CHECKING:
+    from pquantlib.pricingengines.swaption.black_swaption_engine import BlackStyleSwaptionEngine
+    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
 class SettlementType(IntEnum):
@@ -60,6 +61,16 @@ class SettlementType(IntEnum):
 
     Physical = 0
     Cash = 1
+
+
+class SwaptionPriceType(IntEnum):
+    """Whether a price is paid today or at the exercise date.
+
+    # C++ parity: ``Swaption::PriceType`` in swaption.hpp:90.
+    """
+
+    Spot = 0
+    Forward = 1
 
 
 class SettlementMethod(IntEnum):
@@ -187,17 +198,16 @@ class Swaption(Option):
         # C++ parity: swaption.cpp:139 — registerWith(swap_) — so swap
         # updates invalidate the swaption cache.
         self._swap.register_with(self)
+        # An expired swaption does not calculate its swap, which would then
+        # not forward later notifications; so a change of the evaluation date
+        # that brings the swaption back to life would be missed.
+        self._swap.always_forward_notifications()
 
     # --- Observer / LazyObject interface ----------------------------------
 
     def deep_update(self) -> None:
-        """Forward a deep update to the swap, then mark the cache dirty.
-
-        # C++ parity: ``Swaption::deepUpdate`` in swaption.cpp:153-156
-        # (v1.42.1). PQuantLib's LazyObject doesn't separately surface
-        # ``deepUpdate`` vs ``update`` — both just notify observers
-        # and invalidate caches via the standard ``update`` chain.
-        """
+        """# C++ parity: ``Swaption::deepUpdate`` (swaption.cpp:153-156)."""
+        self._swap.deep_update()
         self.update()
 
     # --- Instrument interface ----------------------------------------------
@@ -250,12 +260,86 @@ class Swaption(Option):
         """The underlying swap (Python rename of C++ ``underlying``)."""
         return self._swap
 
+    # --- volatility of the market -----------------------------------------
+
+    def implied_volatility(
+        self,
+        price: float,
+        discount_curve: YieldTermStructureProtocol,
+        guess: float,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-7,
+        max_vol: float = 4.0,
+        volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
+        displacement: float = 0.0,
+        price_type: SwaptionPriceType = SwaptionPriceType.Spot,
+    ) -> float:
+        """The volatility at which the swaption is worth ``price``.
+
+        # C++ parity: ``Swaption::impliedVolatility`` (swaption.cpp:182-205).
+        """
+        qassert.require(not self.is_expired(), "instrument expired")
+        qassert.require(self._exercise.type() == Exercise.Type.European, "not a European option")
+        if price_type == SwaptionPriceType.Forward:
+            price *= discount_curve.discount(self._exercise.date(0))
+        f = _ImpliedSwaptionVolHelper(self, discount_curve, price, displacement, volatility_type)
+        solver = NewtonSafe()
+        solver.set_max_evaluations(max_evaluations)
+        return solver.solve(f, accuracy, guess, min_vol, max_vol)
+
+
+class _ImpliedSwaptionVolHelper:
+    """The difference to the target price by volatility.
+
+    # C++ parity: ``ImpliedSwaptionVolHelper`` (swaption.cpp:32-103).
+    """
+
+    def __init__(
+        self,
+        swaption: Swaption,
+        discount_curve: YieldTermStructureProtocol,
+        target_value: float,
+        displacement: float,
+        volatility_type: VolatilityType,
+    ) -> None:
+        # The engines import this module
+        from pquantlib.pricingengines.swaption.black_swaption_engine import (  # noqa: PLC0415
+            BachelierSwaptionEngine,
+            BlackSwaptionEngine,
+        )
+
+        self._target_value: float = target_value
+        # An implausible value, so that the first call calculates
+        self._vol: SimpleQuote = SimpleQuote(-1.0)
+        self._engine: BlackStyleSwaptionEngine = (
+            BlackSwaptionEngine(discount_curve, self._vol, Actual365Fixed(), displacement)
+            if volatility_type == VolatilityType.ShiftedLognormal
+            else BachelierSwaptionEngine(discount_curve, self._vol, Actual365Fixed())
+        )
+        swaption.setup_arguments(self._engine.get_arguments())
+
+    def _calculate(self, x: float) -> SwaptionResults:
+        if x != self._vol.value():
+            self._vol.set_value(x)
+            self._engine.calculate()
+        return self._engine.get_results()
+
+    def __call__(self, x: float, /) -> float:
+        value = self._calculate(x).value
+        assert value is not None
+        return value - self._target_value
+
+    def derivative(self, x: float) -> Any:
+        return self._calculate(x).additional_results["vega"]
+
 
 __all__ = [
     "SettlementMethod",
     "SettlementType",
     "Swaption",
     "SwaptionArguments",
+    "SwaptionPriceType",
     "SwaptionResults",
     "check_settlement_type_and_method_consistency",
 ]
