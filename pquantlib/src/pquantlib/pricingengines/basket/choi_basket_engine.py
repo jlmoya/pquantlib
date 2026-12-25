@@ -56,6 +56,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
     SpreadBasketPayoff,
 )
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -310,7 +311,7 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
 
         def bsm1d_pricer(z: Array) -> float:
             # C++ parity: choibasketengine.cpp:211-219.
-            f = np.exp(-_M_SQRT2 * (v_mat @ z) - vq) * fwd
+            f = elementwise.exp(-_M_SQRT2 * (v_mat @ z) - vq) * fwd
             for i in range(int(f.shape[0])):
                 quotes[i].set_value(float(f[i]))
             npv = option.npv()

@@ -25,6 +25,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
     csr_matrix,
 )
 
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
@@ -71,7 +72,7 @@ class FdmCEVOp:
         self._r_ts: YieldTermStructure = r_ts
         self._direction: int = direction
         self._dxx_map: TripleBandLinearOp = SecondDerivativeOp(0, mesher).mult(
-            0.5 * alpha * alpha * np.power(mesher.locations(direction), 2.0 * beta)
+            0.5 * alpha * alpha * elementwise.power(mesher.locations(direction), 2.0 * beta)
         )
         self._map_t: TripleBandLinearOp = TripleBandLinearOp(direction, mesher)
 

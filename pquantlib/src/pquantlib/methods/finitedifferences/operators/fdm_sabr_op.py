@@ -25,6 +25,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -78,7 +79,7 @@ class FdmSabrOp:
         loc1 = mesher.locations(1)
 
         self._dff_map: TripleBandLinearOp = SecondDerivativeOp(0, mesher).mult(
-            0.5 * np.exp(2.0 * loc1) * np.power(loc0, 2.0 * beta)
+            0.5 * elementwise.exp(2.0 * loc1) * elementwise.power(loc0, 2.0 * beta)
         )
         self._dx_map: TripleBandLinearOp = FirstDerivativeOp(1, mesher).mult(
             np.full(size, -0.5 * nu * nu, dtype=np.float64)
@@ -88,7 +89,7 @@ class FdmSabrOp:
         )
         self._correlation_map: NinePointLinearOp = SecondOrderMixedDerivativeOp(
             0, 1, mesher
-        ).mult(rho * nu * np.exp(loc1) * np.power(loc0, beta))
+        ).mult(rho * nu * elementwise.exp(loc1) * elementwise.power(loc0, beta))
 
         self._map_f: TripleBandLinearOp = TripleBandLinearOp(0, mesher)
         self._map_a: TripleBandLinearOp = TripleBandLinearOp(1, mesher)

@@ -26,6 +26,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import (
@@ -94,10 +95,10 @@ class Fdm2dBlackScholesOp:
             p2.local_volatility() if local_vol else None
         )
         self._x: Array | None = (
-            np.exp(np.asarray(mesher.locations(0), dtype=np.float64)) if local_vol else None
+            elementwise.exp(mesher.locations(0)) if local_vol else None
         )
         self._y: Array | None = (
-            np.exp(np.asarray(mesher.locations(1), dtype=np.float64)) if local_vol else None
+            elementwise.exp(mesher.locations(1)) if local_vol else None
         )
 
         self._op_x: FdmBlackScholesOp = FdmBlackScholesOp(

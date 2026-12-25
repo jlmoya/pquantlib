@@ -70,6 +70,7 @@ from typing import Final
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.integrals.discrete_integrals import DiscreteSimpsonIntegral
 from pquantlib.math.interpolations.bilinear import Bilinear
@@ -292,7 +293,7 @@ def _integrate_pdf(
     if trafo_type != TransformationType.Power:
         return integral.integrate(p)
     nu = mesher.locations(1)
-    return integral.integrate(p * np.power(nu, alpha - 1.0))
+    return integral.integrate(p * elementwise.power(nu, alpha - 1.0))
 
 
 def _rescale_pdf(
@@ -613,8 +614,16 @@ class HestonSLVFDMModel(LazyObject):
                 )
 
             pn = p
-            x = np.exp(np.asarray(mesher.get_fdm_1d_meshers()[0].locations()))
+            x = elementwise.exp(np.asarray(mesher.get_fdm_1d_meshers()[0].locations()))
             v = np.asarray(mesher.get_fdm_1d_meshers()[1].locations())
+            # what the density is multiplied with to give the probability and the mean of the variance
+            p_weight = np.ones_like(v)
+            vp_weight = v
+            if trafo_type == TransformationType.Power:
+                p_weight = elementwise.power(v, alpha - 1.0)
+                vp_weight = elementwise.power(v, alpha)
+            elif trafo_type == TransformationType.Log:
+                vp_weight = elementwise.exp(v)
 
             # Predictor-corrector steps (cpp:454-517). With
             # prediction_correction_steps == 0 this body never runs, no
@@ -643,15 +652,8 @@ class HestonSLVFDMModel(LazyObject):
                 col = np.empty(x_grid, dtype=np.float64)
                 for j in range(x.shape[0]):
                     p_slice = pn[j::x_grid][:v_grid]
-                    if trafo_type == TransformationType.Power:
-                        p_int = simpson(v, np.power(v, alpha - 1.0) * p_slice)
-                        vp_int = simpson(v, np.power(v, alpha) * p_slice)
-                    elif trafo_type == TransformationType.Log:
-                        p_int = simpson(v, p_slice)
-                        vp_int = simpson(v, np.exp(v) * p_slice)
-                    else:
-                        p_int = simpson(v, p_slice)
-                        vp_int = simpson(v, v * p_slice)
+                    p_int = simpson(v, p_weight * p_slice)
+                    vp_int = simpson(v, vp_weight * p_slice)
 
                     # C++ writes `const Real scale = pInt/vpInt;` and divides in
                     # IEEE-754, so a zero denominator gives NaN (0/0, at nodes

@@ -46,6 +46,7 @@ from pquantlib.instruments.basket_option import (
     AverageBasketPayoff,
     BasketOptionResults,
 )
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -302,7 +303,7 @@ class SingleFactorBsmBasketEngine(
             return
 
         d = -SumExponentialsRootSolver(
-            fwd_basket * np.exp(-0.5 * v), std_dev, strike
+            fwd_basket * elementwise.exp(-0.5 * v), std_dev, strike
         ).get_root(self._x_tol, SumExponentialsRootSolver.Strategy.Brent)
 
         n_dist = CumulativeNormalDistribution()

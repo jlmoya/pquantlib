@@ -18,6 +18,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
     csr_matrix,
 )
 
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -64,7 +65,7 @@ class FdmLocalVolFwdOp:
         self._r_ts: YieldTermStructure = r_ts
         self._q_ts: YieldTermStructure = q_ts
         self._local_vol: LocalVolTermStructure = local_vol
-        self._x: Array = np.exp(mesher.locations(direction))
+        self._x: Array = elementwise.exp(mesher.locations(direction))
         self._dx_map: FirstDerivativeOp = FirstDerivativeOp(direction, mesher)
         self._dxx_map: SecondDerivativeOp = SecondDerivativeOp(direction, mesher)
         self._map_t: TripleBandLinearOp = TripleBandLinearOp(direction, mesher)

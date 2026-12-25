@@ -34,6 +34,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_square_root_fwd_op import (
@@ -98,7 +99,7 @@ class FdmHestonFwdOp:
 
         self._dx_map: FirstDerivativeOp = FirstDerivativeOp(0, mesher)
         dxx_base: TripleBandLinearOp = (
-            SecondDerivativeOp(0, mesher).mult(0.5 * np.exp(loc1))
+            SecondDerivativeOp(0, mesher).mult(0.5 * elementwise.exp(loc1))
             if transform_type == TransformationType.Log
             else SecondDerivativeOp(0, mesher).mult(0.5 * loc1)
         )
@@ -218,7 +219,7 @@ class FdmHestonFwdOp:
                     .add(self._boundary.mult_r(self._l))
                     .add(
                         self._dx_map.mult(
-                            0.5 * np.exp(2.0 * self._variance_values)
+                            0.5 * elementwise.exp(2.0 * self._variance_values)
                         ).mult_r(l_square)
                     )
                 )
@@ -234,7 +235,7 @@ class FdmHestonFwdOp:
                     + self._variance_values
                 )
             else:
-                a = -r + q + 0.5 * np.exp(2.0 * self._variance_values)
+                a = -r + q + 0.5 * elementwise.exp(2.0 * self._variance_values)
             self._map_x.axpyb(a, self._dx_map, self._dxx_map, None)
 
     def apply(self, u: Array) -> Array:

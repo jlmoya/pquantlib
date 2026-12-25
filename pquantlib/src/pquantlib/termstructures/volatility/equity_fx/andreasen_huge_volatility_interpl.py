@@ -55,6 +55,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
@@ -549,7 +550,7 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
         )
 
         self._grid_points = self._mesher.locations(0)
-        self._grid_in_fwd = np.exp(self._grid_points) * self._spot.value()
+        self._grid_in_fwd = elementwise.exp(self._grid_points) * self._spot.value()
 
         self._local_vol_cache.clear()
         # C++ does NOT clear priceCache_ here — see cpp:364-365. Reproduced:

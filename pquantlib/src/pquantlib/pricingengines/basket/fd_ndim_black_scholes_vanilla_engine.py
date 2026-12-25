@@ -33,6 +33,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.inverse_cumulative_normal import (
@@ -127,7 +128,7 @@ class FdmPCABasketInnerValue(FdmInnerValueCalculator):
             [self._mesher.location(iterator, i) for i in range(self._n)],
             dtype=np.float64,
         )
-        s = np.exp(self._q @ x - 0.5 * self._v * t + self._log_s0) * self._qf / self._rf
+        s = elementwise.exp(self._q @ x - 0.5 * self._v * t + self._log_s0) * self._qf / self._rf
         return self._payoff.evaluate([float(v) for v in s])
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
@@ -244,7 +245,7 @@ class FdndimBlackScholesVanillaEngine(GenericEngine[OptionArguments, BasketOptio
         q_ts = [p.dividend_yield() for p in self._processes]
 
         calculator = FdmPCABasketInnerValue(
-            payoff, mesher, np.log(s), std_dev / sqrt_t, q_ts, r_ts, q, lambdas
+            payoff, mesher, elementwise.log(s), std_dev / sqrt_t, q_ts, r_ts, q, lambdas
         )
 
         conditions = FdmStepConditionComposite.vanilla_composite(

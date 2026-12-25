@@ -31,6 +31,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -79,7 +80,7 @@ class FdmBlackScholesFwdOp:
             process.local_volatility() if local_vol else None
         )
         self._x: Array = (
-            np.exp(mesher.locations(direction))
+            elementwise.exp(mesher.locations(direction))
             if local_vol
             else np.zeros(0, dtype=np.float64)
         )

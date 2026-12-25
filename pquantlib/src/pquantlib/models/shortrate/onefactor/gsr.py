@@ -50,6 +50,7 @@ horizon T_fwd (at t=0, this reduces to the curve discount).
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -412,7 +413,7 @@ class Gsr(Gaussian1dModel, CalibratedModel):
             )
 
         # exp(-x * G(t, T) - 0.5 * y(t) * G(t, T)^2)
-        return d * np.exp(-x * g_tT - 0.5 * p.y(t) * g_tT * g_tT)
+        return d * math.exp(-x * g_tT - 0.5 * p.y(t) * g_tT * g_tT)
 
     def numeraire_impl(
         self,

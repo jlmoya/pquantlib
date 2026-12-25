@@ -41,6 +41,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -124,7 +125,7 @@ class FdmSquareRootFwdOp:
                 )
             )
         else:
-            exp_neg = np.exp(-loc)
+            exp_neg = elementwise.exp(-loc)
             base = (
                 FirstDerivativeOp(direction, mesher)
                 .mult(exp_neg * (-0.5 * sigma * sigma - kappa * theta) + kappa)

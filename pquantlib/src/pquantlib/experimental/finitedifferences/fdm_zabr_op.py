@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
@@ -67,7 +68,7 @@ class FdmZabrUnderlyingPart:
         forward_values = mesher.locations(0)
         volatility_values = mesher.locations(1)
         # mapT = SecondDerivativeOp(0).mult(0.5 * V^2 * F^(2*beta)).
-        coef = 0.5 * volatility_values * volatility_values * np.power(forward_values, 2.0 * beta)
+        coef = 0.5 * volatility_values * volatility_values * elementwise.power(forward_values, 2.0 * beta)
         self._map_t: TripleBandLinearOp = SecondDerivativeOp(0, mesher).mult(coef)
 
     def set_time(self, t1: float, t2: float) -> None:
@@ -96,7 +97,7 @@ class FdmZabrVolatilityPart:
     ) -> None:
         volatility_values = mesher.locations(1)
         # mapT = SecondDerivativeOp(1).mult(0.5 * nu^2 * V^(2*gamma)).
-        coef = 0.5 * nu * nu * np.power(volatility_values, 2.0 * gamma)
+        coef = 0.5 * nu * nu * elementwise.power(volatility_values, 2.0 * gamma)
         self._map_t: TripleBandLinearOp = SecondDerivativeOp(1, mesher).mult(coef)
 
     def set_time(self, t1: float, t2: float) -> None:
@@ -130,7 +131,7 @@ class FdmZabrOp:
         volatility_values = mesher.locations(1)
         # Mixed-derivative coefficient:
         #   nu * rho * |V|^(gamma+1) * F^beta.
-        mixed_coef = nu * rho * np.power(np.abs(volatility_values), gamma + 1.0) * np.power(forward_values, beta)
+        mixed_coef = nu * rho * elementwise.power(np.abs(volatility_values), gamma + 1.0) * elementwise.power(forward_values, beta)
         self._dxy_map = SecondOrderMixedDerivativeOp(0, 1, mesher).mult(mixed_coef)
         self._dx_map = FdmZabrUnderlyingPart(mesher, beta, nu, rho, gamma)
         self._dy_map = FdmZabrVolatilityPart(mesher, beta, nu, rho, gamma)

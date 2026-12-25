@@ -44,6 +44,7 @@ from typing import final
 import numpy as np
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -105,7 +106,7 @@ class FdmBlackScholesOp:
         # C++ parity: ``x_((localVol) ? Array(Exp(mesher->locations(direction)))
         # : Array())`` — the *spot* level at every node, not the log-spot.
         self._x: Array | None = (
-            np.exp(np.asarray(mesher.locations(direction), dtype=np.float64))
+            elementwise.exp(mesher.locations(direction))
             if local_vol
             else None
         )

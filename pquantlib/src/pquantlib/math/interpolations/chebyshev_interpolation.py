@@ -54,6 +54,7 @@ from enum import IntEnum
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math import elementwise
 from pquantlib.math.interpolations.interpolation import Interpolation
 
 
@@ -77,10 +78,10 @@ def chebyshev_nodes_canonical(n: int, points_type: PointsType) -> np.ndarray:
     qassert.require(n >= 2, f"ChebyshevInterpolation needs n>=2: {n} not allowed")
     if points_type == PointsType.FirstKind:
         idx = np.arange(n, dtype=np.float64)
-        return -np.cos((idx + 0.5) * math.pi / n)
+        return -elementwise.cos((idx + 0.5) * math.pi / n)
     # SecondKind (default) — includes endpoints +/-1.
     idx = np.arange(n, dtype=np.float64)
-    return -np.cos(idx * math.pi / (n - 1))
+    return -elementwise.cos(idx * math.pi / (n - 1))
 
 
 def _barycentric_weights(n: int, points_type: PointsType) -> np.ndarray:
@@ -93,7 +94,7 @@ def _barycentric_weights(n: int, points_type: PointsType) -> np.ndarray:
     if points_type == PointsType.FirstKind:
         # w_i = (-1)^i * sin((i + 0.5) * pi / n)
         idx = np.arange(n, dtype=np.float64)
-        return signs * np.sin((idx + 0.5) * math.pi / n)
+        return signs * elementwise.sin((idx + 0.5) * math.pi / n)
     # SecondKind
     w = signs.copy()
     w[0] *= 0.5

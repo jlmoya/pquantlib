@@ -48,6 +48,7 @@ import math
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import elementwise
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.termstructures.volatility.equity_fx.fixed_local_vol_surface import (
@@ -280,7 +281,7 @@ class HestonSLVMCModel:
             # Evolve S with the leverage scaling applied to the vol term.
             drift = (r - q - 0.5 * l_per_path * l_per_path * v_pos) * dt
             diff = l_per_path * sqrt_v * sqrt_dt * dw_s
-            s_paths = s_paths * np.exp(drift + diff)
+            s_paths = s_paths * elementwise.exp(drift + diff)
 
             # Sort path states by S; bucket into n_bins groups; compute
             # E[V | S in bucket] and L(S_bucket, t_cur).
