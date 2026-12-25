@@ -24,6 +24,7 @@ from pquantlib.methods.lattices.tree_lattice_1d import TreeLattice1D
 from pquantlib.time.time_grid import TimeGrid
 
 if TYPE_CHECKING:
+    from pquantlib.experimental.lattices.extended_binomial_tree import ExtendedBinomialTree
     from pquantlib.methods.lattices.binomial_tree import BinomialTree
 
 
@@ -41,7 +42,7 @@ class BlackScholesLattice(TreeLattice1D):
 
     def __init__(
         self,
-        tree: BinomialTree,
+        tree: BinomialTree | ExtendedBinomialTree,
         risk_free_rate: float,
         end: float,
         steps: int,
@@ -49,7 +50,7 @@ class BlackScholesLattice(TreeLattice1D):
         # # C++ parity: bsmlattice.hpp:72-80 — base ctor takes
         # ``TimeGrid(end, steps), 2`` (binomial = 2 branches).
         super().__init__(time_grid=TimeGrid.regular(end=end, steps=steps), n_branches=2)
-        self._tree: BinomialTree = tree
+        self._tree: BinomialTree | ExtendedBinomialTree = tree
         self._risk_free_rate: float = float(risk_free_rate)
         self._dt: float = end / steps
         self._discount: float = math.exp(-self._risk_free_rate * self._dt)
