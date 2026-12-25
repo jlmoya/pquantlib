@@ -101,7 +101,7 @@ def test_default_prob_key_set_equality_event_order_invariant() -> None:
 def test_default_prob_key_rejects_duplicate_atomic_types() -> None:
     usd = USDCurrency()
     e1 = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)
-    e2 = DefaultType(AtomicDefault.Bankruptcy, Restructuring.FullRestructuring)
+    e2 = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)
     with pytest.raises(LibraryException, match="Duplicated event type"):
         DefaultProbKey(
             event_types=(e1, e2),

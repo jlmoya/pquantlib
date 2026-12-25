@@ -33,6 +33,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.utilities.data_formatters import ordinal
 
 # An interpolation factory takes (xs, ys, z_matrix) -> callable(x, y) -> float.
 # # C++ parity: corresponds to the ``Interpolator2D_T`` template parameter.
@@ -195,12 +196,13 @@ class BaseCorrelationTermStructure(CorrelationTermStructure):
         # # C++ parity: basecorrelationstructure.hpp:130-140.
         qassert.require(
             self._tenors[0].length > 0,
-            f"first tranche tenor is non-positive ({self._tenors[0]})",
+            f"first tranche tenor is negative ({self._tenors[0]})",
         )
         for i in range(1, self._n_tranche_tenors):
             qassert.require(
                 self._tenors[i] > self._tenors[i - 1],
-                f"non-increasing tranche tenor at index {i}",
+                f"non increasing tranche tenor: {ordinal(i)} is {self._tenors[i - 1]}, "
+                f"{ordinal(i + 1)} is {self._tenors[i]}",
             )
 
     def check_losses(self) -> None:
@@ -208,20 +210,21 @@ class BaseCorrelationTermStructure(CorrelationTermStructure):
         # and never called by the constructor; see the class note.
         qassert.require(
             self._loss_levels[0] > 0.0,
-            f"first loss level is non-positive ({self._loss_levels[0]:g})",
+            f"first loss level is negative ({self._loss_levels[0]:g})",
         )
         qassert.require(
             self._loss_levels[0] <= 1.0,
-            f"first loss level > 100%: {self._loss_levels[0]:g}",
+            f"First loss level larger than 100% ({self._loss_levels[0]:g})",
         )
         for i in range(1, self._n_losses):
             qassert.require(
                 self._loss_levels[i] > self._loss_levels[i - 1],
-                f"non-increasing loss level at index {i}",
+                f"non increasing losses: {ordinal(i)} is {self._loss_levels[i - 1]:g}, "
+                f"{ordinal(i + 1)} is {self._loss_levels[i]:g}",
             )
             qassert.require(
                 self._loss_levels[i] <= 1.0,
-                f"loss level {i} > 100%: {self._loss_levels[i]:g}",
+                f"Loss level {i} larger than 100% ({self._loss_levels[i]:g})",
             )
 
     def update_matrix(self) -> None:

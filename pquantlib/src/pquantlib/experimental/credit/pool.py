@@ -7,15 +7,21 @@ DefaultProbKey under which each name enters the basket, and a
 mutable per-name "time" attribute (used by simulation code).
 
 The C++ class uses std::map for ordered lookups; Python's dict provides
-the same O(log n)→O(1) lookup semantics. Insertion order is preserved
-in ``names_`` (mirroring C++ which keeps an explicit vector of names).
+the same lookup. ``names`` keeps the order in which the names were added,
+``default_keys`` is sorted by name, as in C++.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
+from pquantlib.currencies.currency import Currency
+from pquantlib.experimental.credit.default_probability_key import (
+    DefaultProbKey,
+    NorthAmericaCorpDefaultKey,
+)
+from pquantlib.experimental.credit.default_type import Seniority
 from pquantlib.experimental.credit.issuer import Issuer
+from pquantlib.time.period import Period
 
 
 class Pool:
@@ -41,11 +47,14 @@ class Pool:
         return len(self._names)
 
     def clear(self) -> None:
-        """Drop all issuers."""
+        """Drop all issuers.
+
+        # C++ parity: pool.cpp:34-38. The default keys stay, so :meth:`default_keys`
+        # still gives those of the names before.
+        """
         self._data.clear()
         self._time.clear()
         self._names.clear()
-        self._default_keys.clear()
 
     def has(self, name: str) -> bool:
         """True iff ``name`` is registered."""
@@ -59,18 +68,21 @@ class Pool:
     ) -> None:
         """Add an issuer under ``name``. No-op if name already present.
 
-        # C++ parity: pool.cpp:44-52. Default contract_trigger is the
-        # NorthAmericaCorpDefaultKey on an empty currency + SeniorSec;
-        # the Python port keeps this opt-in (caller passes one
-        # explicitly or we use an empty DefaultProbKey as sentinel).
+        Without ``contract_trigger`` the name enters with the North American
+        corporate key of senior secured debt in no particular currency, with no
+        grace period and a minimum amount of 1.
+
+        # C++ parity: pool.cpp:44-52, pool.hpp:36-38.
         """
         if not self.has(name):
             self._data[name] = issuer
             self._time[name] = 0.0
             self._names.append(name)
-            self._default_keys[name] = (
-                contract_trigger if contract_trigger is not None else DefaultProbKey()
-            )
+            if contract_trigger is None:
+                contract_trigger = NorthAmericaCorpDefaultKey(
+                    Currency(), Seniority.SecDom, Period(), 1.0
+                )
+            self._default_keys[name] = contract_trigger
 
     def get(self, name: str) -> Issuer:
         """Return the issuer registered under ``name`` or raise."""
@@ -101,10 +113,9 @@ class Pool:
         return list(self._names)
 
     def default_keys(self) -> list[DefaultProbKey]:
-        """Return the contract-trigger keys (one per name), in dict-order.
+        """Return the contract-trigger keys, sorted by the name of the issuer.
 
-        # C++ parity: pool.cpp:77-83 — note C++ iterates the std::map
-        # which is sorted-by-name. Python's dict preserves insertion order;
-        # if you need name-sorted output, sort externally.
+        # C++ parity: pool.cpp:77-83. This is not the order of :meth:`names` if
+        # the names were not added in alphabetical order.
         """
-        return list(self._default_keys.values())
+        return [self._default_keys[name] for name in sorted(self._default_keys, key=str.encode)]

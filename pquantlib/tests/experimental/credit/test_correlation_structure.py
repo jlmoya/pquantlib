@@ -191,7 +191,7 @@ def test_base_correlation_check_losses_rejects_non_monotone_loss_levels() -> Non
     # registerWithMarketData and setupInterpolation, and nothing else.
     """
     bcs = _bcs_with_loss_levels([0.06, 0.03])  # non-monotone, accepted
-    with pytest.raises(LibraryException, match="non-increasing loss level"):
+    with pytest.raises(LibraryException, match="non increasing losses"):
         bcs.check_losses()
 
 
