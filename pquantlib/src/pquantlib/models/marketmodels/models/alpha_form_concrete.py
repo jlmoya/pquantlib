@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.models.marketmodels.models.alpha_form import AlphaForm
+from pquantlib.pricingengines._ieee_arithmetic import div
 
 
 class AlphaFormInverseLinear(AlphaForm):
@@ -31,7 +32,7 @@ class AlphaFormInverseLinear(AlphaForm):
 
     def __call__(self, i: int) -> float:
         # C++ parity: 1.0/(1.0+alpha_*times_[i]).
-        return 1.0 / (1.0 + self._alpha * self._times[i])
+        return div(1.0, 1.0 + self._alpha * self._times[i])
 
     def set_alpha(self, alpha: float) -> None:
         self._alpha = alpha

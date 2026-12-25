@@ -5,12 +5,15 @@
 A tiny value object wrapping the coefficients ``(a, b, c)`` of
 ``a*x^2 + b*x + c``. Used by the MarketModels caplet-coterminal calibration
 machinery (AlphaFinder, the max-homogeneity single-rate closest-point finder)
-to solve for swap-rate vol multipliers.
+to solve for swap-rate vol multipliers. Without a quadratic term the turning
+point and the roots are not numbers or infinite, as in C++.
 """
 
 from __future__ import annotations
 
 import math
+
+from pquantlib.pricingengines._ieee_arithmetic import div
 
 
 class Quadratic:
@@ -30,7 +33,7 @@ class Quadratic:
 
         # C++ parity: quadratic::turningPoint.
         """
-        return -self._b / (2.0 * self._a)
+        return div(-self._b, 2.0 * self._a)
 
     def value_at_turning_point(self) -> float:
         """The value of the quadratic at its vertex.
@@ -66,6 +69,6 @@ class Quadratic:
             tp = self.turning_point()
             return tp, tp, False
         d = math.sqrt(d)
-        x = (-self._b - d) / (2 * self._a)
-        y = (-self._b + d) / (2 * self._a)
+        x = div(-self._b - d, 2 * self._a)
+        y = div(-self._b + d, 2 * self._a)
         return x, y, True
