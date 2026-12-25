@@ -20,7 +20,8 @@ Module-level free functions (matches C++ — no class wrapper):
 * ``bachelier_black_formula_std_dev_derivative`` — Bachelier vega
   without ``sqrt(T)``.
 * ``bachelier_black_formula_implied_vol`` — exact Bachelier implied
-  volatility (Jaeckel 2017 algorithm).
+  volatility (Jaeckel 2017 algorithm); ``..._choi`` is the approximation
+  of Choi, Kim and Kwak.
 
 The ``std_dev`` argument is the *cumulative* standard deviation, i.e.
 ``volatility * sqrt(time_to_maturity)`` — not the annualized vol.
@@ -35,10 +36,11 @@ import math
 from typing import Final
 
 from pquantlib import qassert
-from pquantlib.math.closeness import close
+from pquantlib.math.closeness import close, close_enough
 from pquantlib.math.constants import M_2_PI, M_PI_2, M_SQRT2, M_SQRTPI, QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
+    MaddockCumulativeNormal,
 )
 from pquantlib.math.distributions.inverse_cumulative_normal import MaddockInverseCumulativeNormal
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
@@ -642,25 +644,9 @@ def bachelier_black_formula_std_dev_derivative(
 
 # --- Bachelier implied vol (exact, Jaeckel 2017) ------------------------
 
-# Module-level normal pdf / cdf / PhiTilde helpers — mirrors
-# ``blackformula.cpp`` anonymous namespace.
-
-
-def _phi(x: float) -> float:
-    return _PHI.derivative(x)
-
-
-def _phi_cap(x: float) -> float:
-    """Cumulative normal CDF Phi(x). C++ parity: ``Phi`` in
-    ``blackformula.cpp`` anonymous namespace."""
-    return _PHI(x)
-
-
 def _phi_tilde(x: float) -> float:
-    """``PhiTilde(x) = Phi(x) + phi(x)/x``. C++ parity: ``PhiTilde`` in
-    ``blackformula.cpp`` anonymous namespace.
-    """
-    return _phi_cap(x) + _phi(x) / x
+    """``PhiTilde(x) = Phi(x) + phi(x)/x``, with Boost's Phi, which stays exact far below zero."""
+    return MaddockCumulativeNormal()(x) + div(_PHI.derivative(x), x)
 
 
 def _inverse_phi_tilde(phi_tilde_star: float) -> float:
@@ -688,7 +674,7 @@ def _inverse_phi_tilde(phi_tilde_star: float) -> float:
         xbar = (
             9.4883409779 - h * (9.6320903635 - h * (0.58556997323 + 2.1464093351 * h))
         ) / (1.0 - h * (0.65174820867 + h * (1.5120247828 + 6.6437847132e-5 * h)))
-    q = (_phi_tilde(xbar) - phi_tilde_star) / _phi(xbar)
+    q = (_phi_tilde(xbar) - phi_tilde_star) / _PHI.derivative(xbar)
     xstar = xbar + 3.0 * q * xbar * xbar * (2.0 - q * xbar * (2.0 + xbar * xbar)) / (
         6.0
         + q
@@ -713,31 +699,97 @@ def bachelier_black_formula_implied_vol(
     Returns the *annualized* volatility (not the cumulative std dev).
     """
     theta = 1.0 if option_type == OptionType.Call else -1.0
-    bachelier_price = bachelier_price / discount
+    bachelier_price = div(bachelier_price, discount)
 
-    # Strike == forward edge: closed-form.
-    if math.isclose(strike, forward, abs_tol=QL_EPSILON, rel_tol=QL_EPSILON):
-        return bachelier_price / (math.sqrt(ttm) * _phi(0.0))
+    if close_enough(strike, forward):
+        return div(bachelier_price, sqrt(ttm) * _PHI.derivative(0.0))
 
     time_value = bachelier_price - max(theta * (forward - strike), 0.0)
-    if math.isclose(time_value, 0.0, abs_tol=QL_EPSILON, rel_tol=QL_EPSILON):
+    if close_enough(time_value, 0.0):
         return 0.0
     qassert.require(
         time_value > 0.0,
-        f"bachelierBlackFormulaImpliedVol(theta={theta},strike={strike},"
+        f"bachelierBlackFormulaImpliedVolExact(theta={theta},strike={strike},"
         f"forward={forward},tte={ttm},price={bachelier_price}): "
         f"option price implies negative time value ({time_value})",
     )
 
     phi_tilde_star = -abs(time_value / (strike - forward))
     xstar = _inverse_phi_tilde(phi_tilde_star)
-    return abs((strike - forward) / (xstar * math.sqrt(ttm)))
+    return abs(div(strike - forward, xstar * sqrt(ttm)))
+
+
+_CHOI_A: Final[tuple[float, ...]] = (
+    3.994961687345134e-1,
+    2.100960795068497e1,
+    4.980340217855084e1,
+    5.988761102690991e2,
+    1.848489695437094e3,
+    6.106322407867059e3,
+    2.493415285349361e4,
+    1.266458051348246e4,
+)
+_CHOI_B: Final[tuple[float, ...]] = (
+    1.000000000000000e0,
+    4.990534153589422e1,
+    3.093573936743112e1,
+    1.495105008310999e3,
+    1.323614537899738e3,
+    1.598919697679745e4,
+    2.392008891720782e4,
+    3.608817108375034e3,
+    -2.067719486400926e2,
+    1.174240599306013e1,
+)
+
+
+def _choi_h(eta: float) -> float:
+    qassert.require(eta >= 0.0, f"eta ({eta}) must be non-negative")
+    num = 0.0
+    for coefficient in reversed(_CHOI_A):
+        num = coefficient + eta * num
+    den = 0.0
+    for coefficient in reversed(_CHOI_B):
+        den = coefficient + eta * den
+    return math.sqrt(eta) * (num / den)
+
+
+def bachelier_black_formula_implied_vol_choi(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    ttm: float,
+    bachelier_price: float,
+    discount: float = 1.0,
+) -> float:
+    """Bachelier implied (annualized) volatility by the rational approximation of Choi, Kim and Kwak.
+
+    # C++ parity: ``bachelierBlackFormulaImpliedVolChoi``.
+    """
+    qassert.require(ttm > 0.0, f"tte ({ttm}) must be positive")
+
+    forward_premium = div(bachelier_price, discount)
+    if option_type == OptionType.Call:
+        straddle_premium = 2.0 * forward_premium - (forward - strike)
+    else:
+        straddle_premium = 2.0 * forward_premium + (forward - strike)
+
+    nu = div(forward - strike, straddle_premium)
+    qassert.require(nu < 1.0 or close_enough(nu, 1.0), f"nu ({nu}) must be <= 1.0")
+    qassert.require(nu > -1.0 or close_enough(nu, -1.0), f"nu ({nu}) must be >= -1.0")
+
+    nu = max(-1.0 + QL_EPSILON, min(nu, 1.0 - QL_EPSILON))
+
+    # nu / arctanh(nu) -> 1 as nu -> 0
+    eta = 1.0 if abs(nu) < math.sqrt(QL_EPSILON) else nu / math.atanh(nu)
+    return math.sqrt(math.pi / (2 * ttm)) * straddle_premium * _choi_h(eta)
 
 
 __all__ = [
     "bachelier_black_formula",
     "bachelier_black_formula_forward_derivative",
     "bachelier_black_formula_implied_vol",
+    "bachelier_black_formula_implied_vol_choi",
     "bachelier_black_formula_std_dev_derivative",
     "black_formula",
     "black_formula_forward_derivative",
