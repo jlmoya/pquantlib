@@ -188,7 +188,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             self._reference_date_cache_valid = False
 
     def _perform_calculations(self) -> None:
-        self._bootstrap.calculate(self._moving)
+        self._bootstrap.calculate()
 
     # ---- inspectors -------------------------------------------------------
 

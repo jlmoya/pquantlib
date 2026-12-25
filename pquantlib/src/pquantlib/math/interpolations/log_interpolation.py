@@ -122,6 +122,8 @@ class LogLinearInterpolation(LogInterpolation):
     # C++ parity: ``LogLinearInterpolation`` (loginterpolation.hpp:44-55).
     """
 
+    global_ = False  # as in the factory: a curve may be given either
+
     def __init__(self, x_seq: Array, y_seq: Array) -> None:
         super().__init__(x_seq, y_seq, Linear())
 

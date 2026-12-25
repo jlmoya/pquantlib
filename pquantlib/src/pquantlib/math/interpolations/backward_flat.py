@@ -24,6 +24,9 @@ from pquantlib.math.interpolations.interpolation import Interpolation
 class BackwardFlatInterpolation(Interpolation):
     """Piecewise-constant interpolation taking the right-hand knot value."""
 
+    global_ = False  # as in the factory: a curve may be given either
+    required_points = 1
+
     def __init__(self, x_seq: Array, y_seq: Array) -> None:
         super().__init__(x_seq, y_seq, required_points=1)
         n = self._xs.shape[0]
