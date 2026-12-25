@@ -1,6 +1,6 @@
 """Black 1976 formula family + Bachelier (normal) variant.
 
-# C++ parity: ql/pricingengines/blackformula.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/blackformula.{hpp,cpp} (v1.43).
 
 Module-level free functions (matches C++ — no class wrapper):
 
@@ -9,6 +9,10 @@ Module-level free functions (matches C++ — no class wrapper):
   given a target price.
 * ``black_formula_implied_std_dev_approximation`` — closed-form initial
   guess for the solver above (Brenner-Subrahmanyan / Corrado-Miller).
+* ``black_formula_implied_std_dev_approximation_rs`` / ``..._chambers`` —
+  other closed-form approximations.
+* ``black_formula_implied_std_dev_li_rs`` — implied std dev by successive
+  over-relaxation.
 * ``black_formula_std_dev_derivative`` — derivative wrt std dev
   (Black vega without ``sqrt(T)``).
 * ``black_formula_vol_derivative`` — Black vega (derivative wrt vol).
@@ -21,12 +25,8 @@ Module-level free functions (matches C++ — no class wrapper):
 The ``std_dev`` argument is the *cumulative* standard deviation, i.e.
 ``volatility * sqrt(time_to_maturity)`` — not the annualized vol.
 
-C++ free functions deferred (not used in vanilla path): the
-``shared_ptr<PlainVanillaPayoff>`` overloads (Python callers can
-unwrap themselves), Chambers / RS / LiRS approximations,
-``cashItmProbability`` / ``assetItmProbability``,
-``stdDevSecondDerivative``, ``bachelierBlackFormulaImpliedVolChoi``
-(approximation — we ship the exact Jaeckel variant).
+The C++ overloads that take a ``shared_ptr<PlainVanillaPayoff>`` instead of
+option type and strike are left out: callers can unwrap the payoff.
 """
 
 from __future__ import annotations
@@ -35,12 +35,16 @@ import math
 from typing import Final
 
 from pquantlib import qassert
-from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.closeness import close
+from pquantlib.math.constants import M_2_PI, M_PI_2, M_SQRT2, M_SQRTPI, QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.distributions.inverse_cumulative_normal import MaddockInverseCumulativeNormal
+from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.payoffs import OptionType
+from pquantlib.pricingengines._ieee_arithmetic import div, log, sqrt
 
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 _SQRT_2PI: Final[float] = math.sqrt(2.0 * math.pi)
@@ -146,6 +150,32 @@ def black_formula_vol_derivative(
     return black_formula_std_dev_derivative(
         strike, forward, std_dev, discount, displacement
     ) * math.sqrt(ttm)
+
+
+def black_formula_std_dev_second_derivative(
+    strike: float,
+    forward: float,
+    std_dev: float,
+    discount: float,
+    displacement: float,
+) -> float:
+    """Second Black derivative wrt ``std_dev``.
+
+    # C++ parity: ``blackFormulaStdDevSecondDerivative``.
+    """
+    _check_parameters(strike, forward, displacement)
+    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev}) must be non-negative")
+    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
+
+    forward = forward + displacement
+    strike = strike + displacement
+
+    if std_dev == 0.0 or strike == 0.0:
+        return 0.0
+
+    d1 = math.log(forward / strike) / std_dev + 0.5 * std_dev
+    d1p = -math.log(forward / strike) / (std_dev * std_dev) + 0.5
+    return discount * forward * NormalDistribution().derivative(d1) * d1p
 
 
 def _zero_vol_forward_derivative(
@@ -264,6 +294,111 @@ def black_formula_implied_std_dev_approximation(
     return std_dev
 
 
+def black_formula_implied_std_dev_chambers(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    black_price: float,
+    black_atm_price: float,
+    discount: float = 1.0,
+    displacement: float = 0.0,
+) -> float:
+    """Approximate implied std dev from the prices at the strike and at the money.
+
+    # C++ parity: ``blackFormulaImpliedStdDevChambers``.
+    """
+    _check_parameters(strike, forward, displacement)
+    qassert.require(black_price >= 0.0, f"blackPrice ({black_price}) must be non-negative")
+    qassert.require(black_atm_price >= 0.0, f"blackAtmPrice ({black_atm_price}) must be non-negative")
+    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
+
+    forward = forward + displacement
+    strike = strike + displacement
+    black_price /= discount
+    black_atm_price /= discount
+
+    # Brenner-Subrahmanyam formula
+    s0 = M_SQRT2 * M_SQRTPI * black_atm_price / forward
+    dc = black_price - black_formula(option_type, strike, forward, s0, 1.0, 0.0)
+
+    if close(dc, 0.0):
+        std_dev = s0
+    else:
+        d1 = black_formula_std_dev_derivative(strike, forward, s0, 1.0, 0.0)
+        d2 = black_formula_std_dev_second_derivative(strike, forward, s0, 1.0, 0.0)
+        ds = 0.0
+        tmp = d1 * d1 + 2.0 * d2 * dc
+        if abs(d2) > 1e-10 and tmp >= 0.0:
+            ds = (-d1 + math.sqrt(tmp)) / d2  # second order approximation
+        elif abs(d1) > 1e-10:
+            ds = dc / d1  # first order approximation
+        std_dev = s0 + ds
+
+    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev}) must be non-negative")
+    return std_dev
+
+
+def _af(x: float) -> float:
+    sign = 0.0 if x == 0.0 else math.copysign(1.0, x)
+    return 0.5 * (1.0 + sign * sqrt(1.0 - math.exp(-M_2_PI * x * x)))
+
+
+def black_formula_implied_std_dev_approximation_rs(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    black_price: float,
+    discount: float = 1.0,
+    displacement: float = 0.0,
+) -> float:
+    """Radoicic and Stefanica's explicit approximation; NaN where it does not apply.
+
+    # C++ parity: ``blackFormulaImpliedStdDevApproximationRS``.
+    """
+    _check_parameters(strike, forward, displacement)
+    qassert.require(black_price >= 0.0, f"blackPrice ({black_price}) must be non-negative")
+    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
+
+    call = option_type == OptionType.Call
+    forward = forward + displacement
+    strike = strike + displacement
+
+    ey = div(forward, strike)
+    ey2 = ey * ey
+    y = math.log(ey)
+    alpha = div(black_price, strike * discount)
+    r = 2 * alpha + (-ey + 1.0 if call else ey - 1.0)
+    r2 = r * r
+
+    a = math.exp((1.0 - M_2_PI) * y)
+    a_ = a - div(1.0, a)
+    a_ = a_ * a_
+    b = math.exp(M_2_PI * y)
+    b_ = 4.0 * (b + div(1.0, b)) - 2 * strike / forward * (a + div(1.0, a)) * (ey2 + 1 - r2)
+    c = div((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2)
+
+    beta = div(2 * c, b_ + sqrt(b_ * b_ + 4 * a_ * c))
+    gamma = -M_PI_2 * log(beta)
+
+    if y >= 0.0:
+        m0 = (
+            strike
+            * discount
+            * (ey * _af(math.sqrt(2 * y)) - 0.5 if call else 0.5 - ey * _af(-math.sqrt(2 * y)))
+        )
+        if black_price <= m0:
+            return sqrt(gamma + y) - sqrt(gamma - y)
+        return sqrt(gamma + y) + sqrt(gamma - y)
+    m0 = (
+        strike
+        * discount
+        * (0.5 * ey - _af(-math.sqrt(-2 * y)) if call else _af(math.sqrt(-2 * y)) - 0.5 * ey)
+    )
+    if black_price <= m0:
+        return sqrt(gamma - y) - sqrt(gamma + y)
+    return sqrt(gamma + y) + sqrt(gamma - y)
+
+
 class _BlackImpliedStdDevHelper:
     """Functor for the implied-std-dev Newton-safe solver.
 
@@ -289,9 +424,7 @@ class _BlackImpliedStdDevHelper:
         self._signed_strike: float = sign * (strike + displacement)
         self._signed_forward: float = sign * (forward + displacement)
         self._undiscounted_black_price: float = undiscounted_black_price
-        self._signed_moneyness: float = sign * math.log(
-            (forward + displacement) / (strike + displacement)
-        )
+        self._signed_moneyness: float = sign * math.log(div(forward + displacement, strike + displacement))
 
     def __call__(self, std_dev: float) -> float:
         if std_dev == 0.0:
@@ -354,27 +487,104 @@ def black_formula_implied_std_dev(
         option_type = OptionType.Put
         black_price = other_option_price
 
-    strike_d = strike + displacement
-    forward_d = forward + displacement
+    strike = strike + displacement
+    forward = forward + displacement
 
     if guess is None:
+        # C++ adds the displacement a second time here; the accuracy leaves the guess visible in the result
         guess = black_formula_implied_std_dev_approximation(
-            option_type, strike_d, forward_d, black_price, discount, displacement=0.0
+            option_type, strike, forward, black_price, discount, displacement
         )
     else:
         qassert.require(guess >= 0.0, f"stdDev guess ({guess}) must be non-negative")
 
-    # Note: the C++ helper was constructed with displacement = 0
-    # because strike/forward have already been displaced. The
-    # solver bracket is [0, 24] = 300% * sqrt(60).
-    f = _BlackImpliedStdDevHelper(
-        option_type, strike_d, forward_d, black_price / discount, displacement=0.0
-    )
+    # The solver bracket is [0, 24] = 300% * sqrt(60).
+    f = _BlackImpliedStdDevHelper(option_type, strike, forward, black_price / discount)
     solver = NewtonSafe()
     solver.set_max_evaluations(max_iterations)
     std_dev = solver.solve(f, accuracy, guess, 0.0, 24.0)
     qassert.require(std_dev >= 0.0, f"stdDev ({std_dev}) must be non-negative")
     return std_dev
+
+
+def _lirs_np(x: float, v: float) -> float:
+    return _PHI(div(x, v) + 0.5 * v)
+
+
+def _lirs_nm(x: float, v: float) -> float:
+    return math.exp(-x) * _PHI(div(x, v) - 0.5 * v)
+
+
+def _lirs_phi(x: float, v: float) -> float:
+    ax = 2 * abs(x)
+    v2 = v * v
+    return div(v2 - ax, v2 + ax)
+
+
+def _lirs_g(v: float, x: float, cs: float, w: float) -> float:
+    q = (cs + _lirs_nm(x, v) + w * _lirs_np(x, v)) / (1 + w)
+    # Boost refuses these arguments, and so ends the iteration in C++
+    qassert.require(0.0 < q < 1.0, f"no quantile of the normal distribution for {q}")
+    k = MaddockInverseCumulativeNormal()(q)
+    return k + math.sqrt(k * k + 2 * abs(x))
+
+
+def black_formula_implied_std_dev_li_rs(
+    option_type: OptionType,
+    strike: float,
+    forward: float,
+    black_price: float,
+    discount: float = 1.0,
+    displacement: float = 0.0,
+    guess: float | None = None,
+    omega: float = 1.0,
+    accuracy: float = 1.0e-6,
+    max_iterations: int = 100,
+) -> float:
+    """Implied std dev by Li's successive over-relaxation, starting from Radoicic and Stefanica's approximation.
+
+    # C++ parity: ``blackFormulaImpliedStdDevLiRS``.
+    """
+    qassert.require(discount > 0.0, f"discount ({discount}) must be positive")
+    qassert.require(black_price >= 0.0, f"option price ({black_price}) must be non-negative")
+
+    strike = strike + displacement
+    forward = forward + displacement
+
+    if guess is None:
+        # C++ adds the displacement a second time here
+        guess = black_formula_implied_std_dev_approximation_rs(
+            option_type, strike, forward, black_price, discount, displacement
+        )
+    else:
+        qassert.require(guess >= 0.0, f"stdDev guess ({guess}) must be non-negative")
+
+    x = log(div(forward, strike))
+    cs = div(black_price, forward * discount)
+    if option_type == OptionType.Put:
+        cs = cs + 1.0 - div(strike, forward)
+    qassert.require(cs >= 0.0, f"normalized call price ({cs}) must be positive")
+
+    if x > 0:
+        # use in-out duality
+        cs = div(forward, strike) * cs + 1.0 - div(forward, strike)
+        qassert.require(cs >= 0.0, "negative option price from in-out duality")
+        x = -x
+
+    n_iter = 0
+    vkp1 = guess
+    while True:
+        vk = vkp1
+        alpha_k = div(1 + omega, 1 + _lirs_phi(x, vk))
+        vkp1 = alpha_k * _lirs_g(vk, x, cs, omega) + (1 - alpha_k) * vk
+        dv = abs(vkp1 - vk)
+        n_iter += 1
+        if not (dv > accuracy and n_iter < max_iterations):
+            break
+
+    qassert.require(dv <= accuracy, "max iterations exceeded")
+    qassert.require(vk >= 0.0, f"stdDev ({vk}) must be non-negative")
+    return vk
 
 
 # --- Bachelier (normal) variant -----------------------------------------
@@ -533,6 +743,10 @@ __all__ = [
     "black_formula_forward_derivative",
     "black_formula_implied_std_dev",
     "black_formula_implied_std_dev_approximation",
+    "black_formula_implied_std_dev_approximation_rs",
+    "black_formula_implied_std_dev_chambers",
+    "black_formula_implied_std_dev_li_rs",
     "black_formula_std_dev_derivative",
+    "black_formula_std_dev_second_derivative",
     "black_formula_vol_derivative",
 ]
