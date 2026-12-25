@@ -23,6 +23,8 @@ import pytest
 from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.actual_actual import ActualActual
+from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
@@ -59,7 +61,7 @@ from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
-from pquantlib.time.schedule import Schedule
+from pquantlib.time.schedule import MakeSchedule, Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 _TODAY = Date.from_ymd(15, Month.January, 2024)
@@ -428,6 +430,66 @@ def test_yoy_inflation_leg_direct() -> None:
     for cf in leg:
         assert isinstance(cf, YoYInflationCoupon)
         tight(cf.rate(), _YOY_RATE)
+
+
+def _annual(
+    start: Date, end: Date, convention: BusinessDayConvention = BusinessDayConvention.Unadjusted
+) -> MakeSchedule:
+    return (
+        MakeSchedule()
+        .from_date(start)
+        .to(end)
+        .with_tenor(Period(1, TimeUnit.Years))
+        .with_calendar(TARGET())
+        .with_convention(convention)
+    )
+
+
+_AUG_2007 = Date.from_ymd(13, Month.August, 2007)
+_FEB_2008 = Date.from_ymd(13, Month.February, 2008)
+_MF = BusinessDayConvention.ModifiedFollowing
+_LEG_SCHEDULES = {
+    "regular": _annual(_AUG_2007, Date.from_ymd(13, Month.August, 2010)).backwards(),
+    "short_first": _annual(_AUG_2007, Date.from_ymd(13, Month.February, 2011)).backwards(),
+    "short_first_adjusted": _annual(
+        _AUG_2007, Date.from_ymd(10, Month.February, 2011), _MF
+    ).backwards(),
+    "short_last": _annual(_AUG_2007, Date.from_ymd(13, Month.November, 2010)).forwards(),
+    "short_last_adjusted": _annual(
+        Date.from_ymd(8, Month.August, 2007), Date.from_ymd(12, Month.November, 2010), _MF
+    ).forwards(),
+    "single_short": _annual(_AUG_2007, _FEB_2008).backwards(),
+    "dates_only": None,
+}
+
+
+@pytest.mark.parametrize("key", _LEG_SCHEDULES)
+def test_yoy_inflation_leg_reference_periods_match_cpp(key: str) -> None:
+    """A short first or last coupon refers to a full tenor (probe ``v143/cf/yoyleg``)."""
+    maker = _LEG_SCHEDULES[key]
+    schedule = (
+        Schedule([_AUG_2007, _FEB_2008, Date.from_ymd(13, Month.February, 2009)])
+        if maker is None
+        else maker.build()
+    )
+    leg = yoy_inflation_leg(
+        schedule,
+        TARGET(),
+        YYEUHICP(),
+        _LAG,
+        InterpolationType.Flat,
+        notional=1000.0,
+        payment_day_counter=ActualActual(ActualActualConvention.ISMA),
+    )
+    for coupon, want in zip(leg, reference_reader.load("v143/cf/yoyleg")[key], strict=True):
+        assert isinstance(coupon, YoYInflationCoupon)
+        assert coupon.date() == Date(want["payment_date"])
+        assert coupon.accrual_start_date() == Date(want["accrual_start"])
+        assert coupon.accrual_end_date() == Date(want["accrual_end"])
+        assert coupon.reference_period_start() == Date(want["reference_start"])
+        assert coupon.reference_period_end() == Date(want["reference_end"])
+        assert coupon.fixing_date() == Date(want["fixing_date"])
+        tight(coupon.accrual_period(), want["accrual_period"])
 
 
 

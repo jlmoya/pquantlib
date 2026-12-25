@@ -89,6 +89,14 @@ def yoy_inflation_leg(
         start = schedule.date(i)
         end = schedule.date(i + 1)
         payment_date = calendar.adjust(end, payment_adjustment)
+        ref_start, ref_end = start, end
+        if schedule.has_is_regular() and not schedule.is_regular_at(i + 1):
+            # a short or long first or last period refers to a full tenor
+            convention = schedule.business_day_convention
+            if i == 0:
+                ref_start = schedule.calendar.adjust(end - schedule.tenor, convention)
+            if i == n - 1:
+                ref_end = schedule.calendar.adjust(start + schedule.tenor, convention)
         coupon = YoYInflationCoupon(
             payment_date=payment_date,
             nominal=notional,
@@ -101,8 +109,8 @@ def yoy_inflation_leg(
             day_counter=payment_day_counter,
             gearing=gearing,
             spread=spread,
-            ref_period_start=start,
-            ref_period_end=end,
+            ref_period_start=ref_start,
+            ref_period_end=ref_end,
         )
         # YoYInflationCoupon structurally satisfies YoYInflationCouponLike;
         # the Protocol types register_with(observer: object) (broader) while
