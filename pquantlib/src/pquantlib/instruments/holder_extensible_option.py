@@ -39,11 +39,15 @@ class HolderExtensibleOptionArguments(OptionArguments):
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.premium is not None, "no premium given")
+        assert self.exercise is not None
         qassert.require(
-            self.second_expiry_date != Date(), "no second expiry date given"
+            self.premium is not None and self.premium > 0.0, "negative premium not allowed"
         )
-        qassert.require(self.second_strike is not None, "no second strike given")
+        qassert.require(self.second_expiry_date != Date(), "no extending date given")
+        qassert.require(
+            self.second_expiry_date >= self.exercise.last_date(),
+            "extended date is earlier than or equal to first maturity date",
+        )
 
 
 class HolderExtensibleOption(OneAssetOption):

@@ -110,7 +110,7 @@ class ContinuousFloatingLookbackOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, ContinuousFloatingLookbackOptionArguments),
-            "wrong argument type (expected ContinuousFloatingLookbackOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, ContinuousFloatingLookbackOptionArguments)
         args.minmax = self._minmax
@@ -141,7 +141,7 @@ class ContinuousFixedLookbackOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, ContinuousFixedLookbackOptionArguments),
-            "wrong argument type (expected ContinuousFixedLookbackOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, ContinuousFixedLookbackOptionArguments)
         args.minmax = self._minmax
@@ -273,7 +273,7 @@ class ContinuousPartialFloatingLookbackOption(ContinuousFloatingLookbackOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, ContinuousPartialFloatingLookbackOptionArguments),
-            "wrong argument type (expected ContinuousPartialFloatingLookbackOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, ContinuousPartialFloatingLookbackOptionArguments)
         args.lambda_ = self._lambda
@@ -310,7 +310,7 @@ class ContinuousPartialFixedLookbackOption(ContinuousFixedLookbackOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, ContinuousPartialFixedLookbackOptionArguments),
-            "wrong argument type (expected ContinuousPartialFixedLookbackOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, ContinuousPartialFixedLookbackOptionArguments)
         args.lookback_period_start = self._lookback_period_start

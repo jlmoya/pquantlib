@@ -131,7 +131,7 @@ class AmericanExercise(EarlyExercise):
         else:
             earliest = earliest_date
             latest = latest_date
-        qassert.require(earliest <= latest, f"earliest ({earliest}) > latest ({latest}) exercise date")
+        qassert.require(earliest <= latest, "earliest > latest exercise date")
         self._dates = [earliest, latest]
 
     def earliest_date(self) -> Date:

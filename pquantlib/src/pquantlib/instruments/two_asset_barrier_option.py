@@ -39,7 +39,7 @@ class TwoAssetBarrierOptionArguments(OptionArguments):
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.barrier_type is not None, "no barrier type given")
+        qassert.require(self.barrier_type is not None, "unknown type")
         qassert.require(self.barrier is not None, "no barrier given")
 
 
@@ -90,7 +90,7 @@ class TwoAssetBarrierOption(Option):
         Option.setup_arguments(self, args)
         qassert.require(
             isinstance(args, TwoAssetBarrierOptionArguments),
-            "wrong argument type (expected TwoAssetBarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, TwoAssetBarrierOptionArguments)
         args.barrier_type = self._barrier_type

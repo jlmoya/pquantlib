@@ -128,7 +128,7 @@ class MultiAssetOption(Option):
         """
         qassert.require(
             isinstance(args, OptionArguments),
-            "wrong argument type (expected OptionArguments)",
+            "wrong argument type",
         )
         Option.setup_arguments(self, args)
 

@@ -122,7 +122,7 @@ class OneAssetOption(Option, ABC):
     def itm_cash_probability(self) -> float:
         self.calculate()
         qassert.require(
-            self._itm_cash_probability is not None, "ITM cash probability not provided"
+            self._itm_cash_probability is not None, "in-the-money cash probability not provided"
         )
         assert self._itm_cash_probability is not None
         return self._itm_cash_probability
@@ -170,10 +170,10 @@ class OneAssetOption(Option, ABC):
         # C++ parity: ``OneAssetOption::fetchResults``.
         """
         super().fetch_results(results)
+        qassert.require(isinstance(results, Greeks), "no greeks returned from pricing engine")
         qassert.require(
             isinstance(results, OneAssetOptionResults),
-            "no Greeks-carrying results returned from pricing engine "
-            "(expected OneAssetOptionResults subclass)",
+            "no more greeks returned from pricing engine",
         )
         assert isinstance(results, OneAssetOptionResults)
         self._delta = results.delta

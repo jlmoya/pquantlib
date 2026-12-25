@@ -23,5 +23,8 @@ class AverageType(IntEnum):
     Arithmetic = 0
     Geometric = 1
 
+    def __str__(self) -> str:
+        return self.name
+
 
 __all__ = ["AverageType"]

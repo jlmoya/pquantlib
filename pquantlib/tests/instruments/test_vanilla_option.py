@@ -7,9 +7,6 @@ This file checks the type-discrimination + non-expired default.
 
 from __future__ import annotations
 
-import pytest
-
-from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.one_asset_option import OneAssetOption
@@ -62,13 +59,12 @@ def test_european_option_is_a_vanilla_option() -> None:
     assert isinstance(opt, VanillaOption)
 
 
-def test_european_option_rejects_american_exercise() -> None:
+def test_european_option_leaves_the_exercise_to_the_engine() -> None:
     payoff = PlainVanillaPayoff(OptionType.Put, 100.0)
     earliest = Date.from_ymd(15, Month.June, 2026)
     latest = Date.from_ymd(15, Month.June, 2027)
     exercise = AmericanExercise(earliest, latest)
-    with pytest.raises(LibraryException, match="EuropeanOption requires European exercise"):
-        EuropeanOption(payoff, exercise)
+    assert EuropeanOption(payoff, exercise).exercise() is exercise
 
 
 def test_european_option_inspectors() -> None:

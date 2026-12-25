@@ -151,9 +151,10 @@ class Instrument(LazyObject, ABC):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """Subclass: copy product fields into the engine's argument carrier.
 
-        Default implementation is a no-op (matches C++ default that
-        only sets the base arguments shared across all instruments).
+        # C++ parity: ``Instrument::setupArguments`` refuses, an instrument
+        # that is priced by an engine has to say what the engine gets.
         """
+        qassert.fail("Instrument::setupArguments() not implemented")
 
     def fetch_results(self, results: PricingEngineResults) -> None:
         """Subclass: copy engine results into the instrument's cached fields.
@@ -164,8 +165,7 @@ class Instrument(LazyObject, ABC):
         """
         qassert.require(
             isinstance(results, InstrumentResults),
-            "no results returned from pricing engine "
-            "(expected InstrumentResults subclass)",
+            "no results returned from pricing engine",
         )
         assert isinstance(results, InstrumentResults)
         self._npv = results.value

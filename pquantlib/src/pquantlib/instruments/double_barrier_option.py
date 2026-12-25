@@ -46,6 +46,9 @@ class DoubleBarrierType(IntEnum):
     KIKO = 2
     KOKI = 3
 
+    def __str__(self) -> str:
+        return ("KnockIn", "KnockOut", "KI lo+KO up", "KO lo+KI up")[self]
+
 
 class DoubleBarrierOptionArguments(OptionArguments):
     """Engine arguments for double-barrier options.
@@ -115,7 +118,7 @@ class DoubleBarrierOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, DoubleBarrierOptionArguments),
-            "wrong argument type (expected DoubleBarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, DoubleBarrierOptionArguments)
         args.barrier_type = self._barrier_type

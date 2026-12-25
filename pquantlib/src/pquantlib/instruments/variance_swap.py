@@ -142,7 +142,7 @@ class VarianceSwap(Instrument):
         """# C++ parity: ``VarianceSwap::setupArguments`` (varianceswap.cpp:46-55)."""
         qassert.require(
             isinstance(args, VarianceSwapArguments),
-            "wrong argument type (expected VarianceSwapArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VarianceSwapArguments)
         args.position = self._position

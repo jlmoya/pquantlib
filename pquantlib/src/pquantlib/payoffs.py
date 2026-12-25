@@ -333,7 +333,7 @@ class NullPayoff(Payoff):
         return self.name()
 
     def __call__(self, price: float) -> float:
-        qassert.require(False, "null payoff cannot be evaluated")
+        qassert.require(False, "dummy payoff given")
         return 0.0  # unreachable
 
 

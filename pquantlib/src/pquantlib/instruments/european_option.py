@@ -12,25 +12,19 @@ at construction.
 
 from __future__ import annotations
 
-from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.payoffs import StrikedTypePayoff
 
 
 class EuropeanOption(VanillaOption):
-    """Vanilla option restricted to European exercise.
+    """Vanilla option that is meant for a European exercise.
 
-    # C++ parity: ``EuropeanOption(payoff, exercise)`` — Python port
-    # also asserts the exercise IS a ``EuropeanExercise`` (or has the
-    # ``Exercise.Type.European`` discriminant) to fail fast.
+    # C++ parity: ``EuropeanOption(payoff, exercise)``. The exercise is not
+    # looked at here: an engine refuses the one that it cannot price.
     """
 
     def __init__(self, payoff: StrikedTypePayoff, exercise: Exercise) -> None:
-        qassert.require(
-            exercise.type() == Exercise.Type.European,
-            f"EuropeanOption requires European exercise; got {exercise.type()}",
-        )
         super().__init__(payoff, exercise)
 
 

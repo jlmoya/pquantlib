@@ -80,7 +80,7 @@ class TwoAssetCorrelationOption(MultiAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, TwoAssetCorrelationOptionArguments),
-            "wrong argument type (expected TwoAssetCorrelationOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, TwoAssetCorrelationOptionArguments)
         args.x2 = self._x2
