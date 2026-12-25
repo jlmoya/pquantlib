@@ -15,7 +15,8 @@ import math
 from dataclasses import dataclass, field
 
 from pquantlib import qassert
-from pquantlib.math.constants import M_SQRT_2, QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.constants import M_SQRT2, M_SQRT_2, QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.distributions.boost_erf import erfc
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.error_function import ErrorFunction
 
@@ -74,12 +75,10 @@ class CumulativeNormalDistribution:
 
 @dataclass(frozen=True, slots=True)
 class MaddockCumulativeNormal:
-    """Normal CDF at full double precision, without the asymptotic fallback.
+    """Normal CDF as Boost computes it, without the asymptotic fallback.
 
     # C++ parity: ``class MaddockCumulativeNormal`` —
-    # normaldistribution.hpp:225-233, normaldistribution.cpp:202-210. C++
-    # forwards to ``boost::math::cdf(normal_distribution<Real>(mu, sigma), x)``,
-    # which is ``0.5 * erfc(-z / sqrt(2))``.
+    # normaldistribution.hpp:248-257, normaldistribution.cpp:182-188.
 
     Distinct from :class:`CumulativeNormalDistribution` above, which switches
     to an Abramowitz-Stegun asymptotic expansion once the principal result
@@ -91,5 +90,8 @@ class MaddockCumulativeNormal:
     sigma: float = 1.0
 
     def __call__(self, x: float) -> float:
-        z = (x - self.average) / self.sigma
-        return 0.5 * math.erfc(-z * M_SQRT_2)
+        # Boost checks sigma on every call, the constructor accepts anything
+        qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma} not allowed)")
+        if math.isinf(x):
+            return 0.0 if x < 0.0 else 1.0
+        return erfc(-((x - self.average) / (self.sigma * M_SQRT2))) / 2.0

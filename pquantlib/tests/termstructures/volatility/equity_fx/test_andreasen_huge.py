@@ -332,16 +332,11 @@ def test_li_rs_recovers_the_input_std_dev() -> None:
 
 
 def test_li_rs_deep_out_of_the_money_fails_in_both_languages() -> None:
-    """Documented divergence: same breakdown, different exception.
+    """The quantile of Boost's normal distribution refuses its argument.
 
     The RS seed's ``C`` term is a difference of two nearly equal squares
     (blackformula.cpp:293); at a ~1e-16 price it rounds negative, ``log(beta)``
-    is NaN, and the iteration never converges. C++ surfaces that as a
-    ``boost::math`` ``domain_error`` thrown by the Maddock quantile — the exact
-    text is pinned in the reference. SciPy's ``ndtri`` returns NaN instead of
-    throwing, so this port reaches the iteration's own
-    ``QL_REQUIRE(dv <= accuracy)`` and reports "max iterations exceeded".
-    Both refuse; only the message differs, and neither returns a number.
+    is NaN, and so is the probability of the first step.
     """
     assert "boost::math::quantile" in _REF["throws"]["li_rs_deep_otm_breaks_down"]
     # The seed itself does not throw in either language (C++ records "").
@@ -352,7 +347,7 @@ def test_li_rs_deep_out_of_the_money_fails_in_both_languages() -> None:
             OptionType.Put, 70.0, 105.0, price, 1.0, 0.0
         )
     )
-    with pytest.raises(LibraryException, match="max iterations exceeded"):
+    with pytest.raises(LibraryException, match="argument of the inverse erfc"):
         black_formula_implied_std_dev_li_rs(
             OptionType.Put, 70.0, 105.0, price, 1.0, 0.0, None, 1.0, 1e-6, 1000
         )
