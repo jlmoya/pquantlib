@@ -117,17 +117,13 @@ class SwapIndex(InterestRateIndex):
         # the L3 swap stack which would invert the dependency order on
         # module import.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
-        from pquantlib.time.time_unit import TimeUnit  # noqa: PLC0415
 
-        # Spot date from the fixing date (fixing_days business days forward).
-        eff_date = self._fixing_calendar.advance(
-            fixing_date, self._fixing_days, TimeUnit.Days,
-        )
         return make_vanilla_swap(
             swap_tenor=self._tenor,
             ibor_index=self._ibor_index,
-            fixed_rate=None,
-            effective_date=eff_date,
+            fixed_rate=0.0,
+            effective_date=self.value_date(fixing_date),
+            fixed_leg_calendar=self._fixing_calendar,
             fixed_leg_tenor=self._fixed_leg_tenor,
             fixed_leg_convention=self._fixed_leg_convention,
             fixed_leg_termination_convention=self._fixed_leg_convention,

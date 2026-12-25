@@ -402,20 +402,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         """Cache + return the underlying VanillaSwap for ``(swap_index, fixing, tenor)``.
 
         # C++ parity: gaussian1dmodel.hpp:202-217 inline private member.
-
-        Divergence from C++: the C++ helper clones the swap index with
-        a new tenor (``swap_index.clone(tenor)``) before calling
-        ``underlying_swap``. PQuantLib's ``SwapIndex.clone`` only
-        supports the curve-overload variant — and in practice all callers
-        pass ``tenor == swap_index.tenor()`` (the smile section / the
-        swaption vol's volatility-impl path), so the tenor argument is
-        documented but unused. A future port of ``Gaussian1dCapFloor*``
-        / ``Gaussian1dFloatFloatSwaption*`` engines that exercise the
-        tenor mismatch would need to extend ``SwapIndex.clone`` first.
         """
-        # The cache key still includes the tenor representation so a
-        # future tenor-aware clone can be wired in without breaking
-        # downstream observers.
         key = (
             swap_index.name(),
             fixing.serial_number(),
@@ -423,7 +410,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         )
         cached = self._swap_cache.get(key)
         if cached is None:
-            cached = swap_index.underlying_swap(fixing)
+            cached = swap_index.clone_with_tenor(tenor).underlying_swap(fixing)
             self._swap_cache[key] = cached
         return cached
 
