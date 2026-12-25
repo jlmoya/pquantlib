@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import pytest
 
@@ -10,6 +11,9 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
+)
+from pquantlib.termstructures.volatility.equity_fx.black_vol_time_extrapolation import (
+    BlackVolTimeExtrapolation,
 )
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
@@ -140,3 +144,28 @@ def test_curve_allows_non_monotone_variance_without_force() -> None:
         day_counter=Actual365Fixed(),
         force_monotone_variance=False,
     )
+
+
+@pytest.mark.parametrize(
+    "case",
+    reference_reader.load("java/termstructures/volatility/equityfx/black/variance/curve")["cases"],
+    ids=lambda c: c["name"],
+)
+def test_variances_inside_and_after_the_dates_match_cpp(case: dict[str, Any]) -> None:
+    """Every kind of time extrapolation; ``None`` marks a time for which C++ throws."""
+    inputs = case["inputs"]
+    today = Date.from_ymd(15, Month.January, 2026)
+    curve = BlackVarianceCurve(
+        reference_date=today,
+        dates=[today + d for d in inputs["days"]],
+        black_vol_curve=inputs["vols"],
+        day_counter=Actual365Fixed(),
+        force_monotone_variance=False,
+        time_extrapolation_type=BlackVolTimeExtrapolation.Type[inputs["type"]],
+    )
+    for t, expected in zip(inputs["times"], case["expected"]["variances"], strict=True):
+        if expected is None:
+            with pytest.raises(LibraryException):
+                curve.black_variance_at_time(t, 100.0, extrapolate=True)
+        else:
+            tolerance.tight(curve.black_variance_at_time(t, 100.0, extrapolate=True), expected)
