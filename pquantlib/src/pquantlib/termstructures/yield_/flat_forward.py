@@ -4,14 +4,8 @@
 #             ql/termstructures/yield/flatforward.cpp (v1.42.1)
 
 C++ defines four constructors (date+Quote / date+rate / settlement+Quote
-/ settlement+rate). The Python port supports the first two (date-based).
-The settlement-days variants depend on ``Settings.evaluation_date``
-observability that is deferred per TermStructure carve-out.
-
-Construction style: a single keyword-driven ``__init__`` plus the
-classmethod ``from_rate`` for the rate-only convenience constructor
-(C++ uses overload sets which Python idiomatically replaces with a
-factory pattern).
+/ settlement+rate). Here ``__init__`` takes a date and a quote, and the
+classmethods ``from_rate`` and ``with_settlement_days`` do the rest.
 
 The class subclasses ``YieldTermStructure`` AND ``LazyObject`` to mirror
 the C++ double-inheritance — recomputation of the ``InterestRate``
@@ -27,6 +21,7 @@ from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -55,6 +50,9 @@ class FlatForward(YieldTermStructure, LazyObject):
         YieldTermStructure.__init__(
             self, reference_date=reference_date, calendar=None, day_counter=day_counter
         )
+        self._set_up(forward, compounding, frequency)
+
+    def _set_up(self, forward: Quote, compounding: Compounding, frequency: Frequency) -> None:
         LazyObject.__init__(self)
         self._forward: Quote = forward
         self._compounding: Compounding = compounding
@@ -77,6 +75,28 @@ class FlatForward(YieldTermStructure, LazyObject):
         # C++ parity: FlatForward(date, Rate, dc, comp, freq).
         """
         return cls(reference_date, SimpleQuote(forward_rate), day_counter, compounding, frequency)
+
+    @classmethod
+    def with_settlement_days(
+        cls,
+        settlement_days: int,
+        calendar: Calendar,
+        forward: Quote | float,
+        day_counter: DayCounter,
+        compounding: Compounding = Compounding.Continuous,
+        frequency: Frequency = Frequency.Annual,
+    ) -> FlatForward:
+        """Construct a curve that starts some business days after the evaluation date.
+
+        # C++ parity: FlatForward(Natural, Calendar, Handle<Quote> or Rate, dc, comp, freq).
+        """
+        quote = forward if isinstance(forward, Quote) else SimpleQuote(forward)
+        instance = cls.__new__(cls)
+        YieldTermStructure.__init__(
+            instance, settlement_days=settlement_days, calendar=calendar, day_counter=day_counter
+        )
+        instance._set_up(quote, compounding, frequency)
+        return instance
 
     # ---- inspectors --------------------------------------------------------
 
