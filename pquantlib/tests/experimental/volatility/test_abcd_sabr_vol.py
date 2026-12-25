@@ -7,8 +7,8 @@ Cross-validated against the W6-B C++ probe (``cluster/w6b``):
 
 - AbcdAtmVolCurve: the k-adjusted fit reproduces the input ATM vols at
   the option tenors *exactly* (the k(t_i) factor cancels the abcd
-  residual), so that arm is TIGHT; the recovered (a, b, c, d) and the
-  interpolated 4Y vol match the C++ scipy-vs-LM fit at LOOSE.
+  residual); the recovered (a, b, c, d) and the interpolated 4Y vol match
+  the C++ fit. test_abcd_atm_vol_curve.py follows the curve through changes.
 - SabrVolSurface: blackVol at the ATM forward / forward +/- 1% at each
   reference tenor matches the C++ SABR fit at LOOSE.
 - SABRVolTermStructure: a smoke check that blackVol routes through the
@@ -97,32 +97,12 @@ def test_abcd_atm_vol_curve_reproduces_input_vols_at_tenors() -> None:
 
 
 def test_abcd_atm_vol_curve_fit_matches_cpp() -> None:
-    """The raw abcd parameters now reproduce C++'s.
-
-    An earlier revision asserted the OPPOSITE — that the two fits diverge by
-    more than 1e-3 — attributing it to scipy TRF and C++ projected-LM finding
-    different local minima. The real cause was ``AbcdCalibration.value``
-    returning the instantaneous ``abcd_value`` instead of
-    ``abcdBlackVolatility`` (abcdcalibration.cpp:163-165 -> abcd.hpp:105-108),
-    so the port was fitting a different function altogether. With that fixed
-    the two agree to 7.3e-7 absolute.
-
-    Tolerance: 1e-5 ABSOLUTE, looser than LOOSE (1e-8 rel). Derivation: two
-    different optimisers stopping at the same minimum of a locally quadratic
-    cost; the measured worst-case gap across the four parameters is 7.3e-7,
-    and ``d`` fits to ~2e-16 where a relative bound is meaningless.
-    """
     curve = _build_abcd()
-    for got, expected, name in (
-        (curve.a(), _ABCD["a"], "a"),
-        (curve.b(), _ABCD["b"], "b"),
-        (curve.c(), _ABCD["c"], "c"),
-        (curve.d(), _ABCD["d"], "d"),
-    ):
-        tolerance.custom(
-            got, float(expected), abs_tol=1e-5, rel_tol=0.0,
-            reason=f"{name}: scipy TRF vs C++ LM at the same minimum",
-        )
+    # the probe asks for volatilities first, which fits a second time
+    curve.atm_vol(Period(4, TimeUnit.Years), True)
+    for got, name in ((curve.a(), "a"), (curve.b(), "b"), (curve.c(), "c"), (curve.d(), "d")):
+        tolerance.tight(got, float(_ABCD[name]), reason=name)
+    tolerance.tight(curve.rms_error(), float(_ABCD["rms_error"]))
     # The k(t) adjustment still reproduces the input ATM vols at the knots.
     for tenor, vol_ref in zip(_abcd_tenors(), _ABCD["input_vols"], strict=True):
         tolerance.custom(
@@ -134,13 +114,7 @@ def test_abcd_atm_vol_curve_fit_matches_cpp() -> None:
 
 def test_abcd_atm_vol_curve_interpolated_4y() -> None:
     curve = _build_abcd()
-    # Between the knots the vol carries the abcd fit directly, so it inherits
-    # the ~7e-7 parameter gap derived in test_abcd_atm_vol_curve_fit_matches_cpp.
-    tolerance.custom(
-        curve.atm_vol(Period(4, TimeUnit.Years), True), _ABCD["interp_vol_4y"],
-        abs_tol=1.0e-6, rel_tol=1.0e-6,
-        reason="inherits the optimiser-gap bound on (a, b, c, d)",
-    )
+    tolerance.tight(curve.atm_vol(Period(4, TimeUnit.Years), True), _ABCD["interp_vol_4y"])
 
 
 def test_abcd_atm_vol_curve_excludes_flagged_tenor() -> None:
