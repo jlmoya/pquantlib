@@ -1,17 +1,28 @@
 """Tests for CmsMarketCalibration — SABR cube calibration loop.
 
 # C++ parity: ql/termstructures/volatility/swaption/cmsmarketcalibration.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
+
+Reference: migration-harness/references/v143/ts/cmscalibration.json
+Probe:     migration-harness/cpp/probes/v143_ts_cmscalibration/probe.cpp
 """
 
 from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
+from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
+from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.swaption.cms_market import (
     CmsMarket,
@@ -28,6 +39,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_matrix imp
     SwaptionVolatilityMatrix,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -35,6 +47,7 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
+_REF: dict[str, Any] = reference_reader.load("v143/ts/cmscalibration")
 _REF_DATE = Date.from_ymd(15, Month.January, 2024)
 _FORWARD = 0.04
 
@@ -185,43 +198,71 @@ def test_reversion_transform_roundtrip() -> None:
         assert abs(r - r2) < 1e-12, f"roundtrip mismatch: {r} → {y} → {r2}"
 
 
+def test_transformations_match_cpp() -> None:
+    for name, points in _REF["transformations"].items():
+        kind, direction = name.split("_")
+        f = getattr(CmsMarketCalibration, f"{kind}_transform_{direction}")
+        for x, expected in points:
+            value = f(x)
+            if isinstance(expected, str):  # infinity or NaN
+                assert str(value) == expected, f"{name}({x})"
+            else:
+                tolerance.tight(value, expected, reason=f"{name}({x})")
+
+
 # --- compute() ---------------------------------------------------------------
 
 
-def test_compute_runs_against_synthetic_residual() -> None:
-    """compute() returns the calibrated parameter vector for a simple residual.
+def _distance(x: Array) -> Array:
+    return x - np.array([0.04, 0.5, 0.4, -0.2])
 
-    We give it a quadratic residual ``r(x) = x - target`` and verify the
-    minimiser finds ``x = target``.
-    """
-    cube = _make_cube()
-    market = _make_market()
-    calib = CmsMarketCalibration(cube, market, _weights())
-    target = np.array([0.04, 0.5, 0.4, -0.2], dtype=np.float64)
 
-    def residual(x: np.ndarray) -> np.ndarray:
-        return x - target
-
-    sol = calib.compute(
-        guess=[0.05, 0.4, 0.3, -0.1],
-        residual_fn=residual,
+def _decay(x: Array) -> Array:
+    """Six points of ``a exp(-b t) + c``, with weights."""
+    points = zip(
+        (0.5, 1.0, 2.0, 5.0, 7.0, 10.0),
+        (0.012, 0.0112, 0.0095, 0.0071, 0.0063, 0.0060),
+        (1.0, 1.0, 2.0, 1.0, 0.5, 0.25),
+        strict=True,
     )
-    assert np.allclose(sol, target, atol=1e-6)
-    # Diagnostics populated.
-    assert calib.error < 1e-4
-    assert isinstance(calib.end_criteria, str)
+    a, b, c = (float(v) for v in x)
+    return np.array([math.sqrt(w) * (a * math.exp(-b * t) + c - y) for t, y, w in points])
+
+
+def _cosine(x: Array) -> Array:
+    return np.array([math.cos(float(x[0])) - 0.3])
+
+
+_RESIDUALS: dict[str, Callable[[Array], Array]] = {
+    "distance": _distance,
+    "decay": _decay,
+    "cosine": _cosine,
+}
+
+
+@pytest.mark.parametrize(
+    "case", _REF["fits"], ids=lambda c: f"{c['residuals']}-{c['method']}-{c['max_iterations']}"
+)
+def test_compute_matches_cpp(case: dict[str, Any]) -> None:
+    calib = CmsMarketCalibration(_make_cube(), _make_market(), _weights())
+    assert calib.end_criteria == Type.None_
+    n = case["max_iterations"]
+    result = calib.compute(
+        EndCriteria(n, n // 2, 1.0e-8, 1.0e-8, 1.0e-8),
+        LevenbergMarquardt() if case["method"] == "LevenbergMarquardt" else Simplex(0.05),
+        case["guess"],
+        _RESIDUALS[case["residuals"]],
+    )
+    for actual, expected in zip(result, case["result"], strict=True):
+        tolerance.tight(float(actual), expected)
+    tolerance.tight(calib.error, case["error"])
+    assert calib.end_criteria == case["end_criteria"]
 
 
 def test_compute_rejects_empty_guess() -> None:
-    cube = _make_cube()
-    market = _make_market()
-    calib = CmsMarketCalibration(cube, market, _weights())
-
-    def residual(x: np.ndarray) -> np.ndarray:
-        return x
-
+    calib = CmsMarketCalibration(_make_cube(), _make_market(), _weights())
     with pytest.raises(LibraryException, match="empty guess"):
-        calib.compute(guess=[], residual_fn=residual)
+        calib.compute(EndCriteria(100, 10, 1e-8, 1e-8, 1e-8), LevenbergMarquardt(), [], _distance)
 
 
 def test_inspectors_return_input_state() -> None:

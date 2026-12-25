@@ -1,55 +1,35 @@
 """CmsMarketCalibration — calibrate a swaption-vol cube to CMS market quotes.
 
 # C++ parity: ql/termstructures/volatility/swaption/cmsmarketcalibration.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
 
-The C++ class is a calibrator that adjusts the SABR parameters of a
-:class:`SabrSwaptionVolatilityCube` (or any cube derived from
-``XabrSwaptionVolatilityCube``) so the implied CMS-coupon vols
-reproduce the bid/ask spreads recorded in a :class:`CmsMarket`. The
-loop:
+C++ moves the betas of a :class:`SabrSwaptionVolatilityCube` and the mean
+reversion of the pricers until the CMS spreads of a :class:`CmsMarket` match
+their quotes. Every step recalibrates the cube and reprices the market.
 
-  1. Define a cost function ``cost(params) → spread_or_price_errors``.
-  2. Project the parameter array through a sign-preserving transform
-     (``betaTransformDirect`` / ``reversionTransformDirect``).
-  3. Minimise via Levenberg-Marquardt under a ``NoConstraint``.
-
-PQuantLib lands a **structural-loop** subset:
-
-  * Stores the inputs (``vol_cube``, ``cms_market``, ``weights``,
-    ``calibration_type``).
-  * Exposes :meth:`compute` that wraps ``scipy.optimize.least_squares``
-    in the same shape as the C++ method. The actual residual function
-    is supplied as a callable parameter — the C++ method derives it
-    from ``CmsMarket.weighted*Errors``, which is the deferred part.
-  * Exposes the four static parameter-transform helpers
-    (``beta_transform_direct/inverse``,
-    ``reversion_transform_direct/inverse``) — these are pure-math
-    functions and ported as-is.
-
-Documented divergences:
-
-  * The C++ ``compute`` overloads (Array vs Matrix) collapse into a
-    single Python method taking a vector ``guess`` plus a callable
-    ``residual_fn``. The C++ Matrix overload corresponds to a
-    per-(option-tenor, swap-tenor) repeat of the single-cube fit; this
-    is delegated to user code via repeated calls.
-  * The ``OnSpread`` / ``OnPrice`` / ``OnForwardCmsPrice``
-    ``CalibrationType`` enum is preserved — the user picks which slice
-    of the C++ cost function to minimise; the residual callable should
-    return the matching slice.
+This port has the four parameter transformations and the run of the optimizer.
+It does not have the errors to minimize, because :class:`CmsMarket` cannot
+reprice: the caller passes them to :meth:`CmsMarketCalibration.compute` as a
+function of the parameters. The three C++ layouts of the parameters (one beta
+per swap tenor, one per swap tenor and length, ``computeParametric``) and the
+matrices with the calibrated parameters are missing for the same reason.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from enum import IntEnum
-from typing import Any
 
 import numpy as np
-from scipy.optimize import least_squares  # type: ignore[import-untyped]
 
 from pquantlib import qassert
+from pquantlib.math.array import Array
+from pquantlib.math.optimization.constraint import NoConstraint
+from pquantlib.math.optimization.cost_function import SimpleCostFunction
+from pquantlib.math.optimization.end_criteria import EndCriteria, Type
+from pquantlib.math.optimization.optimization_method import OptimizationMethod
+from pquantlib.math.optimization.problem import Problem
+from pquantlib.pricingengines._ieee_arithmetic import exp, log, sqrt
 from pquantlib.termstructures.volatility.swaption.cms_market import CmsMarket
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import (
     SwaptionVolatilityCube,
@@ -111,7 +91,7 @@ class CmsMarketCalibration:
         self._weights: np.ndarray = np.asarray(weights, dtype=np.float64)
         self._calibration_type: CalibrationType = calibration_type
         self._error: float = float("nan")
-        self._end_criteria: str = "None"
+        self._end_criteria: Type = Type.None_
 
     # --- inspectors -------------------------------------------------------
 
@@ -133,12 +113,12 @@ class CmsMarketCalibration:
 
     @property
     def error(self) -> float:
-        """Final RMS error after :meth:`compute`."""
+        """The root mean square of the errors after :meth:`compute`."""
         return self._error
 
     @property
-    def end_criteria(self) -> str:
-        """Diagnostic string indicating which scipy termination tripped."""
+    def end_criteria(self) -> Type:
+        """Why the optimizer stopped."""
         return self._end_criteria
 
     # --- parameter transforms ---------------------------------------------
@@ -150,7 +130,7 @@ class CmsMarketCalibration:
 
         # C++ parity: ``betaTransformDirect``.
         """
-        beta = float(np.exp(-(y * y))) if abs(y) < 10.0 else 0.0
+        beta = exp(-(y * y)) if abs(y) < 10.0 else 0.0
         return max(min(beta, 0.999999), 0.000001)
 
     @staticmethod
@@ -159,7 +139,7 @@ class CmsMarketCalibration:
 
         # C++ parity: ``betaTransformInverse``.
         """
-        return float(np.sqrt(-np.log(beta)))
+        return sqrt(-log(beta))
 
     @staticmethod
     def reversion_transform_direct(y: float) -> float:
@@ -167,7 +147,7 @@ class CmsMarketCalibration:
 
         # C++ parity: ``reversionTransformDirect``.
         """
-        return float(np.sqrt(y))
+        return sqrt(y)
 
     @staticmethod
     def reversion_transform_inverse(reversion: float) -> float:
@@ -181,67 +161,34 @@ class CmsMarketCalibration:
 
     def compute(
         self,
+        end_criteria: EndCriteria,
+        method: OptimizationMethod,
         guess: Sequence[float],
-        residual_fn: Callable[[np.ndarray], np.ndarray],
-        *,
-        max_nfev: int = 10000,
-        xtol: float = 1.0e-8,
-        ftol: float = 1.0e-8,
-        gtol: float = 1.0e-8,
-    ) -> np.ndarray:
-        """Run the Levenberg-Marquardt loop against ``residual_fn``.
+        residual_fn: Callable[[Array], Array],
+    ) -> Array:
+        """Minimize ``residual_fn`` and keep the error and the reason to stop.
 
         Args:
-            guess: initial parameter vector (the SABR-cube + mean-reversion
-                parameters being calibrated; user-chosen layout).
-            residual_fn: callable mapping the current parameter vector to
-                a numpy array of residuals. The user is responsible for
-                installing the parameters into the cube and reading the
-                appropriate :attr:`cms_market.bid_ask_spreads` slice to
-                compute the residual.
-            max_nfev / xtol / ftol / gtol: scipy.optimize.least_squares
-                tuning knobs. Defaults track the C++ ``EndCriteria(10000,
-                1e3, 1e-8, 1e-8, 1e-8)`` settings.
+            end_criteria: when to stop.
+            method: the optimizer, in C++ usually a Levenberg-Marquardt.
+            guess: the start, in the parameters of the optimizer (C++ takes the
+                betas and the mean reversion and transforms them).
+            residual_fn: installs the parameters in the cube and gives the
+                weighted errors of the CMS market.
 
         Returns:
-            The calibrated parameter array.
+            the solution, in the parameters of the optimizer.
 
-        # C++ parity: ``CmsMarketCalibration::compute`` (Array overload,
-        # cmsmarketcalibration.cpp:55-105).
+        # C++ parity: the common part of the ``compute`` overloads,
+        # cmsmarketcalibration.cpp:331-500.
         """
-        qassert.require(
-            len(guess) > 0,
-            "CmsMarketCalibration.compute: empty guess",
-        )
-        x0 = np.asarray(guess, dtype=np.float64)
-        result: Any = least_squares(  # pyright: ignore[reportUnknownVariableType]
-            residual_fn,
-            x0,
-            method="trf",
-            max_nfev=max_nfev,
-            xtol=xtol,
-            ftol=ftol,
-            gtol=gtol,
-        )
-        # Persist diagnostics.
-        fun_arr: np.ndarray = np.asarray(
-            result.fun,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-            dtype=np.float64,
-        )
-        n = fun_arr.shape[0]
-        if n > 1:
-            self._error = float(
-                np.sqrt(n * float(np.mean(fun_arr * fun_arr)) / (n - 1))
-            )
-        else:
-            self._error = float(np.sqrt(float(np.mean(fun_arr * fun_arr))))
-        self._end_criteria = str(
-            result.message  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-        )
-        return np.asarray(
-            result.x,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-            dtype=np.float64,
-        )
+        qassert.require(len(guess) > 0, "CmsMarketCalibration.compute: empty guess")
+        cost_function = SimpleCostFunction(residual_fn)
+        problem = Problem(cost_function, NoConstraint(), np.array(guess, dtype=np.float64))
+        self._end_criteria = method.minimize(problem, end_criteria)
+        result = problem.current_value.copy()
+        self._error = cost_function.value(result)
+        return result
 
 
 __all__ = ["CalibrationType", "CmsMarketCalibration"]

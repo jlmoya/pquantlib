@@ -907,6 +907,8 @@ endforeach()
 # --- merged from wave 4 (termstructures) ---
 add_executable(v143_ts_cdshelper_probe v143_ts_cdshelper/probe.cpp)
 target_link_libraries(v143_ts_cdshelper_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_ts_cmscalibration_probe v143_ts_cmscalibration/probe.cpp)
+target_link_libraries(v143_ts_cmscalibration_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_swaphelper_probe v143_ts_swaphelper/probe.cpp)
 target_link_libraries(v143_ts_swaphelper_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_abcdfit_probe v143_ts_abcdfit/probe.cpp)
