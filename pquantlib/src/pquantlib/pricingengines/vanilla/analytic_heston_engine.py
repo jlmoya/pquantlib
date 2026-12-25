@@ -688,6 +688,80 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         raise LibraryException(f"unknown control variate: {cpx_log}")
 
 
+class _BranchCorrectedFj:
+    """Integrand of the classic form with the older complex logarithm, for ``j = 1`` or ``j = 2``.
+
+    # C++ parity: the ``BranchCorrection`` branch of ``AnalyticHestonEngine::Fj_Helper::operator()``.
+
+    It follows the imaginary part of the logarithm from one call to the next, so each integral needs an
+    object of its own and the order of the nodes matters.
+    """
+
+    __slots__ = ("_add_on_term", "_b", "_g_km1", "_j", "_log_moneyness", "_model", "_t0", "_term")
+
+    def __init__(
+        self,
+        model: HestonModel,
+        add_on_term: Callable[[float, float, int], complex],
+        *,
+        j: int,
+        term: float,
+        log_moneyness: float,
+    ) -> None:
+        self._model: HestonModel = model
+        self._add_on_term: Callable[[float, float, int], complex] = add_on_term
+        self._j: int = j
+        self._term: float = term
+        self._log_moneyness: float = log_moneyness
+        self._t0: float = model.kappa() - (model.rho() * model.sigma() if j == 1 else 0.0)
+        self._b: int = 0
+        self._g_km1: float = 0.0
+
+    def __call__(self, phi: float) -> float:
+        model = self._model
+        term = self._term
+        sigma2 = model.sigma() * model.sigma()
+
+        t1 = complex(self._t0, -model.rho() * model.sigma() * phi)
+        d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if self._j == 1 else -1.0))
+        if phi == 0.0 or t1 == d:  # 0/0 in C++
+            return math.nan
+        ex = cmath.exp(-d * term)
+        p = (t1 + d) / (t1 - d)
+
+        e = log(abs(p)) + (d * term).real
+        if e < 0.0 or math.exp(-e) > QL_EPSILON:
+            g = cmath.log((1.0 - p / ex) / (1.0 - p))
+        else:
+            # The exponential is too large for the formula above.
+            g = d * term + cmath.log(p / (p - 1.0))
+            if g.imag > math.pi or g.imag <= -math.pi:
+                im = math.fmod(g.imag, 2 * math.pi)
+                if im > math.pi:
+                    im -= 2 * math.pi
+                elif im <= -math.pi:
+                    im += 2 * math.pi
+                g = complex(g.real, im)
+
+        change = g.imag - self._g_km1
+        if change <= -math.pi:
+            self._b += 1
+        elif change > math.pi:
+            self._b -= 1
+        self._g_km1 = g.imag
+        g += complex(0.0, 2 * self._b * math.pi)
+
+        return (
+            cmath.exp(
+                model.v0() * (t1 + d) * (ex - 1.0) / (sigma2 * (ex - p))
+                + (model.kappa() * model.theta()) / sigma2 * ((t1 + d) * term - 2.0 * g)
+                + complex(0.0, phi * self._log_moneyness)
+                + self._add_on_term(phi, term, self._j)
+            ).imag
+            / phi
+        )
+
+
 class OptimalAlpha:
     """The contour shift ``alpha`` that keeps the integrand of the engine small.
 
@@ -1192,6 +1266,15 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
             )
 
             def make(j: int) -> Callable[[float], float]:
+                if self._cpx_log == ComplexLogFormula.BranchCorrection:
+                    return _BranchCorrectedFj(
+                        model,
+                        self.add_on_term,
+                        j=j,
+                        term=maturity,
+                        log_moneyness=math.log(spot) - math.log(df) - math.log(strike),
+                    )
+
                 def g(phi: float) -> float:
                     return self._fj(
                         phi, j=j, term=maturity, spot=spot, strike=strike, ratio=df
