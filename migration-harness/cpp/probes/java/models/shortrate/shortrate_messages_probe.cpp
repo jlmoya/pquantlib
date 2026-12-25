@@ -146,6 +146,9 @@ namespace {
         const Date& exerciseDate() const override { return source_->exerciseDate(); }
         Time exerciseTime() const override { return source_->exerciseTime(); }
         const DayCounter& dayCounter() const override { return source_->dayCounter(); }
+        // SmileSection() leaves these two without a value
+        VolatilityType volatilityType() const override { return source_->volatilityType(); }
+        Rate shift() const override { return source_->shift(); }
         Real inverseDigitalCall(Real price, Real discount) const override { return atm_ * (1.5 + std::sin(6.0 * price / discount)); }
 
       protected:
@@ -202,28 +205,21 @@ namespace {
                                 .withSmileMoneynessCheckpoints({0.7, 0.9, 1.1, 1.3})},
                  {"custom", Settings_(small).withYGridPoints(5).withAdjustments(custom).withCustomSmileFactory(ext::make_shared<WaveFactory>())
                                 .withSmileMoneynessCheckpoints({0.7, 0.9, 1.1, 1.3})}}) {
-            // C++ may refuse a smile on one platform and take it on another
-            json result;
-            try {
-                result = {{"trace", text(markov(expiries, tenors, s)->modelOutputs())}};
-            } catch (const std::exception& e) {
-                result = {{"message", e.what()}};
-            }
+            const auto model = markov(expiries, tenors, s);
+            const std::string first = text(model->modelOutputs());
     
             out.addCase("markov functional, trace, " + name,
                         {{"adjustments", s.adjustments_}, {"checkpoints", s.smileMoneynessCheckpoints_}, {"gap", s.digitalGap_},
                          {"grid", s.yGridPoints_}, {"std devs", s.yStdDevs_}, {"upper", s.upperRateBound_}},
-                        result);
+                        {{"trace", first}});
         }
         {
-            out.addCase("markov functional, trace of old outputs", json::object(), message([&] {
-                            const auto model = markov(expiries, tenors, small);
-                            const MarkovFunctional::ModelOutputs copy = model->modelOutputs();
-                            model->setParams(Array(1, 0.012));
-                            MarkovFunctional::ModelOutputs changed = copy;
-                            changed.dirty_ = true;
-                            text(changed);
-                        }));
+            const auto model = markov(expiries, tenors, small);
+            const MarkovFunctional::ModelOutputs copy = model->modelOutputs();
+            model->setParams(Array(1, 0.012));
+            MarkovFunctional::ModelOutputs changed = copy;
+            changed.dirty_ = true;
+            out.addCase("markov functional, trace of old outputs", json::object(), message([&] { text(changed); }));
         }
     }
 
