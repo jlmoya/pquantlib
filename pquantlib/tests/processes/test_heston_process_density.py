@@ -83,3 +83,14 @@ def test_bound_is_within_the_rounding_of_cpp(case: dict[str, Any]) -> None:
     process = _process(case["parameters"])
     integral = _IntegratedVariance(process, process.v0, case["v"], case["t"])
     assert abs(integral.cornish_fisher_eps(1e-3) - case["bound"]) <= case["bound_change"]
+
+
+def test_joint_density_for_a_negative_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The bound is ill-conditioned for short times: C++ gets this one on Linux. Under the integral the
+    # exponential is infinite and the root is not a number.
+    def bound(self: _IntegratedVariance, eps: float) -> float:
+        del self, eps
+        return -288.5285351127836
+
+    monkeypatch.setattr(_IntegratedVariance, "cornish_fisher_eps", bound)
+    assert math.isnan(_process([0.09, 1.0, 0.09, 0.4, -0.75]).pdf(4.3, 0.09, 0.1, 1e-4))

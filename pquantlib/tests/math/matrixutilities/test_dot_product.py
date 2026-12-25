@@ -6,6 +6,7 @@ Reference:    migration-harness/references/v143/math/dotproduct.json
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -24,7 +25,7 @@ _VECTORS: dict[int, dict[str, Any]] = {c["n"]: c for c in _REF["products"]}
 def _apply(x: Array) -> Array:
     """The matrix of the probe."""
     n = x.shape[0]
-    y = (4.0 + np.array([np.sin(float(i)) for i in range(n)])) * x
+    y = (4.0 + np.array([math.sin(float(i)) for i in range(n)])) * x
     y[1:] += -1.3 * x[:-1]
     y[:-1] += -0.9 * x[1:]
     y[7:] += 0.05 * x[:-7]
@@ -33,11 +34,11 @@ def _apply(x: Array) -> Array:
 
 
 def _first(n: int) -> Array:
-    return np.array([np.sin(1.7 * i + 0.3) / (i + 1.0) for i in range(n)])
+    return np.array([math.sin(1.7 * i + 0.3) / (i + 1.0) for i in range(n)])
 
 
 def _second(n: int) -> Array:
-    return np.array([np.cos(0.9 * i) * (i % 7 + 1.0) for i in range(n)])
+    return np.array([math.cos(0.9 * i) * (i % 7 + 1.0) for i in range(n)])
 
 
 @pytest.mark.parametrize("n", _VECTORS)
