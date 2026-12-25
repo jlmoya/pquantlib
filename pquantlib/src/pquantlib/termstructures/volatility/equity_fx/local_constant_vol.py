@@ -17,9 +17,8 @@ Construction modes 1 (fixed reference date) only. Mode 3
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import (
@@ -53,10 +52,10 @@ class LocalConstantVol(LocalVolTermStructure):
         return Date.max_date()
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def _local_vol_impl(self, t: float, underlying_level: float) -> float:
         _ = t, underlying_level

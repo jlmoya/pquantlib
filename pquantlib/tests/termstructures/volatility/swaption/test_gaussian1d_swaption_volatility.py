@@ -16,6 +16,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.models.shortrate.onefactor.gsr import Gsr
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swaption.black_swaption_engine import BlackSwaptionEngine
@@ -92,7 +93,7 @@ def test_svol_inspectors() -> None:
     """min/max strike, max swap tenor, vol type — C++ defaults."""
     svol = _build_svol()
     assert svol.min_strike() == 0.0
-    assert svol.max_strike() == float("inf")
+    assert svol.max_strike() == QL_MAX_REAL
     assert svol.max_swap_tenor() == Period(100, TimeUnit.Years)
     assert svol.volatility_type() == VolatilityType.ShiftedLognormal
 

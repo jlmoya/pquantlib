@@ -28,6 +28,7 @@ from typing import Protocol, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.observer import Observable
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.smile_section import SmileSection
@@ -238,10 +239,10 @@ class SwaptionVolatilityCube(SwaptionVolatilityDiscrete):
         return self._atm_vol.max_time()
 
     def min_strike(self) -> float:
-        return -float("inf")
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return float("inf")
+        return QL_MAX_REAL
 
     def max_swap_tenor(self) -> Period:
         return self._atm_vol.max_swap_tenor()

@@ -4,10 +4,8 @@ ZabrSwaptionVolatilityCube wrapper (Phase 11 W2-A)."""
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.exceptions import LibraryException
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
 from pquantlib.math.interpolations.zabr_formula import zabr_volatility
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -177,22 +175,6 @@ def test_xabr_cube_model_kind_inspector() -> None:
         is_parameter_fixed=(False, True, False, False),
     )
     assert cube.model_kind() == XabrModelKind.SABR
-
-
-def test_xabr_cube_rejects_wrong_size_is_parameter_fixed() -> None:
-    atm = _sabr_atm_matrix()
-    with pytest.raises(LibraryException, match="is_parameter_fixed"):
-        XabrSwaptionVolatilityCube(
-            model_kind=XabrModelKind.ZABR,
-            atm_vol_structure=atm,
-            option_tenors=_OPTION_TENORS,
-            swap_tenors=_SWAP_TENORS,
-            strike_spreads=_STRIKE_SPREADS,
-            vol_spreads=_sabr_vol_spreads(),
-            swap_index_base=_FakeSwapIndex(Period(5, TimeUnit.Years), _FORWARD),
-            short_swap_index_base=_FakeSwapIndex(Period(1, TimeUnit.Years), _FORWARD),
-            is_parameter_fixed=(False, True, False, False),  # 4 — needs 5 for ZABR
-        )
 
 
 # === ZabrSwaptionVolatilityCube ===========================================

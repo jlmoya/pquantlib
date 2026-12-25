@@ -5,12 +5,11 @@ Cross-validated against L8-C C++ probe (cluster/l8c.json).
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
     ConstantSwaptionVolatility,
@@ -84,8 +83,8 @@ def test_max_swap_tenor_default_100y() -> None:
 
 def test_min_max_strike_infinite() -> None:
     cv = _new_csv()
-    assert cv.min_strike() == -math.inf
-    assert cv.max_strike() == math.inf
+    assert cv.min_strike() == -QL_MAX_REAL
+    assert cv.max_strike() == QL_MAX_REAL
 
 
 def test_quote_constructor_round_trip_and_update() -> None:

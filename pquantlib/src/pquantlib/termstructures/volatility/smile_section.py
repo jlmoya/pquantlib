@@ -36,7 +36,7 @@ from abc import ABC, abstractmethod
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.closeness import close
-from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.ieee import divide, sqrt
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
@@ -294,7 +294,7 @@ class SmileSection(Observable, ABC):
         if self._volatility_type == VolatilityType.ShiftedLognormal:
             lower_bound = -self._shift
         else:
-            lower_bound = float("-inf")
+            lower_bound = -QL_MAX_REAL
         kl = max(strike - gap / 2.0, lower_bound)
         kr = kl + gap
         sign = 1.0 if option_type == 1 else -1.0
@@ -349,7 +349,7 @@ class SmileSection(Observable, ABC):
         if self._volatility_type == VolatilityType.ShiftedLognormal:
             lower_bound = -self._shift
         else:
-            lower_bound = float("-inf")
+            lower_bound = -QL_MAX_REAL
         kl = max(strike - gap / 2.0, lower_bound)
         kr = kl + gap
         return (

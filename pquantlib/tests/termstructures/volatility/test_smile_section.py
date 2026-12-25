@@ -9,6 +9,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
@@ -80,8 +81,8 @@ def test_flat_smile_section_min_max_strike() -> None:
         volatility=0.20,
         atm_level=100.0,
     )
-    assert smile.min_strike() == -math.inf
-    assert smile.max_strike() == math.inf
+    assert smile.min_strike() == -QL_MAX_REAL
+    assert smile.max_strike() == QL_MAX_REAL
 
 
 def test_flat_smile_section_atm_level_can_be_unset() -> None:

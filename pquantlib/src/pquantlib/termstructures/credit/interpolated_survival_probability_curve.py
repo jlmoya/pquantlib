@@ -35,6 +35,7 @@ from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.credit.survival_probability_structure import (
     SurvivalProbabilityStructure,
 )
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
@@ -54,7 +55,7 @@ class InterpolatedSurvivalProbabilityCurve(SurvivalProbabilityStructure):
         jump_dates: list[Date] | None = None,
         interpolator: InterpolationFactory = LogLinearInterpolation,
     ) -> None:
-        qassert.require(len(dates) >= 1, "no input dates given")
+        qassert.require(len(dates) >= 1, "not enough input dates given")
         super().__init__(
             reference_date=dates[0],
             calendar=calendar,
@@ -70,24 +71,22 @@ class InterpolatedSurvivalProbabilityCurve(SurvivalProbabilityStructure):
         self._initialize()
 
     def _initialize(self) -> None:
-        qassert.require(len(self._data) == len(self._dates), "dates/data count mismatch")
+        check_nodes(self._dates, self._data, self._interpolator)
         qassert.require(
             self._data[0] == 1.0,
             "the first probability must be == 1.0 to flag the corresponding "
             "date as reference date",
         )
+        self._times = curve_times(self._dates, self._dates[0], self.day_counter())
         for i in range(1, len(self._dates)):
             qassert.require(self._data[i] > 0.0, "negative probability")
             qassert.require(
                 self._data[i] <= self._data[i - 1],
                 f"negative hazard rate implied by the survival probability "
-                f"{self._data[i]:g} at {self._dates[i]} (t={self._times[i] if i < len(self._times) else 'NA'}) "
-                f"after the survival probability {self._data[i - 1]:g} at "
-                f"{self._dates[i - 1]}",
+                f"{self._data[i]:g} at {self._dates[i]} (t={self._times[i]:g}) "
+                f"after the survival probability {self._data[i - 1]:g} at {self._dates[i - 1]} "
+                f"(t={self._times[i - 1]:g})",
             )
-        ref = self._dates[0]
-        dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

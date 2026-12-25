@@ -3,10 +3,7 @@
 # C++ parity: ql/termstructures/volatility/flatsmilesection.hpp +
 #             flatsmilesection.cpp (v1.42.1).
 
-The C++ class returns ``vol_`` regardless of strike. ``min_strike`` is
-``QL_MIN_REAL - shift()`` and ``max_strike`` is ``QL_MAX_REAL``; PQuantLib
-uses negative / positive infinity (``-math.inf``, ``math.inf``) shifted
-appropriately for the same semantics.
+The volatility is the same for every strike.
 """
 
 from __future__ import annotations
@@ -14,6 +11,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.date import Date
@@ -49,14 +47,10 @@ class FlatSmileSection(SmileSection):
         self._atm_level: float = math.nan if atm_level is None else atm_level
 
     def min_strike(self) -> float:
-        # C++: QL_MIN_REAL - shift(). PQuantLib uses -inf to mean
-        # "no lower bound" since -inf - any-finite is still -inf; the
-        # shift offset only matters when QL_MIN_REAL is a finite poison
-        # value as in the C++ source.
-        return -math.inf
+        return -QL_MAX_REAL - self.shift()
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         return self._atm_level

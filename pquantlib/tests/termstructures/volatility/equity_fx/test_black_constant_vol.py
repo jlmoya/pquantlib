@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.testing import reference_reader, tolerance
@@ -38,8 +37,8 @@ def test_max_date_is_unbounded() -> None:
 
 def test_min_max_strike_are_infinite() -> None:
     bcv = _new_bcv()
-    assert bcv.min_strike() == -math.inf
-    assert bcv.max_strike() == math.inf
+    assert bcv.min_strike() == -QL_MAX_REAL
+    assert bcv.max_strike() == QL_MAX_REAL
 
 
 def test_black_vol_constant_regardless_of_time_or_strike() -> None:

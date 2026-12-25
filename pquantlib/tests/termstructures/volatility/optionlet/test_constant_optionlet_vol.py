@@ -5,12 +5,11 @@ Cross-validated against L8-C C++ probe (cluster/l8c.json).
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import (
     ConstantOptionletVolatility,
@@ -72,8 +71,8 @@ def test_volatility_strike_independent() -> None:
 
 def test_min_max_strike_infinite() -> None:
     cv = _new_cov()
-    assert cv.min_strike() == -math.inf
-    assert cv.max_strike() == math.inf
+    assert cv.min_strike() == -QL_MAX_REAL
+    assert cv.max_strike() == QL_MAX_REAL
 
 
 def test_max_date_returns_date_max() -> None:

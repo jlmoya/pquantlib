@@ -26,6 +26,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -57,8 +58,7 @@ class InterpolatedSpreadDiscountCurve(YieldTermStructure):
         self._times: list[float] = []
         self._interpolation: Interpolation | None = None
         # Validation mirrors the C++ initializer-list:
-        qassert.require(len(self._dates) >= 1, "no input dates given")
-        qassert.require(len(self._data) == len(self._dates), "dates/data count mismatch")
+        check_nodes(self._dates, self._data, self._interpolator)
         qassert.require(
             self._data[0] == 1.0,
             "the first discount must be == 1.0 to flag the corresponding date as reference date",
@@ -77,7 +77,7 @@ class InterpolatedSpreadDiscountCurve(YieldTermStructure):
             "the first date should be the same as in the original curve",
         )
         dc = self.day_counter()
-        self._times = [dc.year_fraction(self._dates[0], d) for d in self._dates]
+        self._times = curve_times(self._dates, self._dates[0], dc)
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

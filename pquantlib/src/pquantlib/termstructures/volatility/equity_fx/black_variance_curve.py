@@ -20,13 +20,13 @@ PQuantLib still defers one C++ feature: custom interpolators via
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
@@ -103,10 +103,10 @@ class BlackVarianceCurve(BlackVarianceTermStructure):
         return self._max_date
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def _black_variance_impl(self, t: float, strike: float) -> float:
         _ = strike  # the curve is strike-independent

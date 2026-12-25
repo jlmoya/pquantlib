@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.termstructures.volatility.gaussian1d_smile_section import (
@@ -152,7 +153,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
 
     def max_strike(self) -> float:
         # C++ parity: gaussian1dswaptionvolatility.hpp:52.
-        return float("inf")
+        return QL_MAX_REAL
 
     # --- SwaptionVolatilityStructure surface --------------------------
 

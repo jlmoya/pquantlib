@@ -28,6 +28,7 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
@@ -66,7 +67,7 @@ class InterpolatedZeroCurve(ZeroYieldStructure):
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.Annual,
     ) -> None:
-        qassert.require(len(dates) >= 1, "no input dates given")
+        qassert.require(len(dates) >= 1, "not enough input dates given")
         super().__init__(
             reference_date=dates[0],
             calendar=calendar,
@@ -86,13 +87,11 @@ class InterpolatedZeroCurve(ZeroYieldStructure):
     def _initialize(self) -> None:
         # C++ parity: ``initialize(comp, freq)`` — adjusts rates if non-Continuous
         # and sets up the interpolation.
-        qassert.require(
-            len(self._data) == len(self._dates), "dates/data count mismatch"
-        )
+        check_nodes(self._dates, self._data, self._interpolator)
         # Set up times relative to dates[0].
         ref = self._dates[0]
         dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
+        self._times = curve_times(self._dates, ref, dc)
 
         if self._compounding != Compounding.Continuous:
             # C++ parity: ``initialize()`` lines 261-273 — convert all rates

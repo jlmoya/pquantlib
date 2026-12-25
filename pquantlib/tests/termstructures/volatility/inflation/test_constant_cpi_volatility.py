@@ -16,6 +16,7 @@ import pytest
 
 from pquantlib.daycounters.actual_actual import ActualActual
 from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.inflation.constant_cpi_volatility import (
@@ -78,8 +79,8 @@ def test_constant_cpi_returns_configured_vol_at_any_date_strike(
 
 def test_constant_cpi_min_max_strike_are_infinite() -> None:
     surface = _make_surface()
-    assert surface.min_strike() == float("-inf")
-    assert surface.max_strike() == float("inf")
+    assert surface.min_strike() == -QL_MAX_REAL
+    assert surface.max_strike() == QL_MAX_REAL
 
 
 def test_constant_cpi_max_date_is_date_max() -> None:

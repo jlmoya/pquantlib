@@ -41,6 +41,7 @@ from pquantlib.termstructures.inflation.seasonality import Seasonality
 from pquantlib.termstructures.inflation.zero_inflation_term_structure import (
     ZeroInflationTermStructure,
 )
+from pquantlib.termstructures.interpolated_curve import curve_times
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -101,9 +102,7 @@ class InterpolatedZeroInflationCurve(ZeroInflationTermStructure):
         self._data: list[float] = list(rates)
         self._interpolator: InterpolationFactory = interpolator
         # C++ parity: setupTimes(dates_, referenceDate, dayCounter).
-        self._times: list[float] = [
-            day_counter.year_fraction(reference_date, d) for d in self._dates
-        ]
+        self._times: list[float] = curve_times(self._dates, reference_date, day_counter)
         self._interpolation: Interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

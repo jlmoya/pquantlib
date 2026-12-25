@@ -13,9 +13,8 @@ constant surface is K-independent. ``max_date`` is ``Date.max_date()``.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.inflation.cpi_volatility_surface import (
@@ -70,10 +69,10 @@ class ConstantCPIVolatility(CPIVolatilitySurface):
         return Date.max_date()
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
 
 __all__ = ["ConstantCPIVolatility"]

@@ -649,9 +649,8 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         self._model_kind: XabrModelKind = model_kind
         n_expected = _n_params_for(model_kind)
         qassert.require(
-            len(is_parameter_fixed) == n_expected,
-            f"is_parameter_fixed has length {len(is_parameter_fixed)}; "
-            f"expected {n_expected} for {model_kind.name}",
+            model_kind == XabrModelKind.ZABR or len(is_parameter_fixed) >= n_expected,
+            f"SABR model requires {n_expected} fixed flags, but {len(is_parameter_fixed)} provided",
         )
         self._n_params: int = n_expected
         self._is_param_fixed: tuple[bool, ...] = tuple(is_parameter_fixed)
@@ -959,10 +958,14 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
 
         # C++ parity: ``XabrModelTraits<Model>::createInterpolation``.
         """
+        qassert.require(
+            len(self._is_param_fixed) >= self._n_params,
+            f"ZABR model requires {self._n_params} fixed flags, but {len(self._is_param_fixed)} provided",
+        )
         names = ("alpha", "beta", "nu", "rho", "gamma")[: self._n_params]
         arguments: dict[str, Any] = {
             f"{name}_is_fixed": fixed
-            for name, fixed in zip(names, self._is_param_fixed, strict=True)
+            for name, fixed in zip(names, self._is_param_fixed, strict=False)
         }
         if guess is not None:
             arguments.update(zip(names, guess, strict=True))

@@ -15,6 +15,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.interpolations.flat_extrapolation_2d import FlatExtrapolator2D
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
@@ -136,10 +137,10 @@ class SwaptionVolatilityMatrix(SwaptionVolatilityDiscrete):
         return self._option_dates[-1]
 
     def min_strike(self) -> float:
-        return -float("inf")
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return float("inf")
+        return QL_MAX_REAL
 
     def max_swap_tenor(self) -> Period:
         return self._swap_tenors[-1]

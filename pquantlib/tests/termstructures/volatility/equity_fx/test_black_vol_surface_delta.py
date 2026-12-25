@@ -27,6 +27,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.vanilla.black_delta_calculator import BlackDeltaCalculator
@@ -399,9 +400,9 @@ def test_single_column_collapses_to_flat_smile_section() -> None:
     for j, t in enumerate(_TIMES):
         smile = surface.black_vol_smile(t)
         assert isinstance(smile, FlatSmileSection)
-        assert smile.min_strike() == -math.inf
+        assert smile.min_strike() == -QL_MAX_REAL
         assert expected["smile_min_strike"][j] == -1.7976931348623157e308
-        assert smile.max_strike() == math.inf
+        assert smile.max_strike() == QL_MAX_REAL
         assert expected["smile_max_strike"][j] == 1.7976931348623157e308
         assert math.isnan(smile.atm_level())
         assert expected["smile_atm_level"][j] == _NULL_REAL

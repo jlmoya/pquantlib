@@ -5,12 +5,11 @@ Cross-validated against L8-C C++ probe (cluster/l8c.json).
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (
     CapFloorTermVolCurve,
 )
@@ -88,8 +87,8 @@ def test_strike_independence() -> None:
 
 def test_min_max_strike_infinite() -> None:
     curve = _new_curve()
-    assert curve.min_strike() == -math.inf
-    assert curve.max_strike() == math.inf
+    assert curve.min_strike() == -QL_MAX_REAL
+    assert curve.max_strike() == QL_MAX_REAL
 
 
 def test_mismatched_lengths_raise() -> None:

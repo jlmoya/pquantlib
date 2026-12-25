@@ -24,6 +24,7 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -50,7 +51,7 @@ class InterpolatedForwardCurve(ZeroYieldStructure):
         jump_dates: list[Date] | None = None,
         interpolator: InterpolationFactory = BackwardFlatInterpolation,
     ) -> None:
-        qassert.require(len(dates) >= 1, "no input dates given")
+        qassert.require(len(dates) >= 1, "not enough input dates given")
         super().__init__(
             reference_date=dates[0],
             calendar=calendar,
@@ -66,10 +67,10 @@ class InterpolatedForwardCurve(ZeroYieldStructure):
         self._initialize()
 
     def _initialize(self) -> None:
-        qassert.require(len(self._data) == len(self._dates), "dates/data count mismatch")
+        check_nodes(self._dates, self._data, self._interpolator)
         ref = self._dates[0]
         dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
+        self._times = curve_times(self._dates, ref, dc)
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

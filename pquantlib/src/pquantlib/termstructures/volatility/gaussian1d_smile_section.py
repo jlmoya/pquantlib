@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.ieee import divide, sqrt
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula_implied_std_dev
@@ -61,7 +62,7 @@ class Gaussian1dSmileSection(SmileSection):
         return 0.0
 
     def max_strike(self) -> float:
-        return float("inf")
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         return self._atm

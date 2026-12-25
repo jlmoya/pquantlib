@@ -15,9 +15,8 @@ vol is strike-independent at this layer.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_volatility_structure import (
@@ -58,10 +57,10 @@ class ConstantCapFloorTermVolatility(CapFloorTermVolatilityStructure):
         return Date.max_date()
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         _ = t, strike  # constant in both

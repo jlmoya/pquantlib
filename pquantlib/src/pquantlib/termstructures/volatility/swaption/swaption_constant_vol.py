@@ -6,9 +6,8 @@
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
@@ -58,10 +57,10 @@ class ConstantSwaptionVolatility(SwaptionVolatilityStructure):
         return Date.max_date()
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def max_swap_tenor(self) -> Period:
         return self._max_swap_tenor

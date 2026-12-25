@@ -89,9 +89,7 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
         zabr_initial_guess: (
             Sequence[Sequence[Sequence[float] | Sequence[Quote]]] | None
         ) = None,
-        is_parameter_fixed: tuple[bool, bool, bool, bool, bool] = (
-            False, False, False, False, False,
-        ),
+        is_parameter_fixed: Sequence[bool] = (False, False, False, False, False),
         is_atm_calibrated: bool = False,
         end_criteria: EndCriteria | None = None,
         max_error_tolerance: float | None = None,

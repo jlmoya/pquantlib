@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -61,10 +62,10 @@ class LocalVolCurve(LocalVolTermStructure):
     # --- VolatilityTermStructure accessors ---------------------------------
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     # --- local-vol impl ----------------------------------------------------
 
