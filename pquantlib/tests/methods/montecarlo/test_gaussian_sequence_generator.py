@@ -8,8 +8,6 @@ from __future__ import annotations
 
 import math
 
-import pytest
-
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
     InverseCumulativeNormalRsg,
@@ -58,8 +56,3 @@ def test_make_pseudo_random_rsg_factory() -> None:
     assert gsg.dimension() == 5
     seq = gsg.next_sequence().value
     assert seq.shape == (5,)
-
-
-def test_make_pseudo_random_rsg_seed0_rejected() -> None:
-    with pytest.raises(Exception, match="seed"):
-        make_pseudo_random_rsg(5, 0)

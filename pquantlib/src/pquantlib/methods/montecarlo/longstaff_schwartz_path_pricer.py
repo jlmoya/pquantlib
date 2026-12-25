@@ -156,7 +156,6 @@ class LongstaffSchwartzPathPricer[PathT, StateT](PathPricer[PathT]):
         # C++ parity: ``calibrate()`` (longstaffschwartzpathpricer.hpp:143-206).
         """
         n = len(self._paths)
-        qassert.require(n > 0, "no paths stored for calibration")
 
         # Per-path running prices: start with the terminal exercise value.
         prices = np.array(

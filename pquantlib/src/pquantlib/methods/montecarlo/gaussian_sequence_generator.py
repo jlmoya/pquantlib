@@ -72,7 +72,17 @@ class UniformRandomSequenceGenerator:
     __slots__ = ("_dimension", "_last", "_urng", "_weight")
 
     def __init__(self, dimension: int, urng: RandomNumberGenerator) -> None:
-        qassert.require(dimension >= 1, "dimension must be >= 1")
+        qassert.require(dimension > 0, "dimensionality must be greater than 0")
+        self._set(dimension, urng)
+
+    @classmethod
+    def from_seed(cls, dimension: int, seed: int = 0) -> UniformRandomSequenceGenerator:
+        """A sequence of Mersenne Twister numbers. As in C++ the dimension is not checked."""
+        result = cls.__new__(cls)
+        result._set(dimension, MersenneTwisterUniformRng(seed))
+        return result
+
+    def _set(self, dimension: int, urng: RandomNumberGenerator) -> None:
         self._dimension: int = dimension
         self._urng: RandomNumberGenerator = urng
         self._last: npt.NDArray[np.float64] = np.zeros(dimension, dtype=np.float64)
@@ -129,7 +139,7 @@ class InverseCumulativeNormalRsg:
         return SequenceSample(value=self._last, weight=self._weight)
 
 
-def make_pseudo_random_rsg(dimension: int, seed: int) -> InverseCumulativeNormalRsg:
+def make_pseudo_random_rsg(dimension: int, seed: int = 0) -> InverseCumulativeNormalRsg:
     """Factory mirroring C++ ``PseudoRandom::make_sequence_generator``.
 
     # C++ parity: ``GenericPseudoRandom<MT19937, InverseCumulativeNormal>
@@ -139,14 +149,9 @@ def make_pseudo_random_rsg(dimension: int, seed: int) -> InverseCumulativeNormal
         Mersenne-Twister (seed) → UniformRandomSequenceGenerator(dim) →
         InverseCumulativeNormalRsg(dim) → caller-side PathGenerator.
 
-    The seed default of 0 in C++ falls back to a clock-based seed via
-    SeedGenerator; the Python MT rejects seed=0 (carve-out from L1).
-    For deterministic tests pass an explicit nonzero seed.
+    A seed of 0 takes the seed from the clock.
     """
-    qassert.require(seed != 0, "seed must be nonzero (SeedGenerator carve-out)")
-    urng = MersenneTwisterUniformRng(seed)
-    urs = UniformRandomSequenceGenerator(dimension, urng)
-    return InverseCumulativeNormalRsg(urs)
+    return InverseCumulativeNormalRsg(UniformRandomSequenceGenerator.from_seed(dimension, seed))
 
 
 __all__ = [

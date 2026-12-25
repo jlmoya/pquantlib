@@ -24,13 +24,13 @@ The Python port keeps the C++ accessor surface verbatim:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.ieee import divide, sqrt
 from pquantlib.time.time_grid import TimeGrid
 
 
@@ -107,9 +107,10 @@ class BrownianBridge:
         # C++ parity: ``BrownianBridge::initialize`` (brownianbridge.cpp:60-110).
         """
         # 1) sqrtdt[0] = sqrt(t[0]); sqrtdt[i] = sqrt(t[i] - t[i-1])
-        self._sqrtdt[0] = math.sqrt(self._t[0])
+        # Repeated times give NaN and infinity, times out of order NaN.
+        self._sqrtdt[0] = sqrt(self._t[0])
         for i in range(1, self._size):
-            self._sqrtdt[i] = math.sqrt(self._t[i] - self._t[i - 1])
+            self._sqrtdt[i] = sqrt(self._t[i] - self._t[i - 1])
 
         # 2) map[i] tracks which path-point is populated by which variate.
         path_map: list[int] = [0] * self._size
@@ -117,7 +118,7 @@ class BrownianBridge:
         # 3) Last point is constructed from the first variate.
         path_map[self._size - 1] = 1
         self._bridge_index[0] = self._size - 1
-        self._std_dev[0] = math.sqrt(self._t[self._size - 1])
+        self._std_dev[0] = sqrt(self._t[self._size - 1])
         self._left_weight[0] = 0.0
         self._right_weight[0] = 0.0
 
@@ -143,15 +144,15 @@ class BrownianBridge:
                 t_k = self._t[k]
                 t_ell = self._t[ell]
                 width = t_k - t_jm1
-                self._left_weight[i] = (t_k - t_ell) / width
-                self._right_weight[i] = (t_ell - t_jm1) / width
-                self._std_dev[i] = math.sqrt((t_ell - t_jm1) * (t_k - t_ell) / width)
+                self._left_weight[i] = divide(t_k - t_ell, width)
+                self._right_weight[i] = divide(t_ell - t_jm1, width)
+                self._std_dev[i] = sqrt(divide((t_ell - t_jm1) * (t_k - t_ell), width))
             else:
                 t_k = self._t[k]
                 t_ell = self._t[ell]
-                self._left_weight[i] = (t_k - t_ell) / t_k
-                self._right_weight[i] = t_ell / t_k
-                self._std_dev[i] = math.sqrt(t_ell * (t_k - t_ell) / t_k)
+                self._left_weight[i] = divide(t_k - t_ell, t_k)
+                self._right_weight[i] = divide(t_ell, t_k)
+                self._std_dev[i] = sqrt(divide(t_ell * (t_k - t_ell), t_k))
             j = k + 1
             if j >= self._size:
                 j = 0  # wrap around
@@ -210,7 +211,7 @@ class BrownianBridge:
         variates = np.asarray(variates, dtype=np.float64)
         qassert.require(
             variates.size == self._size,
-            f"incompatible sequence size: {variates.size} != {self._size}",
+            "incompatible sequence size",
         )
         output = np.zeros(self._size, dtype=np.float64)
         # We use output to store the path...
@@ -236,8 +237,8 @@ class BrownianBridge:
         # range goes (size-1, 0, -1) — same semantics.
         for i in range(self._size - 1, 0, -1):
             output[i] -= output[i - 1]
-            output[i] /= self._sqrtdt[i]
-        output[0] /= self._sqrtdt[0]
+            output[i] = divide(float(output[i]), self._sqrtdt[i])
+        output[0] = divide(float(output[0]), self._sqrtdt[0])
         return output
 
 
