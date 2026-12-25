@@ -94,7 +94,7 @@ class RiskyAssetSwap(Instrument):
 
     def is_expired(self) -> bool:
         """# C++ parity: ``RiskyAssetSwap::isExpired``."""
-        return SimpleEvent(self._fixed_schedule.dates[-1]).has_occurred()
+        return SimpleEvent(self._fixed_schedule.dates[-1]).has_occurred(self._yield_ts.reference_date())
 
     def setup_expired(self) -> None:
         super().setup_expired()
