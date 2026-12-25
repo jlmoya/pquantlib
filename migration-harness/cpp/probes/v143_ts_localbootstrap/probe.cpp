@@ -7,7 +7,8 @@
 // Every case prints its deposits and swaps (rates in percent), the settings of
 // the interpolation and of the bootstrap, and then the nodes of the curve and
 // its discount factors and zero rates. "throws" replaces the results if C++
-// throws, "constructor" telling whether it did so at once.
+// throws, "constructor" telling whether it did so at once and "second" what the
+// curve answers when it is asked again.
 //
 // The accuracy is null for the default, which is the one of the curve. The curves
 // start at the evaluation date.
@@ -116,13 +117,12 @@ namespace {
             helpers.push_back(ext::make_shared<SwapRateHelper>(quote(s), s.n * Years, TARGET(), Annual,
                                                                Unadjusted, Thirty360(Thirty360::BondBasis),
                                                                euribor6m));
-        bool constructed = false;
+        ext::shared_ptr<Curve> curve;
         try {
-            const auto curve = ext::make_shared<Curve>(
+            curve = ext::make_shared<Curve>(
                 today, helpers, Actual360(),
                 ConvexMonotone(c.quadraticity, c.monotonicity, c.forcePositiveInterpolation),
                 Curve::bootstrap_type(c.localisation, c.forcePositive, c.accuracy));
-            constructed = true;
             const std::vector<Time> times = curve->times();
             const std::vector<Real> data = curve->data();
             std::cout << "\"dates\": [";
@@ -149,7 +149,15 @@ namespace {
             print("zeros", zeros);
         } catch (const std::exception& e) {
             std::cout << "\"throws\": \"" << e.what() << "\", \"constructor\": "
-                      << (constructed ? "false" : "true");
+                      << (curve ? "false" : "true");
+            if (curve) {
+                try {
+                    const DiscountFactor discount = curve->discount(1.0);
+                    std::cout << ", \"second\": " << discount;
+                } catch (const std::exception& again) {
+                    std::cout << ", \"second\": \"" << again.what() << "\"";
+                }
+            }
         }
         std::cout << "}";
     }

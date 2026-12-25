@@ -324,7 +324,14 @@ class PiecewiseYieldCurve(YieldTermStructure):
         # solves, so a partial-progress query is meaningful.
         if self._bootstrap_done or self._underlying is not None:
             return
-        self._bootstrapper.calculate()
+        try:
+            self._bootstrapper.calculate()
+        except BaseException:
+            # as after a failed ``LazyObject::calculate``, the next call starts
+            # again instead of reading a half-solved curve
+            self._underlying = None
+            self._max_date = None
+            raise
         self._bootstrap_done = True
 
     # ---- YieldTermStructure interface ------------------------------------
