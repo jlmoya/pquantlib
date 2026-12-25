@@ -20,30 +20,8 @@ from collections.abc import Sequence
 
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.models.parameter import Parameter
-
-
-def spectral_pseudo_sqrt(matrix: Matrix) -> Matrix:
-    """Full-rank spectral pseudo-square-root, C++ ``pseudoSqrt(m, Spectral)``.
-
-    # C++ parity: ql/math/matrixutilities/pseudosqrt.cpp:377-385 — spectral
-    # decomposition, negative eigenvalues clipped to zero, then
-    # ``normalizePseudoRoot``.
-
-    PQuantLib has no standalone ``pseudo_sqrt``; it ships
-    ``rank_reduced_sqrt(m, max_rank, retained, sa)``, whose body IS the
-    ``Spectral`` arm of ``pseudoSqrt`` once no factor is dropped. Asking for
-    ``max_rank == size`` and ``component_retained_percentage == 1.0`` retains
-    every factor (the C++ code inflates the retention threshold by 1.1
-    precisely so numerical glitches cannot discard one), so this returns
-    exactly ``eigenvectors * diag(sqrt(max(eig, 0)))`` normalized — i.e. the
-    same square matrix ``pseudoSqrt(m, Spectral)`` returns.
-    """
-    return rank_reduced_sqrt(matrix, matrix.shape[0], 1.0, SalvagingAlgorithm.SPECTRAL)
 
 
 class LmCorrelationModel(ABC):
@@ -110,7 +88,7 @@ class LmCorrelationModel(ABC):
         # (lmcorrmodel.cpp:40-44) — ``QuantLib::pseudoSqrt(correlation(t, x),
         # SalvagingAlgorithm::Spectral)``.
         """
-        return spectral_pseudo_sqrt(self.correlation(t, x))
+        return pseudo_sqrt(self.correlation(t, x), SalvagingAlgorithm.SPECTRAL)
 
     def correlation_scalar(
         self, i: int, j: int, t: float, x: Array | None = None
@@ -134,4 +112,4 @@ class LmCorrelationModel(ABC):
         """
 
 
-__all__ = ["LmCorrelationModel", "spectral_pseudo_sqrt"]
+__all__ = ["LmCorrelationModel"]

@@ -16,16 +16,16 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.models.marketmodels.models.alpha_finder import AlphaFinder
 from pquantlib.models.marketmodels.models.alpha_form_concrete import (
     AlphaFormLinearHyperbolic,
 )
 from pquantlib.models.marketmodels.models.ctsmm_caplet_calibration import (
     CTSMMCapletCalibration,
-)
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
 )
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
 

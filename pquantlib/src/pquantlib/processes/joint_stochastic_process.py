@@ -40,12 +40,6 @@ Divergences from C++:
 
 * # C++ parity divergence: C++ holds ``ext::shared_ptr<StochasticProcess>``;
   Python holds the objects directly.
-* ``pseudoSqrt(m)`` (used by :meth:`diffusion` and :meth:`std_deviation`)
-  has no free-function equivalent in this port yet, so its default
-  ``SalvagingAlgorithm::None`` arm is inlined here as ``_pseudo_sqrt``:
-  the ``min eigenvalue >= -1e-16`` requirement followed by
-  ``CholeskyDecomposition(m, flexible=True)``, exactly as
-  pseudosqrt.cpp:154-170 does.
 * C++ keys its correlation cache with a ``std::map`` ordered by
   ``CachingKey::operator<``; Python uses a ``dict`` keyed by the same pair.
   :class:`CachingKey` therefore carries both ``__hash__``/``__eq__`` (for the
@@ -64,12 +58,8 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_EPSILON
-from pquantlib.math.matrixutilities.cholesky import cholesky_decomposition
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt, rank_reduced_sqrt
 from pquantlib.math.matrixutilities.svd import SVD
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
 from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.time.date import Date
 
@@ -100,23 +90,6 @@ class CachingKey:
         if not isinstance(other, CachingKey):
             return NotImplemented
         return self.t0 < other.t0 or (self.t0 == other.t0 and self.dt < other.dt)
-
-
-def _pseudo_sqrt(m: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """``pseudoSqrt(m, SalvagingAlgorithm::None)``.
-
-    # C++ parity: ql/math/matrixutilities/pseudosqrt.cpp:154-170 — the
-    # ``None`` arm requires the smallest eigenvalue to be ``>= -1e-16`` and
-    # then returns ``CholeskyDecomposition(matrix, true)``.
-    """
-    size = int(m.shape[0])
-    qassert.require(
-        size == int(m.shape[1]),
-        f"non square matrix: {size} rows, {int(m.shape[1])} columns",
-    )
-    smallest = float(np.min(np.linalg.eigvalsh(m)))
-    qassert.require(smallest >= -1e-16, f"negative eigenvalue(s) ({smallest:e})")
-    return cholesky_decomposition(m, True)
 
 
 class JointStochasticProcess(StochasticProcess, ABC):
@@ -283,7 +256,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
         # hard-coded step.
         """
         dt = 0.001
-        return _pseudo_sqrt(self.covariance(t, x, dt) / dt)
+        return pseudo_sqrt(self.covariance(t, x, dt) / dt)
 
     def covariance(
         self, t0: float, x0: npt.NDArray[np.float64], dt: float
@@ -311,7 +284,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
         self, t0: float, x0: npt.NDArray[np.float64], dt: float
     ) -> npt.NDArray[np.float64]:
         # C++ parity: jointstochasticprocess.cpp:164-168.
-        return _pseudo_sqrt(self.covariance(t0, x0, dt))
+        return pseudo_sqrt(self.covariance(t0, x0, dt))
 
     def apply(
         self, x0: npt.NDArray[np.float64], dx: npt.NDArray[np.float64]

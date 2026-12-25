@@ -28,6 +28,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.processes.end_euler_discretization import EndEulerDiscretization
 from pquantlib.processes.euler_discretization import EulerDiscretization
@@ -52,7 +53,6 @@ from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.processes.stochastic_process_array import (
     StochasticProcessArray,
-    _spectral_sqrt,  # pyright: ignore[reportPrivateUsage]  # white-box: pins pseudoSqrt(Spectral)
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
@@ -635,11 +635,15 @@ def test_stochastic_process_array_spectral_sqrt_matches_cpp(cpp: dict[str, Any])
     rather than a permutation of it.
     """
     ref = cpp["spa"]
-    _assert_matrix(_spectral_sqrt(np.array(_IDENTITY2, dtype=np.float64)),
-                   ref["pseudo_sqrt_identity2"])
-    _assert_matrix(_spectral_sqrt(np.eye(3, dtype=np.float64)), ref["pseudo_sqrt_identity3"])
-    _assert_matrix(_spectral_sqrt(np.array(_POS_CORR, dtype=np.float64)), ref["pseudo_sqrt_pos"])
-    _assert_matrix(_spectral_sqrt(np.array(_NEG_CORR, dtype=np.float64)), ref["pseudo_sqrt_neg"])
+    for name, m in (
+        ("identity2", _IDENTITY2),
+        ("identity3", np.eye(3)),
+        ("pos", _POS_CORR),
+        ("neg", _NEG_CORR),
+    ):
+        _assert_matrix(
+            pseudo_sqrt(np.array(m, dtype=np.float64), SalvagingAlgorithm.SPECTRAL), ref[f"pseudo_sqrt_{name}"]
+        )
     # C++ rankReducedSqrt agrees with pseudoSqrt on the identity too.
     assert ref["rank_reduced_sqrt_identity2"] == ref["pseudo_sqrt_identity2"]
 

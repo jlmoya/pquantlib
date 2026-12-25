@@ -33,3 +33,15 @@ import numpy.typing as npt
 # treat ``Matrix`` as a rank-2 ``float64`` matrix indexed as
 # ``m[row, col]``. Use ``Array`` for rank-1.
 type Matrix = npt.NDArray[np.float64]
+
+
+def matrix_product(m1: Matrix, m2: Matrix) -> Matrix:
+    """C++ ``operator*`` of two matrices, which adds the products from the first to the last.
+
+    ``m1 @ m2`` calls BLAS, which adds in another order and so rounds differently.
+    """
+    result: Matrix = np.zeros((m1.shape[0], m2.shape[1]))
+    with np.errstate(all="ignore"):
+        for k in range(m1.shape[1]):
+            result += np.multiply.outer(m1[:, k], m2[k])
+    return result

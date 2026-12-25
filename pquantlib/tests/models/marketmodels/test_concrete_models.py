@@ -21,6 +21,10 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.models.marketmodels.correlations.exp_correlations import (
     exponential_correlations,
 )
@@ -42,10 +46,6 @@ from pquantlib.models.marketmodels.models.piecewise_constant_abcd_variance impor
     PiecewiseConstantAbcdVariance,
 )
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
-)
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import exact, loose, tight
 

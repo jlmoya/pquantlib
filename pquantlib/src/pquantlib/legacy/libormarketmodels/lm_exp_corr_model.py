@@ -14,12 +14,10 @@ import math
 
 import numpy as np
 
-from pquantlib.legacy.libormarketmodels.lm_corr_model import (
-    LmCorrelationModel,
-    spectral_pseudo_sqrt,
-)
+from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.math.optimization.constraint import PositiveConstraint
 from pquantlib.models.parameter import ConstantParameter
 
@@ -65,7 +63,7 @@ class LmExponentialCorrelationModel(LmCorrelationModel):
                 value = math.exp(-rho * abs(float(i) - float(j)))
                 self._corr_matrix[i, j] = value
                 self._corr_matrix[j, i] = value
-        self._pseudo_sqrt = spectral_pseudo_sqrt(self._corr_matrix)
+        self._pseudo_sqrt = pseudo_sqrt(self._corr_matrix, SalvagingAlgorithm.SPECTRAL)
 
 
 __all__ = ["LmExponentialCorrelationModel"]

@@ -24,14 +24,14 @@ from pquantlib import qassert
 from pquantlib.math.matrixutilities.basis_incomplete_ordered import (
     BasisIncompleteOrdered,
 )
+from pquantlib.math.matrixutilities.pseudo_sqrt import (
+    SalvagingAlgorithm,
+    rank_reduced_sqrt,
+)
 from pquantlib.math.optimization.sphere_cylinder import SphereCylinderOptimizer
 from pquantlib.math.quadratic import Quadratic
 from pquantlib.models.marketmodels.models.ctsmm_caplet_calibration import (
     CTSMMCapletCalibration,
-)
-from pquantlib.models.marketmodels.models.pseudo_sqrt import (
-    SalvagingAlgorithm,
-    rank_reduced_sqrt,
 )
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
 

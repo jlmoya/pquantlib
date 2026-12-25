@@ -67,6 +67,7 @@ from pquantlib.instruments.basket_option import (
 )
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
     make_pseudo_random_rsg,
@@ -115,7 +116,6 @@ from pquantlib.processes.generalized_black_scholes_process import (
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.processes.stochastic_process_array import (
     StochasticProcessArray,
-    _spectral_sqrt,  # pyright: ignore[reportPrivateUsage]
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
@@ -1304,7 +1304,7 @@ def test_spectral_pseudo_sqrt_matches_cpp(
     name = f"mc_spectral_pseudo_sqrt_n{n_assets}_rho{rho:.2f}"
     inputs, expected = cpp[name]["inputs"], cpp[name]["expected"]
     corr = np.asarray(inputs["rho"], dtype=np.float64)
-    root = _spectral_sqrt(corr)
+    root = pseudo_sqrt(corr, SalvagingAlgorithm.SPECTRAL)
     want = np.asarray(expected["pseudo_sqrt"], dtype=np.float64)
     assert root.shape == want.shape
     for i in range(root.shape[0]):

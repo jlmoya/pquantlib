@@ -32,9 +32,9 @@ from pquantlib.legacy.libormarketmodels.lfm_covar_param import (
     LfmCovarianceParameterization,
 )
 from pquantlib.legacy.libormarketmodels.lfm_process import LiborForwardModelProcess
-from pquantlib.legacy.libormarketmodels.lm_corr_model import spectral_pseudo_sqrt
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
@@ -79,7 +79,7 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
                 "too many factors for given LFM process",
             )
 
-            tmp_sqrt_corr = spectral_pseudo_sqrt(corr)
+            tmp_sqrt_corr = pseudo_sqrt(corr, SalvagingAlgorithm.SPECTRAL)
 
             # reduce to n factor model
             # "Reconstructing a valid correlation matrix from invalid data"
