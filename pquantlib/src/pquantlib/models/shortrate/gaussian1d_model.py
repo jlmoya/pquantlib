@@ -65,6 +65,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.indexes.overnight_indexed_swap_index import OvernightIndexedSwapIndex
 from pquantlib.math.constants import M_SQRT1_2, M_SQRT2, M_SQRTPI
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
@@ -170,10 +171,9 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
 
     def _perform_calculations(self) -> None:
         # C++ parity: gaussian1dmodel.hpp:191-195.
-        self._evaluation_date = ObservableSettings().evaluation_date_or_today()
-        # Python parity: ``enforcesTodaysHistoricFixings`` is not
-        # currently surfaced by ObservableSettings; default False.
-        self._enforces_todays_historic_fixings = False
+        settings = ObservableSettings()
+        self._evaluation_date = settings.evaluation_date_or_today()
+        self._enforces_todays_historic_fixings = settings.enforces_todays_historic_fixings
 
     # --- subclass hooks --------------------------------------------------
 
@@ -426,9 +426,9 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
 
         # C++ parity: gaussian1dmodel.cpp:53-111.
 
-        Implementation handles the dual-curve case (separate
-        forwarding/discounting). The OIS-index branch falls through to
-        the floating-schedule == fixed-schedule simplification.
+        With separate curves for forwarding and discounting the floating leg
+        is summed up over its own dates, or over those of the fixed leg for an
+        overnight index.
         """
         qassert.require(swap_index is not None, "no swap index given")
         assert swap_index is not None
@@ -451,11 +451,8 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         from typing import Any, cast  # noqa: PLC0415
         underlying: Any = self._cached_underlying_swap(swap_index, fixing, tenor)
         fixed_sched: Any = underlying.fixed_schedule()
-        # C++ parity: gaussian1dmodel.cpp:79-85 — OIS index check; for
-        # OIS the float schedule == fixed schedule. We don't dispatch on
-        # type here (Python: just always use the float schedule from the
-        # underlying swap; identical to fixed for OIS).
-        float_sched: Any = underlying.floating_schedule()
+        overnight = isinstance(swap_index, OvernightIndexedSwapIndex)
+        float_sched: Any = fixed_sched if overnight else underlying.floating_schedule()
         pay_conv: Any = underlying.payment_convention()
 
         annuity = self.swap_annuity(fixing, tenor, reference_date, y, swap_index)

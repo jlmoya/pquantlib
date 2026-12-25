@@ -13,24 +13,11 @@ a fresh BlackSwaptionEngine on the same vol so that
 ``market_value == black_price(vol_quote.value())`` becomes the
 calibration target.
 
-Divergences from C++:
+The three constructors of C++ are one here: ``maturity`` is a ``Period`` or the
+``Date`` of exercise, and ``length`` a ``Period`` or the ``Date`` of the end.
 
-- C++ exposes three constructor overloads (``Period maturity`` /
-  ``Date exerciseDate`` + ``Period length`` / ``Date exerciseDate`` +
-  ``Date endDate``). Python has no overloading, so ``maturity`` accepts
-  a ``Period`` *or* a ``Date`` (an explicit exercise date) and ``length``
-  accepts a ``Period`` *or* a ``Date`` (an explicit end date) — the three
-  C++ signatures collapse onto one. ``BasketGeneratingEngine`` uses both
-  Date-valued forms.
-- ``RateAveraging`` is not yet ported in PQuantLib (no OIS calibration
-  path in L4-E); we hard-code the VanillaSwap branch and skip the
-  OvernightIndexedSwap branch. Re-add when L4-F or later land OIS-
-  based calibration.
-- C++ ``settlementDays`` overrides the index's value-date convention
-  with an explicit lag; PQuantLib's default uses the index's
-  ``value_date`` directly. If callers need the explicit-lag path
-  we'd add it via an optional ``settlement_days`` argument; deferred
-  until a test needs it.
+An overnight index gives an overnight-indexed swap, but the engines of the
+models treat it as a vanilla one. This is a proxy, to be used with caution.
 """
 
 from __future__ import annotations
@@ -38,8 +25,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
+from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.indexes.overnight_index import OvernightIndex
+from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
+from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption, SwaptionArguments
 from pquantlib.instruments.vanilla_swap import VanillaSwap
@@ -58,6 +49,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.schedule import Schedule
+from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
@@ -89,7 +81,15 @@ class SwaptionHelper(BlackCalibrationHelper):
         nominal: float = 1.0,
         volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
         shift: float = 0.0,
+        settlement_days: int | None = None,
+        averaging_method: RateAveraging = RateAveraging.Compound,
     ) -> None:
+        """Set up the helper.
+
+        With ``settlement_days`` the swap starts the fixing days of the index
+        after the exercise date, whatever number is given; without it on the
+        value date of the index.
+        """
         super().__init__(volatility, error_type, volatility_type, shift)
         # # C++ parity: swaptionhelper.cpp:35-107 — the Date-valued
         # # overloads store exerciseDate_ / endDate_ and set maturity_ /
@@ -106,9 +106,11 @@ class SwaptionHelper(BlackCalibrationHelper):
         self._floating_leg_day_counter: DayCounter = floating_leg_day_counter
         self._strike: float | None = strike
         self._nominal: float = nominal
+        self._settlement_days: int | None = settlement_days
+        self._averaging_method: RateAveraging = averaging_method
         # Filled in _perform_calculations.
         self._exercise_rate: float = 0.0
-        self._swap: VanillaSwap | None = None
+        self._swap: FixedVsFloatingSwap | None = None
         self._swaption: Swaption | None = None
         # C++ parity: swaptionhelper.cpp:56-57 — registerWith(index_) +
         # registerWith(termStructure_).
@@ -136,11 +138,12 @@ class SwaptionHelper(BlackCalibrationHelper):
                 self._maturity.units,
                 self._index.business_day_convention(),
             )
-        # Swap start = index.value_date(adjusted exercise date).
-        adjusted_exercise = self._index.fixing_calendar().adjust(
-            exercise_date, BusinessDayConvention.Following
-        )
-        start_date = self._index.value_date(adjusted_exercise)
+        if self._settlement_days is None:
+            start_date = self._index.value_date(cal.adjust(exercise_date, BusinessDayConvention.Following))
+        else:
+            start_date = cal.advance(
+                exercise_date, self._index.fixing_days(), TimeUnit.Days, self._index.business_day_convention()
+            )
         # Swap end: explicit if given, else start + length, adjusted.
         if self._end_date is not None:
             end_date = self._end_date
@@ -210,10 +213,20 @@ class SwaptionHelper(BlackCalibrationHelper):
         float_schedule: Schedule,
         rate: float,
         swap_type: SwapType,
-    ) -> VanillaSwap:
-        # # C++ parity: swaptionhelper.cpp:201-216 (v1.42.1) — VanillaSwap branch only.
-        # The C++ helper also has an OvernightIndexedSwap branch; we
-        # carve that out per the module docstring.
+    ) -> FixedVsFloatingSwap:
+        # # C++ parity: swaptionhelper.cpp:205-221.
+        if isinstance(self._index, OvernightIndex):
+            return OvernightIndexedSwap(
+                swap_type,
+                self._nominal,
+                fixed_schedule,
+                rate,
+                self._fixed_leg_day_counter,
+                self._index,
+                telescopic_value_dates=True,
+                averaging_method=self._averaging_method,
+                overnight_schedule=float_schedule,
+            )
         return VanillaSwap(
             swap_type,
             self._nominal,
@@ -234,9 +247,8 @@ class SwaptionHelper(BlackCalibrationHelper):
         # C++ parity: swaptionhelper.cpp:123-127 (v1.42.1).
         """
         self.calculate()
-        qassert.require(self._swaption is not None, "swaption not constructed")
         assert self._swaption is not None
-        qassert.require(self._engine is not None, "no model engine set")
+        qassert.require(self._engine is not None, "null pricing engine")
         assert self._engine is not None
         self._swaption.set_pricing_engine(self._engine)
         return self._swaption.npv()
@@ -247,8 +259,9 @@ class SwaptionHelper(BlackCalibrationHelper):
         # C++ parity: swaptionhelper.cpp:129-150 (v1.42.1).
         """
         self.calculate()
-        qassert.require(self._swaption is not None, "swaption not constructed")
         assert self._swaption is not None
+        # its own swaption, so that the one of the helper never keeps the Black engine
+        swaption = Swaption(self._swaption.underlying_swap(), self._swaption.exercise())
         if self._volatility_type == VolatilityType.ShiftedLognormal:
             engine = BlackSwaptionEngine(
                 self._term_structure,
@@ -266,11 +279,9 @@ class SwaptionHelper(BlackCalibrationHelper):
                 ),
             )
         else:
-            qassert.fail(f"unknown VolatilityType ({self._volatility_type})")
-        self._swaption.set_pricing_engine(engine)
-        value = self._swaption.npv()
-        # Restore the user-attached engine so subsequent model_value
-        # calls work as expected (matches C++ swaptionhelper.cpp:148).
+            qassert.fail(f"can not construct engine: {self._volatility_type}")
+        swaption.set_pricing_engine(engine)
+        value = swaption.npv()
         if self._engine is not None:
             self._swaption.set_pricing_engine(self._engine)
         return value
@@ -290,7 +301,7 @@ class SwaptionHelper(BlackCalibrationHelper):
 
     # --- inspectors ---------------------------------------------------
 
-    def underlying_swap(self) -> VanillaSwap:
+    def underlying_swap(self) -> FixedVsFloatingSwap:
         """The underlying swap (built on first ``calculate``).
 
         # C++ parity: ``SwaptionHelper::underlying`` in

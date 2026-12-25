@@ -34,6 +34,7 @@ from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
 )
+from pquantlib.math.ieee import divide
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
 from pquantlib.models.parameter import (
@@ -183,7 +184,8 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         self._phi: Parameter = _ECIRFittingParameter(
             term_structure, self.theta(), self.k(), self.sigma(), self.x0()
         )
-        term_structure.register_with(self)
+        # C++ parity: the model does not register with the curve. It reads the
+        # curve again each time, but its observers do not hear of a change.
 
     # --- generated arguments hook ---------------------------------------
 
@@ -282,7 +284,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
             / (discount_s * cir_a_0t * math.exp(-b_0t * self.x0()))
         )
         cir_a_ts = CoxIngersollRoss._a(self, maturity, bond_maturity)
-        z = (math.log(cir_a_ts / strike) - math.log(discount_shift)) / b
+        z = divide(math.log(cir_a_ts / strike) - math.log(discount_shift), b)
         call = (
             discount_s * chis(2.0 * z * (rho + psi + b))
             - strike * discount_t * chit(2.0 * z * (rho + psi))

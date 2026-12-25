@@ -40,6 +40,7 @@ from abc import ABC, abstractmethod
 from enum import IntEnum
 from typing import TYPE_CHECKING
 
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -204,7 +205,7 @@ class BlackCalibrationHelper(LazyObject, CalibrationHelper):
 
         if cet == CalibrationErrorType.RelativePriceError:
             m = self.market_value()
-            return abs(m - self.model_value()) / m
+            return divide(abs(m - self.model_value()), m)
 
         if cet == CalibrationErrorType.PriceError:
             return self.market_value() - self.model_value()

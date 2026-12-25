@@ -1,0 +1,42 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "forwardRate": 0.029810230417611716,
+     "name": "before",
+     "swapRate": 0.03045455847762738
+    },
+    {
+     "forwardRate": 0.029810230417611716,
+     "name": "frozen",
+     "swapRate": 0.03045455847762738
+    },
+    {
+     "forwardRate": 0.051,
+     "name": "thawed",
+     "swapRate": 0.052
+    },
+    {
+     "forwardRate": 0.029810230417611716,
+     "name": "on the fixing date",
+     "swapRate": 0.03045455847762738
+    },
+    {
+     "forwardRate": 0.029810230417611716,
+     "name": "today's fixing enforced",
+     "swapRate": 0.03045455847762738
+    },
+    {
+     "forwardRate": 0.051,
+     "name": "recalculated",
+     "swapRate": 0.052
+    }
+   ],
+   "inputs": {},
+   "name": "steps"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "model/shortrate/gaussian1d_evaluation_date"
+}

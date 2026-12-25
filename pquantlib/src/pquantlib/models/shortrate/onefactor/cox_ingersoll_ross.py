@@ -38,6 +38,7 @@ from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
 )
+from pquantlib.math.ieee import divide
 from pquantlib.math.optimization.constraint import Constraint, PositiveConstraint
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.parameter import ConstantParameter, Parameter
@@ -233,7 +234,7 @@ class CoxIngersollRoss(OneFactorAffineModel):
         ncpt = 2.0 * rho * rho * self.x0() * math.exp(h * maturity) / (rho + psi)
         chis = NonCentralCumulativeChiSquareDistribution(df, ncps)
         chit = NonCentralCumulativeChiSquareDistribution(df, ncpt)
-        z = math.log(self._a(maturity, bond_maturity) / strike) / b
+        z = divide(math.log(self._a(maturity, bond_maturity) / strike), b)
         call = (
             discount_s * chis(2.0 * z * (rho + psi + b))
             - strike * discount_t * chit(2.0 * z * (rho + psi))
