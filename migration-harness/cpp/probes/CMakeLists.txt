@@ -1211,3 +1211,9 @@ target_link_libraries(v143_credit_piecewise_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 add_executable(v143_indexes_zerofixing_probe v143_indexes_zerofixing/probe.cpp)
 target_link_libraries(v143_indexes_zerofixing_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_inflation_curves_probe v143_inflation_curves/probe.cpp)
+target_link_libraries(v143_inflation_curves_probe PRIVATE ${QUANTLIB_LIBRARY})
+
+add_executable(v143_inflation_yoyswap_probe v143_inflation_yoyswap/probe.cpp)
+target_link_libraries(v143_inflation_yoyswap_probe PRIVATE ${QUANTLIB_LIBRARY})

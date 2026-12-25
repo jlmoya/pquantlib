@@ -80,9 +80,8 @@ class InflationTermStructure(TermStructure):
             nominal_term_structure
         )
         self._base_rate: float | None = base_rate
-        self._seasonality: Seasonality | None = None
-        if seasonality is not None:
-            self.set_seasonality(seasonality)
+        self._seasonality: Seasonality | None = seasonality
+        self._check_seasonality()
 
     # ---- inflation interface -----------------------------------------
 
@@ -124,16 +123,17 @@ class InflationTermStructure(TermStructure):
         """Install (or clear) the seasonality and re-validate consistency.
 
         # C++ parity: ``InflationTermStructure::setSeasonality`` always
-        # resets and re-checks ``isConsistent``. We propagate ``update()``
-        # through the Observable base.
+        # resets and re-checks ``isConsistent``.
         """
         self._seasonality = seasonality
-        if seasonality is not None:
-            qassert.require(
-                seasonality.is_consistent(self),
-                "Seasonality inconsistent with inflation term structure",
-            )
+        self._check_seasonality()
         self.update()
+
+    def _check_seasonality(self) -> None:
+        qassert.require(
+            self._seasonality is None or self._seasonality.is_consistent(self),
+            "Seasonality inconsistent with inflation term structure",
+        )
 
     # ---- range checks -------------------------------------------------
 

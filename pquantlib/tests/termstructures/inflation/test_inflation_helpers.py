@@ -31,9 +31,6 @@ from pquantlib.termstructures.inflation.inflation_helpers import (
 from pquantlib.termstructures.inflation.interpolated_yoy_inflation_curve import (
     InterpolatedYoYInflationCurve,
 )
-from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import (
-    InterpolatedZeroInflationCurve,
-)
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import tight
@@ -69,6 +66,7 @@ def test_zero_helper_pillar_date_matches_cpp() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=EUHICP(),
+        observation_interpolation=InterpolationType.Flat,
     )
     expected, _ = inflation_period(maturity - lag, Frequency.Monthly)
     assert helper.pillar_date() == expected
@@ -84,6 +82,7 @@ def test_zero_helper_quote_wraps_float() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=EUHICP(),
+        observation_interpolation=InterpolationType.Flat,
     )
     tight(h.quote().value(), 0.025)
 
@@ -99,12 +98,15 @@ def test_zero_helper_quote_handle_passthrough() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=EUHICP(),
+        observation_interpolation=InterpolationType.Flat,
     )
     assert h.quote() is q
 
 
 def test_zero_helper_implied_quote_requires_set_term_structure() -> None:
     """Calling implied_quote before set_term_structure raises."""
+    zii = EUHICP()
+    zii.add_fixing(Date.from_ymd(1, Month.October, 2019), 100.0, force_overwrite=True)
     h = ZeroCouponInflationSwapHelper(
         quote=0.022,
         observation_lag=Period(3, TimeUnit.Months),
@@ -112,9 +114,10 @@ def test_zero_helper_implied_quote_requires_set_term_structure() -> None:
         calendar=TARGET(),
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
-        index=EUHICP(),
+        index=zii,
+        observation_interpolation=InterpolationType.Flat,
     )
-    with pytest.raises(LibraryException, match="term structure not set"):
+    with pytest.raises(LibraryException, match="empty Handle cannot be dereferenced"):
         h.implied_quote()
 
 
@@ -128,6 +131,7 @@ def test_zero_helper_observation_lag_inspector() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=EUHICP(),
+        observation_interpolation=InterpolationType.Flat,
     )
     assert h.observation_lag() == lag
 
@@ -142,34 +146,9 @@ def test_zero_helper_inflation_index_inspector() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=zii,
+        observation_interpolation=InterpolationType.Flat,
     )
     assert h.inflation_index() is zii
-
-
-def test_zero_helper_swap_built_on_set_term_structure() -> None:
-    """``swap()`` returns the synthetic ZCIIS after binding the curve."""
-    today = Date.from_ymd(15, Month.January, 2020)
-    zii = EUHICP()
-    zii.add_fixing(Date.from_ymd(1, Month.October, 2019), 100.0, force_overwrite=True)
-    h = ZeroCouponInflationSwapHelper(
-        quote=0.022,
-        observation_lag=Period(3, TimeUnit.Months),
-        maturity=Date.from_ymd(15, Month.January, 2025),
-        calendar=TARGET(),
-        payment_convention=BusinessDayConvention.ModifiedFollowing,
-        day_counter=Thirty360(Thirty360Convention.BondBasis),
-        index=zii,
-    )
-    assert h.swap() is None
-    curve = InterpolatedZeroInflationCurve(
-        reference_date=today,
-        dates=[Date.from_ymd(1, Month.October, 2019), Date.from_ymd(1, Month.January, 2026)],
-        rates=[0.02, 0.025],
-        frequency=Frequency.Monthly,
-        day_counter=Actual360(),
-    )
-    h.set_term_structure(curve)
-    assert h.swap() is not None
 
 
 # ---- YearOnYearInflationSwapHelper ---------------------------------

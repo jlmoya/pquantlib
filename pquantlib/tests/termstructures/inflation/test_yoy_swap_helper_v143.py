@@ -26,7 +26,7 @@ from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.inflation.cpi import InterpolationType
-from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
+from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex, inflation_period
 from pquantlib.indexes.inflation.uk_rpi import UKRPI, YYUKRPI
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -54,7 +54,6 @@ _REF = reference_reader.load("v143/ts/yoyswaphelper")
 _TODAY = Date.from_ymd(13, Month.August, 2007)
 _FLAT = InterpolationType.Flat
 _LINEAR = InterpolationType.Linear
-_SOLVER = "the node is the root of an iterative solver"
 
 
 @pytest.fixture(autouse=True)
@@ -296,21 +295,22 @@ def test_bootstrapped_curve_matches_cpp(key: str) -> None:
     ]
     curve = PiecewiseYoYInflationCurve(
         reference_date=_TODAY,
-        calendar=UnitedKingdom(),
-        day_counter=Thirty360(Thirty360Convention.BondBasis),
-        observation_lag=Period(1, TimeUnit.Months),
+        base_date=inflation_period(_TODAY - Period(1, TimeUnit.Months), Frequency.Monthly)[0],
+        base_yoy_rate=_REF["quotes"][0],
         frequency=Frequency.Monthly,
-        base_rate=_REF["quotes"][0],
+        day_counter=Thirty360(Thirty360Convention.BondBasis),
         instruments=helpers,
     )
     assert curve.dates() == [Date(d) for d in want["dates"]]
     assert curve.max_date() == Date(want["max_date"])
     for got, expected in zip(curve.data(), want["data"], strict=True):
-        tolerance.loose(got, expected, reason=_SOLVER)
+        tolerance.tight(got, expected)
     for d, expected in zip(_REF["read_dates"], want["yoy_rates"], strict=True):
-        tolerance.loose(curve.yoy_rate(Date(d)), expected, reason=_SOLVER)
+        tolerance.tight(curve.yoy_rate(Date(d)), expected)
     for helper, quote in zip(helpers, _REF["quotes"], strict=True):
-        tolerance.loose(helper.implied_quote(), quote, reason=_SOLVER)
+        tolerance.custom(
+            helper.implied_quote(), quote, abs_tol=1e-12, rel_tol=0.0, reason="accuracy of the solver, as in C++"
+        )
 
 
 def test_index_that_was_passed_in_does_not_learn_the_curve() -> None:

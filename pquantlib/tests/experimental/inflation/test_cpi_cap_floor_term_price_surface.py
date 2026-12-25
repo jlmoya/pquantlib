@@ -27,7 +27,7 @@ from pquantlib.experimental.inflation.interpolated_cpi_cap_floor_term_price_surf
     InterpolatedCPICapFloorTermPriceSurface,
 )
 from pquantlib.indexes.inflation.cpi import InterpolationType, lagged_fixing
-from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
+from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex, inflation_period
 from pquantlib.indexes.inflation.uk_rpi import UKRPI
 from pquantlib.instruments.cpi_cap_floor import CPICapFloor
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -188,18 +188,16 @@ def _build_index_and_nominal() -> tuple[
                 payment_convention=bdc,
                 day_counter=dc,
                 index=ii,
-                nominal_yts=nominal,
+                observation_interpolation=InterpolationType.Flat,
             )
         )
     curve = PiecewiseZeroInflationCurve(
         reference_date=_EVAL,
-        calendar=cal,
-        day_counter=dc,
-        observation_lag=_OBS_LAG,
+        base_date=inflation_period(_EVAL - _OBS_LAG, Frequency.Monthly)[0],
         frequency=Frequency.Monthly,
+        day_counter=dc,
         instruments=helpers,
-        base_rate=_ZCIIS_DATA[0][1] / 100.0,
-        nominal_yts=nominal,
+        accuracy=1.0e-12,
     )
     ii.set_zero_inflation_term_structure(curve)
     return ii, nominal

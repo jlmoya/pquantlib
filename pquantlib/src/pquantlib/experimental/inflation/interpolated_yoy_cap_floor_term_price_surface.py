@@ -30,7 +30,7 @@ from pquantlib.experimental.inflation.yoy_cap_floor_term_price_surface import (
     YoYCapFloorTermPriceSurface,
 )
 from pquantlib.indexes.inflation.cpi import InterpolationType
-from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
+from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex, inflation_period
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -365,15 +365,15 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                 )
             )
 
+        base_date, _ = inflation_period(ref - self.observation_lag(), self._yoy_index.frequency())
         base_yoy_rate = self.atm_yoy_swap_rate(self.reference_date())
         curve = PiecewiseYoYInflationCurve(
             reference_date=ref,
-            calendar=self.calendar(),
-            day_counter=self.day_counter(),
-            observation_lag=self.observation_lag(),
+            base_date=base_date,
+            base_yoy_rate=base_yoy_rate,
             frequency=self._yoy_index.frequency(),
-            base_rate=base_yoy_rate,
+            day_counter=self.day_counter(),
             instruments=helpers,
-            nominal_yts=self._nominal_ts,
         )
+        curve.recalculate()
         self._yoy = curve
