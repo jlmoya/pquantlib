@@ -1090,6 +1090,7 @@ foreach(area
         barriermc
         mcasian
         mcfwdlb
+        capfloorexpiry
         fdbs
         fdheston
         hestonbates)

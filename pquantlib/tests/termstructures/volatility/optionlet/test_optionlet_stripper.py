@@ -263,11 +263,17 @@ _GRID_SCENARIOS = {
 }
 
 # Scenarios whose stripped ShiftedLognormal vols are also cross-validated.
-# All three use a FLAT term-vol surface, so the term vols the stripper reads
-# back are exact by construction and the comparison isolates the stripping
-# itself. The three excluded scenarios each have a recorded divergence that is
-# NOT in OptionletStripper — see the "known divergences" section at the end.
-_VOL_SCENARIOS = ["euribor3m_flat18", "euribor3m_freq6m", "euribor3m_shifted"]
+# On the moving surface the stripped vols are not the flat 18% that went in: the
+# cap engine counts time from the evaluation date, the stripper from the date of
+# the surface. The excluded Normal scenario has a recorded divergence that is NOT
+# in OptionletStripper — see the "known divergences" section at the end.
+_VOL_SCENARIOS = [
+    "euribor3m_flat18",
+    "euribor3m_freq6m",
+    "euribor3m_moving_settlement",
+    "euribor3m_shifted",
+    "euribor6m_holiday_evaldate",
+]
 
 
 def _iso(dates: Sequence[_Date]) -> list[str]:
@@ -793,31 +799,3 @@ def test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars() -> None:
             off_pillar += 1
     # The pillars alone would prove nothing: every interpolation agrees there.
     assert off_pillar == 14
-
-
-def test_moving_reference_vol_divergence_is_known() -> None:
-    """On a moving-reference surface the stripped vols do not agree.
-
-    Flat 18% inputs: PQuantLib strips 0.18 for every row, C++ ranges from
-    0.181968 (row 0) down to 0.180104 (row 18). The date grid, ATM forwards
-    and switch strike of this same scenario all match EXACTLY (see the tests
-    above), so the base class is not implicated.
-
-    This was originally attributed to the same cause as
-    ``test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars`` --
-    the surface's interpolator default. That cause has since been found and
-    fixed (the default is now ``BicubicSpline``, matching
-    capfloortermvolsurface.cpp:186-193), and this scenario still diverges, so
-    the attribution was wrong. A flat surface is exactly where the
-    interpolator cannot matter: every interpolation through equal pillars
-    returns the same constant. Whatever makes C++ read a NON-flat vol off a
-    flat moving-reference surface is something else, still unidentified.
-    Recorded with both numbers so the gap can neither widen nor close
-    unnoticed; the cause needs its own investigation.
-    """
-    expected, stripper = _euribor3m_moving()
-    tolerance.exact(float(expected["optionlet_volatilities"][0][0]), 0.18196777241015452)
-    tolerance.exact(float(expected["optionlet_volatilities"][18][0]), 0.18010390074698665)
-    for i in range(stripper.optionlet_maturities()):
-        for got in stripper.optionlet_volatilities(i):
-            assert abs(got - 0.18) < 1e-5  # PQuantLib — DIVERGENCE

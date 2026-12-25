@@ -5,9 +5,13 @@
 
 For each optionlet (forward-rate fixing) in the cap/floor leg, applies
 the Black-76 formula (or Bachelier for the Normal counterpart) with
-``forward = adjusted_fixing`` and ``stdDev = vol * sqrt(fixing_time)``.
+``forward = adjusted_fixing`` and ``stdDev = sqrt(vol.black_variance(fixing_date, strike))``.
 Per-optionlet contributions are weighted by ``nominal * gearing *
 accrual_time * discount(end_date)``.
+
+The time to a fixing runs from the reference date of the volatility: the
+evaluation date for a number or a quote, the date of the structure otherwise.
+The date of the discount curve only decides which payments are over.
 
 Past fixings (fixing_date <= today) contribute their intrinsic value
 ``max(forward - strike, 0)`` * discount * accrual_factor (matches C++).
@@ -23,12 +27,14 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.instruments.cap_floor import (
     CapFloorArguments,
     CapFloorResults,
     CapFloorType,
 )
+from pquantlib.patterns.observer import Observable
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -38,7 +44,15 @@ from pquantlib.pricingengines.black_formula import (
 )
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import (
+    ConstantOptionletVolatility,
+)
+from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
+    OptionletVolatilityStructure,
+)
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.null_calendar import NullCalendar
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
@@ -57,26 +71,57 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
     def __init__(
         self,
         discount_curve: YieldTermStructureProtocol,
-        vol: float | Quote,
+        vol: float | Quote | OptionletVolatilityStructure,
         volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
         day_counter: DayCounter | None = None,
-        displacement: float = 0.0,
+        displacement: float | None = None,
     ) -> None:
         super().__init__(CapFloorArguments(), CapFloorResults())
         self._discount_curve: YieldTermStructureProtocol = discount_curve
-        self._vol: float | Quote = vol
         self._volatility_type: VolatilityType = volatility_type
-        self._day_counter: DayCounter = (
-            day_counter if day_counter is not None else Actual365Fixed()
-        )
-        self._displacement: float = displacement
+        self._vol: OptionletVolatilityStructure
+        self._displacement: float
+        if isinstance(vol, OptionletVolatilityStructure):
+            # # C++ parity: blackcapfloorengine.cpp:56-74, bacheliercapfloorengine.cpp:50-59.
+            qassert.require(
+                day_counter is None, "the day counter comes from the volatility structure"
+            )
+            self._check_volatility_type(vol)
+            if displacement is not None:
+                qassert.require(
+                    vol.displacement() == displacement,
+                    "Displacement used for stripping and provided for pricing differ. "
+                    f"Model displacement was : {vol.displacement():g}",
+                )
+            self._vol = vol
+            self._displacement = vol.displacement()
+        else:
+            # # C++ parity: blackcapfloorengine.cpp:33-54. Zero settlement days, so
+            # the reference date is the evaluation date and moves with it.
+            self._vol = ConstantOptionletVolatility(
+                business_day_convention=BusinessDayConvention.Following,
+                volatility=vol,
+                calendar=NullCalendar(),
+                day_counter=day_counter if day_counter is not None else Actual365Fixed(),
+                settlement_days=0,
+            )
+            self._displacement = displacement if displacement is not None else 0.0
+        if isinstance(discount_curve, Observable):
+            discount_curve.register_with(self)
+        self._vol.register_with(self)
 
     # --- helpers ------------------------------------------------------
 
-    def _vol_value(self) -> float:
-        if isinstance(self._vol, Quote):
-            return self._vol.value()
-        return float(self._vol)
+    def _check_volatility_type(self, vol: OptionletVolatilityStructure) -> None:
+        if self._volatility_type == VolatilityType.ShiftedLognormal:
+            engine, model = "BlackCapFloorEngine", "shifted log normal"
+        else:
+            engine, model = "BachelierCapFloorEngine", "normal"
+        qassert.require(
+            vol.volatility_type() == self._volatility_type,
+            f"{engine} should only be used for vol surfaces stripped with {model} model. "
+            f"Options were stripped with model {vol.volatility_type().name}",
+        )
 
     def term_structure(self) -> YieldTermStructureProtocol:
         """The discount curve this engine was built with.
@@ -100,12 +145,11 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
     # --- engine -------------------------------------------------------
 
     def calculate(self) -> None:  # noqa: PLR0915 (faithful port of C++ per-optionlet loop)
-        # # C++ parity: blackcapfloorengine.cpp:77-166 (v1.42.1).
+        # # C++ parity: blackcapfloorengine.cpp:76-168.
         args = self._arguments
         results = self._results
         results.reset()
 
-        sigma = self._vol_value()
         # Effective displacement: Normal forces 0; ShiftedLognormal uses
         # the configured shift.
         eff_disp = (
@@ -116,7 +160,8 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
 
         cap_type = args.type
         n = len(args.start_dates)
-        ref_date = self._discount_curve.reference_date()
+        today = self._vol.reference_date()
+        settlement = self._discount_curve.reference_date()
 
         total_value = 0.0
         total_vega = 0.0
@@ -128,7 +173,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
 
         for i in range(n):
             payment_date = args.end_dates[i]
-            if payment_date <= ref_date:
+            if payment_date <= settlement:
                 # Expired — skip (matches C++ comment "discard expired
                 # caplets" — they contribute zero on a fully past leg).
                 continue
@@ -141,15 +186,14 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
 
             fixing_date = args.fixing_dates[i]
             sqrt_time = 0.0
-            t_fixing = self._day_counter.year_fraction(ref_date, fixing_date)
-            if fixing_date > ref_date and t_fixing > 0.0:
-                sqrt_time = math.sqrt(t_fixing)
+            if fixing_date > today:
+                sqrt_time = math.sqrt(self._vol.time_from_reference(fixing_date))
 
             # Cap leg.
             if cap_type in (CapFloorType.Cap, CapFloorType.Collar):
                 strike = args.cap_rates[i]
                 if sqrt_time > 0.0:
-                    std_devs[i] = sigma * sqrt_time
+                    std_devs[i] = math.sqrt(self._vol.black_variance(fixing_date, strike))
                     if self._volatility_type == VolatilityType.ShiftedLognormal:
                         vegas[i] = (
                             black_formula_std_dev_derivative(
@@ -189,7 +233,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
                 strike = args.floor_rates[i]
                 floorlet_vega = 0.0
                 if sqrt_time > 0.0:
-                    std_devs[i] = sigma * sqrt_time
+                    std_devs[i] = math.sqrt(self._vol.black_variance(fixing_date, strike))
                     if self._volatility_type == VolatilityType.ShiftedLognormal:
                         floorlet_vega = (
                             black_formula_std_dev_derivative(
@@ -253,9 +297,9 @@ class BlackCapFloorEngine(BlackStyleCapFloorEngine):
     def __init__(
         self,
         discount_curve: YieldTermStructureProtocol,
-        vol: float | Quote,
+        vol: float | Quote | OptionletVolatilityStructure,
         day_counter: DayCounter | None = None,
-        displacement: float = 0.0,
+        displacement: float | None = None,
     ) -> None:
         super().__init__(
             discount_curve,
@@ -276,7 +320,7 @@ class BachelierCapFloorEngine(BlackStyleCapFloorEngine):
     def __init__(
         self,
         discount_curve: YieldTermStructureProtocol,
-        vol: float | Quote,
+        vol: float | Quote | OptionletVolatilityStructure,
         day_counter: DayCounter | None = None,
     ) -> None:
         super().__init__(
@@ -284,7 +328,6 @@ class BachelierCapFloorEngine(BlackStyleCapFloorEngine):
             vol,
             volatility_type=VolatilityType.Normal,
             day_counter=day_counter,
-            displacement=0.0,
         )
 
 
