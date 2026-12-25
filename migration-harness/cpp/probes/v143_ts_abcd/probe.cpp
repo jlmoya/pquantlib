@@ -66,8 +66,8 @@
 // short-circuits the optimisation entirely (xabrinterpolation.hpp:161-168:
 // "there is nothing to optimize") and sets error_/maxError_ straight from the
 // closed-form expressions. That keeps every number below independent of
-// LevenbergMarquardt, which matters because PQuantLib's LevenbergMarquardt is a
-// scipy delegation whose C++-parity tests are xfailed.
+// LevenbergMarquardt, which matters because PQuantLib's SABR and Abcd fitters
+// call scipy.optimize.least_squares instead of it.
 //
 // -----------------------------------------------------------------------------
 // DETERMINISM

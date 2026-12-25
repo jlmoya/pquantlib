@@ -37,9 +37,8 @@ Python-specific divergences:
 
 * C++ uses its own ``LevenbergMarquardt`` + ``Problem`` +
   ``PositiveConstraint`` machinery. PQuantLib delegates to
-  ``scipy.optimize.least_squares`` with the ``'trf'`` method (analogous
-  to L4-A's ``LevenbergMarquardt`` port) and natively-enforced box
-  bounds.
+  ``scipy.optimize.least_squares`` with the ``'trf'`` method and
+  natively-enforced box bounds.
 * Forced-positivity is implemented by clamping the lower bound to 0.
 * The ``dataSizeAdjustment`` knob (C++ ``ConvexMonotone::dataSizeAdjustment = 1``)
   is hard-coded to 1 in this port — the only ``Interpolator`` we

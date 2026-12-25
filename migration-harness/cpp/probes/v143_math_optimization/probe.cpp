@@ -741,7 +741,7 @@ void block_c() {
 void block_d() {
     std::vector<std::string> cases;
 
-    // (1) THE EXACT SETUP pquantlib's existing (scipy-backed) LM test uses.
+    // (1) THE EXACT SETUP pquantlib's test_levenberg_marquardt.py uses.
     //     NOTE: LevenbergMarquardt publishes functionValue() as
     //     costFunction().value(x), i.e. sqrt(mean(r^2)) -- NOT r.r.
     {
