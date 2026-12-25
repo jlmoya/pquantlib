@@ -143,22 +143,15 @@ def _build_cycle() -> _Cycle:
     ]
 
     # probe.cpp:582-584.
-    curve_3m = PiecewiseYieldCurve(Discount, _TODAY, helpers, Actual360())
     bootstrap = GlobalBootstrap(Discount, accuracy=_ACCURACY)
-    bootstrap.setup(curve_3m)
+    curve_3m = PiecewiseYieldCurve(Discount, _TODAY, helpers, Actual360(), bootstrap=bootstrap)
 
     multi_curve = MultiCurve(accuracy=_ACCURACY)
     # probe.cpp:585-586.
-    multi_curve.add_bootstrapped_curve(link_3m, curve_3m, contributor=bootstrap)
+    multi_curve.add_bootstrapped_curve(link_3m, curve_3m)
     # probe.cpp:587-590.
     curve_ois = ZeroSpreadedTermStructure(link_3m, spread)
     multi_curve.add_non_bootstrapped_curve(link_ois, curve_ois)
-
-    # C++ triggers the joint solve lazily through the curve's LazyObject;
-    # pquantlib's PiecewiseYieldCurve hard-codes IterativeBootstrap as its
-    # own bootstrap, so the GlobalBootstrap is driven explicitly. It
-    # delegates to the MultiCurveBootstrap (globalbootstrap.hpp:408-411).
-    bootstrap.calculate()
     return _Cycle(multi_curve, curve_3m, curve_ois, bootstrap, helpers)
 
 
@@ -220,13 +213,8 @@ def test_adding_a_curve_twice_is_rejected() -> None:
         mc.add_non_bootstrapped_curve(link, curve)
 
 
-def test_add_bootstrapped_curve_requires_a_provider_or_contributor() -> None:
-    """# C++ parity: multicurve.cpp:37-40 — the dynamic_pointer_cast guard.
-
-    pquantlib's ``PiecewiseYieldCurve`` is not a
-    ``MultiCurveBootstrapProvider`` (it hard-codes ``IterativeBootstrap``),
-    so without an explicit contributor the same rejection fires.
-    """
+def test_add_bootstrapped_curve_requires_a_provider() -> None:
+    """# C++ parity: multicurve.cpp:37-40 — the dynamic_pointer_cast guard."""
     mc = MultiCurve(accuracy=_ACCURACY)
     with pytest.raises(LibraryException, match="MultiCurveBootstrapProvider"):
         mc.add_bootstrapped_curve(None, object())

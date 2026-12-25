@@ -237,7 +237,7 @@ class MultiCurveBootstrap:
     passes ``self``.
     """
 
-    __slots__ = ("_contributors", "_end_criteria", "_observers", "_optimizer")
+    __slots__ = ("_contributors", "_end_criteria", "_observers", "_optimizer", "_running")
 
     def __init__(
         self,
@@ -278,6 +278,7 @@ class MultiCurveBootstrap:
             )
         self._contributors: list[MultiCurveBootstrapContributor] = []
         self._observers: list[MultiCurveBootstrapObserver] = []
+        self._running: bool = False
 
     def add(self, c: MultiCurveBootstrapContributor) -> None:
         """C++ parity: globalbootstrap.cpp:41-44."""
@@ -291,6 +292,10 @@ class MultiCurveBootstrap:
     def contributors(self) -> list[MultiCurveBootstrapContributor]:
         """Read-only view of the registered contributors (no C++ counterpart)."""
         return list(self._contributors)
+
+    def is_running(self) -> bool:
+        """Whether the curves are being solved for right now (no C++ counterpart)."""
+        return self._running
 
     def optimizer(self) -> OptimizationMethod:
         """C++ ``optimizer_`` (globalbootstrap.hpp:63), resolved by the ctor."""
@@ -335,6 +340,13 @@ class MultiCurveBootstrap:
 
     def run_multi_curve_bootstrap(self) -> None:
         """C++ parity: ``MultiCurveBootstrap::runMultiCurveBootstrap``, cpp:50-116."""
+        self._running = True
+        try:
+            self._solve()
+        finally:
+            self._running = False
+
+    def _solve(self) -> None:
         guess_sizes: list[int] = []
         global_guess: list[float] = []
         for c in self._contributors:
@@ -586,10 +598,7 @@ class GlobalBootstrap(MultiCurveBootstrapContributor):
 
         # C++ parity: hpp:324 — for a multi-curve solve, calculate() is never
         # triggered on the contributing curves, so the "already calculated"
-        # flag has to be set by hand. pquantlib's PiecewiseYieldCurve guards
-        # re-entry on ``_underlying is not None`` instead (which
-        # bootstrap_install_grid has already made true), so the call is only
-        # made when the curve actually offers the hook.
+        # flag has to be set by hand.
         set_calculated = getattr(ts, "set_calculated", None)
         if callable(set_calculated):
             set_calculated(True)
