@@ -8,18 +8,12 @@ Reference values come from
 against QuantLib v1.43 and stored verbatim at
 ``migration-harness/references/v143/ts/globalbootstrap.json``.
 
-**Why the layers are tested separately.** ``GlobalBootstrap`` defaults its
-optimizer to ``LevenbergMarquardt``, and pquantlib's ``LevenbergMarquardt``
-is a scipy delegation rather than a port of MINPACK ``lmdif``; its own
-C++-parity tests are xfailed (``tests/math/optimization/
-test_levenberg_marquardt_cpp_parity.py``). So the CONVERGED curve cannot
-reproduce C++ bit for bit. Every layer below the optimizer is therefore
-pinned on its own at a FIXED input — ``initialize``, ``setup_cost_function``,
+**Why the layers are tested separately.** A wrong converged curve does not say
+where the mistake is. So every layer below the optimizer is pinned on its own at
+a FIXED input — ``initialize``, ``setup_cost_function``,
 ``set_cost_function_argument`` + ``evaluate_cost_function``, and the
-``MultiCurveBootstrap`` concatenation layout — all at TIGHT, leaving the
-optimizer as the single loose joint. See
-``test_converged_single_curve_reproduces_cpp`` for the tolerance the
-converged layer actually reaches and why.
+``MultiCurveBootstrap`` concatenation layout — and the converged curve comes last.
+Everything is TIGHT.
 """
 
 from __future__ import annotations
@@ -49,7 +43,7 @@ from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelpe
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -529,9 +523,8 @@ class _CapturingMethod(OptimizationMethod):
 
     Mirrors ``CapturingMethod`` in probe.cpp:199-215: the point of the
     exercise is the concatenation LAYOUT, so no optimization is wanted.
-    ``set_current_value`` is called with the probe point because that is
-    what a real optimizer does with its accepted iterate
-    (C++ levenbergmarquardt.cpp:136).
+    Like there, the problem's current value stays at the guess: the curves
+    must be left where the last evaluation put them.
     """
 
     def __init__(self) -> None:
@@ -547,7 +540,6 @@ class _CapturingMethod(OptimizationMethod):
             [g + 0.001 * (i + 1) for i, g in enumerate(self.guess)], dtype=np.float64
         )
         self.values = np.array(problem.values(self.x), dtype=np.float64)
-        problem.set_current_value(self.x)
         return Type.StationaryPoint
 
 
@@ -607,6 +599,32 @@ def test_multi_curve_bootstrap_concatenation_layout() -> None:
     assert gb_b.valid_curve()
 
 
+def test_calculate_leaves_the_curve_at_the_last_evaluation() -> None:
+    """``calculate`` runs the cost function only through the optimizer.
+
+    # C++ parity: globalbootstrap.hpp:417-428. Tier: TIGHT.
+    """
+    ref = REF["single_curve"]
+    curve = _make_curve(_make_instruments())
+    method = _CapturingMethod()
+    gb = GlobalBootstrap(
+        Discount,
+        additional_helpers=_make_additional_helpers(),
+        additional_dates=_additional_dates,
+        additional_penalties=_penalties,
+        instrument_weights=_instrument_weights(),
+        optimizer=method,
+    )
+    gb.setup(curve)
+    gb.calculate()
+    for got, want in zip(method.x, ref["x"], strict=True):
+        tight(float(got), want)
+    for got, want in zip(method.values, ref["residuals_at_x"], strict=True):
+        tight(float(got), want)
+    for got, want in zip(curve.data(), ref["data_at_x"], strict=True):
+        tight(got, want)
+
+
 def test_multi_curve_bootstrap_guess_sizes_accessor() -> None:
     """``guess_sizes()`` reproduces the per-contributor split of cpp:55-59."""
     ref = REF["multi_curve_layout"]
@@ -650,35 +668,15 @@ def test_multi_curve_bootstrap_rejects_accuracy_with_explicit_optimizer() -> Non
 
 
 # ---------------------------------------------------------------------------
-# the converged curve — the only optimizer-dependent layer
+# the converged curve
 # ---------------------------------------------------------------------------
 
 
 def test_converged_single_curve_reproduces_cpp() -> None:
-    """The converged curve, at LOOSE.
+    """The converged curve.
 
     # C++ parity: globalbootstrap.hpp:405-429; probe section
-    # ``converged_single_curve``.
-
-    **Tolerance rationale.** This is the ONLY layer whose value depends on
-    the optimizer, and the two optimizers are not the same code: C++ runs
-    the MINPACK ``lmdif`` translation embedded in
-    ql/math/optimization/levenbergmarquardt.cpp, pquantlib delegates to
-    ``scipy.optimize.least_squares(method='lm')``. Both drive the same
-    least-squares problem to the same minimum, but by different iterate
-    sequences, so agreement is bounded by how flat the objective is near
-    the solution rather than by floating-point reproducibility. The problem
-    here is exactly determined (4 residuals, 4 unknowns) with a residual
-    norm at the solution of order 1e-16, so both land on the same root.
-
-    Measured agreement on this fixture is 1.1e-16 relative on the worst
-    ``data`` entry — i.e. the two optimizers reach the same double. The
-    assertion is nevertheless LOOSE, deliberately: the number is a property
-    of where scipy's MINPACK stops on a flat objective, not of arithmetic
-    the two codes share, so it is not a value this port controls across
-    scipy / BLAS versions. LOOSE is the contract; the measured margin is
-    recorded here so a future 1e-9 drift is recognisable as a regression
-    rather than assumed to be normal optimizer noise.
+    # ``converged_single_curve``. Tier: TIGHT.
     """
     ref = REF["converged_single_curve"]
     instruments = _make_instruments()
@@ -691,9 +689,9 @@ def test_converged_single_curve_reproduces_cpp() -> None:
     for got, want in zip(curve.times(), ref["times"], strict=True):
         tight(got, want)
     for got, want in zip(curve.data(), ref["data"], strict=True):
-        loose(got, want)
+        tight(got, want)
     for d, want in zip(curve.dates(), ref["discounts_at_pillars"], strict=True):
-        loose(curve.discount(d), want)
+        tight(curve.discount(d), want)
 
 
 def test_converged_single_curve_reprices_its_helpers() -> None:

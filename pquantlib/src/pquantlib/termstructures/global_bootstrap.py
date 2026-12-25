@@ -355,14 +355,6 @@ class MultiCurveBootstrap:
             "global bootstrap failed to minimize to required accuracy "
             f"(during multi curve bootstrap): {end_type!s}",
         )
-        # C++ parity: levenbergmarquardt.cpp:137 —
-        # ``P.setFunctionValue(P.costFunction().value(P.currentValue()))``
-        # re-runs the cost function at the accepted point, which is what
-        # leaves every member curve holding the SOLUTION rather than
-        # whichever trial point the optimizer happened to try last. The
-        # pquantlib LevenbergMarquardt omits that trailing evaluation
-        # (levenberg_marquardt.py:185-189), so it is done here explicitly.
-        fn(problem.current_value)
 
         # C++ parity: cpp:114-115.
         for c in self._contributors:
@@ -727,10 +719,6 @@ class GlobalBootstrap(MultiCurveBootstrapContributor):
             "global bootstrap failed to minimize to required accuracy: "
             f"{end_type!s}",
         )
-        # See the note in MultiCurveBootstrap.run_multi_curve_bootstrap: C++
-        # gets this for free from levenbergmarquardt.cpp:137, the pquantlib
-        # optimizer does not, so the curve is put back on the solution here.
-        values(problem.current_value)
         self._valid_curve = True
 
     # -- inspectors --------------------------------------------------------

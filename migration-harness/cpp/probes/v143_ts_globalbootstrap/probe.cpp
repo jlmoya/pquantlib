@@ -4,12 +4,12 @@
 //      ql/termstructures/globalbootstrapvars.{hpp,cpp} and
 //      ql/termstructures/multicurve.{hpp,cpp} (v1.43).
 //
-// GlobalBootstrap defaults its optimiser to LevenbergMarquardt, and the
-// pquantlib LevenbergMarquardt is a scipy delegation whose C++-parity tests
-// are xfailed. So the CONVERGED curve is the one thing that cannot be pinned
-// bit-for-bit. Every layer below the optimiser therefore gets probed on its
-// own, at a FIXED input, so the port's own arithmetic is nailed down and the
-// optimiser is the only loose joint:
+// GlobalBootstrap defaults its optimiser to LevenbergMarquardt. When a
+// converged curve is wrong, the curve alone does not say whether the date
+// selection, the guess, the residuals, the penalties or the optimiser is to
+// blame. Every layer below the optimiser therefore gets probed on its own, at
+// a FIXED input, so the port's own arithmetic is nailed down before the
+// converged curves are compared:
 //
 //   1. initialize()            globalbootstrap.hpp:242-317 — dates/times, the
 //                              alive-instrument selection (pillarDate() >
@@ -537,8 +537,8 @@ void emitMultiCurveLayout() {
               << "  },\n";
 }
 
-// 6a. The converged single curve. Optimiser-dependent, so reported for
-// information and pinned only at the tolerance the port can actually reach.
+// 6a. The converged single curve: the layers above and the default optimiser
+// together.
 void emitConverged() {
     auto instruments = makeInstruments();
     auto curve = makeCurve(instruments, Bootstrap(Null<Real>(), nullptr, nullptr,

@@ -47,7 +47,7 @@ from pquantlib.termstructures.yield_.zero_spreaded_term_structure import (
     ZeroSpreadedTermStructure,
 )
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -339,42 +339,24 @@ def test_cycle_reprices_every_helper(cycle: _Cycle) -> None:
 
 
 def test_cycle_curve_values_reproduce_cpp(cycle: _Cycle) -> None:
-    """The converged cycle, at LOOSE.
+    """The converged cycle.
 
     # C++ parity: probe section ``multi_curve_cycle.discounts_3m`` /
-    # ``discounts_ois``.
-
-    **Tolerance rationale.** These are the only optimizer-dependent numbers
-    in this module. C++ runs the MINPACK ``lmdif`` translation embedded in
-    ql/math/optimization/levenbergmarquardt.cpp; pquantlib delegates to
-    ``scipy.optimize.least_squares(method='lm')``, whose C++-parity tests
-    are xfailed (tests/math/optimization/
-    test_levenberg_marquardt_cpp_parity.py). Both minimise the same
-    exactly-determined system (5 residuals, 5 unknowns) whose residual norm
-    at the solution is ~1e-16, so they land on the same root.
-
-    Measured agreement on this fixture is 5.2e-16 relative on the worst 3M
-    discount factor, 4.9e-16 on the worst OIS one and 7.4e-15 on the 1Y
-    zero rate — the two optimizers reach the same doubles. The assertion is
-    LOOSE all the same, deliberately: those digits come from where scipy's
-    MINPACK stops on a flat objective, which this port does not control
-    across scipy / BLAS versions. LOOSE is the contract; the measured
-    margin is recorded so that a future 1e-9 drift reads as a regression
-    rather than as normal optimizer noise.
+    # ``discounts_ois``. Tier: TIGHT.
     """
     # The pillar dates are already pinned exactly by
     # ``test_cycle_pillar_dates_match_cpp``, so reading them off the helpers
     # evaluates the curves at the same dates the probe did.
     pillars = [h.pillar_date() for h in cycle.helpers]
     for d, want in zip(pillars, CYCLE["discounts_3m"], strict=True):
-        loose(cycle.curve_3m.discount(d), want)
+        tight(cycle.curve_3m.discount(d), want)
     for d, want in zip(pillars, CYCLE["discounts_ois"], strict=True):
-        loose(cycle.curve_ois.discount(d), want)
-    loose(
+        tight(cycle.curve_ois.discount(d), want)
+    tight(
         cycle.curve_3m.zero_rate(1.0, Compounding.Continuous).rate(),
         CYCLE["zero_3m_1y"],
     )
-    loose(
+    tight(
         cycle.curve_ois.zero_rate(1.0, Compounding.Continuous).rate(),
         CYCLE["zero_ois_1y"],
     )
