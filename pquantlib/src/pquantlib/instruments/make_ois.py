@@ -13,10 +13,6 @@ Python divergences from C++:
   :meth:`~pquantlib.patterns.observable_settings.ObservableSettings.evaluation_date_or_today`;
   :meth:`MakeOIS.with_evaluation_date` pins it locally without touching global
   state (see :mod:`pquantlib.instruments.make_vanilla_swap`).
-- C++ picks the default settlement days by ``dynamic_pointer_cast`` to ``Sonia``
-  (0) or ``Corra`` (1), falling back to 2. PQuantLib has no ``Corra`` index yet,
-  so only the ``Sonia`` branch exists; everything else takes the 2-day default,
-  exactly as C++ does for a non-Sonia non-Corra index.
 """
 
 from __future__ import annotations
@@ -25,6 +21,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.indexes.ibor.corra import Corra
 from pquantlib.indexes.ibor.sonia import Sonia
 from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import SwapType
@@ -49,6 +46,7 @@ _ZERO_PERIOD: Period = Period(0, TimeUnit.Days)
 _NULL_DATE: Date = Date()
 
 _SONIA_SETTLEMENT_DAYS: int = 0
+_CORRA_SETTLEMENT_DAYS: int = 1
 _DEFAULT_SETTLEMENT_DAYS: int = 2
 
 
@@ -56,13 +54,13 @@ def _default_settlement_days(index: OvernightIndex) -> int:
     """Per-index spot-date convention.
 
     # C++ parity: makeois.cpp:58-70 — ``dynamic_pointer_cast<Sonia>`` → 0,
-    ``dynamic_pointer_cast<Corra>`` → 1, otherwise 2. There is no ``Corra``
-    index in this port yet, and ``OvernightIndex.clone`` returns a plain
-    ``OvernightIndex`` in C++ too, so a cloned Sonia takes the 2-day default on
-    both sides.
+    ``dynamic_pointer_cast<Corra>`` → 1, otherwise 2. ``OvernightIndex.clone``
+    returns a plain ``OvernightIndex``, so a clone of either takes the 2 days.
     """
     if isinstance(index, Sonia):
         return _SONIA_SETTLEMENT_DAYS
+    if isinstance(index, Corra):
+        return _CORRA_SETTLEMENT_DAYS
     return _DEFAULT_SETTLEMENT_DAYS
 
 
