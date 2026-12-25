@@ -1,80 +1,65 @@
-"""FdmSimple2dExtOUSolver — 2-D ExtOU FD solver.
+"""FdmSimple2dExtOUSolver — solver for storage options on an extended Ornstein-Uhlenbeck process.
 
-# C++ parity: ql/experimental/finitedifferences/fdmsimple2dextousolver.hpp
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmsimple2dextousolver.hpp (v1.43).
 
-Used to price simple swing options whose underlying is an ExtOU
-process. The C++ class wraps ``Fdm2DimSolver`` with an
-``FdmExtendedOrnsteinUhlenbeckOp`` configured for the 2-D mesh.
-
-**Carve-out (Phase 11 W5-A):** the 2-D backward FDM solver is
-deferred; see ``fdm_ext_ou_jump_solver.py`` for the rationale.
+The first direction is the process, the second one a state that only the step conditions change.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import final
 
+from pquantlib.experimental.finitedifferences.fdm_extended_ornstein_uhlenbeck_op import (
+    FdmExtendedOrnsteinUhlenbeckOp,
+)
 from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
     ExtendedOrnsteinUhlenbeckProcess,
 )
-from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
-from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
-    FdmLinearOpIterator,
-)
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
-from pquantlib.methods.finitedifferences.step_conditions.fdm_step_condition_composite import (
-    FdmStepConditionComposite,
-)
+from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
+from pquantlib.methods.finitedifferences.solvers.fdm_solver_desc import FdmSolverDesc
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-
-InnerValueCalculator = Callable[[FdmLinearOpIterator, float], float]
 
 
 @final
-class FdmSimple2dExtOUSolver:
-    """Simple 2-D backward FD solver for the ExtOU op.
+class FdmSimple2dExtOUSolver(LazyObject):
+    """Backward FD solver for the extended OU operator and one more state.
 
     # C++ parity: ``class FdmSimple2dExtOUSolver : public LazyObject``.
-
-    **Carve-out:** runtime ``value_at`` requires the multi-D
-    backward FDM framework (deferred).
     """
 
     def __init__(
         self,
         process: ExtendedOrnsteinUhlenbeckProcess,
         r_ts: YieldTermStructure,
-        mesher: FdmMesher,
-        condition: FdmStepConditionComposite | None,
-        calculator: InnerValueCalculator,
-        maturity: float,
-        time_steps: int,
-        damping_steps: int = 0,
+        solver_desc: FdmSolverDesc,
         scheme_desc: FdmSchemeDesc | None = None,
     ) -> None:
+        super().__init__()
         self._process: ExtendedOrnsteinUhlenbeckProcess = process
         self._r_ts: YieldTermStructure = r_ts
-        self._mesher: FdmMesher = mesher
-        self._condition: FdmStepConditionComposite | None = condition
-        self._calculator: InnerValueCalculator = calculator
-        self._maturity: float = maturity
-        self._time_steps: int = time_steps
-        self._damping_steps: int = damping_steps
-        self._scheme_desc: FdmSchemeDesc | None = scheme_desc
+        self._solver_desc: FdmSolverDesc = solver_desc
+        # C++ default argument: FdmSchemeDesc::Hundsdorfer().
+        self._scheme_desc: FdmSchemeDesc = (
+            scheme_desc if scheme_desc is not None else FdmSchemeDesc.hundsdorfer()
+        )
+        self._solver: Fdm2DimSolver | None = None
+        # C++ registers with the process. Here it is an immutable value, not an Observable.
+
+    def _perform_calculations(self) -> None:
+        """# C++ parity: ``FdmSimple2dExtOUSolver::performCalculations``."""
+        op = FdmExtendedOrnsteinUhlenbeckOp(self._solver_desc.mesher, self._process, self._r_ts)
+        self._solver = Fdm2DimSolver(self._solver_desc, self._scheme_desc, op)
 
     def value_at(self, x: float, y: float) -> float:
-        """Interpolate the rolled-back value at (x, y).
+        """Interpolate the rolled-back value at ``(x, y)``.
 
         # C++ parity: ``FdmSimple2dExtOUSolver::valueAt``.
-
-        **Carve-out:** raises ``NotImplementedError``.
         """
-        raise NotImplementedError(
-            "FdmSimple2dExtOUSolver.value_at requires the 2-D backward FDM "
-            "framework which is deferred to a follow-up Phase 11 cluster."
-        )
+        self.calculate()
+        assert self._solver is not None
+        return self._solver.interpolate_at(x, y)
 
 
 __all__ = ["FdmSimple2dExtOUSolver"]

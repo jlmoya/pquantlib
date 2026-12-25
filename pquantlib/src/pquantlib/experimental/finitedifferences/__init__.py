@@ -32,8 +32,7 @@ spread option machinery):
   programming against fuel + power price arrays.
 * :class:`FdSimpleExtOUStorageEngine` / :class:`FdSimpleKlugeExtOUVPPEngine`
   / :class:`FdSimpleExtOUJumpSwingEngine` — FD engines under the Kluge +
-  Extended-Ornstein-Uhlenbeck family. Structural scaffolds; full pricing
-  depends on the multi-D backward FDM framework (deferred).
+  Extended-Ornstein-Uhlenbeck family.
 
 **W5-C — ZABR / Dupire / OU FD operators + engine:**
 

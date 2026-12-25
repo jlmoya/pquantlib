@@ -26,6 +26,7 @@ linear-interpolation scheme, building a sparse ``integro_part`` matrix.
 
 from __future__ import annotations
 
+import math
 from typing import final
 
 import numpy as np
@@ -33,9 +34,6 @@ import numpy.typing as npt
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
     lil_matrix,
-)
-from scipy.special import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-    roots_laguerre,
 )
 
 from pquantlib.experimental.finitedifferences.fdm_extended_ornstein_uhlenbeck_op import (
@@ -45,6 +43,7 @@ from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
 from pquantlib.math.array import Array
+from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
 from pquantlib.math.matrixutilities.sparse_matrix import prod
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
@@ -56,17 +55,6 @@ from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import 
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 _IntArray = npt.NDArray[np.int64]
-
-
-def _gauss_laguerre_nodes_weights(order: int) -> tuple[Array, Array]:
-    """Return Gauss-Laguerre nodes and weights of the given order.
-
-    # C++ parity: ``GaussLaguerreIntegration(order)`` returns nodes
-    # ``x_i`` and weights ``w_i`` for the integral over [0, inf)
-    # with weight exp(-x).
-    """
-    nodes, weights = roots_laguerre(order)  # pyright: ignore[reportUnknownVariableType]
-    return np.asarray(nodes, dtype=np.float64), np.asarray(weights, dtype=np.float64)
 
 
 @final
@@ -132,7 +120,9 @@ class FdmExtOUJumpOp:
         eta = self._process.eta()
         lam = self._process.jump_intensity()
 
-        nodes, weights = _gauss_laguerre_nodes_weights(self._integro_order)
+        gauss_laguerre = GaussLaguerreIntegration(self._integro_order)
+        nodes = gauss_laguerre.x()
+        weights = gauss_laguerre.weights()
 
         layout = self._mesher.layout()
         n = layout.size()
@@ -154,13 +144,7 @@ class FdmExtOUJumpOp:
             y_index = iter_.coordinates[1]
 
             for k in range(nodes.size):
-                # scipy.special.roots_laguerre returns "weighted" weights,
-                # i.e., sum_i w_i f(x_i) ~= int f(x) exp(-x) dx. The C++
-                # QuantLib GaussLaguerre returns "unweighted" weights and
-                # multiplies by exp(-x_i) in fdmextoujumpop.cpp line 88
-                # to recover the exp(-x) factor. With scipy, the weight
-                # IS already exp-weighted, so we use it directly.
-                weight = float(weights[k])
+                weight = math.exp(-float(nodes[k])) * float(weights[k])
 
                 ys = y + float(nodes[k]) / eta
                 if ys > float(y_loc[-1]):
