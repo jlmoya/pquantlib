@@ -1,308 +1,281 @@
-"""BinomialLossModel — O'Kane (2007) adjusted-binomial loss approximation.
+"""BinomialLossModel — O'Kane's adjusted-binomial loss distribution.
 
-# C++ parity: ql/experimental/credit/binomiallossmodel.hpp @ v1.42.1.
+# C++ parity: ql/experimental/credit/binomiallossmodel.hpp (v1.43).
 
-Models the portfolio loss distribution by an adjusted binomial that
-matches the first two moments of the true conditional loss distribution.
-Cheaper than the recursive convolution and adequate for pricing
-(though not for VaR-style tail metrics — for that use Recursive or LHP).
-
-The C++ template is parameterised on the LLM (loss-latent-model) type;
-the Python port consumes a ``ConstantLossLatentModel`` directly.
-
-# C++ parity divergence: the C++ surface uses Basket-backed
-# remainingNotionals + remainingProbabilities; the Python port takes
-# them as explicit arguments. Heterogeneous notionals + probabilities
-# are supported; the LGD vector comes from the latent model's recoveries.
+Approximates the portfolio loss distribution, conditional on the market
+factors, by a binomial adjusted to the first two moments of the true one. See
+Dominic O'Kane, "Approximating Independent Loss Distributions with an Adjusted
+Binomial Distribution", EDHEC, 2007, and "Modelling single name and multi-name
+credit derivatives", section 18.5.2, Wiley Finance, 2008.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
-
-import numpy as np
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.experimental.credit.constant_loss_latent_model import (
-    ConstantLossLatentModel,
+from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
+from pquantlib.experimental.credit.recursive_loss_model import (
+    interpolated_loss,
+    tranche_expected_shortfall,
+    tranche_loss,
 )
-from pquantlib.experimental.credit.default_loss_model import DefaultLossModelBase
+from pquantlib.experimental.credit.saddlepoint_loss_model import remaining_probabilities
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines._ieee_arithmetic import div
+
+if TYPE_CHECKING:
+    from pquantlib.experimental.credit.basket import Basket
+    from pquantlib.time.date import Date
 
 
-class BinomialLossModel(DefaultLossModelBase):
-    """Adjusted-binomial loss-distribution model.
+def _total(values: Sequence[float]) -> float:
+    """``std::accumulate``; the built-in ``sum`` compensates the rounding."""
+    total = 0.0
+    for x in values:
+        total += x
+    return total
 
-    Constructor takes a ``ConstantLossLatentModel`` and the per-pool
-    LGD-bucket parameter (currently unused — kept for signature parity).
+
+def _inner_product(xs: Sequence[float], ys: Sequence[float]) -> float:
+    total = 0.0
+    for x, y in zip(xs, ys, strict=True):
+        total += x * y
+    return total
+
+
+class BinomialLossModel:
+    """Binomial defaultable-basket loss model.
+
+    # C++ parity: ``template<class LLM> class BinomialLossModel``
+    # (binomiallossmodel.hpp:60-138).
+
+    The only latent model of QuantLib with the ``conditionalRecovery`` overload
+    this model calls is the constant-loss one, whatever its copula policy.
+
+    Args:
+        copula: the constant-recovery default latent model.
     """
 
-    __slots__ = ("_latent_model", "_lgd_buckets")
+    __slots__ = ("_attach_amount", "_basket", "_copula", "_detach_amount")
 
-    def __init__(
-        self,
-        latent_model: ConstantLossLatentModel,
-        lgd_buckets: int = 10,
-    ) -> None:
-        super().__init__()
-        qassert.require(
-            lgd_buckets > 0, f"lgd_buckets must be > 0, got {lgd_buckets}"
-        )
-        self._latent_model = latent_model
-        self._lgd_buckets = lgd_buckets
+    def __init__(self, copula: ConstantLossLatentmodel) -> None:
+        self._copula = copula
+        self._basket: Basket | None = None
+        self._attach_amount: float = 0.0
+        self._detach_amount: float = 0.0
 
-    def latent_model(self) -> ConstantLossLatentModel:
-        return self._latent_model
+    # ---- basket wiring ---------------------------------------------------
 
-    def lgd_buckets(self) -> int:
-        return self._lgd_buckets
+    def set_basket(self, basket: object) -> None:
+        """# C++ parity: ``DefaultLossModel::setBasket`` + ``resetModel``."""
+        from pquantlib.experimental.credit.basket import Basket as _Basket  # noqa: PLC0415
 
-    def _loss_probability_density(
-        self,
-        probs: Sequence[float],
-        notionals: Sequence[float],
-        m: float,
-    ) -> list[float]:
-        """Conditional loss probability density at factor M = m.
+        qassert.require(isinstance(basket, _Basket), "not a Basket")
+        assert isinstance(basket, _Basket)
+        self._basket = basket
+        self.reset_model()
 
-        Implements the O'Kane adjusted-binomial recursion.
+    def basket(self) -> Basket:
+        qassert.require(self._basket is not None, "No portfolio basket set.")
+        assert self._basket is not None
+        return self._basket
 
-        # C++ parity: binomiallossmodel.hpp:146-242 lossProbability.
+    def reset_model(self) -> None:
+        """# C++ parity: binomiallossmodel.hpp:67-74."""
+        basket = self.basket()
+        self._attach_amount = basket.attachment_amount()
+        self._detach_amount = basket.detachment_amount()
+        self._copula.reset_basket(basket)
+
+    # ---- the model -------------------------------------------------------
+
+    def expected_distribution(self, d: Date) -> list[float]:
+        """Probability of each of the :meth:`loss_points`.
+
+        # C++ parity: binomiallossmodel.hpp:80-94.
         """
-        n = len(probs)
-        rrs = self._latent_model.recoveries()
-        # # C++ parity: binomiallossmodel.hpp:165-169
-        # fractionalEL[i] = 1 - conditional_recovery (= 1 - rr_i for constant model).
-        fractional_el = [1.0 - rrs[i] for i in range(n)]
-        lgds_left = [fractional_el[i] * notionals[i] for i in range(n)]
-        avg_lgd = sum(lgds_left) / n
-
-        # Per-name conditional default probabilities.
-        cond_def_probs = self._latent_model.conditional_default_probability_vec(
-            probs, m
+        notionals = self.basket().notionals()
+        inv_probs = self._inverted_probabilities(d)
+        return self._copula.integrated_expected_value_v(
+            lambda v1: self.loss_probability(d, notionals, inv_probs, v1)
         )
 
-        # Average per-name conditional probability weighted by LGD.
-        eps = 1e-14
-        if avg_lgd <= eps:
-            avg_prob = 0.0
-        else:
-            avg_prob = sum(
-                cond_def_probs[i] * lgds_left[i] for i in range(n)
-            ) / (avg_lgd * n)
+    def loss_points(self, d: Date) -> list[float]:
+        """The attainable losses: 0 to all names times the average loss.
 
-        # # C++ parity: binomiallossmodel.hpp:185-211 — adjusted-binomial parameters.
-        m_param = avg_prob * n
-        floor_avg_prob = min(float(n - 1), float(int(m_param)))
-        ceil_avg_prob = floor_avg_prob + 1.0
-
-        variance_binom = avg_prob * (1.0 - avg_prob) / n
-        # Compute variance of true LGD-weighted Bernoulli.
-        var_num = sum(
-            cond_def_probs[j] * (1.0 - cond_def_probs[j]) * lgds_left[j] ** 2
-            for j in range(n)
+        # C++ parity: binomiallossmodel.hpp:271-289.
+        """
+        basket = self.basket()
+        notionals = basket.notionals()
+        ave_loss_frct = self._copula.integrated_expected_value(
+            lambda v1: self.average_loss(d, notionals, v1)
         )
-        variance = 0.0 if avg_lgd <= eps else var_num / (n**2 * avg_lgd**2)
+        outs_not = basket.remaining_notional()
+        return [i * ave_loss_frct * outs_not for i in range(basket.remaining_size() + 1)]
 
-        sum_aves = -((ceil_avg_prob - m_param) ** 2) - (
-            (floor_avg_prob - m_param) ** 2 - ceil_avg_prob**2
-        ) * (ceil_avg_prob - m_param)
-        if abs(variance_binom * n + sum_aves) < eps:
-            alpha = 1.0
-        else:
-            alpha = (variance * n + sum_aves) / (variance_binom * n + sum_aves)
+    def loss_distribution(self, d: Date) -> dict[float, float]:
+        """Cumulative loss distribution, loss to probability.
 
-        # Build the binomial density.
-        density = [0.0] * (n + 1)
-        if avg_prob >= 1.0 - eps:
-            density[n] = 1.0
-        elif avg_prob <= eps:
+        # C++ parity: binomiallossmodel.hpp:328-343.
+        """
+        distrib: dict[float, float] = {}
+        total = 0.0
+        for point, value in zip(self.loss_points(d), self.expected_distribution(d), strict=True):
+            # capped, some situations giving a very small probability over 1
+            distrib.setdefault(point, min(total + value, 1.0))
+            total += value
+        return distrib
+
+    def percentile(self, d: Date, perc: float) -> float:
+        """Tranche loss at a percentile.
+
+        # C++ parity: binomiallossmodel.hpp:345-370. C++ returns the loss of
+        # the whole portfolio, not of the tranche, at the percentile 1 and
+        # where the first point already reaches the percentile.
+        """
+        dist = self.loss_distribution(d)
+        points = list(dist.items())
+        if points[0][1] >= perc:
+            return points[0][0]
+        # deterministic case (e.g. date requested is todays date)
+        if len(points) == 1:
+            return points[0][0]
+        if perc == 1.0:
+            return points[-1][0]
+        return tranche_loss(
+            interpolated_loss(dist, perc), self._attach_amount, self._detach_amount
+        )
+
+    def expected_shortfall(self, d: Date, perctl: float) -> float:
+        """Expected tranche loss beyond a percentile.
+
+        # C++ parity: binomiallossmodel.hpp:372-411.
+        """
+        if d == ObservableSettings().evaluation_date_or_today():
+            return 0.0
+        shortfall = tranche_expected_shortfall(
+            self.loss_distribution(d), self._attach_amount, self._detach_amount, perctl
+        )
+        qassert.require(shortfall is not None, "Binomial model fails to calculate ESF.")
+        assert shortfall is not None
+        return shortfall
+
+    def expected_tranche_loss(self, d: Date) -> float:
+        """# C++ parity: binomiallossmodel.hpp:311-325."""
+        loss_vals = self.loss_points(d)
+        notionals = self.basket().notionals()
+        inv_probs = self._inverted_probabilities(d)
+        return self._copula.integrated_expected_value(
+            lambda v1: self.cond_tranche_loss(d, loss_vals, notionals, inv_probs, v1)
+        )
+
+    # ---- conditional on the market factors -------------------------------
+
+    def average_loss(
+        self, d: Date, remaining_nots: Sequence[float], mkt_factors: Sequence[float]
+    ) -> float:
+        """Average loss per credit, as a fraction of the basket.
+
+        # C++ parity: binomiallossmodel.hpp:246-269.
+        """
+        fractional_el = self.exp_conditional_lgd(d, mkt_factors)
+        return _inner_product(fractional_el, remaining_nots) / (
+            self.basket().remaining_size() * _total(remaining_nots)
+        )
+
+    def cond_tranche_loss(
+        self,
+        d: Date,
+        loss_vals: Sequence[float],
+        bskt_nots: Sequence[float],
+        uncond_def_probs_inv: Sequence[float],
+        mkt_factors: Sequence[float],
+    ) -> float:
+        """# C++ parity: binomiallossmodel.hpp:291-309."""
+        cond_l_prob = self.loss_probability(d, bskt_nots, uncond_def_probs_inv, mkt_factors)
+        suma = 0.0
+        for prob, loss in zip(cond_l_prob, loss_vals, strict=True):
+            suma += prob * tranche_loss(loss, self._attach_amount, self._detach_amount)
+        return suma
+
+    def exp_conditional_lgd(self, d: Date, mkt_factors: Sequence[float]) -> list[float]:
+        """# C++ parity: binomiallossmodel.hpp:111-121."""
+        return [
+            1.0 - self._copula.conditional_recovery(d, i, mkt_factors)
+            for i in range(self.basket().remaining_size())
+        ]
+
+    def loss_probability(
+        self,
+        d: Date,
+        bskt_nots: Sequence[float],
+        uncond_def_prob_inv: Sequence[float],
+        mkt_factors: Sequence[float],
+    ) -> list[float]:
+        """Loss density conditional on the market factors, one entry per loss point.
+
+        # C++ parity: binomiallossmodel.hpp:146-242.
+        """
+        bskt_size = self.basket().remaining_size()
+        fractional_el = self.exp_conditional_lgd(d, mkt_factors)
+        lgds_left = [x * y for x, y in zip(fractional_el, bskt_nots, strict=True)]
+        avg_lgd = _total(lgds_left) / bskt_size
+        cond_def_prob = [
+            self._copula.conditional_default_probability_inv_p(p, j, mkt_factors)
+            for j, p in enumerate(uncond_def_prob_inv)
+        ]
+        # of the full portfolio:
+        avg_prob = (
+            0.0  # only if all are 0
+            if avg_lgd <= QL_EPSILON
+            else _inner_product(cond_def_prob, lgds_left) / (avg_lgd * bskt_size)
+        )
+        m = avg_prob * bskt_size
+        floor_ave_prob = min(float(bskt_size - 1), float(math.floor(m)))
+        ceil_ave_prob = floor_ave_prob + 1.0
+        # nu_A
+        variance_binom = avg_prob * (1.0 - avg_prob) / bskt_size
+        # nu_E
+        variance = (
+            0.0
+            if avg_lgd <= QL_EPSILON
+            else _inner_product(
+                [p * (1.0 - p) for p in cond_def_prob], [x * x for x in lgds_left]
+            )
+            / (bskt_size * bskt_size * avg_lgd * avg_lgd)
+        )
+        sum_aves = -math.pow(ceil_ave_prob - m, 2.0) - (
+            math.pow(floor_ave_prob - m, 2.0) - math.pow(ceil_ave_prob, 2.0)
+        ) * (ceil_ave_prob - m)
+        # 0/0 without any default; the density below does not read it then.
+        alpha = div(variance * bskt_size + sum_aves, variance_binom * bskt_size + sum_aves)
+
+        density = [0.0] * (bskt_size + 1)
+        if avg_prob >= 1.0 - QL_EPSILON:
+            density[bskt_size] = 1.0
+        elif avg_prob <= QL_EPSILON:
             density[0] = 1.0
         else:
             probs_ratio = avg_prob / (1.0 - avg_prob)
-            density[0] = (1.0 - avg_prob) ** n
-            for i in range(1, n + 1):
-                density[i] = density[i - 1] * probs_ratio * (n - i + 1) / i
-            # Adjust with alpha and redistribute the residual.
-            for i in range(n + 1):
-                density[i] *= alpha
-            epsilon = (1.0 - alpha) * (ceil_avg_prob - m_param)
+            density[0] = math.pow(1.0 - avg_prob, float(bskt_size))
+            for i in range(1, bskt_size + 1):  # recursive to avoid factorial
+                density[i] = density[i - 1] * probs_ratio * (bskt_size - i + 1.0) / i
+            # redistribute probability:
+            density = [x * alpha for x in density]
+            # adjust average
+            epsilon = (1.0 - alpha) * (ceil_ave_prob - m)
             epsilon_plus = 1.0 - alpha - epsilon
-            density[int(floor_avg_prob)] += epsilon
-            density[int(ceil_avg_prob)] += epsilon_plus
+            density[int(floor_ave_prob)] += epsilon
+            density[int(ceil_ave_prob)] += epsilon_plus
         return density
 
-    def _loss_points(
-        self,
-        probs: Sequence[float],
-        notionals: Sequence[float],
-    ) -> list[float]:
-        """Attainable per-bucket loss values.
-
-        # C++ parity: binomiallossmodel.hpp:272-289 lossPoints +
-        # binomiallossmodel.hpp:247-269 averageLoss. ``averageLoss``
-        # returns the (averaged-per-name) LGD scaled by total notional
-        # — it does NOT multiply by the conditional default probability,
-        # because the binomial-density integration over M already
-        # captures the conditional-default mass.
-
-        Returns ``i * avg_loss_frct * total_notional`` for i = 0..N where
-        ``avg_loss_frct = E[ sum_i (1 - RR_i) N_i / (N * total_notional) ]``
-        (factoring out the per-name LGD-weighted notional, integrated
-        over the M factor — but for constant LGD this is deterministic).
-        """
-        rrs = self._latent_model.recoveries()
-        total_notional = sum(notionals)
-        n = len(probs)
-        if total_notional == 0:
-            return [0.0] * (n + 1)
-        # # C++ parity: averageLoss returns sum_i lgd_i * notional_i / (N * total_not).
-        # Constant LGD model: no factor dependence; integration over M is
-        # just the constant (the C++ ``integratedExpectedValue`` of a
-        # constant equals that constant since the density integrates to 1).
-        lgds_per_name = [
-            (1.0 - rrs[i]) * notionals[i] for i in range(n)
-        ]
-        avg_loss_frct = sum(lgds_per_name) / (n * total_notional)
-        return [i * avg_loss_frct * total_notional for i in range(n + 1)]
-
-    def loss_distribution(
-        self,
-        probs: Sequence[float],
-        notionals: Sequence[float],
-    ) -> dict[float, float]:
-        """Return the discrete loss distribution as a dict {loss: prob_density}.
-
-        # C++ parity: binomiallossmodel.hpp:329-343 lossDistribution.
-        """
-        loss_pts = self._loss_points(probs, notionals)
-        cop = self._latent_model.copula()
-        cop.calculate()
-        # Integrate the conditional density over M.
-        density = [0.0] * (self._latent_model.pool_size() + 1)
-        for k in range(cop.steps()):
-            mk = cop.m(k)
-            cond = self._loss_probability_density(probs, notionals, mk)
-            w_k = cop.density_dm(k)
-            for i in range(len(density)):
-                density[i] += cond[i] * w_k
-        return dict(zip(loss_pts, density, strict=True))
-
-    def expected_tranche_loss(
-        self,
-        remaining_notional: float,
-        prob: float,
-        average_rr: float,
-        attach: float,
-        detach: float,
-    ) -> float:
-        """Expected tranche loss in the homogeneous case.
-
-        For heterogeneous baskets call
-        ``expected_tranche_loss_heterogeneous`` directly.
-
-        # C++ parity: binomiallossmodel.hpp:311-325 expectedTrancheLoss.
-        """
-        _ = average_rr
-        n = self._latent_model.pool_size()
-        return self.expected_tranche_loss_heterogeneous(
-            remaining_notional=remaining_notional,
-            probs=[prob] * n,
-            notionals=[remaining_notional / n] * n,
-            attach=attach,
-            detach=detach,
-        )
-
-    def expected_tranche_loss_heterogeneous(
-        self,
-        remaining_notional: float,
-        probs: Sequence[float],
-        notionals: Sequence[float],
-        attach: float,
-        detach: float,
-    ) -> float:
-        """ETL given per-name probabilities and notionals."""
-        _ = remaining_notional
-        loss_pts = self._loss_points(probs, notionals)
-        cop = self._latent_model.copula()
-        cop.calculate()
-        # Integrate conditional tranche loss over M.
-        etl = 0.0
-        for k in range(cop.steps()):
-            mk = cop.m(k)
-            cond = self._loss_probability_density(probs, notionals, mk)
-            w_k = cop.density_dm(k)
-            cond_tranche = 0.0
-            for i in range(len(loss_pts)):
-                clipped = max(0.0, min(detach, loss_pts[i]) - attach)
-                cond_tranche += cond[i] * clipped
-            etl += cond_tranche * w_k
-        return etl
-
-    def percentile(
-        self,
-        remaining_notional: float,
-        prob: float,
-        average_rr: float,
-        attach: float,
-        detach: float,
-        perctl: float,
-    ) -> float:
-        """Percentile loss — walks the discrete CDF.
-
-        # C++ parity: binomiallossmodel.hpp:346-370 percentile.
-        """
-        _ = average_rr
-        qassert.require(
-            0.0 <= perctl <= 1.0, f"perctl {perctl} out of range [0, 1]"
-        )
-        n = self._latent_model.pool_size()
-        return self.percentile_heterogeneous(
-            remaining_notional=remaining_notional,
-            probs=[prob] * n,
-            notionals=[remaining_notional / n] * n,
-            attach=attach,
-            detach=detach,
-            perctl=perctl,
-        )
-
-    def percentile_heterogeneous(
-        self,
-        remaining_notional: float,
-        probs: Sequence[float],
-        notionals: Sequence[float],
-        attach: float,
-        detach: float,
-        perctl: float,
-    ) -> float:
-        """Percentile loss given heterogeneous basket."""
-        _ = remaining_notional
-        dist = self.loss_distribution(probs, notionals)
-        sorted_items = sorted(dist.items())
-        if not sorted_items:
-            return 0.0
-        # Build CDF and interpolate
-        cum = 0.0
-        cdf: list[tuple[float, float]] = []
-        for loss, mass in sorted_items:
-            cum += mass
-            cdf.append((loss, cum))
-        if cdf[0][1] >= perctl:
-            return cdf[0][0]
-        if perctl == 1.0:
-            return cdf[-1][0]
-        for i, (loss, cprob) in enumerate(cdf):
-            if cprob > perctl:
-                if i == 0:
-                    return loss
-                x_min, v_min = cdf[i - 1]
-                x_plus, v_plus = loss, cprob
-                portf = x_plus - (x_plus - x_min) * (v_plus - perctl) / (
-                    v_plus - v_min
-                )
-                return min(max(portf - attach, 0.0), detach - attach)
-        return cdf[-1][0]
+    def _inverted_probabilities(self, d: Date) -> list[float]:
+        probs = remaining_probabilities(self.basket(), d)
+        return [self._copula.inverse_cumulative_y(p, i) for i, p in enumerate(probs)]
 
 
-# Re-export numpy types for downstream pyright (no public API).
 __all__ = ["BinomialLossModel"]
-_ = np  # silence unused import warning while keeping numpy available for future extensions

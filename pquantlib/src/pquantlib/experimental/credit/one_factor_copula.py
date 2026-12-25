@@ -15,9 +15,8 @@ models joint defaults via a common factor ``M`` and idiosyncratic factors
     p_hat(p, m) = F_Z((F_Y^-1(p) - sqrt(rho) * m) / sqrt(1 - rho))
 
 where ``rho`` is the squared common-factor loading (``a_i^2``). This is the
-mechanism used by ``GaussianLHPLossModel`` (Vasicek 2002 LHP closed form),
-the binomial / recursive / saddlepoint loss models, and the latent-model
-hierarchy.
+mechanism used by ``GaussianLHPLossModel`` (Vasicek 2002 LHP closed form) and
+the one-factor latent models.
 
 The C++ ``OneFactorCopula`` is a ``LazyObject`` because it pre-tabulates
 the cumulative distribution of Y for the Student-copula path. The Gaussian

@@ -11,8 +11,8 @@ This module hosts three classes:
   # C++ parity: constantlosslatentmodel.hpp:117-164 (v1.43).
 * :class:`ConstantLossLatentModel` — a pre-existing one-factor convenience
   adaptation on top of
-  :class:`~pquantlib.experimental.credit.default_probability_latent_model.DefaultProbabilityLatentModel`,
-  which the W3-B loss models consume. Not a port of a C++ class.
+  :class:`~pquantlib.experimental.credit.default_probability_latent_model.DefaultProbabilityLatentModel`.
+  Not a port of a C++ class; the loss models take :class:`ConstantLossLatentmodel`.
 """
 
 from __future__ import annotations
@@ -171,9 +171,8 @@ class ConstantLossLatentModel(DefaultProbabilityLatentModel):
     .. warning::
 
        This class is **not** a port of a C++ class — note the capital ``M``,
-       which the C++ name does not have. It is the one-factor convenience
-       adaptation the W3-B loss models (Binomial / Recursive / Saddlepoint)
-       are written against, built on
+       which the C++ name does not have. It is a one-factor convenience
+       adaptation built on
        :class:`~pquantlib.experimental.credit.default_probability_latent_model.DefaultProbabilityLatentModel`.
 
        The faithful port of C++ ``ConstantLossLatentmodel<copulaPolicy>`` is

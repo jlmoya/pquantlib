@@ -9,9 +9,8 @@ This module hosts two classes:
   cross-validated against the C++ in
   ``tests/experimental/credit/test_credit_latent_models.py``.
 * :class:`DefaultProbabilityLatentModel` — a pre-existing one-factor
-  convenience adaptation that the W3-B loss models
-  (Binomial / Recursive / Saddlepoint) are written against. It is *not* a
-  port of a C++ class; see its own docstring.
+  convenience adaptation. It is *not* a port of a C++ class; see its own
+  docstring.
 
 # C++ parity: ql/experimental/credit/defaultprobabilitylatentmodel.hpp (v1.43).
 """
@@ -316,8 +315,7 @@ class DefaultProbabilityLatentModel:
        convenience adaptation, keyed on
        :class:`~pquantlib.experimental.credit.one_factor_copula.OneFactorCopula`
        and taking per-name unconditional default probabilities as explicit
-       arguments instead of reading them out of a ``Basket``. The W3-B loss
-       models (Binomial / Recursive / Saddlepoint) are written against it.
+       arguments instead of reading them out of a ``Basket``.
 
        The faithful port of C++ ``DefaultLatentModel<copulaPolicy>`` is
        :class:`DefaultLatentModel`, above. Prefer it for anything that has to

@@ -2,15 +2,10 @@
 
 # C++ parity: ql/experimental/credit/defaultlossmodel.hpp @ v1.42.1.
 
-This module hosts BOTH the W3-B abstract base (basket-agnostic, explicit-args
-interface used by the concrete loss models) AND the W3-C structural Protocol
-(basket-coupled `(d: Date) -> float` interface used by the CDO engines /
-Basket).
-
-W3-B concretes inherit from :class:`DefaultLossModelBase`. W3-C consumers
-parametrise against :class:`DefaultLossModel` (Protocol). A small adapter
-in W3-C `Basket.expected_tranche_loss` bridges the two by reading the live
-basket state and forwarding it to W3-B's explicit-args concretes.
+:class:`DefaultLossModel` is the C++ interface: a model that is given a basket
+and answers for a date. ``Basket`` and the CDO engines use it.
+:class:`DefaultLossModelBase` is an explicit-argument interface without a C++
+counterpart; only ``GaussianLHPLossModel`` still implements it.
 """
 
 from __future__ import annotations
@@ -26,15 +21,11 @@ if TYPE_CHECKING:
 
 @runtime_checkable
 class DefaultLossModel(Protocol):
-    """Structural Protocol for basket-coupled loss models (W3-C interface).
+    """Structural Protocol for basket-coupled loss models.
 
     Implementers expose ``set_basket(basket)`` + ``expected_tranche_loss(d)``.
-    Used by ``Basket.set_loss_model`` and the CDO engines.
-
-    The W3-B concrete models (`GaussianLHPLossModel`, `BinomialLossModel`,
-    etc.) inherit from :class:`DefaultLossModelBase` and expose the richer
-    basket-agnostic interface; an adapter on :class:`Basket` bridges between
-    them.
+    Used by ``Basket.set_loss_model`` and the CDO engines. The other statistics
+    are optional; ``Basket`` fails like C++ when its model lacks one.
     """
 
     def set_basket(self, basket: object) -> None:
@@ -54,14 +45,10 @@ class DefaultLossModel(Protocol):
 
 
 class DefaultLossModelBase(Observable, ABC):
-    """Abstract base for tranche-loss models.
+    """Abstract base for loss models that take the basket state as arguments.
 
-    All five W3-B concrete models inherit from this class and override
-    ``expected_tranche_loss`` + ``percentile`` (the C++ ``Basket``
-    interface contract). Some subclasses also override ``prob_over_loss``
-    and ``expected_shortfall`` (LHP and binomial); others raise via
-    the default ``NotImplementedError`` path (matching the C++
-    ``QL_FAIL`` default).
+    A subclass overrides ``expected_tranche_loss`` and what else it can
+    compute; the rest raises ``NotImplementedError``.
     """
 
     def __init__(self) -> None:
