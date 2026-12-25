@@ -109,6 +109,20 @@ class Libor(IborIndex):
             self._convention, self._end_of_month,
         )
 
+    # --- clone -----------------------------------------------------------------
+
+    def clone(self, forecast_term_structure: YieldTermStructureProtocol | None) -> Libor:
+        """# C++ parity: ``Libor::clone`` (libor.cpp:119-128)."""
+        return Libor(
+            self._family_name,
+            self._tenor,
+            self._fixing_days,
+            self._currency,
+            self._financial_center_calendar,
+            self._day_counter,
+            forecast_term_structure,
+        )
+
     # --- inspectors ------------------------------------------------------------
 
     def joint_calendar(self) -> Calendar:

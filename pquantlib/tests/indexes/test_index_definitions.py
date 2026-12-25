@@ -92,15 +92,7 @@ def _describe(index: InterestRateIndex) -> dict[str, Any]:
     return result
 
 
-@pytest.mark.parametrize("case", _CASES, ids=[c["name"] for c in _CASES])
-def test_matches_cpp(case: dict[str, Any]) -> None:
-    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2026)
-    expected = case["expected"]
-    if "error" in expected:
-        with pytest.raises(LibraryException):
-            _index(case["inputs"])
-        return
-    actual = _describe(_index(case["inputs"]))
+def _check(actual: dict[str, Any], expected: dict[str, Any]) -> None:
     assert set(actual) == set(expected)
     differences: list[str] = []
     for key, cpp in expected.items():
@@ -113,3 +105,18 @@ def test_matches_cpp(case: dict[str, Any]) -> None:
         else:
             differences.append(f"{key}: C++ {cpp}, port {actual[key]}")
     assert not differences, "\n".join(differences)
+
+
+@pytest.mark.parametrize("case", _CASES, ids=[c["name"] for c in _CASES])
+def test_matches_cpp(case: dict[str, Any]) -> None:
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2026)
+    expected = case["expected"]
+    if "error" in expected:
+        with pytest.raises(LibraryException):
+            _index(case["inputs"])
+        return
+    index = _index(case["inputs"])
+    _check(_describe(index), expected)
+    if isinstance(index, IborIndex | SwapIndex):
+        # every curve is attached to a clone, which has to give the same dates
+        _check(_describe(index.clone(None)), expected)
