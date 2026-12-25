@@ -1,4 +1,4 @@
-"""The calibrated leverage functions of the Heston SLV models against C++.
+"""The calibrated leverage functions of the two Heston SLV models against C++.
 
 Reference: migration-harness/references/java/heston-slv/heston/slv/calibration.json
 """
@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math.randomnumbers.sobol_rsg import DirectionIntegers
 from pquantlib.methods.finitedifferences.operators.fdm_square_root_fwd_op import TransformationType
 from pquantlib.methods.finitedifferences.schemes.fdm_scheme_desc import FdmSchemeDesc
 from pquantlib.methods.finitedifferences.utilities.fdm_heston_greens_fct import (
@@ -21,6 +22,11 @@ from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.equity.heston_slv_fdm_model import (
     HestonSLVFDMModel,
     HestonSLVFokkerPlanckFdmParams,
+)
+from pquantlib.models.equity.heston_slv_mc_model import HestonSLVMCModel
+from pquantlib.models.marketmodels.browniangenerators.sobol_brownian_generator import (
+    SobolBrownianGenerator,
+    SobolBrownianGeneratorFactory,
 )
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -71,6 +77,32 @@ def _heston_model() -> HestonModel:
             rho=-0.6,
         )
     )
+
+
+@pytest.mark.parametrize("name", ["mc", "mc_mixing"])
+def test_monte_carlo_calibration_matches_cpp(name: str) -> None:
+    case = _CASES[name]
+    model = HestonSLVMCModel(
+        _local_vol(),
+        _heston_model(),
+        SobolBrownianGeneratorFactory(
+            SobolBrownianGenerator.Ordering.DIAGONAL, 1234, DirectionIntegers.JoeKuoD7
+        ),
+        _END_DATE,
+        40,
+        13,
+        517,
+        [_TODAY + 50],
+        case["inputs"]["mixingFactor"],
+    )
+    leverage = model.leverage_function()
+    for t, row in zip(_TIMES, case["expected"], strict=True):
+        for strike, expected in zip(_STRIKES, row, strict=True):
+            tolerance.tight(
+                leverage.local_vol_at_time(t, strike, extrapolate=True),
+                expected,
+                reason=f"t={t}, strike={strike}",
+            )
 
 
 _FDM_PARAMS = {
