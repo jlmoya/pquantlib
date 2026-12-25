@@ -11,24 +11,14 @@ floating leg first.
 The floating leg is built from an ``IborLeg`` or, when the index is an
 :class:`~pquantlib.indexes.overnight_index.OvernightIndex`, from an
 ``OvernightLeg`` — the same ``dynamic_pointer_cast`` dispatch C++ performs.
-
-Carve-out — overnight modifiers
--------------------------------
-As in the basis swap, the ``float_compound_spread`` / ``float_lookback_days`` /
-``float_observation_shift`` / ``float_lockout_days`` /
-``float_averaging_method`` / ``telescopic_value_dates`` arguments exist so the
-C++ signature is preserved, but PQuantLib's ``OvernightIndexedCoupon``
-implements none of them; a non-default value raises ``NotImplementedError``
-rather than being silently ignored.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
-from pquantlib.cashflows.ibor_leg import ibor_leg
-from pquantlib.cashflows.overnight_leg import overnight_leg
+from pquantlib.cashflows.ibor_coupon import IborLeg
+from pquantlib.cashflows.overnight_indexed_coupon import OvernightLeg
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
@@ -221,41 +211,30 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
         # arguments.
         """
         if isinstance(self._float_index, OvernightIndex):
-            self.reject_unsupported_overnight_modifiers(
-                "float",
-                compound_spread=self._float_compound_spread,
-                lookback_days=self._float_lookback_days,
-                observation_shift=self._float_observation_shift,
-                lockout_days=self._float_lockout_days,
-                averaging_method=self._float_averaging_method,
-                telescopic_value_dates=self._telescopic_value_dates,
+            return (
+                OvernightLeg(self._float_schedule, self._float_index)
+                .with_notionals(self._float_nominal)
+                .with_spreads(self._float_spread)
+                .with_payment_adjustment(self._float_payment_bdc)
+                .with_payment_lag(self._float_payment_lag)
+                .with_lookback_days(self._float_lookback_days)
+                .compounding_spread_daily(self._float_compound_spread)
+                .with_observation_shift(self._float_observation_shift)
+                .with_payment_calendar(self._float_payment_calendar)
+                .with_lockout_days(self._float_lockout_days)
+                .with_averaging_method(self._float_averaging_method)
+                .with_telescopic_value_dates(self._telescopic_value_dates)
+                .build()
             )
-            return overnight_leg(
-                self._float_schedule,
-                self._float_index,
-                nominals=[self._float_nominal],
-                payment_adjustment=self._float_payment_bdc,
-                payment_calendar=self._float_payment_calendar,
-                payment_lag=self._float_payment_lag,
-                spreads=self._float_spread,
-            )
-        leg = ibor_leg(
-            self._float_schedule,
-            self._float_index,
-            nominals=[self._float_nominal],
-            payment_adjustment=self._float_payment_bdc,
-            payment_calendar=self._float_payment_calendar,
-            payment_lag=self._float_payment_lag,
-            spreads=self._float_spread,
+        return (
+            IborLeg(self._float_schedule, self._float_index)
+            .with_notionals(self._float_nominal)
+            .with_spreads(self._float_spread)
+            .with_payment_adjustment(self._float_payment_bdc)
+            .with_payment_lag(self._float_payment_lag)
+            .with_payment_calendar(self._float_payment_calendar)
+            .build()
         )
-        # C++'s ``IborLeg::operator Leg()`` attaches a default
-        # BlackIborCouponPricer when there are no caps/floors and the coupons
-        # are not in arrears. PQuantLib's ``ibor_leg`` builder leaves the leg
-        # pricerless and each instrument attaches the plain IborCouponPricer
-        # instead — same swaplet rate with no vol surface, and the convention
-        # VanillaSwap already follows.
-        set_coupon_pricer(leg, IborCouponPricer())
-        return leg
 
     # --- Instrument interface ----------------------------------------------
 

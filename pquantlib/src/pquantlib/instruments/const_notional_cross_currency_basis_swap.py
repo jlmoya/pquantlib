@@ -9,27 +9,13 @@ the receive-currency cashflows.
 Each leg is built from an ``IborLeg`` or, when its index is an
 :class:`~pquantlib.indexes.overnight_index.OvernightIndex`, from an
 ``OvernightLeg`` — the same ``dynamic_pointer_cast`` dispatch C++ performs.
-
-Carve-out — overnight modifiers
--------------------------------
-C++ forwards ``compoundSpreadDaily`` / ``lookbackDays`` / ``observationShift``
-/ ``lockoutDays`` / ``averagingMethod`` / ``telescopicValueDates`` to
-``OvernightLeg``. PQuantLib's ``OvernightIndexedCoupon`` implements none of
-them: it compounds the daily fixings over the plain business-day series and
-applies gearing/spread once, at the coupon level.
-
-Rather than accept those arguments and quietly price as though they were off,
-the constructor takes them (so the C++ signature is preserved) and raises
-``NotImplementedError`` as soon as one is set to a non-default value. Anything
-else would report a number that is not the number the caller asked for.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.cashflows.coupon_pricer import IborCouponPricer, set_coupon_pricer
-from pquantlib.cashflows.ibor_leg import ibor_leg
-from pquantlib.cashflows.overnight_leg import overnight_leg
+from pquantlib.cashflows.ibor_coupon import IborLeg
+from pquantlib.cashflows.overnight_indexed_coupon import OvernightLeg
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.overnight_index import OvernightIndex
@@ -177,7 +163,6 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         observation_shift: bool,
         lockout_days: int,
         averaging_method: RateAveraging,
-        side: str,
     ) -> Leg:
         """One leg — overnight when the index is an OvernightIndex, else IBOR.
 
@@ -191,39 +176,28 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         # of ``ConstNotionalCrossCurrencyBasisSwap::initialize``.
         """
         if isinstance(index, OvernightIndex):
-            self.reject_unsupported_overnight_modifiers(
-                side,
-                compound_spread=compound_spread,
-                lookback_days=lookback_days,
-                observation_shift=observation_shift,
-                lockout_days=lockout_days,
-                averaging_method=averaging_method,
-                telescopic_value_dates=self._telescopic_value_dates,
+            return (
+                OvernightLeg(schedule, index)
+                .with_notionals(nominal)
+                .with_spreads(spread)
+                .with_gearings(gearing)
+                .with_payment_lag(payment_lag)
+                .compounding_spread_daily(compound_spread)
+                .with_lookback_days(lookback_days)
+                .with_observation_shift(observation_shift)
+                .with_lockout_days(lockout_days)
+                .with_averaging_method(averaging_method)
+                .with_telescopic_value_dates(self._telescopic_value_dates)
+                .build()
             )
-            return overnight_leg(
-                schedule,
-                index,
-                nominals=[nominal],
-                payment_lag=payment_lag,
-                gearings=gearing,
-                spreads=spread,
-            )
-        leg = ibor_leg(
-            schedule,
-            index,
-            nominals=[nominal],
-            payment_lag=payment_lag,
-            gearings=gearing,
-            spreads=spread,
+        return (
+            IborLeg(schedule, index)
+            .with_notionals(nominal)
+            .with_spreads(spread)
+            .with_gearings(gearing)
+            .with_payment_lag(payment_lag)
+            .build()
         )
-        # C++'s ``IborLeg::operator Leg()`` attaches a default
-        # BlackIborCouponPricer when there are no caps/floors and the coupons
-        # are not in arrears. PQuantLib's ``ibor_leg`` builder leaves the leg
-        # pricerless and each instrument attaches the plain IborCouponPricer
-        # instead — same swaplet rate with no vol surface, and the convention
-        # VanillaSwap already follows.
-        set_coupon_pricer(leg, IborCouponPricer())
-        return leg
 
     def _initialize(self) -> None:
         """Build both legs, attach the notional exchanges, wire the observers.
@@ -242,7 +216,6 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._pay_observation_shift,
             self._pay_lockout_days,
             self._pay_averaging_method,
-            "pay",
         )
         self._legs[0] = pay_leg
         self._payer[0] = -1.0
@@ -260,7 +233,6 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._rec_observation_shift,
             self._rec_lockout_days,
             self._rec_averaging_method,
-            "rec",
         )
         self._legs[1] = rec_leg
         self._payer[1] = +1.0
