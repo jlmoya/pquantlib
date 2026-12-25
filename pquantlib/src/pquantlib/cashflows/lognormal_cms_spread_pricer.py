@@ -26,7 +26,6 @@ spread option is integrated by Gauss-Hermite quadrature.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -37,6 +36,7 @@ from pquantlib.math.constants import M_SQRT2, M_SQRTPI
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
+from pquantlib.math.ieee import divide, exp, log, sqrt
 from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
@@ -141,35 +141,23 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
         # Brigo, 13.16.2 with x = v / sqrt(2). C++ parity: lognormal...cpp:83-109.
         v = M_SQRT2 * x
         ft = self._fixing_time
-        sqrt_ft = math.sqrt(ft)
+        sqrt_ft = sqrt(ft)
         rho = self._rho
-        h = self._k - self._b * self._s2 * math.exp(
+        h = self._k - self._b * self._s2 * exp(
             (self._m2 - 0.5 * self._v2 * self._v2) * ft + self._v2 * sqrt_ft * v
         )
-        denom = self._v1 * math.sqrt(ft * (1.0 - rho * rho))
-        phi1 = self._cnd(
-            self._phi
-            * (
-                math.log(self._a * self._s1 / h)
-                + (self._m1 + (0.5 - rho * rho) * self._v1 * self._v1) * ft
-                + rho * self._v1 * sqrt_ft * v
-            )
-            / denom
-        )
-        phi2 = self._cnd(
-            self._phi
-            * (
-                math.log(self._a * self._s1 / h)
-                + (self._m1 - 0.5 * self._v1 * self._v1) * ft
-                + rho * self._v1 * sqrt_ft * v
-            )
-            / denom
-        )
+        denom = self._v1 * sqrt(ft * (1.0 - rho * rho))
+        moneyness = log(divide(self._a * self._s1, h))
+        drift1 = (self._m1 + (0.5 - rho * rho) * self._v1 * self._v1) * ft
+        drift2 = (self._m1 - 0.5 * self._v1 * self._v1) * ft
+        diffusion = rho * self._v1 * sqrt_ft * v
+        phi1 = self._cnd(divide(self._phi * (moneyness + drift1 + diffusion), denom))
+        phi2 = self._cnd(divide(self._phi * (moneyness + drift2 + diffusion), denom))
         f = (
             self._a
             * self._phi
             * self._s1
-            * math.exp(
+            * exp(
                 self._m1 * ft
                 - 0.5 * rho * rho * self._v1 * self._v1 * ft
                 + rho * self._v1 * sqrt_ft * v
@@ -177,7 +165,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
             * phi1
             - self._phi * h * phi2
         )
-        return math.exp(-x * x) * f
+        return exp(-x * x) * f
 
     # --- pricer wiring -------------------------------------------------
 
@@ -282,7 +270,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
                 self._mu1 = (
                     1.0
                     / self._fixing_time
-                    * math.log(
+                    * log(
                         (self._adjusted_rate1 + self._shift1)
                         / (self._swap_rate1 + self._shift1)
                     )
@@ -290,7 +278,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
                 self._mu2 = (
                     1.0
                     / self._fixing_time
-                    * math.log(
+                    * log(
                         (self._adjusted_rate2 + self._shift2)
                         / (self._swap_rate2 + self._shift2)
                     )
@@ -337,7 +325,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
             forward = (
                 self._gearing1 * self._adjusted_rate1 + self._gearing2 * self._adjusted_rate2
             )
-            stddev = math.sqrt(
+            stddev = sqrt(
                 self._fixing_time
                 * (
                     self._gearing1 * self._gearing1 * self._vol1 * self._vol1

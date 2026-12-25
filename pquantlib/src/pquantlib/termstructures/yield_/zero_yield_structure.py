@@ -12,10 +12,10 @@ automatically as ``exp(-r * t)``. ``InterpolatedZeroCurve``,
 
 from __future__ import annotations
 
-import math
 from abc import abstractmethod
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import exp
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
@@ -52,4 +52,4 @@ class ZeroYieldStructure(YieldTermStructure):
         if t == 0.0:
             return 1.0
         r = self._zero_yield_impl(t)
-        return math.exp(-r * t)
+        return exp(-r * t)

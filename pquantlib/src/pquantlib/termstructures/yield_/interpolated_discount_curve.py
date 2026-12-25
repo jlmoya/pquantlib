@@ -23,7 +23,6 @@ log-derivative scaled by the curve value), then extrapolates
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -31,6 +30,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.quotes.quote import Quote
@@ -102,7 +102,7 @@ class InterpolatedDiscountCurve(YieldTermStructure):
         # Flat-forward extrapolation past last knot.
         d_max = self._data[-1]
         inst_fwd_max = -self._interpolation.derivative(max_time, allow_extrapolation=True) / d_max
-        return d_max * math.exp(-inst_fwd_max * (t - max_time))
+        return d_max * exp(-inst_fwd_max * (t - max_time))
 
     # ---- inspectors --------------------------------------------------------
 

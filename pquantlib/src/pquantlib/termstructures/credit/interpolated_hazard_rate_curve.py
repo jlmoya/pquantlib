@@ -18,7 +18,6 @@ Flat-hazard-rate extrapolation past the last knot:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -26,6 +25,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.quotes.quote import Quote
@@ -105,7 +105,7 @@ class InterpolatedHazardRateCurve(HazardRateStructure):
                 self._interpolation.primitive(max_time, allow_extrapolation=True)
                 + self._data[-1] * (t - max_time)
             )
-        return math.exp(-integral)
+        return exp(-integral)
 
     # ---- inspectors --------------------------------------------------------
 

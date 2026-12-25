@@ -17,13 +17,13 @@ no lower bound both transforms are the identity.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.ieee import exp, log
 from pquantlib.termstructures.global_bootstrap import AdditionalBootstrapVariables
 
 if TYPE_CHECKING:
@@ -121,12 +121,12 @@ class SimpleQuoteVariables(AdditionalBootstrapVariables):
         # C++ compares against ``Null<Real>()``; the pquantlib port uses
         # ``None`` as the "no bound" sentinel, so the branch is an identity
         # test rather than a float comparison.
-        return x if lb is None else math.exp(x) + lb
+        return x if lb is None else exp(x) + lb
 
     def _transform_inverse(self, x: float, i: int) -> float:
         """Quote space -> optimizer space. C++ parity: cpp:45-48."""
         lb = _get(self._lower_bounds, i, None)
-        return x if lb is None else math.log(x - lb)
+        return x if lb is None else log(x - lb)
 
     # -- inspectors --------------------------------------------------------
 

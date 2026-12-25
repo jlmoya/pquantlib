@@ -17,10 +17,9 @@ directly and registers with it as an observer.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.math.ieee import sqrt
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -78,4 +77,4 @@ class LocalVolCurve(LocalVolTermStructure):
             t + _DT, underlying_level, extrapolate=True
         )
         derivative = (var2 - var1) / _DT
-        return math.sqrt(derivative)
+        return sqrt(derivative)

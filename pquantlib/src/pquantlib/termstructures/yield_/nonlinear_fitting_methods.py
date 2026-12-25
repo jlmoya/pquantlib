@@ -36,6 +36,7 @@ from pquantlib.math.array import Array
 from pquantlib.math.bernstein_polynomial import BernsteinPolynomial
 from pquantlib.math.bspline import BSpline
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.termstructures.yield_.fitted_bond_discount_curve import FittingMethod
 
@@ -107,16 +108,16 @@ class ExponentialSplinesFitting(FittingMethod):
 
         if not self._constrain_at_zero:
             for i in range(n - 1):
-                d += float(x[i]) * math.exp(-kappa * (i + 1) * t)
+                d += float(x[i]) * exp(-kappa * (i + 1) * t)
         else:
             #  notation:
             #  d(t) = coeff * exp(-kappa*1*t) + x[0]*exp(-kappa*2*t) +
             #         x[1]*exp(-kappa*3*t) + .. + x[7]*exp(-kappa*9*t)
             for i in range(n - 1):
-                d += float(x[i]) * math.exp(-kappa * (i + 2) * t)
+                d += float(x[i]) * exp(-kappa * (i + 2) * t)
                 coeff += float(x[i])
             coeff = 1.0 - coeff
-            d += coeff * math.exp(-kappa * t)
+            d += coeff * exp(-kappa * t)
 
         return d
 
@@ -166,11 +167,11 @@ class NelsonSiegelFitting(FittingMethod):
         zero_rate = (
             float(x[0])
             + (float(x[1]) + float(x[2]))
-            * (1.0 - math.exp(-kappa * t))
+            * (1.0 - exp(-kappa * t))
             / ((kappa + QL_EPSILON) * (t + QL_EPSILON))
-            - float(x[2]) * math.exp(-kappa * t)
+            - float(x[2]) * exp(-kappa * t)
         )
-        return math.exp(-zero_rate * t)
+        return exp(-zero_rate * t)
 
 
 class SvenssonFitting(FittingMethod):
@@ -213,16 +214,16 @@ class SvenssonFitting(FittingMethod):
         zero_rate = (
             float(x[0])
             + (float(x[1]) + float(x[2]))
-            * (1.0 - math.exp(-kappa * t))
+            * (1.0 - exp(-kappa * t))
             / ((kappa + QL_EPSILON) * (t + QL_EPSILON))
-            - float(x[2]) * math.exp(-kappa * t)
+            - float(x[2]) * exp(-kappa * t)
             + float(x[3])
             * (
-                (1.0 - math.exp(-kappa_1 * t)) / ((kappa_1 + QL_EPSILON) * (t + QL_EPSILON))
-                - math.exp(-kappa_1 * t)
+                (1.0 - exp(-kappa_1 * t)) / ((kappa_1 + QL_EPSILON) * (t + QL_EPSILON))
+                - exp(-kappa_1 * t)
             )
         )
-        return math.exp(-zero_rate * t)
+        return exp(-zero_rate * t)
 
 
 class CubicBSplinesFitting(FittingMethod):

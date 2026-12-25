@@ -38,9 +38,9 @@ part of the protocol and ``IterativeBootstrap`` computes it
 
 from __future__ import annotations
 
-import math
 from typing import Any, Final
 
+from pquantlib.math.ieee import exp, log
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
 
@@ -93,8 +93,8 @@ class Discount:
             # curve's own ``times()[1]``, NOT a fixed short-tenor stand-in.
             return 1.0 / (1.0 + _AVG_RATE * c.times()[1])
         # Flat-rate extrapolation — bootstraptraits.hpp:75-77.
-        r = -math.log(c.data()[i - 1]) / c.times()[i - 1]
-        return math.exp(-r * c.times()[i])
+        r = -log(c.data()[i - 1]) / c.times()[i - 1]
+        return exp(-r * c.times()[i])
 
     def min_value_after(
         self, i: int, c: Any, valid_data: bool, first_alive_helper: int
@@ -105,7 +105,7 @@ class Discount:
             return min(c.data()) / 2.0
         # bootstraptraits.hpp:91-92 — the step uses the ACTUAL time gap.
         dt = c.times()[i] - c.times()[i - 1]
-        return c.data()[i - 1] * math.exp(-_MAX_RATE * dt)
+        return c.data()[i - 1] * exp(-_MAX_RATE * dt)
 
     def max_value_after(
         self, i: int, c: Any, valid_data: bool, first_alive_helper: int
@@ -119,17 +119,17 @@ class Discount:
         """
         del valid_data, first_alive_helper
         dt = c.times()[i] - c.times()[i - 1]
-        return c.data()[i - 1] * math.exp(_MAX_RATE * dt)
+        return c.data()[i - 1] * exp(_MAX_RATE * dt)
 
     def transform_direct(self, x: float, i: int, c: Any) -> float:
         """# C++ parity: bootstraptraits.hpp:104-109 — ``exp(x)``."""
         del i, c
-        return math.exp(x)
+        return exp(x)
 
     def transform_inverse(self, x: float, i: int, c: Any) -> float:
         """# C++ parity: bootstraptraits.hpp:110-114 — ``log(x)``."""
         del i, c
-        return math.log(x)
+        return log(x)
 
     def update_guess(self, data: list[float], discount: float, i: int) -> None:
         # C++ parity: bootstraptraits.hpp:116-121.
@@ -374,11 +374,11 @@ class SimpleZeroYield:
         ``exp(x) + (-1/t_i + 1e-8)`` — maps the whole real line onto the
         admissible half-line ``(-1/t_i + 1e-8, +inf)``.
         """
-        return math.exp(x) + _simple_zero_floor(c, i)
+        return exp(x) + _simple_zero_floor(c, i)
 
     def transform_inverse(self, x: float, i: int, c: Any) -> float:
         """# C++ parity: bootstraptraits.hpp:389-393 — ``log(x - floor)``."""
-        return math.log(x - _simple_zero_floor(c, i))
+        return log(x - _simple_zero_floor(c, i))
 
     def update_guess(self, data: list[float], rate: float, i: int) -> None:
         # C++ parity: bootstraptraits.hpp:395-402.

@@ -65,6 +65,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.ieee import divide, exp, log, sqrt
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -544,9 +545,7 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         mu_u = self._drifts_over_period(expiry, lambda_s_atm, lambda_t_atm, self._correlation)
         adjustment = self._start_time * mu_u[0] + (expiry - self._start_time) * mu_u[1]
 
-        d2 = (math.log(initial_value / strike) + adjustment - 0.5 * variance) / math.sqrt(
-            variance
-        )
+        d2 = divide(log(initial_value / strike) + adjustment - 0.5 * variance, sqrt(variance))
 
         phi = CumulativeNormalDistribution()
         result = deflator * phi(d2)
@@ -588,7 +587,7 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
             )
             # C++ recomputes ``muU`` verbatim for the "next" leg from the same
             # ATM inputs, so both adjustments are bit-identical; computed once.
-            adjustment = math.exp(
+            adjustment = exp(
                 max(self._start_time, 0.0) * mu_u[0]
                 + min(expiry - self._start_time, expiry) * mu_u[1]
             )
@@ -671,18 +670,18 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
             * lambdas_over_period_u[1]
         )
 
-        forward_adjustment = math.exp(
+        forward_adjustment = exp(
             max(self._start_time, 0.0) * mu_u[0]
             + min(expiry - self._start_time, expiry) * mu_u[1]
         )
         forward_adjusted = forward * forward_adjustment
 
-        d1 = (math.log(forward_adjusted / strike) + 0.5 * variance) / math.sqrt(variance)
+        d1 = divide(log(forward_adjusted / strike) + 0.5 * variance, sqrt(variance))
 
         sqrt_of_time_to_expiry = (
             max(self._start_time, 0.0) * lambdas_over_period_u[0]
             + min(expiry - self._start_time, expiry) * lambdas_over_period_u[1]
-        ) * (1.0 / math.sqrt(variance))
+        ) * divide(1.0, sqrt(variance))
 
         psi = NormalDistribution()
         result = -forward_adjusted * psi(d1) * sqrt_of_time_to_expiry * der_lambda_der_k
@@ -710,13 +709,13 @@ class RangeAccrualPricerByBgm(RangeAccrualPricer):
         # C++ parity: rangeaccrual.cpp:505-524.
         """
         next_call = black_formula(
-            OptionType.Call, next_strike, next_forward, math.sqrt(next_variance), deflator
+            OptionType.Call, next_strike, next_forward, sqrt(next_variance), deflator
         )
         previous_call = black_formula(
             OptionType.Call,
             previous_strike,
             previous_forward,
-            math.sqrt(previous_variance),
+            sqrt(previous_variance),
             deflator,
         )
         qassert.require(

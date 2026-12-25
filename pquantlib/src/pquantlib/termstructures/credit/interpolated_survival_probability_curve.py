@@ -21,7 +21,6 @@ Flat-hazard-rate extrapolation past the last knot:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -29,6 +28,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.quotes.quote import Quote
@@ -107,7 +107,7 @@ class InterpolatedSurvivalProbabilityCurve(SurvivalProbabilityStructure):
             return self._interpolation(t, allow_extrapolation=True)
         s_max = self._data[-1]
         hazard_max = -self._interpolation.derivative(max_time, allow_extrapolation=True) / s_max
-        return s_max * math.exp(-hazard_max * (t - max_time))
+        return s_max * exp(-hazard_max * (t - max_time))
 
     def _default_density_impl(self, t: float) -> float:
         # C++ parity: interpolatedsurvivalprobabilitycurve.hpp:158-169.
@@ -117,7 +117,7 @@ class InterpolatedSurvivalProbabilityCurve(SurvivalProbabilityStructure):
             return -self._interpolation.derivative(t, allow_extrapolation=True)
         s_max = self._data[-1]
         hazard_max = -self._interpolation.derivative(max_time, allow_extrapolation=True) / s_max
-        return s_max * hazard_max * math.exp(-hazard_max * (t - max_time))
+        return s_max * hazard_max * exp(-hazard_max * (t - max_time))
 
     # ---- inspectors --------------------------------------------------------
 

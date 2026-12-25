@@ -14,9 +14,8 @@ SimpleQuote, plus optional jump support inherited from the abstract
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import exp
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.hazard_rate_structure import HazardRateStructure
@@ -109,11 +108,7 @@ class FlatHazardRate(HazardRateStructure):
 
         # C++ parity: flathazardrate.hpp:72-74 inline.
         """
-        try:
-            return math.exp(-self._hazard_rate_quote.value() * t)
-        except OverflowError:
-            # std::exp gives infinity; a solver may try such a rate.
-            return math.inf
+        return exp(-self._hazard_rate_quote.value() * t)
 
 
 __all__ = ["FlatHazardRate"]

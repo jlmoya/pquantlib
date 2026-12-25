@@ -14,10 +14,10 @@ quadrature would give other results than C++.
 
 from __future__ import annotations
 
-import math
 from functools import cache
 
 from pquantlib import qassert
+from pquantlib.math.ieee import exp
 from pquantlib.math.integrals.gaussian_quadrature import GaussChebyshevIntegration
 from pquantlib.math.integrals.integrator import RealFunction
 from pquantlib.termstructures.credit.default_probability_term_structure import (
@@ -61,7 +61,7 @@ class HazardRateStructure(DefaultProbabilityTermStructure):
 
         # C++ parity: hazardratestructure.cpp:77-82.
         """
-        return math.exp(-integrate_from_zero(self._hazard_rate_impl, t))
+        return exp(-integrate_from_zero(self._hazard_rate_impl, t))
 
     def _default_density_impl(self, t: float) -> float:
         """p(t) = h(t) * S(t).
