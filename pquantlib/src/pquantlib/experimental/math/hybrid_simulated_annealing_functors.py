@@ -14,37 +14,36 @@ These small callable families parametrise ``HybridSimulatedAnnealing``:
 * **Reannealing** ``(steps, current_point, current_value, current_temp)
   -> None`` plus ``set_problem(problem)`` — optional VFSR reannealing.
 
-Divergence (documented): the C++ Gaussian / lognormal samplers draw
-from ``std::normal_distribution`` over ``std::mt19937``; the Python port
-uses inverse-transform Gaussian draws — a uniform from the bit-identical
-``MersenneTwisterUniformRng`` mapped through
-``InverseCumulativeNormal.standard_value``. This is distributionally
-faithful but the *exact* stream differs from C++ ``std::normal_
-distribution`` (a different algorithm). HSA is stochastic with a LOOSE
-convergence contract, so the choice is immaterial to correctness.
+The random numbers are those of ``std::mt19937`` with the distributions of
+libc++, see :mod:`~pquantlib.experimental.math.std_random`. Without a seed
+each functor takes one from ``SeedGenerator``, that is from the clock.
 """
 
 from __future__ import annotations
-
-import math
 
 import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
+from pquantlib.experimental.math.std_random import (
+    StdCauchyDistribution,
+    StdMt19937,
+    StdNormalDistribution,
+    StdUniformRealDistribution,
+)
+from pquantlib.math import ieee
 from pquantlib.math.optimization.problem import Problem
-from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
+from pquantlib.math.randomnumbers.seed_generator import SeedGenerator
 
 
-def _gaussian(rng: MersenneTwisterUniformRng) -> float:
-    """Standard-normal draw via inverse transform off ``rng``."""
-    return InverseCumulativeNormal.standard_value(rng.next_real())
+def _engine(seed: int | None) -> StdMt19937:
+    return StdMt19937(SeedGenerator.instance().get() if seed is None else seed)
 
 
-def _cauchy(rng: MersenneTwisterUniformRng) -> float:
-    """Standard-Cauchy draw via inverse transform: ``tan(pi*(u - 0.5))``."""
-    return math.tan(math.pi * (rng.next_real() - 0.5))
+def _boltzmann(current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> float:
+    """``1 / (1 + exp((new - current) / T))`` for the highest temperature ``T``."""
+    temperature = max(temp.tolist())
+    return 1.0 / (1.0 + ieee.exp(ieee.divide(new_value - current_value, temperature)))
 
 
 # --------------------------------------------------------------------------
@@ -59,10 +58,11 @@ class SamplerGaussian:
     # hybridsimulatedannealingfunctors.hpp:62-79.
     """
 
-    __slots__ = ("_rng",)
+    __slots__ = ("_distribution", "_generator")
 
-    def __init__(self, seed: int = 1) -> None:
-        self._rng = MersenneTwisterUniformRng(seed)
+    def __init__(self, seed: int | None = None) -> None:
+        self._generator = _engine(seed)
+        self._distribution = StdNormalDistribution()
 
     def __call__(
         self,
@@ -73,7 +73,7 @@ class SamplerGaussian:
         qassert.require(new_point.size == current_point.size, "Incompatible input")
         qassert.require(new_point.size == temp.size, "Incompatible input")
         for i in range(current_point.size):
-            new_point[i] = current_point[i] + math.sqrt(temp[i]) * _gaussian(self._rng)
+            new_point[i] = current_point[i] + ieee.sqrt(temp[i]) * self._distribution(self._generator)
 
 
 class SamplerLogNormal:
@@ -83,10 +83,11 @@ class SamplerLogNormal:
     # hybridsimulatedannealingfunctors.hpp:42-59.
     """
 
-    __slots__ = ("_rng",)
+    __slots__ = ("_distribution", "_generator")
 
-    def __init__(self, seed: int = 1) -> None:
-        self._rng = MersenneTwisterUniformRng(seed)
+    def __init__(self, seed: int | None = None) -> None:
+        self._generator = _engine(seed)
+        self._distribution = StdNormalDistribution()
 
     def __call__(
         self,
@@ -97,7 +98,9 @@ class SamplerLogNormal:
         qassert.require(new_point.size == current_point.size, "Incompatible input")
         qassert.require(new_point.size == temp.size, "Incompatible input")
         for i in range(current_point.size):
-            new_point[i] = current_point[i] * math.exp(math.sqrt(temp[i]) * _gaussian(self._rng))
+            new_point[i] = current_point[i] * ieee.exp(
+                ieee.sqrt(temp[i]) * self._distribution(self._generator)
+            )
 
 
 class SamplerMirrorGaussian:
@@ -107,17 +110,18 @@ class SamplerMirrorGaussian:
     # hybridsimulatedannealingfunctors.hpp:138-167.
     """
 
-    __slots__ = ("_lower", "_rng", "_upper")
+    __slots__ = ("_distribution", "_generator", "_lower", "_upper")
 
     def __init__(
         self,
         lower: npt.NDArray[np.float64],
         upper: npt.NDArray[np.float64],
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         self._lower = lower.astype(np.float64, copy=True)
         self._upper = upper.astype(np.float64, copy=True)
-        self._rng = MersenneTwisterUniformRng(seed)
+        self._generator = _engine(seed)
+        self._distribution = StdNormalDistribution()
 
     def __call__(
         self,
@@ -128,7 +132,7 @@ class SamplerMirrorGaussian:
         qassert.require(new_point.size == current_point.size, "Incompatible input")
         qassert.require(new_point.size == temp.size, "Incompatible input")
         for i in range(current_point.size):
-            new_point[i] = current_point[i] + math.sqrt(temp[i]) * _gaussian(self._rng)
+            new_point[i] = current_point[i] + ieee.sqrt(temp[i]) * self._distribution(self._generator)
             while new_point[i] < self._lower[i] or new_point[i] > self._upper[i]:
                 if new_point[i] < self._lower[i]:
                     new_point[i] = self._lower[i] + self._lower[i] - new_point[i]
@@ -143,17 +147,18 @@ class SamplerRingGaussian:
     # hybridsimulatedannealingfunctors.hpp:86-115.
     """
 
-    __slots__ = ("_lower", "_rng", "_upper")
+    __slots__ = ("_distribution", "_generator", "_lower", "_upper")
 
     def __init__(
         self,
         lower: npt.NDArray[np.float64],
         upper: npt.NDArray[np.float64],
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         self._lower = lower.astype(np.float64, copy=True)
         self._upper = upper.astype(np.float64, copy=True)
-        self._rng = MersenneTwisterUniformRng(seed)
+        self._generator = _engine(seed)
+        self._distribution = StdNormalDistribution()
 
     def __call__(
         self,
@@ -164,7 +169,7 @@ class SamplerRingGaussian:
         qassert.require(new_point.size == current_point.size, "Incompatible input")
         qassert.require(new_point.size == temp.size, "Incompatible input")
         for i in range(current_point.size):
-            new_point[i] = current_point[i] + math.sqrt(temp[i]) * _gaussian(self._rng)
+            new_point[i] = current_point[i] + ieee.sqrt(temp[i]) * self._distribution(self._generator)
             while new_point[i] < self._lower[i] or new_point[i] > self._upper[i]:
                 if new_point[i] < self._lower[i]:
                     new_point[i] = self._upper[i] + new_point[i] - self._lower[i]
@@ -179,10 +184,11 @@ class SamplerCauchy:
     # hybridsimulatedannealingfunctors.hpp:174-191.
     """
 
-    __slots__ = ("_rng",)
+    __slots__ = ("_distribution", "_generator")
 
-    def __init__(self, seed: int = 1) -> None:
-        self._rng = MersenneTwisterUniformRng(seed)
+    def __init__(self, seed: int | None = None) -> None:
+        self._generator = _engine(seed)
+        self._distribution = StdCauchyDistribution()
 
     def __call__(
         self,
@@ -193,7 +199,7 @@ class SamplerCauchy:
         qassert.require(new_point.size == current_point.size, "Incompatible input")
         qassert.require(new_point.size == temp.size, "Incompatible input")
         for i in range(current_point.size):
-            new_point[i] = current_point[i] + temp[i] * _cauchy(self._rng)
+            new_point[i] = current_point[i] + temp[i] * self._distribution(self._generator)
 
 
 class SamplerVeryFastAnnealing:
@@ -203,18 +209,19 @@ class SamplerVeryFastAnnealing:
     # hybridsimulatedannealingfunctors.hpp:198-227.
     """
 
-    __slots__ = ("_lower", "_rng", "_upper")
+    __slots__ = ("_distribution", "_generator", "_lower", "_upper")
 
     def __init__(
         self,
         lower: npt.NDArray[np.float64],
         upper: npt.NDArray[np.float64],
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         qassert.require(lower.size == upper.size, "Incompatible input")
         self._lower = lower.astype(np.float64, copy=True)
         self._upper = upper.astype(np.float64, copy=True)
-        self._rng = MersenneTwisterUniformRng(seed)
+        self._generator = _engine(seed)
+        self._distribution = StdUniformRealDistribution()
 
     def __call__(
         self,
@@ -228,12 +235,11 @@ class SamplerVeryFastAnnealing:
         for i in range(current_point.size):
             new_point[i] = self._lower[i] - 1.0
             while new_point[i] < self._lower[i] or new_point[i] > self._upper[i]:
-                draw = self._rng.next_real()
+                draw = self._distribution(self._generator)
                 # sign = (0.5 < draw) - (draw < 0.5)
                 sign = float(int(draw > 0.5) - int(draw < 0.5))
-                y = sign * temp[i] * (
-                    (1.0 + 1.0 / temp[i]) ** abs(2.0 * draw - 1.0) - 1.0
-                )
+                t = float(temp[i])
+                y = sign * t * (ieee.power(1.0 + ieee.divide(1.0, t), abs(2.0 * draw - 1.0)) - 1.0)
                 new_point[i] = current_point[i] + y * (self._upper[i] - self._lower[i])
 
 
@@ -249,9 +255,7 @@ class ProbabilityAlwaysDownhill:
     # hybridsimulatedannealingfunctors.hpp:234-238.
     """
 
-    def __call__(
-        self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]
-    ) -> bool:
+    def __call__(self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> bool:
         return current_value > new_value
 
 
@@ -262,16 +266,14 @@ class ProbabilityBoltzmann:
     # hybridsimulatedannealingfunctors.hpp:245-258.
     """
 
-    __slots__ = ("_rng",)
+    __slots__ = ("_distribution", "_generator")
 
-    def __init__(self, seed: int = 1) -> None:
-        self._rng = MersenneTwisterUniformRng(seed)
+    def __init__(self, seed: int | None = None) -> None:
+        self._generator = _engine(seed)
+        self._distribution = StdUniformRealDistribution()
 
-    def __call__(
-        self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]
-    ) -> bool:
-        temperature = float(np.max(temp))
-        return (1.0 / (1.0 + math.exp((new_value - current_value) / temperature))) > self._rng.next_real()
+    def __call__(self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> bool:
+        return _boltzmann(current_value, new_value, temp) > self._distribution(self._generator)
 
 
 class ProbabilityBoltzmannDownhill:
@@ -281,18 +283,16 @@ class ProbabilityBoltzmannDownhill:
     # hybridsimulatedannealingfunctors.hpp:263-278.
     """
 
-    __slots__ = ("_rng",)
+    __slots__ = ("_distribution", "_generator")
 
-    def __init__(self, seed: int = 1) -> None:
-        self._rng = MersenneTwisterUniformRng(seed)
+    def __init__(self, seed: int | None = None) -> None:
+        self._generator = _engine(seed)
+        self._distribution = StdUniformRealDistribution()
 
-    def __call__(
-        self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]
-    ) -> bool:
+    def __call__(self, current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> bool:
         if new_value < current_value:
             return True
-        m_temperature = float(np.max(temp))
-        return (1.0 / (1.0 + math.exp((new_value - current_value) / m_temperature))) > self._rng.next_real()
+        return _boltzmann(current_value, new_value, temp) > self._distribution(self._generator)
 
 
 # --------------------------------------------------------------------------
@@ -321,7 +321,7 @@ class TemperatureBoltzmann:
         qassert.require(curr_temp.size == self._initial_temp.size, "Incompatible input")
         qassert.require(curr_temp.size == new_temp.size, "Incompatible input")
         for i in range(self._initial_temp.size):
-            new_temp[i] = self._initial_temp[i] / math.log(steps[i])
+            new_temp[i] = ieee.divide(self._initial_temp[i], ieee.log(steps[i]))
 
 
 class TemperatureCauchy:
@@ -345,7 +345,7 @@ class TemperatureCauchy:
         qassert.require(curr_temp.size == self._initial_temp.size, "Incompatible input")
         qassert.require(curr_temp.size == new_temp.size, "Incompatible input")
         for i in range(self._initial_temp.size):
-            new_temp[i] = self._initial_temp[i] / steps[i]
+            new_temp[i] = ieee.divide(self._initial_temp[i], steps[i])
 
 
 class TemperatureCauchy1D:
@@ -370,7 +370,7 @@ class TemperatureCauchy1D:
         qassert.require(curr_temp.size == self._initial_temp.size, "Incompatible input")
         qassert.require(curr_temp.size == new_temp.size, "Incompatible input")
         for i in range(self._initial_temp.size):
-            new_temp[i] = self._initial_temp[i] / steps[i] ** self._inverse_n
+            new_temp[i] = ieee.divide(self._initial_temp[i], ieee.power(steps[i], self._inverse_n))
 
 
 class TemperatureExponential:
@@ -395,7 +395,7 @@ class TemperatureExponential:
         qassert.require(curr_temp.size == self._initial_temp.size, "Incompatible input")
         qassert.require(curr_temp.size == new_temp.size, "Incompatible input")
         for i in range(self._initial_temp.size):
-            new_temp[i] = self._initial_temp[i] * self._power ** steps[i]
+            new_temp[i] = self._initial_temp[i] * ieee.power(self._power, steps[i])
 
 
 class TemperatureVeryFastAnnealing:
@@ -407,16 +407,14 @@ class TemperatureVeryFastAnnealing:
 
     __slots__ = ("_exponent", "_final_temp", "_initial_temp", "_inverse_n")
 
-    def __init__(
-        self, initial_temp: float, final_temp: float, max_steps: float, dimension: int
-    ) -> None:
+    def __init__(self, initial_temp: float, final_temp: float, max_steps: float, dimension: int) -> None:
         self._inverse_n = 1.0 / dimension
         self._initial_temp = np.full(dimension, initial_temp, dtype=np.float64)
         self._final_temp = np.full(dimension, final_temp, dtype=np.float64)
         self._exponent = np.zeros(dimension, dtype=np.float64)
-        coeff = max_steps ** (-self._inverse_n)
+        coeff = ieee.power(max_steps, -self._inverse_n)
         for i in range(self._initial_temp.size):
-            self._exponent[i] = -math.log(self._final_temp[i] / self._initial_temp[i]) * coeff
+            self._exponent[i] = -ieee.log(ieee.divide(self._final_temp[i], self._initial_temp[i])) * coeff
 
     def __call__(
         self,
@@ -427,8 +425,8 @@ class TemperatureVeryFastAnnealing:
         qassert.require(curr_temp.size == self._initial_temp.size, "Incompatible input")
         qassert.require(curr_temp.size == new_temp.size, "Incompatible input")
         for i in range(self._initial_temp.size):
-            new_temp[i] = self._initial_temp[i] * math.exp(
-                -self._exponent[i] * steps[i] ** self._inverse_n
+            new_temp[i] = self._initial_temp[i] * ieee.exp(
+                -self._exponent[i] * ieee.power(steps[i], self._inverse_n)
             )
 
 
@@ -531,9 +529,9 @@ class ReannealingFiniteDifferences:
             finite_diffs[i] = max(finite_diffs[i], self._min_size)
             finite_diff_max = max(finite_diff_max, finite_diffs[i])
         for i in range(self._n):
-            t_ratio = self._initial_temp[i] / curr_temp[i]
-            s_ratio = finite_diff_max / finite_diffs[i]
+            t_ratio = ieee.divide(self._initial_temp[i], curr_temp[i])
+            s_ratio = ieee.divide(finite_diff_max, finite_diffs[i])
             if s_ratio * t_ratio < self._function_tol:
-                steps[i] = abs(math.log(self._function_tol)) ** self._n
+                steps[i] = ieee.power(abs(ieee.log(self._function_tol)), self._n)
             else:
-                steps[i] = abs(math.log(s_ratio * t_ratio)) ** self._n
+                steps[i] = ieee.power(abs(ieee.log(s_ratio * t_ratio)), self._n)

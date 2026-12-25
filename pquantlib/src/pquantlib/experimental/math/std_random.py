@@ -42,7 +42,6 @@ from __future__ import annotations
 
 import math
 
-from pquantlib import qassert
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 
 _UINT32_MAX: int = 0xFFFFFFFF
@@ -79,12 +78,9 @@ class StdMt19937:
     __slots__ = ("_mt",)
 
     def __init__(self, seed: int) -> None:
-        # C++ std::mt19937(0) is a perfectly ordinary seed, but PQuantLib's MT
-        # maps seed 0 onto the clock-seeded SeedGenerator (mirroring
-        # QuantLib's own convention), which would silently produce a different
-        # stream. Refuse it rather than diverge quietly.
-        qassert.require(seed != 0, "StdMt19937 requires a nonzero explicit seed")
-        self._mt = MersenneTwisterUniformRng(seed)
+        # The engine keeps 32 bits of the seed, and 0 is a seed like any other. QuantLib's generator takes 0 as "none
+        # given", but 2^32, which has the same 32 bits, as it is.
+        self._mt = MersenneTwisterUniformRng((seed & _UINT32_MAX) or _ENGINE_R)
 
     def __call__(self) -> int:
         """One raw engine output in ``[0, 2**32 - 1]``."""
@@ -267,6 +263,24 @@ class _IndependentBitsEngine:
             total = (total << (self._w0 + 1)) if self._w0 < _SIZE_T_DIGITS - 1 else 0
             total += u & self._mask1
         return total & _UINT64_MAX
+
+
+class StdCauchyDistribution:
+    """``std::cauchy_distribution<double>(a, b)``.
+
+    libc++ returns ``a + b * tan(pi * u)`` for a ``u`` of ``uniform_real_distribution<double>(0, 1)``.
+    """
+
+    __slots__ = ("_a", "_b", "_uni")
+
+    def __init__(self, a: float = 0.0, b: float = 1.0) -> None:
+        self._a = a
+        self._b = b
+        self._uni = StdUniformRealDistribution(0.0, 1.0)
+
+    def __call__(self, engine: StdMt19937) -> float:
+        """Draw one variate (consumes two engine outputs)."""
+        return self._a + self._b * math.tan(math.pi * self._uni(engine))
 
 
 class StdNormalDistribution:
