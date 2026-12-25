@@ -47,6 +47,7 @@ from pquantlib.indexes.inflation.cpi import (
     lagged_yoy_rate,
 )
 from pquantlib.indexes.inflation.eu_hicp import EUHICP, YYEUHICP
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -91,6 +92,7 @@ def seeded_yoy_eu_hicp() -> Iterator[YYEUHICP]:
     Each (year, month) gets ``0.020 + 0.005 * (m - 1)`` to mirror the probe.
     Teardown clears the IndexManager to avoid cross-test pollution.
     """
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.March, 2023)
     idx = YYEUHICP(interpolated=False)
     idx.clear_fixings()
     for y in range(2021, 2023):
