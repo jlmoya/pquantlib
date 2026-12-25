@@ -64,6 +64,7 @@ from pquantlib.instruments.swaption import (
 )
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.models.shortrate.onefactor.markov_functional import Adjustments, MarkovFunctional
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -104,6 +105,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         self._integration_points: int = integration_points
         self._lower_rate_bound: float = lower_rate_bound
         self._upper_rate_bound: float = upper_rate_bound
+        observe(self, model)
 
     def calculate(self) -> None:  # noqa: PLR0915 — faithful port of C++ swaptionPriceInternal
         args = self._arguments

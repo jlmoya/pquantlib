@@ -58,6 +58,7 @@ from pquantlib.models.shortrate.gaussian1d_model import (
     Gaussian1dModel,
     payoff_interpolation,
 )
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
 if TYPE_CHECKING:
@@ -97,6 +98,7 @@ class Gaussian1dCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         self._extrapolate_payoff: bool = bool(extrapolate_payoff)
         self._flat_payoff_extrapolation: bool = bool(flat_payoff_extrapolation)
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
+        observe(self, model)
 
     def calculate(self) -> None:
         # # C++ parity: gaussian1dcapfloorengine.cpp:26-220.

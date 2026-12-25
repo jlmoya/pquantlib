@@ -1,24 +1,13 @@
 """G2++ two-factor swaption engine.
 
-# C++ parity: ql/pricingengines/swaption/g2swaptionengine.hpp (v1.42.1).
+# C++ parity: ql/pricingengines/swaption/g2swaptionengine.hpp (v1.43).
 
-A thin engine that delegates the heavy lifting to the model itself:
-the G2 class exposes a ``swaption(arguments, fixed_rate, range,
-intervals)`` method which performs the 2-D numerical integration
-over the conditional Gaussian.
-
-Divergences from C++:
-
-- The C++ engine is templated over the concrete G2 class
-  (``GenericModelEngine<G2, ...>``). PQuantLib uses structural typing
-  — any model object exposing the ``G2ModelLike`` Protocol surface
-  works. L4-D's ``G2`` will satisfy this Protocol when it lands.
-- Only Physical settlement is supported (matches C++).
+A thin engine: the numerical integration is a method of the model. Only
+physically settled swaptions are priced, and the exercise date is taken
+to be the start date of the swap.
 """
 
 from __future__ import annotations
-
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.instruments.swap import SwapType
@@ -27,92 +16,57 @@ from pquantlib.instruments.swaption import (
     SwaptionArguments,
     SwaptionResults,
 )
-from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.models.shortrate.twofactor.g2 import G2
+from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 
-if TYPE_CHECKING:
-    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
-
-@runtime_checkable
-class G2ModelLike(Protocol):
-    """Structural surface needed by G2SwaptionEngine.
-
-    L4-D's ``G2`` class will satisfy this Protocol when it lands.
-    """
-
-    @property
-    def term_structure(self) -> YieldTermStructureProtocol: ...
-
-    def swaption(
-        self,
-        arguments: SwaptionArguments,
-        fixed_rate: float,
-        range_: float,
-        intervals: int,
-    ) -> float:
-        """Closed-form (numerical-integration) G2 swaption price.
-
-        # C++ parity: ``G2::swaption`` in
-        # ql/models/shortrate/twofactormodels/g2.cpp:218.
-
-        Performs a 2-D numerical integration over the conditional
-        bivariate Gaussian on the two factors at exercise.
-        """
-        ...
-
-
-class G2SwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
+class G2SwaptionEngine(GenericModelEngine[G2, SwaptionArguments, SwaptionResults]):
     """Analytic-via-quadrature G2++ swaption engine.
 
-    # C++ parity: ``class G2SwaptionEngine`` in
-    # g2swaptionengine.hpp:39-73 (v1.42.1).
+    # C++ parity: ``class G2SwaptionEngine`` in g2swaptionengine.hpp:39-73.
+
+    ``range_`` is the number of standard deviations of the integral,
+    ``intervals`` the number of its intervals.
     """
 
-    def __init__(
-        self,
-        model: G2ModelLike,
-        range_: float,
-        intervals: int,
-    ) -> None:
-        super().__init__(SwaptionArguments(), SwaptionResults())
-        self._model: G2ModelLike = model
+    def __init__(self, model: G2 | None, range_: float, intervals: int) -> None:
+        super().__init__(SwaptionArguments(), SwaptionResults(), model)
         self._range: float = range_
         self._intervals: int = intervals
 
     def calculate(self) -> None:
-        # # C++ parity: g2swaptionengine.hpp:51-67 (v1.42.1).
         args = self._arguments
-        results = self._results
-        results.reset()
-
         qassert.require(
             args.settlement_type == SettlementType.Physical,
             "cash-settled swaptions not priced with G2 engine",
         )
-        qassert.require(args.swap is not None, "swap not set")
+        model = self._model
+        qassert.require(model is not None, "no model specified")
+        assert model is not None
         swap = args.swap
         assert swap is not None
 
-        # Re-price the swap on the model's term structure to extract
-        # the spread-adjusted fixed rate (matches C++ g2swaptionengine.hpp:60-64).
-        swap.set_pricing_engine(
-            DiscountingSwapEngine(self._model.term_structure, include_settlement_date_flows=False)
-        )
-        correction = (
-            swap.spread() * abs(swap.floating_leg_bps() / swap.fixed_leg_bps())
-            if swap.spread() != 0.0
-            else 0.0
-        )
+        # The model knows nothing of a spread on the floating leg: it moves to the fixed rate.
+        curve = model.term_structure
+        swap.set_pricing_engine(DiscountingSwapEngine(curve, include_settlement_date_flows=False))
+        correction = swap.spread() * abs(swap.floating_leg_bps() / swap.fixed_leg_bps())
         fixed_rate = swap.fixed_rate() - correction
 
-        results.value = self._model.swaption(
-            args, fixed_rate, self._range, self._intervals
+        # # C++ parity: ``G2::swaption`` (g2.cpp:218-246) takes the arguments as they are, the method of this port
+        # what it needs of them.
+        qassert.require(args.nominal is not None, "non-constant nominals are not supported yet")
+        assert args.nominal is not None
+        settlement, day_counter = curve.reference_date(), curve.day_counter()
+        self._results.value = model.swaption(
+            args.nominal,
+            args.swap_type == SwapType.Payer,
+            day_counter.year_fraction(settlement, args.floating_reset_dates[0]),
+            [day_counter.year_fraction(settlement, d) for d in args.fixed_pay_dates],
+            fixed_rate,
+            self._range,
+            self._intervals,
         )
 
 
-# Mark SwapType as used to silence unused-import nag (referenced in the
-# typed Protocol bound but not directly in this module body).
-_ = SwapType
-
-__all__ = ["G2ModelLike", "G2SwaptionEngine"]
+__all__ = ["G2SwaptionEngine"]

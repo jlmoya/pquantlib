@@ -30,6 +30,7 @@ from typing import Any
 
 from pquantlib import qassert
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngine,
     PricingEngineArguments,
@@ -85,6 +86,8 @@ class Instrument(LazyObject, ABC):
         self._error_estimate: float | None = None
         self._valuation_date: Date = Date()
         self._additional_results: dict[str, Any] = {}
+        # A new evaluation date asks for a new calculation (instrument.cpp:32).
+        ObservableSettings().register_with(self)
 
     # --- engine plumbing ---------------------------------------------------
 

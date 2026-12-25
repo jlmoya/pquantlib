@@ -40,6 +40,8 @@ from pquantlib.instruments.swaption import (
     SwaptionResults,
 )
 from pquantlib.interest_rate import InterestRate
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
@@ -256,6 +258,8 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
                 volatility_type=spec.type,
                 shift=displacement,
             )
+        observe(self, discount_curve)
+        observe(self, self._vol)
 
     # --- inspectors ---------------------------------------------------
 
@@ -306,11 +310,14 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
 
         # Re-price the underlying on the ENGINE's discount curve — the
         # index's forwarding curve may well be a different one.
-        # # C++ parity: blackswaptionengine.hpp:246-249. PQuantLib has no
-        # observer-pause primitive (C++ brackets this with
-        # ObservableSettings::disable/enableUpdates purely to avoid
-        # notifying the swaption); the swap simply recalculates.
-        swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve))
+        # # C++ parity: blackswaptionengine.hpp:246-249. The swaption, which
+        # observes the swap, must not hear of the new engine.
+        settings = ObservableSettings()
+        settings.disable_updates()
+        try:
+            swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve, False))
+        finally:
+            settings.enable_updates()
         valuation_date = swap.valuation_date()
         results.valuation_date = valuation_date
         atm_forward = swap.fair_rate()

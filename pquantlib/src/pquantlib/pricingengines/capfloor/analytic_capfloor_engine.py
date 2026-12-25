@@ -30,6 +30,7 @@ from pquantlib.instruments.cap_floor import (
     CapFloorType,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import (
@@ -74,40 +75,36 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
 
     def __init__(
         self,
-        model: AffineModelLike,
+        model: AffineModelLike | None,
         term_structure: YieldTermStructureProtocol | None = None,
         day_counter: DayCounter | None = None,
     ) -> None:
         super().__init__(CapFloorArguments(), CapFloorResults())
-        self._model: AffineModelLike = model
+        self._model: AffineModelLike | None = model
         self._term_structure: YieldTermStructureProtocol | None = term_structure
         self._day_counter: DayCounter | None = day_counter
+        observe(self, model)
+        observe(self, term_structure)
 
     def calculate(self) -> None:
         # # C++ parity: analyticcapfloorengine.cpp:34-118 (v1.42.1).
+        model = self._model
+        qassert.require(model is not None, "null model")
+        assert model is not None
         args = self._arguments
         results = self._results
         results.reset()
 
-        # Resolve reference date / day-counter (same priority as
-        # JamshidianSwaptionEngine — model TS takes precedence).
-        ref_date = None
-        dc: DayCounter | None = None
-        if isinstance(self._model, TermStructureConsistentModelLike):
-            ts = self._model.term_structure
-            ref_date = ts.reference_date()
-            dc = ts.day_counter()
-        if ref_date is None:
-            qassert.require(
-                self._term_structure is not None,
-                "no term_structure available; pass one explicitly or use a TermStructureConsistentModel",
-            )
-            assert self._term_structure is not None
-            ref_date = self._term_structure.reference_date()
-            dc = self._term_structure.day_counter()
-        if self._day_counter is not None:
-            dc = self._day_counter
-        assert dc is not None
+        # The curve of the model goes before the one given here.
+        ts = (
+            model.term_structure
+            if isinstance(model, TermStructureConsistentModelLike)
+            else self._term_structure
+        )
+        qassert.require(ts is not None, "empty Handle cannot be dereferenced")
+        assert ts is not None
+        ref_date = ts.reference_date()
+        dc = ts.day_counter() if self._day_counter is None else self._day_counter
 
         value = 0.0
         cap_type = args.type
@@ -134,7 +131,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
             if fixing_time <= 0.0:
                 # Past fixing — intrinsic payout, discounted.
                 if cap_type in (CapFloorType.Cap, CapFloorType.Collar):
-                    discount = self._model.discount(payment_time)
+                    discount = model.discount(payment_time)
                     strike = args.cap_rates[i]
                     value += (
                         discount
@@ -144,7 +141,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         * max(fixing - strike, 0.0)  # NaN without a rate, where 0 would look like a price
                     )
                 if cap_type in (CapFloorType.Floor, CapFloorType.Collar):
-                    discount = self._model.discount(payment_time)
+                    discount = model.discount(payment_time)
                     strike = args.floor_rates[i]
                     mult = 1.0 if cap_type == CapFloorType.Floor else -1.0
                     value += (
@@ -164,7 +161,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         args.nominals[i]
                         * args.gearings[i]
                         * temp
-                        * self._model.discount_bond_option(
+                        * model.discount_bond_option(
                             OptionType.Put,
                             1.0 / temp,
                             maturity,
@@ -179,7 +176,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
                         * args.gearings[i]
                         * temp
                         * mult
-                        * self._model.discount_bond_option(
+                        * model.discount_bond_option(
                             OptionType.Call,
                             1.0 / temp,
                             maturity,

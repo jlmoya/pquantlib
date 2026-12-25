@@ -15,13 +15,7 @@ The C++ design:
   where ``forward_value() = (underlying_spot_value - underlying_income)
                          / discount_curve.discount(maturityDate)``.
 
-PQuantLib divergences:
-
-* ``Settings.evaluationDate()`` is not available as a global; we plumb
-  an ``evaluation_date`` through ``settlement_date()`` instead.
-* The C++ ``Forward::isExpired()`` checks ``settlement_date()`` against
-  the maturity date; the Python port does the same once an evaluation
-  date is supplied.
+``settlement_date()`` also takes a date to use instead of the evaluation date.
 """
 
 from __future__ import annotations
@@ -33,6 +27,8 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.event import SimpleEvent
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.interest_rate import InterestRate
+from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import Payoff
 from pquantlib.position import PositionType
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -108,6 +104,7 @@ class Forward(Instrument):
             maturity_date, business_day_convention
         )
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
+        observe(self, discount_curve)
         # Filled by subclass perform_calculations before base call.
         self._underlying_income: float = 0.0
         self._underlying_spot_value: float = 0.0
@@ -133,27 +130,12 @@ class Forward(Instrument):
         return self._maturity_date
 
     def settlement_date(self, evaluation_date: Date | None = None) -> Date:
-        """Settlement date.
+        """The evaluation date plus the settlement days, not before the value date.
 
-        # C++ parity: ``Forward::settlementDate`` advances evaluation
-        # date by ``settlementDays`` and takes the max with ``valueDate``.
-
-        Python divergence: C++ pulls evaluation date from
-        ``Settings::instance()``; we accept it as an argument because
-        there is no Settings singleton yet.  When omitted, defaults to
-        the discount-curve reference date (mirrors how callers used
-        Settings::evaluationDate before the registration step).
+        # C++ parity: ``Forward::settlementDate``.
         """
-        if evaluation_date is None:
-            qassert.require(
-                self._discount_curve is not None,
-                "evaluation_date must be supplied if no discount curve set",
-            )
-            assert self._discount_curve is not None
-            evaluation_date = self._discount_curve.reference_date()
-        d = self._calendar.advance(
-            evaluation_date, self._settlement_days, TimeUnit.Days
-        )
+        today = evaluation_date or ObservableSettings().evaluation_date_or_today()
+        d = self._calendar.advance(today, self._settlement_days, TimeUnit.Days)
         return max(d, self._value_date)
 
     def is_expired(self) -> bool:
@@ -225,7 +207,7 @@ class Forward(Instrument):
             self._discount_curve is not None, "null term structure set to Forward"
         )
         assert self._discount_curve is not None
-        # C++ dynamic_pointer_cast<ForwardTypePayoff>(payoff_)
+        # C++ goes on with a null pointer when the payoff has another type.
         qassert.require(
             isinstance(self._payoff, ForwardTypePayoff),
             "Forward expects a ForwardTypePayoff",

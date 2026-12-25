@@ -32,6 +32,7 @@ from pquantlib.pricingengines.pricing_engine import (
 from pquantlib.termstructures.protocols import IborIndexProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
+from pquantlib.time.date import Date
 from pquantlib.time.schedule import Schedule
 
 
@@ -47,15 +48,15 @@ class FixedVsFloatingSwapArguments(SwapArguments):
         self.nominal: float | None = None
         # Fixed leg fields (denormalised from the leg cashflows).
         self.fixed_nominals: list[float] = []
-        self.fixed_reset_dates: list[object] = []
-        self.fixed_pay_dates: list[object] = []
+        self.fixed_reset_dates: list[Date] = []
+        self.fixed_pay_dates: list[Date] = []
         self.fixed_coupons: list[float] = []
         # Floating leg fields (subclass-filled).
         self.floating_nominals: list[float] = []
         self.floating_accrual_times: list[float] = []
-        self.floating_reset_dates: list[object] = []
-        self.floating_fixing_dates: list[object] = []
-        self.floating_pay_dates: list[object] = []
+        self.floating_reset_dates: list[Date] = []
+        self.floating_fixing_dates: list[Date] = []
+        self.floating_pay_dates: list[Date] = []
         self.floating_spreads: list[float] = []
         self.floating_coupons: list[float | None] = []
 
@@ -202,22 +203,21 @@ class FixedVsFloatingSwap(Swap):
             self._fixed_nominals[0] if self._constant_nominals else None
         )
 
-        n_fixed = len(self._legs[0])
-        args.fixed_pay_dates = [None] * n_fixed
-        args.fixed_reset_dates = [None] * n_fixed
-        args.fixed_nominals = [0.0] * n_fixed
-        args.fixed_coupons = [0.0] * n_fixed
+        args.fixed_pay_dates = []
+        args.fixed_reset_dates = []
+        args.fixed_nominals = []
+        args.fixed_coupons = []
 
-        for i, cf in enumerate(self._legs[0]):
+        for cf in self._legs[0]:
             qassert.require(
                 isinstance(cf, FixedRateCoupon),
                 "fixed leg expected to contain FixedRateCoupons",
             )
             assert isinstance(cf, FixedRateCoupon)
-            args.fixed_pay_dates[i] = cf.date()
-            args.fixed_reset_dates[i] = cf.accrual_start_date()
-            args.fixed_coupons[i] = cf.amount()
-            args.fixed_nominals[i] = cf.nominal()
+            args.fixed_pay_dates.append(cf.date())
+            args.fixed_reset_dates.append(cf.accrual_start_date())
+            args.fixed_coupons.append(cf.amount())
+            args.fixed_nominals.append(cf.nominal())
         self._setup_floating_arguments(args)
 
     def setup_expired(self) -> None:

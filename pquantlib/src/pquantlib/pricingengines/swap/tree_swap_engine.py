@@ -103,11 +103,7 @@ class TreeVanillaSwapEngine(
             reference_date = ts.reference_date()
             day_counter = ts.day_counter()
         else:
-            qassert.require(
-                self._term_structure is not None,
-                "no term structure available; the model is not term-structure "
-                "consistent, so one must be passed to the engine",
-            )
+            qassert.require(self._term_structure is not None, "empty Handle cannot be dereferenced")
             assert self._term_structure is not None
             reference_date = self._term_structure.reference_date()
             day_counter = self._term_structure.day_counter()

@@ -51,6 +51,7 @@ from pquantlib.models.shortrate.gaussian1d_model import (
     Gaussian1dModel,
     payoff_interpolation,
 )
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swaption.basket_generating_engine import (
     BasketGeneratingEngine,
@@ -89,8 +90,8 @@ class Gaussian1dNonstandardSwaptionEngine(
         stddevs: float = 7.0,
         extrapolate_payoff: bool = True,
         flat_payoff_extrapolation: bool = False,
-        discount_curve: YieldTermStructureProtocol | None = None,
         oas: Quote | None = None,
+        discount_curve: YieldTermStructureProtocol | None = None,
     ) -> None:
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, NonstandardSwaptionArguments(), NonstandardSwaptionResults()
@@ -102,6 +103,9 @@ class Gaussian1dNonstandardSwaptionEngine(
         self._extrapolate_payoff: bool = bool(extrapolate_payoff)
         self._flat_payoff_extrapolation: bool = bool(flat_payoff_extrapolation)
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
+        observe(self, model)
+        observe(self, oas)
+        observe(self, discount_curve)
 
     def calculate(self) -> None:  # noqa: PLR0915
         # # C++ parity: gaussian1dnonstandardswaptionengine.cpp:134-496.

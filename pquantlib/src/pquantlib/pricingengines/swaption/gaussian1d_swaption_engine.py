@@ -46,6 +46,7 @@ from pquantlib.models.shortrate.gaussian1d_model import (
     Gaussian1dModel,
     payoff_interpolation,
 )
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
@@ -96,6 +97,8 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         self._flat_payoff_extrapolation: bool = bool(flat_payoff_extrapolation)
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._probabilities: Probabilities = probabilities
+        observe(self, model)
+        observe(self, discount_curve)
 
     # --- helpers ------------------------------------------------------
 

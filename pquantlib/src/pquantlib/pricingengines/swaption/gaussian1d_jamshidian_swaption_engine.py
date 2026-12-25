@@ -27,6 +27,7 @@ from pquantlib.instruments.swaption import (
     SwaptionResults,
 )
 from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
@@ -92,6 +93,7 @@ class Gaussian1dJamshidianSwaptionEngine(
     def __init__(self, model: Gaussian1dModel) -> None:
         super().__init__(SwaptionArguments(), SwaptionResults())
         self._model: Gaussian1dModel = model
+        observe(self, model)
 
     def calculate(self) -> None:
         # # C++ parity: gaussian1djamshidianswaptionengine.cpp:60-125.

@@ -1,0 +1,402 @@
+{
+ "cases": [
+  {
+   "expected": 5.044531586339365,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 5.044533937978599,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 6.688053409910639,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 6.6880560233559345,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.9212956919897057,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.9212971606462559,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.740593865580428,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.7405955880344477,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.015056601027490176,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.015057086001435706,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.055234940333342274,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.05523566092223117,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": 1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.12114939071299034,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.12115038895242082,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.03572635263202404,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 0.035727067062170166,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.02,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.9990136823415916,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.9990156914079606,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.0893669942800785,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 1.0893687115285657,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.034,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 7.9511748039259595,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 7.951177993663583,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.0,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 6.26240828157958,
+   "inputs": {
+    "cash": false,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": "cash-settled swaptions not priced with G2 engine",
+   "inputs": {
+    "cash": true,
+    "intervals": 16,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  },
+  {
+   "expected": 6.26241116131679,
+   "inputs": {
+    "cash": false,
+    "intervals": 33,
+    "spread": 0.004,
+    "strike": 0.05,
+    "type": -1
+   },
+   "name": "swaption"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/swaption/g2_swaption_engine"
+}

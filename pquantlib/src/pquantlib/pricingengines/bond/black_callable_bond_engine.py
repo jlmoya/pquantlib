@@ -32,6 +32,7 @@ from pquantlib.instruments.callable_bond import (
     CallableBondResults,
 )
 from pquantlib.interest_rate import InterestRate
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -81,6 +82,8 @@ class BlackCallableFixedRateBondEngine(
             vol = fwd_yield_vol
         self._volatility: CallableBondVolatilityStructure = vol
         self._discount_curve: YieldTermStructureProtocol = discount_curve
+        observe(self, vol)
+        observe(self, discount_curve)
 
     # ------------------------------------------------------------------
 

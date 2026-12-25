@@ -29,6 +29,7 @@ from pquantlib.methods.lattices.discretized_callable_fixed_rate_bond import (
     DiscretizedCallableFixedRateBond,
 )
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import (
     TermStructureConsistentModelLike,
@@ -63,14 +64,16 @@ class TreeCallableFixedRateBondEngine(
 
     def __init__(
         self,
-        model: TreeBuildingModelLike,
+        model: TreeBuildingModelLike | None,
         time_steps: int,
         term_structure: YieldTermStructure | None = None,
     ) -> None:
         super().__init__(CallableBondArguments(), CallableBondResults())
-        self._model: TreeBuildingModelLike = model
+        self._model: TreeBuildingModelLike | None = model
         self._time_steps: int = int(time_steps)
         self._term_structure: YieldTermStructure | None = term_structure
+        observe(self, model)
+        observe(self, term_structure)
         # Pre-built lattice (C++ ``lattice_``) — unused in this port; the
         # tree is always built from the time grid.
         self._lattice = None
@@ -83,6 +86,9 @@ class TreeCallableFixedRateBondEngine(
         # C++ parity: treecallablebondengine.cpp:50-87.
         results = self._results
         results.reset()
+        model = self._model
+        qassert.require(model is not None, "no model specified")
+        assert model is not None
 
         # Resolve the discount curve — the model takes precedence. The
         # model's term structure is concretely a YieldTermStructure (the
@@ -90,11 +96,11 @@ class TreeCallableFixedRateBondEngine(
         # zero_rate accessor for the spread-adjusted discount in the
         # discretized bond, so we narrow via cast.
         discount_curve: YieldTermStructure | None = None
-        if isinstance(self._model, TermStructureConsistentModelLike):
-            discount_curve = cast("YieldTermStructure", self._model.term_structure)
+        if isinstance(model, TermStructureConsistentModelLike):
+            discount_curve = cast("YieldTermStructure", model.term_structure)
         if discount_curve is None:
             discount_curve = self._term_structure
-        qassert.require(discount_curve is not None, "no term structure available")
+        qassert.require(discount_curve is not None, "empty Handle cannot be dereferenced")
         assert discount_curve is not None
 
         args = self._arguments
@@ -102,7 +108,7 @@ class TreeCallableFixedRateBondEngine(
 
         times = callable_bond.mandatory_times()
         time_grid = TimeGrid.with_mandatory_and_steps(times, self._time_steps)
-        lattice = self._model.tree(time_grid)
+        lattice = model.tree(time_grid)
 
         if spread != 0.0:
             qassert.require(

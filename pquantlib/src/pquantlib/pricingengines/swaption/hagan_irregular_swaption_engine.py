@@ -44,6 +44,7 @@ from pquantlib.instruments.irregular_swaption import (
 from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap
 from pquantlib.instruments.swaption import Swaption, SwaptionResults
 from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.pricingengines.swaption.black_swaption_engine import (
@@ -261,6 +262,8 @@ class HaganIrregularSwaptionEngine(
         super().__init__(IrregularSwaptionArguments(), SwaptionResults())
         self._term_structure: YieldTermStructureProtocol = term_structure
         self._volatility_structure: SwaptionVolatilityStructure = volatility_structure
+        observe(self, term_structure)
+        observe(self, volatility_structure)
 
     def calculate(self) -> None:
         """# C++ parity: haganirregular...cpp:231-326."""
