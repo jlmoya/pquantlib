@@ -28,7 +28,7 @@ term structures invalidate their cached reference dates.
 
 from __future__ import annotations
 
-from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.observer import Observable, Updates
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.date import Date
 
@@ -69,6 +69,23 @@ class ObservableSettings(Singleton, Observable):
         Observable.__init__(self)
         self._evaluation_date: Date | None = None
         self._observable_settings_initialized: bool = True
+
+    # --- notifications: C++ class ObservableSettings (ql/patterns/observable.hpp) ---
+
+    def disable_updates(self, deferred: bool = False) -> None:
+        """Send no notifications; with ``deferred``, send each observer one when they are enabled again."""
+        Updates.disable(deferred)
+
+    def enable_updates(self) -> None:
+        Updates.enable()
+
+    @property
+    def updates_enabled(self) -> bool:
+        return Updates.enabled
+
+    @property
+    def updates_deferred(self) -> bool:
+        return Updates.deferred
 
     # --- evaluation_date property -----------------------------------------
 

@@ -13,10 +13,12 @@ gets back the state it started with, and everything is cleared when the module e
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import suppress
 
 import pytest
 
 from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.time_series import TimeSeries
@@ -27,7 +29,8 @@ def _reset_settings() -> None:
     settings.include_reference_date_events = False
     settings.include_todays_cash_flows = None
     settings.enforces_todays_historic_fixings = False
-    settings.reset_evaluation_date()
+    with suppress(LibraryException):
+        settings.reset_evaluation_date()
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -56,4 +59,7 @@ def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings.include_reference_date_events = reference_date_events
     settings.include_todays_cash_flows = todays_cash_flows
     settings.enforces_todays_historic_fixings = todays_historic_fixings
-    settings.evaluation_date = evaluation_date
+    settings.enable_updates()
+    # Objects of the test that are still alive may refuse the old date, such as a smile that expires before it.
+    with suppress(LibraryException):
+        settings.evaluation_date = evaluation_date
