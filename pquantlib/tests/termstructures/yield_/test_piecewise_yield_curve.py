@@ -71,7 +71,7 @@ def test_piecewise_yield_curve_requires_at_least_one_helper(
     deposit_helpers: tuple[Date, list[DepositRateHelper]],
 ) -> None:
     d, _ = deposit_helpers
-    with pytest.raises(LibraryException, match="at least one instrument"):
+    with pytest.raises(LibraryException, match="no bootstrap helpers given"):
         PiecewiseYieldCurve(Discount, d, [], Actual360())
 
 

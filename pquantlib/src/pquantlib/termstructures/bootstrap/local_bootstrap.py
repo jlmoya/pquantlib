@@ -1,72 +1,34 @@
 """LocalBootstrap — localised piecewise-term-structure bootstrapper.
 
-# C++ parity: ql/termstructures/localbootstrap.hpp (v1.42.1) — the
-# ``LocalBootstrap<Curve>`` template. Alternative to
-# :class:`IterativeBootstrap` (L8-A) for curves built on a *global*
-# interpolator (such as the convex-monotone spline). Instead of solving
-# each pillar with a Brent search against a single helper's quote error,
-# LocalBootstrap solves a small window of contiguous pillars
-# *jointly* via Levenberg-Marquardt against the corresponding window of
-# helpers — producing a tighter local IR risk profile when paired with
-# a global interpolator.
+# C++ parity: ql/termstructures/localbootstrap.hpp (v1.43).
 
-The C++ algorithm:
+An alternative to :class:`IterativeBootstrap` for a *global* interpolation such
+as the convex-monotone spline. Instead of one node after the other it fits a
+window of ``localisation`` nodes to as many helpers with the Levenberg-Marquardt
+method, and moves the window from the first helper to the last. The nodes the
+window has left behind keep their piece of the interpolation, so a change of a
+quote only moves the curve around its own maturity.
 
-1. Sort helpers by pillar date; uniqueness + valid-quote checks.
-2. Wire each helper to the curve.
-3. Initialize the data grid (``data[0] = traits.initial_value(curve)``;
-   ``data[i+1] = data[i]`` as the first guess).
-4. Sweep ``iInst`` from ``localisation - 1`` up to ``n - 1``. At each
-   step,
-     a. Extend the interpolation to cover the first ``iInst + 2``
-        points (via the global interpolator's ``localInterpolate``
-        hook).
-     b. Build the start array of length ``localisation + 1 -
-        dataAdjust`` from the current ``data`` slice.
-     c. Define a SimpleCostFunction that, for an input Array ``x``,
-        installs ``x`` into the corresponding ``data`` slots, refreshes
-        the interpolation, and returns the helper-quote errors over the
-        last ``localisation`` helpers.
-     d. Minimize via :class:`LevenbergMarquardt` under a
-        :class:`PositiveConstraint` (if ``force_positive`` else
-        ``NoConstraint``).
-5. The resulting curve interpolates the bootstrapped quantities at every
-   pillar.
-
-Python-specific divergences:
-
-* C++ uses its own ``LevenbergMarquardt`` + ``Problem`` +
-  ``PositiveConstraint`` machinery. PQuantLib delegates to
-  ``scipy.optimize.least_squares`` with the ``'trf'`` method and
-  natively-enforced box bounds.
-* Forced-positivity is implemented by clamping the lower bound to 0.
-* The ``dataSizeAdjustment`` knob (C++ ``ConvexMonotone::dataSizeAdjustment = 1``)
-  is hard-coded to 1 in this port — the only ``Interpolator`` we
-  pair with LocalBootstrap is :class:`ConvexMonotoneInterpolation`
-  whose first ``y`` element is discarded.
-* C++ ``localInterpolate(prevInterpolation, finalSize)`` lets the
-  global interpolator carry over partial-fit helpers from one pass to
-  the next. The Python convex-monotone interpolator doesn't expose
-  that hook; we instead rebuild a fresh ``ConvexMonotoneInterpolation``
-  over the partial-window of pillars each iteration. The grid-end
-  values match at convergence; intermediate fits may differ from C++
-  by a transient amount.
-
-The curve must satisfy a structural surface matching
-:class:`BootstrapCurveProtocol` from L8-A; we re-use it.
-
-# C++ parity: localbootstrap.hpp:86-258.
+The curve must have a ``localInterpolate`` interpolation. C++ has one,
+:class:`~pquantlib.math.interpolations.convex_monotone_interpolation.ConvexMonotone`.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from itertools import pairwise
+from typing import Any, Protocol
 
 import numpy as np
-from scipy.optimize import least_squares  # type: ignore[import-untyped]
 
 from pquantlib import qassert
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.optimization.constraint import NoConstraint, PositiveConstraint
+from pquantlib.math.optimization.cost_function import SimpleCostFunction
+from pquantlib.math.optimization.end_criteria import EndCriteria
+from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
+from pquantlib.math.optimization.problem import Problem
 from pquantlib.termstructures.bootstrap.bootstrap_error import BootstrapError
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
     BootstrapCurveProtocol,
@@ -74,42 +36,50 @@ from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
 )
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import long_date, ordinal
 
-# C++ ``ConvexMonotone::dataSizeAdjustment`` = 1 (the only interpolator
-# we pair LocalBootstrap with). Forwards-curve users may override.
-_DATA_SIZE_ADJUSTMENT: int = 1
+# C++ ``PiecewiseYieldCurve::accuracy_``, the accuracy of a bootstrap without its own.
+_CURVE_ACCURACY: float = 1.0e-12
 
-# C++ ``EndCriteria(100, 10, 0.0, accuracy, 0.0)`` — bridge to scipy.
-_DEFAULT_MAX_NFEV: int = 100
-_DEFAULT_ACCURACY: float = 1.0e-8
+
+class LocalInterpolator(Protocol):
+    """An interpolation that can grow by one node at a time."""
+
+    @property
+    def required_points(self) -> int: ...
+
+    @property
+    def data_size_adjustment(self) -> int:
+        """How many of the first data the interpolation does not use."""
+        ...
+
+    def local_interpolate(
+        self, x_seq: Array, y_seq: Array, localisation: int, prev_interpolation: Any, final_size: int
+    ) -> Interpolation: ...
+
+
+class LocalBootstrapCurveProtocol(BootstrapCurveProtocol, Protocol):
+    """What a curve needs for :class:`LocalBootstrap`."""
+
+    def interpolator(self) -> Any:
+        """The :class:`LocalInterpolator` of the curve."""
+        ...
+
+    def install_interpolation(self, interpolation: Interpolation) -> None:
+        """Let the curve read ``interpolation`` from now on."""
+        ...
 
 
 class LocalBootstrap[TS, Traits]:
     """Localised piecewise-term-structure bootstrapper.
 
-    Construct with the curve, helpers, traits, and ``localisation`` window
-    size; call :meth:`calculate` to run the windowed Levenberg-Marquardt
-    sweep.
-
     Args:
-        curve: target term structure satisfying
-            :class:`BootstrapCurveProtocol`.
-        instruments: bootstrap helpers (one per pillar).
-        traits: trait class matching :class:`BootstrapTraitsProtocol`.
-        localisation: window size (number of helpers solved jointly per
-            sweep). Default 2 — the smallest window that uses the local
-            character of the convex-monotone spline.
-        force_positive: clamp the minimiser bound at 0 (used for forward
-            and zero-rate curves). Default True.
-        accuracy: convergence tolerance handed to ``scipy.optimize.least_squares``
-            as ``xtol`` / ``ftol`` / ``gtol``. ``None`` → use ``1e-8`` to
-            mirror the C++ default ``EndCriteria(100, 10, 0.0,
-            accuracy_, 0.0)`` with no override.
-
-    Raises:
-        :class:`BootstrapError` if a window solver fails to converge.
-
-    # C++ parity: ``LocalBootstrap<Curve>``.
+        curve: a term structure with the surface of :class:`LocalBootstrapCurveProtocol`.
+        instruments: the helpers, one for each node after the first.
+        traits: see :class:`BootstrapTraitsProtocol`.
+        localisation: the number of helpers fitted together.
+        force_positive: keep the values of the curve positive.
+        accuracy: tolerance of the optimizer; 1e-12, as in ``PiecewiseYieldCurve``, if None.
     """
 
     def __init__(
@@ -122,213 +92,124 @@ class LocalBootstrap[TS, Traits]:
         force_positive: bool = True,
         accuracy: float | None = None,
     ) -> None:
+        # C++ parity: ``setup``, localbootstrap.hpp:112-131.
+        qassert.require(localisation >= 1, f"localisation ({localisation}) must be positive")
+        n = len(instruments)
+        interpolator: LocalInterpolator = _any(curve).interpolator()
         qassert.require(
-            len(instruments) >= 2,
-            "LocalBootstrap requires at least 2 helpers",
+            hasattr(interpolator, "local_interpolate"),
+            "LocalBootstrap needs an interpolation that can grow locally, such as ConvexMonotone",
         )
+        required = interpolator.required_points
+        qassert.require(n >= required, f"not enough instruments: {n} provided, {required} required")
         qassert.require(
-            len(instruments) > localisation,
-            f"LocalBootstrap: {len(instruments)} helpers provided, "
-            f"need more than localisation={localisation}",
-        )
-        qassert.require(
-            localisation >= 1,
-            "LocalBootstrap: localisation must be >= 1",
+            n > localisation, f"not enough instruments: {n} provided, {localisation} required."
         )
         self._curve: TS = curve
+        self._interpolator: LocalInterpolator = interpolator
         self._instruments: list[BootstrapHelper[TS]] = list(instruments)
         self._traits: Traits = traits
         self._localisation: int = localisation
         self._force_positive: bool = force_positive
-        self._accuracy: float = accuracy if accuracy is not None else _DEFAULT_ACCURACY
-        self._valid_curve: bool = False
+        self._accuracy: float = accuracy if accuracy is not None else _CURVE_ACCURACY
 
-    # ----------------------------------------------------------------
-    # main entry — port of C++ ``LocalBootstrap::calculate``
-    # ----------------------------------------------------------------
+    def calculate(self) -> None:
+        """Fit the curve.
 
-    def calculate(self) -> None:  # noqa: PLR0915 — faithful port of C++ LocalBootstrap::calculate
-        """Run the windowed Levenberg-Marquardt sweep.
-
-        # C++ parity: localbootstrap.hpp:134-258. Algorithm summary:
-        # 1. Sort helpers by pillar date; check pillar uniqueness +
-        #    valid quote.
-        # 2. Wire helpers to curve.
-        # 3. Initialize data array (``data[0] = traits.initialValue()``;
-        #    ``data[i+1] = data[i]``).
-        # 4. Sweep ``iInst`` from ``localisation - 1`` to ``n - 1``; at
-        #    each step minimise the helper-error vector over the window
-        #    ``[iInst - localisation + 1, iInst]``.
+        # C++ parity: ``calculate``, localbootstrap.hpp:133-258.
         """
-        n = len(self._instruments)
-        curve: Any = self._curve
-        traits: Any = self._traits
+        curve = _any(self._curve)
+        traits = _any(self._traits)
+        instruments = self._instruments
+        n = len(instruments)
+        self._check_instruments()
+        for helper in instruments:
+            helper.set_term_structure(self._curve)
 
-        # Step 1 — sort + uniqueness.
-        self._instruments.sort(key=lambda h: h.pillar_date())
-        for i in range(1, n):
+        # C++ does not write ``maxDate_`` here: the curve ends at its last node,
+        # even if a helper reads beyond it.
+        dates: list[Date] = [traits.initial_date(curve), *(h.pillar_date() for h in instruments)]
+        times = [curve.time_from_reference(d) for d in dates]
+        curve.bootstrap_install_grid(dates, times, [traits.initial_value(curve)] * (n + 1))
+
+        solver = LevenbergMarquardt(self._accuracy, self._accuracy, self._accuracy)
+        end_criteria = EndCriteria(100, 10, 0.0, self._accuracy, 0.0)
+        constraint = PositiveConstraint() if self._force_positive else NoConstraint()
+
+        localisation = self._localisation
+        adjustment = self._interpolator.data_size_adjustment
+        xs = np.array(times, dtype=np.float64)
+        ys = np.array(curve.data_live(), dtype=np.float64)
+        interpolation: Interpolation | None = None
+        for i in range(localisation - 1, n):
+            first = i + 1 - localisation + adjustment
+            data = curve.data_live()
+            start = np.array(data[first : first + localisation + 1 - adjustment], dtype=np.float64)
+
+            # The interpolation reads ``ys`` through the slice. Until the last
+            # node is in, it is free to approximate the end of the curve.
+            interpolation = self._interpolator.local_interpolate(
+                xs[: i + 2], ys[: i + 2], localisation, interpolation, n + 1
+            )
+            curve.install_interpolation(interpolation)
+            start[-1] = traits.guess(i, curve, False, 0) if i >= localisation else data[0]
+
+            errors = self._errors_of_window(i, first, ys, interpolation)
+            problem = Problem(SimpleCostFunction(errors), constraint, start)
+            end_type = solver.minimize(problem, end_criteria)
+            if not EndCriteria.succeeded(end_type):
+                raise BootstrapError(
+                    f"Unable to strip yieldcurve to required accuracy: {end_type.name}",
+                    helper_index=i,
+                    helper=instruments[i],
+                    last_residual=float(np.max(np.abs(errors(problem.current_value)))),
+                    curve=self._curve,
+                    accuracy=self._accuracy,
+                )
+
+    def _check_instruments(self) -> None:
+        """Sort the helpers and look for two with one pillar and for missing quotes."""
+        instruments = self._instruments
+        instruments.sort(key=lambda h: h.pillar_date())
+        for previous, helper in pairwise(instruments):
+            pillar = previous.pillar_date()
             qassert.require(
-                self._instruments[i - 1].pillar_date()
-                != self._instruments[i].pillar_date(),
-                "two instruments have the same pillar date",
+                pillar != helper.pillar_date(),
+                f"two instruments have the same pillar date ({long_date(pillar)})",
+            )
+        for i, helper in enumerate(instruments):
+            qassert.require(
+                helper.quote().is_valid(),
+                f"{ordinal(i + 1)} instrument (maturity: {long_date(helper.maturity_date())}, "
+                f"pillar: {long_date(helper.pillar_date())}) has an invalid quote",
             )
 
-        # Step 2 — wire helpers.
-        for i in range(n):
-            self._instruments[i].set_term_structure(curve)
+    def _errors_of_window(self, i: int, first: int, ys: Array, interpolation: Interpolation) -> Any:
+        """The quote errors of the helpers up to ``i`` for given data from ``first`` on."""
+        curve = _any(self._curve)
+        traits = _any(self._traits)
+        helpers = self._instruments[i + 1 - self._localisation : i + 1]
 
-        # Step 3 — initial grid (n + 1 dates/times/data including pillar 0).
-        dates: list[Date] = [traits.initial_date(curve)]
-        times: list[float] = [curve.time_from_reference(dates[0])]
-        data: list[float] = [traits.initial_value(curve)]
-        # Note: unlike IterativeBootstrap, C++ ``LocalBootstrap::calculate``
-        # (localbootstrap.hpp:174-185) never writes ``ts_->maxDate_``, so a
-        # locally-bootstrapped curve does stop at its last pillar. Left as C++
-        # has it rather than "improved" into disagreeing with the oracle.
-        for i in range(n):
-            dates.append(self._instruments[i].pillar_date())
-            times.append(curve.time_from_reference(dates[i + 1]))
-            data.append(data[i])  # "data[i+1] = data[i]" — C++ at line 185.
-        curve.bootstrap_install_grid(dates, times, data)
+        def errors(x: Array) -> Array:
+            data = curve.data_live()
+            for k, value in enumerate(x):
+                traits.update_guess(data, float(value), first + k)
+            ys[:] = data
+            interpolation.update()
+            return np.array([h.quote_error() for h in helpers], dtype=np.float64)
 
-        # Step 4 — windowed sweep.
-        data_adjust = _DATA_SIZE_ADJUSTMENT
-        i_inst = self._localisation - 1
-        while i_inst < n:
-            # Extend interpolation to cover the first ``i_inst + 2``
-            # pillars. The convex-monotone interpolator in our port
-            # rebuilds from scratch each call — no incremental
-            # ``localInterpolate``.
-            curve.refresh_interpolation_through(i_inst + 1)
-
-            initial_data_pt = i_inst + 1 - self._localisation + data_adjust
-            window_size = self._localisation + 1 - data_adjust
-            live_data = curve.data_live()
-
-            # Build the start array — current ``data`` slice + a fresh
-            # guess for the new tail pillar.
-            start = np.empty(window_size, dtype=np.float64)
-            for j in range(window_size - 1):
-                start[j] = float(live_data[initial_data_pt + j])
-            if i_inst >= self._localisation:
-                # C++ parity: localbootstrap.hpp:228-229 —
-                # ``Traits::guess(iInst, ts_, false, 0)``. The trait reads the
-                # CURVE (times/data/dates and the rate accessors), and the
-                # firstAliveHelper argument is hard-coded to 0 here because
-                # LocalBootstrap does not skip expired helpers.
-                start[-1] = float(traits.guess(i_inst, curve, False, 0))
-            else:
-                start[-1] = float(live_data[0])
-
-            # Bounds: lower = 0.0 if force_positive else -inf.
-            lower = (
-                np.zeros(window_size, dtype=np.float64)
-                if self._force_positive
-                else np.full(window_size, -np.inf, dtype=np.float64)
-            )
-            upper = np.full(window_size, np.inf, dtype=np.float64)
-
-            # Numerical sanity: scipy's ``least_squares`` requires the
-            # initial guess to lie strictly inside bounds. If a guess
-            # equals 0.0 under force_positive, nudge it up.
-            if self._force_positive:
-                for j in range(window_size):
-                    if start[j] <= 0.0:
-                        start[j] = 1.0e-8
-
-            window_helpers = self._instruments[
-                i_inst - self._localisation + 1 : i_inst + 1
-            ]
-            captured_curve: Any = curve
-            captured_traits: Any = traits
-            initial_data_pt_local: int = initial_data_pt
-
-            def cost_residuals(
-                x: np.ndarray,
-                helpers: list[BootstrapHelper[TS]] = window_helpers,
-                _curve: Any = captured_curve,
-                _traits: Any = captured_traits,
-                _i_inst: int = i_inst,
-                _initial_pt: int = initial_data_pt_local,
-            ) -> np.ndarray:
-                # Install ``x`` into the data slots.
-                live = _curve.data_live()
-                for k in range(x.shape[0]):
-                    _traits.update_guess(live, float(x[k]), _initial_pt + k)
-                _curve.refresh_interpolation_through(_i_inst + 1)
-                # Build the residual vector — one entry per helper in
-                # the window.
-                residuals = np.empty(len(helpers), dtype=np.float64)
-                for k, h in enumerate(helpers):
-                    residuals[k] = h.quote_error()
-                return residuals
-
-            try:
-                result: Any = least_squares(  # pyright: ignore[reportUnknownVariableType]
-                    cost_residuals,
-                    start,
-                    bounds=(lower, upper),
-                    method="trf",
-                    max_nfev=_DEFAULT_MAX_NFEV,
-                    xtol=self._accuracy,
-                    ftol=self._accuracy,
-                    gtol=self._accuracy,
-                )
-            except Exception as exc:
-                # Wrap unexpected solver crash as a BootstrapError.
-                raise BootstrapError(
-                    f"LocalBootstrap window solve raised: {exc}",
-                    helper_index=i_inst,
-                    helper=self._instruments[i_inst],
-                    curve=self._curve,
-                    accuracy=self._accuracy,
-                ) from exc
-
-            success_raw: bool = bool(
-                result.success  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-            )
-            cost_raw: float = float(
-                result.cost  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-            )
-            # ``least_squares`` reports ``success=True`` when any of the
-            # gtol/xtol/ftol criteria succeed. We additionally enforce
-            # cost <= accuracy^2 — the C++ ``EndCriteria::succeeded``
-            # check is on the function-value tolerance.
-            if not success_raw or cost_raw > self._accuracy:
-                # Mirror C++ at line 253-254 — `EndCriteria::succeeded` failed.
-                final_residual = float(
-                    np.max(
-                        np.abs(
-                            np.asarray(
-                                result.fun,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-                                dtype=np.float64,
-                            )
-                        )
-                    )
-                )
-                raise BootstrapError(
-                    "LocalBootstrap: unable to strip curve to required accuracy",
-                    helper_index=i_inst,
-                    helper=self._instruments[i_inst],
-                    last_residual=final_residual,
-                    curve=self._curve,
-                    accuracy=self._accuracy,
-                )
-
-            x_sol: np.ndarray = np.asarray(
-                result.x,  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
-                dtype=np.float64,
-            )
-            # Commit the final solution into the curve.
-            live = curve.data_live()
-            for k in range(x_sol.shape[0]):
-                traits.update_guess(live, float(x_sol[k]), initial_data_pt + k)
-            curve.refresh_interpolation_through(i_inst + 1)
-            i_inst += 1
-
-        # Final refresh over the whole grid.
-        curve.refresh_interpolation_through(len(curve.data_live()) - 1)
-        self._valid_curve = True
+        return errors
 
 
-__all__ = ["BootstrapCurveProtocol", "BootstrapTraitsProtocol", "LocalBootstrap"]
+def _any(x: object) -> Any:
+    """The type parameters of :class:`LocalBootstrap` have no bound to check against."""
+    return x
+
+
+__all__ = [
+    "BootstrapCurveProtocol",
+    "BootstrapTraitsProtocol",
+    "LocalBootstrap",
+    "LocalBootstrapCurveProtocol",
+    "LocalInterpolator",
+]

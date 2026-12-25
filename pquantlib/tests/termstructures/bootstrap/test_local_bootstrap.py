@@ -1,10 +1,11 @@
 """Tests for LocalBootstrap — windowed Levenberg-Marquardt bootstrapper.
 
-# C++ parity: ql/termstructures/localbootstrap.hpp (v1.42.1).
+# C++ parity: ql/termstructures/localbootstrap.hpp (v1.43).
 
 Reuses the smoke-test fakes pattern from
 ``test_iterative_bootstrap.py`` so the test exercises the loop
-mechanics in isolation from the actual yield-curve subclasses.
+mechanics in isolation from the actual yield-curve subclasses; for those
+see ``test_local_bootstrap_on_yield_curve.py``.
 LocalBootstrap converges to the same per-pillar fixed points as
 IterativeBootstrap when the helpers reduce to a simple pin (no
 nonlinear cross-pillar coupling).
@@ -17,11 +18,32 @@ import math
 import numpy as np
 import pytest
 
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.termstructures.bootstrap.bootstrap_error import BootstrapError
 from pquantlib.termstructures.bootstrap.local_bootstrap import LocalBootstrap
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.testing import tolerance
 from pquantlib.time.date import Date
+
+
+class _GrowingLinear:
+    """A linear interpolation with the interface of ``ConvexMonotone``."""
+
+    required_points = 2
+    data_size_adjustment = 1
+
+    def local_interpolate(
+        self,
+        x_seq: Array,
+        y_seq: Array,
+        localisation: int,
+        prev_interpolation: Interpolation | None,
+        final_size: int,
+    ) -> LinearInterpolation:
+        del localisation, prev_interpolation, final_size
+        return LinearInterpolation(x_seq, y_seq)
 
 
 class _FakeCurve:
@@ -34,7 +56,7 @@ class _FakeCurve:
         self._dates: list[Date] = []
         self._times: list[float] = []
         self._data: list[float] = []
-        self._interpolation: LinearInterpolation | None = None
+        self._interpolation: Interpolation | None = None
         self._max_date: Date | None = None
 
     def reference_date(self) -> Date:
@@ -68,6 +90,12 @@ class _FakeCurve:
             np.asarray(partial_t, dtype=np.float64),
             np.asarray(partial_d, dtype=np.float64),
         )
+
+    def interpolator(self) -> _GrowingLinear:
+        return _GrowingLinear()
+
+    def install_interpolation(self, interpolation: Interpolation) -> None:
+        self._interpolation = interpolation
 
     def bootstrap_install_grid(
         self, dates: list[Date], times: list[float], data: list[float],
@@ -107,8 +135,10 @@ class _FakeTraits:
         return ts.reference_date()
 
     def initial_value(self, ts: _FakeCurve) -> float:
+        # the avgRate of the C++ yield traits; from 0, which PositiveConstraint
+        # refuses, the optimizer of C++ does not get away either
         del ts
-        return 0.0
+        return 0.05
 
     def guess(
         self, i: int, c: _FakeCurve, valid_data: bool, first_alive_helper: int
@@ -158,12 +188,8 @@ def test_local_bootstrap_pins_quotes_for_linear_curve() -> None:
         localisation=2, force_positive=True,
     )
     bs.calculate()
-    # Each helper's pillar data should equal its quote to LOOSE
-    # (scipy.optimize.least_squares + force_positive nudges vs Brent
-    # root-find — LOOSE-tier divergence vs IterativeBootstrap).
-    assert math.isclose(curve.data_live()[1], 0.02, abs_tol=1e-6)
-    assert math.isclose(curve.data_live()[2], 0.025, abs_tol=1e-6)
-    assert math.isclose(curve.data_live()[3], 0.03, abs_tol=1e-6)
+    for value, quote in zip(curve.data_live()[1:], (0.02, 0.025, 0.03), strict=True):
+        tolerance.tight(value, quote)
 
 
 def test_local_bootstrap_matches_iterative_bootstrap_at_pillars() -> None:
@@ -206,7 +232,7 @@ def test_local_bootstrap_matches_iterative_bootstrap_at_pillars() -> None:
         assert math.isclose(
             curve_local.data_live()[i],
             curve_iter.data_live()[i],
-            abs_tol=1e-6,
+            abs_tol=1e-12,  # the accuracy of both
         ), (
             f"pillar {i}: local={curve_local.data_live()[i]} "
             f"vs iter={curve_iter.data_live()[i]}"
@@ -221,7 +247,7 @@ def test_local_bootstrap_rejects_too_few_helpers_for_window() -> None:
     today = Date(43000)
     curve = _FakeCurve(today)
     helpers = [_FakeHelper(0.02, Date(43365))]
-    with pytest.raises(Exception, match="at least 2 helpers"):
+    with pytest.raises(Exception, match="not enough instruments: 1 provided, 2 required"):
         LocalBootstrap(
             curve=curve, instruments=helpers, traits=_FakeTraits(),
             localisation=2,
@@ -236,7 +262,7 @@ def test_local_bootstrap_rejects_localisation_at_or_above_n() -> None:
         _FakeHelper(0.02, Date(43365)),
         _FakeHelper(0.025, Date(43730)),
     ]
-    with pytest.raises(Exception, match="more than localisation"):
+    with pytest.raises(Exception, match=r"not enough instruments: 2 provided, 2 required\."):
         LocalBootstrap(
             curve=curve, instruments=helpers, traits=_FakeTraits(),
             localisation=2,  # 2 helpers, localisation=2 → fails
@@ -257,20 +283,21 @@ def test_local_bootstrap_rejects_duplicate_pillars() -> None:
         curve=curve, instruments=helpers, traits=_FakeTraits(),
         localisation=2,
     )
-    with pytest.raises(Exception, match="same pillar date"):
+    with pytest.raises(Exception, match=r"two instruments have the same pillar date \(September 22nd, 2018\)"):
         bs.calculate()
 
 
 def test_local_bootstrap_raises_bootstrap_error_on_failure() -> None:
     """When the local solver cannot converge, raises a BootstrapError.
 
-    We simulate a non-bracketing helper by making one helper always
-    report a constant large residual irrespective of the curve state.
+    The error of one helper falls for ever as the rate grows, so the optimizer
+    runs out of iterations. (A residual that does not depend on the curve at all
+    is no failure: C++ calls that a stationary function value.)
     """
 
     class _BadHelper(BootstrapHelper[_FakeCurve]):
         def __init__(self, pillar: Date) -> None:
-            super().__init__(0.025)
+            super().__init__(0.0)
             self._pillar_date = pillar
             self._earliest_date = pillar
             self._latest_date = pillar
@@ -281,8 +308,9 @@ def test_local_bootstrap_raises_bootstrap_error_on_failure() -> None:
             self._curve = ts
 
         def implied_quote(self) -> float:
-            # Always returns 1.0 → constant residual 0.975 regardless of x.
-            return 1.0
+            assert self._curve is not None
+            t = self._curve.time_from_reference(self.pillar_date())
+            return math.exp(-30.0 * self._curve.value(t))
 
     today = Date(43000)
     curve = _FakeCurve(today)
@@ -299,5 +327,6 @@ def test_local_bootstrap_raises_bootstrap_error_on_failure() -> None:
     with pytest.raises(BootstrapError) as exc_info:
         bs.calculate()
     # The error should pinpoint the failing window.
+    assert "Unable to strip yieldcurve to required accuracy" in str(exc_info.value)
     assert exc_info.value.helper_index >= 1
     assert exc_info.value.last_residual is not None
