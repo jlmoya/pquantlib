@@ -43,7 +43,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
-from pquantlib.math.ieee import sqrt
+from pquantlib.math.ieee import exp, sqrt
 from pquantlib.math.integrals.gaussian_quadrature import GaussLaguerreIntegration
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.integrals.segment import SegmentIntegral
@@ -755,7 +755,7 @@ class HestonProcess(StochasticProcess):
             return (
                 integral.density(y)
                 / sqrt(2 * math.pi * (1 - rho * rho) * y)
-                * math.exp(-0.5 * (distance * distance) / (y * (1 - rho * rho)))
+                * exp(-0.5 * (distance * distance) / (y * (1 - rho * rho)))
             )
 
         degrees = 4 * theta * kappa / (sigma * sigma)
