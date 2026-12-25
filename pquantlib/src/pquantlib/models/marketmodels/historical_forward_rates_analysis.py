@@ -24,10 +24,7 @@ Divergences from C++:
 - C++ re-drives one relinkable-quote-backed ``PiecewiseYieldCurve`` per
   iteration via ``SimpleQuote::setValue``. PQuantLib rebuilds a fresh
   ``PiecewiseYieldCurve`` (reference date = current date) each iteration.
-  This is NOT cosmetic: ``termstructures/yield_/piecewise_yield_curve.py``
-  documents that the port bootstraps once on first access and silently
-  ignores later ``SimpleQuote`` mutations, so re-driving would read a stale
-  curve. Rebuilding at ``reference_date = current_date`` reproduces the C++
+  Rebuilding at ``reference_date = current_date`` reproduces the C++
   curve, whose ``settlementDays = 0`` reference date is
   ``cal.advance(currentDate, 0*Days)`` — and ``currentDate`` is always a
   business day, having been produced by a ``Following`` advance.

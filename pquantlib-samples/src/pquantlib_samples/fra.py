@@ -8,11 +8,8 @@ constructs the corresponding :class:`ForwardRateAgreement` instruments and
 prints their forward rate, amount and NPV (all ~0 at par). It then shifts the
 quotes up 100 bp and re-prices the same strikes, showing positive NPVs.
 
-PQuantLib has no ``RelinkableHandle`` and its :class:`PiecewiseYieldCurve`
-bootstraps once and caches, so the 100 bp shift is modelled by building a second
-fresh curve off the bumped quotes (rather than mutating the live
-:class:`SimpleQuote` objects in place as the C++ original did) — same result,
-two curves instead of one relinked handle.
+The 100 bp shift is modelled by a second curve built on the bumped quotes. The
+C++ original changes the quotes of its only curve; the result is the same.
 """
 
 from __future__ import annotations
@@ -135,10 +132,7 @@ def compute() -> FraResult:
     )
 
     # 100 bp upward shift in all FRA quotes; strikes stay at the original level
-    # so the repriced FRAs now show positive value. (pquantlib's
-    # PiecewiseYieldCurve bootstraps once and caches, so we rebuild a fresh
-    # curve off the shifted quotes rather than relinking in place — the C++
-    # original mutated the SimpleQuotes behind a RelinkableHandle.)
+    # so the repriced FRAs now show positive value.
     bps_shift = 0.01
     shifted_quotes = {m: _BASE_QUOTES[m] + bps_shift for m in _MONTHS_TO_START}
     shifted_curve = build_curve(shifted_quotes)
