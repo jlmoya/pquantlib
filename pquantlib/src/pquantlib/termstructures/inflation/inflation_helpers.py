@@ -40,7 +40,6 @@ from pquantlib.indexes.inflation.inflation_index import (
     ZeroInflationIndex,
     inflation_period,
 )
-from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.year_on_year_inflation_swap import YearOnYearInflationSwap
 from pquantlib.instruments.zero_coupon_inflation_swap import ZeroCouponInflationSwap
@@ -301,16 +300,7 @@ class YearOnYearInflationSwapHelper(RelativeDateBootstrapHelper[YoYInflationTerm
             fixed_schedule=schedule,
             fixed_rate=0.0,
             fixed_day_count=self._day_counter,
-            yoy_leg=yoy_inflation_leg(
-                schedule,
-                self._calendar,
-                self._forecast_index,
-                self._observation_lag,
-                self._interpolation,
-                notional=1.0,
-                payment_day_counter=self._day_counter,
-                payment_adjustment=self._payment_convention,
-            ),
+            yoy_schedule=schedule,
             yoy_index=self._forecast_index,
             observation_lag=self._observation_lag,
             interpolation=self._interpolation,
