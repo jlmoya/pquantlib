@@ -33,7 +33,7 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 _CASES: dict[str, dict[str, Any]] = {
-    c["name"]: c["expected"] for c in load("java/termstructures/yield/rate_helper_quotes")["cases"]
+    c["name"]: c["expected"] for c in load("java/termstructures/yield/rate/helper/quotes")["cases"]
 }
 _MATURITY, _RELEVANT = PillarChoice.MaturityDate, PillarChoice.LastRelevantDate
 _CUSTOM = PillarChoice.CustomDate

@@ -76,6 +76,13 @@ def main() -> int:
     }
     unregistered = sorted(on_disk - set(declared))
 
+    # regenerate.py writes a_b_probe to a/b.json; a reference elsewhere is never refreshed
+    references = PROBES.parents[1] / "references"
+    java = [str(p.relative_to(PROBES)) for p in (PROBES / "java").rglob("*_probe.cpp")]
+    without_reference = sorted(
+        p for p in java if not (references / (p.removesuffix("_probe.cpp").replace("_", "/") + ".json")).is_file()
+    )
+
     print(f"declared probe sources : {len(declared)}")
     print(f"probe sources on disk  : {len(on_disk)}")
 
@@ -91,8 +98,13 @@ def main() -> int:
         for p in unregistered:
             print(f"   {p}")
 
-    if missing or unregistered:
-        print("\nFAIL: probe registration and probe sources disagree.")
+    if without_reference:
+        print(f"\nNO REFERENCE WHERE regenerate.py PUTS IT ({len(without_reference)}):")
+        for p in without_reference:
+            print(f"   {p}")
+
+    if missing or unregistered or without_reference:
+        print("\nFAIL: probe registration, probe sources and references disagree.")
         return 1
 
     print("\nOK: every declared probe has a source, and every source is declared.")

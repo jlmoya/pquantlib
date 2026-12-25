@@ -1,6 +1,6 @@
 """``implied_volatility`` of the options with a Black-Scholes process.
 
-Reference: ``java/instruments/v143_implied_volatility``: with and without dividends, for each exercise type, with the
+Reference: ``java/instruments/v143/implied/volatility``: with and without dividends, for each exercise type, with the
 default and with given limits of the solver, and what C++ refuses. The rates, the dividend yields and the volatilities
 have different day counters.
 """
@@ -41,7 +41,7 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 _REFERENCE: dict[str, dict[str, Any]] = {
-    c["name"]: c for c in reference_reader.load("java/instruments/v143_implied_volatility")["cases"]
+    c["name"]: c for c in reference_reader.load("java/instruments/v143/implied/volatility")["cases"]
 }
 _TODAY = Date.from_ymd(17, Month.May, 2023)
 _CALL = PlainVanillaPayoff(OptionType.Call, 105.0)

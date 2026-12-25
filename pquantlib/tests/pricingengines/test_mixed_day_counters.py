@@ -1,6 +1,6 @@
 """Every engine that prices with a Black-Scholes process, on a market with mixed day counters.
 
-Reference: ``java/pricingengines/v143_mixed_daycounters``. Rates, dividend yields and volatilities are not flat and have
+Reference: ``java/pricingengines/v143/mixed/daycounters``. Rates, dividend yields and volatilities are not flat and have
 different day counters. C++ asks each curve by date; an engine that measures the time once and uses it for all curves
 gives another price. The same options are priced where the rates or the volatilities end before the expiry; there C++
 refuses nearly everywhere, and an engine that extrapolates on its own gives a price. With a smile an engine that takes
@@ -203,7 +203,7 @@ from pquantlib.time.time_unit import TimeUnit
 
 _REFERENCE: dict[str, dict[str, Any]] = {
     c["name"]: c["expected"]
-    for c in reference_reader.load("java/pricingengines/v143_mixed_daycounters")["cases"]
+    for c in reference_reader.load("java/pricingengines/v143/mixed/daycounters")["cases"]
 }
 _TODAY = Date.from_ymd(17, Month.May, 2023)
 

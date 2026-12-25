@@ -52,7 +52,7 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 _CASES: dict[str, dict[str, bool]] = {
-    c["name"]: c["expected"] for c in load("java/termstructures/yield/rate_helper_notifications")["cases"]
+    c["name"]: c["expected"] for c in load("java/termstructures/yield/rate/helper/notifications")["cases"]
 }
 _TODAY = Date.from_ymd(16, Month.September, 2015)
 _FIXING_DATE = Date.from_ymd(9, Month.September, 2015)
