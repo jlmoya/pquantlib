@@ -234,7 +234,7 @@ def test_iterative_bootstrap_rejects_all_expired_helpers() -> None:
 def test_iterative_bootstrap_requires_at_least_one_helper() -> None:
     today = Date(43000)
     curve = _FakeCurve(today)
-    with pytest.raises(Exception, match="no helpers"):
+    with pytest.raises(Exception, match="no bootstrap helpers given"):
         IterativeBootstrap(curve=curve, instruments=[], traits=_FakeTraits())
 
 

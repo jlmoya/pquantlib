@@ -25,6 +25,8 @@ from pquantlib.math.interpolations.interpolation import Interpolation
 class LinearInterpolation(Interpolation):
     """Piecewise-linear interpolation between sorted ``(x, y)`` knots."""
 
+    global_ = False  # as in the factory: a curve may be given either
+
     def __init__(self, x_seq: Array, y_seq: Array) -> None:
         super().__init__(x_seq, y_seq, required_points=2)
         n = self._xs.shape[0]

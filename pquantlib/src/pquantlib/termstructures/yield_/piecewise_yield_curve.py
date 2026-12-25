@@ -11,26 +11,16 @@ and therefore which ``InterpolatedXxxCurve`` is the underlying
 interpolation engine.
 
 In Python we take ``traits`` as either a class (auto-instantiated) or
-an instance, and pick the matching ``InterpolatedXxxCurve`` at
-construction time. The bootstrap is lazy: it runs on the first call to
-``discount`` / ``zero_rate`` / ``forward_rate``. **Important divergence:**
-post-construction mutations of ``SimpleQuote`` rate helpers are silently
-ignored — the curve bootstraps once on first access and does NOT re-trigger
-on subsequent quote changes. Rebuild the curve to reflect changed quotes.
+an instance, and pick the matching ``InterpolatedXxxCurve``. C++ derives
+from that class; here the curve holds one, which the bootstrap fills in.
 
-The class subclasses ``YieldTermStructure`` directly and forwards
-``discount_impl`` to the underlying interpolated curve. The
-:class:`BootstrapCurveProtocol` surface (``data_live``, ``set_data_at``,
-``refresh_interpolation_through``, ``bootstrap_install_grid``) is
-implemented by mutating the underlying interpolated curve's internal
-``_dates / _times / _data`` arrays directly — this is the same
-``IterativeBootstrap``-protocol contract used by L7's piecewise
-inflation curves and now by the wired-up :class:`PiecewiseDefaultCurve`.
+As in C++ the curve is a ``LazyObject``: it is bootstrapped when it is
+asked for a value, and again when a quote, a jump or, for a curve with
+``settlement_days``, the evaluation date has changed.
 
-# C++ parity divergence: the C++ class supports arbitrary
-   ``Bootstrap`` template parameters (``IterativeBootstrap`` vs
-   ``LocalBootstrap``). The Python port hard-codes
-   ``IterativeBootstrap``; ``LocalBootstrap`` is carved out.
+The ``Bootstrap`` template argument is the ``bootstrap`` argument: a
+:class:`~pquantlib.termstructures.global_bootstrap.GlobalBootstrap`, or
+nothing for ``IterativeBootstrap``. ``LocalBootstrap`` is not supported.
 """
 
 from __future__ import annotations
@@ -46,9 +36,12 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import IterativeBootstrap
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.global_bootstrap import GlobalBootstrap, MultiCurveBootstrapContributor
+from pquantlib.termstructures.multi_curve import MultiCurveBootstrapProvider
 from pquantlib.termstructures.yield_.interpolated_discount_curve import (
     InterpolatedDiscountCurve,
 )
@@ -86,14 +79,15 @@ def _instantiate_traits(traits: Any) -> Any:
     return traits
 
 
-class PiecewiseYieldCurve(YieldTermStructure):
+class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapProvider):
     """Piecewise-bootstrapped yield term structure.
 
     Inputs:
     - ``traits``: ``Discount`` / ``ZeroYield`` / ``ForwardRate``
       (class or instance) — picks the underlying interpolated curve
       type and the bootstrap state variable.
-    - ``reference_date``: curve reference date (pillar 0).
+    - ``reference_date``: curve reference date (pillar 0); ``None`` for a
+      curve that starts ``settlement_days`` after the evaluation date.
     - ``instruments``: list of ``BootstrapHelper[YieldTermStructure]``.
     - ``day_counter``: day counter for date → time conversion.
     - ``interpolator``: factory ``(xs, ys) → Interpolation``. Default
@@ -102,17 +96,17 @@ class PiecewiseYieldCurve(YieldTermStructure):
       explicit factory to override (e.g. a CubicNaturalSpline from
       L9-A).
     - ``accuracy``: Brent inner tolerance. Default ``1e-12``.
-    - ``jumps`` / ``jump_dates``: forwarded to the underlying
-      interpolated curve.
-
-    The bootstrap is lazy: it triggers on the first ``discount`` /
-    ``zero_rate`` / ``forward_rate`` evaluation.
+    - ``jumps`` / ``jump_dates``: factors on the discount factors after
+      these dates.
+    - ``settlement_days``: with ``calendar``, instead of ``reference_date``.
+    - ``bootstrap``: a :class:`GlobalBootstrap` for this curve; ``None``
+      means the iterative one.
     """
 
     def __init__(
         self,
         traits: Any,
-        reference_date: Date,
+        reference_date: Date | None,
         instruments: Sequence[BootstrapHelper[Any]],
         day_counter: DayCounter,
         calendar: Calendar | None = None,
@@ -120,18 +114,24 @@ class PiecewiseYieldCurve(YieldTermStructure):
         accuracy: float = 1.0e-12,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
+        *,
+        settlement_days: int | None = None,
+        bootstrap: GlobalBootstrap | None = None,
     ) -> None:
-        super().__init__(
+        qassert.require(
+            (reference_date is None) != (settlement_days is None),
+            "give exactly one of reference_date or settlement_days",
+        )
+        YieldTermStructure.__init__(
+            self,
             reference_date=reference_date,
             calendar=calendar,
             day_counter=day_counter,
             jumps=jumps,
             jump_dates=jump_dates,
+            settlement_days=settlement_days,
         )
-        qassert.require(
-            len(instruments) >= 1,
-            "PiecewiseYieldCurve: at least one instrument is required",
-        )
+        LazyObject.__init__(self)
         self._traits: Any = _instantiate_traits(traits)
         self._traits_class: type = traits if isinstance(traits, type) else type(traits)
         self._instruments: list[BootstrapHelper[Any]] = list(instruments)
@@ -139,8 +139,6 @@ class PiecewiseYieldCurve(YieldTermStructure):
         # here for direct access during ``bootstrap_install_grid``.
         self._dc_stored: DayCounter = day_counter
         self._accuracy: float = accuracy
-        self._jumps_in: list[Quote] | None = jumps
-        self._jump_dates_in: list[Date] | None = jump_dates
         self._calendar_in: Calendar | None = calendar
         # Default interpolator depends on the traits.
         if interpolator is None:
@@ -150,17 +148,26 @@ class PiecewiseYieldCurve(YieldTermStructure):
                 else LinearInterpolation
             )
         self._interpolator: InterpolationFactory = interpolator
-        # Lazy underlying — populated on first ``calculate``.
+        # Populated on first ``calculate``.
         self._underlying: (
             InterpolatedDiscountCurve
             | InterpolatedZeroCurve
             | InterpolatedForwardCurve
             | None
         ) = None
-        self._bootstrap_done: bool = False
         # C++ parity: ``InterpolatedCurve::maxDate_`` (interpolatedcurve.hpp:137)
         # — null until the bootstrap fills it in.
         self._max_date: Date | None = None
+        self._bootstrap: GlobalBootstrap | IterativeBootstrap[Any, Any]
+        if bootstrap is not None:
+            self._bootstrap = bootstrap
+            bootstrap.setup(self)
+        else:
+            self._bootstrap = IterativeBootstrap(
+                curve=self, instruments=self._instruments, traits=self._traits, accuracy=accuracy
+            )
+            for helper in self._instruments:
+                helper.register_with(self)
 
     # ---- BootstrapCurveProtocol ------------------------------------------
 
@@ -173,8 +180,8 @@ class PiecewiseYieldCurve(YieldTermStructure):
         return self.reference_date()
 
     def times(self) -> list[float]:
-        if self._underlying is None:
-            return []
+        self.calculate()
+        assert self._underlying is not None
         return list(self._underlying.times())
 
     def data_live(self) -> list[float]:
@@ -206,16 +213,13 @@ class PiecewiseYieldCurve(YieldTermStructure):
             np.asarray(partial_t, dtype=np.float64),
             np.asarray(partial_d, dtype=np.float64),
         )
-        # Notify observers so downstream lazy instruments invalidate
-        # their NPV cache (helper swaps wired to this curve).
-        self.notify_observers()
 
     def bootstrap_install_grid(
         self, dates: list[Date], times: list[float], data: list[float],
     ) -> None:
         """Allocate the underlying interpolated curve from a grid.
 
-        Called once by ``IterativeBootstrap`` after sorting helpers.
+        Called by the bootstrap after sorting the helpers.
         """
         # Construct the underlying with dummy positive entries we'll then
         # overwrite — the InterpolatedXxx constructors do their own
@@ -228,8 +232,6 @@ class PiecewiseYieldCurve(YieldTermStructure):
             dates=list(dates), **{self._underlying_data_kwarg(): seed_data},
             day_counter=self._dc_stored,
             calendar=self._calendar_in,
-            jumps=self._jumps_in,
-            jump_dates=self._jump_dates_in,
             interpolator=self._interpolator,
         )
         # Overwrite arrays in place via the same Any cast used by the
@@ -285,46 +287,37 @@ class PiecewiseYieldCurve(YieldTermStructure):
             return [1.0] + [1.0 / (1.0 + 0.05 * i) for i in range(1, n)]
         return [0.05] * n
 
-    # ---- bootstrap trigger -----------------------------------------------
+    # ---- LazyObject and Observer interface --------------------------------
 
-    def _ensure_bootstrap(self) -> None:
-        # If the underlying is already allocated (we may be re-entrant
-        # mid-bootstrap from a helper engine call), bail out — the
-        # IterativeBootstrap is using the live interpolation as it
-        # solves, so a partial-progress query is meaningful.
-        if self._bootstrap_done or self._underlying is not None:
-            return
-        bootstrapper = IterativeBootstrap(
-            curve=self, instruments=self._instruments,
-            traits=self._traits, accuracy=self._accuracy,
-        )
-        bootstrapper.calculate()
-        self._bootstrap_done = True
+    def _perform_calculations(self) -> None:
+        self._bootstrap.calculate()
+
+    def update(self) -> None:
+        # C++ parity: not ``YieldTermStructure::update``, which would always
+        # notify the observers. The jump times therefore stay as they are.
+        LazyObject.update(self)
+        if self._moving:
+            self._reference_date_cache_valid = False
+
+    def multi_curve_bootstrap_contributor(self) -> MultiCurveBootstrapContributor | None:
+        """The bootstrap, if it can take part in that of several curves."""
+        return self._bootstrap if isinstance(self._bootstrap, MultiCurveBootstrapContributor) else None
 
     # ---- YieldTermStructure interface ------------------------------------
 
     def max_date(self) -> Date:
         """C++ parity: ``InterpolatedDiscountCurve::maxDate`` (discountcurve.hpp:114-119).
 
-        The bootstrap-supplied max date wins when there is one: the curve
-        reaches as far as the furthest date any helper needs, which can be
-        past its last pillar (an OIS helper with a payment lag pillars at its
-        accrual end but still reads the curve at the payment date). Falling
-        back to the last pillar is the pre-bootstrap answer only.
+        The curve reaches as far as the furthest date any helper needs, which
+        can be past its last pillar (an OIS helper with a payment lag pillars
+        at its accrual end but still reads the curve at the payment date).
         """
-        if self._max_date is not None:
-            return self._max_date
-        u: Any = self._underlying
-        if u is not None and u._dates:
-            return u._dates[-1]
-        return max(h.pillar_date() for h in self._instruments)
+        self.calculate()
+        assert self._max_date is not None
+        return self._max_date
 
     def _discount_impl(self, t: float) -> float:
-        # Delegate to the underlying interpolated curve's
-        # ``_discount_impl`` so YieldTermStructure's jump-handling on
-        # ``self`` isn't double-applied (we already forwarded jumps to
-        # the underlying at construction).
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return u._discount_impl(t)
@@ -338,19 +331,18 @@ class PiecewiseYieldCurve(YieldTermStructure):
         return self._traits_class
 
     def dates(self) -> list[Date]:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return list(u._dates)
 
     def data(self) -> list[float]:
-        self._ensure_bootstrap()
+        self.calculate()
         u: Any = self._underlying
         assert u is not None
         return list(u._data)
 
     def nodes(self) -> list[tuple[Date, float]]:
-        self._ensure_bootstrap()
         return list(zip(self.dates(), self.data(), strict=True))
 
 
