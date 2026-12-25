@@ -171,9 +171,7 @@ int main() {
         std::vector<Date> pillarDates = {baseDate, baseDate + Period(10, Years), baseDate + Period(20, Years)};
         std::vector<Rate> pillarRates = {0.025, 0.025, 0.025};
         auto zeroCurve = ext::make_shared<InterpolatedZeroInflationCurve<Linear>>(
-            evalDate, baseDate, 0.025, ukrpi->frequency(),
-            ActualActual(ActualActual::ISDA), TARGET(),
-            pillarDates, pillarRates);
+            evalDate, pillarDates, pillarRates, ukrpi->frequency(), ActualActual(ActualActual::ISDA));
         Handle<ZeroInflationTermStructure> zeroHandle(zeroCurve);
         ukrpi = ext::make_shared<UKRPI>(zeroHandle);
         ukrpi->addFixing(basePeriod.first, 100.0, true);
@@ -231,9 +229,7 @@ int main() {
         std::vector<Date> pillarDates = {baseDate, baseDate + Period(10, Years), baseDate + Period(20, Years)};
         std::vector<Rate> pillarRates = {0.025, 0.025, 0.025};
         auto yoyCurve = ext::make_shared<InterpolatedYoYInflationCurve<Linear>>(
-            evalDate, baseDate, 0.025, yyeu->frequency(),
-            ActualActual(ActualActual::ISDA), TARGET(),
-            pillarDates, pillarRates);
+            evalDate, pillarDates, pillarRates, yyeu->frequency(), ActualActual(ActualActual::ISDA));
         Handle<YoYInflationTermStructure> yoyHandle(yoyCurve);
 
         auto yyeu2 = ext::make_shared<YYEUHICP>(yoyHandle);
@@ -266,6 +262,7 @@ int main() {
             std::cout << "    \"vol\": " << vol << ",\n";
             std::cout << "    \"yoy_rate\": 0.025,\n";
             std::cout << "    \"nominal_rate\": 0.03,\n";
+            std::cout << "    \"leg_size\": " << yoyLeg.size() << ",\n";
             std::cout << "    \"npv\": " << npv << "\n";
             std::cout << "  },\n";
         }

@@ -1,7 +1,7 @@
 """Cross-validation of ``LiborForwardModel`` + ``LfmSwaptionEngine`` vs C++ v1.43.
 
 Expected values come from
-``migration-harness/references/v143/legacy/lmm_swaption.json``
+``migration-harness/references/v143/legacy/lmmswaption.json``
 (``migration-harness/cpp/probes/v143_legacy_lmmswaption/probe.cpp``).
 
 EVALUATION DATE: ``probe.cpp`` ``makeIndex`` sets
@@ -73,7 +73,7 @@ STRIKE_OFFSET: Final[float] = 0.0035
 
 @pytest.fixture(scope="module")
 def cpp() -> dict[str, Any]:
-    return reference_reader.load("v143/legacy/lmm_swaption")
+    return reference_reader.load("v143/legacy/lmmswaption")
 
 
 @pytest.fixture(autouse=True)

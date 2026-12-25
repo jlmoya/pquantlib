@@ -127,13 +127,8 @@ void emit_iarr(const std::string& name, const std::vector<long long>& v) {
 }
 
 // --------------------------------------------------------------------------
-// Integrands. FP contract is switched OFF: at -O3 Clang fuses `a*b + c` into
-// an FMA and the fused value differs from the separately-rounded one in the
-// last bit, which would surface as a "port bug" in a pinned number that is
-// really an artefact of how the probe's own scaffolding was compiled.
+// Integrands.
 // --------------------------------------------------------------------------
-
-#pragma clang fp contract(off)
 
 Real f_one(const std::vector<Real>&) { return 1.0; }
 Real f_lin(const std::vector<Real>& x) { return x[0]; }
@@ -249,12 +244,8 @@ int main() {
         }
         emit_arr("B_vecint_dim1_bugged_reconstruction", bugged);
         emit_arr("B_vecint_dim1_textbook_reconstruction", textbook);
-        // Relative distance rather than == : the library's accumulation and
-        // the probe-local reconstruction are the same expression but are not
-        // guaranteed to be contracted into FMAs the same way, so they can
-        // differ in the last bit. The point of these two numbers is the
-        // ORDER OF MAGNITUDE: ~1e-16 for the bugged reading, ~1e-2 for the
-        // textbook one.
+        // The point of these two numbers is their order of magnitude: zero for
+        // the bugged reading, ~1e-2 for the textbook one.
         {
             std::vector<Real> rb, rt;
             for (Size j = 0; j < got.size(); ++j) {

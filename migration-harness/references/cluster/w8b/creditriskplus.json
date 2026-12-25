@@ -9,7 +9,7 @@
   "cr_expected_loss": 80.000000000001307,
   "cr_unexpected_loss": 53.103672189405131,
   "cr_relative_default_variance": 0.42187499999995531,
-  "cr_loss_quantile_99": 249.99970318796161,
-  "cr_loss_quantile_999": 342.96067728087075,
+  "cr_loss_quantile_99": 249.9997031879617,
+  "cr_loss_quantile_999": 342.96067728087161,
   "cr_loss_0": 0.00043021921727501614
 }

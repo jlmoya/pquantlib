@@ -77,7 +77,7 @@
 //     (C++ returns I; a plain reversal returns the exchange matrix), and
 //     A*A^T = I either way — which is exactly why the FULL matrix is pinned.
 //
-// Emits JSON on stdout; generate-references.sh redirects it to
+// Emits JSON on stdout; regenerate.py redirects it to
 // references/v143/models/marketmodels.json.
 
 #include <cmath>
@@ -105,14 +105,7 @@ using namespace QuantLib;
 
 namespace {
 
-// Python's json module accepts the non-standard NaN / Infinity literals, which
-// is what reference_reader.load() uses. A NaN really does occur here: at
-// numberOfPaths == 1 the C++ standard error is sqrt(sumsq/n - mean*mean), zero
-// in exact arithmetic, and the QuantLib build contracts `mean*mean` into an
-// FMA — so the subtraction lands a fraction of an ulp BELOW zero and sqrt()
-// returns NaN. That value is a property of how libQuantLib was compiled, not of
-// the algorithm, so the pytest module must not compare it (see the module
-// docstring); it is emitted only so the artifact is visible in the reference.
+// Python's json module accepts the non-standard NaN / Infinity literals.
 void emit(const std::string& name, Real v, bool comma = true) {
     std::cout << "  \"" << name << "\": ";
     if (std::isnan(v))

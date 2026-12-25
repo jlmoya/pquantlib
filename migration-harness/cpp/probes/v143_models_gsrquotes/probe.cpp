@@ -1,4 +1,4 @@
-// migration-harness/cpp/probes/v143_models_gsr_quotes/probe.cpp
+// migration-harness/cpp/probes/v143_models_gsrquotes/probe.cpp
 //
 // Reference values for Gsr's quote-driven volatility and reversion, i.e. for
 // Gsr::VolatilityObserver and Gsr::ReversionObserver (gsr.hpp:176 and :181)
@@ -29,7 +29,7 @@
 //     only the changed element — both are correct here, but the per-element
 //     values catch a port that refreshed the WRONG element.
 //
-// Emits JSON on stdout; redirect to references/v143/models/gsr_quotes.json.
+// Emits JSON on stdout; redirect to references/v143/models/gsrquotes.json.
 
 #include <exception>
 #include <iomanip>

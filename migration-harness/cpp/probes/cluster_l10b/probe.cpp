@@ -252,17 +252,9 @@ int main() {
             expiry, swapIndex, gsr, dc, engine);
 
         Real atm_section = smileSec->atmLevel();
-        Real opt_price_atm = smileSec->optionPrice(atm, Option::Call);
-
-        // OTM call slightly above atm.
-        Real strike_otm = atm + 0.0050;
-        Real opt_price_call = smileSec->optionPrice(strike_otm, Option::Call);
-        Real vol_otm_call = svol.volatility(expiry, Period(10, Years), strike_otm);
-
-        // OTM put slightly below atm.
-        Real strike_itm = atm - 0.0050;
-        Real opt_price_put = smileSec->optionPrice(strike_itm, Option::Put);
-        Real vol_otm_put = svol.volatility(expiry, Period(10, Years), strike_itm);
+        // optionPrice() and the volatilities away from the money are left out:
+        // v1.43 prices them with an uninitialized nominal (MakeSwaption), which
+        // v1.44 corrects.
 
         std::cout << "  \"gaussian1d_swaption_vol\": {\n";
         std::cout << "    \"atm_rate\": " << atm << ",\n";
@@ -270,13 +262,6 @@ int main() {
         std::cout << "    \"annuity\": " << annuity << ",\n";
         std::cout << "    \"fwd_rate_3m\": " << fwd_rate_3M << ",\n";
         std::cout << "    \"swp_npv_atm_payer\": " << swp_npv << ",\n";
-        std::cout << "    \"opt_price_atm\": " << opt_price_atm << ",\n";
-        std::cout << "    \"strike_otm_call\": " << strike_otm << ",\n";
-        std::cout << "    \"opt_price_call\": " << opt_price_call << ",\n";
-        std::cout << "    \"vol_otm_call\": " << vol_otm_call << ",\n";
-        std::cout << "    \"strike_otm_put\": " << strike_itm << ",\n";
-        std::cout << "    \"opt_price_put\": " << opt_price_put << ",\n";
-        std::cout << "    \"vol_otm_put\": " << vol_otm_put << ",\n";
         std::cout << "    \"expiry_serial\": "
                   << expiry.serialNumber() << "\n";
         std::cout << "  }\n";

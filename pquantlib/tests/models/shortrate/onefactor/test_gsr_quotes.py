@@ -1,9 +1,9 @@
 """Gsr's quote-driven volatility and reversion, i.e. its two Observer adapters.
 
 Every expected value comes from
-``migration-harness/cpp/probes/v143_models_gsr_quotes/probe.cpp`` run against
+``migration-harness/cpp/probes/v143_models_gsrquotes/probe.cpp`` run against
 C++ QuantLib v1.43; the reference lives at
-``migration-harness/references/v143/models/gsr_quotes.json``.
+``migration-harness/references/v143/models/gsrquotes.json``.
 
 ``Gsr::VolatilityObserver`` (gsr.hpp:176) and ``Gsr::ReversionObserver``
 (gsr.hpp:181) exist because one C++ class cannot implement ``Observer::update()``
@@ -35,7 +35,7 @@ from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 
-_REF: Final[dict[str, Any]] = load_reference("v143/models/gsr_quotes")
+_REF: Final[dict[str, Any]] = load_reference("v143/models/gsrquotes")
 _TODAY: Final[Date] = Date(int(_REF["today_serial"]))
 _VOLSTEPDATES: Final[list[Date]] = [Date(int(s)) for s in _REF["volstepdate_serials"]]
 

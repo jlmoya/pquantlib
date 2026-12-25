@@ -31,7 +31,7 @@ endif()
 
 # Add one add_executable + target_link_libraries per probe.
 # Convention: probe at probes/<topic>/<class>_probe.cpp → executable name <topic>_<class>_probe
-# The harness/generate-references.sh script turns the executable name into the
+# The regenerate.py script turns the executable name into the
 # JSON output path by translating underscores to slashes:
 #   harness_sentinel_probe → references/harness/sentinel.json
 
@@ -263,12 +263,11 @@ target_link_libraries(cluster_l7c_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(cluster_l7d_probe cluster_l7d/probe.cpp)
 target_link_libraries(cluster_l7d_probe PRIVATE ${QUANTLIB_LIBRARY})
 
-# === L8-A cluster: piecewise inflation curves + IterativeBootstrap
-#     (closes L7-Bb piecewise carve-out + L2-B bootstrap carve-out;
-#     PiecewiseZeroInflationCurve via L7-B's existing reference;
-#     PiecewiseYoYInflationCurve roundtrip + bootstrap-loop invariants). ===
-add_executable(cluster_l8a_probe cluster_l8a/probe.cpp)
-target_link_libraries(cluster_l8a_probe PRIVATE ${QUANTLIB_LIBRARY})
+# === callable bonds, cat bonds and CreditRisk+ ===
+add_executable(cluster_w8b_probe cluster_w8b/probe.cpp)
+target_link_libraries(cluster_w8b_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(cluster_w8b_creditriskplus_probe cluster_w8b_creditriskplus/probe.cpp)
+target_link_libraries(cluster_w8b_creditriskplus_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # === L8-B cluster: credit cluster — default-probability term structures
 #     (FlatHazardRate + InterpolatedSurvivalProbability/HazardRate/DefaultDensity
@@ -887,7 +886,7 @@ add_executable(v143_indexes_equity_probe v143_indexes_equity/probe.cpp)
 target_link_libraries(v143_indexes_equity_probe PRIVATE ${QUANTLIB_LIBRARY})
 # === v1.43 math-subsystem coverage closure =================================
 # One probe per math area. Each emits references/v143/math/<area>.json — note
-# that generate-references.sh turns every underscore in the target name into a
+# that regenerate.py turns every underscore in the target name into a
 # slash, so the two interpolation areas land at v143/math/interp/{cubic,kernel}.
 foreach(area
         constants
@@ -1003,7 +1002,7 @@ target_link_libraries(v143_inst_etrs_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- merged from wave 6 (methods) ---
 # One probe per methods area. Each emits references/v143/methods/<area>.json
-# (generate-references.sh turns every underscore in the target name into a
+# (regenerate.py turns every underscore in the target name into a
 # slash, so v143_methods_meshers_probe -> v143/methods/meshers.json).
 foreach(area
         core
@@ -1054,8 +1053,8 @@ add_executable(v143_models_markovfunctional_probe v143_models_markovfunctional/p
 target_link_libraries(v143_models_markovfunctional_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_models_marketmodels_probe v143_models_marketmodels/probe.cpp)
 target_link_libraries(v143_models_marketmodels_probe PRIVATE ${QUANTLIB_LIBRARY})
-add_executable(v143_models_gsr_quotes_probe v143_models_gsr_quotes/probe.cpp)
-target_link_libraries(v143_models_gsr_quotes_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_models_gsrquotes_probe v143_models_gsrquotes/probe.cpp)
+target_link_libraries(v143_models_gsrquotes_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- merged from wave 7 (experimental) ---
 add_executable(v143_experimental_pso_probe v143_experimental_pso/probe.cpp)

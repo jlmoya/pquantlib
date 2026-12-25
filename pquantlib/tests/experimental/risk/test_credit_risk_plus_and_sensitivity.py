@@ -1,7 +1,10 @@
 """CreditRisk+ and sensitivity analysis (W8-B batch c) — vs C++ probe.
 
-Probe source: migration-harness/cpp/probes/cluster_w8b/probe_creditriskplus.cpp
-Reference:    migration-harness/references/cluster/w8b.json
+References:   migration-harness/references/cluster/w8b.json
+              migration-harness/references/cluster/w8b/creditriskplus.json
+
+The class is no longer in the library: the CreditRisk+ probe is built with its
+last C++ source, from v1.35.
 
 CreditRisk+ reproduces the canonical reference example from
 [1] Integrating Correlations, Risk, July 1999 (two sectors of 1000
@@ -14,6 +17,7 @@ per the W8-B brief (see pquantlib.experimental.risk package note).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -51,31 +55,29 @@ def _credit_risk_plus() -> CreditRiskPlus:
 # ----------------------------------------------------------------------
 
 
-def test_credit_risk_plus_sector_figures(cpp_ref: dict[str, Any]) -> None:
+_CREDIT_RISK_PLUS_FIGURES: dict[str, Callable[[CreditRiskPlus], float]] = {
+    "cr_sector0_exposure": lambda cr: cr.sector_exposures()[0],
+    "cr_sector1_exposure": lambda cr: cr.sector_exposures()[1],
+    "cr_sector0_el": lambda cr: cr.sector_expected_loss()[0],
+    "cr_sector1_el": lambda cr: cr.sector_expected_loss()[1],
+    "cr_sector0_ul": lambda cr: cr.sector_unexpected_loss()[0],
+    "cr_sector1_ul": lambda cr: cr.sector_unexpected_loss()[1],
+    "cr_exposure": lambda cr: cr.exposure(),
+    "cr_expected_loss": lambda cr: cr.expected_loss(),
+    "cr_unexpected_loss": lambda cr: cr.unexpected_loss(),
+    "cr_relative_default_variance": lambda cr: cr.relative_default_variance(),
+    "cr_loss_quantile_99": lambda cr: cr.loss_quantile(0.99),
+    "cr_loss_quantile_999": lambda cr: cr.loss_quantile(0.999),
+    "cr_loss_0": lambda cr: cr.loss()[0],
+}
+
+
+def test_credit_risk_plus_every_figure() -> None:
+    expected: dict[str, float] = reference_reader.load("cluster/w8b/creditriskplus")
+    assert expected.keys() == _CREDIT_RISK_PLUS_FIGURES.keys()
     cr = _credit_risk_plus()
-    tolerance.loose(cr.sector_exposures()[0], float(cpp_ref["cr_sector0_exposure"]))
-    tolerance.loose(cr.sector_exposures()[1], float(cpp_ref["cr_sector1_exposure"]))
-    tolerance.loose(cr.sector_expected_loss()[0], float(cpp_ref["cr_sector0_el"]))
-    tolerance.loose(cr.sector_expected_loss()[1], float(cpp_ref["cr_sector1_el"]))
-    tolerance.loose(cr.sector_unexpected_loss()[0], float(cpp_ref["cr_sector0_ul"]))
-    tolerance.loose(cr.sector_unexpected_loss()[1], float(cpp_ref["cr_sector1_ul"]))
-
-
-def test_credit_risk_plus_portfolio_figures(cpp_ref: dict[str, Any]) -> None:
-    cr = _credit_risk_plus()
-    tolerance.loose(cr.exposure(), float(cpp_ref["cr_exposure"]))
-    tolerance.loose(cr.expected_loss(), float(cpp_ref["cr_expected_loss"]))
-    tolerance.loose(cr.unexpected_loss(), float(cpp_ref["cr_unexpected_loss"]))
-    tolerance.loose(
-        cr.relative_default_variance(), float(cpp_ref["cr_relative_default_variance"])
-    )
-
-
-def test_credit_risk_plus_loss_distribution(cpp_ref: dict[str, Any]) -> None:
-    cr = _credit_risk_plus()
-    tolerance.loose(cr.loss()[0], float(cpp_ref["cr_loss_0"]))
-    tolerance.loose(cr.loss_quantile(0.99), float(cpp_ref["cr_loss_quantile_99"]))
-    tolerance.loose(cr.loss_quantile(0.999), float(cpp_ref["cr_loss_quantile_999"]))
+    for key, figure in _CREDIT_RISK_PLUS_FIGURES.items():
+        tolerance.tight(figure(cr), float(expected[key]), reason=key)
 
 
 def test_credit_risk_plus_reference_values_paper() -> None:

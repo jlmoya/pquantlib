@@ -121,15 +121,7 @@ void emit_iarr(const std::string& name, const std::vector<long long>& v) {
 // Test cost functions. Both record every point they are handed, which is what
 // turns "same answer" into "same path".
 //
-// FP_CONTRACT is switched OFF inside both. At -O3 Clang fuses `s += d*d` into
-// an FMA, and the fused sum differs from the separately-rounded one in the
-// last bit — which would show up as a port bug in the pinned trajectory when
-// it is really an artefact of how the *probe's own* objective was compiled.
-// The objective is scaffolding, not the thing under test, so it is pinned to
-// plain IEEE double arithmetic that Python reproduces exactly.
 // --------------------------------------------------------------------------
-
-#pragma clang fp contract(off)
 
 class RecordingSphere : public CostFunction {
   public:
@@ -331,16 +323,8 @@ void blockC() {
 // Block D — ParticleSwarmOptimization: inertia x topology, trajectory pinned.
 // --------------------------------------------------------------------------
 
-// The PSO-In (explicit omega) constructor is used throughout, NOT the
-// phi-derived PSO-Co one. The PSO-Co constructor computes
-//     c0_ = 2 / |2 - phi - sqrt(phi*phi - 4*phi)|
-// and on this ARM64 -O3 build Clang contracts `phi*phi - 4*phi` into an FMA,
-// which moves c0_ by 3 ULP relative to the same expression evaluated with
-// separate rounding. That is a property of how libQuantLib happened to be
-// compiled, not of the Inertia/Topology classes these cases exist to pin, and
-// it would make the whole trajectory architecture-dependent. Passing omega as
-// a literal removes it. Block F pins the constriction factor separately, both
-// ways, so nothing is swept under the rug.
+// The PSO-In (explicit omega) constructor is used throughout, so that these
+// cases do not depend on the constriction factor. Block F checks that factor.
 const Real kOmega = 0.72984378812835763;
 const Real kC1 = 1.4961797656631331;
 const Real kC2 = 1.4961797656631331;
@@ -514,19 +498,11 @@ void blockF() {
         for (const auto& h : history) c0s.push_back(r.step(h));
         emit_arr("F_adaptive_c0_schedule_sh3_sl1", c0s);
     }
-    // The PSO constriction factor for the default c1 = c2 = 2.05, emitted BOTH
-    // ways. This block is compiled with contraction off (the file-scope pragma
-    // above), so the first value is the expression as written in the source.
-    // The second forces the fusion that libQuantLib's own -O3 ARM64 build
-    // applies to `phi*phi - 4*phi` inside the PSO-Co constructor. The two
-    // differ by 3 ULP, and the fused one is what a PSO built via that
-    // constructor actually uses on this machine.
+    // The PSO constriction factor for the default c1 = c2 = 2.05.
     {
         Real phi = 2.05 + 2.05;
-        emit("F_pso_constriction_c0_unfused",
+        emit("F_pso_constriction_c0",
              2.0 / std::abs(2.0 - phi - std::sqrt(phi * phi - 4 * phi)));
-        emit("F_pso_constriction_c0_fused",
-             2.0 / std::abs(2.0 - phi - std::sqrt(std::fma(phi, phi, -(4 * phi)))));
         emit("F_pso_probe_omega", kOmega);
         emit("F_pso_probe_c1", kC1);
     }
