@@ -1,0 +1,410 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.019825803230683687,
+    "latestDate": 42369,
+    "latestRelevantDate": 42369,
+    "maturityDate": 42369,
+    "pillarDate": 42369
+   },
+   "inputs": {},
+   "name": "deposit"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.020101161608887624,
+    "latestDate": 42369,
+    "latestRelevantDate": 42369,
+    "maturityDate": 42369,
+    "pillarDate": 42369
+   },
+   "inputs": {},
+   "name": "deposit_no_index"
+  },
+  {
+   "expected": {
+    "earliestDate": 42167,
+    "impliedQuote": 0.0123,
+    "latestDate": 42352,
+    "latestRelevantDate": 42352,
+    "maturityDate": 42352,
+    "pillarDate": 42352
+   },
+   "inputs": {},
+   "name": "deposit_past_fixing"
+  },
+  {
+   "expected": {
+    "earliestDate": 42170,
+    "latestDate": 42353,
+    "latestRelevantDate": 42353,
+    "maturityDate": 42353,
+    "pillarDate": 42353,
+    "throws": "Missing Euribor6M Actual/360 fixing for June 11th, 2015"
+   },
+   "inputs": {},
+   "name": "deposit_missing_fixing"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.01982525915521159,
+    "latestDate": 42460,
+    "latestRelevantDate": 42460,
+    "maturityDate": 42460,
+    "pillarDate": 42460
+   },
+   "inputs": {},
+   "name": "fra"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.01982525915521159,
+    "latestDate": 42460,
+    "latestRelevantDate": 42460,
+    "maturityDate": 42460,
+    "pillarDate": 42460
+   },
+   "inputs": {},
+   "name": "fra_maturity"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.01982525915521159,
+    "latestDate": 42460,
+    "latestRelevantDate": 42460,
+    "maturityDate": 42460,
+    "pillarDate": 42460
+   },
+   "inputs": {},
+   "name": "fra_par"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.020100609976811748,
+    "latestDate": 42460,
+    "latestRelevantDate": 42460,
+    "maturityDate": 42460,
+    "pillarDate": 42460
+   },
+   "inputs": {},
+   "name": "fra_months"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.020100609976811748,
+    "latestDate": 42323,
+    "latestRelevantDate": 42460,
+    "maturityDate": 42460,
+    "pillarDate": 42323
+   },
+   "inputs": {},
+   "name": "fra_months_custom"
+  },
+  {
+   "expected": {
+    "throws": "monthsToEnd (9) must be grater than monthsToStart (9)"
+   },
+   "inputs": {},
+   "name": "fra_months_reversed"
+  },
+  {
+   "expected": {
+    "throws": "impossible addition between 5W and 6M"
+   },
+   "inputs": {},
+   "name": "fra_period"
+  },
+  {
+   "expected": {
+    "throws": "impossible addition between 5W and 6M"
+   },
+   "inputs": {},
+   "name": "fra_period_index"
+  },
+  {
+   "expected": {
+    "throws": "pillar date (November 15th, 2015) must be later than or equal to the instrument's earliest date (December 31st, 2015)"
+   },
+   "inputs": {},
+   "name": "fra_custom_too_early"
+  },
+  {
+   "expected": {
+    "throws": "pillar date (January 15th, 2030) must be before or equal to the instrument's latest relevant date (June 30th, 2016)"
+   },
+   "inputs": {},
+   "name": "fra_custom_too_late"
+  },
+  {
+   "expected": {
+    "earliestDate": 42263,
+    "impliedQuote": 0.019824715099629873,
+    "latestDate": 42445,
+    "latestRelevantDate": 42445,
+    "maturityDate": 42445,
+    "pillarDate": 42445
+   },
+   "inputs": {},
+   "name": "fra_imm"
+  },
+  {
+   "expected": {
+    "earliestDate": 42354,
+    "impliedQuote": 0.01977528920000799,
+    "latestDate": 42445,
+    "latestRelevantDate": 42445,
+    "maturityDate": 42445,
+    "pillarDate": 42445
+   },
+   "inputs": {},
+   "name": "fra_imm_maturity"
+  },
+  {
+   "expected": {
+    "earliestDate": 42233,
+    "impliedQuote": 0.019825803230683687,
+    "latestDate": 42417,
+    "latestRelevantDate": 42417,
+    "maturityDate": 42415,
+    "pillarDate": 42417
+   },
+   "inputs": {},
+   "name": "fra_dates"
+  },
+  {
+   "expected": {
+    "earliestDate": 42167,
+    "impliedQuote": 0.0123,
+    "latestDate": 42352,
+    "latestRelevantDate": 42352,
+    "maturityDate": 42352,
+    "pillarDate": 42352
+   },
+   "inputs": {},
+   "name": "fra_past_fixing"
+  },
+  {
+   "expected": {
+    "earliestDate": 42170,
+    "latestDate": 42353,
+    "latestRelevantDate": 42353,
+    "maturityDate": 42353,
+    "pillarDate": 42353,
+    "throws": "Missing Euribor6M Actual/360 fixing for June 11th, 2015"
+   },
+   "inputs": {},
+   "name": "fra_missing_fixing"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.02022957101974501,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap"
+  },
+  {
+   "expected": {
+    "earliestDate": 42277,
+    "impliedQuote": 0.023258934334476972,
+    "latestDate": 43008,
+    "latestRelevantDate": 43008,
+    "maturityDate": 43008,
+    "pillarDate": 43008
+   },
+   "inputs": {},
+   "name": "swap_spread_forward"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.020383838654893793,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_discount"
+  },
+  {
+   "expected": {
+    "earliestDate": 42188,
+    "impliedQuote": 0.020230130796884294,
+    "latestDate": 42919,
+    "latestRelevantDate": 42919,
+    "maturityDate": 42919,
+    "pillarDate": 42919
+   },
+   "inputs": {},
+   "name": "swap_settlement_days"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.02022957101974501,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_maturity"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.02022957101974501,
+    "latestDate": 42689,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42689
+   },
+   "inputs": {},
+   "name": "swap_custom"
+  },
+  {
+   "expected": {
+    "throws": "pillar date (June 26th, 2015) must be later than or equal to the instrument's earliest date (June 30th, 2015)"
+   },
+   "inputs": {},
+   "name": "swap_custom_too_early"
+  },
+  {
+   "expected": {
+    "throws": "pillar date (January 15th, 2030) must be before or equal to the instrument's latest relevant date (June 30th, 2017)"
+   },
+   "inputs": {},
+   "name": "swap_custom_too_late"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.020229571019745044,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_end_of_month"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.020229712095965115,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_indexed"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.02022957101974501,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_at_par"
+  },
+  {
+   "expected": {
+    "earliestDate": 42247,
+    "impliedQuote": 0.020229571019745145,
+    "latestDate": 42978,
+    "latestRelevantDate": 42978,
+    "maturityDate": 42978,
+    "pillarDate": 42978
+   },
+   "inputs": {},
+   "name": "swap_float_convention"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.02043390324112765,
+    "latestDate": 42916,
+    "latestRelevantDate": 42916,
+    "maturityDate": 42916,
+    "pillarDate": 42916
+   },
+   "inputs": {},
+   "name": "swap_once"
+  },
+  {
+   "expected": {
+    "earliestDate": 42216,
+    "impliedQuote": 0.023279292718012597,
+    "latestDate": 43312,
+    "latestRelevantDate": 43312,
+    "maturityDate": 43312,
+    "pillarDate": 43312
+   },
+   "inputs": {},
+   "name": "dates"
+  },
+  {
+   "expected": {
+    "earliestDate": 42216,
+    "impliedQuote": 0.023167294329909206,
+    "latestDate": 42689,
+    "latestRelevantDate": 43312,
+    "maturityDate": 43312,
+    "pillarDate": 42689
+   },
+   "inputs": {},
+   "name": "dates_all"
+  },
+  {
+   "expected": {
+    "throws": "fixedFrequency == Once is not supported when passing explicit startDate and endDate"
+   },
+   "inputs": {},
+   "name": "dates_once"
+  },
+  {
+   "expected": {
+    "earliestDate": 42185,
+    "impliedQuote": 0.020220435459639353,
+    "latestDate": 43280,
+    "latestRelevantDate": 43280,
+    "maturityDate": 43280,
+    "pillarDate": 43280
+   },
+   "inputs": {},
+   "name": "swap_index"
+  },
+  {
+   "expected": {
+    "earliestDate": 42215,
+    "impliedQuote": 0.023437332536235405,
+    "latestDate": 42689,
+    "latestRelevantDate": 43311,
+    "maturityDate": 43311,
+    "pillarDate": 42689
+   },
+   "inputs": {},
+   "name": "swap_index_all"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/yield/rate_helper_quotes"
+}

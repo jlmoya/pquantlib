@@ -34,7 +34,6 @@ from pquantlib.termstructures.inflation.piecewise_yoy_inflation_curve import Pie
 from pquantlib.termstructures.inflation.piecewise_zero_inflation_curve import PiecewiseZeroInflationCurve
 from pquantlib.termstructures.inflation.seasonality import MultiplicativePriceSeasonality
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -82,7 +81,7 @@ def _same(call: Callable[[], Any], expected: Any, where: str) -> None:
     if isinstance(expected, dict):
         with pytest.raises(LibraryException) as e:
             call()
-        assert str(e.value) == with_iso_dates(str(expected["error"])), where  # pyright: ignore[reportUnknownArgumentType]
+        assert str(e.value) == str(expected["error"]), where  # pyright: ignore[reportUnknownArgumentType]
     elif isinstance(expected, float):
         tight(call(), expected, reason=where)
     else:

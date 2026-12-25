@@ -23,7 +23,6 @@ from pquantlib.termstructures.credit.piecewise_default_curve import PiecewiseDef
 from pquantlib.termstructures.credit.probability_traits import HazardRate, SurvivalProbability
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -114,7 +113,7 @@ def test_quotes(case: dict[str, Any]) -> None:
         if "error" in step:
             with pytest.raises(LibraryException) as e:
                 helper.implied_quote()
-            assert str(e.value) == with_iso_dates(step["error"])
+            assert str(e.value) == step["error"]
         else:
             tight(helper.implied_quote(), step["implied"], reason="implied")
             tight(helper.quote_error(), step["quote_error"], reason="quote error")

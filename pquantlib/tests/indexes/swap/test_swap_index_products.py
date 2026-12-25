@@ -35,7 +35,6 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import ConstantSwaptionVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -144,7 +143,7 @@ def test_swaptions(case: dict[str, Any]) -> None:
         if "error" in expected:
             with pytest.raises(LibraryException) as e:
                 builder.build()
-            assert str(e.value) == with_iso_dates(expected["error"])
+            assert str(e.value) == expected["error"]
             continue
         swaption = builder.build()
         tolerance.tight(swaption.npv(), expected["npv"], reason="swaption")

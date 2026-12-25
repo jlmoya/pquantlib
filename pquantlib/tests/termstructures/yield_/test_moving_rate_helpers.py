@@ -28,7 +28,6 @@ from pquantlib.termstructures.yield_.fx_swap_rate_helper import FxSwapRateHelper
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
 from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -242,7 +241,7 @@ def test_a_helper_follows_the_evaluation_date(name: str) -> None:
         helper.set_term_structure(curve)
         implied = _implied_quote(helper)
         if isinstance(expected["implied_quote"], str):
-            assert implied == with_iso_dates(expected["implied_quote"]), stage
+            assert implied == expected["implied_quote"], stage
         else:
             assert isinstance(implied, float), (stage, implied)
             tolerance.tight(implied, expected["implied_quote"])
@@ -295,4 +294,4 @@ def test_what_is_refused(name: str) -> None:
     assert set(_REFERENCE["refused"]) == set(_REFUSED)
     with pytest.raises(LibraryException) as error:
         _REFUSED[name]()
-    assert f"error: {error.value}" == with_iso_dates(_REFERENCE["refused"][name])
+    assert f"error: {error.value}" == _REFERENCE["refused"][name]

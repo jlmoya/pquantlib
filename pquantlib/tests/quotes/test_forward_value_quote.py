@@ -121,7 +121,7 @@ def test_is_valid_is_true_even_when_value_cannot_be_produced(index: IborIndex) -
     quote = ForwardValueQuote(index, UNFIXABLE_DATE)
     assert quote.is_valid() is _REF["fvq_unfixable_is_valid"]
     assert _REF["fvq_unfixable_value_raises"] is True
-    with pytest.raises(LibraryException, match="Fixing date 2026-06-14 is not valid"):
+    with pytest.raises(LibraryException, match="Fixing date June 14th, 2026 is not valid"):
         quote.value()
 
 

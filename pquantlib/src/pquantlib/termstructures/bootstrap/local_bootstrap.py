@@ -36,7 +36,7 @@ from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
 )
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.time.date import Date
-from pquantlib.utilities.data_formatters import long_date, ordinal
+from pquantlib.utilities.data_formatters import ordinal
 
 # C++ ``PiecewiseYieldCurve::accuracy_``, the accuracy of a bootstrap without its own.
 _CURVE_ACCURACY: float = 1.0e-12
@@ -175,13 +175,13 @@ class LocalBootstrap[TS, Traits]:
             pillar = previous.pillar_date()
             qassert.require(
                 pillar != helper.pillar_date(),
-                f"two instruments have the same pillar date ({long_date(pillar)})",
+                f"two instruments have the same pillar date ({pillar})",
             )
         for i, helper in enumerate(instruments):
             qassert.require(
                 helper.quote().is_valid(),
-                f"{ordinal(i + 1)} instrument (maturity: {long_date(helper.maturity_date())}, "
-                f"pillar: {long_date(helper.pillar_date())}) has an invalid quote",
+                f"{ordinal(i + 1)} instrument (maturity: {helper.maturity_date()}, "
+                f"pillar: {helper.pillar_date()}) has an invalid quote",
             )
 
     def _errors_of_window(self, i: int, first: int, ys: Array, interpolation: Interpolation) -> Any:

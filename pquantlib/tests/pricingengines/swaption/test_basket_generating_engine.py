@@ -43,6 +43,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 from . import _v143_swaption_market as mkt
 
@@ -140,8 +141,8 @@ def test_naive_basket(cpp: dict[str, Any]) -> None:
     assert len(basket) == expected["basket_size"]
     for i, helper in enumerate(basket):
         swap = helper.underlying_swap()
-        assert str(helper.swaption().exercise().date(0)) == expected["expiries"][i]
-        assert str(swap.maturity_date()) == expected["maturities"][i]
+        assert iso_date(helper.swaption().exercise().date(0)) == expected["expiries"][i]
+        assert iso_date(swap.maturity_date()) == expected["maturities"][i]
         # The ATM strike comes straight out of the helper's own fair-rate
         # computation, so it is bit-reproducible.
         tolerance.tight(swap.fixed_rate(), expected["strikes"][i])
@@ -230,7 +231,7 @@ def test_underlying_hooks(cpp: dict[str, Any]) -> None:
     nonstd, engine = _build()
     nonstd.npv()
     assert engine.underlying_type() == SwapType.Payer
-    assert str(engine.underlying_last_date()) == expected["maturities"][0]
+    assert iso_date(engine.underlying_last_date()) == expected["maturities"][0]
     # underlying_npv at y = 0, discounted back to t = 0 with the model
     # numeraire, is the European swaption's intrinsic-at-the-mode; it must
     # at minimum be finite and of the right scale.

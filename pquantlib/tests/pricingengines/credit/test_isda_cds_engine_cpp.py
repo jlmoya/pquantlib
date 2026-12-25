@@ -6,7 +6,6 @@ Reference:    migration-harness/references/v143/pe/isdacds.json
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from typing import Any
 
@@ -198,12 +197,9 @@ def test_isda_engine_matches_cpp(key: str) -> None:
     ObservableSettings().evaluation_date = Date.from_ymd(17, Month.June, 2026)
     cds = _build(case)
     if case["raises"]:
-        # C++ writes "June 17th, 2026" where this port writes "2026-06-17".
-        message = re.sub(r"[A-Z][a-z]+ \d+[a-z]+, \d{4}", "DATE", case["message"])
-        with pytest.raises(
-            LibraryException, match=re.escape(message).replace("DATE", r"\d{4}-\d{2}-\d{2}")
-        ):
+        with pytest.raises(LibraryException) as refusal:
             cds.npv()
+        assert str(refusal.value) == case["message"]
         return
 
     results: dict[str, Callable[[], float]] = {

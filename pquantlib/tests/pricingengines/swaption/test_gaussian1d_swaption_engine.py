@@ -28,6 +28,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_swaption_engine import (
     Probabilities,
 )
 from pquantlib.testing import reference_reader, tolerance
+from pquantlib.utilities.data_formatters import iso_date
 
 from . import _v143_swaption_market as mkt
 
@@ -125,7 +126,7 @@ def test_gaussian1d_swaption_engine(cpp: dict[str, Any], name: str) -> None:
     case = cpp[name]
     inputs, expected = case["inputs"], case["expected"]
     if inputs["bermudan"]:
-        assert [str(d) for d in mkt.bermudan_dates()] == inputs["exercise_dates"]
+        assert [iso_date(d) for d in mkt.bermudan_dates()] == inputs["exercise_dates"]
 
     swaption = _build(inputs)
     swaption.set_pricing_engine(
@@ -158,7 +159,7 @@ def test_gaussian1d_swaption_engine(cpp: dict[str, Any], name: str) -> None:
 def test_expired_swaption_returns_zero(cpp: dict[str, Any]) -> None:
     """Last exercise date <= the model's reference date short-circuits to 0."""
     case = cpp["g1d_expired"]
-    assert str(mkt.TODAY) == case["inputs"]["exercise_date_override"]
+    assert iso_date(mkt.TODAY) == case["inputs"]["exercise_date_override"]
     swap = mkt.make_swap(mkt.forwarding_curve(), SwapType.Payer, 0.03)
     swaption = Swaption(swap, EuropeanExercise(mkt.TODAY))
     swaption.set_pricing_engine(

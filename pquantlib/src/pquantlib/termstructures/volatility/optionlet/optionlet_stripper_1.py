@@ -43,7 +43,6 @@ from pquantlib.termstructures.volatility.optionlet.optionlet_stripper import (
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.period import Period
-from pquantlib.utilities.data_formatters import long_date
 
 if TYPE_CHECKING:
     from pquantlib.indexes.ibor_index import IborIndex
@@ -244,7 +243,7 @@ class OptionletStripper1(OptionletStripper):
                             f"\n atm:     {self._atm_optionlet_rate[i] * 100.0:.6f} %"
                             f"\n price:   {self._optionlet_prices[i][j]:g}"
                             f"\n annuity: {optionlet_annuity:g}"
-                            f"\n expiry:  {long_date(self._optionlet_dates[i])}"
+                            f"\n expiry:  {self._optionlet_dates[i]}"
                             f"\n error:   {e}"
                         )
                     self._optionlet_std_devs[i][j] = 0.0

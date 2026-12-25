@@ -20,6 +20,7 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 
 def _date(text: str) -> Date:
@@ -52,7 +53,7 @@ def test_dates_and_regular_periods() -> None:
         cpp = "error" if "error" in expected else f"{expected['dates']} {expected['regular']}"
         try:
             schedule = _schedule(inputs)
-            dates = " ".join(str(d) for d in schedule.dates)
+            dates = " ".join(iso_date(d) for d in schedule.dates)
             actual = f"{dates} {''.join('1' if r else '0' for r in schedule.is_regular)}"
         except LibraryException:
             actual = "error"

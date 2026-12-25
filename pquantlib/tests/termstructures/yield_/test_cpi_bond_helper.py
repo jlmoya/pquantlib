@@ -67,6 +67,7 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import MakeSchedule, Schedule
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 _MONTHS = TimeUnit.Months
 
@@ -265,13 +266,9 @@ def _build(case: _Case) -> CPIBondHelper:
     return helper
 
 
-def _iso(d: Date) -> str:
-    return f"{d.year()}-{int(d.month()):02d}-{d.day_of_month():02d}"
-
-
 def _assert_date(actual: Date, ref: dict[str, Any], name: str) -> None:
     assert actual.serial_number() == ref[f"{name}_serial"], f"{name}: serial"
-    assert _iso(actual) == ref[f"{name}_iso"], f"{name}: ISO"
+    assert iso_date(actual) == ref[f"{name}_iso"], f"{name}: ISO"
 
 
 # ---------------------------------------------------------------------------

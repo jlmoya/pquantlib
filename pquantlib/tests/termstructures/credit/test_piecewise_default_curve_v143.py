@@ -17,7 +17,6 @@ from pquantlib.termstructures.credit.default_probability_helpers import SpreadCd
 from pquantlib.termstructures.credit.piecewise_default_curve import PiecewiseDefaultCurve
 from pquantlib.termstructures.credit.probability_traits import DefaultDensity, HazardRate, SurvivalProbability
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -55,7 +54,7 @@ def _check(curve: PiecewiseDefaultCurve, flag: _Flag, expected: dict[str, Any], 
     if "error" in expected:
         with pytest.raises(LibraryException) as e:
             curve.dates()
-        assert str(e.value) == with_iso_dates(expected["error"]), where
+        assert str(e.value) == expected["error"], where
         return
     assert [d.serial for d in curve.dates()] == expected["dates"], where
     assert curve.max_date().serial == expected["max_date"], where

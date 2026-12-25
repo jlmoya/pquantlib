@@ -6,7 +6,6 @@ Reference:    migration-harness/references/v143/ts/oishelper.json
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -161,11 +160,7 @@ def test_errors(key: str) -> None:
     ref = _CASES[key]
     with pytest.raises(LibraryException) as error:
         _helper(ref["inputs"]).implied_quote()
-
-    def without_dates(message: str) -> str:  # C++ writes them in another format
-        return re.sub(r"\([^)]*\)", "()", message)
-
-    assert without_dates(str(error.value)) == without_dates(ref["error"])
+    assert str(error.value) == ref["error"]
 
 
 def test_custom_pillar_needs_a_date() -> None:

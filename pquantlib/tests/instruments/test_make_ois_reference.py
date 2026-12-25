@@ -29,7 +29,6 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
@@ -216,7 +215,7 @@ def test_matches_cpp(case: dict[str, Any]) -> None:
     if "error" in expected:
         with pytest.raises(LibraryException) as error:
             make.build()
-        assert str(error.value) == with_iso_dates(expected["error"])
+        assert str(error.value) == expected["error"]
         return
     swap = make.build()
     actual: dict[str, Any] = {
@@ -263,4 +262,4 @@ def test_the_other_builders_without_the_termination_date_taken_back() -> None:
         make = builders[name].with_termination_date(end).with_termination_date(Date())
         with pytest.raises(LibraryException) as error:
             make.build()
-        assert str(error.value) == with_iso_dates(message)
+        assert str(error.value) == message

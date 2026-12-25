@@ -87,6 +87,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 if TYPE_CHECKING:
     from pquantlib.time.date import Date as _Date
@@ -275,8 +276,7 @@ _GRID_SCENARIOS = {
 
 
 def _iso(dates: Sequence[_Date]) -> list[str]:
-    """``Date.__str__`` is the ISO form, matching probe.cpp's ``io::iso_date``."""
-    return [str(d) for d in dates]
+    return [iso_date(d) for d in dates]
 
 
 # --------------------------------------------------------------------------
@@ -382,7 +382,7 @@ def test_settlement_days_forwards_from_a_moving_reference_surface() -> None:
     expected, stripper = _euribor3m_moving()
     assert expected["settlement_days_throws"] is False
     assert stripper.settlement_days() == expected["settlement_days"] == 2
-    assert str(stripper.term_vol_surface().reference_date()) == (
+    assert iso_date(stripper.term_vol_surface().reference_date()) == (
         expected["reference_date_iso"]
     )
 

@@ -17,6 +17,7 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 from .common import flat_curve, pin_evaluation_date, reference_date
 
@@ -65,7 +66,7 @@ def price_bond(
     bond.set_pricing_engine(DiscountingBondEngine(flat_curve(curve_rate, ref)))
     freq = Frequency.Semiannual if freq_months == 6 else Frequency.Annual
     ytm = bond.yield_rate(_DC, Compounding.Compounded, freq)
-    flows = [CashFlow(str(cf.date()), cf.amount()) for cf in bond.cashflows()]
+    flows = [CashFlow(iso_date(cf.date()), cf.amount()) for cf in bond.cashflows()]
     return BondResult(
         clean_price=bond.clean_price(),
         dirty_price=bond.dirty_price(),

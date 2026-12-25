@@ -12,7 +12,6 @@ the probe printed with its results.
 from __future__ import annotations
 
 import math
-import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -38,7 +37,6 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.date import Date
-from pquantlib.time.month import Month
 
 _REF = reference_reader.load("v143/cf/overnightcoupon")
 _FIXINGS = _REF["fixings"]
@@ -68,20 +66,6 @@ def _check(actual: float, expected: float) -> None:
         assert math.isnan(actual)
     else:
         tolerance.tight(actual, expected)
-
-
-def _normalized(message: str) -> str:
-    """Error text with dates as serial numbers and without blanks, which C++ prints its own way."""
-
-    def long_date(m: re.Match[str]) -> str:
-        return str(Date.from_ymd(int(m[2]), Month[m[1]], int(m[3])).serial_number())
-
-    def iso_date(m: re.Match[str]) -> str:
-        return str(Date.from_ymd(int(m[3]), Month(int(m[2])), int(m[1])).serial_number())
-
-    message = re.sub(r"([A-Z][a-z]+) (\d+)(?:st|nd|rd|th), (\d{4})", long_date, message)
-    message = re.sub(r"(\d{4})-(\d\d)-(\d\d)", iso_date, message)
-    return message.replace(" ", "")
 
 
 def _coupon(inputs: dict[str, Any]) -> OvernightIndexedCoupon:
@@ -177,7 +161,7 @@ def test_rejected(key: str) -> None:
     else:
         with pytest.raises(LibraryException) as error:
             _coupon(ref["inputs"])
-    assert _normalized(str(error.value)) == _normalized(ref["error"])
+    assert str(error.value) == ref["error"]
 
 
 def test_default_pricer_follows_the_averaging_method() -> None:

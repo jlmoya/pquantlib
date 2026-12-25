@@ -130,7 +130,7 @@ def test_zero_inflation_index_past_fixing_lookup_and_missing() -> None:
     idx.add_fixing(Date.from_ymd(1, Month.May, 2020), 105.5)
     assert idx.fixing(Date.from_ymd(20, Month.May, 2020)) == 105.5
     # Unknown period raises.
-    with pytest.raises(LibraryException, match=r"Missing EU HICP fixing for 2020-09-01"):
+    with pytest.raises(LibraryException, match=r"Missing EU HICP fixing for September 1st, 2020"):
         idx.fixing(Date.from_ymd(15, Month.September, 2020))
     idx.clear_fixings()
 

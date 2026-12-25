@@ -86,7 +86,7 @@ from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.volatility.zabr_smile_section import ZabrSmileSection
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
-from pquantlib.utilities.data_formatters import long_date, rate
+from pquantlib.utilities.data_formatters import rate
 
 # C++ parity: ``SWAPTIONVOLCUBE_TOL`` and ``SWAPTIONVOLCUBE_VEGAWEIGHTED_TOL``.
 _TOLERANCE: Final = 100.0e-4
@@ -899,7 +899,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         rms_error, max_error, end_criteria = point[n + 1 :]
         gamma = f"\n   gamma = {point[4]:f}" if n >= 5 else ""
         cell = (
-            f"option maturity = {long_date(market_vol_cube.option_dates()[j])}, \n"
+            f"option maturity = {market_vol_cube.option_dates()[j]}, \n"
             f"swap tenor = {market_vol_cube.swap_tenors()[k]}, \n"
             f"rms error = {rate(rms_error)}, \n"
             f"max error = {rate(max_error)}, \n"
@@ -924,7 +924,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         rms_error, max_error, end_criteria = point[n + 1 :]
         cell = (
             "section calibration failed: "
-            f"option tenor {long_date(market_vol_cube.option_dates()[j])}, "
+            f"option tenor {market_vol_cube.option_dates()[j]}, "
             f"swap tenor {market_vol_cube.swap_tenors()[k]}"
         )
         gamma = f", gamma {point[4]:f}" if n >= 5 else ""

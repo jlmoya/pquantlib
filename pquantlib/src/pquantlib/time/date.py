@@ -31,6 +31,7 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from pquantlib.time.weekday import Weekday
+from pquantlib.utilities.data_formatters import ordinal
 
 # --- static tables ---------------------------------------------------------
 
@@ -301,9 +302,13 @@ class Date:
     # --- string forms ------------------------------------------------------
 
     def __str__(self) -> str:
+        """July 16th, 2026.
+
+        # C++ parity: ``operator<<`` for ``Date``, that is ``io::long_date``.
+        """
         if self.serial == 0:
-            return "Date(null)"
-        return f"{self.year():04d}-{int(self.month()):02d}-{self.day_of_month():02d}"
+            return "null date"
+        return f"{self.month().name} {ordinal(self.day_of_month())}, {self.year()}"
 
     # --- static helpers ----------------------------------------------------
 

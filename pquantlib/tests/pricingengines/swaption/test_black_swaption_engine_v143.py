@@ -39,6 +39,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 from . import _v143_swaption_market as mkt
 
@@ -84,12 +85,12 @@ def test_market_setup_matches_probe(cpp: dict[str, Any]) -> None:
     """The dates and swap diagnostics the engine is built on."""
     case = cpp["swap_derived_inputs"]
     inputs, expected = case["inputs"], case["expected"]
-    assert str(mkt.TODAY) == inputs["today"]
-    assert str(mkt.exercise_date()) == inputs["exercise_date"]
-    assert str(mkt.swap_start()) == inputs["swap_start"]
-    assert str(mkt.swap_end()) == inputs["swap_end"]
-    assert [str(d) for d in mkt.fixed_schedule().dates] == expected["fixed_dates"]
-    assert [str(d) for d in mkt.float_schedule().dates] == expected["float_dates"]
+    assert iso_date(mkt.TODAY) == inputs["today"]
+    assert iso_date(mkt.exercise_date()) == inputs["exercise_date"]
+    assert iso_date(mkt.swap_start()) == inputs["swap_start"]
+    assert iso_date(mkt.swap_end()) == inputs["swap_end"]
+    assert [iso_date(d) for d in mkt.fixed_schedule().dates] == expected["fixed_dates"]
+    assert [iso_date(d) for d in mkt.float_schedule().dates] == expected["float_dates"]
 
     disc = mkt.discount_curve()
     swap = mkt.make_swap(mkt.forwarding_curve(), SwapType.Payer, 0.03)
@@ -101,7 +102,7 @@ def test_market_setup_matches_probe(cpp: dict[str, Any]) -> None:
     tolerance.tight(
         disc.discount(mkt.exercise_date()), expected["discount_at_exercise"]
     )
-    assert str(swap.valuation_date()) == expected["valuation_date"]
+    assert iso_date(swap.valuation_date()) == expected["valuation_date"]
 
 
 # --------------------------------------------------------------------------
@@ -273,7 +274,7 @@ def test_black_style_swaption_engine(cpp: dict[str, Any], name: str) -> None:
     assert len(extras) == expected["additional_results_count"]
     for py_key, cpp_key in _EXTRA_KEYS:
         tolerance.tight(extras[py_key], expected[cpp_key])
-    assert str(swaption.valuation_date()) == expected["valuation_date"]
+    assert iso_date(swaption.valuation_date()) == expected["valuation_date"]
 
 
 # --------------------------------------------------------------------------
@@ -322,7 +323,7 @@ def test_vol_structure_constructor(cpp: dict[str, Any], name: str) -> None:
             build()
         return
 
-    assert str(vol_ts.reference_date()) == expected["vol_reference_date"]
+    assert iso_date(vol_ts.reference_date()) == expected["vol_reference_date"]
     tolerance.tight(
         vol_ts.time_from_reference(mkt.exercise_date()),
         expected["vol_reference_time_to_expiry"],
@@ -373,7 +374,7 @@ def test_swap_starting_before_exercise_rejected(cpp: dict[str, Any]) -> None:
     case = cpp["black_swap_starts_before_exercise_throws"]
     assert case["expected"]["throws"]
     late = mkt.calendar().advance(mkt.swap_start(), 1, TimeUnit.Years)
-    assert str(late) == case["inputs"]["exercise_date_override"]
+    assert iso_date(late) == case["inputs"]["exercise_date_override"]
     swap = mkt.make_swap(mkt.forwarding_curve(), SwapType.Payer, 0.03)
     swaption = Swaption(swap, EuropeanExercise(late))
     swaption.set_pricing_engine(

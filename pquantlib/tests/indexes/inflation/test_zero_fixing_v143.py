@@ -20,7 +20,6 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import (
     InterpolatedZeroInflationCurve,
 )
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
@@ -46,7 +45,7 @@ def _same(call: Callable[[], Any], expected: Any, where: str) -> None:
     if isinstance(expected, dict) and "error" in expected:
         with pytest.raises(LibraryException) as e:
             call()
-        assert str(e.value) == with_iso_dates(str(expected["error"])), where  # pyright: ignore[reportUnknownArgumentType]
+        assert str(e.value) == str(expected["error"]), where  # pyright: ignore[reportUnknownArgumentType]
     elif isinstance(expected, float):
         tight(call(), expected, reason=where)
     else:

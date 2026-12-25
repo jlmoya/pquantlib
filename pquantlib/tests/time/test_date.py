@@ -20,6 +20,7 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from pquantlib.time.weekday import Weekday
+from pquantlib.utilities.data_formatters import iso_date
 
 
 @pytest.fixture(scope="module")
@@ -172,7 +173,7 @@ def test_nth_weekday_matches_cpp(cpp: dict[str, Any]) -> None:
 def test_default_date_is_null() -> None:
     d = Date()
     assert d.serial == 0
-    assert str(d) == "Date(null)"
+    assert str(d) == iso_date(d) == "null date"
 
 
 def test_serial_out_of_range_raises() -> None:
@@ -221,23 +222,26 @@ def test_hashable_and_equality() -> None:
     assert len({a, b}) == 1
 
 
-def test_str_format() -> None:
-    d = Date.from_ymd(15, Month.March, 2024)
-    assert str(d) == "2024-03-15"
+def test_text() -> None:
+    """Dates print as in C++."""
+    days = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 11: "11th", 12: "12th", 13: "13th", 21: "21st", 22: "22nd", 23: "23rd"}
+    for day, text in days.items():
+        assert str(Date.from_ymd(day, Month.June, 2015)) == f"June {text}, 2015"
+    assert iso_date(Date.from_ymd(5, Month.June, 2015)) == "2015-06-05"
 
 
 def test_subtract_int_returns_date() -> None:
     d = Date.from_ymd(15, Month.March, 2024)
     r = d - 14
     assert isinstance(r, Date)
-    assert str(r) == "2024-03-01"
+    assert r == Date.from_ymd(1, Month.March, 2024)
 
 
 def test_radd_int() -> None:
     d = Date.from_ymd(15, Month.March, 2024)
     r = 5 + d
     assert isinstance(r, Date)
-    assert str(r) == "2024-03-20"
+    assert r == Date.from_ymd(20, Month.March, 2024)
 
 
 def test_todays_date_is_in_valid_range() -> None:

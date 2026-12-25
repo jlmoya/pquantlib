@@ -27,7 +27,6 @@ from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYield
 from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.termstructures.yield_.yield_traits import Discount, ForwardRate, SimpleZeroYield, ZeroYield
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -174,4 +173,4 @@ def test_refused(case: dict[str, Any]) -> None:
     ObservableSettings().evaluation_date = _TODAY
     with pytest.raises(LibraryException) as e:
         _refused(case["name"])
-    assert str(e.value) == with_iso_dates(case["message"])
+    assert str(e.value) == case["message"]

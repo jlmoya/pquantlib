@@ -318,7 +318,7 @@ class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
         curve_end = Date.max_date() if extrapolates else curve.max_date()
         qassert.fail(
             f"coupon requires a range [{start}, {end}] wider than is supported by the term "
-            f"structure for instance of {self._coupon_required().overnight_index().name()} "
+            f"structure for instance of{self._coupon_required().overnight_index().name()} "
             f"[{curve.reference_date()}, {curve_end}]"
         )
 

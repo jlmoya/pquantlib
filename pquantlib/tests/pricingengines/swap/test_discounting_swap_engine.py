@@ -25,7 +25,6 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
@@ -106,7 +105,7 @@ def test_results(case: dict[str, Any]) -> None:
     if "error" in expected:
         with pytest.raises(LibraryException) as error:
             swap.npv()
-        assert str(error.value) == with_iso_dates(expected["error"])
+        assert str(error.value) == expected["error"]
         return
     _check(swap.npv, expected["npv"])
     _check(swap.error_estimate, expected["error_estimate"])
@@ -146,7 +145,7 @@ def test_the_error_names_the_leg(today: Date) -> None:
     swap.set_pricing_engine(DiscountingSwapEngine(curve))
     with pytest.raises(LibraryException) as error:
         swap.npv()
-    assert str(error.value) == with_iso_dates(_OWN["failing_leg"])
+    assert str(error.value) == _OWN["failing_leg"]
 
 
 def test_flows_on_the_settlement_date_follow_the_settings_unless_given(today: Date) -> None:

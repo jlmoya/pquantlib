@@ -52,6 +52,7 @@ from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_grid import TimeGrid
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.utilities.data_formatters import iso_date
 
 # probe.cpp:293 / :657-659 / :686.
 TODAY = Date.from_ymd(3, Month.March, 2025)
@@ -173,9 +174,9 @@ def test_time_grid_and_arguments(cpp: dict[str, Any]) -> None:
     assert len(grid) == expected["time_grid_size"]
     for a, c in zip(list(grid), expected["time_grid"], strict=True):
         _MC_TOL(a, c)
-    assert [str(d) for d in args.start_dates] == expected["start_dates"]
-    assert [str(d) for d in args.end_dates] == expected["end_dates"]
-    assert [str(d) for d in args.fixing_dates] == expected["fixing_dates"]
+    assert [iso_date(d) for d in args.start_dates] == expected["start_dates"]
+    assert [iso_date(d) for d in args.end_dates] == expected["end_dates"]
+    assert [iso_date(d) for d in args.fixing_dates] == expected["fixing_dates"]
     for a, c in zip(args.accrual_times, expected["accrual_times"], strict=True):
         _MC_TOL(a, c)
     for a, c in zip(args.forwards, expected["forwards"], strict=True):

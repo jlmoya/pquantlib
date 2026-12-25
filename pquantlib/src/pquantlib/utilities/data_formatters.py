@@ -5,15 +5,18 @@
 
 from __future__ import annotations
 
-from pquantlib.time.date import Date
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pquantlib.time.date import Date
 
 
 def ordinal(n: int) -> str:
-    """1st, 2nd, 3rd, ...
+    """1st, 2nd, 3rd, ... As in C++ only 11, 12 and 13 are special, so that 111 gives 111st.
 
     # C++ parity: ``io::ordinal``.
     """
-    if n % 100 in (11, 12, 13):
+    if n in (11, 12, 13):
         return f"{n}th"
     suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
@@ -27,12 +30,14 @@ def rate(x: float) -> str:
     return f"{100.0 * x:.6f} %"
 
 
-def long_date(d: Date) -> str:
-    """July 16th, 2026, the way C++ prints a date by default.
+def iso_date(d: Date) -> str:
+    """2026-07-16
 
-    # C++ parity: ``io::long_date``.
+    # C++ parity: ``io::iso_date``.
     """
-    return f"{d.month().name} {ordinal(d.day_of_month())}, {d.year()}"
+    if d.serial == 0:
+        return "null date"
+    return f"{d.year()}-{int(d.month()):02d}-{d.day_of_month():02d}"
 
 
-__all__ = ["long_date", "ordinal", "rate"]
+__all__ = ["iso_date", "ordinal", "rate"]

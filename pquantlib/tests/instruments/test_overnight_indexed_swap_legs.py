@@ -21,7 +21,6 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
-from pquantlib.testing.cpp_text import with_iso_dates
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -102,7 +101,7 @@ def test_matches_cpp(case: dict[str, Any]) -> None:
     if "error" in expected:
         with pytest.raises(LibraryException) as error:
             _swap(case["inputs"])
-        assert str(error.value) == with_iso_dates(expected["error"])
+        assert str(error.value) == expected["error"]
         return
     swap = _swap(case["inputs"])
     swap.set_pricing_engine(DiscountingSwapEngine(FlatForward.from_rate(_TODAY, 0.030, Actual365Fixed())))
