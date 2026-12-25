@@ -110,16 +110,28 @@ Restructuring.MM = Restructuring.ModifiedModifiedRestructuring  # type: ignore[a
 Restructuring.CR = Restructuring.FullRestructuring  # type: ignore[attr-defined]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False)
 class DefaultType:
     """Atomic credit-event type.
 
-    Wraps an (AtomicDefault, Restructuring) pair. Equality is on both
-    fields (mirrors C++ ``operator==``).
+    Wraps an (AtomicDefault, Restructuring) pair. Equality looks at the pair
+    only (mirrors C++ ``operator==``), so two ``FailureToPay`` with other
+    grace periods or amounts are equal: they index the same curve.
     """
 
     default_type: AtomicDefault = AtomicDefault.Bankruptcy
     restructuring_type: Restructuring = Restructuring.NoRestructuring
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, DefaultType):
+            return NotImplemented
+        return (
+            self.default_type == other.default_type
+            and self.restructuring_type == other.restructuring_type
+        )
+
+    def __hash__(self) -> int:
+        return hash((self.default_type, self.restructuring_type))
 
     def is_restructuring(self) -> bool:
         """True iff ``restructuring_type != NoRestructuring``."""
@@ -145,7 +157,7 @@ class DefaultType:
 _NULL_PERIOD: Period = Period()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False)
 class FailureToPay(DefaultType):
     """Failure-to-pay credit-event type with grace period + minimum amount.
 
