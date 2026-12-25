@@ -9,44 +9,49 @@ Two helpers:
   :class:`PiecewiseZeroInflationCurve` to the fair-rate quote of a
   synthetic zero-coupon inflation-indexed swap (ZCIIS).
 - :class:`YearOnYearInflationSwapHelper` — same shape for YoY curves
-  via a synthetic year-on-year inflation-indexed swap (YYIIS).
+  via a year-on-year inflation-indexed swap (YYIIS).
 
-Both subclass :class:`BootstrapHelper` (PEP 695 generic) and forward
-the bootstrap loop into ``ZeroCouponInflationSwap.fair_rate()`` /
+Both forward the bootstrap loop into ``ZeroCouponInflationSwap.fair_rate()`` /
 ``YearOnYearInflationSwap.fair_rate()`` once the curve is bound via
 :meth:`set_term_structure`.
 
 Design notes (PQuantLib-specific):
 
 - The C++ helpers clone the index with a relinkable handle pointing at
-  the curve being bootstrapped. PQuantLib uses in-place mutation of
-  the index's ``_zero_inflation_ts`` / ``_yoy_inflation_ts`` slot via
-  the ``set_zero_inflation_term_structure`` / ``set_yoy_inflation_term_structure``
-  setters added in L8-A. The Python idiom is simpler and adequate
-  because each bootstrap binds exactly one curve at a time.
-- The ``nominal_yts`` parameter is forwarded to the
+  the curve being bootstrapped. The year-on-year helper does the same; the
+  zero-coupon one installs the curve on the index it was given, with
+  ``set_zero_inflation_term_structure``.
+- The ``nominal_yts`` of the zero-coupon helper is forwarded to the
   ``DiscountingSwapEngine`` used inside the synthetic swap; if ``None``
   we build a flat-zero forward curve at 0% (matches the C++ default of
   ``FlatForward(0, NullCalendar(), 0.0, Continuous)``). The choice has
   no effect on the fair rate since equal discount factors on the two
-  legs cancel.
+  legs cancel. A year-on-year swap has several payments, so there the
+  nominal curve does matter.
 """
 
 from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.indexes.inflation.cpi import InterpolationType
+from pquantlib.indexes.inflation.cpi import InterpolationType, is_interpolated
 from pquantlib.indexes.inflation.inflation_index import (
     YoYInflationIndex,
     ZeroInflationIndex,
     inflation_period,
 )
+from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.swap import SwapType
+from pquantlib.instruments.year_on_year_inflation_swap import YearOnYearInflationSwap
 from pquantlib.instruments.zero_coupon_inflation_swap import ZeroCouponInflationSwap
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.bootstrap_helper import (
+    BootstrapHelper,
+    PillarChoice,
+    RelativeDateBootstrapHelper,
+)
 from pquantlib.termstructures.inflation.yoy_inflation_term_structure import (
     YoYInflationTermStructure,
 )
@@ -60,6 +65,8 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.time.schedule import MakeSchedule
+from pquantlib.time.time_unit import TimeUnit
 
 
 class ZeroCouponInflationSwapHelper(BootstrapHelper[ZeroInflationTermStructure]):
@@ -171,11 +178,16 @@ class ZeroCouponInflationSwapHelper(BootstrapHelper[ZeroInflationTermStructure])
         return self._swap
 
 
-class YearOnYearInflationSwapHelper(BootstrapHelper[YoYInflationTermStructure]):
-    """Bootstrap helper for YYIIS-anchored YoY-inflation curves.
+class YearOnYearInflationSwapHelper(RelativeDateBootstrapHelper[YoYInflationTermStructure]):
+    """Bootstrap helper for a year-on-year inflation-swap rate.
 
-    # C++ parity: ``YearOnYearInflationSwapHelper`` at
-    # inflationhelpers.{hpp,cpp} (v1.42.1).
+    Its quote is the fair rate of a swap with yearly payments, discounted on
+    the nominal curve. The swap starts on ``start_date`` or, if there is none,
+    on the evaluation date, which it then follows.
+
+    # C++ parity: ``YearOnYearInflationSwapHelper`` (inflationhelpers.{hpp,cpp}).
+    # The C++ overload with a start and an end date is ``start_date`` and
+    # ``maturity`` here.
     """
 
     def __init__(
@@ -187,75 +199,148 @@ class YearOnYearInflationSwapHelper(BootstrapHelper[YoYInflationTermStructure]):
         payment_convention: BusinessDayConvention,
         day_counter: DayCounter,
         index: YoYInflationIndex,
-        nominal_yts: YieldTermStructureProtocol | None = None,
+        interpolation: InterpolationType,
+        nominal_yts: YieldTermStructureProtocol,
+        pillar: PillarChoice = PillarChoice.LastRelevantDate,
+        custom_pillar_date: Date | None = None,
+        *,
+        start_date: Date | None = None,
     ) -> None:
-        super().__init__(quote)
+        super().__init__(quote, update_dates=start_date is None)
         self._observation_lag: Period = observation_lag
+        self._start_date: Date | None = start_date
         self._maturity: Date = maturity
         self._calendar: Calendar = calendar
         self._payment_convention: BusinessDayConvention = payment_convention
         self._day_counter: DayCounter = day_counter
         self._index: YoYInflationIndex = index
-        self._nominal_yts: YieldTermStructureProtocol | None = nominal_yts
+        self._interpolation: InterpolationType = interpolation
+        self._nominal_yts: YieldTermStructureProtocol = nominal_yts
+        # The swap forecasts on a clone, so that the curve under construction
+        # does not get into the caller's index.
+        self._forecast_index: YoYInflationIndex = index.clone(None)
 
-        period_start, _ = inflation_period(
-            maturity - observation_lag, index.frequency()
-        )
-        self._earliest_date = period_start
-        self._latest_date = period_start
-        self._pillar_date = period_start
+        interpolated = is_interpolated(interpolation, self._forecast_index)
+        self._set_pillar(interpolated, pillar, custom_pillar_date)
 
-        self._ts: YoYInflationTermStructure | None = None
-        index.register_with(self)
-
-    def set_term_structure(self, ts: YoYInflationTermStructure) -> None:
-        """Bind the YoY curve to this helper.
-
-        # C++ parity: ``YearOnYearInflationSwapHelper::setTermStructure``
-        # at inflationhelpers.cpp. The C++ helper builds a synthetic YYIIS
-        # over a full 1Y-tenor schedule from start to maturity, prices it
-        # via a flat-zero nominal curve, and queries ``yyiis_->fairRate()``.
-        #
-        # **PQuantLib divergence**: we short-circuit the full-YYIIS
-        # construction because:
-        #   * Building YYIIS coupons requires installing a YoY pricer + a
-        #     vol surface; the helper would drag in significant scope just
-        #     to compute a fair rate that simplifies to a single forecast
-        #     in the constant-rate case.
-        #   * Under a flat-zero nominal discount + a YoY curve that is
-        #     piecewise-flat to the helper's pillar, the YYIIS fair rate
-        #     equals the average YoY rate across the schedule's coupon
-        #     periods, which equals the constant YoY rate up to that
-        #     pillar — i.e. ``yoy_curve.yoy_rate(maturity - lag)``.
-        #   * Bootstrap roundtrip is preserved (LOOSE tier): the helper's
-        #     implied quote = curve.yoy_rate(maturity-lag), which the
-        #     bootstrap pins to the input quote.
-        # See module docstring; the trade-off is documented as a known
-        # divergence in the L8-A completion notes.
-        """
-        super().set_term_structure(ts)
-        self._index.set_yoy_inflation_term_structure(ts)
-        self._ts = ts
-        # Build a flat-zero discount curve for symmetry with the zero helper
-        # (even though it's not used in the simplified implied_quote).
-        if self._nominal_yts is None:
-            _ = FlatForward.from_rate(
-                ts.reference_date(),
-                0.0,
-                self._day_counter,
-                Compounding.Continuous,
+        if interpolated:
+            # assuming the start day is spot
+            index_period = Period.from_frequency(index.frequency())
+            qassert.require(
+                observation_lag - index_period >= index.availability_lag(),
+                f"inconsistency between swap observation lag {observation_lag}, "
+                f"index period {index_period} and index availability "
+                f"{index.availability_lag()}: need (obsLag-index period) >= availLag",
             )
 
-    def implied_quote(self) -> float:
-        """Implied YoY fair rate at this helper's pillar.
+        index.register_with(self)
+        register = getattr(nominal_yts, "register_with", None)
+        if register is not None:
+            register(self)
+        self._swap: YearOnYearInflationSwap | None = self._make_swap()
+        self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
-        Forecasts via ``ts.yoy_rate(maturity - lag)`` — the simplified
-        formula under flat-zero discounting (see :meth:`set_term_structure`
-        for the divergence note).
-        """
-        qassert.require(self._ts is not None, "term structure not set")
-        assert self._ts is not None
-        return self._ts.yoy_rate(self._maturity - self._observation_lag, True)
+    def _set_pillar(
+        self, interpolated: bool, pillar: PillarChoice, custom_pillar_date: Date | None
+    ) -> None:
+        frequency = self._index.frequency()
+        period_start, period_end = inflation_period(
+            self._maturity - self._observation_lag, frequency
+        )
+        self._earliest_date = period_start
+        if not interpolated:
+            # Only one node matters, so there is only one possible pillar.
+            self._latest_date = period_start
+            return
+
+        self._latest_date = period_end + 1
+        if pillar == PillarChoice.MaturityDate:
+            self._pillar_date = self._latest_date
+        elif pillar == PillarChoice.LastRelevantDate:
+            # The node with the larger interpolation weight. It is chosen by the
+            # start date, so that all helpers with the same one choose alike.
+            weight_date = self._start_date if self._start_date is not None else self._maturity
+            start, end = inflation_period(weight_date, frequency)
+            if (weight_date - start) / (end + 1 - start) <= 0.5:
+                self._pillar_date = period_start
+        elif pillar == PillarChoice.CustomDate:
+            qassert.require(custom_pillar_date is not None, "custom pillar date not given")
+            assert custom_pillar_date is not None
+            qassert.require(
+                custom_pillar_date >= self._earliest_date,
+                f"pillar date ({custom_pillar_date}) must be later than or equal to "
+                f"the instrument's earliest date ({self._earliest_date})",
+            )
+            qassert.require(
+                custom_pillar_date <= self._latest_date,
+                f"pillar date ({custom_pillar_date}) must be before or equal to "
+                f"the instrument's latest relevant date ({self._latest_date})",
+            )
+            self._pillar_date = custom_pillar_date
+        else:
+            qassert.fail(f"unknown Pillar::Choice({pillar})")
+
+    def _make_swap(self) -> YearOnYearInflationSwap:
+        """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:310-335)."""
+        start = self._start_date
+        if start is None:
+            start = ObservableSettings().evaluation_date_or_today()
+        schedule = (
+            MakeSchedule()
+            .from_date(start)
+            .to(self._maturity)
+            .with_tenor(Period(1, TimeUnit.Years))
+            .with_convention(BusinessDayConvention.Unadjusted)
+            .with_calendar(self._calendar)
+            .backwards()
+            .build()
+        )
+        swap = YearOnYearInflationSwap(
+            type_=SwapType.Payer,
+            nominal=1.0,
+            fixed_schedule=schedule,
+            fixed_rate=0.0,
+            fixed_day_count=self._day_counter,
+            yoy_leg=yoy_inflation_leg(
+                schedule,
+                self._calendar,
+                self._forecast_index,
+                self._observation_lag,
+                self._interpolation,
+                notional=1.0,
+                payment_day_counter=self._day_counter,
+                payment_adjustment=self._payment_convention,
+            ),
+            yoy_index=self._forecast_index,
+            observation_lag=self._observation_lag,
+            interpolation=self._interpolation,
+            spread=0.0,
+            yoy_day_count=self._day_counter,
+            payment_calendar=self._calendar,
+            payment_convention=self._payment_convention,
+        )
+        # The inflation-related work is done by the coupons.
+        swap.set_pricing_engine(DiscountingSwapEngine(self._nominal_yts))
+        return swap
+
+    # ---- BootstrapHelper hooks ---------------------------------------
+
+    def _initialize_dates(self) -> None:
+        # C++ builds the new swap here and throws if the evaluation date has
+        # passed the maturity. In this port that would also happen to helpers
+        # nobody uses any more: they and their curve refer to each other and
+        # live until the garbage collector finds them. So build it on demand.
+        self._swap = None
+
+    def set_term_structure(self, ts: YoYInflationTermStructure) -> None:
+        super().set_term_structure(ts)
+        self._forecast_index.set_yoy_inflation_term_structure(ts)
+
+    def implied_quote(self) -> float:
+        # the bootstrap changes the curve in place, without a notification
+        swap = self.swap()
+        swap.deep_update()
+        return swap.fair_rate()
 
     # ---- inspectors --------------------------------------------------
 
@@ -264,6 +349,11 @@ class YearOnYearInflationSwapHelper(BootstrapHelper[YoYInflationTermStructure]):
 
     def inflation_index(self) -> YoYInflationIndex:
         return self._index
+
+    def swap(self) -> YearOnYearInflationSwap:
+        if self._swap is None:
+            self._swap = self._make_swap()
+        return self._swap
 
 
 __all__ = [

@@ -356,6 +356,11 @@ class InterpolatedYoYCapFloorTermPriceSurface(YoYCapFloorTermPriceSurface):
                     payment_convention=self._bdc,
                     day_counter=self.day_counter(),
                     index=self._yoy_index,
+                    interpolation=(
+                        InterpolationType.Linear
+                        if self.index_is_interpolated()
+                        else InterpolationType.Flat
+                    ),
                     nominal_yts=self._nominal_ts,
                 )
             )

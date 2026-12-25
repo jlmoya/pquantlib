@@ -134,18 +134,21 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
     # the global evaluation date moves.
 
     Subclasses override :meth:`_initialize_dates` to (re-)compute the
-    helper's date triple. The ABC calls it once at construction and
-    again on every ``update()`` from ``ObservableSettings``.
+    helper's date triple. The subclass calls it at construction; the ABC
+    calls it again when the evaluation date has moved, unless the dates were
+    given to the helper and ``update_dates`` is off.
 
     Note: ``update()`` here both invalidates the helper's date cache
     (by re-running ``_initialize_dates``) AND forwards the notification
     to the helper's own observers — same dual responsibility as C++.
     """
 
-    def __init__(self, quote: Quote | float) -> None:
+    def __init__(self, quote: Quote | float, update_dates: bool = True) -> None:
         super().__init__(quote)
-        # Register with global Settings so we get notified on eval-date moves.
-        ObservableSettings().register_with(self)
+        self._update_dates: bool = update_dates
+        if update_dates:
+            # Register with global Settings so we get notified on eval-date moves.
+            ObservableSettings().register_with(self)
         # Track the eval date we last initialized against; lazy re-init.
         self._eval_date_at_last_init: Date | None = None
 
@@ -159,7 +162,7 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
     def update(self) -> None:
         """Observer.update — re-initialize dates if eval date moved."""
         today = ObservableSettings().evaluation_date_or_today()
-        if today != self._eval_date_at_last_init:
+        if self._update_dates and today != self._eval_date_at_last_init:
             self._initialize_dates()
             self._eval_date_at_last_init = today
         self.notify_observers()

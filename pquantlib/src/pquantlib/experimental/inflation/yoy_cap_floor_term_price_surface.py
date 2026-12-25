@@ -21,7 +21,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.indexes.inflation.cpi import InterpolationType
+from pquantlib.indexes.inflation.cpi import InterpolationType, is_interpolated
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.math.matrix import Matrix
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -31,23 +31,6 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
-
-
-def _index_is_interpolated(interp: InterpolationType, index: YoYInflationIndex) -> bool:
-    """C++ ``detail::CPI::isInterpolated(type, index)``.
-
-    True iff the effective interpolation resolves to ``Linear``: i.e.
-    ``type == Linear`` or (``type == AsIndex`` and the index is itself
-    interpolated).
-    """
-    if interp == InterpolationType.Linear:
-        return True
-    if interp == InterpolationType.AsIndex:
-        # C++ keeps this call, wrapped in QL_DEPRECATED_DISABLE_WARNING
-        # (inflationindex.cpp, detail::CPI::effectiveInterpolationType) —
-        # resolving AsIndex is the one thing the flag is still for.
-        return index.interpolated()  # pyright: ignore[reportDeprecated]
-    return False
 
 
 class YoYCapFloorTermPriceSurface(TermStructure):
@@ -84,7 +67,7 @@ class YoYCapFloorTermPriceSurface(TermStructure):
         self._cf_maturities: list[Period] = list(cf_maturities)
         self._c_price: Matrix = np.ascontiguousarray(c_price, dtype=np.float64)
         self._f_price: Matrix = np.ascontiguousarray(f_price, dtype=np.float64)
-        self._index_is_interpolated: bool = _index_is_interpolated(interpolation, yii)
+        self._index_is_interpolated: bool = is_interpolated(interpolation, yii)
         self._cf_maturity_times: list[float] = []
 
         f_rows, f_cols = self._f_price.shape

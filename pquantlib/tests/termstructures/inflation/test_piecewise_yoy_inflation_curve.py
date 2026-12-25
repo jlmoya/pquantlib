@@ -3,32 +3,31 @@
 # C++ parity: ql/termstructures/inflation/piecewiseyoyinflationcurve.hpp +
    ql/termstructures/inflation/inflationhelpers.{hpp,cpp} (v1.42.1).
 
-Roundtrip: with the YoY helper's simplified `implied_quote = ts.yoy_rate(
-maturity - lag)` (documented divergence in inflation_helpers.py), the
-bootstrap pins each pillar's YoY rate to the input quote *exactly* (under
-LinearInterpolation the bootstrap solves for ``data[i]`` such that the
-curve's yoy_rate at the pillar matches the quote).
-
-These are synthetic-roundtrip tests — they don't probe a C++ value
-(the C++ helper builds a full YYIIS over a multi-coupon schedule;
-porting that requires a YoY-coupon leg builder + pricer, which
-is deferred per the L8-A divergence note).
+Round trips and invariants only. The bootstrapped nodes are compared with C++
+in ``test_yoy_swap_helper_v143.py``.
 """
 
 from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import cast
 
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
+from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.inflation.inflation_helpers import (
     YearOnYearInflationSwapHelper,
 )
 from pquantlib.termstructures.inflation.piecewise_yoy_inflation_curve import (
     PiecewiseYoYInflationCurve,
 )
+from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import loose
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -37,6 +36,19 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+
+
+@pytest.fixture(autouse=True)
+def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """The year-on-year swap starts on the evaluation date."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2020)
+    yield
+    ObservableSettings().evaluation_date = None
+
+
+def _nominal() -> YieldTermStructureProtocol:
+    curve = FlatForward.from_rate(Date.from_ymd(15, Month.January, 2020), 0.03, Actual360())
+    return cast(YieldTermStructureProtocol, curve)
 
 
 def _build_yyii() -> YYEUHICP:
@@ -71,6 +83,8 @@ def test_piecewise_yoy_roundtrip_matches_input_quotes() -> None:
             payment_convention=bdc,
             day_counter=swap_dc,
             index=yyii,
+            interpolation=InterpolationType.Flat,
+            nominal_yts=_nominal(),
         )
         for q, m in zip(quotes, maturities, strict=True)
     ]
@@ -104,6 +118,8 @@ def test_piecewise_yoy_curve_base_date_matches_lag_rule() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=yyii,
+        interpolation=InterpolationType.Flat,
+        nominal_yts=_nominal(),
     )
     curve = PiecewiseYoYInflationCurve(
         reference_date=today,
@@ -151,6 +167,8 @@ def test_piecewise_yoy_base_rate_preserved_under_traits() -> None:
             payment_convention=BusinessDayConvention.ModifiedFollowing,
             day_counter=Thirty360(Thirty360Convention.BondBasis),
             index=yyii,
+            interpolation=InterpolationType.Flat,
+            nominal_yts=_nominal(),
         )
     ]
     curve = PiecewiseYoYInflationCurve(

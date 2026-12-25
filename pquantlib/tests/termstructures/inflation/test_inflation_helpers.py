@@ -10,14 +10,19 @@ roundtrip tests live in ``test_piecewise_*_inflation_curve.py``.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from typing import cast
+
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import EUHICP, YYEUHICP
 from pquantlib.indexes.inflation.inflation_index import inflation_period
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.inflation.inflation_helpers import (
     YearOnYearInflationSwapHelper,
@@ -29,6 +34,8 @@ from pquantlib.termstructures.inflation.interpolated_yoy_inflation_curve import 
 from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import (
     InterpolatedZeroInflationCurve,
 )
+from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
@@ -37,6 +44,15 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+
+
+@pytest.fixture(autouse=True)
+def _pin_eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """The year-on-year swap starts on the evaluation date."""
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2020)
+    yield
+    ObservableSettings().evaluation_date = None
+
 
 # ---- ZeroCouponInflationSwapHelper ----------------------------------
 
@@ -159,6 +175,11 @@ def test_zero_helper_swap_built_on_set_term_structure() -> None:
 # ---- YearOnYearInflationSwapHelper ---------------------------------
 
 
+def _nominal() -> YieldTermStructureProtocol:
+    curve = FlatForward.from_rate(Date.from_ymd(15, Month.January, 2020), 0.03, Actual360())
+    return cast(YieldTermStructureProtocol, curve)
+
+
 def test_yoy_helper_pillar_date_matches_cpp() -> None:
     maturity = Date.from_ymd(15, Month.January, 2025)
     lag = Period(3, TimeUnit.Months)
@@ -170,12 +191,14 @@ def test_yoy_helper_pillar_date_matches_cpp() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=YYEUHICP(),
+        interpolation=InterpolationType.Flat,
+        nominal_yts=_nominal(),
     )
     expected, _ = inflation_period(maturity - lag, Frequency.Monthly)
     assert h.pillar_date() == expected
 
 
-def test_yoy_helper_implied_quote_requires_set_term_structure() -> None:
+def test_yoy_helper_implied_quote_requires_a_curve() -> None:
     h = YearOnYearInflationSwapHelper(
         quote=0.022,
         observation_lag=Period(3, TimeUnit.Months),
@@ -184,16 +207,17 @@ def test_yoy_helper_implied_quote_requires_set_term_structure() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=YYEUHICP(),
+        interpolation=InterpolationType.Flat,
+        nominal_yts=_nominal(),
     )
-    with pytest.raises(LibraryException, match="term structure not set"):
+    with pytest.raises(LibraryException, match="empty Handle cannot be dereferenced"):
         h.implied_quote()
 
 
-def test_yoy_helper_implied_quote_after_binding_matches_forecast() -> None:
-    """After bind, implied_quote() == ts.yoy_rate(maturity - lag).
+def test_yoy_helper_implied_quote_on_a_flat_curve_is_its_rate() -> None:
+    """Every coupon pays the same rate, so discounting does not matter.
 
-    Verifies the simplified divergence: under flat-zero discounting the
-    YYIIS fair rate reduces to the YoY forecast at the pillar.
+    Curves that are not flat are compared with C++ in ``test_yoy_swap_helper_v143.py``.
     """
     today = Date.from_ymd(15, Month.January, 2020)
     yyii = YYEUHICP()
@@ -207,17 +231,18 @@ def test_yoy_helper_implied_quote_after_binding_matches_forecast() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=yyii,
+        interpolation=InterpolationType.Flat,
+        nominal_yts=_nominal(),
     )
     curve = InterpolatedYoYInflationCurve(
         reference_date=today,
         dates=[Date.from_ymd(1, Month.October, 2019), Date.from_ymd(1, Month.January, 2026)],
-        rates=[0.018, 0.025],
+        rates=[0.025, 0.025],
         frequency=Frequency.Monthly,
         day_counter=Actual360(),
     )
     h.set_term_structure(curve)
-    expected = curve.yoy_rate(maturity - lag, True)
-    tight(h.implied_quote(), expected)
+    tight(h.implied_quote(), 0.025)
 
 
 def test_yoy_helper_inflation_index_inspector() -> None:
@@ -230,5 +255,7 @@ def test_yoy_helper_inflation_index_inspector() -> None:
         payment_convention=BusinessDayConvention.ModifiedFollowing,
         day_counter=Thirty360(Thirty360Convention.BondBasis),
         index=yyii,
+        interpolation=InterpolationType.Flat,
+        nominal_yts=_nominal(),
     )
     assert h.inflation_index() is yyii

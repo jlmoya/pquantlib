@@ -463,9 +463,7 @@ class YoYInflationIndex(InflationIndex):
     def set_yoy_inflation_term_structure(self, ts: object | None) -> None:
         """Install (or clear) the YoY forecasting curve.
 
-        Used by ``YearOnYearInflationSwapHelper`` during bootstrap. See
-        :meth:`ZeroInflationIndex.set_zero_inflation_term_structure` for
-        the rationale.
+        This is what relinking the index's ``Handle`` does in C++.
         """
         self._yoy_inflation_ts = ts
         self.update()

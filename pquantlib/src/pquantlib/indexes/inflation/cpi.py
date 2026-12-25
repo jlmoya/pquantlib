@@ -68,27 +68,28 @@ class InterpolationType(IntEnum):
 _ONE_DAY: Period = Period(1, TimeUnit.Days)
 
 
-def is_interpolated(interp: InterpolationType) -> bool:
-    """True iff the interpolation is ``Linear``.
+def is_interpolated(interp: InterpolationType, index: YoYInflationIndex | None = None) -> bool:
+    """Whether the interpolation comes down to ``Linear``, possibly because of the index.
 
-    # C++ parity: ``detail::CPI::isInterpolated``. ``AsIndex`` resolves to
-    # the index's own ``interpolated()`` flag, which in v1.42.1 is always
-    # ``False`` for ``ZeroInflationIndex``; we therefore report ``False``
-    # for ``AsIndex`` here.
+    # C++ parity: both overloads of ``detail::CPI::isInterpolated``.
     """
-    return interp == InterpolationType.Linear
+    return effective_interpolation_type(interp, index) == InterpolationType.Linear
 
 
-def effective_interpolation_type(interp: InterpolationType) -> InterpolationType:
-    """Collapse ``AsIndex`` to ``Flat``.
+def effective_interpolation_type(
+    interp: InterpolationType, index: YoYInflationIndex | None = None
+) -> InterpolationType:
+    """Resolve ``AsIndex``: ``Flat``, unless a year-on-year index is given that interpolates.
 
-    # C++ parity: ``detail::CPI::effectiveInterpolationType`` in
-    # ``inflationindex.cpp``. v1.42.1 treats ``AsIndex`` as ``Flat`` because
-    # the index-side ``interpolated`` flag is fixed false.
+    # C++ parity: both overloads of ``detail::CPI::effectiveInterpolationType``
+    # (inflationindex.cpp:401-422).
     """
-    if interp == InterpolationType.AsIndex:
-        return InterpolationType.Flat
-    return interp
+    if interp != InterpolationType.AsIndex:
+        return interp
+    # Resolving AsIndex is what the deprecated flag is still there for.
+    if index is not None and index.interpolated():  # pyright: ignore[reportDeprecated]
+        return InterpolationType.Linear
+    return InterpolationType.Flat
 
 
 def lagged_fixing(

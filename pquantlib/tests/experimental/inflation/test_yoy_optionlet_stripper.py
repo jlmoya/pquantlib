@@ -8,18 +8,9 @@ Strips YoY caplet vols from the canonical EU YoY cap/floor price surface
 ``InterpolatedYoYOptionletStripper`` + a UnitDisplaced-Black engine, then
 reads K-slices via ``KInterpolatedYoYOptionletVolatilitySurface``.
 
-DIVERGENCE / TOLERANCE: the full stripping chain composes two documented
-PQuantLib simplifications —
-  * the YoY surface's ATM-swap-rate intersection extrapolates the floor
-    Bicubic above its max strike, where scipy ``RectBivariateSpline``
-    clamps (vs QuantLib's cubic extrapolation), and
-  * ``YearOnYearInflationSwapHelper`` uses the simplified fair-rate
-    formula (the YoY forecasting curve feeds the engine's forward).
-The upstream C++ class itself carries a ``\\bug Tests currently fail``
-note. We therefore cross-validate the *floor-strike region* (where the
-inputs are exact quote points and the chain is well-conditioned) to a
-relaxed tolerance, and assert the full slice is economically sensible
-(positive, right order of magnitude, and reproduces the C++ shape).
+The chain runs from the ATM swap rates of the price surface over the YoY
+curve that ``YearOnYearInflationSwapHelper`` bootstraps from them to the
+engine that prices the caplets, so the slices check all of these.
 """
 
 from __future__ import annotations
@@ -45,7 +36,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.inflation.yoy_inflation_capfloor_engine import (
     YoYInflationUnitDisplacedBlackCapFloorEngine,
 )
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -114,18 +105,12 @@ def test_stripper_runs_and_produces_full_slice() -> None:
     assert all(0.0 < v < 0.05 for v in vols)
 
 
-def test_stripper_y1_floor_region_matches_cpp(cpp: dict[str, Any]) -> None:
-    # The floor-strike region (indices 0..5) uses exact quote-point inputs
-    # and is well-conditioned. We allow a relaxed 2e-3 absolute band — the
-    # residual is the documented YoY-curve / Bicubic-extrapolation drift.
+@pytest.mark.parametrize("years", [1, 3])
+def test_stripped_slice_matches_cpp(cpp: dict[str, Any], years: int) -> None:
     ksurf = _build_k_surface()
-    d1 = ksurf.base_date() + Period(1, TimeUnit.Years)
-    _, vols = ksurf.d_slice(d1)
-    for i in range(6):
-        cpp_v = cpp[f"yoy_strip_vol_y1_k{i}"]
-        assert abs(vols[i] - cpp_v) < 2e-3, (
-            f"y1 floor vol[{i}] = {vols[i]} vs C++ {cpp_v}"
-        )
+    _, vols = ksurf.d_slice(ksurf.base_date() + Period(years, TimeUnit.Years))
+    for i, vol in enumerate(vols):
+        tolerance.tight(vol, cpp[f"yoy_strip_vol_y{years}_k{i}"])
 
 
 def test_stripper_shape_matches_cpp(cpp: dict[str, Any]) -> None:
