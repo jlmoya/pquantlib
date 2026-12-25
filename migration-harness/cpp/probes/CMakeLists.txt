@@ -1166,3 +1166,5 @@ add_executable(v143_experimental_extoufd_probe v143_experimental_extoufd/probe.c
 target_link_libraries(v143_experimental_extoufd_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_models_hestonslvfdm_probe v143_models_hestonslvfdm/probe.cpp)
 target_link_libraries(v143_models_hestonslvfdm_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_math_halton_probe v143_math_halton/probe.cpp)
+target_link_libraries(v143_math_halton_probe PRIVATE ${QUANTLIB_LIBRARY})

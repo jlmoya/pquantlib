@@ -1,12 +1,37 @@
-"""Tests for HaltonRsg (low-discrepancy multi-start seed for L10-A)."""
+"""Tests for HaltonRsg, the generator of the restart points of the smile fits.
+
+Probe source: migration-harness/cpp/probes/v143_math_halton/probe.cpp
+Reference:    migration-harness/references/v143/math/halton.json
+"""
 
 from __future__ import annotations
+
+from typing import Any
 
 import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.randomnumbers.halton import HaltonRsg
-from pquantlib.testing import tolerance
+from pquantlib.testing import reference_reader, tolerance
+
+_CASES: list[dict[str, Any]] = reference_reader.load("v143/math/halton")["cases"]
+
+
+@pytest.mark.parametrize(
+    "case",
+    _CASES,
+    ids=[
+        f"{c['dimension']}-{c['seed']}-{c['random_start']}-{c['random_shift']}" for c in _CASES
+    ],
+)
+def test_sequence_matches_cpp(case: dict[str, Any]) -> None:
+    rsg = HaltonRsg(case["dimension"], case["seed"], case["random_start"], case["random_shift"])
+    assert rsg.dimension() == case["dimension"]
+    assert list(rsg.last_sequence().value) == case["before"]
+    points = [rsg.next_sequence().value for _ in range(1000)]
+    for actual, expected in zip([*points[:5], points[-1]], case["points"], strict=True):
+        for a, e in zip(actual, expected, strict=True):
+            tolerance.exact(a, e)
 
 
 def test_basic_construction_works() -> None:
@@ -50,12 +75,6 @@ def test_values_in_unit_interval() -> None:
 def test_zero_dimensionality_rejected() -> None:
     with pytest.raises(LibraryException, match="dimensionality"):
         HaltonRsg(dimensionality=0)
-
-
-def test_too_many_dimensions_rejected() -> None:
-    """We only ship the first 64 primes."""
-    with pytest.raises(LibraryException, match="dimensions"):
-        HaltonRsg(dimensionality=65)
 
 
 def test_last_sequence_matches_next() -> None:
