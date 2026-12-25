@@ -1,0 +1,1644 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623260401
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623635257,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623260401
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623682293,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623260401
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623036884,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623260401
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562349324,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -2.2351731378324772e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -1.464038358095794e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": -1.9520535176905598e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999562629,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999944119,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999068677,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999487773,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999562629,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7499999999944119,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999999487773,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Bisection"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623715042,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730945
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623712184,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.414213562372228
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623515568,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562363758
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623723384,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 3.743700045743558e-10
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 4.343155725705586e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 3.8712641348319156e-10
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -4.171643602263646e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 4.345913303662675e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999126885
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.749999999956263,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7500000000145519
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7500000000731087,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999490683
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999068677,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999487774,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.749999999978301
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999254654,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7499999999489566
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7499999999987751,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.749999999978301
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999999741882,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Brent"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623276726
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623657626,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623276726
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623544705,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623276726
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730907,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623276726
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562363857,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.749999999956263,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7500000000731087,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999068677,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999487774,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7500000000150375
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999551353,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7500000000150375
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7500000000175645,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.7500000000150375
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7500000000150375
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999998633862,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "FalsePosition"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -1.4736185390129888e-06
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -9.034481861789853e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -2.527229630739776e-09
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 7.04524555794413e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 0.0
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": -4.1371619634887965e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999396381,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999490683
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999353897,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7500000000127329
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999068677,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7500000000145519
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999487774,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999937337,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7500000000517464,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999999838494
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7500000000523277,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "FiniteDifferenceNewtonSafe"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 5.820766091346741e-11
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 7.543712854385378e-11,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 8.731149137020107e-11
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -5.997717380523676e-11,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 5.820766091346741e-11
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 5.6438148021697954e-11,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Halley"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 1.5489664646755137e-10
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 1.6937948291226755e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 1.5489664646755137e-10
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -1.3466714443888902e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 1.376859079711568e-10
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 1.900814197126557e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (-1.2416)",
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (0.34)",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (0.65)",
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "guess (nan) < xMin_ (0.74)",
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (-1.2416)",
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (0.34)",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (-1)"
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": "guess (nan) < xMin_ (0.74)",
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Newton"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.414213562373095
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 1.5489664646755137e-10
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": 1.6937948291226755e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 1.5489664646755137e-10
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -1.3466714443888902e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 1.376859079711568e-10
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 1.900814197126557e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.749999999956263,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7500000000731087,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999068677,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999417923
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999487774,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.749999999956263,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7500000000731087,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999999487774,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "NewtonSafe"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623731364,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623737224,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623732388,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.414213562373095,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": -2.161730083556935e-10
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -2.161730083556935e-10
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -2.1208865035524315e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -2.161730083556935e-10
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -3.730235590392663e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": -2.161730083556935e-10
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": 2.925297865652964e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999987019
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": 0.7499999999992255,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999987019
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": 0.7499999999994604,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999987019
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": 0.7499999999997913,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999987019
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": 0.7499999999991326,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999977776
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": 0.7499999999998118,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7499999999977776
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": 0.7499999999996009,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.7499999999977776
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7499999999977776
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": 0.7500000000004661,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Ridder"
+  },
+  {
+   "expected": [
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": -1.414213562373095
+    },
+    {
+     "guess": 0.0,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": -1.414213562373095
+    },
+    {
+     "guess": 0.5,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": -1.414213562373095
+    },
+    {
+     "guess": 0.75,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": -1.414213562373095
+    },
+    {
+     "guess": 1.0,
+     "kind": 0,
+     "root": 1.4142135623730951,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": -4.3164768044159844e-10
+    },
+    {
+     "guess": 0.0,
+     "kind": 1,
+     "root": 0.0,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -4.3164768044159844e-10
+    },
+    {
+     "guess": 0.5,
+     "kind": 1,
+     "root": -4.0478268995147346e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": -4.3164768044159844e-10
+    },
+    {
+     "guess": 0.75,
+     "kind": 1,
+     "root": 4.400283387757419e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": -4.3164768044159844e-10
+    },
+    {
+     "guess": 1.0,
+     "kind": 1,
+     "root": -4.1996984342505575e-10,
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.5,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 0.75,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded"
+    },
+    {
+     "guess": 1.0,
+     "kind": 2,
+     "root": "maximum number of function evaluations (100) exceeded",
+     "step": 0.1
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": null
+    },
+    {
+     "guess": 0.0,
+     "kind": 3,
+     "root": null,
+     "step": 0.1
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": null
+    },
+    {
+     "guess": 0.5,
+     "kind": 3,
+     "root": null,
+     "step": 0.1
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": null
+    },
+    {
+     "guess": 0.75,
+     "kind": 3,
+     "root": 0.75,
+     "step": 0.1
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": null
+    },
+    {
+     "guess": 1.0,
+     "kind": 3,
+     "root": null,
+     "step": 0.1
+    }
+   ],
+   "inputs": {},
+   "name": "Secant"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "java/math/solvers1d/flat/functions"
+}

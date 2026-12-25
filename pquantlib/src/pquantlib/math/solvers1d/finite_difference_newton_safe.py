@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
 
@@ -30,9 +31,9 @@ class FiniteDifferenceNewtonSafe(Solver1D):
         self._evaluation_number += 1
         # first order finite difference derivative
         if self._x_max - self._root < self._root - self._x_min:
-            df_root = (self._fx_max - f_root) / (self._x_max - self._root)
+            df_root = divide(self._fx_max - f_root, self._x_max - self._root)
         else:
-            df_root = (self._fx_min - f_root) / (self._x_min - self._root)
+            df_root = divide(self._fx_min - f_root, self._x_min - self._root)
 
         # xMax_ - xMin_ > 0 verified by base class
         dx = self._x_max - self._x_min
@@ -54,7 +55,7 @@ class FiniteDifferenceNewtonSafe(Solver1D):
                     root_old = xh
                     f_root_old = f(xh)
             else:  # Newton
-                dx = f_root / df_root
+                dx = divide(f_root, df_root)
                 self._root -= dx
 
             # Convergence criterion
@@ -63,7 +64,7 @@ class FiniteDifferenceNewtonSafe(Solver1D):
 
             f_root = f(self._root)
             self._evaluation_number += 1
-            df_root = (f_root_old - f_root) / (root_old - self._root)
+            df_root = divide(f_root_old - f_root, root_old - self._root)
 
             if f_root < 0.0:
                 xl = self._root

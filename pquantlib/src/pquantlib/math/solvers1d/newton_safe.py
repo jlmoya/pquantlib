@@ -13,17 +13,17 @@ missing (cf. C++ ``Null<Real>`` sentinel check).
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
 
-def derivative_of(f: RealFunction, x: float) -> float:
-    """Call ``f.derivative(x)`` with a clear error if absent.
+def derivative_of(f: RealFunction, x: float, solver: str = "NewtonSafe") -> float:
+    """``f.derivative(x)``, or an error if the function has no derivative.
 
-    # C++ parity: newtonsafe.hpp asserts ``dfroot != Null<Real>()`` and
-    # raises "NewtonSafe requires function's derivative".
+    # C++ parity: C++ requires ``dfroot != Null<Real>()``.
     """
     deriv = getattr(f, "derivative", None)
-    qassert.require(callable(deriv), "NewtonSafe requires function's derivative")
+    qassert.require(callable(deriv), f"{solver} requires function's derivative")
     return float(deriv(x))  # type: ignore[misc]
 
 
@@ -58,7 +58,7 @@ class NewtonSafe(Solver1D):
                 self._root = xl + dx
             else:
                 dx_old = dx
-                dx = f_root / df_root
+                dx = divide(f_root, df_root)
                 self._root -= dx
             # Convergence criterion
             if abs(dx) < x_accuracy:

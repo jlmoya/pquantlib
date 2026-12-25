@@ -12,6 +12,7 @@ jumps out of the bracket, control falls back to :class:`NewtonSafe`.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe, derivative_of
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
@@ -21,11 +22,11 @@ class Newton(Solver1D):
 
     def _solve_impl(self, f: RealFunction, x_accuracy: float) -> float:
         f_root = f(self._root)
-        df_root = derivative_of(f, self._root)
+        df_root = derivative_of(f, self._root, "Newton")
         self._evaluation_number += 1
 
         while self._evaluation_number <= self._max_evaluations:
-            dx = f_root / df_root
+            dx = divide(f_root, df_root)
             self._root -= dx
             # jumped out of brackets, switch to NewtonSafe
             if (self._x_min - self._root) * (self._root - self._x_max) < 0.0:
@@ -37,7 +38,7 @@ class Newton(Solver1D):
                 self._evaluation_number += 1
                 return self._root
             f_root = f(self._root)
-            df_root = derivative_of(f, self._root)
+            df_root = derivative_of(f, self._root, "Newton")
             self._evaluation_number += 1
 
         qassert.fail(f"maximum number of function evaluations ({self._max_evaluations}) exceeded")

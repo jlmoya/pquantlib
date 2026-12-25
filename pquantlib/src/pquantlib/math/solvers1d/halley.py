@@ -11,6 +11,7 @@ if the iterate jumps out of the bracket.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.math.ieee import divide
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe, derivative_of
 from pquantlib.math.solvers1d.solver_1d import RealFunction, Solver1D
 
@@ -35,8 +36,8 @@ class Halley(Solver1D):
                 break
             fx = f(self._root)
             f_prime = derivative_of(f, self._root)
-            lf = fx * _second_derivative(f, self._root) / (f_prime * f_prime)
-            step = 1.0 / (1.0 - 0.5 * lf) * fx / f_prime
+            lf = divide(fx * _second_derivative(f, self._root), f_prime * f_prime)
+            step = divide(divide(1.0, 1.0 - 0.5 * lf) * fx, f_prime)
             self._root -= step
 
             # jumped out of brackets, switch to NewtonSafe
