@@ -6,7 +6,6 @@ Reference:    migration-harness/references/cluster/w3c.json
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import pytest
@@ -45,29 +44,8 @@ def test_factor_spreaded_hazard_rate_matches_cpp(cpp_ref: dict[str, Any]) -> Non
     # TIGHT: hazard rate is a closed-form multiplication; no quadrature.
     tolerance.tight(curve.hazard_rate(1.0, True), ref["h_t1"])
     tolerance.tight(curve.hazard_rate(5.0, True), ref["h_t5"])
-    # Survival probability flows through HazardRateStructure.
-    # The TRUE mathematical value at h=0.04 is exp(-0.04*t).
-    # C++ uses a 48-point Gauss-Chebyshev with a remapping that introduces
-    # a ~7e-6 discretization error at t=1 vs the closed form;
-    # the Python port uses scipy.quad (adaptive Gauss-Kronrod) which
-    # delivers ~1e-12 against the closed form. Our value is therefore
-    # *more* accurate than the C++ reference. We compare both to the
-    # closed-form ground truth (TIGHT) and document the C++ discrepancy.
-
-
-    tolerance.tight(
-        curve.survival_probability(1.0, True),
-        math.exp(-0.04 * 1.0),
-        reason="closed-form ground truth; we are more accurate than C++ probe",
-    )
-    tolerance.tight(
-        curve.survival_probability(5.0, True),
-        math.exp(-0.04 * 5.0),
-        reason="closed-form ground truth; we are more accurate than C++ probe",
-    )
-    # Sanity: still within 1e-4 of C++ probe (C++ Gauss-Chebyshev error).
-    assert abs(curve.survival_probability(1.0, True) - ref["survival_t1"]) < 1.0e-4
-    assert abs(curve.survival_probability(5.0, True) - ref["survival_t5"]) < 1.0e-3
+    tolerance.tight(curve.survival_probability(1.0, True), ref["survival_t1"])
+    tolerance.tight(curve.survival_probability(5.0, True), ref["survival_t5"])
 
 
 def test_spreaded_hazard_rate_matches_cpp(cpp_ref: dict[str, Any]) -> None:
@@ -79,24 +57,8 @@ def test_spreaded_hazard_rate_matches_cpp(cpp_ref: dict[str, Any]) -> None:
     # TIGHT: hazard rate is a closed-form addition; no quadrature.
     tolerance.tight(curve.hazard_rate(1.0, True), ref["h_t1"])
     tolerance.tight(curve.hazard_rate(5.0, True), ref["h_t5"])
-    # Same justification as the factor variant: we are more accurate
-    # than the C++ Gauss-Chebyshev probe value. h = 0.03 is the
-    # closed-form hazard rate.
-
-
-    tolerance.tight(
-        curve.survival_probability(1.0, True),
-        math.exp(-0.03 * 1.0),
-        reason="closed-form ground truth; we are more accurate than C++ probe",
-    )
-    tolerance.tight(
-        curve.survival_probability(5.0, True),
-        math.exp(-0.03 * 5.0),
-        reason="closed-form ground truth; we are more accurate than C++ probe",
-    )
-    # Sanity: still within 1e-3 of C++ probe (C++ Gauss-Chebyshev error).
-    assert abs(curve.survival_probability(1.0, True) - ref["survival_t1"]) < 1.0e-4
-    assert abs(curve.survival_probability(5.0, True) - ref["survival_t5"]) < 1.0e-3
+    tolerance.tight(curve.survival_probability(1.0, True), ref["survival_t1"])
+    tolerance.tight(curve.survival_probability(5.0, True), ref["survival_t5"])
 
 
 def test_factor_zero_yields_base_hazard_rate() -> None:

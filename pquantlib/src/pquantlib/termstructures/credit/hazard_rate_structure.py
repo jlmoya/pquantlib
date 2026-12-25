@@ -1,16 +1,13 @@
 """HazardRateStructure — hazard-rate adapter.
 
 # C++ parity: ql/termstructures/credit/hazardratestructure.{hpp,cpp}
-   (v1.42.1).
+   (v1.43).
 
 Subclasses only need to override ``_hazard_rate_impl(t)``;
 ``_survival_probability_impl(t)`` defaults to ``exp(-integral_0^t h(tau) dtau)``
-where the integral is computed by Gauss-Chebyshev quadrature in C++.
-
-# C++ parity divergence: the C++ version uses a 48-point Gauss-Chebyshev
-   integration. The Python port uses scipy ``quad`` (adaptive Gauss-Kronrod)
-   for the same precision goal. Both are 1e-12 absolute / relative; the
-   results match within TIGHT.
+with 48 points of the Gauss-Chebyshev quadrature, as in C++. Its error
+(about 2e-4 of the integral) is part of every price, so a more exact
+quadrature would give other results than C++.
 
 ``_default_density_impl(t)`` is h(t) * S(t) (closed form).
 """
@@ -18,14 +15,29 @@ where the integral is computed by Gauss-Chebyshev quadrature in C++.
 from __future__ import annotations
 
 import math
-from typing import cast
-
-from scipy.integrate import quad  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
+from functools import cache
 
 from pquantlib import qassert
+from pquantlib.math.integrals.gaussian_quadrature import GaussChebyshevIntegration
+from pquantlib.math.integrals.integrator import RealFunction
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
 )
+
+
+@cache
+def _integration() -> GaussChebyshevIntegration:
+    # Building the nodes takes an eigenvalue decomposition, so all curves share one.
+    return GaussChebyshevIntegration(48)
+
+
+def integrate_from_zero(f: RealFunction, t: float) -> float:
+    """The integral of ``f`` over [0, t] with the quadrature of the credit curves.
+
+    # C++ parity: the nodes are mapped from [-1, 1] to [0, t] as by ``remapper`` in
+    # hazardratestructure.cpp and ``t_remapper`` in defaultdensitystructure.cpp.
+    """
+    return _integration()(lambda x: f((x + 1.0) * t / 2.0)) * t / 2.0
 
 
 class HazardRateStructure(DefaultProbabilityTermStructure):
@@ -38,8 +50,7 @@ class HazardRateStructure(DefaultProbabilityTermStructure):
 
     def _hazard_rate_impl(self, t: float) -> float:
         qassert.fail(
-            "_hazard_rate_impl must be implemented by a class "
-            "derived from HazardRateStructure",
+            "hazardRateImpl() must be implemented by a class derived from HazardRateStructure",
         )
         # qassert.fail raises; this line is unreachable but keeps
         # static analyzers happy.
@@ -48,16 +59,9 @@ class HazardRateStructure(DefaultProbabilityTermStructure):
     def _survival_probability_impl(self, t: float) -> float:
         """exp(-integral_0^t h(tau) d tau).
 
-        # C++ parity: hazardratestructure.cpp:77-82 uses 48-point
-        # Gauss-Chebyshev. We use scipy ``quad`` (adaptive Gauss-Kronrod)
-        # with default 1e-8 tolerances; results match within TIGHT for
-        # smooth h(t).
+        # C++ parity: hazardratestructure.cpp:77-82.
         """
-        if t == 0.0:
-            return 1.0
-        result = cast("tuple[float, float]", quad(self._hazard_rate_impl, 0.0, t))
-        integral, _err = result
-        return math.exp(-integral)
+        return math.exp(-integrate_from_zero(self._hazard_rate_impl, t))
 
     def _default_density_impl(self, t: float) -> float:
         """p(t) = h(t) * S(t).
@@ -67,4 +71,4 @@ class HazardRateStructure(DefaultProbabilityTermStructure):
         return self._hazard_rate_impl(t) * self._survival_probability_impl(t)
 
 
-__all__ = ["HazardRateStructure"]
+__all__ = ["HazardRateStructure", "integrate_from_zero"]

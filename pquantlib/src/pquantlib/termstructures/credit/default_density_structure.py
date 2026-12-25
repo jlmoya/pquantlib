@@ -1,25 +1,19 @@
 """DefaultDensityStructure — default-density adapter.
 
 # C++ parity: ql/termstructures/credit/defaultdensitystructure.{hpp,cpp}
-   (v1.42.1).
+   (v1.43).
 
 Subclasses only need to override ``_default_density_impl(t)``;
 ``_survival_probability_impl(t)`` defaults to ``1 - integral_0^t p(tau) dtau``
-(clamped at 0).
-
-# C++ parity divergence: the C++ version uses a 48-point Gauss-Chebyshev
-   integration. The Python port uses scipy ``quad`` (adaptive Gauss-Kronrod).
+(clamped at 0) with 48 points of the Gauss-Chebyshev quadrature, as in C++.
 """
 
 from __future__ import annotations
 
-from typing import cast
-
-from scipy.integrate import quad  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
-
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
 )
+from pquantlib.termstructures.credit.hazard_rate_structure import integrate_from_zero
 
 
 class DefaultDensityStructure(DefaultProbabilityTermStructure):
@@ -33,14 +27,9 @@ class DefaultDensityStructure(DefaultProbabilityTermStructure):
     def _survival_probability_impl(self, t: float) -> float:
         """1 - integral_0^t p(tau) d tau (clamped at 0).
 
-        # C++ parity: defaultdensitystructure.cpp:71-77 uses 48-point
-        # Gauss-Chebyshev. We use scipy ``quad``.
+        # C++ parity: defaultdensitystructure.cpp:71-77.
         """
-        if t == 0.0:
-            return 1.0
-        result = cast("tuple[float, float]", quad(self._default_density_impl, 0.0, t))
-        integral, _err = result
-        return max(1.0 - integral, 0.0)
+        return max(1.0 - integrate_from_zero(self._default_density_impl, t), 0.0)
 
 
 __all__ = ["DefaultDensityStructure"]

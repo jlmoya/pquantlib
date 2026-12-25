@@ -959,6 +959,8 @@ add_executable(v143_ts_kerkhof_probe v143_ts_kerkhof/probe.cpp)
 target_link_libraries(v143_ts_kerkhof_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_ts_localbootstrap_probe v143_ts_localbootstrap/probe.cpp)
 target_link_libraries(v143_ts_localbootstrap_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_ts_creditquadrature_probe v143_ts_creditquadrature/probe.cpp)
+target_link_libraries(v143_ts_creditquadrature_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_eqfx_hestonblackvol_probe v143_eqfx_hestonblackvol/probe.cpp)
 target_link_libraries(v143_eqfx_hestonblackvol_probe PRIVATE ${QUANTLIB_LIBRARY})
 
