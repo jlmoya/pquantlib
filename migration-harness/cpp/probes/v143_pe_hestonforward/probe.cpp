@@ -90,8 +90,9 @@ int main() {
                         moneyness, kToday + reset, ext::make_shared<PlainVanillaPayoff>(type, 0.0),
                         ext::make_shared<EuropeanExercise>(kToday + reset + tenor));
                     option.setPricingEngine(engine);
-                    std::cout << (first ? "" : ",\n") << "    {\"parameters\": \"" << p.name << "\", \"reset\": " << reset
-                              << ", \"tenor\": " << tenor << ", \"moneyness\": " << moneyness << ", \"type\": \"" << type
+                    std::cout << (first ? "" : ",\n") << "    {\"parameters\": \"" << p.name << "\", \"reset\": "
+                              << reset << ", \"tenor\": " << tenor << ", \"moneyness\": " << moneyness
+                              << ", \"type\": \"" << type
                               << "\", \"npv\": ";
                     number(option.NPV());
                     std::cout << ",\n     \"results\": {";

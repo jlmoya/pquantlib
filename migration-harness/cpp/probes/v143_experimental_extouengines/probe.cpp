@@ -110,7 +110,8 @@ void solvers() {
         {
             const auto process = kluge();
             const auto mesher = ext::make_shared<FdmMesherComposite>(
-                ext::make_shared<FdmSimpleProcess1dMesher>(20, process->getExtendedOrnsteinUhlenbeckProcess(), maturity),
+                ext::make_shared<FdmSimpleProcess1dMesher>(
+                    20, process->getExtendedOrnsteinUhlenbeckProcess(), maturity),
                 ext::make_shared<ExponentialJump1dMesher>(8, process->beta(), process->jumpIntensity(), process->eta()),
                 ext::make_shared<Uniform1dMesher>(0.0, 2.0, 5));
             const Handle<ExtOUWithJumpsProcess> h(process);

@@ -1,7 +1,8 @@
 // migration-harness/cpp/probes/v143_pe_vecer/probe.cpp
 //
-// ContinuousArithmeticAsianVecerEngine: rates that are equal, almost equal and different, averages that start now, later
-// and at maturity, and curves whose reference date lies before the evaluation date, from which the engine counts.
+// ContinuousArithmeticAsianVecerEngine: rates that are equal, almost equal and different, averages that start now,
+// later and at maturity, and curves whose reference date lies before the evaluation date, from which the engine
+// counts.
 //
 // Emits JSON on stdout; regenerate.py redirects it to references/v143/pe/vecer.json.
 
