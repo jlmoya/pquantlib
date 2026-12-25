@@ -37,6 +37,7 @@ from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_hull_white_op import (
     FdmHullWhiteOp,
 )
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -131,7 +132,7 @@ class FdmHestonHullWhiteEquityPart:
         return self._map_t
 
 
-class FdmHestonHullWhiteOp:
+class FdmHestonHullWhiteOp(MatrixDecomposition):
     """Composite Heston / Hull-White operator on a 3-D grid.
 
     # C++ parity: ``class FdmHestonHullWhiteOp : public FdmLinearOpComposite``

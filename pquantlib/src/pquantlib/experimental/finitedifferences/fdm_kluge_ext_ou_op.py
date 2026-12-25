@@ -28,6 +28,7 @@ from __future__ import annotations
 from typing import cast, final
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.experimental.finitedifferences.fdm_ext_ou_jump_op import (
     FdmExtOUJumpOp,
@@ -43,12 +44,14 @@ from pquantlib.experimental.finitedifferences.second_order_mixed_derivative_op i
 )
 from pquantlib.experimental.processes.kluge_ext_ou_process import KlugeExtOUProcess
 from pquantlib.math.array import Array
+from pquantlib.methods.finitedifferences.fdm_boundary_condition import FdmBoundaryConditionSet
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
 @final
-class FdmKlugeExtOUOp:
+class FdmKlugeExtOUOp(MatrixDecomposition):
     """3-D FD operator for the correlated Kluge + ExtOU process.
 
     # C++ parity: ``class FdmKlugeExtOUOp : public FdmLinearOpComposite``.
@@ -60,6 +63,7 @@ class FdmKlugeExtOUOp:
         kluge_ext_ou_process: KlugeExtOUProcess,
         r_ts: YieldTermStructure,
         integro_integration_order: int = 16,
+        bc_set: FdmBoundaryConditionSet = (),
     ) -> None:
         self._mesher: FdmMesher = mesher
         self._r_ts: YieldTermStructure = r_ts
@@ -69,7 +73,7 @@ class FdmKlugeExtOUOp:
 
         # KlugeOp (X+Y axes) — uses the full r_ts.
         self._kluge_op: FdmExtOUJumpOp = FdmExtOUJumpOp(
-            mesher, kluge, r_ts, integro_integration_order
+            mesher, kluge, r_ts, integro_integration_order, bc_set
         )
 
         # OU op (U axis = direction 2) — feed a zero-rate TS to avoid
@@ -155,6 +159,12 @@ class FdmKlugeExtOUOp:
         # C++ parity: ``preconditioner`` always uses klugeOp on direction 0.
         """
         return self._kluge_op.solve_splitting(0, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmKlugeExtOUOp::toMatrixDecomp``."""
+        x, y, jumps = self._kluge_op.to_matrix_decomp()
+        mixed = cast("csr_matrix", self._corr_map.to_matrix() + jumps)
+        return [x, y, self._ou_op.to_matrix_decomp()[0], mixed]
 
 
 class _ZeroRateYieldTermStructure:

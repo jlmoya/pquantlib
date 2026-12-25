@@ -35,12 +35,14 @@ from __future__ import annotations
 from typing import final
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
     ExtendedOrnsteinUhlenbeckProcess,
 )
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -55,7 +57,7 @@ from pquantlib.time.compounding import Compounding
 
 
 @final
-class FdmExtendedOrnsteinUhlenbeckOp:
+class FdmExtendedOrnsteinUhlenbeckOp(MatrixDecomposition):
     """FD operator for the ExtOU SDE.
 
     # C++ parity: ``class FdmExtendedOrnsteinUhlenbeckOp : public
@@ -161,6 +163,10 @@ class FdmExtendedOrnsteinUhlenbeckOp:
         # C++ parity: ``preconditioner``.
         """
         return self.solve_splitting(self._direction, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmExtendedOrnsteinUhlenbeckOp::toMatrixDecomp``."""
+        return [self._map_x.to_matrix()]
 
 
 __all__ = ["FdmExtendedOrnsteinUhlenbeckOp"]

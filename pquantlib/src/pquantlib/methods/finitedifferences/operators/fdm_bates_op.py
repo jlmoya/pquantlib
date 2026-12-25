@@ -38,6 +38,7 @@ from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_heston_op import FdmHestonOp
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -91,7 +92,7 @@ class _FdmDirichletBoundaryLike(Protocol):
 class IntegroIntegrand:
     """Gauss-Hermite integrand of the Bates jump integral.
 
-    # C++ parity: ``class FdmBatesOp::IntegroIntegrand``
+    # C++ parity: ``class FdmBatesOp(MatrixDecomposition)::IntegroIntegrand``
     # (fdmbatesop.hpp:58-69, fdmbatesop.cpp:61-85). C++ makes it a private
     # nested class; Python declares it at module scope so it can be
     # tested (and named) directly.
@@ -127,7 +128,7 @@ class IntegroIntegrand:
         return math.exp(-y * y) * value_of_derivative
 
 
-class FdmBatesOp:
+class FdmBatesOp(MatrixDecomposition):
     """Composite Bates partial-integro-differential operator (2-D grid).
 
     # C++ parity: ``class FdmBatesOp : public FdmLinearOpComposite``

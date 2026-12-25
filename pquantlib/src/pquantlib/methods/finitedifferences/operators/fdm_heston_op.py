@@ -41,6 +41,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -219,7 +220,7 @@ class FdmHestonVariancePart:
         return self._map_t
 
 
-class FdmHestonOp:
+class FdmHestonOp(MatrixDecomposition):
     """Composite Heston operator on a 2-D (log-spot, variance) grid.
 
     # C++ parity: ``class FdmHestonOp : public FdmLinearOpComposite``

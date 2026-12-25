@@ -34,6 +34,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -57,7 +58,7 @@ _NEG_NULL_REAL: float = -sys.float_info.max
 
 
 @final
-class FdmBlackScholesFwdOp:
+class FdmBlackScholesFwdOp(MatrixDecomposition):
     """1-D Black-Scholes forward (Fokker-Planck) operator.
 
     # C++ parity: ``class FdmBlackScholesFwdOp : public FdmLinearOpComposite``.

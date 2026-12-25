@@ -42,11 +42,13 @@ import math
 from typing import final
 
 import numpy as np
+from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -67,7 +69,7 @@ from pquantlib.time.compounding import Compounding
 
 
 @final
-class FdmBlackScholesOp:
+class FdmBlackScholesOp(MatrixDecomposition):
     """1-D Black-Scholes operator in log-spot coordinates.
 
     # C++ parity: ``class FdmBlackScholesOp : public
@@ -225,6 +227,10 @@ class FdmBlackScholesOp:
         # C++ parity: ``FdmBlackScholesOp::preconditioner``.
         """
         return self.solve_splitting(self._direction, r, dt)
+
+    def to_matrix_decomp(self) -> list[csr_matrix]:
+        """# C++ parity: ``FdmBlackScholesOp::toMatrixDecomp``."""
+        return [self._map_t.to_matrix()]
 
 
 __all__ = ["FdmBlackScholesOp"]

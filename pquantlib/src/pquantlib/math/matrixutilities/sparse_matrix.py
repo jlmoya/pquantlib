@@ -11,6 +11,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
+from pquantlib import qassert
 from pquantlib.math.array import Array
 
 
@@ -21,13 +22,19 @@ def prod(a: csr_matrix, x: Array) -> Array:
     then gives other last digits on other machines.
     """
     matrix = cast("Any", a)
+    rows_of_a, columns_of_a = matrix.shape
+    qassert.require(
+        x.size == columns_of_a,
+        f"vectors and sparse matrices with different sizes ({x.size}, {rows_of_a}x{columns_of_a}) cannot be multiplied",
+    )
     matrix.sort_indices()
     row_starts: npt.NDArray[np.int64] = matrix.indptr
     columns: npt.NDArray[np.int64] = matrix.indices
     values: Array = matrix.data
     begin, end = row_starts[:-1], row_starts[1:]
     terms = values * x[columns]
-    result = np.zeros(begin.size, dtype=np.float64)
+    # C++ gives the result the size of ``x``.
+    result = np.zeros(max(rows_of_a, columns_of_a), dtype=np.float64)
     for j in range(int(np.max(end - begin, initial=0))):
         rows = np.flatnonzero(begin + j < end)
         result[rows] += terms[begin[rows] + j]

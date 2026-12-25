@@ -75,6 +75,7 @@ class FdmKlugeExtOUSolver(LazyObject):
             self._process,
             self._r_ts,
             _INTEGRO_INTEGRATION_ORDER,
+            self._solver_desc.bc_set,
         )
         self._solver = FdmNdimSolver(
             self._solver_desc, self._scheme_desc, op, self._n

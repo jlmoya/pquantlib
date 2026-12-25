@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import math
 from enum import IntEnum
-from typing import cast, final
+from typing import final
 
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
@@ -44,6 +44,7 @@ from pquantlib import qassert
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -72,7 +73,7 @@ class TransformationType(IntEnum):
 
 
 @final
-class FdmSquareRootFwdOp:
+class FdmSquareRootFwdOp(MatrixDecomposition):
     """Square-root-process Fokker-Planck operator.
 
     # C++ parity: ``class FdmSquareRootFwdOp : public FdmLinearOpComposite``.
@@ -402,18 +403,6 @@ class FdmSquareRootFwdOp:
     def to_matrix_decomp(self) -> list[csr_matrix]:
         """# C++ parity: ``FdmSquareRootFwdOp::toMatrixDecomp``."""
         return [self._map_x.to_matrix()]
-
-    def to_matrix(self) -> csr_matrix:
-        """Sum of the decomposition.
-
-        # C++ parity: ``FdmLinearOpComposite::toMatrix`` — accumulates
-        # ``toMatrixDecomp()``.
-        """
-        decomp = self.to_matrix_decomp()
-        total: csr_matrix = decomp[0]
-        for m in decomp[1:]:
-            total = cast("csr_matrix", total + m)
-        return total
 
 
 __all__ = ["FdmSquareRootFwdOp", "TransformationType"]

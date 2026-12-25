@@ -38,6 +38,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.first_derivative_op import (
     FirstDerivativeOp,
 )
@@ -170,7 +171,7 @@ class FdmCIRMixedPart:
         return self._map_t
 
 
-class FdmCIROp:
+class FdmCIROp(MatrixDecomposition):
     """Composite spot / CIR-short-rate operator on a 2-D grid.
 
     # C++ parity: ``class FdmCIROp : public FdmLinearOpComposite``

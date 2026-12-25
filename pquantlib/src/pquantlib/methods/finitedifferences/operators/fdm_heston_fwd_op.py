@@ -26,7 +26,7 @@ stochastic-local-volatility model: the log-spot diffusion is scaled by
 from __future__ import annotations
 
 import math
-from typing import cast, final
+from typing import final
 
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
@@ -37,6 +37,7 @@ from pquantlib import qassert
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.fdm_square_root_fwd_op import (
     FdmSquareRootFwdOp,
     TransformationType,
@@ -67,7 +68,7 @@ from pquantlib.time.compounding import Compounding
 
 
 @final
-class FdmHestonFwdOp:
+class FdmHestonFwdOp(MatrixDecomposition):
     """Heston forward (Fokker-Planck) operator.
 
     # C++ parity: ``class FdmHestonFwdOp : public FdmLinearOpComposite``.
@@ -310,14 +311,6 @@ class FdmHestonFwdOp:
             self._map_y.to_matrix(),
             self._correlation.to_matrix(),
         ]
-
-    def to_matrix(self) -> csr_matrix:
-        """# C++ parity: ``FdmLinearOpComposite::toMatrix``."""
-        decomp = self.to_matrix_decomp()
-        total: csr_matrix = decomp[0]
-        for m in decomp[1:]:
-            total = cast("csr_matrix", total + m)
-        return total
 
 
 __all__ = ["FdmHestonFwdOp"]

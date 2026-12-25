@@ -27,6 +27,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
     SecondDerivativeOp,
 )
@@ -38,7 +39,7 @@ from pquantlib.time.compounding import Compounding
 
 
 @final
-class FdmWienerOp:
+class FdmWienerOp(MatrixDecomposition):
     """Uncorrelated multi-dimensional diffusion operator.
 
     # C++ parity: ``class FdmWienerOp : public FdmLinearOpComposite``.
