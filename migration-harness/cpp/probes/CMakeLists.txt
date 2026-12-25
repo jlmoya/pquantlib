@@ -1115,6 +1115,8 @@ add_executable(v143_pe_swaption_probe v143_pe_swaption/probe.cpp)
 target_link_libraries(v143_pe_swaption_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_pe_basketfit_probe v143_pe_basketfit/probe.cpp)
 target_link_libraries(v143_pe_basketfit_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_pe_treeswaption_probe v143_pe_treeswaption/probe.cpp)
+target_link_libraries(v143_pe_treeswaption_probe PRIVATE ${QUANTLIB_LIBRARY})
 
 # --- wave: finite-difference + Monte-Carlo pricingengines (v1.43) ---------
 # One probe per area; each emits references/v143/pe/<area>.json (the
