@@ -86,18 +86,10 @@ class FuturesConvAdjustmentQuote(Quote):
         # which delegates to the first with ``IMM::date(immCode)``. Python has
         # no constructor overloading, so the delegating overload becomes a
         # named factory.
-        #
-        # The reference date is passed EXPLICITLY. C++ ``IMM::date`` defaults
-        # its reference date to ``Settings::instance().evaluationDate()``
-        # (ql/time/imm.cpp:130-132), whereas ``pquantlib.time.imm.date``
-        # defaults to ``Date.todays_date()`` — a pre-existing divergence in
-        # that module. Passing the evaluation date here keeps this class
-        # faithful regardless.
         """
-        reference_date = ObservableSettings().evaluation_date_or_today()
         return cls(
             index,
-            imm.date(imm_code, reference_date),
+            imm.date(imm_code),
             futures_quote,
             volatility,
             mean_reversion,

@@ -28,10 +28,10 @@ quadrature as C++, not merely a comparably accurate one.
 
 from __future__ import annotations
 
-import math
 import sys
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import sqrt
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -132,11 +132,11 @@ class HestonBlackVolSurface(BlackVolTermStructure):
 
         theta = self._heston_model.theta()
         if npv <= 0.0:
-            return math.sqrt(theta)
+            return sqrt(theta)
 
         solver = Brent()
         solver.set_max_evaluations(10000)
-        guess = math.sqrt(theta)
+        guess = sqrt(theta)
         # C++ parity: ``std::numeric_limits<double>::epsilon()``; Solver1D
         # floors the requested accuracy at QL_EPSILON anyway.
         accuracy = sys.float_info.epsilon
@@ -148,7 +148,7 @@ class HestonBlackVolSurface(BlackVolTermStructure):
                     payoff.option_type(),
                     strike,
                     fwd,
-                    max(0.0, v) * math.sqrt(t),
+                    max(0.0, v) * sqrt(t),
                     df,
                 )
                 - npv

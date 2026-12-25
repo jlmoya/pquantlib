@@ -82,6 +82,11 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure, LazyObject):
 
         self._check_inputs()
         self._initialize_option_dates_and_times()
+        for i, row in enumerate(self._vol_quotes):
+            qassert.require(
+                len(row) == len(self._strikes),
+                f"{ordinal(i + 1)} row of vol handles has size {len(row)} instead of {len(self._strikes)}",
+            )
         for row in self._vol_quotes:
             for quote in row:
                 quote.register_with(self)
@@ -102,11 +107,10 @@ class CapFloorTermVolSurface(CapFloorTermVolatilityStructure, LazyObject):
                 tenors[i] > tenors[i - 1],
                 f"non increasing option tenor: {ordinal(i)} is {tenors[i - 1]}, {ordinal(i + 1)} is {tenors[i]}",
             )
-        for row in self._vol_quotes:
-            qassert.require(
-                len(strikes) == len(row),
-                f"mismatch between strikes ({len(strikes)}) and vol columns ({len(row)})",
-            )
+        columns = len(self._vol_quotes[0])
+        qassert.require(
+            len(strikes) == columns, f"mismatch between strikes({len(strikes)}) and vol columns ({columns})"
+        )
         for j in range(1, len(strikes)):
             qassert.require(
                 strikes[j - 1] < strikes[j],

@@ -71,8 +71,6 @@ class AtmSmileSection(SmileSection):
             self._atm: float = base.atm_level()
         else:
             self._atm = atm
-        # Propagate base updates.
-        self._base.register_with(self)
 
     # --- forwarded inspectors ----------------------------------------
 
@@ -110,9 +108,6 @@ class AtmSmileSection(SmileSection):
 
     def _variance_impl(self, strike: float) -> float:
         return self._base.variance(strike)
-
-    def update(self) -> None:
-        self.notify_observers()
 
 
 __all__ = ["AtmSmileSection"]

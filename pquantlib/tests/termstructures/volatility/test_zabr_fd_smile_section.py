@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.zabr_formula import ZabrEvaluation
 from pquantlib.termstructures.volatility.zabr_smile_section import ZabrSmileSection
 from pquantlib.testing import reference_reader, tolerance
@@ -62,10 +63,7 @@ def test_section_metadata_matches_cpp(cpp: dict[str, Any], key: str) -> None:
     tolerance.tight(s.exercise_time(), float(block["exercise_time"]))
     tolerance.tight(s.atm_level(), float(block["atm_level"]))
     tolerance.tight(s.min_strike(), float(block["min_strike"]))
-    # C++ maxStrike is QL_MAX_REAL; pquantlib sections use +inf (see
-    # SabrSmileSection), which behaves identically in every comparison
-    # SmileSectionUtils and the pricing helpers make.
-    assert s.max_strike() == math.inf
+    assert s.max_strike() == QL_MAX_REAL
 
 
 @pytest.mark.parametrize("key", _FAST_CASES)

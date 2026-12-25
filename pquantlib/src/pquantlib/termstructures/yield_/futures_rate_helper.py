@@ -20,16 +20,19 @@ from enum import IntEnum
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.asx import is_asx_date
+from pquantlib.time.asx import next_date as next_asx_date
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.imm import is_imm_date
+from pquantlib.time.imm import next_date as next_imm_date
 from pquantlib.time.time_unit import TimeUnit
 
 
@@ -59,7 +62,6 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
         futures_type: FuturesType = FuturesType.IMM,
     ) -> None:
         super().__init__(price)
-        # Validate the start date matches the futures type.
         _check_date(ibor_start_date, futures_type)
         self._convexity_adj: Quote = (
             convexity_adjustment
@@ -96,19 +98,12 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
             self._year_fraction = day_counter.year_fraction(
                 self._earliest_date, self._maturity_date,
             )
-        elif ibor_end_date is not None:
-            qassert.require(
-                day_counter is not None,
-                "FuturesRateHelper: day_counter required with explicit ibor_end_date",
-            )
+        else:
+            qassert.require(day_counter is not None, "FuturesRateHelper: day_counter required")
             assert day_counter is not None
-            self._maturity_date = ibor_end_date
+            self._maturity_date = _end_date(ibor_start_date, ibor_end_date or Date(), futures_type)
             self._year_fraction = day_counter.year_fraction(
                 self._earliest_date, self._maturity_date,
-            )
-        else:
-            qassert.fail(
-                "FuturesRateHelper: provide one of (length_in_months, ibor_end_date, ibor_index)",
             )
         self._pillar_date = self._maturity_date
         self._latest_date = self._maturity_date
@@ -121,15 +116,32 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
         assert self._term_structure is not None
         assert self._earliest_date is not None
         assert self._maturity_date is not None
-        forward_rate = (
+        forward_rate = divide(
             self._term_structure.discount(self._earliest_date)
-            / self._term_structure.discount(self._maturity_date) - 1.0
-        ) / self._year_fraction
+            / self._term_structure.discount(self._maturity_date) - 1.0,
+            self._year_fraction,
+        )
         future_rate = forward_rate + self.convexity_adjustment()
         return 100.0 * (1.0 - future_rate)
 
     def convexity_adjustment(self) -> float:
         return self._convexity_adj.value()
+
+
+def _end_date(start: Date, end: Date, futures_type: FuturesType) -> Date:
+    """The end of the Ibor period: the third next date of the contract if there is none.
+
+    # C++ parity: ratehelpers.cpp:77-110.
+    """
+    if futures_type == FuturesType.Custom:
+        return end
+    if end == Date():
+        next_date = next_imm_date if futures_type == FuturesType.IMM else next_asx_date
+        for _ in range(3):
+            start = next_date(start, main_cycle=False)
+        return start
+    qassert.require(end > start, f"end date ({end}) must be greater than start date ({start})")
+    return end
 
 
 def _check_date(date: Date, futures_type: FuturesType) -> None:

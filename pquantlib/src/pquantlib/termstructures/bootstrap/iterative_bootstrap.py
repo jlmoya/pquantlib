@@ -69,6 +69,7 @@ from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.math.solvers1d.finite_difference_newton_safe import FiniteDifferenceNewtonSafe
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.termstructures.interpolated_curve import of_interpolator
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
@@ -87,11 +88,6 @@ bootstrapper itself, otherwise for example ``functools.partial(IterativeBootstra
 """
 
 
-def _of_interpolator(interpolator: Any, name: str, default: Any) -> Any:
-    """An attribute of an interpolator, which can be a class, a factory or the ``interpolate`` of a factory."""
-    return getattr(getattr(interpolator, "__self__", interpolator), name, default)
-
-
 def interpolate_nodes(
     interpolator: Callable[[Array, Array], Interpolation], times: Sequence[float], data: Sequence[float]
 ) -> Interpolation:
@@ -103,7 +99,7 @@ def interpolate_nodes(
     try:
         return interpolator(x, y)
     except LibraryException:
-        if not _of_interpolator(interpolator, "global_", True):
+        if not of_interpolator(interpolator, "global_", True):
             raise
         try:
             interpolator(x, np.ones_like(y))
@@ -282,7 +278,7 @@ class IterativeBootstrap[TS, Traits]:
         self._valid_curve: bool = False
         # C++ parity: ``loopRequired_(Interpolator::global)``. An interpolator
         # that does not say whether it is global counts as such.
-        self._loop_required: bool = _of_interpolator(getattr(curve, "_interpolator", None), "global_", True)
+        self._loop_required: bool = of_interpolator(getattr(curve, "_interpolator", None), "global_", True)
         # C++ parity: ``firstAliveHelper_`` / ``alive_``
         # (iterativebootstrap.hpp:118). Filled in by ``_initialize``.
         self._first_alive_helper: int = 0
@@ -311,7 +307,7 @@ class IterativeBootstrap[TS, Traits]:
             first_alive += 1
         self._first_alive_helper = first_alive
         self._alive = n - first_alive
-        required: int = _of_interpolator(getattr(curve, "_interpolator", None), "required_points", 2)
+        required: int = of_interpolator(getattr(curve, "_interpolator", None), "required_points", 2)
         qassert.require(
             self._alive >= required - 1,
             f"not enough alive instruments: {self._alive} provided, {required - 1} required",

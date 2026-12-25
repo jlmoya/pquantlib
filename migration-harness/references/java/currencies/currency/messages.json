@@ -1,0 +1,363 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "name"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "code"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "numeric code"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "symbol"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "fraction symbol"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "fractions per unit"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "rounding"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "triangulation currency"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "minor unit codes"
+  },
+  {
+   "expected": {
+    "value": false
+   },
+   "inputs": {},
+   "name": "unnamed, empty"
+  },
+  {
+   "expected": {
+    "value": ""
+   },
+   "inputs": {},
+   "name": "unnamed, code"
+  },
+  {
+   "expected": {
+    "value": false
+   },
+   "inputs": {},
+   "name": "unnamed, equal to an empty one"
+  },
+  {
+   "expected": {
+    "value": ""
+   },
+   "inputs": {},
+   "name": "unnamed, text"
+  },
+  {
+   "expected": {
+    "value": "100 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 100.000000"
+  },
+  {
+   "expected": {
+    "value": "100 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 100.000000"
+  },
+  {
+   "expected": {
+    "value": "12.35 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 12.345000"
+  },
+  {
+   "expected": {
+    "value": "12.345 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 12.345000"
+  },
+  {
+   "expected": {
+    "value": "1.23457e+06 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 1234567.891000"
+  },
+  {
+   "expected": {
+    "value": "1.23457e+06 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 1234567.891000"
+  },
+  {
+   "expected": {
+    "value": "0 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 0.004000"
+  },
+  {
+   "expected": {
+    "value": "0.004 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 0.004000"
+  },
+  {
+   "expected": {
+    "value": "-7.5 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros -7.500000"
+  },
+  {
+   "expected": {
+    "value": "-7.5 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens -7.500000"
+  },
+  {
+   "expected": {
+    "value": "0 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 0.000000"
+  },
+  {
+   "expected": {
+    "value": "1e-07 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 0.000000"
+  },
+  {
+   "expected": {
+    "value": "1e+15 EUR"
+   },
+   "inputs": {},
+   "name": "text of euros 1000000000000000.000000"
+  },
+  {
+   "expected": {
+    "value": "1e+15 JPY"
+   },
+   "inputs": {},
+   "name": "text of yens 1000000000000000.000000"
+  },
+  {
+   "expected": {
+    "message": "no currency data provided"
+   },
+   "inputs": {},
+   "name": "text of an amount without currency"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "amount divided by zero"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "ratio with zero"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "ratio of zeros"
+  },
+  {
+   "expected": {
+    "message": "currency mismatch and no conversion specified"
+   },
+   "inputs": {},
+   "name": "ratio of two currencies"
+  },
+  {
+   "expected": {
+    "message": "currency mismatch and no conversion specified"
+   },
+   "inputs": {},
+   "name": "sum of two currencies"
+  },
+  {
+   "expected": {
+    "value": 0.0
+   },
+   "inputs": {},
+   "name": "exchange with a rate of zero"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "exchange back with a rate of zero"
+  },
+  {
+   "expected": {
+    "message": "exchange rate not applicable"
+   },
+   "inputs": {},
+   "name": "exchange of another currency"
+  },
+  {
+   "expected": {
+    "value": 132.0
+   },
+   "inputs": {},
+   "name": "chain"
+  },
+  {
+   "expected": {
+    "message": "exchange rate not applicable"
+   },
+   "inputs": {},
+   "name": "exchange of another currency with a chain"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "chain with zero"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "chain with zero the other way"
+  },
+  {
+   "expected": {
+    "value": null
+   },
+   "inputs": {},
+   "name": "chain with zero twice"
+  },
+  {
+   "expected": {
+    "message": "exchange rates not chainable"
+   },
+   "inputs": {},
+   "name": "chain of others"
+  },
+  {
+   "expected": {
+    "value": 1.1
+   },
+   "inputs": {},
+   "name": "lookup today"
+  },
+  {
+   "expected": {
+    "value": 1.1
+   },
+   "inputs": {},
+   "name": "lookup of a null date"
+  },
+  {
+   "expected": {
+    "value": 1.3
+   },
+   "inputs": {},
+   "name": "lookup in 2014"
+  },
+  {
+   "expected": {
+    "message": "no conversion available from EUR to USD for September 16th, 2016"
+   },
+   "inputs": {},
+   "name": "lookup in 2016"
+  },
+  {
+   "expected": {
+    "message": "no direct conversion available from EUR to USD for September 16th, 2016"
+   },
+   "inputs": {},
+   "name": "direct lookup in 2016"
+  },
+  {
+   "expected": {
+    "message": "no conversion available from EUR to JPY for September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "lookup without conversion"
+  },
+  {
+   "expected": {
+    "message": "no base currency set"
+   },
+   "inputs": {},
+   "name": "sum without base currency"
+  },
+  {
+   "expected": {
+    "value": "1.91 EUR"
+   },
+   "inputs": {},
+   "name": "sum in the base currency"
+  },
+  {
+   "expected": {
+    "value": "2.1 USD"
+   },
+   "inputs": {},
+   "name": "sum with a conversion"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "currencies/currency_messages"
+}

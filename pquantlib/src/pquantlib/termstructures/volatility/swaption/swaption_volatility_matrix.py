@@ -1,32 +1,28 @@
-"""SwaptionVolatilityMatrix — 2-D bilinear ATM swaption vol surface.
+"""SwaptionVolatilityMatrix — swaption volatilities at the money, by option and swap.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp} (v1.43).
 
-A grid of (option_tenor, swap_tenor) ATM swaption vols. The matrix
-is interpreted with rows = option tenors, columns = swap tenors.
-C++ uses bilinear interpolation by default (with a separate
-``flatExtrapolation`` switch that we expose); PQuantLib uses the
-same ``BilinearInterpolation`` from L1-E.
-
-ATM-only — the strike argument is ignored by the
-``_volatility_impl`` (the C++ class does the same, modulo the
-``smileSectionImpl`` carve-out which lives in the SABR cube
-Phase 9 deferral).
-
-The optional ``shifts`` matrix supports Shifted Lognormal vols.
+The rows belong to the options and the columns to the swaps. Between them the volatilities, and the shifts of a
+shifted lognormal matrix, are interpolated linearly in both directions; ``flat_extrapolation`` keeps the ones of
+the border outside of the matrix. The strike has no effect.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
+from pquantlib.math.interpolations.flat_extrapolation_2d import FlatExtrapolator2D
+from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
 from pquantlib.math.matrix import Matrix
+from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_discrete import (
     SwaptionVolatilityDiscrete,
 )
@@ -38,17 +34,22 @@ from pquantlib.time.period import Period
 
 
 class SwaptionVolatilityMatrix(SwaptionVolatilityDiscrete):
-    """ATM swaption-volatility matrix with bilinear interpolation."""
+    """ATM swaption-volatility matrix with bilinear interpolation.
+
+    The volatilities are numbers or quotes. The matrix follows the quotes, and the evaluation date if it has no
+    ``reference_date``.
+    """
 
     def __init__(
         self,
         *,
         business_day_convention: BusinessDayConvention,
-        option_tenors: Sequence[Period],
         swap_tenors: Sequence[Period],
-        volatilities: Matrix | Sequence[Sequence[float]],
+        volatilities: Matrix | Sequence[Sequence[float | Quote]],
         calendar: Calendar,
         day_counter: DayCounter,
+        option_tenors: Sequence[Period] | None = None,
+        option_dates: Sequence[Date] | None = None,
         reference_date: Date | None = None,
         settlement_days: int | None = None,
         flat_extrapolation: bool = False,
@@ -58,45 +59,63 @@ class SwaptionVolatilityMatrix(SwaptionVolatilityDiscrete):
         super().__init__(
             business_day_convention=business_day_convention,
             option_tenors=option_tenors,
+            option_dates=option_dates,
             swap_tenors=swap_tenors,
             calendar=calendar,
             day_counter=day_counter,
             reference_date=reference_date,
             settlement_days=settlement_days,
         )
-        n_opt = len(option_tenors)
-        n_swap = len(swap_tenors)
-        vols = np.ascontiguousarray(volatilities, dtype=np.float64)
-        qassert.require(
-            vols.shape == (n_opt, n_swap),
-            f"vol matrix shape {vols.shape} must be (n_option_tenors={n_opt}, "
-            f"n_swap_tenors={n_swap})",
-        )
-        if shifts is None:
-            shifts_arr = np.zeros((n_opt, n_swap), dtype=np.float64)
+        rows: Iterable[Iterable[float | Quote]] = volatilities
+        self._vol_quotes: list[list[Quote]] = [
+            [v if isinstance(v, Quote) else SimpleQuote(float(v)) for v in row] for row in rows
+        ]
+        self._check_shape([len(row) for row in self._vol_quotes], "vol")
+        if shifts is None or len(shifts) == 0:
+            self._shifts: Matrix = np.zeros((len(self._option_dates), len(self._swap_tenors)))
         else:
-            shifts_arr = np.ascontiguousarray(shifts, dtype=np.float64)
-            qassert.require(
-                shifts_arr.shape == (n_opt, n_swap),
-                f"shifts matrix shape {shifts_arr.shape} must match vols",
-            )
-
-        self._volatilities: Matrix = vols.copy()
-        self._shifts: Matrix = shifts_arr.copy()
+            self._check_shape([len(row) for row in shifts], "shift")
+            self._shifts = np.array(shifts, dtype=np.float64)
         self._flat_extrapolation: bool = flat_extrapolation
         self._volatility_type: VolatilityType = volatility_type
+        for row in self._vol_quotes:
+            for quote in row:
+                quote.register_with(self)
+        # no quote is asked before the first calculation
+        self._volatilities: Matrix = np.zeros_like(self._shifts)
+        self._interpolate()
 
-        times = np.asarray(self._option_times, dtype=np.float64)
-        lengths = np.asarray(self._swap_lengths, dtype=np.float64)
-        # BilinearInterpolation expects z[y, x]. We have
-        # vols[opt_idx, swap_idx] = vols[y, x] with x = swap_length,
-        # y = option_time. Matches directly.
-        self._vol_interp: BilinearInterpolation = BilinearInterpolation(
-            lengths, times, vols
+    def _check_shape(self, columns: Sequence[int], name: str) -> None:
+        """# C++ parity: ``checkInputs`` (swaptionvolmatrix.cpp:238-265)."""
+        n_options, n_swaps = len(self._option_dates), len(self._swap_tenors)
+        qassert.require(
+            n_options == len(columns),
+            f"mismatch between number of option dates ({n_options}) and number of rows ({len(columns)}) "
+            f"in the {name} matrix",
         )
-        self._shift_interp: BilinearInterpolation = BilinearInterpolation(
-            lengths, times, shifts_arr
-        )
+        for n in columns:
+            qassert.require(
+                n_swaps == n,
+                f"mismatch between number of swap tenors ({n_swaps}) and number of columns ({n}) "
+                f"in the {name} matrix",
+            )
+
+    def _interpolate(self) -> None:
+        lengths, times = np.array(self._swap_lengths), np.array(self._option_times)
+
+        def interpolation(z: Matrix) -> Interpolation2D:
+            bilinear = BilinearInterpolation(lengths, times, z)
+            return FlatExtrapolator2D(bilinear) if self._flat_extrapolation else bilinear
+
+        self._interpolation: Interpolation2D = interpolation(self._volatilities)
+        self._interpolation_shifts: Interpolation2D = interpolation(self._shifts)
+
+    # --- LazyObject interface --------------------------------------------
+
+    def _perform_calculations(self) -> None:
+        super()._perform_calculations()
+        self._volatilities = np.array([[q.value() for q in row] for row in self._vol_quotes])
+        self._interpolate()
 
     # --- inspectors ------------------------------------------------------
 
@@ -104,7 +123,13 @@ class SwaptionVolatilityMatrix(SwaptionVolatilityDiscrete):
         return self._volatility_type
 
     def volatilities(self) -> Matrix:
+        self.calculate()
         return self._volatilities.copy()
+
+    def locate(self, option: Date | float, swap: Period | float) -> tuple[int, int]:
+        """The row and the column of the lower corner of the cell around the option and the swap."""
+        option_time, swap_length = self._times(option, swap)
+        return self._interpolation.locate_y(option_time), self._interpolation.locate_x(swap_length)
 
     # --- TermStructure interface -----------------------------------------
 
@@ -112,36 +137,29 @@ class SwaptionVolatilityMatrix(SwaptionVolatilityDiscrete):
         return self._option_dates[-1]
 
     def min_strike(self) -> float:
-        return -float("inf")
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return float("inf")
+        return QL_MAX_REAL
 
     def max_swap_tenor(self) -> Period:
         return self._swap_tenors[-1]
 
     # --- impl ------------------------------------------------------------
 
-    def _volatility_impl(
-        self, option_time: float, swap_length: float, strike: float
-    ) -> float:
-        _ = strike  # ATM matrix — strike-independent
-        # If flat-extrapolation is on, clamp inputs to the pillar grid.
-        if self._flat_extrapolation:
-            option_time = max(
-                self._option_times[0], min(option_time, self._option_times[-1])
-            )
-            swap_length = max(
-                self._swap_lengths[0], min(swap_length, self._swap_lengths[-1])
-            )
-        return self._vol_interp(swap_length, option_time, allow_extrapolation=True)
+    def _volatility_impl(self, option_time: float, swap_length: float, strike: float) -> float:
+        self.calculate()
+        return self._interpolation(swap_length, option_time, allow_extrapolation=True)
 
     def _shift_impl(self, option_time: float, swap_length: float) -> float:
-        if self._flat_extrapolation:
-            option_time = max(
-                self._option_times[0], min(option_time, self._option_times[-1])
-            )
-            swap_length = max(
-                self._swap_lengths[0], min(swap_length, self._swap_lengths[-1])
-            )
-        return self._shift_interp(swap_length, option_time, allow_extrapolation=True)
+        self.calculate()
+        return self._interpolation_shifts(swap_length, option_time, allow_extrapolation=True)
+
+    def smile_section_impl(self, option_time: float, swap_length: float) -> FlatSmileSection:
+        return FlatSmileSection(
+            volatility=self._volatility_impl(option_time, swap_length, 0.05),  # the strike has no effect
+            exercise_time=option_time,
+            day_counter=self.day_counter(),
+            volatility_type=self._volatility_type,
+            shift=self.shift(option_time, swap_length, True),
+        )

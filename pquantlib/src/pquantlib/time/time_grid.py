@@ -24,6 +24,7 @@ from itertools import pairwise
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close_enough as _close_enough
+from pquantlib.math.ieee import divide
 
 
 class TimeGrid:
@@ -41,7 +42,7 @@ class TimeGrid:
     def regular(cls, end: float, steps: int) -> TimeGrid:
         """Mirrors C++ ``TimeGrid(Time end, Size steps)``."""
         qassert.require(end > 0.0, "negative times not allowed")
-        dt = end / steps
+        dt = divide(end, steps)
         times = [dt * i for i in range(steps + 1)]
         grid = cls(times, [end])
         grid._dt = (dt,) * steps

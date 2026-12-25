@@ -49,7 +49,9 @@ from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.index import Index
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.inflation.region import Region
+from pquantlib.math.ieee import power
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
@@ -146,7 +148,7 @@ def inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     elif f == Frequency.Monthly:
         start_month_int = end_month_int = month
     else:
-        qassert.fail(f"frequency not handled by inflation_period: {f}")
+        qassert.fail(f"Frequency not handled: {f}")
     start = Date.from_ymd(1, Month(start_month_int), year)
     end = Date.end_of_month(Date.from_ymd(1, Month(end_month_int), year))
     return start, end
@@ -309,6 +311,7 @@ class ZeroInflationIndex(InflationIndex):
             currency=currency,
         )
         self._zero_inflation_ts: object | None = ts
+        observe(self, ts)
 
     def zero_inflation_term_structure(self) -> object | None:
         """Return the zero-inflation term-structure handle, if any.
@@ -318,19 +321,18 @@ class ZeroInflationIndex(InflationIndex):
         """
         return self._zero_inflation_ts
 
-    def set_zero_inflation_term_structure(self, ts: object | None) -> None:
-        """Install (or clear) the zero-inflation forecasting curve.
+    def set_zero_inflation_term_structure(self, ts: object | None, follow: bool = True) -> None:
+        """Forecast on another curve, or on none: what relinking the ``Handle`` does in C++.
 
-        Used by ``ZeroCouponInflationSwapHelper`` to wire the curve being
-        bootstrapped into the index before computing the implied quote.
-
-        # C++ parity: the C++ helper clones the index and binds a
-        # ``Handle<ZeroInflationTermStructure>`` to the bootstrapping
-        # curve. Python uses in-place mutation of the index's slot since
-        # the helpers ensure single-curve binding during a bootstrap run.
+        ``follow=False`` is for a curve under construction. Neither the relinking nor the
+        changes of the curve reach the observers of the index, as if a C++ caller had
+        unregistered the index from the handle.
         """
+        stop_observing(self, self._zero_inflation_ts)
         self._zero_inflation_ts = ts
-        self.update()
+        if follow:
+            observe(self, ts)
+            self.update()
 
     def maturity_date(self, fixing_date: Date) -> Date:
         """Return the end of the inflation period containing ``fixing_date``.
@@ -413,7 +415,7 @@ class ZeroInflationIndex(InflationIndex):
         )
         if z1 <= -1.0:
             return 0.0
-        return base_fixing * ((1.0 + z1) ** t1)
+        return base_fixing * power(1.0 + z1, t1)
 
 
 class YoYInflationIndex(InflationIndex):
@@ -453,6 +455,7 @@ class YoYInflationIndex(InflationIndex):
         self._ratio: bool = False
         self._underlying: ZeroInflationIndex | None = None
         self._yoy_inflation_ts: object | None = ts
+        observe(self, ts)
 
     @classmethod
     def from_underlying(
@@ -480,6 +483,7 @@ class YoYInflationIndex(InflationIndex):
         )
         instance._ratio = True
         instance._underlying = underlying
+        observe(instance, underlying)
         return instance
 
     def last_fixing_date(self) -> Date:
@@ -497,13 +501,13 @@ class YoYInflationIndex(InflationIndex):
     def yoy_inflation_term_structure(self) -> object | None:
         return self._yoy_inflation_ts
 
-    def set_yoy_inflation_term_structure(self, ts: object | None) -> None:
-        """Install (or clear) the YoY forecasting curve.
-
-        This is what relinking the index's ``Handle`` does in C++.
-        """
+    def set_yoy_inflation_term_structure(self, ts: object | None, follow: bool = True) -> None:
+        """Forecast on another curve, or on none; see ``set_zero_inflation_term_structure``."""
+        stop_observing(self, self._yoy_inflation_ts)
         self._yoy_inflation_ts = ts
-        self.update()
+        if follow:
+            observe(self, ts)
+            self.update()
 
     def clone(self, ts: object | None) -> YoYInflationIndex:
         """The same index, with the same history, on another curve.

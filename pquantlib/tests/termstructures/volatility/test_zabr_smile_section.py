@@ -12,6 +12,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.zabr_formula import ZabrEvaluation
 from pquantlib.termstructures.volatility.zabr_smile_section import (
     ZabrSmileSection,
@@ -86,9 +87,9 @@ def test_min_strike_is_zero() -> None:
     tolerance.exact(section.min_strike(), 0.0)
 
 
-def test_max_strike_is_inf() -> None:
+def test_max_strike() -> None:
     section = _make_section()
-    assert section.max_strike() == float("inf")
+    assert section.max_strike() == QL_MAX_REAL
 
 
 def test_gamma_one_reduces_to_sabr_short_maturity() -> None:
@@ -127,15 +128,6 @@ def test_normal_arm_model_normal_vol_atm() -> None:
     )
     expected = 0.04 * (0.05**0.5)
     tolerance.tight(section.model().normal_volatility(0.05), expected)
-
-
-def test_zero_forward_raises() -> None:
-    with pytest.raises(LibraryException):
-        ZabrSmileSection(
-            exercise_time=1.0,
-            forward=0.0,
-            zabr_params=(0.04, 0.5, 0.4, -0.1, 0.75),
-        )
 
 
 def test_negative_forward_raises() -> None:

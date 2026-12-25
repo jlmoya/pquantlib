@@ -13,10 +13,9 @@ The C++ class accepts ``sabrParameters`` as a 4-vector; we keep the
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.sabr_formula import (
     shifted_sabr_volatility,
     validate_sabr_parameters,
@@ -103,7 +102,7 @@ class SabrSmileSection(SmileSection):
 
     def max_strike(self) -> float:
         # C++: QL_MAX_REAL
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         return self._forward

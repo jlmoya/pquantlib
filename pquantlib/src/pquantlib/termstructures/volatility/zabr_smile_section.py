@@ -42,9 +42,11 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.cubic_interpolation import (
     BoundaryCondition,
     CubicInterpolation,
@@ -60,7 +62,6 @@ from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.volatility.zabr import ZabrModel
 from pquantlib.time.date import Date
-from pquantlib.utilities.data_formatters import rate
 
 # C++ ``defaultMoney`` in zabrsmilesection.hpp — the same 21-entry table
 # SmileSectionUtils uses; the comment there reads "this is shared with
@@ -84,7 +85,7 @@ class ZabrSmileSection(SmileSection):
 
     Args:
         forward: ATM forward.
-        zabr_params: 5-tuple ``(alpha, beta, nu, rho, gamma)``.
+        zabr_params: ``(alpha, beta, nu, rho, gamma)``.
         exercise_time / exercise_date / day_counter / reference_date:
             same construction modes as :class:`SmileSection`. When
             ``exercise_date`` is given without an explicit
@@ -106,7 +107,7 @@ class ZabrSmileSection(SmileSection):
         self,
         *,
         forward: float,
-        zabr_params: tuple[float, float, float, float, float],
+        zabr_params: Sequence[float],
         exercise_time: float | None = None,
         exercise_date: Date | None = None,
         day_counter: DayCounter | None = None,
@@ -128,12 +129,11 @@ class ZabrSmileSection(SmileSection):
             volatility_type=volatility_type,
             shift=shift,
         )
-        alpha, beta, nu, rho, gamma = zabr_params
-        if forward + shift <= 0.0:
-            raise LibraryException(
-                f"at the money forward rate + shift must be positive: "
-                f"{rate(forward)} with shift {rate(shift)} not allowed"
-            )
+        qassert.require(
+            len(zabr_params) >= 5,
+            f"zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ({len(zabr_params)}) given",
+        )
+        alpha, beta, nu, rho, gamma = zabr_params[:5]
         if evaluation == ZabrEvaluation.ProjectedHedge:
             raise LibraryException(
                 "ZABR mode ProjectedHedge has no counterpart in C++ QuantLib v1.43."
@@ -257,12 +257,10 @@ class ZabrSmileSection(SmileSection):
     # --- SmileSection overrides ------------------------------------------
 
     def min_strike(self) -> float:
-        # C++: 0.0.
         return 0.0
 
     def max_strike(self) -> float:
-        # C++: QL_MAX_REAL.
-        return math.inf
+        return QL_MAX_REAL
 
     def atm_level(self) -> float:
         # C++: model_->forward().

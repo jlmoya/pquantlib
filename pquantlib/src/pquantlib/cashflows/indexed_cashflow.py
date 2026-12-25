@@ -30,6 +30,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.patterns.observer import observe
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -61,6 +62,7 @@ class IndexedCashFlow(CashFlow):
         self._fixing_date: Date = fixing_date
         self._payment_date: Date = payment_date
         self._growth_only: bool = growth_only
+        observe(self, index)
 
     # ---- Event/CashFlow interface ------------------------------------
 

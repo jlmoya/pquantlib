@@ -1,53 +1,37 @@
-"""InterpolatedSwaptionVolatilityCube — bilinear vol-spread cube.
+"""InterpolatedSwaptionVolatilityCube — swaption volatilities with the spreads of the market.
 
-# C++ parity: ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.{hpp,cpp} (v1.43).
 
-The C++ class layers a bilinear vol-spread interpolator over the
-``(option_tenor, swap_tenor)`` plane *per* strike spread. At any
-``(option_time, swap_length)``, the spread vols at the n strikes are
-bilinearly interpolated; the resulting strike-vol slice is then wrapped
-in an ``InterpolatedSmileSection<Linear>`` to expose strike-vol queries.
-
-PQuantLib's port:
-
-* uses :class:`BilinearInterpolation` on each per-strike spread matrix
-  (matches C++ ``volSpreadsInterpolator_``);
-* wraps the spread-vol slice in an :class:`InterpolatedSmileSection`,
-  defaulting to :class:`CubicNaturalSpline` (L9-A) as the strike-vol
-  interpolator. Pass ``interpolator=Linear(...)`` to mirror C++
-  exactly.
+A smile is the volatility at the money plus the spread of each strike, which is interpolated linearly between the
+options and between the swaps. Between the strikes it is interpolated linearly too.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from typing import Any
+from collections.abc import Sequence
 
 import numpy as np
 
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.indexes.swap_index import SwapIndex
-from pquantlib.math.array import Array
+from pquantlib.math.ieee import sqrt
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
+from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.math.rounding import ClosestRounding
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.volatility.interpolated_smile_section import (
-    InterpolatedSmileSection,
-)
-from pquantlib.termstructures.volatility.smile_section import SmileSection
-from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import (
-    AtmSwapIndexProtocol,
-    SwaptionVolatilityCube,
-)
+from pquantlib.termstructures.volatility.interpolated_smile_section import InterpolatedSmileSection
+from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import SwaptionVolatilityCube
 from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
     SwaptionVolatilityStructure,
 )
+from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.date import Date
 from pquantlib.time.period import Period
-
-InterpolatorFactory = Callable[[Array, Array], Any]
+from pquantlib.time.time_unit import TimeUnit
 
 
 class InterpolatedSwaptionVolatilityCube(SwaptionVolatilityCube):
-    """Bilinear vol-spread cube with interpolated smile sections."""
+    """Swaption volatility cube with interpolated volatility spreads."""
 
     def __init__(
         self,
@@ -57,10 +41,9 @@ class InterpolatedSwaptionVolatilityCube(SwaptionVolatilityCube):
         swap_tenors: Sequence[Period],
         strike_spreads: Sequence[float],
         vol_spreads: Sequence[Sequence[Quote]],
-        swap_index_base: SwapIndex | AtmSwapIndexProtocol,
-        short_swap_index_base: SwapIndex | AtmSwapIndexProtocol,
+        swap_index_base: SwapIndex,
+        short_swap_index_base: SwapIndex,
         vega_weighted_smile_fit: bool = False,
-        smile_interpolator: InterpolatorFactory | None = None,
     ) -> None:
         super().__init__(
             atm_vol_structure=atm_vol_structure,
@@ -72,82 +55,52 @@ class InterpolatedSwaptionVolatilityCube(SwaptionVolatilityCube):
             short_swap_index_base=short_swap_index_base,
             vega_weighted_smile_fit=vega_weighted_smile_fit,
         )
-        self._smile_interpolator: InterpolatorFactory | None = smile_interpolator
-        self._spread_interpolators: list[BilinearInterpolation] | None = None
+        self._index: SwapIndex = swap_index_base
+        self._short_index: SwapIndex = short_swap_index_base
+        self._spread_interpolators: list[BilinearInterpolation] = []
 
-    # --- bilinear cube setup ---------------------------------------------
-
-    def _ensure_interpolators(self) -> None:
-        if self._spread_interpolators is not None:
-            return
-        n_opt = len(self._option_tenors)
-        n_swap = len(self._swap_tenors)
-        n_strikes = len(self._strike_spreads)
-        spread_interps: list[BilinearInterpolation] = []
-        lengths = np.asarray(self._swap_lengths, dtype=np.float64)
-        times = np.asarray(self._option_times, dtype=np.float64)
-        for i in range(n_strikes):
-            matrix = np.empty((n_opt, n_swap), dtype=np.float64)
-            for j in range(n_opt):
-                for k in range(n_swap):
-                    matrix[j, k] = self._vol_spreads[j * n_swap + k][i].value()
-            # BilinearInterpolation expects z[y, x] where y = option_time,
-            # x = swap_length. Matches our matrix indexing.
-            spread_interps.append(BilinearInterpolation(lengths, times, matrix))
-        self._spread_interpolators = spread_interps
-
-    # --- smile section ---------------------------------------------------
-
-    def smile_section_impl(
-        self, option_time: float, swap_length: float
-    ) -> SmileSection:
-        """Return InterpolatedSmileSection at ``(option_time, swap_length)``.
-
-        Per-strike spread vols are bilinearly interpolated over the
-        ``(option_time, swap_length)`` grid; the ATM vol comes from the
-        underlying ATM vol structure. The resulting strike-vol slice
-        is wrapped in an :class:`InterpolatedSmileSection` (default
-        cubic-natural-spline strike interpolator, per Phase 9 L9-C plan).
-        """
-        self._ensure_interpolators()
-        assert self._spread_interpolators is not None
-        # ATM forward + atm vol (use the cube reference date via the
-        # swap-index base — but for the unit-test path we don't have a
-        # real swap index, so fall back to the underlying ATM vol's
-        # extrapolated value at the (option_time, swap_length) cell.
-        # We approximate the ATM forward as the nearest grid cell's
-        # forward; for the L9-C tests this is exercised at exact grid
-        # cells so the approximation is exact.
-        atm_vol = self._atm_vol.volatility(
-            option_time, swap_length,
-            0.0,  # ATM forward placeholder — atm surface ignores strike.
-            extrapolate=True,
-        )
-        # Build the strike grid relative to a placeholder ATM forward.
-        # For the InterpolatedSwaptionVolatilityCube tests we pass the
-        # ATM forward in directly via the strike-spread vector.
-        # In production usage callers should use ``smile_section`` with
-        # an option_date / swap_tenor pair so we can resolve the ATM
-        # forward via the swap_index_base.
-        n_strikes = len(self._strike_spreads)
-        forward = 0.0  # placeholder
-        strikes = [forward + s for s in self._strike_spreads]
-        vols = [
-            atm_vol + float(self._spread_interpolators[i](swap_length, option_time,
-                                                          allow_extrapolation=True))
-            for i in range(n_strikes)
+    def _perform_calculations(self) -> None:
+        super()._perform_calculations()
+        lengths, times = np.array(self._swap_lengths), np.array(self._option_times)
+        shape = len(times), len(lengths)
+        self._spread_interpolators = [
+            BilinearInterpolation(
+                lengths, times, np.array([row[i].value() for row in self._vol_spreads]).reshape(shape)
+            )
+            for i in range(len(self._strike_spreads))
         ]
+
+    def smile_section_impl(self, option_time: float, swap_length: float) -> InterpolatedSmileSection:
+        """The smile at the date and the tenor that belong to the times."""
+        self.calculate()
+        swap_tenor = Period(int(ClosestRounding(0)(swap_length * 12.0)), TimeUnit.Months)
+        index = self._index if swap_tenor > self._short_index.tenor() else self._short_index
+        option_date = index.fixing_calendar().adjust(
+            self.option_date_from_time(option_time), BusinessDayConvention.Following
+        )
+        return self.smile_section_at_date(option_date, swap_tenor)
+
+    def smile_section_at_date(self, option_date: Date, swap_tenor: Period) -> InterpolatedSmileSection:
+        self.calculate()
+        forward = self.atm_strike(option_date, swap_tenor)
+        volatility = self._atm_vol.volatility(option_date, swap_tenor, forward)
+        option_time = self.time_from_reference(option_date)
+        swap_length = self.swap_length(swap_tenor)
+        root = sqrt(option_time)
         return InterpolatedSmileSection(
-            strikes=strikes,
-            volatilities=vols,
-            atm_level=forward,
             exercise_time=option_time,
-            interpolator=self._smile_interpolator,
+            strikes=[forward + spread for spread in self._strike_spreads],
+            std_devs=[
+                root * (volatility + spread(swap_length, option_time, allow_extrapolation=True))
+                for spread in self._spread_interpolators
+            ],
+            atm_level=forward,
+            interpolator=LinearInterpolation,
+            day_counter=Actual365Fixed(),
             volatility_type=self.volatility_type(),
+            shift=self._atm_vol.shift(option_time, swap_length),
         )
 
-    def spread_vol(
-        self, j: int, k: int, strike_index: int
-    ) -> float:
-        """Inspect spread vol at grid pillar ``(j, k, strike_index)``."""
+    def spread_vol(self, j: int, k: int, strike_index: int) -> float:
+        """The spread of the option ``j``, the swap ``k`` and the strike."""
         return self._vol_spreads[j * len(self._swap_tenors) + k][strike_index].value()

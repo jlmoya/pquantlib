@@ -27,6 +27,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
@@ -34,7 +35,6 @@ if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
-    from pquantlib.time.period import Period
     from pquantlib.time.schedule import Schedule
 
 
@@ -243,7 +243,7 @@ def floating_leg(
             schedule, n, i, start, end, schedule.business_day_convention
         )
         ex_coupon_date: Date | None = None
-        if ex_coupon_period is not None:
+        if ex_coupon_period is not None and ex_coupon_period != Period():
             ex_coupon_date = ex_cal.advance(
                 payment_date,
                 -ex_coupon_period.length,

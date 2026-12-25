@@ -188,7 +188,7 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
         )
         self._forecast_index: ZeroInflationIndex = index.clone(None)
 
-        index.register_with(self)
+        self._forecast_index.register_with(self)
         _register(self._nominal_yts, self)
         self._swap: ZeroCouponInflationSwap | None = self._make_swap()
         self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
@@ -219,7 +219,7 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
 
     def set_term_structure(self, ts: ZeroInflationTermStructure) -> None:
         super().set_term_structure(ts)
-        self._forecast_index.set_zero_inflation_term_structure(ts)
+        self._forecast_index.set_zero_inflation_term_structure(ts, follow=False)
 
     def implied_quote(self) -> float:
         # the bootstrap changes the curve in place, without a notification
@@ -283,7 +283,7 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         self._nominal_yts: YieldTermStructureProtocol = nominal_yts
         self._forecast_index: YoYInflationIndex = index.clone(None)
 
-        index.register_with(self)
+        self._forecast_index.register_with(self)
         _register(nominal_yts, self)
         self._swap: YearOnYearInflationSwap | None = self._make_swap()
         self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
@@ -330,7 +330,7 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
 
     def set_term_structure(self, ts: YoYInflationTermStructure) -> None:
         super().set_term_structure(ts)
-        self._forecast_index.set_yoy_inflation_term_structure(ts)
+        self._forecast_index.set_yoy_inflation_term_structure(ts, follow=False)
 
     def implied_quote(self) -> float:
         # the bootstrap changes the curve in place, without a notification

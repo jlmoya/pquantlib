@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.time.date import Date
 
@@ -14,6 +15,7 @@ class SimpleCashFlow(CashFlow):
 
     def __init__(self, amount: float, date: Date) -> None:
         super().__init__()
+        qassert.require(date != Date(), "null date SimpleCashFlow")
         self._amount: float = amount
         self._date: Date = date
 

@@ -1,0 +1,2329 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": 1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": 2,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": 4,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Simple",
+     "discountFactor": "error",
+     "frequency": 12,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Simple",
+     "discountFactor": 1.0,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "Simple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Simple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Simple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "Simple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Simple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "Simple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Compounded",
+     "discountFactor": 1.0,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039297727022005,
+     "compounding": "Compounded",
+     "discountFactor": 1.0010055388008428,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.3439163793441222,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0098534065489688,
+     "compounding": "Compounded",
+     "discountFactor": 1.002515743147813,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.12550881000000014,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.019803902718557,
+     "compounding": "Compounded",
+     "discountFactor": 1.005037815259212,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.060899999999999954,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.029852445172268,
+     "compounding": "Compounded",
+     "discountFactor": 1.0075662322562435,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040198683071459795,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "Compounded",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1381775619955694,
+     "compounding": "Compounded",
+     "discountFactor": 1.033722234841092,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008997448675082564,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 2,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Compounded",
+     "discountFactor": 1.0,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039683787044291,
+     "compounding": "Compounded",
+     "discountFactor": 1.0010030110441857,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.31854814860000014,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0099504938362078,
+     "compounding": "Compounded",
+     "discountFactor": 1.002509414234171,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.12179999999999991,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "Compounded",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030149503712932,
+     "compounding": "Compounded",
+     "discountFactor": 1.0075471499840916,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03980262091356268,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0404,
+     "compounding": "Compounded",
+     "discountFactor": 1.01007550314386,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.029778313018443914,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1396228110467066,
+     "compounding": "Compounded",
+     "discountFactor": 1.033636095998297,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008977300693148837,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 4,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Compounded",
+     "discountFactor": 1.0,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039880635869725,
+     "compounding": "Compounded",
+     "discountFactor": 1.0010017535074538,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.3067836245625344,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "Compounded",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0201,
+     "compounding": "Compounded",
+     "discountFactor": 1.0050188126959,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05955662603688783,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.0303010000000001,
+     "compounding": "Compounded",
+     "discountFactor": 1.007537656837995,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03960653619984367,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04060401,
+     "compounding": "Compounded",
+     "discountFactor": 1.0100628138726766,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0296682871109315,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.140360416496874,
+     "compounding": "Compounded",
+     "discountFactor": 1.0335932452734227,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008967249248263975,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Compounded",
+     "discountFactor": "error",
+     "frequency": 12,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Compounded",
+     "discountFactor": 1.0,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0040013321499226,
+     "compounding": "Compounded",
+     "discountFactor": 1.0010009174821952,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.29925861045899715,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0100333703703706,
+     "compounding": "Compounded",
+     "discountFactor": 1.002504172460946,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.118819608599531,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0201674092617303,
+     "compounding": "Compounded",
+     "discountFactor": 1.0050146158016062,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.059263464374362584,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.0304031267186347,
+     "compounding": "Compounded",
+     "discountFactor": 1.0075313457253448,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03947652744070673,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0407415429197906,
+     "compounding": "Compounded",
+     "discountFactor": 1.01005437797485,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.029595237267644237,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.140857859411718,
+     "compounding": "Compounded",
+     "discountFactor": 1.0335647585591483,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008960556618276883,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": -1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": 0,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": 1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": 2,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": 4,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "Continuous",
+     "discountFactor": "error",
+     "frequency": 12,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "Continuous",
+     "discountFactor": 1.0,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004008010677342,
+     "compounding": "Continuous",
+     "discountFactor": 1.0010005001667084,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.2955880224154443,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.010050167084168,
+     "compounding": "Continuous",
+     "discountFactor": 1.0025031276057952,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.11823520896617772,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0202013400267558,
+     "compounding": "Continuous",
+     "discountFactor": 1.005012520859401,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05911760448308886,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030454533953517,
+     "compounding": "Continuous",
+     "discountFactor": 1.0075281954445339,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.039411736322059236,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0408107741923882,
+     "compounding": "Continuous",
+     "discountFactor": 1.010050167084168,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.02955880224154443,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.141108319267235,
+     "compounding": "Continuous",
+     "discountFactor": 1.0335505392413056,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008957212800468009,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.001001001001001,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1381775619955694,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.033722234841092,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008997448675082564,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 2,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.001001001001001,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.030149503712932,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0075471499840916,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03980262091356268,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0404,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.01007550314386,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.029778313018443914,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1396228110467066,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.033636095998297,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008977300693148837,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 4,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.001001001001001,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0201,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0050188126959,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.05955662603688783,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.0303010000000001,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.007537656837995,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03960653619984367,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04060401,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0100628138726766,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0296682871109315,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.140360416496874,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0335932452734227,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008967249248263975,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": "error",
+     "frequency": 12,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0040013321499226,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0010009174821952,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.29925861045899715,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0100333703703706,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.002504172460946,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.118819608599531,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.0201674092617303,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0050146158016062,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.059263464374362584,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.0304031267186347,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0075313457253448,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.03947652744070673,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.0407415429197906,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.01005437797485,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.029595237267644237,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.140857859411718,
+     "compounding": "SimpleThenCompounded",
+     "discountFactor": 1.0335647585591483,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.008960556618276883,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": -1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.1
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.25
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.5
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 0.75
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 1.0
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 0,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 1,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039297727022005,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0010055388008428,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.3439163793441222,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0098534065489688,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.002515743147813,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.12550881000000014,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.019803902718557,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.005037815259212,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.060899999999999954,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.029852445172268,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0075662322562435,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040198683071459795,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 1,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 2,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039683787044291,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0010030110441857,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.31854814860000014,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.0099504938362078,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.002509414234171,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.12179999999999991,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 2,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 4,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.0039880635869725,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0010017535074538,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.3067836245625344,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 4,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    },
+    {
+     "compoundFactor": "error",
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": "error",
+     "frequency": 12,
+     "impliedFromOne": "error",
+     "impliedRate": "error",
+     "time": -0.1
+    },
+    {
+     "compoundFactor": 1.0,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": "error",
+     "time": 0.0
+    },
+    {
+     "compoundFactor": 1.004,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.001001001001001,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.30000000000000027,
+     "time": 0.1
+    },
+    {
+     "compoundFactor": 1.01,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0025062656641603,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.1200000000000001,
+     "time": 0.25
+    },
+    {
+     "compoundFactor": 1.02,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0050251256281406,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.06000000000000005,
+     "time": 0.5
+    },
+    {
+     "compoundFactor": 1.03,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0075566750629723,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.040000000000000036,
+     "time": 0.75
+    },
+    {
+     "compoundFactor": 1.04,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0101010101010102,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.030000000000000027,
+     "time": 1.0
+    },
+    {
+     "compoundFactor": 1.1320000000000001,
+     "compounding": "CompoundedThenSimple",
+     "discountFactor": 1.0341261633919339,
+     "frequency": 12,
+     "impliedFromOne": 0.0,
+     "impliedRate": 0.0090909090909091,
+     "time": 3.3
+    }
+   ],
+   "inputs": {},
+   "name": "factors"
+  },
+  {
+   "expected": {
+    "compoundFactor": 1.0171991401425546,
+    "compoundFactorBackwards": "error",
+    "compoundFactorOfNoTime": 1.0,
+    "discountFactor": 0.9830916686184533,
+    "discountFactorBackwards": "error",
+    "equivalentRate": 0.049385225180742814,
+    "equivalentRateBackwards": "error",
+    "equivalentRateOfNoTime": 0.0,
+    "impliedRate": 0.057761485393560186,
+    "impliedRateBackwards": "error",
+    "nullRateHasNoFactor": "error",
+    "nullRateIsZero": false
+   },
+   "inputs": {},
+   "name": "dates"
+  },
+  {
+   "expected": [
+    "null interest rate",
+    "0.000000 % Actual/360 simple compounding",
+    "3.123457 % Actual/365 (Fixed) simple compounding",
+    "3.123457 % Actual/365 (Fixed) Quarterly compounding",
+    "3.123457 % Actual/365 (Fixed) continuous compounding",
+    "3.123457 % Actual/365 (Fixed) simple compounding up to 3 months, then Quarterly compounding",
+    "3.123457 % Actual/365 (Fixed) compounding up to 3 months, then Quarterly simple compounding"
+   ],
+   "inputs": {},
+   "name": "texts"
+  },
+  {
+   "expected": [
+    {
+     "basisPointValue": -0.026215812372702384,
+     "compounding": "Simple",
+     "convexity": 13.23420551533301,
+     "frequency": 1,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.482340982008624,
+     "npv": 105.60951313944577,
+     "simpleDuration": 2.738143597286721,
+     "yield": 0.052330642412052125,
+     "yieldValueBasisPoint": -3.814481581241828e-05
+    },
+    {
+     "basisPointValue": -0.026215812372702384,
+     "compounding": "Simple",
+     "convexity": 13.23420551533301,
+     "frequency": 2,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.482340982008624,
+     "npv": 105.60951313944577,
+     "simpleDuration": 2.738143597286721,
+     "yield": 0.052330642412052125,
+     "yieldValueBasisPoint": -3.814481581241828e-05
+    },
+    {
+     "basisPointValue": -0.02791277019623975,
+     "compounding": "Compounded",
+     "convexity": 10.088633049469395,
+     "frequency": 1,
+     "macaulayDuration": 2.7373340515166316,
+     "modifiedDuration": 2.6447671995329776,
+     "npv": 105.53981249763955,
+     "simpleDuration": 2.7373340515166316,
+     "yield": 0.05178765085230014,
+     "yieldValueBasisPoint": -3.582582759388196e-05
+    },
+    {
+     "basisPointValue": -0.028368095514272978,
+     "compounding": "Compounded",
+     "convexity": 9.115993261804364,
+     "frequency": 2,
+     "macaulayDuration": 2.737163336604611,
+     "modifiedDuration": 2.690086817301829,
+     "npv": 105.45437938243558,
+     "simpleDuration": 2.7371633366046115,
+     "yield": 0.05113397987776533,
+     "yieldValueBasisPoint": -3.5250808610997906e-05
+    },
+    {
+     "basisPointValue": -0.02883879531862421,
+     "compounding": "Continuous",
+     "convexity": 8.068650110050148,
+     "frequency": 1,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.7369885526679987,
+     "npv": 105.36703852488037,
+     "simpleDuration": 2.7369885526679987,
+     "yield": 0.05049124113850338,
+     "yieldValueBasisPoint": -3.4675461126240656e-05
+    },
+    {
+     "basisPointValue": -0.02883879531862421,
+     "compounding": "Continuous",
+     "convexity": 8.068650110050148,
+     "frequency": 2,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.7369885526679987,
+     "npv": 105.36703852488037,
+     "simpleDuration": 2.7369885526679987,
+     "yield": 0.05049124113850338,
+     "yieldValueBasisPoint": -3.4675461126240656e-05
+    },
+    {
+     "basisPointValue": -0.027907840919552934,
+     "compounding": "SimpleThenCompounded",
+     "convexity": 10.07771068109708,
+     "frequency": 1,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.6452001153198843,
+     "npv": 105.50390467554239,
+     "simpleDuration": 2.7373512961371143,
+     "yield": 0.0515081360316558,
+     "yieldValueBasisPoint": -3.58321554855295e-05
+    },
+    {
+     "basisPointValue": -0.028367013835202234,
+     "compounding": "SimpleThenCompounded",
+     "convexity": 9.11471663148909,
+     "frequency": 2,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.6901352714966884,
+     "npv": 105.44845901396266,
+     "simpleDuration": 2.737165468229023,
+     "yield": 0.051089387247187874,
+     "yieldValueBasisPoint": -3.5252152789483574e-05
+    },
+    {
+     "basisPointValue": -0.026220187924821628,
+     "compounding": "CompoundedThenSimple",
+     "convexity": 13.245071946721659,
+     "frequency": 1,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.4819105619594937,
+     "npv": 105.64545834482163,
+     "simpleDuration": 2.7381263983483497,
+     "yield": 0.05262818512658246,
+     "yieldValueBasisPoint": -3.813845021040356e-05
+    },
+    {
+     "basisPointValue": -0.0262167762502717,
+     "compounding": "CompoundedThenSimple",
+     "convexity": 13.235473955096758,
+     "frequency": 2,
+     "macaulayDuration": "error",
+     "modifiedDuration": 2.4822928805625493,
+     "npv": 105.61544267835289,
+     "simpleDuration": 2.738141472942123,
+     "yield": 0.05237966233092159,
+     "yieldValueBasisPoint": -3.814341338066432e-05
+    }
+   ],
+   "inputs": {},
+   "name": "measures"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/interest_rate"
+}

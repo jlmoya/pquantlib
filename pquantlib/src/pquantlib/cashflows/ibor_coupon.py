@@ -10,41 +10,46 @@ override is ported too: :meth:`IborLeg.with_indexed_coupons` /
 ``BlackIborCouponPricer`` that :meth:`IborLeg.build` attaches, exactly as
 C++ does (iborcoupon.cpp:286-291).
 
-The cached-data accessors ``fixing_value_date`` / ``fixing_end_date`` /
-``fixing_maturity_date`` / ``spanning_time`` /
-``spanning_time_index_maturity`` mirror C++
-``IborCouponPricer::initializeCachedData`` (couponpricer.cpp:56-94) and,
-like C++, require an ``IborCouponPricer`` to be attached: the par-coupon
-branch is only defined relative to a pricer's ``useIndexedCoupons`` flag.
-Unlike C++ they are recomputed on demand rather than memoised on first
-use, so swapping the pricer cannot leave a stale answer behind.
+The period of the fixing, see :meth:`IborCoupon.fixing_period`, needs an
+``IborCouponPricer``, because it depends on that flag.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from pquantlib import qassert
 from pquantlib.cashflows import cash_flow_vectors as cfv
 from pquantlib.cashflows.capped_floored_coupon import CappedFlooredIborCoupon
 from pquantlib.cashflows.cash_flow import CashFlow
-from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, set_coupon_pricer
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer, IborCouponPricer, set_coupon_pricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor_index import IborIndex, check_spanning_time
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
-from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
+    from pquantlib.cashflows.coupon_pricer import FloatingRateCouponPricer
     from pquantlib.termstructures.protocols import IborIndexProtocol
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.period import Period
     from pquantlib.time.schedule import Schedule
+
+
+class FixingPeriod(NamedTuple):
+    """The dates and times behind the fixing of an Ibor coupon."""
+
+    value_date: Date
+    maturity_date: Date
+    end_date: Date
+    spanning_time: float
+    spanning_time_index_maturity: float
 
 
 class IborCoupon(FloatingRateCoupon):
@@ -89,6 +94,7 @@ class IborCoupon(FloatingRateCoupon):
         )
         # Cache the fixing date (C++ computes once in ctor).
         self._fixing_date_cached: Date = super().fixing_date()
+        self._fixing_period: FixingPeriod | None = None
 
     class Settings(Singleton):
         """Whether pricers built from now on use par or indexed coupons, unless they are told.
@@ -124,83 +130,70 @@ class IborCoupon(FloatingRateCoupon):
         """
         return self._fixing_date_cached
 
-    # --- cached data (C++ IborCouponPricer::initializeCachedData) ---------
+    # --- set by the pricer -------------------------------------------------
 
-    def _uses_indexed_coupons(self) -> bool:
-        """Read the par/indexed flag off the attached IborCouponPricer.
+    def fixing_period(self) -> FixingPeriod:
+        """The dates and times behind the fixing.
 
-        C++ parity: ``IborCoupon::initializeCachedData`` (iborcoupon.cpp:57-62)
-        delegates to the pricer and QL_REQUIREs it to be an
-        ``IborCouponPricer``.
+        They come from the first pricer that asks for them, usually the one of this coupon, and stay until the
+        coupon is given a pricer.
+
+        # C++ parity: ``IborCoupon::initializeCachedData`` (iborcoupon.cpp:57-61) and
+        # ``IborCouponPricer::initializeCachedData`` (couponpricer.cpp:56-94).
         """
-        # Local import: coupon_pricer imports ibor_coupon lazily too, so
-        # keeping this lazy avoids spelling out the cycle.
-        from pquantlib.cashflows.coupon_pricer import IborCouponPricer  # noqa: PLC0415
+        if self._fixing_period is None:
+            pricer = self.pricer()
+            if not isinstance(pricer, IborCouponPricer):
+                raise LibraryException("IborCoupon: pricer not set or not derived from IborCouponPricer")
+            return self.fixing_period_with(pricer.uses_indexed_coupons())
+        return self._fixing_period
 
-        pricer = self.pricer()
-        qassert.require(
-            isinstance(pricer, IborCouponPricer),
-            "IborCoupon: pricer not set or not derived from IborCouponPricer",
+    def fixing_period_with(self, indexed: bool) -> FixingPeriod:
+        """What :meth:`fixing_period` gives, for a pricer that is not the one of this coupon.
+
+        ``indexed`` only matters if no pricer has asked before.
+        """
+        if self._fixing_period is not None:
+            return self._fixing_period
+        index = self.ibor_index()
+        calendar, day_counter = index.fixing_calendar(), index.day_counter()
+        value_date = calendar.advance(self._fixing_date_cached, index.fixing_days(), TimeUnit.Days)
+        maturity_date = index.maturity_date(value_date)
+        end_date = maturity_date
+        if not indexed and not self.is_in_arrears():
+            # par coupon: back by the fixing days of the coupon, forward by those of the index
+            next_fixing_date = calendar.advance(self.accrual_end_date(), -self.fixing_days(), TimeUnit.Days)
+            end_date = max(calendar.advance(next_fixing_date, index.fixing_days(), TimeUnit.Days), value_date + 1)
+        spanning_time = day_counter.year_fraction(value_date, end_date)
+        check_spanning_time(spanning_time, value_date, end_date, day_counter)
+        self._fixing_period = FixingPeriod(
+            value_date, maturity_date, end_date, spanning_time, day_counter.year_fraction(value_date, maturity_date)
         )
-        assert isinstance(pricer, IborCouponPricer)
-        return pricer.uses_indexed_coupons()
+        return self._fixing_period
+
+    def set_pricer(self, pricer: FloatingRateCouponPricer | None) -> None:
+        self._fixing_period = None
+        super().set_pricer(pricer)
 
     def fixing_value_date(self) -> Date:
-        """Start of the period the index fixing spans.
-
-        C++ parity: ``couponpricer.cpp:61-62``.
-        """
-        idx = self.ibor_index()
-        return idx.fixing_calendar().advance(
-            self._fixing_date_cached, idx.fixing_days(), TimeUnit.Days
-        )
+        """Start of the period of the index fixing."""
+        return self.fixing_period().value_date
 
     def fixing_maturity_date(self) -> Date:
-        """Natural maturity of the index period starting at the value date.
-
-        C++ parity: ``couponpricer.cpp:63``.
-        """
-        return self.ibor_index().maturity_date(self.fixing_value_date())
+        """End of the period of the index fixing."""
+        return self.fixing_period().maturity_date
 
     def fixing_end_date(self) -> Date:
-        """End of the period the fixing is forecast over.
-
-        C++ parity: ``couponpricer.cpp:65-78``. With indexed coupons (or an
-        in-arrears coupon) that is the index's natural maturity; with par
-        coupons it is the accrual end date snapped onto the index's
-        fixing-day grid, floored at one day past the value date.
-        """
-        if self.is_in_arrears() or self._uses_indexed_coupons():
-            return self.fixing_maturity_date()
-        idx = self.ibor_index()
-        cal = idx.fixing_calendar()
-        # The back-step uses the COUPON's fixing days, the forward step the
-        # INDEX's — the asymmetry is C++'s and it matters whenever the coupon
-        # overrode fixing_days (e.g. withFixingDays(0) on a 2-day index).
-        next_fixing_date = cal.advance(
-            self.accrual_end_date(), -self.fixing_days(), TimeUnit.Days
-        )
-        end = cal.advance(next_fixing_date, idx.fixing_days(), TimeUnit.Days)
-        # Make sure the estimation period contains at least one day.
-        return max(end, self.fixing_value_date() + Period(1, TimeUnit.Days))
+        """End of the period of the forecast. With par coupons it is near the end of the accrual period."""
+        return self.fixing_period().end_date
 
     def spanning_time(self) -> float:
-        """Year fraction from the value date to the fixing end date.
-
-        C++ parity: ``couponpricer.cpp:81-82``.
-        """
-        return self.ibor_index().day_counter().year_fraction(
-            self.fixing_value_date(), self.fixing_end_date()
-        )
+        """The period of the forecast as a year fraction."""
+        return self.fixing_period().spanning_time
 
     def spanning_time_index_maturity(self) -> float:
-        """Year fraction from the value date to the index's natural maturity.
-
-        C++ parity: ``couponpricer.cpp:90-91``.
-        """
-        return self.ibor_index().day_counter().year_fraction(
-            self.fixing_value_date(), self.fixing_maturity_date()
-        )
+        """The period of the index fixing as a year fraction."""
+        return self.fixing_period().spanning_time_index_maturity
 
     # --- fixing -----------------------------------------------------------
 
@@ -232,27 +225,18 @@ class IborCoupon(FloatingRateCoupon):
             # an index that only promises what the protocol does
             return idx.fixing(fixing_date)
 
-        self._uses_indexed_coupons()  # as in C++, there is no fixing without a pricer
+        period = self.fixing_period()  # as in C++, there is no fixing without a pricer
         if self.has_fixed():
             qassert.require(
                 idx.has_historical_fixing(fixing_date), f"Missing {idx.name()} fixing for {fixing_date}"
             )
             return idx.past_fixing(fixing_date)
 
-        value_date = self.fixing_value_date()
-        end_date = self.fixing_end_date()
-        spanning_time = self.spanning_time()
-        qassert.require(
-            spanning_time > 0.0,
-            f"cannot calculate forward rate between {value_date} and {end_date}: "
-            f"non positive time ({spanning_time:g}) using "
-            f"{idx.day_counter().name()} daycounter",
-        )
         # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.
         curve = idx.forecast_term_structure()
         qassert.require(curve is not None, f"null term structure set to this instance of {idx.name()}")
         assert curve is not None
-        return (curve.discount(value_date) / curve.discount(end_date) - 1.0) / spanning_time
+        return (curve.discount(period.value_date) / curve.discount(period.end_date) - 1.0) / period.spanning_time
 
 
 class IborLeg:

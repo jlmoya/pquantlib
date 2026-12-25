@@ -113,7 +113,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
         )
         qassert.require(
             ks.size >= 2,
-            "InterpolatedSmileSection needs at least 2 strike pillars",
+            f"not enough points to interpolate: at least 2 required, {ks.size} provided",
         )
         qassert.require(
             ks.size == self._vols.size,
@@ -121,7 +121,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
         )
         qassert.require(
             bool(np.all(np.diff(ks) > 0.0)),
-            "strikes must be strictly sorted in ascending order",
+            "Strikes have to be sorted in ascending order",
         )
         self._strikes: Array = ks
         self._atm_level: Quote = _quote(atm_level)
@@ -141,8 +141,8 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
             self._interp = self._factory(self._strikes, self._vols)
 
     def update(self) -> None:
-        SmileSection.update(self)
         LazyObject.update(self)
+        SmileSection.update(self)
 
     # --- SmileSection overrides ---------------------------------------
 

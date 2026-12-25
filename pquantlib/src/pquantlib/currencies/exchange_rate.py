@@ -15,6 +15,7 @@ from enum import IntEnum
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.currencies.money import Money
+from pquantlib.math.ieee import divide
 
 
 class ExchangeRateType(IntEnum):
@@ -77,7 +78,7 @@ class ExchangeRate:
             if amount.currency == self._source:
                 return Money(amount.value * self._rate, self._target)
             if amount.currency == self._target:
-                return Money(amount.value / self._rate, self._source)
+                return Money(divide(amount.value, self._rate), self._source)
             qassert.fail("exchange rate not applicable")
         # Derived: delegate to whichever leg of the chain knows the currency,
         # then hand the result to the other leg.
@@ -104,11 +105,11 @@ class ExchangeRate:
         if r1.source == r2.source:
             result._source = r1.target
             result._target = r2.target
-            result._rate = rate2 / rate1
+            result._rate = divide(rate2, rate1)
         elif r1.source == r2.target:
             result._source = r1.target
             result._target = r2.source
-            result._rate = 1.0 / (rate1 * rate2)
+            result._rate = divide(1.0, rate1 * rate2)
         elif r1.target == r2.source:
             result._source = r1.source
             result._target = r2.target
@@ -116,10 +117,10 @@ class ExchangeRate:
         elif r1.target == r2.target:
             result._source = r1.source
             result._target = r2.source
-            result._rate = rate1 / rate2
+            result._rate = divide(rate1, rate2)
         else:
             qassert.fail("exchange rates not chainable")
         return result
 
     def __repr__(self) -> str:
-        return f"ExchangeRate({self._source.code} -> {self._target.code} @ {self._rate})"
+        return f"ExchangeRate({self._source} -> {self._target} @ {self._rate})"

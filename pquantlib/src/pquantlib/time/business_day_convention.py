@@ -21,3 +21,17 @@ class BusinessDayConvention(IntEnum):
     Unadjusted = 4
     HalfMonthModifiedFollowing = 5
     Nearest = 6
+
+    def __str__(self) -> str:
+        return _NAMES[self]
+
+
+_NAMES = {
+    BusinessDayConvention.Following: "Following",
+    BusinessDayConvention.ModifiedFollowing: "Modified Following",
+    BusinessDayConvention.Preceding: "Preceding",
+    BusinessDayConvention.ModifiedPreceding: "Modified Preceding",
+    BusinessDayConvention.Unadjusted: "Unadjusted",
+    BusinessDayConvention.HalfMonthModifiedFollowing: "Half-Month Modified Following",
+    BusinessDayConvention.Nearest: "Nearest",
+}

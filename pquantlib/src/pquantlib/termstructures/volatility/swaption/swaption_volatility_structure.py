@@ -3,18 +3,13 @@
 # C++ parity: ql/termstructures/volatility/swaption/swaptionvolstructure.{hpp,cpp}
 # (v1.42.1).
 
-Vol / variance / shift as a function of (option_expiry, swap_tenor,
-strike). The C++ class supports both ``Period`` swap-tenor and raw
-swap-length-in-years ``Time`` overloads; PQuantLib collapses on
-``Period`` (the ``Time`` overload is mostly an internal optimization
-used by SwapVolMatrix's locate-cell helper).
+Volatility, variance, shift and smile as a function of the option, given as a tenor, a date or a time, and of the
+swap, given as a tenor or as a length in years.
 
-Subclasses MUST override ``max_date``, ``min_strike``, ``max_strike``,
-``max_swap_tenor``, and ``_volatility_impl(option_time, swap_length,
-strike)``. They MAY override ``volatility_type``, ``_shift_impl``.
-
-C++ helper ``swapLength(Period)`` converts (Months / Years) → Time
-(float years). We port it as a static-ish method.
+Subclasses implement ``max_date``, ``min_strike``, ``max_strike``, ``max_swap_tenor``, ``_volatility_impl`` and
+``smile_section_impl``, which take times. ``_volatility_at_date``, ``_shift_at_date`` and
+``smile_section_at_date`` answer for an option date with a swap tenor. As in C++ they go by the times unless a
+subclass has something better.
 """
 
 from __future__ import annotations
@@ -96,7 +91,7 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
             return swap_tenor.length / float(_MONTHS_PER_YEAR)
         if swap_tenor.units == TimeUnit.Years:
             return float(swap_tenor.length)
-        qassert.fail(f"invalid time unit ({swap_tenor.units}) for swap length")
+        qassert.fail(f"invalid Time Unit ({swap_tenor.units.name}) for swap length")
         # Unreachable, satisfies type checker.
         return 0.0
 
@@ -129,7 +124,7 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         _ = option_time, swap_length
         qassert.require(
             self.volatility_type() == VolatilityType.ShiftedLognormal,
-            "shift parameter only makes sense for shifted lognormal vols",
+            "shift parameter only makes sense for lognormal volatilities",
         )
         return 0.0
 
@@ -161,7 +156,44 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
                 f"({self.max_swap_length():g})",
             )
 
+    # --- answers for an option date and a swap tenor ---------------------
+
+    def _volatility_at_date(self, option_date: Date, swap_tenor: Period, strike: float) -> float:
+        """# C++ parity: ``volatilityImpl(const Date&, const Period&, Rate)``."""
+        return self._volatility_impl(self.time_from_reference(option_date), self.swap_length(swap_tenor), strike)
+
+    def _shift_at_date(self, option_date: Date, swap_tenor: Period) -> float:
+        """# C++ parity: ``shiftImpl(const Date&, const Period&)``."""
+        return self._shift_impl(self.time_from_reference(option_date), self.swap_length(swap_tenor))
+
+    def smile_section_at_date(self, option_date: Date, swap_tenor: Period) -> SmileSection:
+        """# C++ parity: ``smileSectionImpl(const Date&, const Period&)``."""
+        return self.smile_section_impl(self.time_from_reference(option_date), self.swap_length(swap_tenor))
+
+    def smile_section_impl(self, option_time: float, swap_length: float) -> SmileSection:
+        """The smile at ``(option_time, swap_length)``. Subclasses must implement it.
+
+        # C++ parity: ``smileSectionImpl(Time, Time)``.
+        """
+        raise NotImplementedError
+
     # --- public API ------------------------------------------------------
+
+    def _option(self, option_expiry: Period | Date | float) -> Date | float:
+        return self.option_date_from_tenor(option_expiry) if isinstance(option_expiry, Period) else option_expiry
+
+    def _check(self, option: Date | float, swap_tenor: Period | float, extrapolate: bool) -> None:
+        self.check_swap_tenor(swap_tenor, extrapolate)
+        if isinstance(option, Date):
+            self.check_range(option, extrapolate)
+        else:
+            self.check_time_range(option, extrapolate)
+
+    def _times(self, option: Date | float, swap_tenor: Period | float) -> tuple[float, float]:
+        return (
+            self.time_from_reference(option) if isinstance(option, Date) else option,
+            self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor,
+        )
 
     def volatility(
         self,
@@ -170,35 +202,13 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         strike: float,
         extrapolate: bool = False,
     ) -> float:
-        """Volatility at ``(option_expiry, swap_tenor, strike)``.
-
-        Three overloads collapse onto ``_volatility_impl(option_time,
-        swap_length, strike)`` — Period → Date → Time for expiry,
-        Period → Time for swap tenor.
-        """
-        # Convert expiry to Date.
-        if isinstance(option_expiry, Period):
-            option_date = self.option_date_from_tenor(option_expiry)
-        elif isinstance(option_expiry, Date):
-            option_date = option_expiry
-        else:
-            # Already a float Time.
-            self.check_swap_tenor(swap_tenor, extrapolate)
-            self.check_time_range(option_expiry, extrapolate)
-            self.check_strike(strike, extrapolate)
-            length = (
-                self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
-            )
-            return self._volatility_impl(option_expiry, length, strike)
-
-        self.check_swap_tenor(swap_tenor, extrapolate)
-        self.check_range(option_date, extrapolate)
+        """# C++ parity: the overloads of ``volatility``."""
+        option = self._option(option_expiry)
+        self._check(option, swap_tenor, extrapolate)
         self.check_strike(strike, extrapolate)
-        t = self.time_from_reference(option_date)
-        length = (
-            self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
-        )
-        return self._volatility_impl(t, length, strike)
+        if isinstance(option, Date) and isinstance(swap_tenor, Period):
+            return self._volatility_at_date(option, swap_tenor, strike)
+        return self._volatility_impl(*self._times(option, swap_tenor), strike)
 
     def black_variance(
         self,
@@ -207,20 +217,10 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         strike: float,
         extrapolate: bool = False,
     ) -> float:
-        """Black variance ``= vol^2 * t``.
-
-        # C++ parity: SwaptionVolatilityStructure::blackVariance.
-        """
-        v = self.volatility(option_expiry, swap_tenor, strike, extrapolate)
-        if isinstance(option_expiry, Period):
-            option_expiry = self.option_date_from_tenor(option_expiry)
-        if isinstance(option_expiry, Date):
-            t = self.time_from_reference(option_expiry)
-        else:
-            t = float(option_expiry)
-        return v * v * t
-
-    # --- smile-section default surface ---------------------------------
+        """# C++ parity: the overloads of ``blackVariance``."""
+        option = self._option(option_expiry)
+        v = self.volatility(option, swap_tenor, strike, extrapolate)
+        return v * v * (self.time_from_reference(option) if isinstance(option, Date) else option)
 
     def smile_section(
         self,
@@ -228,53 +228,18 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         swap_tenor: Period | float,
         extrapolate: bool = False,
     ) -> SmileSection:
-        """Return a ``SmileSection`` at ``(option_expiry, swap_tenor)``.
+        """# C++ parity: the overloads of ``smileSection``.
 
-        # C++ parity: ``SwaptionVolatilityStructure::smileSection``
-        # (swaptionvolstructure.cpp). The base wraps the
-        # vol-as-of-strike call in a ``FlatSmileSection`` for structures
-        # that don't have a smile (e.g. ``ConstantSwaptionVolatility``
-        # or the matrix interpolators). Subclasses may override (e.g.
-        # ``SwaptionVolatilityCube.smile_section_impl``).
+        As in C++ ``extrapolate`` has no effect if one of the two is given as a time and the other is not.
         """
-        # Convert expiry to (Date, time).
-        from pquantlib.termstructures.volatility.flat_smile_section import (  # noqa: PLC0415
-            FlatSmileSection,
-        )
-
-        if isinstance(option_expiry, Period):
-            option_date = self.option_date_from_tenor(option_expiry)
-            t = self.time_from_reference(option_date)
-        elif isinstance(option_expiry, Date):
-            option_date = option_expiry
-            t = self.time_from_reference(option_date)
-        else:
-            option_date = None
-            t = float(option_expiry)
-        length = (
-            self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
-        )
-        # Flat smile evaluates ``_volatility_impl(t, length, atm)`` once
-        # and treats it as strike-independent. This is correct for
-        # ``ConstantSwaptionVolatility`` and surface-level matrix
-        # interpolators that lack a true smile.
-        # We need an atm to pick a vol; use the ATM forward = 0.0 query
-        # point (constant-vol surfaces don't depend on strike so the
-        # value is the same).
-        vol = self._volatility_impl(t, length, 0.0)
-        shift = self._shift_impl(t, length) if (
-            self.volatility_type() == VolatilityType.ShiftedLognormal
-        ) else 0.0
-        _ = extrapolate
-        return FlatSmileSection(
-            volatility=vol,
-            exercise_date=option_date,
-            exercise_time=t,
-            day_counter=self.day_counter(),
-            reference_date=self.reference_date(),
-            volatility_type=self.volatility_type(),
-            shift=shift,
-        )
+        option = self._option(option_expiry)
+        self._check(option, swap_tenor, extrapolate)
+        if isinstance(option, Date) and isinstance(swap_tenor, Period):
+            return self.smile_section_at_date(option, swap_tenor)
+        option_time, swap_length = self._times(option, swap_tenor)
+        if isinstance(option, Date) or isinstance(swap_tenor, Period):
+            return self.smile_section(option_time, swap_length)
+        return self.smile_section_impl(option_time, swap_length)
 
     def shift(
         self,
@@ -282,22 +247,9 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
         swap_tenor: Period | float,
         extrapolate: bool = False,
     ) -> float:
-        """Shift parameter at ``(option_expiry, swap_tenor)``.
-
-        # C++ parity: SwaptionVolatilityStructure::shift.
-        """
-        if isinstance(option_expiry, Period):
-            option_date = self.option_date_from_tenor(option_expiry)
-            return self.shift(option_date, swap_tenor, extrapolate)
-        if isinstance(option_expiry, Date):
-            self.check_swap_tenor(swap_tenor, extrapolate)
-            self.check_range(option_expiry, extrapolate)
-            t = self.time_from_reference(option_expiry)
-        else:
-            self.check_swap_tenor(swap_tenor, extrapolate)
-            self.check_time_range(option_expiry, extrapolate)
-            t = float(option_expiry)
-        length = (
-            self.swap_length(swap_tenor) if isinstance(swap_tenor, Period) else swap_tenor
-        )
-        return self._shift_impl(t, length)
+        """# C++ parity: the overloads of ``shift``."""
+        option = self._option(option_expiry)
+        self._check(option, swap_tenor, extrapolate)
+        if isinstance(option, Date) and isinstance(swap_tenor, Period):
+            return self._shift_at_date(option, swap_tenor)
+        return self._shift_impl(*self._times(option, swap_tenor))

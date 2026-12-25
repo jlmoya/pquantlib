@@ -365,7 +365,7 @@ class MultiCurveBootstrap:
         qassert.require(
             EndCriteria.succeeded(end_type),
             "global bootstrap failed to minimize to required accuracy "
-            f"(during multi curve bootstrap): {end_type!s}",
+            f"(during multi curve bootstrap): {end_type.name.rstrip('_')}",
         )
 
         # C++ parity: cpp:114-115.
@@ -726,7 +726,7 @@ class GlobalBootstrap(MultiCurveBootstrapContributor):
         qassert.require(
             EndCriteria.succeeded(end_type),
             "global bootstrap failed to minimize to required accuracy: "
-            f"{end_type!s}",
+            f"{end_type.name.rstrip('_')}",
         )
         self._valid_curve = True
 

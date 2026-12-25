@@ -26,27 +26,23 @@ Time behaviour, in the four regions (``blackVarianceImpl``):
   variance grows linearly: ``var(t) = var_{n-1}(K) * t / times[-1]``.
 * in between                → linear in total variance between the two
   bracketing tenors.
-
-Not ported: the ``makeFromGrid`` static factory, which builds one
-``InterpolatedSmileSection<Linear>`` per column of a vol matrix. It is a
-migration convenience for callers holding a ``BlackVarianceSurface``-shaped
-grid, and this port has ``BlackVarianceSurface`` itself for that; adding it
-would put an un-cross-validated code path in the library, which the project's
-probe-first rule does not allow. The C++ probe covers the two constructors,
-both interpolation regimes and the smile-section passthrough.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.math.matrix import Matrix
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
 )
+from pquantlib.termstructures.volatility.interpolated_smile_section import InterpolatedSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
@@ -70,7 +66,7 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
         *,
         reference_date: Date,
         dates: Sequence[Date],
-        smile_sections: Sequence[SmileSection],
+        smile_sections: Sequence[SmileSection | None],
         day_counter: DayCounter | None = None,
     ) -> None:
         super().__init__(
@@ -102,12 +98,46 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
             )
 
         self._times: list[float] = times
-        self._smile_sections: list[SmileSection] = list(smile_sections)
-        # C++ also asserts each section is non-null before registering. A
-        # ``Sequence[SmileSection]`` cannot carry a null here, so the check has
-        # no analogue; the registration it guarded does.
-        for section in self._smile_sections:
+        self._smile_sections: list[SmileSection] = []
+        for i, section in enumerate(smile_sections):
+            if section is None:
+                qassert.fail(f"null smile section at index {i}")
+            self._smile_sections.append(section)
             section.register_with(self)
+
+    @classmethod
+    def make_from_grid(
+        cls,
+        *,
+        reference_date: Date,
+        dates: Sequence[Date],
+        strikes: Sequence[float],
+        black_vols: Matrix,
+        day_counter: DayCounter,
+    ) -> PiecewiseBlackVarianceSurface:
+        """A surface from volatilities with a row for each strike and a column for each date.
+
+        # C++ parity: ``makeFromGrid`` (piecewiseblackvariancesurface.cpp:126-164).
+        """
+        rows, columns = black_vols.shape
+        qassert.require(rows == len(strikes), f"mismatch between {len(strikes)} strikes and {rows} matrix rows")
+        qassert.require(columns == len(dates), f"mismatch between {len(dates)} dates and {columns} matrix columns")
+        sections: list[SmileSection] = []
+        for j, date in enumerate(dates):
+            t = day_counter.year_fraction(reference_date, date)
+            qassert.require(t > 0.0, f"date {date} must be after reference date {reference_date}")
+            sections.append(
+                InterpolatedSmileSection(
+                    exercise_date=date,
+                    strikes=strikes,
+                    std_devs=[float(v) * math.sqrt(t) for v in black_vols[:, j]],
+                    atm_level=None,
+                    day_counter=day_counter,
+                    reference_date=reference_date,
+                    interpolator=LinearInterpolation,
+                )
+            )
+        return cls(reference_date=reference_date, dates=dates, smile_sections=sections, day_counter=day_counter)
 
     @classmethod
     def single_tenor(
@@ -115,7 +145,7 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
         *,
         reference_date: Date,
         date: Date,
-        smile_section: SmileSection,
+        smile_section: SmileSection | None,
         day_counter: DayCounter | None = None,
     ) -> PiecewiseBlackVarianceSurface:
         """One-tenor surface.

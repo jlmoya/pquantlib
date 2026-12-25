@@ -41,9 +41,8 @@ this class returns.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
+from pquantlib.math.ieee import divide, exp, log, sqrt
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -120,10 +119,10 @@ class LocalVolSurface(LocalVolTermStructure):
 
         # Strike derivatives.
         strike = underlying_level
-        y = math.log(strike / forward)
+        y = log(divide(strike, forward))
         dy = y * 1.0e-4 if abs(y) > 1.0e-3 else 1.0e-6
-        strikep = strike * math.exp(dy)
-        strikem = strike / math.exp(dy)
+        strikep = strike * exp(dy)
+        strikem = divide(strike, exp(dy))
 
         bts = self._black_ts
         w = bts.black_variance_at_time(t, strike, extrapolate=True)
@@ -172,20 +171,20 @@ class LocalVolSurface(LocalVolTermStructure):
             dwdt = (wpt - wmt) / (2.0 * dt)
 
         if dwdy == 0.0 and d2wdy2 == 0.0:  # avoid /w when w might be 0
-            return math.sqrt(dwdt)
+            return sqrt(dwdt)
 
-        den1 = 1.0 - y / w * dwdy
-        den2 = 0.25 * (-0.25 - 1.0 / w + y * y / w / w) * dwdy * dwdy
+        den1 = 1.0 - divide(y, w) * dwdy
+        den2 = 0.25 * (-0.25 - divide(1.0, w) + divide(divide(y * y, w), w)) * dwdy * dwdy
         den3 = 0.5 * d2wdy2
         den = den1 + den2 + den3
-        result = dwdt / den
+        result = divide(dwdt, den)
 
         qassert.require(
             result >= 0.0,
             f"negative local vol^2 at strike {strike:g} and time {t:g}; "
             "the black vol surface is not smooth enough",
         )
-        return math.sqrt(result)
+        return sqrt(result)
 
 
 __all__ = ["LocalVolSurface"]

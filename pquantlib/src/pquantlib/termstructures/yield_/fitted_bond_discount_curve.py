@@ -38,7 +38,6 @@ values:
 from __future__ import annotations
 
 import copy
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -50,6 +49,7 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.cashflows.duration import Duration
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.math.ieee import exp, log, sqrt
 from pquantlib.math.optimization.constraint import Constraint, NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import NULL_REAL, EndCriteria
@@ -230,17 +230,17 @@ class FittingMethod(ABC):
         """
         if t < self._min_cutoff_time:
             # flat fwd extrapolation before min cutoff time
-            return math.exp(
-                math.log(self._discount_function(x, self._min_cutoff_time))
+            return exp(
+                log(self._discount_function(x, self._min_cutoff_time))
                 / self._min_cutoff_time
                 * t
             )
         if t > self._max_cutoff_time:
             # flat fwd extrapolation after max cutoff time
-            return self._discount_function(x, self._max_cutoff_time) * math.exp(
+            return self._discount_function(x, self._max_cutoff_time) * exp(
                 (
-                    math.log(self._discount_function(x, self._max_cutoff_time + 1e-4))
-                    - math.log(self._discount_function(x, self._max_cutoff_time))
+                    log(self._discount_function(x, self._max_cutoff_time + 1e-4))
+                    - log(self._discount_function(x, self._max_cutoff_time))
                 )
                 * 1e4
                 * (t - self._max_cutoff_time)
@@ -338,7 +338,7 @@ class FittingMethod(ABC):
                 # Sequential accumulation, in the C++ loop order — np.sum would
                 # pair-sum and round differently.
                 squared_sum += float(self._weights[i]) * float(self._weights[i])
-            self._weights /= math.sqrt(squared_sum)
+            self._weights /= sqrt(squared_sum)
 
         qassert.require(
             self._weights.size == n, "Given weights do not cover all boostrapping helpers"

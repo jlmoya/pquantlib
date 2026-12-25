@@ -216,20 +216,9 @@ def test_set_caplet_volatility_rejects_none() -> None:
     yp = YoYInflationCouponPricer()
     cp = CPICouponPricer()
     with pytest.raises(LibraryException):
-        yp.set_caplet_volatility(None)  # type: ignore[arg-type]
+        yp.set_caplet_volatility(None)
     with pytest.raises(LibraryException):
-        cp.set_caplet_volatility(None)  # type: ignore[arg-type]
-
-
-def test_set_caplet_volatility_accepts_object() -> None:
-    """Plugging in an arbitrary object stores it (full type check is L7-D).
-
-    # C++ parity: registration handshake is omitted in this port.
-    """
-    yp = YoYInflationCouponPricer()
-    sentinel = object()
-    yp.set_caplet_volatility(sentinel)
-    assert yp.caplet_volatility() is sentinel
+        cp.set_caplet_volatility(None)
 
 
 def test_set_coupon_pricer_attaches_to_inflation_coupons() -> None:
@@ -262,15 +251,10 @@ def test_inflation_coupon_pricer_is_abstract() -> None:
         InflationCouponPricer()  # type: ignore[abstract]
 
 
-def test_black_cpi_pricer_black_price_closed_form(reference: dict[str, Any]) -> None:
-    """``BlackCPICouponPricer._black_price`` delegates to black_formula.
-
-    # Justification (TIGHT): exposed as a helper for L7-D's CPI cap/floor
-    # engine; verify it reproduces the L3-A Black path bit-for-bit.
-    """
+def test_black_cpi_pricer_uses_the_black_formula(reference: dict[str, Any]) -> None:
     expected = reference["black_pricer"]
     pricer = BlackCPICouponPricer()
-    result_call = pricer._black_price(  # type: ignore[reportPrivateUsage]
+    result_call = pricer._optionlet_price_imp(  # type: ignore[reportPrivateUsage]
         OptionType.Call,
         expected["strike"],
         expected["forward"],

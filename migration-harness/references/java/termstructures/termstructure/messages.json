@@ -1,0 +1,1671 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: discount, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: discount, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: discount, less data"
+  },
+  {
+   "expected": {
+    "message": "the first discount must be == 1.0 to flag the corresponding date as reference date"
+   },
+   "inputs": {},
+   "name": "refused: discount, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: discount, rising"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: discount, zero"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: discount, negative"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: discount, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: discount, not sorted"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: discount, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: discount, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: discount, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: discount, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: zero, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: zero, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, negative"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: zero, not sorted"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: zero, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: zero, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: zero, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, negative"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, not sorted"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: simple zero, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, good"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: forward, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, negative"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: forward, not sorted"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: forward, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: forward, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: forward, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: forward, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, negative"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, not sorted"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: linear forward, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, less data"
+  },
+  {
+   "expected": {
+    "message": "the first discount must be == 1.0 to flag the corresponding date as reference date"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, rising"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, zero"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, negative"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, not sorted"
+  },
+  {
+   "expected": {
+    "message": "negative discount"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "the first date should be the same as in the original curve"
+   },
+   "inputs": {},
+   "name": "refused: spread discount, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: survival, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: survival, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: survival, less data"
+  },
+  {
+   "expected": {
+    "message": "the first probability must be == 1.0 to flag the corresponding date as reference date"
+   },
+   "inputs": {},
+   "name": "refused: survival, first below one"
+  },
+  {
+   "expected": {
+    "message": "negative hazard rate implied by the survival probability 0.95 at April 3rd, 2016 (t=0.547945) after the survival probability 0.9 at December 25th, 2015 (t=0.273973)"
+   },
+   "inputs": {},
+   "name": "refused: survival, rising"
+  },
+  {
+   "expected": {
+    "message": "negative probability"
+   },
+   "inputs": {},
+   "name": "refused: survival, zero"
+  },
+  {
+   "expected": {
+    "message": "negative probability"
+   },
+   "inputs": {},
+   "name": "refused: survival, negative"
+  },
+  {
+   "expected": {
+    "message": "negative probability"
+   },
+   "inputs": {},
+   "name": "refused: survival, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: survival, not sorted"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: survival, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: survival, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: survival, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: survival, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, good"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: hazard, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, zero"
+  },
+  {
+   "expected": {
+    "message": "negative hazard rate"
+   },
+   "inputs": {},
+   "name": "refused: hazard, negative"
+  },
+  {
+   "expected": {
+    "message": "negative hazard rate"
+   },
+   "inputs": {},
+   "name": "refused: hazard, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: hazard, not sorted"
+  },
+  {
+   "expected": {
+    "message": "negative hazard rate"
+   },
+   "inputs": {},
+   "name": "refused: hazard, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: hazard, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: hazard, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: hazard, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: density, good"
+  },
+  {
+   "expected": {
+    "message": "not enough input dates given"
+   },
+   "inputs": {},
+   "name": "refused: density, one date"
+  },
+  {
+   "expected": {
+    "message": "dates/data count mismatch"
+   },
+   "inputs": {},
+   "name": "refused: density, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: density, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: density, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: density, zero"
+  },
+  {
+   "expected": {
+    "message": "negative default density"
+   },
+   "inputs": {},
+   "name": "refused: density, negative"
+  },
+  {
+   "expected": {
+    "message": "negative default density"
+   },
+   "inputs": {},
+   "name": "refused: density, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: density, not sorted"
+  },
+  {
+   "expected": {
+    "message": "negative default density"
+   },
+   "inputs": {},
+   "name": "refused: density, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: density, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: density, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: density, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, good"
+  },
+  {
+   "expected": {
+    "message": "too few dates: 1"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, one date"
+  },
+  {
+   "expected": {
+    "message": "indices/dates count mismatch: 2 vs 3"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, negative"
+  },
+  {
+   "expected": {
+    "message": "zero inflation data < -100 %"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, not sorted"
+  },
+  {
+   "expected": {
+    "message": "zero inflation data < -100 %"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: zero inflation, first date in the past"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, good"
+  },
+  {
+   "expected": {
+    "message": "too few dates: 1"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, one date"
+  },
+  {
+   "expected": {
+    "message": "indices/dates count mismatch: 2 vs 3"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, less data"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, first below one"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, rising"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, zero"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, negative"
+  },
+  {
+   "expected": {
+    "message": "year-on-year inflation data < -100 %"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, minus two"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after April 3rd, 2016"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, not sorted"
+  },
+  {
+   "expected": {
+    "message": "year-on-year inflation data < -100 %"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, not sorted and negative"
+  },
+  {
+   "expected": {
+    "message": "dates not sorted: December 25th, 2015 passed after December 25th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, twice the same date"
+  },
+  {
+   "expected": {
+    "message": "two passed dates (January 30th, 2016 and January 31st, 2016) correspond to the same time under this curve's day count convention (30E/360 (Eurobond Basis))"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, twice the same time"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: year-on-year inflation, first date in the past"
+  },
+  {
+   "expected": {
+    "discounts": [
+     1.0,
+     0.9704455335485082,
+     0.9139311852712282
+    ]
+   },
+   "inputs": {},
+   "name": "forward curve of one date"
+  },
+  {
+   "expected": {
+    "maturity": 42445,
+    "quote": 97.99500540055483
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, months"
+  },
+  {
+   "expected": {
+    "maturity": 42445,
+    "quote": 97.89500540055484
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, no end"
+  },
+  {
+   "expected": {
+    "maturity": 42434,
+    "quote": 97.89561002612642
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, end"
+  },
+  {
+   "expected": {
+    "message": "end date (December 6th, 2015) must be greater than start date (December 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, end before"
+  },
+  {
+   "expected": {
+    "message": "end date (December 16th, 2015) must be greater than start date (December 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, end at the start"
+  },
+  {
+   "expected": {
+    "maturity": 42445,
+    "quote": 97.92247107999928
+   },
+   "inputs": {},
+   "name": "futures: IMM from an IMM date, index"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, months"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, no end"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, end"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, end before"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, end at the start"
+  },
+  {
+   "expected": {
+    "message": "December 11th, 2015 is not a valid IMM date"
+   },
+   "inputs": {},
+   "name": "futures: IMM from an ASX date, index"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, months"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, no end"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, end"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, end before"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, end at the start"
+  },
+  {
+   "expected": {
+    "message": "December 16th, 2015 is not a valid ASX date"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an IMM date, index"
+  },
+  {
+   "expected": {
+    "maturity": 42440,
+    "quote": 97.99500540055466
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, months"
+  },
+  {
+   "expected": {
+    "maturity": 42440,
+    "quote": 97.89500540055465
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, no end"
+  },
+  {
+   "expected": {
+    "maturity": 42429,
+    "quote": 97.89561002612632
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, end"
+  },
+  {
+   "expected": {
+    "message": "end date (December 1st, 2015) must be greater than start date (December 11th, 2015)"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, end before"
+  },
+  {
+   "expected": {
+    "message": "end date (December 11th, 2015) must be greater than start date (December 11th, 2015)"
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, end at the start"
+  },
+  {
+   "expected": {
+    "maturity": 42440,
+    "quote": 97.92247107999911
+   },
+   "inputs": {},
+   "name": "futures: ASX from an ASX date, index"
+  },
+  {
+   "expected": {
+    "maturity": 42445,
+    "quote": 97.99500540055483
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, months"
+  },
+  {
+   "expected": {
+    "maturity": 0,
+    "message": "negative time (-115.789) given"
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, no end"
+  },
+  {
+   "expected": {
+    "maturity": 42434,
+    "quote": 97.89561002612642
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, end"
+  },
+  {
+   "expected": {
+    "maturity": 42344,
+    "quote": 97.9005478451377
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, end before"
+  },
+  {
+   "expected": {
+    "maturity": 42354,
+    "quote": null
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, end at the start"
+  },
+  {
+   "expected": {
+    "maturity": 42445,
+    "quote": 97.92247107999928
+   },
+   "inputs": {},
+   "name": "futures: Custom from an IMM date, index"
+  },
+  {
+   "expected": {
+    "maturity": 42440,
+    "quote": 97.99500540055466
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, months"
+  },
+  {
+   "expected": {
+    "maturity": 0,
+    "message": "negative time (-115.789) given"
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, no end"
+  },
+  {
+   "expected": {
+    "maturity": 42429,
+    "quote": 97.89561002612632
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, end"
+  },
+  {
+   "expected": {
+    "maturity": 42339,
+    "quote": 97.9005478451385
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, end before"
+  },
+  {
+   "expected": {
+    "maturity": 42349,
+    "quote": null
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, end at the start"
+  },
+  {
+   "expected": {
+    "maturity": 42440,
+    "quote": 97.92247107999911
+   },
+   "inputs": {},
+   "name": "futures: Custom from an ASX date, index"
+  },
+  {
+   "expected": {
+    "message": "none"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, good"
+  },
+  {
+   "expected": {
+    "message": "empty option tenor vector"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, no tenors"
+  },
+  {
+   "expected": {
+    "message": "mismatch between number of option tenors (3) and number of volatility rows (2)"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, two rows"
+  },
+  {
+   "expected": {
+    "message": "negative first option tenor: -1Y"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, first tenor negative"
+  },
+  {
+   "expected": {
+    "message": "non increasing option tenor: 2nd is 3Y, 3rd is 2Y"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, tenors not rising"
+  },
+  {
+   "expected": {
+    "message": "mismatch between strikes(3) and vol columns (2)"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, short first row"
+  },
+  {
+   "expected": {
+    "message": "2nd row of vol handles has size 2 instead of 3"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, short second row"
+  },
+  {
+   "expected": {
+    "message": "3rd row of vol handles has size 4 instead of 3"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, long third row"
+  },
+  {
+   "expected": {
+    "message": "non increasing strikes: 2nd is 3.000000 %, 3rd is 2.000000 %"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, strikes not rising and short second row"
+  },
+  {
+   "expected": {
+    "message": "mismatch between strikes(3) and vol columns (2)"
+   },
+   "inputs": {},
+   "name": "refused: cap surface, short row of numbers"
+  },
+  {
+   "expected": {
+    "message": "at least one date is required"
+   },
+   "inputs": {},
+   "name": "refused: piecewise surface, no dates"
+  },
+  {
+   "expected": {
+    "message": "mismatch between 2 dates and 1 smile sections"
+   },
+   "inputs": {},
+   "name": "refused: piecewise surface, one smile"
+  },
+  {
+   "expected": {
+    "message": "first date (September 16th, 2015) must be after reference date (September 16th, 2015)"
+   },
+   "inputs": {},
+   "name": "refused: piecewise surface, first date is today"
+  },
+  {
+   "expected": {
+    "message": "dates must be sorted and unique, but date December 25th, 2015 (t=0.273973) is not after date April 3rd, 2016 (t=0.547945)"
+   },
+   "inputs": {},
+   "name": "refused: piecewise surface, not sorted"
+  },
+  {
+   "expected": {
+    "message": "null smile section at index 1"
+   },
+   "inputs": {},
+   "name": "refused: piecewise surface, null smile"
+  },
+  {
+   "expected": {
+    "message": "mismatch between 2 strikes and 3 matrix rows"
+   },
+   "inputs": {},
+   "name": "refused: grid, strikes"
+  },
+  {
+   "expected": {
+    "message": "mismatch between 3 dates and 2 matrix columns"
+   },
+   "inputs": {},
+   "name": "refused: grid, dates"
+  },
+  {
+   "expected": {
+    "message": "date September 15th, 2015 must be after reference date September 16th, 2015"
+   },
+   "inputs": {},
+   "name": "refused: grid, date in the past"
+  },
+  {
+   "expected": {
+    "message": "dates must be sorted and unique, but date December 25th, 2015 (t=0.273973) is not after date April 3rd, 2016 (t=0.547945)"
+   },
+   "inputs": {},
+   "name": "refused: grid, not sorted"
+  },
+  {
+   "expected": {
+    "message": "at least one date is required"
+   },
+   "inputs": {},
+   "name": "refused: grid, no dates"
+  },
+  {
+   "expected": {
+    "max_date": 42463,
+    "smile": [
+     0.21500000000000002,
+     90.0,
+     110.0,
+     0.273972602739726
+    ],
+    "variances": [
+     0.004000000000000001,
+     0.004884100000000001,
+     0.01024,
+     0.010958904109589043,
+     0.01338109589041096,
+     0.028054794520547946,
+     0.01501698630136987,
+     0.018447523287671238,
+     0.03937205479452055,
+     0.019780821917808226,
+     0.02439506849315069,
+     0.05265753424657534,
+     0.03249000000000001,
+     0.04006890000000001,
+     0.08649
+    ]
+   },
+   "inputs": {},
+   "name": "grid"
+  },
+  {
+   "expected": {
+    "message": "strike (120) is outside the range of smile section 0 [90, 110]"
+   },
+   "inputs": {},
+   "name": "refused: grid, strike outside"
+  },
+  {
+   "expected": {
+    "message": "ZABR model requires 5 fixed flags, but 3 provided"
+   },
+   "inputs": {},
+   "name": "refused: ZABR cube with three flags"
+  },
+  {
+   "expected": {
+    "message": "global swaptions calibration failed: error tolerance exceeded: \nusing rmsError tolerance 0.01, \noption maturity = September 16th, 2016, \nswap tenor = 1Y, \nrms error = 4.163110 %, \nmax error = 5.192378 %, \n   alpha = 0.05\n   beta = 0.7\n   nu = 0.4\n   rho = -0.1\n   gamma = 1.000000\n"
+   },
+   "inputs": {},
+   "name": "refused: ZABR cube with five flags"
+  },
+  {
+   "expected": {
+    "message": "global swaptions calibration failed: error tolerance exceeded: \nusing rmsError tolerance 0.01, \noption maturity = September 16th, 2016, \nswap tenor = 1Y, \nrms error = 4.163110 %, \nmax error = 5.192378 %, \n   alpha = 0.05\n   beta = 0.7\n   nu = 0.4\n   rho = -0.1\n   gamma = 1.000000\n"
+   },
+   "inputs": {},
+   "name": "refused: ZABR cube with six flags"
+  },
+  {
+   "expected": {
+    "local": [
+     0.0,
+     0.006962704763778659,
+     0.0069282032302755096,
+     0.01174457677951383
+    ],
+    "lognormal": [
+     2.061638840734515,
+     0.3810499921885601,
+     0.2309401076758503,
+     0.22122956612554703
+    ],
+    "lognormal price": [
+     0.03,
+     0.020069387271576776,
+     0.003891516831568926,
+     0.0002582478816317117
+    ],
+    "max_strike": 1.7976931348623157e+308,
+    "normal": [
+     0.0,
+     0.38573349205191715,
+     0.23197619966914312,
+     0.2221376837932437
+    ],
+    "normal price": [
+     0.030000409219610096,
+     0.020075051209976904,
+     0.00390882009522336,
+     0.000263445120044867
+    ]
+   },
+   "inputs": {},
+   "name": "ZABR smile, good"
+  },
+  {
+   "expected": {
+    "local": [
+     "strikes must be positive (0) if beta = 1",
+     0.004461290164661672,
+     0.006,
+     0.013208264365422396
+    ],
+    "lognormal": [
+     0.9131986801285096,
+     0.2882771813821151,
+     0.2,
+     0.2187803408175769
+    ],
+    "lognormal price": [
+     0.03,
+     0.020007482475078914,
+     0.003373887480548546,
+     0.000244510413408564
+    ],
+    "max_strike": 1.7976931348623157e+308,
+    "normal": [
+     0.0,
+     0.2902829312347136,
+     0.20067137404001523,
+     0.21965846258996036
+    ],
+    "normal price": [
+     "strikes must be positive (0) if beta = 1",
+     0.020008003965086125,
+     0.003385137501286538,
+     0.0002493887255102913
+    ]
+   },
+   "inputs": {},
+   "name": "ZABR smile, beta of one"
+  },
+  {
+   "expected": {
+    "local": [
+     "strikes must be positive (0) if beta = 1",
+     0.00500689155413519,
+     0.006,
+     0.013562599389782395
+    ],
+    "lognormal": [
+     1.1361569613370763,
+     0.2982430972902464,
+     0.2,
+     0.22003659536970555
+    ],
+    "lognormal price": [
+     0.03,
+     0.020010340154457212,
+     0.003373887480548546,
+     0.00025150559152672665
+    ],
+    "max_strike": 1.7976931348623157e+308,
+    "normal": [
+     0.0,
+     0.30046656860876075,
+     0.20067137404001523,
+     0.22093001798656062
+    ],
+    "normal price": [
+     "strikes must be positive (0) if beta = 1",
+     0.02001107291193142,
+     0.003385137501286538,
+     0.0002565458291018234
+    ]
+   },
+   "inputs": {},
+   "name": "ZABR smile, beta and gamma of one"
+  },
+  {
+   "expected": {
+    "local": [
+     0.0,
+     0.008579044235810887,
+     0.024305238622459105,
+     0.040105433855277116
+    ],
+    "lognormal": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "lognormal price": [
+     "forward + displacement (0 + 0) must be positive",
+     "forward + displacement (0 + 0) must be positive",
+     "forward + displacement (0 + 0) must be positive",
+     "forward + displacement (0 + 0) must be positive"
+    ],
+    "max_strike": 1.7976931348623157e+308,
+    "normal": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal price": [
+     0.0,
+     4.595766459013864e-06,
+     3.3509515988950264e-07,
+     7.333779595552197e-08
+    ]
+   },
+   "inputs": {},
+   "name": "ZABR smile, forward of zero"
+  },
+  {
+   "expected": {
+    "message": "forward must be non negative: -0.01 not allowed"
+   },
+   "inputs": {},
+   "name": "ZABR smile, negative forward"
+  },
+  {
+   "expected": {
+    "message": "gamma must be non negative: -1 not allowed"
+   },
+   "inputs": {},
+   "name": "ZABR smile, negative gamma"
+  },
+  {
+   "expected": {
+    "message": "expiry time must be positive: 0 not allowed"
+   },
+   "inputs": {},
+   "name": "ZABR smile, no time"
+  },
+  {
+   "expected": {
+    "message": "beta must be in (0.0, 1.0): 1.5 not allowed"
+   },
+   "inputs": {},
+   "name": "ZABR smile, beta above one"
+  },
+  {
+   "expected": {
+    "message": "zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but (3) given"
+   },
+   "inputs": {},
+   "name": "refused: local ZABR smile with three parameters"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/termstructure_messages"
+}

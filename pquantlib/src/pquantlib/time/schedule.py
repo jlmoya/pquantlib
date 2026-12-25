@@ -24,10 +24,12 @@ Python design notes:
 
 from __future__ import annotations
 
+import bisect
+import copy
 from collections.abc import Sequence
 
 from pquantlib import qassert
-from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observable_settings import ObservableSettings, date_or_evaluation_date
 from pquantlib.time import imm
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -41,6 +43,7 @@ from pquantlib.time.weekday import Weekday
 
 _OLD_CDS_STUB_DAYS: int = 30
 _QUARTER_MONTHS: int = 3
+_SIZE_MINUS_ONE: int = 2**64 - 1  # what C++ prints for the unsigned size 0 minus 1
 
 # Module-level null Date used as default for optional Date arguments
 # (avoids ruff B008 by not constructing per call). Date is frozen+slots
@@ -119,7 +122,7 @@ class Schedule:
         qassert.require(
             len(is_regular) == 0 or (len(dates) > 0 and len(is_regular) == len(dates) - 1),
             f"isRegular size ({len(is_regular)}) must be zero or equal to "
-            f"the number of dates minus 1 ({len(dates) - 1 if dates else 0})",
+            f"the number of dates minus 1 ({len(dates) - 1 if dates else _SIZE_MINUS_ONE})",
         )
         self._tenor: Period | None = tenor
         self._calendar: Calendar = calendar if calendar is not None else NullCalendar()
@@ -188,14 +191,14 @@ class Schedule:
         is_regular: list[bool] = []
         null_cal = NullCalendar()
         # The Zero rule leaves the seed null, so C++ refuses it together with end of month.
-        seed = Date()
+        seed = exit_date = Date()
 
         if rule == DateGeneration.Zero:
             dates.extend([effective_date, termination_date])
             is_regular.append(True)
             tenor = Period(0, TimeUnit.Years)
         elif rule == DateGeneration.Backward:
-            seed = cls._gen_backward(
+            seed, exit_date = cls._gen_backward(
                 dates,
                 is_regular,
                 effective_date,
@@ -225,7 +228,7 @@ class Schedule:
                     not eom_flag,
                     f"endOfMonth convention incompatible with {rule.name} date generation rule",
                 )
-            seed = cls._gen_forward(
+            seed, exit_date = cls._gen_forward(
                 dates,
                 is_regular,
                 effective_date,
@@ -248,8 +251,15 @@ class Schedule:
 
         qassert.require(
             len(dates_t) > 1,
-            f"degenerate single date schedule (seed: {seed}, "
-            f"effective: {effective_date}, termination: {termination_date}, rule: {rule.name})",
+            f"degenerate single date ({dates_t[0]}) schedule"
+            f"\n seed date: {seed}"
+            f"\n exit date: {exit_date}"
+            f"\n effective date: {effective_date}"
+            f"\n first date: {first_date}"
+            f"\n next to last date: {next_to_last_date}"
+            f"\n termination date: {termination_date}"
+            f"\n generation rule: {rule.name}"
+            f"\n end of month: {int(eom_flag)}",
         )
 
         s = cls(
@@ -294,9 +304,11 @@ class Schedule:
             return
         if rule == DateGeneration.ThirdWednesday:
             qassert.require(
-                imm.is_imm_date(anchor, main_cycle=False), f"{label} ({anchor}) is not an IMM date"
+                imm.is_imm_date(anchor, main_cycle=False),
+                f"{label.replace(' to ', '-to-')} ({anchor}) is not an IMM date",
             )
             return
+        qassert.require(rule != DateGeneration.ThirdWednesdayInclusive, f"unknown rule ({int(rule)})")
         qassert.fail(f"{label} incompatible with {rule.name} date generation rule")
 
     # --- generation: Backward ---------------------------------------------
@@ -314,8 +326,8 @@ class Schedule:
         first: Date,
         next_to_last: Date,
         null_cal: NullCalendar,
-    ) -> Date:
-        """Mirrors the Backward branch of the C++ Schedule constructor."""
+    ) -> tuple[Date, Date]:
+        """The Backward branch of the C++ constructor; returns its seed and its exit date."""
         dates.append(termination_date)
         seed = termination_date
 
@@ -351,7 +363,7 @@ class Schedule:
 
         dates.reverse()
         is_regular.reverse()
-        return seed
+        return seed, exit_date
 
     # --- generation: Forward / Twentieth / ThirdWednesday / CDS family ----
 
@@ -370,7 +382,8 @@ class Schedule:
         next_to_last: Date,
         rule: DateGeneration,
         null_cal: NullCalendar,
-    ) -> Date:
+    ) -> tuple[Date, Date]:
+        """The other branches of the C++ constructor; returns the seed and the exit date."""
         # CDS / CDS2015 may need a leading prev-twentieth + stub.
         if rule in (DateGeneration.CDS, DateGeneration.CDS2015):
             prev20 = previous_twentieth(effective_date, rule)
@@ -436,7 +449,7 @@ class Schedule:
             else:
                 dates.append(termination_date)
                 is_regular.append(False)
-        return seed
+        return seed, exit_date
 
     # --- post-generation pass (ThirdWednesday remap + final adjust) -------
 
@@ -490,7 +503,8 @@ class Schedule:
             is_regular.pop()
         # Drop leading near-duplicate (second <= first).
         if len(dates) >= 2 and dates[1] <= dates[0]:
-            is_regular[1] = dates[1] == dates[0]
+            if len(is_regular) >= 2:
+                is_regular[1] = dates[1] == dates[0]
             dates[1] = dates[0]
             dates.pop(0)
             is_regular.pop(0)
@@ -610,15 +624,8 @@ class Schedule:
         return iter(self._dates)
 
     def _lower_bound_index(self, ref: Date) -> int:
-        """Index of the first date >= ``ref`` (mirrors C++ std::lower_bound)."""
-        lo, hi = 0, len(self._dates)
-        while lo < hi:
-            mid = (lo + hi) // 2
-            if self._dates[mid] < ref:
-                lo = mid + 1
-            else:
-                hi = mid
-        return lo
+        """Index of the first date >= ``ref``; the null date stands for the evaluation date."""
+        return bisect.bisect_left(self._dates, date_or_evaluation_date(ref))
 
     def next_date(self, ref: Date) -> Date:
         idx = self._lower_bound_index(ref)
@@ -631,73 +638,50 @@ class Schedule:
     # --- truncation --------------------------------------------------------
 
     def after(self, truncation_date: Date) -> Schedule:
+        """The part from ``truncation_date`` on.
+
+        As in C++, a schedule without regularity flags gets the flag of the period that is cut, and only that one.
+        """
         qassert.require(
             truncation_date < self._dates[-1],
             f"truncation date {truncation_date} must be before the last schedule date {self._dates[-1]}",
         )
-        dates = list(self._dates)
-        is_regular = list(self._is_regular)
-        term_conv = self._termination_date_convention
-        if truncation_date > dates[0]:
-            while dates[0] < truncation_date:
-                dates.pop(0)
-                if is_regular:
-                    is_regular.pop(0)
-            if truncation_date != dates[0]:
-                dates.insert(0, truncation_date)
-                is_regular.insert(0, False)
-                term_conv = BusinessDayConvention.Unadjusted
+        result = copy.copy(self)
+        if truncation_date > self._dates[0]:
+            i = next(i for i, d in enumerate(self._dates) if d >= truncation_date)
+            result._dates, result._is_regular = self._dates[i:], self._is_regular[i:]
+            if result._dates[0] != truncation_date:
+                result._dates = (truncation_date, *result._dates)
+                result._is_regular = (False, *result._is_regular)
+                result._termination_date_convention = BusinessDayConvention.Unadjusted
             else:
-                term_conv = self._convention
-        result = Schedule(
-            dates,
-            calendar=self._calendar,
-            convention=self._convention,
-            termination_date_convention=term_conv,
-            tenor=self._tenor,
-            rule=self._rule,
-            end_of_month=self._end_of_month,
-            is_regular=is_regular,
-        )
-        result._first_date = self._first_date if self._first_date > truncation_date else Date()
-        result._next_to_last_date = (
-            self._next_to_last_date if self._next_to_last_date > truncation_date else Date()
-        )
+                result._termination_date_convention = self._convention
+            if self._next_to_last_date <= truncation_date:
+                result._next_to_last_date = Date()
+            if self._first_date <= truncation_date:
+                result._first_date = Date()
         return result
 
     def until(self, truncation_date: Date) -> Schedule:
+        """The part up to ``truncation_date``, with the flags as in :meth:`after`."""
         qassert.require(
             truncation_date > self._dates[0],
             f"truncation date {truncation_date} must be later than schedule first date {self._dates[0]}",
         )
-        dates = list(self._dates)
-        is_regular = list(self._is_regular)
-        term_conv = self._termination_date_convention
-        if truncation_date < dates[-1]:
-            while dates[-1] > truncation_date:
-                dates.pop()
-                if is_regular:
-                    is_regular.pop()
-            if truncation_date != dates[-1]:
-                dates.append(truncation_date)
-                is_regular.append(False)
-                term_conv = BusinessDayConvention.Unadjusted
+        result = copy.copy(self)
+        if truncation_date < self._dates[-1]:
+            i = next(i for i in range(len(self._dates), 0, -1) if self._dates[i - 1] <= truncation_date)
+            result._dates, result._is_regular = self._dates[:i], self._is_regular[: i - 1]
+            if result._dates[-1] != truncation_date:
+                result._dates = (*result._dates, truncation_date)
+                result._is_regular = (*result._is_regular, False)
+                result._termination_date_convention = BusinessDayConvention.Unadjusted
             else:
-                term_conv = self._convention
-        result = Schedule(
-            dates,
-            calendar=self._calendar,
-            convention=self._convention,
-            termination_date_convention=term_conv,
-            tenor=self._tenor,
-            rule=self._rule,
-            end_of_month=self._end_of_month,
-            is_regular=is_regular,
-        )
-        result._first_date = self._first_date if self._first_date < truncation_date else Date()
-        result._next_to_last_date = (
-            self._next_to_last_date if self._next_to_last_date < truncation_date else Date()
-        )
+                result._termination_date_convention = self._convention
+            if self._next_to_last_date >= truncation_date:
+                result._next_to_last_date = Date()
+            if self._first_date >= truncation_date:
+                result._first_date = Date()
         return result
 
 

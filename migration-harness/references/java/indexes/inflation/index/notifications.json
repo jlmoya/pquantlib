@@ -1,0 +1,138 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "level": true,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": true
+   },
+   "inputs": {},
+   "name": "another zero curve"
+  },
+  {
+   "expected": {
+    "level": true,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": true
+   },
+   "inputs": {},
+   "name": "no zero curve"
+  },
+  {
+   "expected": {
+    "level": true,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": true
+   },
+   "inputs": {},
+   "name": "change of the zero curve"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": false,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "change of the zero curve it had before"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": true,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "another yoy curve"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": true,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "change of the yoy curve"
+  },
+  {
+   "expected": {
+    "level": true,
+    "level helper": true,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": true,
+    "ratio helper": true
+   },
+   "inputs": {},
+   "name": "fixing of the level"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": true,
+    "quoted helper": true,
+    "ratio": false,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "fixing of the quoted rate"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": false,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "curve under construction of the level helper"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": false,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "curve under construction of the ratio helper"
+  },
+  {
+   "expected": {
+    "level": false,
+    "level helper": false,
+    "quoted": false,
+    "quoted helper": false,
+    "ratio": false,
+    "ratio helper": false
+   },
+   "inputs": {},
+   "name": "change of the curves under construction"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "indexes/inflation_index_notifications"
+}

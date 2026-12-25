@@ -27,6 +27,15 @@ from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
 
+def check_spanning_time(t: float, d1: Date, d2: Date, day_counter: DayCounter) -> None:
+    """Refuse a forward rate over no time, as C++ does for an index (iborindex.cpp:29) and for a coupon."""
+    qassert.require(
+        t > 0.0,
+        f"\n cannot calculate forward rate between {d1} and {d2}:\n non positive time ({t:g}) using "
+        f"{day_counter.name()} daycounter",
+    )
+
+
 class IborIndex(InterestRateIndex):
     """Inter-Bank-Offered-Rate index. May be subclassed for known families."""
 
@@ -64,11 +73,7 @@ class IborIndex(InterestRateIndex):
         d1 = self.value_date(fixing_date)
         d2 = self.maturity_date(d1)
         t = self._day_counter.year_fraction(d1, d2)
-        qassert.require(
-            t > 0.0,
-            f"cannot calculate forward rate between {d1} and {d2}: "
-            f"non positive time ({t:g}) using {self._day_counter.name()} daycounter",
-        )
+        check_spanning_time(t, d1, d2, self._day_counter)
         return self._forecast_fixing_from_dates(d1, d2, t)
 
     def _forecast_fixing_from_dates(self, d1: Date, d2: Date, t: float) -> float:

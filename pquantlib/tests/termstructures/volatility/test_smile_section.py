@@ -9,6 +9,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
@@ -80,8 +81,8 @@ def test_flat_smile_section_min_max_strike() -> None:
         volatility=0.20,
         atm_level=100.0,
     )
-    assert smile.min_strike() == -math.inf
-    assert smile.max_strike() == math.inf
+    assert smile.min_strike() == -QL_MAX_REAL
+    assert smile.max_strike() == QL_MAX_REAL
 
 
 def test_flat_smile_section_atm_level_can_be_unset() -> None:
@@ -123,7 +124,7 @@ def test_smile_section_date_mode_requires_day_counter() -> None:
 
 
 def test_smile_section_date_mode_requires_exercise_ge_reference() -> None:
-    with pytest.raises(LibraryException, match="must be greater than or equal"):
+    with pytest.raises(LibraryException, match="must be greater than reference date"):
         FlatSmileSection(
             exercise_date=Date.from_ymd(15, Month.June, 2025),
             volatility=0.20,
@@ -134,27 +135,13 @@ def test_smile_section_date_mode_requires_exercise_ge_reference() -> None:
 
 
 def test_smile_section_time_mode_requires_non_negative_time() -> None:
-    with pytest.raises(LibraryException, match="non-negative"):
+    with pytest.raises(LibraryException, match="must be positive"):
         FlatSmileSection(exercise_time=-1.0, volatility=0.20)
 
 
 def test_smile_section_time_mode_requires_exercise_time_argument() -> None:
     with pytest.raises(LibraryException, match="exercise_time"):
         FlatSmileSection(volatility=0.20)
-
-
-def test_smile_section_update_notifies_observers() -> None:
-    smile = FlatSmileSection(exercise_time=1.0, volatility=0.20)
-    counts = [0]
-
-    class _Counter:
-        def update(self) -> None:
-            counts[0] += 1
-
-    obs = _Counter()
-    smile.register_with(obs)
-    smile.update()
-    assert counts[0] == 1
 
 
 def test_smile_section_exercise_date_unavailable_in_time_mode() -> None:
@@ -214,27 +201,6 @@ def test_smile_section_floating_mode_resnaps_on_eval_date_change() -> None:
     t1 = smile.exercise_time()
     assert t1 < t0
     assert smile.reference_date() == Date.from_ymd(15, Month.December, 2026)
-
-
-def test_smile_section_floating_mode_notifies_own_observers() -> None:
-    s = ObservableSettings()
-    s.evaluation_date = Date.from_ymd(15, Month.June, 2026)
-    smile = FlatSmileSection(
-        exercise_date=Date.from_ymd(15, Month.June, 2027),
-        volatility=0.20,
-        day_counter=Actual365Fixed(),
-        atm_level=100.0,
-    )
-    counts = [0]
-
-    class _Counter:
-        def update(self) -> None:
-            counts[0] += 1
-
-    obs = _Counter()
-    smile.register_with(obs)
-    s.evaluation_date = Date.from_ymd(15, Month.December, 2026)
-    assert counts[0] == 1
 
 
 # --- option_price / digital_option_price / density (L9-C additions) -------

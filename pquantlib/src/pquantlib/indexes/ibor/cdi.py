@@ -14,6 +14,7 @@ from pquantlib import qassert
 from pquantlib.currencies.america import BRLCurrency
 from pquantlib.daycounters.business_252 import Business252
 from pquantlib.indexes.overnight_index import OvernightIndex
+from pquantlib.math.ieee import divide, power
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendars.brazil import Brazil
 from pquantlib.time.date import Date
@@ -40,4 +41,4 @@ class Cdi(OvernightIndex):
         assert self._term_structure is not None
         discount_start = self._term_structure.discount(start_date)
         discount_end = self._term_structure.discount(end_date)
-        return (discount_start / discount_end) ** (1.0 / yf) - 1.0
+        return power(divide(discount_start, discount_end), 1.0 / yf) - 1.0

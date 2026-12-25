@@ -1,0 +1,445 @@
+{
+ "cases": [
+  {
+   "expected": [
+    1.0,
+    0.9611032198235346,
+    0.891918169544084,
+    0.712442061442013
+   ],
+   "inputs": {
+    "method": "nelson siegel",
+    "x": [
+     0.03,
+     0.01,
+     0.01,
+     0.5
+    ]
+   },
+   "name": "nelson siegel 0"
+  },
+  {
+   "expected": [
+    1.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "nelson siegel",
+    "x": [
+     -1000.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "nelson siegel 1"
+  },
+  {
+   "expected": [
+    1.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "nelson siegel",
+    "x": [
+     0.03,
+     0.01,
+     0.01,
+     -2000.0
+    ]
+   },
+   "name": "nelson siegel 2"
+  },
+  {
+   "expected": [
+    1.0,
+    0.9801986733067553,
+    0.9417645335842487,
+    0.8187307530779819
+   ],
+   "inputs": {
+    "method": "nelson siegel",
+    "x": [
+     0.03,
+     0.01,
+     0.01,
+     0.0
+    ]
+   },
+   "name": "nelson siegel 3"
+  },
+  {
+   "expected": [
+    1.0,
+    0.96026151339588,
+    0.8864984003705132,
+    0.6915938657000585
+   ],
+   "inputs": {
+    "method": "svensson",
+    "x": [
+     0.03,
+     0.01,
+     0.01,
+     0.01,
+     0.5,
+     0.2
+    ]
+   },
+   "name": "svensson 0"
+  },
+  {
+   "expected": [
+    1.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "svensson",
+    "x": [
+     -1000.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ]
+   },
+   "name": "svensson 1"
+  },
+  {
+   "expected": [
+    1.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "svensson",
+    "x": [
+     0.03,
+     0.01,
+     0.01,
+     0.01,
+     0.5,
+     -2000.0
+    ]
+   },
+   "name": "svensson 2"
+  },
+  {
+   "expected": [
+    1.0,
+    0.8887363328122876,
+    0.7105341337907574,
+    0.3646268250028673
+   ],
+   "inputs": {
+    "method": "exponential splines",
+    "x": [
+     0.1,
+     0.2,
+     0.3,
+     0.05
+    ]
+   },
+   "name": "exponential splines 0"
+  },
+  {
+   "expected": [
+    1.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "exponential splines",
+    "x": [
+     0.1,
+     0.2,
+     0.3,
+     -2000.0
+    ]
+   },
+   "name": "exponential splines 1"
+  },
+  {
+   "expected": [
+    0.6000000000000001,
+    0.5343028189847807,
+    0.42552288726538134,
+    0.20116800225008075
+   ],
+   "inputs": {
+    "method": "free exponential splines",
+    "x": [
+     0.1,
+     0.2,
+     0.3,
+     0.05
+    ]
+   },
+   "name": "free exponential splines 0"
+  },
+  {
+   "expected": [
+    0.19999999999999998,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "method": "free exponential splines",
+    "x": [
+     0.1,
+     -0.2,
+     0.3,
+     -2000.0
+    ]
+   },
+   "name": "free exponential splines 1"
+  },
+  {
+   "expected": [
+    1.0,
+    0.9715966241192895,
+    0.919,
+    0.7805030228327894
+   ],
+   "inputs": {
+    "method": "polynomial with cutoffs",
+    "x": [
+     -0.03,
+     0.001
+    ]
+   },
+   "name": "polynomial with cutoffs 0"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    -2.0,
+    null
+   ],
+   "inputs": {
+    "method": "polynomial with cutoffs",
+    "x": [
+     -1.0,
+     0.0
+    ]
+   },
+   "name": "polynomial with cutoffs 1"
+  },
+  {
+   "expected": [
+    1.0,
+    0.7745966692414834,
+    0.3999999999999999,
+    null
+   ],
+   "inputs": {
+    "method": "polynomial with cutoffs",
+    "x": [
+     -0.2,
+     0.0
+    ]
+   },
+   "name": "polynomial with cutoffs 2"
+  },
+  {
+   "expected": 0.2,
+   "inputs": {
+    "level": 100.0,
+    "t": 0.0
+   },
+   "name": "local surface 100 now"
+  },
+  {
+   "expected": 0.19999999999992654,
+   "inputs": {
+    "level": 100.0,
+    "t": 1.0
+   },
+   "name": "local surface 100 later"
+  },
+  {
+   "expected": 0.2,
+   "inputs": {
+    "level": 0.0,
+    "t": 0.0
+   },
+   "name": "local surface 0 now"
+  },
+  {
+   "expected": 0.19999999999992654,
+   "inputs": {
+    "level": 0.0,
+    "t": 1.0
+   },
+   "name": "local surface 0 later"
+  },
+  {
+   "expected": 0.2,
+   "inputs": {
+    "level": -1.0,
+    "t": 0.0
+   },
+   "name": "local surface -1 now"
+  },
+  {
+   "expected": 0.19999999999992654,
+   "inputs": {
+    "level": -1.0,
+    "t": 1.0
+   },
+   "name": "local surface -1 later"
+  },
+  {
+   "expected": 0.0012302298936829692,
+   "inputs": {
+    "level": 100.0,
+    "spot": 100.0
+   },
+   "name": "smile 100 at 100"
+  },
+  {
+   "expected": 0.0012302298936829692,
+   "inputs": {
+    "level": 100.0,
+    "spot": 100.0
+   },
+   "name": "safe smile 100 at 100"
+  },
+  {
+   "expected": "negative local vol^2 at strike 0 and time 1.5; the black vol surface is not smooth enough",
+   "inputs": {
+    "level": 0.0,
+    "spot": 100.0
+   },
+   "name": "smile 100 at 0"
+  },
+  {
+   "expected": 0.123,
+   "inputs": {
+    "level": 0.0,
+    "spot": 100.0
+   },
+   "name": "safe smile 100 at 0"
+  },
+  {
+   "expected": "negative local vol^2 at strike 100 and time 1.5; the black vol surface is not smooth enough",
+   "inputs": {
+    "level": 100.0,
+    "spot": 0.0
+   },
+   "name": "smile 0 at 100"
+  },
+  {
+   "expected": 0.123,
+   "inputs": {
+    "level": 100.0,
+    "spot": 0.0
+   },
+   "name": "safe smile 0 at 100"
+  },
+  {
+   "expected": 0.26589471600612735,
+   "inputs": {
+    "level": 0.0,
+    "spot": 0.0
+   },
+   "name": "smile 0 at 0"
+  },
+  {
+   "expected": 0.26589471600612735,
+   "inputs": {
+    "level": 0.0,
+    "spot": 0.0
+   },
+   "name": "safe smile 0 at 0"
+  },
+  {
+   "expected": 0.4000000000000007,
+   "inputs": {
+    "t": 0.5
+   },
+   "name": "local curve 0"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "t": 1.5
+   },
+   "name": "local curve 1"
+  },
+  {
+   "expected": 1.9424263952412558e+130,
+   "inputs": {
+    "t": 1.0
+   },
+   "name": "zero curve 1"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "t": 2.0
+   },
+   "name": "zero curve 2"
+  },
+  {
+   "expected": null,
+   "inputs": {},
+   "name": "guess below its bound"
+  },
+  {
+   "expected": 0.4178794411714423,
+   "inputs": {
+    "x": -1.0
+   },
+   "name": "variable -1"
+  },
+  {
+   "expected": 0.36787944117144233,
+   "inputs": {
+    "x": -1.0
+   },
+   "name": "discount -1"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "x": -1.0
+   },
+   "name": "log discount -1"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "x": 1000.0
+   },
+   "name": "variable 1000"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "x": 1000.0
+   },
+   "name": "discount 1000"
+  },
+  {
+   "expected": 6.907755278982137,
+   "inputs": {
+    "x": 1000.0
+   },
+   "name": "log discount 1000"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/overflow_corners"
+}

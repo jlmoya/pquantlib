@@ -19,11 +19,10 @@ compounding, rounded, and converted back.
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.ieee import exp
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
@@ -137,7 +136,7 @@ class UltimateForwardTermStructure(ZeroYieldStructure):
             base_rate = self._original.zero_rate(
                 cut_off_time, Compounding.Continuous, Frequency.NoFrequency
             ).rate()
-            beta = (1.0 - math.exp(-self._alpha * delta_t)) / (self._alpha * delta_t)
+            beta = (1.0 - exp(-self._alpha * delta_t)) / (self._alpha * delta_t)
             ufr = self._ufr.value()
             extrapolated_forward = ufr + (self._llfr.value() - ufr) * beta
             return self._apply_rounding(

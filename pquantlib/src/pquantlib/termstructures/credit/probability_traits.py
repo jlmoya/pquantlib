@@ -28,9 +28,10 @@ Unlike the yield and inflation traits, the C++ credit traits define NO
 
 from __future__ import annotations
 
-import math
 import sys
 from typing import Any, Final
+
+from pquantlib.math.ieee import exp
 
 # C++ parity: probabilitytraits.hpp:38-41 (``namespace detail`` — avgHazardRate
 # at :39, maxHazardRate at :40).
@@ -91,7 +92,7 @@ class SurvivalProbability:
             return c.data()[-1] / 2.0
         # probabilitytraits.hpp:90-91 — the ACTUAL time gap, not 1.0.
         dt = c.times()[i] - c.times()[i - 1]
-        return c.data()[i - 1] * math.exp(-_MAX_HAZARD_RATE * dt)
+        return c.data()[i - 1] * exp(-_MAX_HAZARD_RATE * dt)
 
     @staticmethod
     def max_value_after(

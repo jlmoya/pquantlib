@@ -13,12 +13,6 @@ with the canonical CMS-spread defaults ``gearing1 = +1``, ``gearing2 = -1``.
 The two sub-indexes must agree on fixing days, fixing calendar, currency,
 day counter, fixed-leg tenor and fixed-leg convention (C++ enforces all six
 via ``QL_REQUIRE`` in the constructor).
-
-# C++ parity divergence (registration): the C++ constructor calls
-# ``registerWith(swapIndex1_)`` / ``registerWith(swapIndex2_)``. PQuantLib's
-# Index hierarchy does not yet thread upstream observer registration for
-# indexes (no observable Settings module — same as SwapIndex/IborIndex which
-# likewise do not register with their term structures), so it is omitted here.
 """
 
 from __future__ import annotations
@@ -71,34 +65,34 @@ class SwapSpreadIndex(InterestRateIndex):
         # The six compatibility requirements (swapspreadindex.cpp lines 48-83).
         qassert.require(
             swap_index1.fixing_days() == swap_index2.fixing_days(),
-            f"index1 fixing days ({swap_index1.fixing_days()}) must be equal "
+            f"index1 fixing days ({swap_index1.fixing_days()})must be equal "
             f"to index2 fixing days ({swap_index2.fixing_days()})",
         )
         qassert.require(
             swap_index1.fixing_calendar() == swap_index2.fixing_calendar(),
-            f"index1 fixingCalendar ({swap_index1.fixing_calendar()}) must be "
+            f"index1 fixingCalendar ({swap_index1.fixing_calendar()})must be "
             f"equal to index2 fixingCalendar ({swap_index2.fixing_calendar()})",
         )
         qassert.require(
             swap_index1.currency() == swap_index2.currency(),
-            f"index1 currency ({swap_index1.currency()}) must be equal to "
+            f"index1 currency ({swap_index1.currency()})must be equal to "
             f"index2 currency ({swap_index2.currency()})",
         )
         qassert.require(
             swap_index1.day_counter() == swap_index2.day_counter(),
-            f"index1 dayCounter ({swap_index1.day_counter()}) must be equal "
+            f"index1 dayCounter ({swap_index1.day_counter()})must be equal "
             f"to index2 dayCounter ({swap_index2.day_counter()})",
         )
         qassert.require(
             swap_index1.fixed_leg_tenor() == swap_index2.fixed_leg_tenor(),
-            f"index1 fixedLegTenor ({swap_index1.fixed_leg_tenor()}) must be "
-            f"equal to index2 fixedLegTenor ({swap_index2.fixed_leg_tenor()})",
+            f"index1 fixedLegTenor ({swap_index1.fixed_leg_tenor()})must be "
+            f"equal to index2 fixedLegTenor ({swap_index2.fixed_leg_tenor()}",
         )
         qassert.require(
             swap_index1.fixed_leg_convention() == swap_index2.fixed_leg_convention(),
-            f"index1 fixedLegConvention ({swap_index1.fixed_leg_convention()}) "
+            f"index1 fixedLegConvention ({swap_index1.fixed_leg_convention()})"
             f"must be equal to index2 fixedLegConvention "
-            f"({swap_index2.fixed_leg_convention()})",
+            f"({swap_index2.fixed_leg_convention()}",
         )
 
     # --- InterestRateIndex interface ------------------------------------------

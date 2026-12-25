@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -44,8 +44,8 @@ def test_max_date_is_last_pillar() -> None:
 
 def test_min_max_strike_are_infinite() -> None:
     c = _make_curve()
-    assert c.min_strike() == -math.inf
-    assert c.max_strike() == math.inf
+    assert c.min_strike() == -QL_MAX_REAL
+    assert c.max_strike() == QL_MAX_REAL
 
 
 def test_variances_at_pillars_match_cpp() -> None:

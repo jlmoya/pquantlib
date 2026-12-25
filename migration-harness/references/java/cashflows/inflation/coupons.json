@@ -1,0 +1,692 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "capped coupon": false,
+    "cpi coupon": true,
+    "cpi flow": true,
+    "cpi pricer": false,
+    "yoy coupon": false,
+    "yoy pricer": false,
+    "zero inflation flow": true
+   },
+   "inputs": {},
+   "name": "told: fixing of the level"
+  },
+  {
+   "expected": {
+    "capped coupon": true,
+    "cpi coupon": false,
+    "cpi flow": false,
+    "cpi pricer": false,
+    "yoy coupon": true,
+    "yoy pricer": false,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: fixing of the rate"
+  },
+  {
+   "expected": {
+    "capped coupon": true,
+    "cpi coupon": true,
+    "cpi flow": true,
+    "cpi pricer": true,
+    "yoy coupon": true,
+    "yoy pricer": true,
+    "zero inflation flow": true
+   },
+   "inputs": {},
+   "name": "told: evaluation date"
+  },
+  {
+   "expected": {
+    "capped coupon": true,
+    "cpi coupon": true,
+    "cpi flow": false,
+    "cpi pricer": true,
+    "yoy coupon": true,
+    "yoy pricer": true,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: nominal curve"
+  },
+  {
+   "expected": {
+    "capped coupon": false,
+    "cpi coupon": false,
+    "cpi flow": false,
+    "cpi pricer": false,
+    "yoy coupon": false,
+    "yoy pricer": false,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: volatility"
+  },
+  {
+   "expected": {
+    "capped coupon": true,
+    "cpi coupon": true,
+    "cpi flow": false,
+    "cpi pricer": false,
+    "yoy coupon": true,
+    "yoy pricer": false,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: another pricer"
+  },
+  {
+   "expected": {
+    "capped coupon": false,
+    "cpi coupon": false,
+    "cpi flow": false,
+    "cpi pricer": false,
+    "yoy coupon": false,
+    "yoy pricer": false,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: another volatility of the pricers"
+  },
+  {
+   "expected": {
+    "capped coupon": false,
+    "cpi coupon": false,
+    "cpi flow": false,
+    "cpi pricer": false,
+    "yoy coupon": false,
+    "yoy pricer": false,
+    "zero inflation flow": false
+   },
+   "inputs": {},
+   "name": "told: the volatility that the pricers had before"
+  },
+  {
+   "expected": [
+    [
+     0.0061,
+     0.0,
+     0.0061,
+     0.0
+    ],
+    [
+     0.0,
+     0.003899999999999999,
+     0.0,
+     0.003899999999999999
+    ],
+    [
+     0.0,
+     0.0189,
+     0.0,
+     0.0189
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: black 2013"
+  },
+  {
+   "expected": [
+    [
+     -0.00305,
+     -0.0,
+     -0.00305,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0019499999999999995,
+     -0.0,
+     -0.0019499999999999995
+    ],
+    [
+     -0.0,
+     -0.00945,
+     -0.0,
+     -0.00945
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: displaced 2013"
+  },
+  {
+   "expected": [
+    [
+     0.0122,
+     0.0,
+     0.0122,
+     0.0
+    ],
+    [
+     0.0,
+     0.007799999999999998,
+     0.0,
+     0.007799999999999998
+    ],
+    [
+     0.0,
+     0.0378,
+     0.0,
+     0.0378
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: bachelier 2013"
+  },
+  {
+   "expected": [
+    [
+     2.0219,
+     0.0,
+     2.0219,
+     0.0
+    ],
+    [
+     2.0217,
+     0.0,
+     2.0217,
+     0.0
+    ],
+    [
+     2.0214,
+     0.0,
+     2.0214,
+     0.0
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: cpi 2013"
+  },
+  {
+   "expected": [
+    [
+     0.0073,
+     0.0,
+     0.007299200043834015,
+     0.0
+    ],
+    [
+     0.0,
+     0.0026999999999999993,
+     0.0,
+     0.0026997041258016215
+    ],
+    [
+     0.0,
+     0.0177,
+     0.0,
+     0.01769806038025508
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: black 2014"
+  },
+  {
+   "expected": [
+    [
+     -0.003650000000000042,
+     -0.0,
+     -0.0036496000219170496,
+     -0.0
+    ],
+    [
+     -0.0,
+     -0.0013499999999999623,
+     -0.0,
+     -0.0013498520629007735
+    ],
+    [
+     -0.0,
+     -0.008850000000000025,
+     -0.0,
+     -0.008849030190127564
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: displaced 2014"
+  },
+  {
+   "expected": [
+    [
+     0.0146,
+     0.0,
+     0.01459840008766803,
+     0.0
+    ],
+    [
+     0.0,
+     0.0053999999999999986,
+     0.0,
+     0.005399408251603243
+    ],
+    [
+     0.0,
+     0.0354,
+     0.0,
+     0.03539612076051016
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: bachelier 2014"
+  },
+  {
+   "expected": [
+    [
+     2.0459,
+     0.0,
+     2.045675804065755,
+     0.0
+    ],
+    [
+     2.0457,
+     0.0,
+     2.045475825982362,
+     0.0
+    ],
+    [
+     2.0454,
+     0.0,
+     2.0451758588572733,
+     0.0
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: cpi 2014"
+  },
+  {
+   "expected": [
+    [
+     0.011000000000920964,
+     9.209685772916936e-13,
+     0.010918889449699234,
+     9.141776437502602e-13
+    ],
+    [
+     0.001799752610278739,
+     0.0007997526102787389,
+     0.0017864817987996268,
+     0.0007938554852737122
+    ],
+    [
+     1.0140168700523157e-06,
+     0.014001014016870053,
+     1.0065398275731166e-06,
+     0.013897774929190377
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: black 2015"
+  },
+  {
+   "expected": [
+    [
+     -0.04311025864085197,
+     -0.037610258640851935,
+     -0.0427923771098176,
+     -0.03733293238542503
+    ],
+    [
+     -0.04075083845408334,
+     -0.04025083845408331,
+     -0.04045035454776682,
+     -0.039954041391003836
+    ],
+    [
+     -0.037394366599582174,
+     -0.0443943665995821,
+     -0.03711863226437984,
+     -0.04406701645906117
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: displaced 2015"
+  },
+  {
+   "expected": [
+    [
+     0.17103633070196098,
+     0.14903633070196096,
+     0.16977516242368673,
+     0.14793738352611657
+    ],
+    [
+     0.16079735313051155,
+     0.15879735313051155,
+     0.15961168386266436,
+     0.15762643123561254
+    ],
+    [
+     0.14618563120462905,
+     0.17418563120462904,
+     0.1451077041931098,
+     0.17290124097183543
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: bachelier 2015"
+  },
+  {
+   "expected": [
+    [
+     0.36723605068652737,
+     0.32590055645840177,
+     0.36452816718678355,
+     0.32349746793334755
+    ],
+    [
+     0.36703605068652734,
+     0.3261005564584018,
+     0.3643296419240784,
+     0.3236959931960528
+    ],
+    [
+     0.3667360506865274,
+     0.3264005564584017,
+     0.36403185403002064,
+     0.32399378109011046
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: cpi 2015"
+  },
+  {
+   "expected": [
+    [
+     0.012666462598180352,
+     8.100274471564538e-07,
+     0.012168136513559765,
+     7.781592121975732e-07
+    ],
+    [
+     0.00413279216850812,
+     0.0014671395977749252,
+     0.003970199169561505,
+     0.0014094191469636599
+    ],
+    [
+     0.0003933654581359644,
+     0.01272771288740277,
+     0.0003778896086587758,
+     0.012226977083685513
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: black 2018"
+  },
+  {
+   "expected": [
+    [
+     -0.08339019224694738,
+     -0.07705736596158066,
+     -0.08010944139199684,
+     -0.07402576221482295
+    ],
+    [
+     -0.08124958212570299,
+     -0.07991675584033636,
+     -0.07805304751124979,
+     -0.07677265749995084
+    ],
+    [
+     -0.07812882411762237,
+     -0.08429599783225572,
+     -0.07505506688534362,
+     -0.08097961062285694
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: displaced 2018"
+  },
+  {
+   "expected": [
+    [
+     0.33208868388021273,
+     0.3067573787387463,
+     0.3190235954782935,
+     0.2946888787695983
+    ],
+    [
+     0.32193584189960756,
+     0.31660453675814115,
+     0.3092701883006374,
+     0.3041486282554417
+    ],
+    [
+     0.30708042732416435,
+     0.331749122182698,
+     0.2949992179236763,
+     0.3186973928737297
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: bachelier 2018"
+  },
+  {
+   "expected": [
+    [
+     0.7964267885250028,
+     0.7529080223420299,
+     0.765093632946931,
+     0.7232869893231479
+    ],
+    [
+     0.7962267885250027,
+     0.75310802234203,
+     0.7649015013802959,
+     0.7234791208897831
+    ],
+    [
+     0.7959267885250028,
+     0.75340802234203,
+     0.7646133040303434,
+     0.7237673182397356
+    ]
+   ],
+   "inputs": {},
+   "name": "optionlets: cpi 2018"
+  },
+  {
+   "expected": [
+    0.014521531082932568,
+    0.017,
+    0.012,
+    0.016,
+    0.011
+   ],
+   "inputs": {},
+   "name": "capped"
+  },
+  {
+   "expected": [
+    0.014288584659601353,
+    0.017,
+    0.012,
+    -0.011,
+    -0.016
+   ],
+   "inputs": {},
+   "name": "capped, negative gearing"
+  },
+  {
+   "expected": [
+    [
+     42629,
+     42263,
+     42629,
+     0
+    ],
+    [
+     42996,
+     42629,
+     42996,
+     0
+    ],
+    [
+     43147,
+     42996,
+     43361,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "leg: no ex-coupon period"
+  },
+  {
+   "expected": [
+    [
+     42629,
+     42263,
+     42629,
+     0
+    ],
+    [
+     42996,
+     42629,
+     42996,
+     0
+    ],
+    [
+     43147,
+     42996,
+     43361,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "leg: empty ex-coupon period"
+  },
+  {
+   "expected": [
+    [
+     42629,
+     42263,
+     42629,
+     42622
+    ],
+    [
+     42996,
+     42629,
+     42996,
+     42989
+    ],
+    [
+     43147,
+     42996,
+     43361,
+     43140
+    ]
+   ],
+   "inputs": {},
+   "name": "leg: ex-coupon period"
+  },
+  {
+   "expected": [
+    [
+     42629,
+     42263,
+     42629,
+     42598
+    ],
+    [
+     42996,
+     42629,
+     42996,
+     42965
+    ],
+    [
+     43147,
+     42996,
+     43361,
+     43116
+    ]
+   ],
+   "inputs": {},
+   "name": "leg: ex-coupon months"
+  },
+  {
+   "expected": "pricer not set",
+   "inputs": {},
+   "name": "refused: coupon without pricer"
+  },
+  {
+   "expected": "pricer given is wrong type",
+   "inputs": {},
+   "name": "refused: no pricer"
+  },
+  {
+   "expected": "pricer given is wrong type",
+   "inputs": {},
+   "name": "refused: another kind of pricer"
+  },
+  {
+   "expected": "year-on-year inflation coupon needed",
+   "inputs": {},
+   "name": "refused: another kind of coupon"
+  },
+  {
+   "expected": "pricer not set",
+   "inputs": {},
+   "name": "refused: capped coupon without pricer"
+  },
+  {
+   "expected": "cap level (0.01) less than floor level (0.02)",
+   "inputs": {},
+   "name": "refused: cap below floor"
+  },
+  {
+   "expected": "pricer not set",
+   "inputs": {},
+   "name": "refused: pricer of the leg for the coupon under a capped one"
+  },
+  {
+   "expected": "empty capletVol handle",
+   "inputs": {},
+   "name": "refused: empty volatility of the yoy pricer"
+  },
+  {
+   "expected": "empty capletVol handle",
+   "inputs": {},
+   "name": "refused: empty volatility of the cpi pricer"
+  },
+  {
+   "expected": "no nominal term structure provided",
+   "inputs": {},
+   "name": "refused: yoy caplet without curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "refused: yoy caplet without volatility"
+  },
+  {
+   "expected": "you must implement this to get a vol-dependent price",
+   "inputs": {},
+   "name": "refused: yoy caplet without model"
+  },
+  {
+   "expected": "no nominal term structure provided",
+   "inputs": {},
+   "name": "refused: cpi caplet without curve"
+  },
+  {
+   "expected": "missing optionlet volatility",
+   "inputs": {},
+   "name": "refused: cpi caplet without volatility"
+  },
+  {
+   "expected": "you must implement this to get a vol-dependent price",
+   "inputs": {},
+   "name": "refused: cpi caplet without model"
+  },
+  {
+   "expected": "full interface (tenor) not available",
+   "inputs": {},
+   "name": "refused: schedule of a leg without tenor"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/inflation_coupons"
+}

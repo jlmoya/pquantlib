@@ -55,7 +55,7 @@ class RebatedExercise(Exercise):
             qassert.require(
                 len(rebate) == len(self._dates),
                 f"the number of rebates ({len(rebate)}) must be equal to "
-                f"the number of exercise dates ({len(self._dates)})",
+                f"the number of exercise dates ({len(self._dates)}",
             )
             self._rebates = [float(r) for r in rebate]
 

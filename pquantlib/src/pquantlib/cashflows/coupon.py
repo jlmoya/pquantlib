@@ -51,10 +51,10 @@ class Coupon(CashFlow):
         self._accrual_start_date: Date = accrual_start_date
         self._accrual_end_date: Date = accrual_end_date
         self._ref_period_start: Date = (
-            ref_period_start if ref_period_start is not None else accrual_start_date
+            accrual_start_date if ref_period_start is None or ref_period_start == _NULL_DATE else ref_period_start
         )
         self._ref_period_end: Date = (
-            ref_period_end if ref_period_end is not None else accrual_end_date
+            accrual_end_date if ref_period_end is None or ref_period_end == _NULL_DATE else ref_period_end
         )
         self._ex_coupon_date: Date = ex_coupon_date if ex_coupon_date is not None else _NULL_DATE
         self._accrual_period_cache: float | None = None

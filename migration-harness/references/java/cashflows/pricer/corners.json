@@ -1,0 +1,588 @@
+{
+ "cases": [
+  {
+   "expected": 0.025957895203281473,
+   "inputs": {
+    "smile": false,
+    "spread": false,
+    "volatility": 0.2
+   },
+   "name": "range with volatility"
+  },
+  {
+   "expected": 0.025957895203281473,
+   "inputs": {
+    "smile": true,
+    "spread": false,
+    "volatility": 0.2
+   },
+   "name": "range with volatility smile"
+  },
+  {
+   "expected": 0.02595789520644116,
+   "inputs": {
+    "smile": true,
+    "spread": true,
+    "volatility": 0.2
+   },
+   "name": "range with volatility smile spread"
+  },
+  {
+   "expected": "RangeAccrualPricerByBgm::digitalPriceWithoutSmile: result< 0. Result:0",
+   "inputs": {
+    "smile": false,
+    "spread": false,
+    "volatility": 0.0
+   },
+   "name": "range without volatility"
+  },
+  {
+   "expected": "RangeAccrualPricerByBgm::smileCorrection: abs(result/deflator) > 1. Ratio: nan result: nan deflator: 0.0284997",
+   "inputs": {
+    "smile": true,
+    "spread": false,
+    "volatility": 0.0
+   },
+   "name": "range without volatility smile"
+  },
+  {
+   "expected": "RangeAccrualPricerByBgm::callSpreadPrice: nextCall > previousCall\n nextCall: strike :0.04; variance: 0 adjusted initial value 0.0298127\n previousCall: strike :0.04; variance: 0 adjusted initial value 0.0298127",
+   "inputs": {
+    "smile": true,
+    "spread": true,
+    "volatility": 0.0
+   },
+   "name": "range without volatility smile spread"
+  },
+  {
+   "expected": 0.012561600605560694,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal cap -10"
+  },
+  {
+   "expected": 0.001814644391380717,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal floor -10"
+  },
+  {
+   "expected": 0.005779217433829054,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal cap 0"
+  },
+  {
+   "expected": 0.005032261219648574,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal floor 0"
+  },
+  {
+   "expected": 0.0021770602300639733,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal cap 10"
+  },
+  {
+   "expected": 0.011430104015883928,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.2
+   },
+   "name": "spread difference with volatility lognormal floor 10"
+  },
+  {
+   "expected": 0.012298638348876886,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal cap -10"
+  },
+  {
+   "expected": 0.0016254961170811713,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal floor -10"
+  },
+  {
+   "expected": 0.005695678911031555,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal cap 0"
+  },
+  {
+   "expected": 0.005022536679235843,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal floor 0"
+  },
+  {
+   "expected": 0.0019326142175676536,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal cap 10"
+  },
+  {
+   "expected": 0.011259471985771942,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.006
+   },
+   "name": "spread difference with volatility normal floor 10"
+  },
+  {
+   "expected": 0.010001453130006348,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal cap -10"
+  },
+  {
+   "expected": 4.3194614551822497e-16,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal floor -10"
+  },
+  {
+   "expected": 1.453130006347982e-06,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal cap 0"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal floor 0"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal cap 10"
+  },
+  {
+   "expected": 0.009998546869994083,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility lognormal floor 10"
+  },
+  {
+   "expected": 0.010001453130006348,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal cap -10"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal floor -10"
+  },
+  {
+   "expected": 1.453130006347919e-06,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal cap 0"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal floor 0"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "cap": true,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal cap 10"
+  },
+  {
+   "expected": 0.009998546869993652,
+   "inputs": {
+    "cap": false,
+    "gearing": -1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread difference without volatility normal floor 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal cap -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal floor -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal cap 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal floor 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal cap 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.2
+   },
+   "name": "spread sum with volatility lognormal floor 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal cap -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal floor -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal cap 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal floor 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal cap 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.006
+   },
+   "name": "spread sum with volatility normal floor 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal cap -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal floor -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal cap 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal floor 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal cap 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": false,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility lognormal floor 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal cap -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": -0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal floor -10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal cap 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.0,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal floor 0"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": true,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal cap 10"
+  },
+  {
+   "expected": "gearing1 (1) should be positive while gearing2 (1) should be negative",
+   "inputs": {
+    "cap": false,
+    "gearing": 1.0,
+    "normal": true,
+    "strike": 0.01,
+    "volatility": 0.0
+   },
+   "name": "spread sum without volatility normal floor 10"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/pricer_corners"
+}

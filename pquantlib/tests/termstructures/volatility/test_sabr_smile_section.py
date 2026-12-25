@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.sabr_formula import sabr_volatility
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -136,7 +135,7 @@ def test_sabr_smile_section_max_strike_is_infinity() -> None:
         forward=0.05, sabr_params=(0.04, 0.5, 0.4, -0.1),
         exercise_time=1.0,
     )
-    assert section.max_strike() == math.inf
+    assert section.max_strike() == QL_MAX_REAL
 
 
 # --- input bounds ------------------------------------------------------

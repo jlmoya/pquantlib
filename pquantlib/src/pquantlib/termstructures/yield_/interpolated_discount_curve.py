@@ -23,7 +23,6 @@ log-derivative scaled by the curve value), then extrapolates
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -31,9 +30,11 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -54,7 +55,7 @@ class InterpolatedDiscountCurve(YieldTermStructure):
         jump_dates: list[Date] | None = None,
         interpolator: InterpolationFactory = LogLinearInterpolation,
     ) -> None:
-        qassert.require(len(dates) >= 1, "no input dates given")
+        qassert.require(len(dates) >= 1, "not enough input dates given")
         super().__init__(
             reference_date=dates[0],
             calendar=calendar,
@@ -70,7 +71,7 @@ class InterpolatedDiscountCurve(YieldTermStructure):
         self._initialize()
 
     def _initialize(self) -> None:
-        qassert.require(len(self._data) == len(self._dates), "dates/data count mismatch")
+        check_nodes(self._dates, self._data, self._interpolator)
         qassert.require(
             self._data[0] == 1.0,
             "the first discount must be == 1.0 to flag the corresponding date as reference date",
@@ -79,7 +80,7 @@ class InterpolatedDiscountCurve(YieldTermStructure):
             qassert.require(self._data[i] > 0.0, "negative discount")
         ref = self._dates[0]
         dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
+        self._times = curve_times(self._dates, ref, dc)
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),
@@ -101,7 +102,7 @@ class InterpolatedDiscountCurve(YieldTermStructure):
         # Flat-forward extrapolation past last knot.
         d_max = self._data[-1]
         inst_fwd_max = -self._interpolation.derivative(max_time, allow_extrapolation=True) / d_max
-        return d_max * math.exp(-inst_fwd_max * (t - max_time))
+        return d_max * exp(-inst_fwd_max * (t - max_time))
 
     # ---- inspectors --------------------------------------------------------
 

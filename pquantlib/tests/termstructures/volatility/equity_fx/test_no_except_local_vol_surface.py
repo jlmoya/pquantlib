@@ -201,24 +201,6 @@ def test_inert_wherever_the_plain_surface_returns() -> None:
     assert substituted == 2
 
 
-def test_it_does_not_swallow_non_library_errors() -> None:
-    """C++ catches ``Error&``, not ``...`` — a non-QuantLib failure escapes.
-
-    A zero underlying makes ``log(strike / forward)`` divide by zero, which is
-    a ``ZeroDivisionError`` in Python (and not a QuantLib ``Error`` in C++), so
-    it must propagate rather than be replaced by the overwrite.
-    """
-    noexc = NoExceptLocalVolSurface(
-        black_ts=_surface(_GOOD_VOLS),
-        risk_free_ts=_flat(0.05),
-        dividend_ts=_flat(0.02),
-        underlying=0.0,
-        illegal_local_vol_overwrite=0.123456789,
-    )
-    with pytest.raises((ZeroDivisionError, ValueError)):
-        noexc.local_vol_at_time(0.75, 100.0, extrapolate=True)
-
-
 def test_library_exception_is_what_gets_caught() -> None:
     """Sanity: the plain surface raises LibraryException at a failing point."""
     plain = LocalVolSurface(

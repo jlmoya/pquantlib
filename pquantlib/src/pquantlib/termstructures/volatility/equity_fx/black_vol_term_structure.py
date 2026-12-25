@@ -35,11 +35,11 @@ self-contained sections.
 
 from __future__ import annotations
 
-import math
 from abc import abstractmethod
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.ieee import sqrt
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -216,16 +216,16 @@ class BlackVolTermStructure(VolatilityTermStructure):
             if time1 == 0.0:
                 epsilon = 1.0e-5
                 var = self._black_variance_impl(epsilon, strike)
-                return math.sqrt(var / epsilon)
+                return sqrt(var / epsilon)
             epsilon = min(1.0e-5, time1)
             var1 = self._black_variance_impl(time1 - epsilon, strike)
             var2 = self._black_variance_impl(time1 + epsilon, strike)
             qassert.require(var2 >= var1, "variances must be non-decreasing")
-            return math.sqrt((var2 - var1) / (2 * epsilon))
+            return sqrt((var2 - var1) / (2 * epsilon))
         var1 = self._black_variance_impl(time1, strike)
         var2 = self._black_variance_impl(time2, strike)
         qassert.require(var2 >= var1, "variances must be non-decreasing")
-        return math.sqrt((var2 - var1) / (time2 - time1))
+        return sqrt((var2 - var1) / (time2 - time1))
 
     def black_forward_variance(
         self, date1: Date, date2: Date, strike: float, extrapolate: bool = False
@@ -274,7 +274,7 @@ class BlackVarianceTermStructure(BlackVolTermStructure):
     def _black_vol_impl(self, t: float, strike: float) -> float:
         non_zero_t = 1.0e-5 if t == 0.0 else t
         var = self._black_variance_impl(non_zero_t, strike)
-        return math.sqrt(var / non_zero_t)
+        return sqrt(var / non_zero_t)
 
     # _black_variance_impl remains abstract — re-declared to flag the contract.
     @abstractmethod

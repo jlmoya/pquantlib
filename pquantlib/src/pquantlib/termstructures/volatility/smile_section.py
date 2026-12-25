@@ -23,11 +23,9 @@ Notes:
   rare cases where the variance is computed directly.
 - ``atm_level()`` is abstract — concretes either store it (as
   ``FlatSmileSection`` does) or derive it from a referenced curve.
-- The option-pricing methods that need ``BlackFormula`` — ``option_price``,
-  ``digital_option_price``, ``density`` and ``vega`` — are wired. ``vega``
-  landed with ``LinearTsrPricer``, whose ``VegaRatio`` cut-off strategy
-  root-solves on it. Only the implied-vol conversion overload
-  ``volatility(strike, type, shift)`` is still unported.
+- The methods that need a Black formula — ``option_price``,
+  ``digital_option_price``, ``density``, ``vega`` and ``volatility`` for
+  another volatility type — need an ``atm_level()``.
 """
 
 from __future__ import annotations
@@ -37,12 +35,18 @@ from abc import ABC, abstractmethod
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.ieee import divide, sqrt
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
+    bachelier_black_formula_implied_vol,
     black_formula,
+    black_formula_implied_std_dev,
+    black_formula_implied_std_dev_chambers,
     black_formula_vol_derivative,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -109,8 +113,7 @@ class SmileSection(Observable, ABC):
             else:
                 qassert.require(
                     exercise_date >= reference_date,
-                    f"expiry date ({exercise_date}) must be greater than or equal "
-                    f"to reference date ({reference_date})",
+                    f"expiry date ({exercise_date}) must be greater than reference date ({reference_date})",
                 )
                 self._exercise_date = exercise_date
                 self._reference_date = reference_date
@@ -124,7 +127,7 @@ class SmileSection(Observable, ABC):
             assert exercise_time is not None
             qassert.require(
                 exercise_time >= 0.0,
-                f"expiry time must be non-negative: {exercise_time:g} not allowed",
+                f"expiry time must be positive: {exercise_time:g} not allowed",
             )
             self._exercise_date = None
             self._reference_date = None
@@ -143,8 +146,7 @@ class SmileSection(Observable, ABC):
         ref = ObservableSettings().evaluation_date_or_today()
         qassert.require(
             self._exercise_date >= ref,
-            f"expiry date ({self._exercise_date}) must be greater than or equal "
-            f"to floating reference date ({ref})",
+            f"expiry date ({self._exercise_date}) must be greater than reference date ({ref})",
         )
         self._reference_date = ref
         self._exercise_time = self._day_counter.year_fraction(ref, self._exercise_date)
@@ -177,8 +179,33 @@ class SmileSection(Observable, ABC):
 
     # --- public API --------------------------------------------------------
 
-    def volatility(self, strike: float) -> float:
-        return self._volatility_impl(strike)
+    def volatility(
+        self, strike: float, volatility_type: VolatilityType | None = None, shift: float = 0.0
+    ) -> float:
+        """The volatility at a strike, as one of another type or shift if a type is given.
+
+        # C++ parity: both ``SmileSection::volatility`` (smilesection.cpp:119-148).
+        """
+        if volatility_type is None or (
+            volatility_type == self._volatility_type and close(shift, self.shift())
+        ):
+            return self._volatility_impl(strike)
+        atm = self.atm_level()
+        qassert.require(
+            not math.isnan(atm), "smile section must provide atm level to compute converted volatilties"
+        )
+        option_type = OptionType.Call if strike >= atm else OptionType.Put
+        premium = self.option_price(strike, option_type)
+        premium_atm = self.option_price(atm, option_type)
+        if volatility_type != VolatilityType.ShiftedLognormal:
+            return bachelier_black_formula_implied_vol(option_type, strike, atm, self.exercise_time(), premium)
+        try:
+            deviation = black_formula_implied_std_dev(option_type, strike, atm, premium, 1.0, shift)
+        except Exception:  # as in C++, whatever it is
+            deviation = black_formula_implied_std_dev_chambers(
+                option_type, strike, atm, premium, premium_atm, 1.0, shift
+            )
+        return divide(deviation, sqrt(self.exercise_time()))
 
     def variance(self, strike: float) -> float:
         return self._variance_impl(strike)
@@ -217,14 +244,9 @@ class SmileSection(Observable, ABC):
         return self._day_counter
 
     def update(self) -> None:
-        """Observer.update — refresh floating cache + propagate.
-
-        In floating mode, the reference date is the global evaluation
-        date, so the cached exercise time must be recomputed.
-        """
+        """Follow the evaluation date if there is no reference date. As in C++ the observers are not told."""
         if self._floating:
             self._refresh_floating()
-        self.notify_observers()
 
     # --- pricing helpers (require atm_level) --------------------------------
     #
@@ -251,16 +273,12 @@ class SmileSection(Observable, ABC):
             "smile section must provide atm level to compute option price",
         )
         ot = OptionType(option_type)
-        std_dev = math.sqrt(self.variance(strike))
-        if self._volatility_type == VolatilityType.ShiftedLognormal:
-            # Mirror the C++ epsilon-strike escape hatch: at strike =
-            # -shift the lognormal model's std_dev would be undefined,
-            # so we use std_dev = 0.2 as a placeholder (the C++ uses
-            # the literal 0.2 too, smilesection.cpp:82-83).
-            if abs(strike + self._shift) < 1.0e-16:
-                std_dev = 0.2
-            return black_formula(ot, strike, atm, std_dev, discount, self._shift)
-        return bachelier_black_formula(ot, strike, atm, std_dev, discount)
+        if self.volatility_type() != VolatilityType.ShiftedLognormal:
+            return bachelier_black_formula(ot, strike, atm, sqrt(self.variance(strike)), discount)
+        # a strike of minus the shift has a price also where the smile has no volatility for it
+        at_the_shift = abs(strike + self.shift()) < QL_EPSILON
+        deviation = 0.2 if at_the_shift else sqrt(self.variance(strike))
+        return black_formula(ot, strike, atm, deviation, discount, self.shift())
 
     def digital_option_price(
         self,
@@ -276,7 +294,7 @@ class SmileSection(Observable, ABC):
         if self._volatility_type == VolatilityType.ShiftedLognormal:
             lower_bound = -self._shift
         else:
-            lower_bound = float("-inf")
+            lower_bound = -QL_MAX_REAL
         kl = max(strike - gap / 2.0, lower_bound)
         kr = kl + gap
         sign = 1.0 if option_type == 1 else -1.0
@@ -312,7 +330,7 @@ class SmileSection(Observable, ABC):
             black_formula_vol_derivative(
                 strike,
                 atm,
-                math.sqrt(self.variance(strike)),
+                sqrt(self.variance(strike)),
                 self.exercise_time(),
                 discount,
                 self.shift(),
@@ -331,7 +349,7 @@ class SmileSection(Observable, ABC):
         if self._volatility_type == VolatilityType.ShiftedLognormal:
             lower_bound = -self._shift
         else:
-            lower_bound = float("-inf")
+            lower_bound = -QL_MAX_REAL
         kl = max(strike - gap / 2.0, lower_bound)
         kr = kl + gap
         return (

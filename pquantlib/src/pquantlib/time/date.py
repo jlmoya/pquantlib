@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date as _stdlib_date
-from typing import Final, NoReturn, overload
+from typing import Final, overload
 
 from pquantlib import qassert
 from pquantlib.time.month import Month
@@ -137,10 +137,11 @@ _YEAR_OFFSET: Final[tuple[int, ...]] = _build_year_offset()
 
 
 def _check_serial(serial: int) -> None:
-    qassert.require(
-        _MIN_SERIAL <= serial <= _MAX_SERIAL,
-        f"Date's serial number ({serial}) outside allowed range [{_MIN_SERIAL}-{_MAX_SERIAL}]",
-    )
+    if not _MIN_SERIAL <= serial <= _MAX_SERIAL:
+        qassert.fail(
+            f"Date's serial number ({serial}) outside allowed range [{_MIN_SERIAL}-{_MAX_SERIAL}], "
+            f"i.e. [{Date.min_date()}-{Date.max_date()}]"
+        )
 
 
 def _month_length(m: Month | int, leap: bool) -> int:
@@ -161,10 +162,6 @@ def _month_offset(m: Month | int, leap: bool) -> int:
 
 def _year_offset(year: int) -> int:
     return _YEAR_OFFSET[year - 1900]
-
-
-def _unknown_unit(u: TimeUnit) -> NoReturn:
-    qassert.fail(f"undefined time units ({int(u)})")
 
 
 # --- the class -------------------------------------------------------------
@@ -264,7 +261,9 @@ class Date:
     def __add__(self, other: int | Period) -> Date:
         if isinstance(other, Period):
             return _advance(self, other.length, other.units)
-        return Date(self.serial + int(other))
+        serial = self.serial + int(other)
+        _check_serial(serial)  # the result is never the null date
+        return Date(serial)
 
     def __radd__(self, other: int) -> Date:
         return self.__add__(other)
@@ -283,7 +282,7 @@ class Date:
             return self.serial - other.serial
         if isinstance(other, Period):
             return _advance(self, -other.length, other.units)
-        return Date(self.serial - int(other))
+        return self + -int(other)
 
     # --- ordering / equality (dataclass provides __eq__ / __hash__) --------
 
@@ -398,4 +397,4 @@ def _advance(date: Date, n: int, units: TimeUnit) -> Date:
         if d == 29 and m == Month.February and not is_leap(y):
             d = 28
         return Date.from_ymd(d, m, y)
-    _unknown_unit(units)
+    qassert.fail("undefined time units")

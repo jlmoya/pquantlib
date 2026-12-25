@@ -28,6 +28,7 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -48,7 +49,7 @@ class InterpolatedSimpleZeroCurve(YieldTermStructure):
         jump_dates: list[Date] | None = None,
         interpolator: InterpolationFactory = LinearInterpolation,
     ) -> None:
-        qassert.require(len(dates) >= 1, "no input dates given")
+        qassert.require(len(dates) >= 1, "not enough input dates given")
         super().__init__(
             reference_date=dates[0],
             calendar=calendar,
@@ -67,12 +68,10 @@ class InterpolatedSimpleZeroCurve(YieldTermStructure):
         # C++ parity: ``InterpolatedSimpleZeroCurve<T>::initialize``. C++ checks
         # against T::requiredPoints; the Python interpolation classes carry the
         # same minimum, so the check is delegated to them at construction.
-        qassert.require(
-            len(self._data) == len(self._dates), "dates/data count mismatch"
-        )
+        check_nodes(self._dates, self._data, self._interpolator)
         ref = self._dates[0]
         dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
+        self._times = curve_times(self._dates, ref, dc)
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

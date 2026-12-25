@@ -17,7 +17,6 @@ matrices and ``_perform_calculations``.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -25,6 +24,7 @@ from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.cap_floor import CapFloorType
 from pquantlib.instruments.make_cap_floor import MakeCapFloor
+from pquantlib.math.ieee import divide, sqrt
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula_implied_vol,
@@ -143,13 +143,7 @@ class OptionletStripper1(OptionletStripper):
             self._optionlet_times[i] = dc.year_fraction(
                 ref_date, self._optionlet_dates[i]
             )
-            # # C++ parity: lFRC->indexFixing(). We use
-            # ``adjusted_fixing()`` to mirror what the engine stores
-            # in ``args.forwards[i]`` (par-coupon-adjusted). Using
-            # ``index_fixing()`` directly here would introduce a tiny
-            # par-coupon mismatch and break the implied-vol round-
-            # trip at the 1e-5 scale.
-            self._atm_optionlet_rate[i] = last.adjusted_fixing()
+            self._atm_optionlet_rate[i] = last.index_fixing()
 
         if self._floating_switch_strike:
             total = 0.0
@@ -233,7 +227,7 @@ class OptionletStripper1(OptionletStripper):
                             optionlet_annuity,
                         )
                         self._optionlet_std_devs[i][j] = (
-                            math.sqrt(self._optionlet_times[i]) * sigma
+                            sqrt(self._optionlet_times[i]) * sigma
                         )
                 except Exception as e:
                     if not self._dont_throw:
@@ -248,10 +242,8 @@ class OptionletStripper1(OptionletStripper):
                             f"\n error:   {e}"
                         )
                     self._optionlet_std_devs[i][j] = 0.0
-                self._optionlet_volatilities[i][j] = self._optionlet_std_devs[i][j] / (
-                    math.sqrt(self._optionlet_times[i])
-                    if self._optionlet_times[i] > 0
-                    else 1.0
+                self._optionlet_volatilities[i][j] = divide(
+                    self._optionlet_std_devs[i][j], sqrt(self._optionlet_times[i])
                 )
 
     # --- OptionletStripper1's own inspectors ----------------------------

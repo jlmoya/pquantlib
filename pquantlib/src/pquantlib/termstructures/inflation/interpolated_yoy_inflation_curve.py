@@ -31,6 +31,7 @@ from pquantlib.termstructures.inflation.seasonality import Seasonality
 from pquantlib.termstructures.inflation.yoy_inflation_term_structure import (
     YoYInflationTermStructure,
 )
+from pquantlib.termstructures.interpolated_curve import curve_times
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -79,9 +80,7 @@ class InterpolatedYoYInflationCurve(YoYInflationTermStructure):
         self._dates: list[Date] = list(dates)
         self._data: list[float] = list(rates)
         self._interpolator: InterpolationFactory = interpolator
-        self._times: list[float] = [
-            day_counter.year_fraction(reference_date, d) for d in self._dates
-        ]
+        self._times: list[float] = curve_times(self._dates, reference_date, day_counter)
         self._interpolation: Interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

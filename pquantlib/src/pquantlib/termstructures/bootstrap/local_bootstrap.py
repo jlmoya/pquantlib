@@ -157,7 +157,7 @@ class LocalBootstrap[TS, Traits]:
             end_type = solver.minimize(problem, end_criteria)
             if not EndCriteria.succeeded(end_type):
                 raise BootstrapError(
-                    f"Unable to strip yieldcurve to required accuracy: {end_type.name}",
+                    f"Unable to strip yieldcurve to required accuracy: {end_type.name.rstrip('_')}",
                     helper_index=i,
                     helper=instruments[i],
                     last_residual=float(np.max(np.abs(errors(problem.current_value)))),

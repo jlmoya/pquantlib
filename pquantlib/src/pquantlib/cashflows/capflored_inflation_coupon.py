@@ -26,13 +26,19 @@ The L7-C spec asks for three names:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pquantlib import qassert
 from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
+from pquantlib.patterns.observer import observe
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+
+if TYPE_CHECKING:
+    from pquantlib.cashflows.inflation_coupon_pricer import InflationCouponPricer
 
 
 class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
@@ -135,6 +141,7 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
             ref_period_end=underlying.reference_period_end(),
         )
         instance._underlying = underlying
+        observe(instance, underlying)
         return instance
 
     # ---- inspectors --------------------------------------------------
@@ -230,32 +237,12 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
 
     # ---- pricer wiring -----------------------------------------------
 
-    def set_pricer(self, pricer: object) -> None:
-        """Propagate pricer to underlying (if any).
+    def set_pricer(self, pricer: InflationCouponPricer | None) -> None:
+        """Attach the pricer to this coupon and to its underlying coupon, if it has one.
 
-        # C++ parity: ql/cashflows/capflooredinflationcoupon.cpp:79-85.
-
-        Accepts ``object`` here (rather than the typed pricer) because
-        the runtime ``check_pricer_impl`` predicate handles the type
-        guard. This mirrors the C++ shape where ``setPricer`` takes a
-        ``shared_ptr<YoYInflationCouponPricer>`` but dispatches through
-        ``InflationCoupon::setPricer`` for the registration handshake.
+        # C++ parity: ``CappedFlooredYoYInflationCoupon::setPricer`` (capflooredinflationcoupon.cpp:79-85).
         """
-        # Local import for the coupon ↔ pricer cycle.
-        from pquantlib.cashflows.inflation_coupon_pricer import (  # noqa: PLC0415
-            InflationCouponPricer,
-        )
-        from pquantlib.cashflows.yoy_inflation_coupon_pricer import (  # noqa: PLC0415
-            YoYInflationCouponPricer,
-        )
-
-        qassert.require(
-            pricer is None or isinstance(pricer, YoYInflationCouponPricer),
-            "CappedFlooredYoYInflationCoupon requires a YoYInflationCouponPricer",
-        )
-        assert pricer is None or isinstance(pricer, InflationCouponPricer)
-        # Use base-class setter (validates via check_pricer_impl).
-        YoYInflationCoupon.set_pricer(self, pricer)
+        super().set_pricer(pricer)
         if self._underlying is not None:
             self._underlying.set_pricer(pricer)
 

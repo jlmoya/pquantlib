@@ -151,6 +151,11 @@ class ObservableSettings(Singleton, Observable):
         self.evaluation_date = None
 
 
+def date_or_evaluation_date(d: Date | None) -> Date:
+    """``d``, or the evaluation date where C++ gets the null date."""
+    return ObservableSettings().evaluation_date_or_today() if d is None or d == Date() else d
+
+
 class SavedSettings:
     """Snapshot of :class:`ObservableSettings`, restored on exit.
 
@@ -211,4 +216,4 @@ class SavedSettings:
         self.restore()
 
 
-__all__ = ["ObservableSettings", "SavedSettings"]
+__all__ = ["ObservableSettings", "SavedSettings", "date_or_evaluation_date"]

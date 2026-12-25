@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import math
-
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -44,8 +43,8 @@ def test_local_vol_curve_delegates_max_date() -> None:
 
 def test_min_max_strike_are_infinite() -> None:
     lvc = _make_local_vol_curve()
-    assert lvc.min_strike() == -math.inf
-    assert lvc.max_strike() == math.inf
+    assert lvc.min_strike() == -QL_MAX_REAL
+    assert lvc.max_strike() == QL_MAX_REAL
 
 
 def test_local_vol_at_t_0p5_matches_cpp() -> None:

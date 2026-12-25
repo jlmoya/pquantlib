@@ -471,7 +471,7 @@ class CPILeg:
                 end = schedule.date(i + 1)
                 payment_date = self._payment_calendar.adjust(end, self._payment_adjustment)
                 ex_coupon_date: Date | None = None
-                if self._ex_coupon_period is not None:
+                if self._ex_coupon_period is not None and self._ex_coupon_period != Period():
                     cal = self._ex_coupon_calendar
                     assert cal is not None
                     ex_coupon_date = cal.advance(
@@ -483,7 +483,7 @@ class CPILeg:
                     )
                 ref_start, ref_end = start, end
                 bdc = schedule.business_day_convention
-                if schedule.has_is_regular() and schedule.has_tenor():
+                if schedule.has_is_regular():
                     if i == 0 and not schedule.is_regular_at(1):
                         ref_start = schedule.calendar.adjust(end - schedule.tenor, bdc)
                     if i == n - 1 and not schedule.is_regular_at(i + 1):

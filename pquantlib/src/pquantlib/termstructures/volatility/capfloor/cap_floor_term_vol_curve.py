@@ -12,7 +12,6 @@ evaluation date.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -21,6 +20,7 @@ from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
+from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.patterns.lazy_object import LazyObject
@@ -137,10 +137,10 @@ class CapFloorTermVolCurve(CapFloorTermVolatilityStructure, LazyObject):
         return self.option_date_from_tenor(self._option_tenors[-1])
 
     def min_strike(self) -> float:
-        return -math.inf
+        return -QL_MAX_REAL
 
     def max_strike(self) -> float:
-        return math.inf
+        return QL_MAX_REAL
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         _ = strike  # ATM-only

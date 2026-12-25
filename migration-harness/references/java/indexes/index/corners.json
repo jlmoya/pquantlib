@@ -1,0 +1,153 @@
+{
+ "cases": [
+  {
+   "expected": [
+    "Following",
+    "Modified Following",
+    "Preceding",
+    "Modified Preceding",
+    "Unadjusted",
+    "Half-Month Modified Following",
+    "Nearest"
+   ],
+   "inputs": {},
+   "name": "conventions"
+  },
+  {
+   "expected": "index1 fixingCalendar (TARGET)must be equal to index2 fixingCalendar (UK settlement)",
+   "inputs": {},
+   "name": "spread calendar"
+  },
+  {
+   "expected": "index1 fixedLegConvention (Modified Following)must be equal to index2 fixedLegConvention (Unadjusted",
+   "inputs": {},
+   "name": "spread convention"
+  },
+  {
+   "expected": "index1 currency (EUR)must be equal to index2 currency (USD)",
+   "inputs": {},
+   "name": "spread currency"
+  },
+  {
+   "expected": "index1 dayCounter (30/360 (Bond Basis))must be equal to index2 dayCounter (Actual/360)",
+   "inputs": {},
+   "name": "spread day counter"
+  },
+  {
+   "expected": "index1 fixedLegTenor (1Y)must be equal to index2 fixedLegTenor (6M",
+   "inputs": {},
+   "name": "spread fixed tenor"
+  },
+  {
+   "expected": "index1 fixing days (2)must be equal to index2 fixing days (3)",
+   "inputs": {},
+   "name": "spread fixing days"
+  },
+  {
+   "expected": "Test10Y 30/360 (Bond Basis)(1.0000) + Test10Y 30/360 (Bond Basis)(-1.0000)",
+   "inputs": {},
+   "name": "spread same"
+  },
+  {
+   "expected": "the number of rebates (3) must be equal to the number of exercise dates (2",
+   "inputs": {},
+   "name": "rebates"
+  },
+  {
+   "expected": "a rebate vector is allowed only for a bermudan style exercise",
+   "inputs": {},
+   "name": "rebates of an american exercise"
+  },
+  {
+   "expected": "rebate with index 2 does not exist (0...1)",
+   "inputs": {},
+   "name": "missing rebate"
+  },
+  {
+   "expected": 0.03512329781440293,
+   "inputs": {
+    "rate": 0.05
+   },
+   "name": "cdi 0"
+  },
+  {
+   "expected": 6.944959182157434e+299,
+   "inputs": {
+    "rate": 1000.0
+   },
+   "name": "cdi 1000"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "rate": 2000.0
+   },
+   "name": "cdi 2000"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "rate": 1000000.0
+   },
+   "name": "cdi 1000000"
+  },
+  {
+   "expected": -1.0,
+   "inputs": {
+    "rate": -1000.0
+   },
+   "name": "cdi -1000"
+  },
+  {
+   "expected": -1.0,
+   "inputs": {
+    "rate": -2000.0
+   },
+   "name": "cdi -2000"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "rate": -1000000.0
+   },
+   "name": "cdi -1000000"
+  },
+  {
+   "expected": 119.52870992971974,
+   "inputs": {
+    "rate": 0.02
+   },
+   "name": "inflation 0.02"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "rate": 1e+60
+   },
+   "name": "inflation 1e+60"
+  },
+  {
+   "expected": 0.47318173935272806,
+   "inputs": {
+    "rate": -0.5
+   },
+   "name": "inflation -0.5"
+  },
+  {
+   "expected": "zero inflation data < -100 %",
+   "inputs": {
+    "rate": -1.0
+   },
+   "name": "inflation -1"
+  },
+  {
+   "expected": "zero inflation data < -100 %",
+   "inputs": {
+    "rate": -1.5
+   },
+   "name": "inflation -1.5"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "indexes/index_corners"
+}
