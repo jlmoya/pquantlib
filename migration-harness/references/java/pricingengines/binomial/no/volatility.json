@@ -1,0 +1,1116 @@
+{
+ "cases": [
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "vanilla, JarrowRudd, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "barrier, JarrowRudd, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "Derman-Kani, JarrowRudd, no drift, 90"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "vanilla, JarrowRudd, no drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "barrier, JarrowRudd, no drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "Derman-Kani, JarrowRudd, no drift, 100"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "vanilla, JarrowRudd, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    0.5031848994246539
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "barrier, JarrowRudd, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    0.5031848994246539
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "Derman-Kani, JarrowRudd, drift, 90"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "vanilla, JarrowRudd, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    0.11746821777576266
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "barrier, JarrowRudd, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    0.11746821777576266
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "JarrowRudd"
+   },
+   "name": "Derman-Kani, JarrowRudd, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "vanilla, CoxRossRubinstein, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "barrier, CoxRossRubinstein, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "Derman-Kani, CoxRossRubinstein, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "vanilla, CoxRossRubinstein, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "barrier, CoxRossRubinstein, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "Derman-Kani, CoxRossRubinstein, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "vanilla, CoxRossRubinstein, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "barrier, CoxRossRubinstein, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "Derman-Kani, CoxRossRubinstein, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "vanilla, CoxRossRubinstein, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "barrier, CoxRossRubinstein, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "CoxRossRubinstein"
+   },
+   "name": "Derman-Kani, CoxRossRubinstein, drift, 100"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "vanilla, AdditiveEQPBinomialTree, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "barrier, AdditiveEQPBinomialTree, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "Derman-Kani, AdditiveEQPBinomialTree, no drift, 90"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "vanilla, AdditiveEQPBinomialTree, no drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "barrier, AdditiveEQPBinomialTree, no drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "Derman-Kani, AdditiveEQPBinomialTree, no drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "vanilla, AdditiveEQPBinomialTree, drift, 90"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "barrier, AdditiveEQPBinomialTree, drift, 90"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "Derman-Kani, AdditiveEQPBinomialTree, drift, 90"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "vanilla, AdditiveEQPBinomialTree, drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "barrier, AdditiveEQPBinomialTree, drift, 100"
+  },
+  {
+   "expected": [
+    0.0,
+    null,
+    null,
+    0.0
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "AdditiveEQPBinomialTree"
+   },
+   "name": "Derman-Kani, AdditiveEQPBinomialTree, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "vanilla, Trigeorgis, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "barrier, Trigeorgis, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "Derman-Kani, Trigeorgis, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "vanilla, Trigeorgis, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "barrier, Trigeorgis, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "Derman-Kani, Trigeorgis, no drift, 100"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    0.9909502882877491,
+    -1.2008852835048213e-14,
+    -2.471493510791092
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "vanilla, Trigeorgis, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    0.9909502882877491,
+    -1.2008852835048213e-14,
+    -2.48049971002337
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "barrier, Trigeorgis, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    0.9909502882877491,
+    -1.2008852835048213e-14,
+    -2.48049971002337
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "Derman-Kani, Trigeorgis, drift, 90"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    0.99095028828775,
+    -1.791150931329225e-14,
+    -2.8558092864450466
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "vanilla, Trigeorgis, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    0.99095028828775,
+    -1.791150931329225e-14,
+    -2.866216391672261
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "barrier, Trigeorgis, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    0.99095028828775,
+    -1.791150931329225e-14,
+    -2.866216391672261
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Trigeorgis"
+   },
+   "name": "Derman-Kani, Trigeorgis, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "vanilla, Tian, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "barrier, Tian, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "Derman-Kani, Tian, no drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "vanilla, Tian, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "barrier, Tian, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "Derman-Kani, Tian, no drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "vanilla, Tian, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "barrier, Tian, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Tian"
+   },
+   "name": "Derman-Kani, Tian, drift, 90"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "vanilla, Tian, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "barrier, Tian, drift, 100"
+  },
+  {
+   "expected": "negative probability",
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Tian"
+   },
+   "name": "Derman-Kani, Tian, drift, 100"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "vanilla, LeisenReimer, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    -55.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "barrier, LeisenReimer, no drift, 90"
+  },
+  {
+   "expected": [
+    10.0,
+    null,
+    null,
+    -55.0
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "Derman-Kani, LeisenReimer, no drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "vanilla, LeisenReimer, no drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "barrier, LeisenReimer, no drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "Derman-Kani, LeisenReimer, no drift, 100"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "vanilla, LeisenReimer, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    -68.93663618145378
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "barrier, LeisenReimer, drift, 90"
+  },
+  {
+   "expected": [
+    12.533933851173414,
+    null,
+    null,
+    -68.93663618145378
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "Derman-Kani, LeisenReimer, drift, 90"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "vanilla, LeisenReimer, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    -16.093217028076023
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "barrier, LeisenReimer, drift, 100"
+  },
+  {
+   "expected": [
+    2.9260394596501857,
+    null,
+    null,
+    -16.093217028076023
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "LeisenReimer"
+   },
+   "name": "Derman-Kani, LeisenReimer, drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "vanilla, Joshi4, no drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "barrier, Joshi4, no drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "Derman-Kani, Joshi4, no drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "vanilla, Joshi4, no drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "barrier, Joshi4, no drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.03,
+    "r": 0.03,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "Derman-Kani, Joshi4, no drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "vanilla, Joshi4, drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "barrier, Joshi4, drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 90.0,
+    "tree": "Joshi4"
+   },
+   "name": "Derman-Kani, Joshi4, drift, 90"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "vanilla, Joshi4, drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "barrier, Joshi4, drift, 100"
+  },
+  {
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "inputs": {
+    "q": 0.01,
+    "r": 0.04,
+    "strike": 100.0,
+    "tree": "Joshi4"
+   },
+   "name": "Derman-Kani, Joshi4, drift, 100"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/binomial_no_volatility"
+}

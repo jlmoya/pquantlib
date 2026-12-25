@@ -56,6 +56,7 @@ from pquantlib.experimental.lattices.extended_binomial_tree import (
     ExtendedTrigeorgis,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.methods.lattices.binomial_tree import (
     AdditiveEQPBinomialTree,
     BinomialTree,
@@ -257,9 +258,9 @@ class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults
         s2u = lattice.underlying(2, 2)
         s2m = lattice.underlying(2, 1)
         s2d = lattice.underlying(2, 0)
-        delta2u = (p2u - p2m) / (s2u - s2m)
-        delta2d = (p2m - p2d) / (s2m - s2d)
-        gamma = (delta2u - delta2d) / ((s2u - s2d) / 2)
+        delta2u = ieee.divide(p2u - p2m, s2u - s2m)
+        delta2d = ieee.divide(p2m - p2d, s2m - s2d)
+        gamma = ieee.divide(delta2u - delta2d, (s2u - s2d) / 2)
 
         option.rollback(grid[1])
         va = option.values
@@ -267,7 +268,7 @@ class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults
         p1u, p1d = float(va[1]), float(va[0])
         s1u = lattice.underlying(1, 1)
         s1d = lattice.underlying(1, 0)
-        delta = (p1u - p1d) / (s1u - s1d)
+        delta = ieee.divide(p1u - p1d, s1u - s1d)
 
         option.rollback(0.0)
         p0 = option.present_value()
