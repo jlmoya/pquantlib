@@ -35,31 +35,22 @@ References inside the C++ source:
 [2] ISDA CDS Standard Model Proposed Numerical Fix, Markit, 2012.
 [3] Markit Interest Rate Curve XML Specifications.
 
-# C++ parity divergence: the C++ engine asserts the discount + default
-   curves use ``Actual365Fixed`` and that the reference date matches
-   ``Settings::evaluationDate``. The Python port enforces the day-
-   counter check; the eval-date check is relaxed because PQuantLib's
-   ObservableSettings.evaluation_date_or_today() returns the curve
-   reference date when no explicit eval-date is set.
-
-# C++ parity divergence: ISDA collects node dates from both curves via
-   ``dynamic_pointer_cast`` to specific concrete types
-   (InterpolatedDiscountCurve<LogLinear>,
-   InterpolatedForwardCurve<BackwardFlat>, etc.). The Python port
-   uses a structural check (``hasattr(curve, "dates")``) so any
-   PiecewiseYieldCurve or InterpolatedXxxCurve qualifies; this keeps
-   the engine compatible with both L8-B's FlatHazardRate and L9-B's
-   newly-wired PiecewiseDefaultCurve without per-cast plumbing.
+The formulas assume flat forwards and flat hazard rates between nodes, so
+the engine takes only the curves that have them: flat curves, log-linear
+discount or survival curves, backward- or forward-flat forward curves and
+backward-flat hazard curves, bootstrapped or not. Both curves must use
+Actual/365 (Fixed) and start on the evaluation date.
 """
 
 from __future__ import annotations
 
 import math
 from enum import IntEnum
-from typing import cast
+from typing import Any, cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
+from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.instruments.claim import FaceValueClaim
 from pquantlib.instruments.credit_default_swap import (
@@ -67,11 +58,27 @@ from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwapResults,
     ProtectionSide,
 )
+from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
+from pquantlib.math.interpolations.forward_flat import ForwardFlatInterpolation
+from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
 )
+from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
+from pquantlib.termstructures.credit.interpolated_hazard_rate_curve import (
+    InterpolatedHazardRateCurve,
+)
+from pquantlib.termstructures.credit.interpolated_survival_probability_curve import (
+    InterpolatedSurvivalProbabilityCurve,
+)
+from pquantlib.termstructures.credit.piecewise_default_curve import PiecewiseDefaultCurve
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.termstructures.yield_.interpolated_discount_curve import InterpolatedDiscountCurve
+from pquantlib.termstructures.yield_.interpolated_forward_curve import InterpolatedForwardCurve
+from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.date import Date
 
@@ -108,15 +115,36 @@ class ForwardsInCouponPeriod(IntEnum):
     Piecewise = 1  # omit the second term (theoretically correct)
 
 
-def _has_dates_method(curve: object) -> bool:
-    """Structural check — accepts PiecewiseYield/Default + InterpolatedXxx."""
-    return hasattr(curve, "dates") and callable(curve.dates)  # type: ignore[arg-type]
+#: The curves C++ accepts besides the flat ones, as (curve, interpolation) pairs
+#: standing for its ``InterpolatedXxxCurve<Interpolator>`` casts.
+_FLAT_FORWARD_CURVES: tuple[tuple[type, type[Interpolation]], ...] = (
+    (InterpolatedDiscountCurve, LogLinearInterpolation),
+    (InterpolatedForwardCurve, BackwardFlatInterpolation),
+    (InterpolatedForwardCurve, ForwardFlatInterpolation),
+)
+_FLAT_HAZARD_CURVES: tuple[tuple[type, type[Interpolation]], ...] = (
+    (InterpolatedSurvivalProbabilityCurve, LogLinearInterpolation),
+    (InterpolatedHazardRateCurve, BackwardFlatInterpolation),
+)
 
 
-def _collect_dates(curve: object) -> list[Date]:
-    if _has_dates_method(curve):
-        return list(curve.dates())  # type: ignore[attr-defined]
-    return []  # FlatForward / FlatHazardRate
+def _node_dates(
+    curve: object, accepted: tuple[tuple[type, type[Interpolation]], ...]
+) -> list[Date] | None:
+    """Node dates of an accepted curve, ``None`` for any other one.
+
+    A C++ piecewise curve derives from the interpolated curve it bootstraps;
+    here it holds that curve, so look inside.
+    """
+    node_curve: Any = curve
+    if isinstance(curve, PiecewiseYieldCurve | PiecewiseDefaultCurve):
+        node_curve = cast("Any", curve)._underlying
+    for curve_type, interpolation_type in accepted:
+        if isinstance(node_curve, curve_type) and isinstance(
+            node_curve._interpolation, interpolation_type
+        ):
+            return list(node_curve.dates())
+    return None
 
 
 def _sorted_union(a: list[Date], b: list[Date]) -> list[Date]:
@@ -227,6 +255,17 @@ class IsdaCdsEngine(
             f"probability term structure day counter ({self._probability.day_counter()}) "
             "should be Act/365(Fixed)",
         )
+        eval_date = ObservableSettings().evaluation_date_or_today()
+        qassert.require(
+            self._discount_curve.reference_date() == eval_date,
+            f"yield term structure reference date ({self._discount_curve.reference_date()} "
+            f"should be evaluation date ({eval_date})",
+        )
+        qassert.require(
+            self._probability.reference_date() == eval_date,
+            f"probability term structure reference date ({self._probability.reference_date()} "
+            f"should be evaluation date ({eval_date})",
+        )
         qassert.require(args.settles_accrual,
                         "ISDA engine not compatible with non accrual paying CDS")
         qassert.require(args.pays_at_default_time,
@@ -236,10 +275,6 @@ class IsdaCdsEngine(
             "ISDA engine not compatible with non face value claim",
         )
 
-        eval_date = ObservableSettings().evaluation_date_or_today()
-        # Fall back to the curve reference date if no global eval date.
-        if eval_date is None:
-            eval_date = self._discount_curve.reference_date()
         include_ref = self._include_settlement_date_flows
 
         maturity = args.maturity
@@ -248,12 +283,19 @@ class IsdaCdsEngine(
 
         # Force the curves to be bootstrapped before reading their dates.
         self._discount_curve.discount(0.0)
-        self._probability.survival_probability(0.0)
+        self._probability.default_probability(0.0)
 
-        # Collect dates from both curves and merge (sorted union).
-        # # C++ parity divergence: structural check replaces dynamic_pointer_cast.
-        y_dates = _collect_dates(self._discount_curve)
-        c_dates = _collect_dates(self._probability)
+        # Collect the nodes of both curves and merge them.
+        y_dates: list[Date] | None = []
+        if not isinstance(self._discount_curve, FlatForward):
+            y_dates = _node_dates(self._discount_curve, _FLAT_FORWARD_CURVES)
+        c_dates: list[Date] | None = []
+        if not isinstance(self._probability, FlatHazardRate):
+            c_dates = _node_dates(self._probability, _FLAT_HAZARD_CURVES)
+        if y_dates is None:
+            qassert.fail("Yield curve must be flat forward interpolated")
+        if c_dates is None:
+            qassert.fail("Credit curve must be flat forward interpolated")
         nodes = _sorted_union(y_dates, c_dates)
         if not nodes:
             nodes = [maturity]
@@ -301,13 +343,17 @@ class IsdaCdsEngine(
         results.default_leg_npv = protection_npv
 
         # ---- Premium leg + default accrual ----------------------------------
+        coupon_day_counters = (dc_a365f, Actual360(), Actual360(include_last_day=True))
         premium_npv = 0.0
         default_accrual_npv = 0.0
         for cf in args.leg:
             coupon = cast("FixedRateCoupon", cf)
 
-            # Day-counter check (C++ supports Act/365F, Act/360, Act/360 inc).
-            # Relaxed in PQuantLib: trust the caller.
+            qassert.require(
+                coupon.day_counter() in coupon_day_counters,
+                "ISDA engine requires a coupon day counter Act/365Fixed "
+                f"or Act/360 ({coupon.day_counter()})",
+            )
 
             # Premium coupons.
             if not cf.has_occurred(effective_protection_start, include_ref):
