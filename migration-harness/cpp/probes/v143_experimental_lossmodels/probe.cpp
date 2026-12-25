@@ -334,6 +334,16 @@ int main() {
         basket->setLossModel(ext::make_shared<RecursiveGaussLossModel>(gaussian(w5, mixed.recoveries), 0));
         emit("recursive_0buckets_etl", basket->expectedTrancheLoss(TODAY + Period(5, Years)));
     }
+    // The latent model on the evaluation date, when nobody can have defaulted.
+    {
+        auto lm = gaussian(w5, mixed.recoveries);
+        lm->resetBasket(makeBasket(mixed));
+        emit("latent_today_default_correlation",
+             Row{lm->defaultCorrelation(TODAY, 0, 0), lm->defaultCorrelation(TODAY, 0, 1)});
+        emit("latent_today_prob_of_default", lm->probOfDefault(0, TODAY));
+        emit("latent_today_prob_at_least_n",
+             Row{lm->probAtLeastNEvents(0, TODAY), lm->probAtLeastNEvents(1, TODAY)});
+    }
     // A model of another size than the basket.
     {
         auto lm = gaussian(w3, Row(3, 0.4));

@@ -216,6 +216,9 @@ _ELSEWHERE = [
     "trapezoid_recursive_error",
     "recursive_0buckets_etl",
     "wrong_size_error",
+    "latent_today_default_correlation",
+    "latent_today_prob_of_default",
+    "latent_today_prob_at_least_n",
     "binomial_student_0y_error",
     "recursive_student_0y_error",
 ]
@@ -295,6 +298,24 @@ def test_student_copula_cannot_invert_a_zero_probability(kind: str) -> None:
     assert _REF[f"{kind}_student_0y_error"].startswith("invalid range: xMin_")
     with pytest.raises(LibraryException, match="invalid range"):
         _priced(f"{kind}_student")[0].expected_tranche_loss(_TODAY)
+
+
+# -----------------------------------------------------------------------------
+# The latent model itself on the evaluation date
+# -----------------------------------------------------------------------------
+
+
+def test_latent_model_before_any_default() -> None:
+    """The default correlation of two impossible defaults is 0/0, not an error."""
+    ObservableSettings().evaluation_date = _TODAY
+    model = _gaussian(_MIXED)
+    model.reset_basket(_basket(_MIXED))
+    assert _REF["latent_today_default_correlation"] == ["nan", "nan"]
+    assert math.isnan(model.default_correlation(_TODAY, 0, 0))
+    assert math.isnan(model.default_correlation(_TODAY, 0, 1))
+    tolerance.tight(model.prob_of_default(0, _TODAY), _REF["latent_today_prob_of_default"])
+    for n, expected in enumerate(_REF["latent_today_prob_at_least_n"]):
+        tolerance.tight(model.prob_at_least_n_events(n, _TODAY), expected)
 
 
 # -----------------------------------------------------------------------------

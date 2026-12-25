@@ -638,5 +638,8 @@
   "recursive_fresh_10y_percentiles": [0.3045146885206958, "undefined", 32.920606371437309, 68.743575243859908, 149.54060167129734, 155, 155, 155, 1.0000000003070473],
   "recursive_fresh_10y_shortfalls": ["undefined", "undefined", 86.033654611082767, 124.14256182029825, 154.01126225133265, 155.00000095184654, 155.00000475923278, "undefined", "undefined"],
   "recursive_0buckets_etl": "nan",
+  "latent_today_default_correlation": ["nan", "nan"],
+  "latent_today_prob_of_default": 0,
+  "latent_today_prob_at_least_n": [0.99999999999922062, 0],
   "wrong_size_error": "Incompatible new basket and model sizes."
 }

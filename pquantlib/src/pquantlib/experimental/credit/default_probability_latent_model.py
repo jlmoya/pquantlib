@@ -32,6 +32,7 @@ from pquantlib.experimental.math.latent_model import (
 from pquantlib.experimental.math.latent_model import (
     LatentModelIntegrationType as CanonicalIntegrationType,
 )
+from pquantlib.pricingengines._ieee_arithmetic import div
 
 if TYPE_CHECKING:
     from pquantlib.experimental.credit.basket import Basket
@@ -294,7 +295,7 @@ class DefaultLatentModel(LatentModel):
             )
         else:
             e1i1j = p_i
-        return (e1i1j - pipj) / math.sqrt(pipj * (1.0 - p_i) * (1.0 - p_j))
+        return div(e1i1j - pipj, math.sqrt(pipj * (1.0 - p_i) * (1.0 - p_j)))
 
     def prob_at_least_n_events(self, n: int, date: Date) -> float:
         """Unconditional probability of ``n`` or more defaults by ``date``.
