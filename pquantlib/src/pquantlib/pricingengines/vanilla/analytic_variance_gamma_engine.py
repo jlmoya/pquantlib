@@ -1,7 +1,7 @@
 """VarianceGammaEngine — analytic European pricing under a VG process.
 
 # C++ parity: ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}
-# (v1.42.1).
+# (v1.43).
 
 Prices a European vanilla option by conditioning on the Gamma subordinator
 ``T`` and integrating the conditional Black-Scholes price against the Gamma
@@ -15,26 +15,16 @@ where ``omega = log(1 - theta*nu - sigma^2*nu/2) / nu`` is the
 martingale-correction drift; the conditional BS price is then weighted by
 the Gamma(t/nu, nu) density and integrated over ``x in (0, inf)``.
 
-Divergence from C++ (delegation):
-
-* C++ splits the integral at 0.1 and uses ``GaussKronrodNonAdaptive``
-  on [0, 0.1] plus ``GaussLobattoIntegral`` on [0.1, infinity], with an
-  adaptive search for the effective upper limit (grow ``infinity`` by
-  1.5x until the integrand tail falls below ``absErr * 1e-4``). The
-  pquantlib port delegates the quadrature to
-  ``scipy.integrate.quad`` over the same split with the same adaptive
-  upper-limit search — the documented LOOSE tolerance (special-function
-  quadrature) covers the residual difference between the Gauss-Kronrod /
-  Gauss-Lobatto rules and scipy's QUADPACK. The integrand is otherwise
-  a letter-for-letter port of the C++ ``Integrand``.
+The integral is split at 0.1, because the density is infinite at zero when
+``t < nu``. C++ integrates the first part with a rule that is not adaptive, so
+its price is far off there (27.8 instead of 29.8 in one case of the test). This
+port gives the same price.
 """
 
 from __future__ import annotations
 
 import math
-from typing import cast, final
-
-from scipy.integrate import quad  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
+from typing import final
 
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
@@ -43,6 +33,8 @@ from pquantlib.experimental.variancegamma.variance_gamma_process import (
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math.distributions.gamma_function import GammaFunction
+from pquantlib.math.integrals.kronrod import GaussKronrodNonAdaptive
+from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import StrikedTypePayoff
 from pquantlib.pricingengines.black_scholes_calculator import BlackScholesCalculator
@@ -199,17 +191,10 @@ class VarianceGammaEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
             infinity *= 1.5
             val = f(infinity)
 
-        # Split the integral at 0.1 (C++ uses Kronrod on [0,0.1] +
-        # Lobatto on [0.1, infinity]; we delegate both to scipy.quad).
+        # the integration is split due to occasional singularities at 0
         split = 0.1
-        pv_a, _ = cast(
-            "tuple[float, float]",
-            quad(f, 0.0, split, epsabs=self._abs_err, epsrel=self._abs_err, limit=1000),
-        )
-        pv_b, _ = cast(
-            "tuple[float, float]",
-            quad(f, split, infinity, epsabs=self._abs_err, epsrel=self._abs_err, limit=2000),
-        )
+        pv_a = GaussKronrodNonAdaptive(self._abs_err, 1000, 0.0)(f, 0.0, split)
+        pv_b = GaussLobattoIntegral(2000, self._abs_err)(f, split, infinity)
         results.value = pv_a + pv_b
 
 

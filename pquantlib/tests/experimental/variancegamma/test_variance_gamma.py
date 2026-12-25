@@ -30,7 +30,7 @@ from pquantlib.pricingengines.vanilla.analytic_variance_gamma_engine import (
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -132,32 +132,20 @@ def _price(strike: float, option_type: OptionType) -> float:
 
 
 def test_vg_analytic_call_5550(reference_data: dict[str, Any]) -> None:
-    """ATM-ish call NPV vs C++ analytic engine.
-
-    LOOSE: special-function quadrature (scipy.quad vs Gauss-Kronrod/Lobatto).
-    """
-    loose(_price(5550.0, OptionType.Call), float(reference_data["vg_analytic_call_5550"]))
+    """ATM-ish call NPV vs C++ analytic engine."""
+    tight(_price(5550.0, OptionType.Call), float(reference_data["vg_analytic_call_5550"]))
 
 
 def test_vg_analytic_call_6000(reference_data: dict[str, Any]) -> None:
-    """ATM call NPV vs C++ analytic engine.
-
-    LOOSE: special-function quadrature.
-    """
-    loose(_price(6000.0, OptionType.Call), float(reference_data["vg_analytic_call_6000"]))
+    """ATM call NPV vs C++ analytic engine."""
+    tight(_price(6000.0, OptionType.Call), float(reference_data["vg_analytic_call_6000"]))
 
 
 def test_vg_analytic_call_6500(reference_data: dict[str, Any]) -> None:
-    """OTM call NPV vs C++ analytic engine.
-
-    LOOSE: special-function quadrature.
-    """
-    loose(_price(6500.0, OptionType.Call), float(reference_data["vg_analytic_call_6500"]))
+    """OTM call NPV vs C++ analytic engine."""
+    tight(_price(6500.0, OptionType.Call), float(reference_data["vg_analytic_call_6500"]))
 
 
 def test_vg_analytic_put_5550(reference_data: dict[str, Any]) -> None:
-    """ITM put NPV vs C++ analytic engine.
-
-    LOOSE: special-function quadrature.
-    """
-    loose(_price(5550.0, OptionType.Put), float(reference_data["vg_analytic_put_5550"]))
+    """ITM put NPV vs C++ analytic engine."""
+    tight(_price(5550.0, OptionType.Put), float(reference_data["vg_analytic_put_5550"]))

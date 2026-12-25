@@ -1,6 +1,6 @@
 """FFTEngine — Carr-Madan FFT pricing engine base for European vanillas.
 
-# C++ parity: ql/experimental/variancegamma/fftengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/variancegamma/fftengine.{hpp,cpp} (v1.43).
 
 The FFT engine values *all* options with the same expiry in a single FFT
 pass, so individual pricing is inefficient — collect the options in a list
@@ -17,8 +17,7 @@ Algorithm (per expiry date, mirrors the C++ ``precalculate``):
 2. Build the integrand grid ``fti[i]`` from the discounted characteristic
    function (the abstract :meth:`complex_fourier_transform`), damped by the
    Carr-Madan ``alpha = 1.25`` factor and Simpson-rule weights.
-3. Run a forward FFT (``numpy.fft.fft`` — same negative-exponent convention
-   as QuantLib's ``FastFourierTransform::transform``).
+3. Run a forward FFT.
 4. Recover call prices on the log-strike grid and linearly interpolate to
    each requested strike; put prices follow by put-call parity.
 
@@ -28,14 +27,13 @@ Python divergences:
   cache becomes ``dict[int, dict[StrikedTypePayoff, float]]`` keyed by the
   expiry's serial number (value-based, matching ``std::map<Date>``) and the
   payoff object identity (matching ``shared_ptr`` pointer keys).
-* QuantLib's ``FastFourierTransform`` is replaced by ``numpy.fft.fft`` —
-  both compute the unnormalised ``sum_j in[j] exp(-2 pi i j k / n)``.
 * ``clone()`` returns a fresh engine of the same concrete type (used by
   :meth:`calculate` to price a single uncached option).
 """
 
 from __future__ import annotations
 
+import cmath
 import math
 from abc import abstractmethod
 
@@ -45,6 +43,7 @@ from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math.fast_fourier_transform import FastFourierTransform
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
@@ -213,7 +212,7 @@ class FFTEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
 
             self.precalculate_expiry(expiry_date)
 
-            fti = np.zeros(n, dtype=np.complex128)
+            fti: list[complex] = []
             for i in range(n):
                 v_j = eta * i
                 # Simpson weights.
@@ -226,23 +225,21 @@ class FFTEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
                 psi = psi / (
                     alpha * alpha + alpha - v_j * v_j + i1 * (2.0 * alpha + 1.0) * v_j
                 )
-                fti[i] = np.exp(i1 * b * v_j) * sw * psi
+                fti.append(cmath.exp(i1 * b * v_j) * sw * psi)
 
-            # Forward FFT — numpy.fft.fft matches QuantLib's
-            # FastFourierTransform::transform (negative-exponent DFT).
-            results_fft = np.fft.fft(fti)
+            results_fft = FastFourierTransform(log2_n).transform(fti)
 
             prices = np.zeros(n, dtype=np.float64)
             strikes = np.zeros(n, dtype=np.float64)
             for i in range(n):
                 k_u = -b + self._lambda * i
-                prices[i] = (math.exp(-alpha * k_u) / math.pi) * float(results_fft[i].real)
+                prices[i] = (math.exp(-alpha * k_u) / math.pi) * results_fft[i].real
                 strikes[i] = math.exp(k_u)
 
             interp = LinearInterpolation(strikes, prices)
             inner = self._result_map.setdefault(expiry_date.serial_number(), {})
             for po in payoffs:
-                call_price = interp(po.strike(), allow_extrapolation=True)
+                call_price = interp(po.strike())
                 if po.option_type() == OptionType.Call:
                     inner[po] = call_price
                 elif po.option_type() == OptionType.Put:
