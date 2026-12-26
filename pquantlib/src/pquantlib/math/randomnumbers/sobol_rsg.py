@@ -46,6 +46,7 @@ from enum import IntEnum
 from typing import Final
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -56,6 +57,8 @@ from pquantlib.math.randomnumbers.sobol_tables import (
     direction_integer_initializers,
     primitive_polynomials,
 )
+
+type _Words = npt.NDArray[np.uint32]
 
 #: Number of primitive polynomials modulo two compiled into the library, and
 #: therefore the largest supported dimensionality.
@@ -137,7 +140,6 @@ class SobolRsg:
     __slots__ = (
         "_dim",
         "_direction_integers",
-        "_direction_words",
         "_first_draw",
         "_integer_sequence",
         "_sequence",
@@ -163,7 +165,7 @@ class SobolRsg:
         self._use_gray_code: bool = use_gray_code
         self._sequence_counter: int = 0
         self._first_draw: bool = True
-        self._integer_sequence: list[int] = [0] * dimensionality
+        self._integer_sequence: _Words = np.zeros(dimensionality, dtype=np.uint32)
         self._sequence: Array = np.zeros(dimensionality, dtype=np.float64)
 
         degree, ppmt = self._polynomials(dimensionality, direction_integers)
@@ -172,21 +174,18 @@ class SobolRsg:
         # as C++ stores directionIntegers_[32][dimensionality_].
         # C++ parity: sobolrsg.cpp:78552-78554 — the degenerate first dimension
         # has no free direction integers.
-        di: list[list[int]] = [[0] * dimensionality for _ in range(32)]
-        for j in range(32):
-            di[j][0] = 1 << (32 - j - 1)
+        di = np.zeros((32, dimensionality), dtype=np.uint32)
+        di[:, 0] = [1 << (32 - j - 1) for j in range(32)]
 
         max_tabulated = self._fill_tabulated(di, degree, direction_integers)
         self._fill_random(di, degree, max_tabulated, seed)
         self._fill_recurrence(di, degree, ppmt)
-        self._direction_integers: list[list[int]] = di
-        self._direction_words = np.array(di, dtype=np.uint32)
+        self._direction_integers: _Words = di
 
         # C++ parity: sobolrsg.cpp:78766-78771 — with the Gray code the first
         # draw is precomputed in the constructor.
         if use_gray_code:
-            for k in range(dimensionality):
-                self._integer_sequence[k] = di[0][k]
+            self._integer_sequence[:] = di[0]
 
     # -- construction helpers ---------------------------------------------
 
@@ -236,7 +235,7 @@ class SobolRsg:
 
     def _fill_tabulated(
         self,
-        di: list[list[int]],
+        di: _Words,
         degree: list[int],
         direction_integers: DirectionIntegers,
     ) -> int:
@@ -251,7 +250,7 @@ class SobolRsg:
             max_tabulated = dim
             for k in range(1, max_tabulated):
                 for ell in range(1, degree[k] + 1):
-                    di[ell - 1][k] = (1 << (32 - ell)) & _MASK32
+                    di[ell - 1, k] = 1 << (32 - ell)
             return max_tabulated
 
         rows = direction_integer_initializers(_FAMILY_FILE[direction_integers])
@@ -262,11 +261,11 @@ class SobolRsg:
         for k in range(1, min(dim, max_tabulated)):
             row = rows[k - 1]
             for j, value in enumerate(row):
-                di[j][k] = (value << (32 - j - 1)) & _MASK32
+                di[j, k] = (value << (32 - j - 1)) & _MASK32
         return max_tabulated
 
     def _fill_random(
-        self, di: list[list[int]], degree: list[int], max_tabulated: int, seed: int
+        self, di: _Words, degree: list[int], max_tabulated: int, seed: int
     ) -> None:
         """Random free direction integers past the tabulated range.
 
@@ -278,34 +277,34 @@ class SobolRsg:
         for k in range(max_tabulated, self._dim):
             for ell in range(1, degree[k] + 1):
                 while True:
-                    u = rng.next().value
-                    value = int(u * (1 << ell))
+                    value = int(rng.next_real() * (1 << ell))
                     if value & 1:
                         break
                 # Only the l leftmost bits can be non-zero and the l-th is set.
-                di[ell - 1][k] = (value << (32 - ell)) & _MASK32
+                di[ell - 1, k] = value << (32 - ell)
 
-    def _fill_recurrence(
-        self, di: list[list[int]], degree: list[int], ppmt: list[int]
-    ) -> None:
+    def _fill_recurrence(self, di: _Words, degree: list[int], ppmt: list[int]) -> None:
         """Extend each dimension to 32 direction integers by recurrence.
 
         # C++ parity: sobolrsg.cpp:78731-78753 — eq. 8.19 of "Monte Carlo
-        # Methods in Finance" (Jaeckel).
+        # Methods in Finance" (Jaeckel). All dimensions of one degree are
+        # calculated at once.
         """
-        for k in range(1, self._dim):
-            gk = degree[k]
-            pk = ppmt[k]
+        degrees = np.array(degree)
+        polynomials = np.array(ppmt)
+        for gk in range(1, max(degree) + 1):
+            dimensions = np.flatnonzero(degrees == gk)
+            words = di[:, dimensions]
+            # a[k][j] = ppmt[k] >> (gk - j - 1); the highest coefficient is
+            # unused and the lowest is always set, which is why neither is
+            # part of the encoding.
+            used = [(polynomials[dimensions] >> (gk - j - 1) & 1).astype(np.uint32) for j in range(1, gk)]
             for ell in range(gk, 32):
-                n = di[ell - gk][k] >> gk
-                # a[k][j] = ppmt[k] >> (gk - j - 1); the highest coefficient is
-                # unused and the lowest is always set, which is why neither is
-                # part of the encoding.
-                for j in range(1, gk):
-                    if (pk >> (gk - j - 1)) & 1:
-                        n ^= di[ell - j][k]
-                n ^= di[ell - gk][k]
-                di[ell][k] = n & _MASK32
+                n = words[ell - gk] >> gk
+                for j, coefficient in enumerate(used, 1):
+                    n ^= words[ell - j] * coefficient
+                words[ell] = n ^ words[ell - gk]
+            di[:, dimensions] = words
 
     # -- C++ public API ----------------------------------------------------
 
@@ -314,30 +313,21 @@ class SobolRsg:
 
         # C++ parity: ``SobolRsg::skipTo`` (sobolrsg.cpp:78775-78805).
         """
+        return self.skip_to_words(n).tolist()
+
+    def skip_to_words(self, n: int) -> npt.NDArray[np.uint32]:
+        """:meth:`skip_to` with the integers as an array."""
         big_n = (n + 1) & _MASK32
-        di = self._direction_integers
-        seq = self._integer_sequence
         if self._use_gray_code:
             # C++ uses log(N)/M_LN2 + 1 to bound the number of set bits.
             ops = int(ieee.log(float(big_n)) / _M_LN2) + 1
-            gray = big_n ^ (big_n >> 1)
-            for k in range(self._dim):
-                acc = 0
-                for index in range(ops):
-                    if (gray >> index) & 1:
-                        acc ^= di[index][k]
-                seq[k] = acc
+            bits = (big_n ^ (big_n >> 1)) & ((1 << ops) - 1)
         else:
-            for k in range(self._dim):
-                seq[k] = 0
-            mask = 1
-            for index in range(32):
-                if big_n & mask:
-                    for k in range(self._dim):
-                        seq[k] ^= di[index][k]
-                mask <<= 1
+            bits = big_n
+        rows = [index for index in range(32) if bits >> index & 1]
+        self._integer_sequence = np.bitwise_xor.reduce(self._direction_integers[rows], axis=0)
         self._sequence_counter = n
-        return list(seq)
+        return self._integer_sequence
 
     def next_int32_sequence(self) -> list[int]:
         """Next draw as raw 32-bit Sobol integers.
@@ -351,35 +341,32 @@ class SobolRsg:
         return the same vector. ``Burley2020SobolRsg`` addresses the sequence
         by an explicit index and is unaffected.
         """
+        self._advance()
+        return self._integer_sequence.tolist()
+
+    def _advance(self) -> None:
         if not self._use_gray_code:
-            self.skip_to(self._sequence_counter)
+            self.skip_to_words(self._sequence_counter)
             if self._first_draw:
                 self._first_draw = False
             else:
                 self._sequence_counter = (self._sequence_counter + 1) & _MASK32
                 qassert.require(self._sequence_counter != 0, "period exceeded")
-            return list(self._integer_sequence)
+            return
 
         if self._first_draw:
             # Precomputed in the constructor.
             self._first_draw = False
-            return list(self._integer_sequence)
+            return
 
-        self._sequence_counter = (self._sequence_counter + 1) & _MASK32
-        qassert.require(self._sequence_counter != 0, "period exceeded")
+        n = (self._sequence_counter + 1) & _MASK32
+        self._sequence_counter = n
+        qassert.require(n != 0, "period exceeded")
 
         # Antonov-Saleev: use the Gray code G(n) rather than n itself, so a
-        # single direction integer per dimension has to be XORed in.
-        n = self._sequence_counter
-        j = 0
-        while n & 1:
-            n >>= 1
-            j += 1
-        di = self._direction_integers
-        seq = self._integer_sequence
-        for k in range(self._dim):
-            seq[k] ^= di[j][k]
-        return list(seq)
+        # single direction integer per dimension has to be XORed in. Its row
+        # is the number of ones at the end of n.
+        self._integer_sequence ^= self._direction_integers[(~n & (n + 1)).bit_length() - 1]
 
     def next_sequence(self) -> Array:
         """Next draw, normalised into ``(0, 1)``.
@@ -387,11 +374,9 @@ class SobolRsg:
         # C++ parity: ``SobolRsg::nextSequence`` (sobolrsg.hpp:135-142). The
         # C++ ``Sample::weight`` is always 1 for Sobol and is not exposed.
         """
-        v = self.next_int32_sequence()
-        seq = self._sequence
-        for k in range(self._dim):
-            seq[k] = v[k] * _SOBOL_NORM
-        return seq.copy()
+        self._advance()
+        self._sequence = self._integer_sequence.astype(np.float64) * _SOBOL_NORM
+        return self._sequence.copy()
 
     def next_sequences(self, count: int) -> Array:
         """What ``count`` calls of ``next_sequence`` return, one draw in each row."""
@@ -405,11 +390,11 @@ class SobolRsg:
         qassert.require(last <= _MASK32, "period exceeded")
         n = np.arange(self._sequence_counter + 1, last + 1, dtype=np.int64)
         # The number of ones at the end of n is the row of the words that change the draw.
-        words = self._direction_words[np.bitwise_count(n & ~(n + 1))]
-        words[0] ^= np.array(self._integer_sequence, dtype=np.uint32)
+        words = self._direction_integers[np.bitwise_count(n & ~(n + 1))]
+        words[0] ^= self._integer_sequence
         np.bitwise_xor.accumulate(words, axis=0, out=words)
         self._sequence_counter = last
-        self._integer_sequence = words[-1].tolist()
+        self._integer_sequence = words[-1].copy()
         draws = words.astype(np.float64) * _SOBOL_NORM
         self._sequence = draws[-1].copy()
         return draws
