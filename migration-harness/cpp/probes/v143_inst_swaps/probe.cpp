@@ -441,7 +441,34 @@ void emitOvernightFutures() {
         OvernightIndexFuture expired(sofr, kFutureValue, kFutureMaturity, Handle<Quote>(),
                                      RateAveraging::Compound);
         std::cout << "    \"is_expired_after\": " << (expired.isExpired() ? "true" : "false")
-                  << "\n";
+                  << ",\n";
+        IndexManager::instance().clearHistories();
+
+        // The maturity is a holiday, or a Saturday, and the evaluation date is
+        // the business day before it, with and without the fixing of that day.
+        const std::vector<std::vector<Date>> periods = {
+            {Date(17, June, 2024), Date(18, June, 2024), Date(19, June, 2024)},
+            {Date(27, March, 2024), Date(28, March, 2024), Date(29, March, 2024)},
+            {Date(13, June, 2024), Date(14, June, 2024), Date(15, June, 2024)},
+            {Date(13, June, 2024), Date(14, June, 2024), Date(16, June, 2024)}};
+        std::cout << "    \"holiday_maturity\": [\n";
+        for (Size i = 0; i < periods.size(); ++i) {
+            const Date value = periods[i][0], today = periods[i][1], maturity = periods[i][2];
+            Settings::instance().evaluationDate() = today;
+            sofr->addFixing(value, 0.03);
+            OvernightIndexFuture simple(sofr, value, maturity, Handle<Quote>(), RateAveraging::Simple);
+            OvernightIndexFuture compound(sofr, value, maturity, Handle<Quote>(), RateAveraging::Compound);
+            std::cout << "      {\"value_date_serial\": " << value.serialNumber()
+                      << ", \"eval_serial\": " << today.serialNumber()
+                      << ", \"maturity_date_serial\": " << maturity.serialNumber()
+                      << ", \"simple_forecast\": " << simple.NPV()
+                      << ", \"compound_forecast\": " << compound.NPV();
+            sofr->addFixing(today, 0.09);
+            std::cout << ", \"simple_fixed\": " << simple.NPV() << ", \"compound_fixed\": " << compound.NPV()
+                      << "}" << (i + 1 < periods.size() ? "," : "") << "\n";
+            IndexManager::instance().clearHistories();
+        }
+        std::cout << "    ]\n";
 
         Settings::instance().evaluationDate() = kEval;
     }

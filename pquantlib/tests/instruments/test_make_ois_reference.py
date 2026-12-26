@@ -22,7 +22,7 @@ from pquantlib.indexes.ibor.euribor import Euribor3M
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.ibor.sonia import Sonia
 from pquantlib.instruments.make_multiple_resets_swap import MakeMultipleResetsSwap
-from pquantlib.instruments.make_ois import MakeOIS
+from pquantlib.instruments.make_ois import MakeOIS, make_ois
 from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -31,6 +31,7 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendar import EmptyCalendar
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -148,12 +149,30 @@ _METHODS: dict[str, _Setter] = {
     "withLookbackDays": lambda m, _: m.with_lookback_days(2),
     "withLockoutDays": lambda m, _: m.with_lookback_days(2).with_lockout_days(2),
     "withObservationShift": lambda m, _: m.with_lookback_days(2).with_observation_shift(),
+    "withFixedRate": lambda m, _: m.with_fixed_rate(0.025),
+    "withForwardStart": lambda m, _: m.with_forward_start(Period(121, TimeUnit.Days)),
+    "withForwardStart, backward": lambda m, _: (
+        m.with_fixed_rate(0.03).with_forward_start(Period(-33, TimeUnit.Days))
+    ),
+    "withSettlementCalendar": lambda m, _: m.with_settlement_days(3).with_settlement_calendar(UnitedKingdom()),
+    "withRoundingPrecision": lambda m, _: m.with_rounding_precision(4),
+    "withRoundingPrecision 0": lambda m, _: m.with_rounding_precision(0),
+    "withRoundingPrecision 16": lambda m, _: m.with_rounding_precision(16),
+    "withRoundingPrecision 17": lambda m, _: m.with_rounding_precision(17),
+    "withRoundingPrecision negative": lambda m, _: m.with_rounding_precision(-1),
+    "withRoundingPrecision taken back": lambda m, _: m.with_rounding_precision(4).with_rounding_precision(None),
     "coupon today": lambda m, _: _coupon_today(m),
     "coupon today, withDiscountingTermStructure": lambda m, s: (
         _coupon_today(m).with_discounting_term_structure(s.discount)
     ),
     "coupon today, withPricingEngine": lambda m, s: _coupon_today(m).with_pricing_engine(s.engine()),
 }
+for _days, _forward in ((days, forward) for days in (0, 1, 2) for forward in (0, 9, -2)):
+    _name = f"withSettlementDays {_days}, forward start {_forward}"
+    _METHODS[_name] = lambda m, _, days=_days: m.with_settlement_days(days)
+    _METHODS[f"{_name}, withSettlementCalendar"] = lambda m, _, days=_days: (
+        m.with_settlement_days(days).with_settlement_calendar(UnitedKingdom())
+    )
 # these differ in the arguments of the constructor only
 _PLAIN = {
     "defaults",
@@ -242,6 +261,32 @@ def test_matches_cpp(case: dict[str, Any]) -> None:
             tolerance.tight(actual[key], value, reason=key)
         else:
             assert actual[key] == value, key
+
+
+def test_the_keywords_are_the_setters() -> None:
+    today = Date.from_ymd(3, Month.May, 2025)
+    ObservableSettings().evaluation_date = today
+    index = Sofr(FlatForward.from_rate(today, 0.035, Actual365Fixed()))
+    tenor = Period(1, TimeUnit.Years)
+    swap = make_ois(
+        tenor, index, settlement_days=1, settlement_calendar=UnitedKingdom(), rounding_precision=4, evaluation_date=today
+    )
+    same = (
+        MakeOIS(tenor, index)
+        .with_settlement_days(1)
+        .with_settlement_calendar(UnitedKingdom())
+        .with_rounding_precision(4)
+        .build()
+    )
+    assert swap.start_date() == same.start_date() == Date.from_ymd(6, Month.May, 2025)
+    assert swap.rounding_precision() == same.rounding_precision() == 4
+    assert swap.fixed_rate() == same.fixed_rate()
+
+
+def test_an_empty_settlement_calendar_is_none() -> None:
+    ObservableSettings().evaluation_date = Date.from_ymd(3, Month.May, 2025)
+    make = MakeOIS(Period(1, TimeUnit.Years), Sofr(), 0.03).with_settlement_calendar(EmptyCalendar())
+    assert make.build().start_date() == MakeOIS(Period(1, TimeUnit.Years), Sofr(), 0.03).build().start_date()
 
 
 def test_every_method_is_used() -> None:

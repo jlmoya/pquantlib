@@ -1,6 +1,6 @@
 """OvernightIndexFuture — future on a compounded/averaged overnight investment.
 
-# C++ parity: ql/instruments/overnightindexfuture.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/overnightindexfuture.{hpp,cpp} (v1.44.1).
 
 Compatible with the SOFR and SONIA futures listed on CME and ICE.  The price
 is ``100 * (1 - (convexity_adjustment + rate))`` where ``rate`` is either the
@@ -43,8 +43,8 @@ from pquantlib.time.time_unit import TimeUnit
 class OvernightIndexFuture(Instrument):
     """Future on a compounded overnight index investment.
 
-    # C++ parity: ``OvernightIndexFuture`` (overnightindexfuture.hpp:38-64,
-    # .cpp:28-140).
+    # C++ parity: ``OvernightIndexFuture`` (overnightindexfuture.hpp:39-62,
+    # .cpp:28-146).
     """
 
     def __init__(
@@ -55,7 +55,7 @@ class OvernightIndexFuture(Instrument):
         convexity_adjustment: Quote | None = None,
         averaging_method: RateAveraging = RateAveraging.Compound,
     ) -> None:
-        # # C++ parity: ctor (overnightindexfuture.cpp:28-41).
+        # # C++ parity: ctor (overnightindexfuture.cpp:28-40).
         super().__init__()
         # # C++ parity: ``QL_REQUIRE(overnightIndex_, "null overnight index")``.
         # The annotation already forbids ``None``, so pyright calls the check
@@ -94,7 +94,7 @@ class OvernightIndexFuture(Instrument):
         """Zero when no quote was supplied.
 
         # C++ parity: ``OvernightIndexFuture::convexityAdjustment``
-        (overnightindexfuture.cpp:132-134).
+        (overnightindexfuture.cpp:139-141).
         """
         return 0.0 if self._convexity_adjustment is None else self._convexity_adjustment.value()
 
@@ -117,7 +117,7 @@ class OvernightIndexFuture(Instrument):
         """Simple (arithmetic) average of the daily fixings over the period.
 
         # C++ parity: ``OvernightIndexFuture::averagedRate``
-        (overnightindexfuture.cpp:43-73).
+        (overnightindexfuture.cpp:42-73).
         """
         today = ObservableSettings().evaluation_date_or_today()
         calendar = self._overnight_index.fixing_calendar()
@@ -159,7 +159,7 @@ class OvernightIndexFuture(Instrument):
         """Daily-compounded rate over the period, telescoped past the last fixing.
 
         # C++ parity: ``OvernightIndexFuture::compoundedRate``
-        (overnightindexfuture.cpp:75-116).
+        (overnightindexfuture.cpp:75-122).
         """
         today = ObservableSettings().evaluation_date_or_today()
         calendar = self._overnight_index.fixing_calendar()
@@ -195,9 +195,11 @@ class OvernightIndexFuture(Instrument):
             if today < self._maturity_date:
                 r = history[today]
                 if r is not None:
+                    # The next business day might be beyond the maturity date.
                     tomorrow = calendar.advance(today, 1, TimeUnit.Days)
-                    prod *= 1 + r * day_counter.year_fraction(today, tomorrow)
-                    forward_discount_start = tomorrow
+                    accrual_end = min(tomorrow, self._maturity_date)
+                    prod *= 1 + r * day_counter.year_fraction(today, accrual_end)
+                    forward_discount_start = accrual_end
         # The telescopic part runs from the end of the last known fixing to
         # the maturity date.
         forward_discount = forward_curve.discount(self._maturity_date) / forward_curve.discount(
@@ -208,7 +210,7 @@ class OvernightIndexFuture(Instrument):
         return (prod - 1) / day_counter.year_fraction(self._value_date, self._maturity_date)
 
     def rate(self) -> float:
-        """# C++ parity: ``OvernightIndexFuture::rate`` (overnightindexfuture.cpp:118-126)."""
+        """# C++ parity: ``OvernightIndexFuture::rate`` (overnightindexfuture.cpp:124-133)."""
         if self._averaging_method == RateAveraging.Simple:
             return self.averaged_rate()
         if self._averaging_method == RateAveraging.Compound:
@@ -219,7 +221,7 @@ class OvernightIndexFuture(Instrument):
 
     def _perform_calculations(self) -> None:
         """# C++ parity: ``OvernightIndexFuture::performCalculations``
-        (overnightindexfuture.cpp:136-139)."""
+        (overnightindexfuture.cpp:143-146)."""
         r = self.convexity_adjustment() + self.rate()
         self._npv = 100.0 * (1.0 - r)
 

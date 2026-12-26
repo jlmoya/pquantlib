@@ -1,4 +1,4 @@
-"""Cross-validate OvernightIndexFuture against C++ QuantLib v1.43.
+"""Cross-validate OvernightIndexFuture against C++ QuantLib v1.44.1.
 
 Probe: ``v143/inst/swaps`` (key ``overnight_index_future``).
 
@@ -176,6 +176,44 @@ def test_npv_inside_the_reference_period(
     quote = SimpleQuote(_CONVEXITY) if with_quote else None
     future = OvernightIndexFuture(index, value_date, maturity_date, quote, averaging)
     tight(future.npv(), ref[key], reason=f"{key} NPV")
+
+
+@pytest.mark.parametrize("i", range(4))
+def test_maturity_on_a_holiday(cpp: dict[str, Any], i: int) -> None:
+    """Valued on the business day before a maturity that is not one, without and with the fixing of the day."""
+    ref = cpp["overnight_index_future"]["holiday_maturity"][i]
+    value_date, maturity_date = _dates(ref)
+    today = Date(ref["eval_serial"])
+    ObservableSettings().evaluation_date = today
+    index = _sofr()
+    index.add_fixing(value_date, 0.03)
+    simple = OvernightIndexFuture(index, value_date, maturity_date, None, RateAveraging.Simple)
+    compound = OvernightIndexFuture(index, value_date, maturity_date, None, RateAveraging.Compound)
+    tight(simple.npv(), ref["simple_forecast"])
+    tight(compound.npv(), ref["compound_forecast"])
+    index.add_fixing(today, 0.09)
+    tight(simple.npv(), ref["simple_fixed"])
+    tight(compound.npv(), ref["compound_fixed"])
+
+
+def test_compounded_rate_with_holiday_maturity() -> None:
+    """# C++ parity: ``testCompoundedRateWithHolidayMaturity`` (test-suite/sofrfutures.cpp, v1.44.1)."""
+    today = Date.from_ymd(18, Month.June, 2024)
+    ObservableSettings().evaluation_date = today
+    sofr = Sofr(FlatForward.from_rate(today, 0.0, Actual360()))
+    previous_fixing, todays_fixing = 0.03, 0.09
+    value_date = Date.from_ymd(17, Month.June, 2024)
+    # Juneteenth
+    maturity_date = Date.from_ymd(19, Month.June, 2024)
+    sofr.add_fixing(value_date, previous_fixing)
+    sofr.add_fixing(today, todays_fixing)
+    future = OvernightIndexFuture(sofr, value_date, maturity_date)
+    dc = sofr.day_counter()
+    compound_factor = (1.0 + previous_fixing * dc.year_fraction(value_date, today)) * (
+        1.0 + todays_fixing * dc.year_fraction(today, maturity_date)
+    )
+    expected_rate = (compound_factor - 1.0) / dc.year_fraction(value_date, maturity_date)
+    assert abs(future.npv() - 100.0 * (1.0 - expected_rate)) < 1.0e-12
 
 
 def test_past_fixings_change_the_price(cpp: dict[str, Any]) -> None:

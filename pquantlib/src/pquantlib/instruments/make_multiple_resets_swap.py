@@ -1,6 +1,6 @@
 """MakeMultipleResetsSwap — fluent builder for multiple-resets swaps.
 
-# C++ parity: ql/instruments/makemultipleresetsswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makemultipleresetsswap.{hpp,cpp} (v1.44.1).
 
 The C++ class is a chained builder ending in an ``operator MultipleResetsSwap()``
 conversion; PQuantLib ports it as a class with chained ``with_*()`` setters and a
@@ -17,13 +17,6 @@ Python divergences from C++:
   touching global state (see :mod:`pquantlib.instruments.make_vanilla_swap`).
 - C++ spells "unset" as ``Date()`` / ``Period()`` / ``Null<Natural>()`` /
   ``Null<Rate>()``; this port uses ``None`` internally.
-
-Note a sharp edge inherited from C++: the end date is business-day-adjusted
-*before* the reset schedule is generated, so a tenor whose unadjusted end lands
-on a non-business day seeds the backward generation one roll away from the start
-and yields an odd number of reset periods — which then trips
-:class:`~pquantlib.instruments.multiple_resets_swap.MultipleResetsSwap`'s
-"not a multiple of resets_per_coupon" requirement.
 """
 
 from __future__ import annotations
@@ -57,7 +50,7 @@ _NULL_DATE: Date = Date()
 class MakeMultipleResetsSwap:
     """Fluent builder for :class:`~pquantlib.instruments.multiple_resets_swap.MultipleResetsSwap`.
 
-    # C++ parity: ``MakeMultipleResetsSwap`` (makemultipleresetsswap.hpp:39-82).
+    # C++ parity: ``MakeMultipleResetsSwap`` (makemultipleresetsswap.hpp:39-81).
     """
 
     def __init__(
@@ -66,7 +59,7 @@ class MakeMultipleResetsSwap:
         ibor_index: IborIndex,
         resets_per_coupon: int,
     ) -> None:
-        # C++ parity: makemultipleresetsswap.cpp:29-33.
+        # C++ parity: makemultipleresetsswap.cpp:28-32.
         self._tenor: Period = tenor
         self._ibor_index: IborIndex = ibor_index
         self._resets_per_coupon: int = resets_per_coupon
@@ -116,7 +109,7 @@ class MakeMultipleResetsSwap:
     def with_termination_date(self, d: Date) -> MakeMultipleResetsSwap:
         """Set the end date; a non-null one clears the tenor.
 
-        # C++ parity: makemultipleresetsswap.cpp:130-135.
+        # C++ parity: makemultipleresetsswap.cpp:138-143.
         """
         if d == _NULL_DATE:
             self._termination_date = None
@@ -173,7 +166,7 @@ class MakeMultipleResetsSwap:
         """Construct the swap.
 
         # C++ parity: ``MakeMultipleResetsSwap::operator
-        ext::shared_ptr<MultipleResetsSwap>()`` (makemultipleresetsswap.cpp:40-101).
+        ext::shared_ptr<MultipleResetsSwap>()`` (makemultipleresetsswap.cpp:39-106).
         """
         cal = self._ibor_index.fixing_calendar()
         bdc = self._ibor_index.business_day_convention()
@@ -205,10 +198,9 @@ class MakeMultipleResetsSwap:
                 else BusinessDayConvention.Following,
             )
 
-        if self._termination_date is not None:
-            end_date = self._termination_date
-        else:
-            end_date = cal.advance_period(start_date, self._tenor, bdc)
+        # The schedules adjust the end date. Generated backwards from one that is
+        # adjusted already, they could start with a stub.
+        end_date = self._termination_date if self._termination_date is not None else start_date + self._tenor
 
         reset_tenor = self._ibor_index.tenor()
         fixed_frequency = self._fixed_frequency

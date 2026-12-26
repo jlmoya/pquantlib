@@ -559,14 +559,9 @@ void blockCds() {
 // MakeMultipleResetsSwap / MultipleResetsSwap
 // ===========================================================================
 
-// 1Y rather than 2Y: MakeMultipleResetsSwap business-day-adjusts the end date
-// BEFORE generating the reset schedule, so a tenor whose unadjusted end lands on
-// a weekend seeds the backward generation one roll away from the start and
-// produces a short stub — i.e. an ODD number of reset periods, which then trips
-// MultipleResetsSwap's "not a multiple of resetsPerCoupon" requirement. 2Y from
-// the 17-Jun-2026 spot does exactly that (17-Jun-2028 is a Saturday); 1Y does
-// not (17-Jun-2027 is a Thursday). The 2Y trap is pinned below as
-// mrs_raises_adjusted_end_stub.
+// 1Y from the 17-Jun-2026 spot ends on a Thursday. The cases mrs_end_on_a_holiday
+// take 2Y, which ends on Saturday 17-Jun-2028: the schedules have no stub, since
+// they are generated backwards from the end date that is not adjusted.
 MakeMultipleResetsSwap mrsBase() {
     return MakeMultipleResetsSwap(Period(1, Years), euribor3m(), 2);
 }
@@ -594,11 +589,8 @@ void blockMultipleResets() {
     emitSwap("mrs_resets_per_coupon_4",
              MakeMultipleResetsSwap(Period(1, Years), euribor3m(), 4));
 
-    emitRaises("mrs_raises_adjusted_end_stub", [] {
-        ext::shared_ptr<MultipleResetsSwap> s =
-            MakeMultipleResetsSwap(Period(2, Years), euribor3m(), 2);
-        (void)s;
-    });
+    emitSwap("mrs_end_on_a_holiday", MakeMultipleResetsSwap(Period(2, Years), euribor3m(), 2));
+    emitSwap("mrs_end_on_a_holiday_one_reset", MakeMultipleResetsSwap(Period(2, Years), euribor3m(), 1));
     emitRaises("mrs_raises_effective_and_settlement", [] {
         ext::shared_ptr<MultipleResetsSwap> s =
             mrsBase().withEffectiveDate(Date(1, July, 2026)).withSettlementDays(2);
