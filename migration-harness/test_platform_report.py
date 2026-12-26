@@ -3,7 +3,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -109,19 +109,47 @@ class LinuxInventoryTest(unittest.TestCase):
         self.probe.write_text("#!/bin/sh\necho 12\n")
         self.probe.chmod(0o755)
 
-    def invoke(self, *args: str) -> tuple[int, str]:
+    def invoke(self, *args: str, platform: str = "linux") -> tuple[int, str]:
         argv = ["regenerate.py", "--probes", str(self.root), "--references", str(self.root / "references"),
                 "--platform-report", str(self.report), "--jobs", "1", *args]
         output = io.StringIO()
         with (
-            patch("sys.argv", argv), patch("sys.platform", "linux"),
-            patch.object(regenerate, "targets", return_value={self.probe.name}), redirect_stdout(output),
+            patch("sys.argv", argv), patch("sys.platform", platform),
+            patch.object(regenerate, "targets", return_value={self.probe.name}),
+            redirect_stdout(output), redirect_stderr(output),
         ):
             try:
                 regenerate.main()
             except SystemExit as exc:
                 return int(exc.code or 0), output.getvalue()
         return 0, output.getvalue()
+
+    def test_nonpositive_runs_fail_before_reporting_or_writing(self) -> None:
+        for args in (("--runs=0",), ("--runs", "-1")):
+            with self.subTest(args=args):
+                status, output = self.invoke("--write", *args, platform="darwin")
+                self.assertEqual(status, 2, output)
+                self.assertIn("--runs", output)
+                self.assertFalse(self.report.exists())
+                self.assertFalse(self.base.exists())
+
+    def test_run_probe_never_returns_success_without_a_run(self) -> None:
+        for runs in (0, -1):
+            with self.subTest(runs=runs):
+                text, problem = regenerate.run_probe(self.probe, runs, timeout=1)
+                self.assertTrue(problem)
+                self.assertEqual(text, "")
+
+    def test_default_and_explicit_probe_counts(self) -> None:
+        self.base.write_text("12")
+        self.probe.write_text('#!/bin/sh\necho run >> "$0.runs"\necho 12\n')
+        log = self.probe.with_suffix(".runs")
+        for args, count in (((), 3), (("--runs=1",), 1), (("--runs", "3"), 3), (("--runs=4",), 4)):
+            with self.subTest(args=args):
+                log.write_text("")
+                status, output = self.invoke(*args)
+                self.assertEqual(status, 0, output)
+                self.assertEqual(log.read_text().splitlines(), ["run"] * count)
 
     def test_missing_base_fails_even_on_write_and_preserves_overlay(self) -> None:
         for args in ((), ("--write", "overnightcoupon")):
