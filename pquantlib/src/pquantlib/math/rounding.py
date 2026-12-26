@@ -1,6 +1,6 @@
 """Rounding — OMG-style decimal rounding with 5 conventions.
 
-# C++ parity: ql/math/rounding.hpp + ql/math/rounding.cpp (v1.42.1).
+# C++ parity: ql/math/rounding.hpp + ql/math/rounding.cpp (v1.44.1).
 
 Five rounding types selected by a ``Type`` IntEnum (None / Up / Down /
 Closest / Floor / Ceiling). The ``digit`` parameter (default 5) selects
@@ -61,17 +61,17 @@ def _fast_pow10(precision: int) -> float:
 class Rounding:
     """Configurable decimal rounding.
 
-    Defaults: ``Rounding()`` returns the no-op rounding (Type.None_).
+    ``Rounding()`` returns the number as it is, and ``Rounding(n)`` rounds it to the closest one with n decimals.
     """
 
     def __init__(
         self,
-        precision: int = 0,
-        type_: Type = Type.None_,
+        precision: int | None = None,
+        type_: Type = Type.Closest,
         digit: int = 5,
     ) -> None:
-        self._precision: int = precision
-        self._type: Type = type_
+        self._precision: int = 0 if precision is None else precision
+        self._type: Type = Type.None_ if precision is None else type_
         self._digit: int = digit
 
     @property
