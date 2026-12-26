@@ -12,6 +12,7 @@ class that turns ``SobolRsg`` into the Gaussian sequence generator behind
 from __future__ import annotations
 
 import copy
+from typing import Final
 
 import numpy as np
 
@@ -27,6 +28,9 @@ from pquantlib.math.randomnumbers.random_number_generator import (
 )
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
+
+# Up to this many numbers are faster one by one than as an array.
+_FEW: Final[int] = 20
 
 
 class InverseCumulativeRsg[
@@ -87,7 +91,7 @@ class InverseCumulativeRsg[
 
     def _mapped(self, uniforms: Array) -> Array:
         icd = self._icd
-        if isinstance(icd, InverseCumulativeNormal):
+        if uniforms.size > _FEW and isinstance(icd, InverseCumulativeNormal):
             return icd.average + icd.sigma * InverseCumulativeNormal.standard_values(uniforms)
         values = [icd(u) for u in uniforms.ravel().tolist()]
         return np.array(values, dtype=np.float64).reshape(uniforms.shape)
