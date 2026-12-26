@@ -89,7 +89,7 @@ class PagodaOption(MultiAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, PagodaOptionArguments),
-            "wrong argument type (expected PagodaOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, PagodaOptionArguments)
         args.fixing_dates = list(self._fixing_dates)

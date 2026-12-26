@@ -34,26 +34,6 @@ class SoftBarrierOptionArguments(OptionArguments):
         self.barrier_lo: float | None = None
         self.barrier_hi: float | None = None
 
-    def validate(self) -> None:
-        super().validate()
-        qassert.require(self.barrier_type is not None, "no barrier type given")
-        qassert.require(self.barrier_lo is not None, "no low barrier given")
-        qassert.require(self.barrier_hi is not None, "no high barrier given")
-        assert self.barrier_lo is not None
-        assert self.barrier_hi is not None
-        qassert.require(
-            self.barrier_lo > 0.0,
-            f"low barrier ({self.barrier_lo:g}) must be positive",
-        )
-        qassert.require(
-            self.barrier_hi > 0.0,
-            f"high barrier ({self.barrier_hi:g}) must be positive",
-        )
-        qassert.require(
-            self.barrier_hi >= self.barrier_lo,
-            "upper barrier must be >= lower barrier",
-        )
-
 
 class SoftBarrierOption(OneAssetOption):
     """Soft-barrier european option on a single asset.
@@ -89,7 +69,7 @@ class SoftBarrierOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, SoftBarrierOptionArguments),
-            "wrong argument type (expected SoftBarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, SoftBarrierOptionArguments)
         args.barrier_type = self._barrier_type

@@ -66,20 +66,14 @@ class PartialTimeBarrierOptionArguments(OptionArguments):
 
     def validate(self) -> None:
         super().validate()
-        qassert.require(self.barrier_type is not None, "no barrier type given")
-        qassert.require(self.barrier_range is not None, "no barrier range given")
-        qassert.require(self.barrier is not None, "no barrier value given")
+        qassert.require(self.barrier is not None, "no barrier given")
         qassert.require(self.rebate is not None, "no rebate given")
+        cover = self.cover_event_date
+        qassert.require(cover is not None and cover != Date(), "no cover event date given")
+        assert cover is not None
+        assert self.exercise is not None
         qassert.require(
-            self.cover_event_date is not None, "no cover event date given"
-        )
-        assert self.barrier is not None
-        assert self.rebate is not None
-        qassert.require(
-            self.barrier > 0.0, f"barrier ({self.barrier:g}) must be positive"
-        )
-        qassert.require(
-            self.rebate >= 0.0, f"negative rebate ({self.rebate:g}) not allowed"
+            cover < self.exercise.last_date(), "cover event date equal or later than exercise date"
         )
 
 
@@ -126,7 +120,7 @@ class PartialTimeBarrierOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, PartialTimeBarrierOptionArguments),
-            "wrong argument type (expected PartialTimeBarrierOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, PartialTimeBarrierOptionArguments)
         args.barrier_type = self._barrier_type

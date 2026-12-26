@@ -112,7 +112,7 @@ class EverestOption(MultiAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, EverestOptionArguments),
-            "wrong argument type (expected EverestOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, EverestOptionArguments)
         args.notional = self._notional

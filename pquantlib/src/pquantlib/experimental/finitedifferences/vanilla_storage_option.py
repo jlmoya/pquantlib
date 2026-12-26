@@ -104,7 +104,7 @@ class VanillaStorageOption(OneAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, VanillaStorageOptionArguments),
-            "wrong argument type (expected VanillaStorageOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VanillaStorageOptionArguments)
         args.capacity = self._capacity

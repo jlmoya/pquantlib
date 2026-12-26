@@ -114,12 +114,13 @@ class VanillaSwingOption(OneAssetOption):
 
         # C++ parity: ``VanillaSwingOption::setupArguments``.
         """
-        super().setup_arguments(args)
         qassert.require(
             isinstance(args, VanillaSwingOptionArguments),
-            "wrong argument type (expected VanillaSwingOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VanillaSwingOptionArguments)
+        args.payoff = self._payoff if isinstance(self._payoff, StrikedTypePayoff) else None
+        args.exercise = self._exercise if isinstance(self._exercise, SwingExercise) else None
         args.min_exercise_rights = self._min_exercise_rights
         args.max_exercise_rights = self._max_exercise_rights
 
