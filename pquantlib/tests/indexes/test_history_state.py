@@ -6,6 +6,7 @@ import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor6M
+from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_series import TimeSeries
@@ -77,3 +78,32 @@ def test_duplicate_reports_the_existing_rate_at_stream_precision() -> None:
     )
     assert counter.count == 1
     assert index.past_fixing(_FRIDAY) == 0.0123456789
+
+
+def test_histories_keep_first_spelling_in_case_insensitive_order() -> None:
+    manager = IndexManager()
+    index = Euribor6M()
+    index.add_fixing(_FRIDAY, 0.02)
+    manager.add_fixing(index.name().lower(), _FRIDAY, 0.03, force_overwrite=True)
+    manager.add_fixing("alpha", _FRIDAY, 0.04)
+    assert manager.histories() == ["alpha", "Euribor6M Actual/360"]
+    assert index.past_fixing(_FRIDAY) == 0.03
+    manager.clear_history(index.name().lower())
+    manager.add_fixing(index.name().lower(), _FRIDAY, 0.05)
+    assert manager.histories() == ["alpha", "euribor6m actual/360"]
+
+
+def test_shared_history_notifies_only_the_exact_spelling() -> None:
+    index = Euribor6M()
+    manager = IndexManager()
+    alternate = index.name().lower()
+    index.add_fixing(_FRIDAY, 0.02)
+    original, other = _Counter(), _Counter()
+    index.register_with(original)
+    manager.notifier(alternate).register_with(other)
+    manager.add_fixing(alternate, _FRIDAY, 0.03, force_overwrite=True)
+    assert index.past_fixing(_FRIDAY) == 0.03
+    assert (original.count, other.count) == (0, 1)
+    manager.clear_histories()
+    assert (original.count, other.count) == (1, 1)
+    assert not index.has_historical_fixing(_FRIDAY)

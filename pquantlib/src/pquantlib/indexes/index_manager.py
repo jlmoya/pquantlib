@@ -1,14 +1,7 @@
 """IndexManager — singleton repository of historical fixings.
 
-# C++ parity: ql/indexes/indexmanager.hpp + ql/indexes/indexmanager.cpp
-
-C++ uses Singleton<IndexManager> with a custom case-insensitive comparator.
-Python uses pquantlib.patterns.Singleton + name.lower() normalization for
-the same effect.
-
-Every index registers with the :meth:`IndexManager.notifier` of its name, so a new fixing reaches all indexes of
-that name. C++ looks the notifiers up by exact name and the fixings without regard to case; here both ignore case,
-since the indexes that share the fixings are the ones that have to hear of a new one.
+QuantLib v1.44.1 indexes/indexmanager.hpp:49-61 and indexmanager.cpp:44-70
+share histories across case variants but notify only the exact name.
 """
 
 from __future__ import annotations
@@ -35,15 +28,18 @@ class IndexManager(Singleton):
         self._data: dict[str, TimeSeries[float]] = {}
         self._notifiers: dict[str, Observable] = {}
 
-    @staticmethod
-    def _norm(name: str) -> str:
-        return name.lower()
+    def _history_key(self, name: str) -> str:
+        """Keep the first spelling, with a direct lookup for the index's own name."""
+        if name in self._data:
+            return name
+        folded = name.encode().upper()
+        return next((key for key in self._data if key.encode().upper() == folded), name)
 
     def has_history(self, name: str) -> bool:
-        return self._norm(name) in self._data
+        return self._history_key(name) in self._data
 
     def get_history(self, name: str) -> TimeSeries[float]:
-        key = self._norm(name)
+        key = self._history_key(name)
         if key not in self._data:
             self._data[key] = TimeSeries[float]()
         return self._data[key]
@@ -53,26 +49,26 @@ class IndexManager(Singleton):
 
         # C++ parity: ``IndexManager::notifier`` (indexmanager.cpp:44-51).
         """
-        return self._notifiers.setdefault(self._norm(name), Observable())
+        return self._notifiers.setdefault(name, Observable())
 
     def set_history(self, name: str, history: TimeSeries[float]) -> None:
         self.notifier(name).notify_observers()
-        self._data[self._norm(name)] = history
+        self._data[self._history_key(name)] = history
 
     def clear_history(self, name: str) -> None:
         self.notifier(name).notify_observers()
-        self._data.pop(self._norm(name), None)
+        self._data.pop(self._history_key(name), None)
 
     def clear_histories(self) -> None:
-        for name in list(self._data):
+        for name in self.histories():
             self.notifier(name).notify_observers()
         self._data.clear()
 
     def histories(self) -> list[str]:
-        return list(self._data.keys())
+        return sorted(self._data, key=lambda key: key.encode().upper())
 
     def has_historical_fixing(self, name: str, fixing_date: Date) -> bool:
-        key = self._norm(name)
+        key = self._history_key(name)
         return key in self._data and self._data[key][fixing_date] is not None
 
     def add_fixing(
