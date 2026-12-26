@@ -58,6 +58,9 @@ _RGIANT: Final[float] = 1.304e19
 _LONG_COLUMN: Final[int] = 80
 """From about this length on, NumPy is faster than a loop in ``_column_norm``."""
 
+_FEW_RESIDUALS: Final[int] = 20
+"""Up to about this number of rows, loops are faster than NumPy in the QR factorization."""
+
 
 class LmdifResult(NamedTuple):
     """What ``lmdif`` reports besides ``x``, ``fvec`` and ``diag``."""
@@ -173,6 +176,11 @@ def qrfac(a: Matrix, pivot: bool) -> tuple[list[int], list[float], list[float]]:
     # C++ parity: lmdif.cpp:372-574.
     """
     m, n = a.shape
+    if m <= _FEW_RESIDUALS and n > 0:
+        columns: list[list[float]] = a.T.tolist()
+        result = _factorize_columns(columns, m, pivot)
+        a.T[:] = columns
+        return result
     acnorm = [_column_norm(a[:, j]) for j in range(n)]
     rdiag = acnorm.copy()
     wa = acnorm.copy()
@@ -206,6 +214,57 @@ def qrfac(a: Matrix, pivot: bool) -> tuple[list[int], list[float], list[float]]:
     return ipvt, rdiag, acnorm
 
 
+def _factorize_columns(
+    a: list[list[float]], m: int, pivot: bool
+) -> tuple[list[int], list[float], list[float]]:
+    """``qrfac`` for the columns of a small matrix, with the same operations in the same order."""
+    n = len(a)
+    acnorm = [enorm(column) for column in a]
+    rdiag = acnorm.copy()
+    wa = acnorm.copy()
+    ipvt = list(range(n))
+    for j in range(min(m, n)):
+        if pivot:
+            kmax = j
+            for k in range(j, n):
+                if rdiag[k] > rdiag[kmax]:
+                    kmax = k
+            if kmax != j:
+                a[j], a[kmax] = a[kmax], a[j]
+                rdiag[kmax] = rdiag[j]
+                wa[kmax] = wa[j]
+                ipvt[j], ipvt[kmax] = ipvt[kmax], ipvt[j]
+
+        column = a[j]
+        rows = range(j, m)
+        ajnorm = enorm(column[j:])
+        if ajnorm != 0.0:
+            if column[j] < 0.0:
+                ajnorm = -ajnorm
+            for i in rows:
+                column[i] /= ajnorm
+            column[j] += 1.0
+            head = column[j]
+            for k in range(j + 1, n):
+                other = a[k]
+                total = 0.0
+                for i in rows:
+                    total += column[i] * other[i]
+                temp = total / head
+                for i in rows:
+                    other[i] -= temp * column[i]
+                if pivot and rdiag[k] != 0.0:
+                    temp = other[j] / rdiag[k]
+                    temp = 1.0 - temp * temp
+                    rdiag[k] *= ieee.sqrt(0.0 if temp <= 0.0 else temp)
+                    temp = rdiag[k] / wa[k]
+                    if 0.05 * temp * temp <= _MACHEP:
+                        rdiag[k] = enorm(other[j + 1 :])
+                        wa[k] = rdiag[k]
+        rdiag[j] = -ajnorm
+    return ipvt, rdiag, acnorm
+
+
 def _apply_householder(column: Array, rest: Matrix) -> None:
     """Apply the transformation stored in ``column`` to the columns of ``rest``.
 
@@ -233,7 +292,6 @@ def _update_norms(a: Matrix, j: int, rdiag: list[float], wa: list[float]) -> Non
                 wa[k] = rdiag[k]
 
 
-@np.errstate(over="ignore", invalid="ignore")
 def _q_transpose_times(fjac: Matrix, rdiag: list[float], fvec: Array) -> list[float]:
     """The first elements of (Q transpose) * fvec, for the output of ``qrfac``.
 
@@ -242,6 +300,26 @@ def _q_transpose_times(fjac: Matrix, rdiag: list[float], fvec: Array) -> list[fl
 
     # C++ parity: lmdif.cpp:1430-1460.
     """
+    m = fvec.size
+    if m <= _FEW_RESIDUALS:
+        values: list[float] = fvec.tolist()
+        for j, column in enumerate(fjac.T.tolist()):
+            head = column[j]
+            if head != 0.0:
+                total = 0.0
+                for i in range(j, m):
+                    total += column[i] * values[i]
+                temp = -total / head
+                for i in range(j, m):
+                    values[i] += column[i] * temp
+            fjac[j, j] = rdiag[j]
+        return values[: len(rdiag)]
+    with np.errstate(over="ignore", invalid="ignore"):
+        return _q_transpose_times_array(fjac, rdiag, fvec)
+
+
+def _q_transpose_times_array(fjac: Matrix, rdiag: list[float], fvec: Array) -> list[float]:
+    """``_q_transpose_times`` for many residuals."""
     qtf: list[float] = []
     wa4 = fvec.copy()
     for j, diagonal in enumerate(rdiag):

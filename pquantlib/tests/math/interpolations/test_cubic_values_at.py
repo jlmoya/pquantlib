@@ -17,4 +17,4 @@ def test_values_at_many_points(scheme: DerivativeApprox, monotonic: bool) -> Non
     # inside, on the pillars and outside
     points = np.concatenate((rng.uniform(xs[0] - 1.0, xs[-1] + 1.0, 200), xs))
     one_by_one = [spline(x, allow_extrapolation=True) for x in points.tolist()]
-    assert spline.values_at(points).tolist() == one_by_one
+    assert spline.at_points(points, allow_extrapolation=True).tolist() == one_by_one

@@ -39,6 +39,8 @@ Hagan paper / C++ source.
 
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
 from typing import Final
 
 from pquantlib import qassert
@@ -71,13 +73,15 @@ def validate_sabr_parameters(
     - ``nu >= 0``
     - ``rho * rho < 1``
     """
-    qassert.require(alpha > 0.0, f"alpha must be positive: {alpha:g} not allowed")
-    qassert.require(
-        0.0 <= beta <= 1.0,
-        f"beta must be in (0.0, 1.0): {beta:g} not allowed",
-    )
-    qassert.require(nu >= 0.0, f"nu must be non negative: {nu:g} not allowed")
-    qassert.require(rho * rho < 1.0, f"rho square must be less than one: {rho:g} not allowed")
+    # a calibration gets here for every strike: the messages are only made if they are needed
+    if not alpha > 0.0:
+        qassert.fail(f"alpha must be positive: {alpha:g} not allowed")
+    if not 0.0 <= beta <= 1.0:
+        qassert.fail(f"beta must be in (0.0, 1.0): {beta:g} not allowed")
+    if not nu >= 0.0:
+        qassert.fail(f"nu must be non negative: {nu:g} not allowed")
+    if not rho * rho < 1.0:
+        qassert.fail(f"rho square must be less than one: {rho:g} not allowed")
 
 
 # --- lognormal (shifted) -----------------------------------------------
@@ -166,6 +170,68 @@ def unsafe_sabr_normal_volatility(
     return F_scale * E * multiplier * d
 
 
+def _unsafe_sabr_smile(
+    strikes: Sequence[float],
+    forward: float,
+    expiry_time: float,
+    alpha: float,
+    beta: float,
+    nu: float,
+    rho: float,
+    volatility_type: VolatilityType,
+) -> list[float]:
+    """:func:`unsafe_sabr_volatility` of every strike, with the same operations in the same order.
+
+    A calibration spends most of its time here. So what does not depend on the strike is calculated once, and the
+    arithmetic is Python's own: where that raises instead of giving an infinity or a NaN, the function for one
+    strike has the answer.
+    """
+    normal = volatility_type == VolatilityType.Normal
+    one_minus_beta = 1.0 - beta
+    one_minus_beta_2 = one_minus_beta * one_minus_beta
+    half_beta = beta / 2.0
+    one_minus_rho = 1.0 - rho
+    two_rho = 2.0 * rho
+    half_rho = 0.5 * rho
+    nu_over_alpha = divide(nu, alpha)
+    d_1 = (-beta * (2 - beta) if normal else one_minus_beta_2) * alpha * alpha
+    d_2 = 0.25 * rho * beta * nu * alpha
+    d_3 = (2.0 - 3.0 * rho * rho) * (nu * nu / 24.0)
+    m_2 = 3.0 * rho * rho - 2.0
+    volatilities: list[float] = []
+    for strike in strikes:
+        try:
+            product = forward * strike
+            A = math.pow(product, one_minus_beta)  # noqa: N806
+            sqrt_a = math.sqrt(A)
+            if not close(forward, strike):
+                log_m = math.log(forward / strike)
+            else:
+                epsilon = (forward - strike) / strike
+                log_m = epsilon - 0.5 * epsilon * epsilon
+            z = nu_over_alpha * sqrt_a * log_m
+            C = one_minus_beta_2 * log_m * log_m  # noqa: N806
+            d = 1.0 + expiry_time * (d_1 / (24.0 * A) + d_2 / sqrt_a + d_3)
+            if z * z > _TAYLOR_BRANCH_THRESHOLD:
+                xx = math.log((math.sqrt(1.0 - two_rho * z + z * z) + z - rho) / one_minus_rho)
+                multiplier = z / xx
+            else:
+                multiplier = 1.0 - half_rho * z - m_2 * z * z / 12.0
+            if normal:
+                D = log_m * log_m  # noqa: N806
+                E_1 = 1.0 + D / 24.0 + D * D / 1920.0  # noqa: N806
+                E_2 = 1.0 + C / 24.0 + C * C / 1920.0  # noqa: N806
+                volatility = alpha * math.pow(product, half_beta) * (E_1 / E_2) * multiplier * d
+            else:
+                volatility = alpha / (sqrt_a * (1.0 + C / 24.0 + C * C / 1920.0)) * multiplier * d
+        except (ArithmeticError, ValueError):
+            volatility = unsafe_sabr_volatility(
+                strike, forward, expiry_time, alpha, beta, nu, rho, volatility_type
+            )
+        volatilities.append(volatility)
+    return volatilities
+
+
 def unsafe_sabr_volatility(
     strike: float,
     forward: float,
@@ -252,15 +318,12 @@ def sabr_volatility(
         SABR volatility (lognormal or absolute, depending on
         ``volatility_type``).
     """
-    qassert.require(strike > 0.0, f"strike must be positive: {rate(strike)} not allowed")
-    qassert.require(
-        forward > 0.0,
-        f"at the money forward rate must be positive: {rate(forward)} not allowed",
-    )
-    qassert.require(
-        expiry_time >= 0.0,
-        f"expiry time must be non-negative: {expiry_time:g} not allowed",
-    )
+    if not strike > 0.0:
+        qassert.fail(f"strike must be positive: {rate(strike)} not allowed")
+    if not forward > 0.0:
+        qassert.fail(f"at the money forward rate must be positive: {rate(forward)} not allowed")
+    if not expiry_time >= 0.0:
+        qassert.fail(f"expiry time must be non-negative: {expiry_time:g} not allowed")
     validate_sabr_parameters(alpha, beta, nu, rho)
     return unsafe_sabr_volatility(
         strike, forward, expiry_time, alpha, beta, nu, rho, volatility_type
@@ -312,22 +375,42 @@ def shifted_sabr_volatility(
 
     With ``shift = 0`` this is identical to :func:`sabr_volatility`.
     """
-    qassert.require(
-        strike + shift > 0.0,
-        f"strike+shift must be positive: {rate(strike)}+{rate(shift)} not allowed",
-    )
-    qassert.require(
-        forward + shift > 0.0,
-        f"at the money forward rate + shift must be positive: {rate(forward)} {rate(shift)} "
-        f"not allowed",
-    )
-    qassert.require(
-        expiry_time >= 0.0,
-        f"expiry time must be non-negative: {expiry_time:g} not allowed",
-    )
+    if not strike + shift > 0.0:
+        qassert.fail(f"strike+shift must be positive: {rate(strike)}+{rate(shift)} not allowed")
+    if not forward + shift > 0.0:
+        qassert.fail(
+            f"at the money forward rate + shift must be positive: {rate(forward)} {rate(shift)} not allowed"
+        )
+    if not expiry_time >= 0.0:
+        qassert.fail(f"expiry time must be non-negative: {expiry_time:g} not allowed")
     validate_sabr_parameters(alpha, beta, nu, rho)
     return unsafe_shifted_sabr_volatility(
         strike, forward, expiry_time, alpha, beta, nu, rho, shift, volatility_type
+    )
+
+
+def shifted_sabr_smile(
+    strikes: Sequence[float],
+    forward: float,
+    expiry_time: float,
+    alpha: float,
+    beta: float,
+    nu: float,
+    rho: float,
+    shift: float,
+    volatility_type: VolatilityType = VolatilityType.ShiftedLognormal,
+) -> list[float]:
+    """:func:`shifted_sabr_volatility` of every strike, in about half the time."""
+    shifted = [strike + shift for strike in strikes]
+    if not forward + shift > 0.0 or not expiry_time >= 0.0 or not all(k > 0.0 for k in shifted):
+        # the function for one strike says what is wrong
+        return [
+            shifted_sabr_volatility(k, forward, expiry_time, alpha, beta, nu, rho, shift, volatility_type)
+            for k in strikes
+        ]
+    validate_sabr_parameters(alpha, beta, nu, rho)
+    return _unsafe_sabr_smile(
+        shifted, forward + shift, expiry_time, alpha, beta, nu, rho, volatility_type
     )
 
 

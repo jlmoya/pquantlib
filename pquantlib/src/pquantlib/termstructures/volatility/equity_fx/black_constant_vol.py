@@ -18,8 +18,11 @@ are deferred — the L2-E pilot ports only the fixed-reference-date mode.
 
 from __future__ import annotations
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
@@ -81,3 +84,6 @@ class BlackConstantVol(BlackVolatilityTermStructure):
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(BlackConstantVol, self, visitor):
             super().accept(visitor)
+
+    def _black_variances_impl(self, t: float, strikes: Array) -> Array:
+        return np.full(strikes.size, self._black_variance_impl(t, 0.0))

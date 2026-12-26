@@ -45,7 +45,6 @@ The optimiser is injectable and defaults to ``LevenbergMarquardt``, as in C++.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
@@ -203,11 +202,9 @@ class AndreasenHugeCostFunction(CostFunction):
 
         lo = float(self._ln_market_strikes[0])
         hi = float(self._ln_market_strikes[-1])
-        z = np.empty(self._n_grid_points, dtype=np.float64)
-        for i in range(self._n_grid_points):
-            ln_strike = float(self._grid_points[i])
-            vol = sig_interpl(min(max(ln_strike, lo), hi), allow_extrapolation=True)
-            z[i] = 0.5 * vol * vol
+        vol = sig_interpl.at_points(np.minimum(np.maximum(self._grid_points, lo), hi), allow_extrapolation=True)
+        with np.errstate(over="ignore", invalid="ignore"):
+            z = 0.5 * vol * vol
 
         # C++ parity: cpp:118-119 — mapT_ = z*dxMap + dxxMap*(-z), then
         # solve (I - dt*mapT) via solve_splitting(b, 1.0).
@@ -657,6 +654,11 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
         s = max(float(self._grid_points[1]), min(float(self._grid_points[-2]), k))
         return entry[2](s)
 
+    def _get_cache_values(self, strikes: Array, entry: _TimeValueCacheEntry) -> Array:
+        """:meth:`_get_cache_value` for every strike."""
+        k = elementwise.log(strikes / entry[0])
+        return entry[2].at_points(np.fmax(self._grid_points[1], np.fmin(self._grid_points[-2], k)))
+
     def _get_price_slice(self, t: float, option_type: OptionType) -> Array:
         """# C++ parity: cpp:496-506."""
         iu = self._get_exercise_time_idx(t)
@@ -739,9 +741,8 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
 
         # C++ parity: cpp:584-586 — the two boundary nodes are left alone,
         # non-finite or negative interior nodes fall back to 0.25.
-        for i in range(1, local_vol.size - 1):
-            if not math.isfinite(local_vol[i]) or local_vol[i] < 0.0:
-                local_vol[i] = 0.25
+        inner = local_vol[1:-1]
+        inner[~np.isfinite(inner) | (inner < 0.0)] = 0.25
 
         return local_vol
 
@@ -750,9 +751,17 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
 
         # C++ parity: cpp:591-632.
         """
+        return self._get_cache_value(strike, self._local_vol_entry(t))
+
+    def local_vols(self, t: float, strikes: Array) -> Array:
+        """:meth:`local_vol` at every strike."""
+        return self._get_cache_values(strikes, self._local_vol_entry(t))
+
+    def _local_vol_entry(self, t: float) -> _TimeValueCacheEntry:
+        """What the cache holds for ``t``, after calculating it if it is not there yet."""
         entry = self._local_vol_cache.get(t)
         if entry is not None:
-            return self._get_cache_value(strike, entry)
+            return entry
 
         self.calculate()
 
@@ -771,12 +780,9 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
 
         fwd = self._spot.value() * self._q_ts.discount(t) / self._r_ts.discount(t)
 
-        self._local_vol_cache[t] = (
-            fwd,
-            local_vol,
-            LinearInterpolation(self._grid_points[1:-1], local_vol[1:-1]),
-        )
-        return self.local_vol(t, strike)
+        entry = (fwd, local_vol, LinearInterpolation(self._grid_points[1:-1], local_vol[1:-1]))
+        self._local_vol_cache[t] = entry
+        return entry
 
 
 __all__ = [

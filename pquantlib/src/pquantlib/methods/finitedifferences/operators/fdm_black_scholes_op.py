@@ -43,7 +43,6 @@ from typing import final
 import numpy as np
 from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
-from pquantlib.exceptions import LibraryException
 from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -133,17 +132,8 @@ class FdmBlackScholesOp(MatrixDecomposition):
         assert x is not None
         t_mid = 0.5 * (t1 + t2)
         overwrite = self._illegal_local_vol_overwrite
-        v: Array = np.empty(self._mesher.layout().size(), dtype=np.float64)
-        for i in range(v.size):
-            if overwrite < 0.0:
-                vol = local_vol_ts.local_vol_at_time(t_mid, float(x[i]), extrapolate=True)
-            else:
-                try:
-                    vol = local_vol_ts.local_vol_at_time(t_mid, float(x[i]), extrapolate=True)
-                except LibraryException:
-                    vol = overwrite
-            v[i] = vol * vol
-        return v
+        vols = local_vol_ts.local_vols_at_time(t_mid, x, True, None if overwrite < 0.0 else overwrite)
+        return vols * vols
 
     def size(self) -> int:
         """Number of directions (always 1 for the 1-D BSM op).

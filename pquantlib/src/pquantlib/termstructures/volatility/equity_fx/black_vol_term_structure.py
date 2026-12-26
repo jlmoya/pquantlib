@@ -37,8 +37,11 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.array import Array
 from pquantlib.math.ieee import sqrt
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.smile_section import SmileSection
@@ -193,6 +196,13 @@ class BlackVolTermStructure(VolatilityTermStructure):
 
     # --- forward vol/variance ---------------------------------------------
 
+    def black_variances_at_time(self, t: float, strikes: Array, extrapolate: bool = False) -> Array:
+        """:meth:`black_variance_at_time` at every strike."""
+        self.check_time_range(t, extrapolate)
+        for strike in (float(strikes.min()), float(strikes.max())):
+            self.check_strike(strike, extrapolate)
+        return self._black_variances_impl(t, strikes)
+
     def black_forward_vol(
         self, date1: Date, date2: Date, strike: float, extrapolate: bool = False
     ) -> float:
@@ -230,6 +240,10 @@ class BlackVolTermStructure(VolatilityTermStructure):
         var2 = self._black_variance_impl(time2, strike)
         qassert.require(var2 >= var1, "variances must be non-decreasing")
         return sqrt((var2 - var1) / (time2 - time1))
+
+    def _black_variances_impl(self, t: float, strikes: Array) -> Array:
+        """``_black_variance_impl`` at every strike. A subclass may calculate all of them at once."""
+        return np.array([self._black_variance_impl(t, strike) for strike in strikes.tolist()], dtype=np.float64)
 
     def black_forward_variance(
         self, date1: Date, date2: Date, strike: float, extrapolate: bool = False

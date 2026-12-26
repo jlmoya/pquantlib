@@ -177,7 +177,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
                 self._probability_interpolation(0, x) * (t - t_min) / delta_t
             )
 
-        times: list[float] = list(self._time_grid.times)
+        times = self._time_grid.times
         lb = bisect.bisect_left(times, t)
         idx = lb - 1
         delta_t = times[lb] - times[lb - 1]

@@ -23,7 +23,11 @@ reference date. That is the pass-through, not a gap.
 
 from __future__ import annotations
 
+import numpy as np
+
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_volatility_interpl import (
     AndreasenHugeVolatilityInterpl,
@@ -90,6 +94,16 @@ class AndreasenHugeLocalVolAdapter(LocalVolTermStructure):
             t,
             min(self._local_vol.max_strike(), max(self._local_vol.min_strike(), underlying_level)),
         )
+
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        strikes = np.fmin(self._local_vol.max_strike(), np.fmax(self._local_vol.min_strike(), underlying_levels))
+        try:
+            return self._local_vol.local_vols(t, strikes)
+        except LibraryException:
+            # no calibration, so no volatility at any level
+            if illegal is None:
+                raise
+            return np.full(strikes.size, illegal)
 
 
 __all__ = ["AndreasenHugeLocalVolAdapter"]

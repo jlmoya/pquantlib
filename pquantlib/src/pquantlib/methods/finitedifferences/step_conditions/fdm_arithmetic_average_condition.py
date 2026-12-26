@@ -152,7 +152,9 @@ class FdmArithmeticAverageCondition(StepCondition):
         for i in range(n_x):
             line = i * x_spacing + np.arange(n_a) * a_spacing
             interp = MonotonicCubicNaturalSpline(self._a, a_copy[line])
-            a[line] = interp.values_at(w_average * self._a + w_equity * float(self._x[i]))
+            a[line] = interp.at_points(
+                w_average * self._a + w_equity * float(self._x[i]), allow_extrapolation=True
+            )
 
 
 __all__ = ["FdmArithmeticAverageCondition"]
