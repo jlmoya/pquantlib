@@ -162,7 +162,7 @@ def _zabr_x_general(
     # we must apply that transform here too.
     nu_transformed = nu * (ieee.power(alpha, 1.0 - gamma))
     if math.isclose(gamma, 1.0, abs_tol=1e-15, rel_tol=1e-13):
-        # Closed form (zabr.cpp:337-343):
+        # Closed form (v1.44.1 zabr.cpp:337-343):
         #   J = sqrt(1 + nu^2 y^2 - 2 rho nu y)
         #   x = log((J + nu y - rho) / (1 - rho)) / nu
         # Note the C++ code uses the *transformed* nu (alpha^(1-gamma) = 1
@@ -173,7 +173,7 @@ def _zabr_x_general(
         if math.isclose(y_strike, 0.0, abs_tol=1e-15, rel_tol=1e-13):
             return 0.0
         j = ieee.sqrt(1.0 + nu_use * nu_use * y_strike * y_strike - 2.0 * rho * nu_use * y_strike)
-        return ieee.log((j + nu_use * y_strike - rho) / (1.0 - rho)) / nu_use
+        return ieee.divide(ieee.log((j + nu_use * y_strike - rho) / (1.0 - rho)), nu_use)
     # gamma != 1 — RK45 from u(0)=0 to u(y_strike).
     if math.isclose(y_strike, 0.0, abs_tol=1e-15, rel_tol=1e-13):
         return 0.0
@@ -198,7 +198,7 @@ def _zabr_lognormal_helper(strike: float, forward: float, alpha: float, beta: fl
     """
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
         return (ieee.power(forward, beta - 1.0)) * alpha
-    return ieee.log(forward / strike) / x
+    return ieee.log(ieee.divide(forward, strike)) / x
 
 
 def _zabr_normal_helper(strike: float, forward: float, alpha: float, beta: float, x: float) -> float:
@@ -262,6 +262,8 @@ def zabr_volatility(
             "formula — use ZabrSmileSection. This function supports "
             "ShortMaturityLognormal and ShortMaturityNormal."
         )
+    # QuantLib v1.44.1 zabr.cpp:323-324 checks strikes before the ATM helper.
+    qassert.require(strike > 0.0 or beta < 1.0, f"strikes must be positive ({strike:g}) if beta = 1")
     # ATM short-circuit: at strike == forward both helpers return a
     # closed-form value independent of x(K). This avoids a degenerate
     # x(K) = 0 numerator/denominator that would otherwise need special

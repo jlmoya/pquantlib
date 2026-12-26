@@ -20,10 +20,13 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.heston_slv_process import HestonSLVProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import LocalConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import exact, tight
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -162,3 +165,49 @@ def test_quotes_and_curves_observable(process: HestonProcess) -> None:
     spot.set_value(105.0)
     iv = process.initial_values()
     exact(float(iv[0]), 105.0)
+
+
+def _qe_process(sigma: float, kappa: float = 1.0) -> HestonProcess:
+    today = Date.from_ymd(2, Month.January, 2025)
+    dc = Actual365Fixed()
+    return HestonProcess(
+        risk_free_rate=FlatForward(today, 0.03, dc),
+        dividend_yield=FlatForward(today, 0.0, dc),
+        s0=SimpleQuote(100.0),
+        v0=0.04,
+        kappa=kappa,
+        theta=0.04,
+        sigma=sigma,
+        rho=-0.5,
+    )
+
+
+def test_qe_zero_time_step() -> None:
+    process = _qe_process(1.0)
+    state = process.evolve(0.0, process.initial_values(), 0.0, np.zeros(2))
+    assert np.isnan(state[1])
+
+
+def test_qe_upper_tail() -> None:
+    shocks = np.array([0.0, 9.0])
+    process = _qe_process(1.0)
+    assert process.evolve(0.0, process.initial_values(), 1.0, shocks)[1] == np.inf
+
+
+def test_qe_quadratic_tail() -> None:
+    process = _qe_process(0.3)
+    state = process.evolve(0.0, process.initial_values(), 1.0, np.array([0.0, 9.0]))
+    tight(float(state[1]), 1.2710737309031412)
+
+
+@pytest.mark.parametrize(("kappa", "mix"), [(1.0, 0.0), (0.0, 1.0)])
+def test_slv_singular_step(kappa: float, mix: float) -> None:
+    leverage = LocalConstantVol(
+        reference_date=Date.from_ymd(2, Month.January, 2025),
+        calendar=NullCalendar(),
+        volatility=1.0,
+        day_counter=Actual365Fixed(),
+    )
+    process = HestonSLVProcess(_qe_process(0.3, kappa), leverage, mix)
+    state = process.evolve(0.0, np.array([100.0, 0.04]), 1.0, np.zeros(2))
+    assert np.isnan(state[0])

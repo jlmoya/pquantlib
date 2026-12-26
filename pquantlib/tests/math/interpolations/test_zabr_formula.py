@@ -304,3 +304,17 @@ def test_smile_shape_is_smooth() -> None:
     # near ATM.
     min_idx: int = vols.index(min(vols))
     assert 4 <= min_idx <= 8  # near the middle of the strike grid
+
+
+@pytest.mark.parametrize("mode", [ZabrEvaluation.ShortMaturityLognormal, ZabrEvaluation.ShortMaturityNormal])
+def test_zabr_zero_nu(mode: ZabrEvaluation) -> None:
+    assert math.isnan(zabr_volatility(0.04, 0.03, 1.0, 0.2, 0.5, 0.0, 0.0, 1.0, mode))
+
+
+def test_zabr_zero_strike() -> None:
+    assert zabr_volatility(0.0, 0.03, 1.0, 0.2, 0.5, 0.4, 0.0, 1.0) == math.inf
+
+
+def test_zabr_zero_strike_at_unit_beta() -> None:
+    with pytest.raises(LibraryException, match=r"strikes must be positive \(0\) if beta = 1"):
+        zabr_volatility(0.0, 0.03, 1.0, 0.2, 1.0, 0.4, 0.0, 1.0)

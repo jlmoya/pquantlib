@@ -105,29 +105,30 @@ class FdmHestonGreensFct:
         z0 = v0 + kappa * (theta - v0) * t
         power_exponent = 1.0 - 2.0 * kappa * theta / (sigma * sigma)
 
+        gaussian_norm = 0.0
+        if algorithm == FdmHestonGreensFctAlgorithm.Gaussian:
+            gaussian_norm = ieee.divide(1.0, _TWO_PI * sd_x * sd_v * ieee.sqrt(1.0 - rho * rho))
+
         for it in layout.iter():
             x = self._mesher.location(it, 0)
             v_raw = self._mesher.location(it, 1)
             v = ieee.exp(v_raw) if self._trafo_type == TransformationType.Log else v_raw
 
             if algorithm == FdmHestonGreensFctAlgorithm.ZeroCorrelation:
-                p_x = _ONE_OVER_SQRT_TWO_PI / sd_x * ieee.exp(-0.5 * ieee.power((x - x0) / sd_x, 2.0))
+                p_x = ieee.divide(_ONE_OVER_SQRT_TWO_PI, sd_x) * ieee.exp(
+                    -0.5 * ieee.power(ieee.divide(x - x0, sd_x), 2.0)
+                )
                 ret = sqrt_rnd.pdf(v, t) * p_x
             elif algorithm == FdmHestonGreensFctAlgorithm.SemiAnalytical:
                 ret = p.pdf(x, v, t, 1e-4)
             elif algorithm == FdmHestonGreensFctAlgorithm.Gaussian:
-                ret = (
-                    1.0
-                    / (_TWO_PI * sd_x * sd_v * ieee.sqrt(1.0 - rho * rho))
-                    * ieee.exp(
-                        -(
-                            ieee.power((x - x0) / sd_x, 2.0)
-                            + ieee.power((v - z0) / sd_v, 2.0)
-                            - 2.0 * rho * (x - x0) * (v - z0) / (sd_x * sd_v)
-                        )
-                        / (2.0 * (1.0 - rho * rho))
-                    )
+                dx, dv = x - x0, v - z0
+                exponent = -(
+                    ieee.power(ieee.divide(dx, sd_x), 2.0)
+                    + ieee.power(ieee.divide(dv, sd_v), 2.0)
+                    - ieee.divide(2.0 * rho * dx * dv, sd_x * sd_v)
                 )
+                ret = gaussian_norm * ieee.exp(ieee.divide(exponent, 2.0 * (1.0 - rho * rho)))
             else:
                 raise LibraryException("unknown algorithm")
 

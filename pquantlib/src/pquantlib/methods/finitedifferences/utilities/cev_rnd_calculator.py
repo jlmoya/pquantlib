@@ -63,7 +63,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
         """# C++ parity: ``CEVRNDCalculator::X``."""
         # NaN for f < 0, where the solver may step; Boost then refuses it
         denominator = self._alpha * (1.0 - self._beta)
-        return power(f, 2.0 * (1.0 - self._beta)) / (denominator * denominator)
+        return ieee.divide(power(f, 2.0 * (1.0 - self._beta)), denominator * denominator)
 
     def _inv_x(self, x: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::invX``."""
@@ -93,7 +93,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
     def mass_at_zero(self, t: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::massAtZero``."""
         if self._delta < 2.0:
-            return 1.0 - gamma_p(-0.5 * self._delta + 1.0, self._x0 / (2.0 * t))
+            return 1.0 - gamma_p(-0.5 * self._delta + 1.0, ieee.divide(self._x0, 2.0 * t))
         return 0.0
 
     def pdf(self, f: float, t: float, /) -> float:
@@ -101,7 +101,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
         y = self._x(f)
         if self._delta < 2.0:
             base = BoostNonCentralChiSquared(4.0 - self._delta, y / t).pdf(self._x0 / t)
-            return base / t * 2.0 * (1.0 - self._beta) * y / f
+            return ieee.divide(base / t * 2.0 * (1.0 - self._beta) * y, f)
         base = BoostNonCentralChiSquared(self._delta, self._x0 / t).pdf(y / t)
         return base / t * 2.0 * (self._beta - 1.0) * y / f
 
