@@ -40,7 +40,7 @@ from pquantlib.experimental.varianceoption.variance_option import (
     VarianceOptionResults,
 )
 from pquantlib.math import ieee
-from pquantlib.math.closeness import close_enough
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.heston_process import HestonProcess
@@ -63,31 +63,16 @@ class IntegralHestonVarianceOptionEngine(
         process.register_with(self)
 
     def calculate(self) -> None:
-        """# C++ parity: ``calculate()`` (.cpp:366-399).
+        """# C++ parity: ``calculate()`` (.cpp:364-399).
 
-        C++ opens with ``QL_REQUIRE(process_->dividendYield().empty(), "this
-        engine does not manage dividend yields")`` — the requirement is on the
-        *handle* being empty, not on the yield being zero: a flat-zero curve is
-        rejected there too. This port has no ``Handle``, and
-        ``HestonProcess.dividend_yield`` is a required, non-optional curve, so
-        "empty" is not expressible without making the dividend curve optional
-        across the whole Heston family.
-
-        What *is* expressible is the assumption the guard protects: the engine
-        never reads the dividend curve, so any non-zero dividend yield would be
-        silently ignored and the price silently wrong. We therefore reject a
-        dividend curve that accrues anything to maturity. That accepts exactly
-        one input C++ rejects — the flat-zero curve, which gives the same answer
-        as C++'s empty handle — and rejects everything else, as C++ does.
+        The process has to be one without a dividend curve; one of zero is refused too.
         """
         args = self._arguments
         results = self._results
-
-        assert args.maturity_date is not None
         qassert.require(
-            close_enough(self._process.dividend_yield().discount(args.maturity_date), 1.0),
-            "this engine does not manage dividend yields",
+            not self._process.has_dividend_yield(), "this engine does not manage dividend yields"
         )
+        assert args.maturity_date is not None
 
         rfts = self._process.risk_free_rate()
         epsilon = self._process.sigma
@@ -98,7 +83,7 @@ class IntegralHestonVarianceOptionEngine(
 
         assert args.notional is not None
         tau = rfts.day_counter().year_fraction(
-            rfts.reference_date(), args.maturity_date
+            ObservableSettings().evaluation_date_or_today(), args.maturity_date
         )
         r = (
             rfts.zero_rate(

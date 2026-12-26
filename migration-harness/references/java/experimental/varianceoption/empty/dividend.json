@@ -1,0 +1,62 @@
+{
+ "cases": [
+  {
+   "expected": [
+    80.40975452532305,
+    4.575524628997931
+   ],
+   "inputs": {},
+   "name": "engine, no dividend curve"
+  },
+  {
+   "expected": [
+    80.40975452532304,
+    4.575524628997931
+   ],
+   "inputs": {},
+   "name": "engine, no dividend curve, rates from another date"
+  },
+  {
+   "expected": [
+    "this engine does not manage dividend yields",
+    "this engine does not manage dividend yields"
+   ],
+   "inputs": {},
+   "name": "engine, dividends of zero"
+  },
+  {
+   "expected": [
+    "this engine does not manage dividend yields",
+    "this engine does not manage dividend yields"
+   ],
+   "inputs": {},
+   "name": "engine, dividends"
+  },
+  {
+   "expected": {
+    "Bates evolve": "empty Handle cannot be dereferenced",
+    "diffusion": 0.2,
+    "drift": "empty Handle cannot be dereferenced",
+    "evolve": "empty Handle cannot be dereferenced",
+    "pdf": "empty Handle cannot be dereferenced",
+    "time": 0.25
+   },
+   "inputs": {},
+   "name": "process"
+  },
+  {
+   "expected": {
+    "Bates empty": true,
+    "Bates lambda": 0.1,
+    "empty": true,
+    "option": "empty Handle cannot be dereferenced",
+    "theta": 0.05,
+    "v0": 0.04
+   },
+   "inputs": {},
+   "name": "model"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/varianceoption/empty_dividend"
+}

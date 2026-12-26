@@ -47,7 +47,7 @@ class BatesProcess(HestonProcess):
         self,
         *,
         risk_free_rate: YieldTermStructure,
-        dividend_yield: YieldTermStructure,
+        dividend_yield: YieldTermStructure | None,
         s0: Quote,
         v0: float,
         kappa: float,
