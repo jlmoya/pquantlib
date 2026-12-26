@@ -29,6 +29,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.bkbm import Bkbm1M, Bkbm2M, Bkbm3M, Bkbm6M
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import ConstantOptionletVolatility
@@ -425,6 +426,19 @@ def _custom(
         "Other", _months(1), fixing_days, currency or EURCurrency(), calendar or TARGET(), _MODIFIED_FOLLOWING,
         False, day_counter or Actual360(), _flat(_TODAY, 0.01),
     )
+
+
+def test_rejected_weighted_index_leaves_no_observers_with_traceback_held() -> None:
+    first, second = _Euribor().m3, _custom(fixing_days=0)
+    sources = (first, second, ObservableSettings(), IndexManager().notifier("Weighted3M Actual/360"))
+    before = [source.observers() for source in sources]
+
+    with pytest.raises(LibraryException) as refused:
+        StubIborCoupon.WeightedIndex([(first, 0.5), (second, 0.5)])
+
+    assert str(refused.value) == _CASES["refused: weighted index with other fixing days"]["expected"]
+    assert refused.value.__traceback__ is not None
+    assert [source.observers() for source in sources] == before
 
 
 def _two_calendars() -> object:

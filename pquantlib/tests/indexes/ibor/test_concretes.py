@@ -20,6 +20,7 @@ from pquantlib.indexes.ibor.estr import Estr
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.fed_funds import FedFunds
 from pquantlib.indexes.ibor.gbp_libor import GBPLibor
+from pquantlib.indexes.ibor.libor import Libor
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.ibor.sonia import Sonia
 from pquantlib.indexes.ibor.usd_libor import USDLibor
@@ -28,6 +29,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
@@ -103,6 +105,17 @@ def test_euribor_3m_classmethod_matches_period_constructor() -> None:
 def test_euribor_rejects_daily_tenor() -> None:
     with pytest.raises(LibraryException):
         Euribor(Period(1, TimeUnit.Days))
+
+
+@pytest.mark.parametrize(("tenor", "message"), [
+    (Period(1, TimeUnit.Hours), "invalid time units"),
+    (Period(1, TimeUnit.Days), "for daily tenors (1D) dedicated DailyTenor constructor must be used"),
+    (Period(6, TimeUnit.Months), "for EUR Libor dedicated EurLibor constructor must be used"),
+])
+def test_libor_checks_tenor_before_eur_currency(tenor: Period, message: str) -> None:
+    with pytest.raises(LibraryException) as refused:
+        Libor("Libor", tenor, 2, EURCurrency(), TARGET(), Actual360())
+    assert str(refused.value) == message
 
 
 def test_euribor_3m_fixing_against_probe(ref: dict[str, Any]) -> None:

@@ -88,17 +88,9 @@ class StubIborCoupon(IborCoupon):
         def __init__(self, components: Sequence[tuple[IborIndex, float]]) -> None:
             qassert.require(components, "no components given for weighted index")
             first = components[0][0]
-            super().__init__(
-                "Weighted",
-                reduce(lambda a, b: b if a < b else a, (index.tenor() for index, _ in components)),
-                first.fixing_days(),
-                first.currency(),
-                first.fixing_calendar(),
-                first.business_day_convention(),
-                first.end_of_month(),
-                first.day_counter(),
-            )
-            self._components: tuple[tuple[IborIndex, float], ...] = tuple(components)
+            tenor = reduce(lambda a, b: b if a < b else a, (index.tenor() for index, _ in components))
+            # Validate before the base class subscribes. A traceback can retain a rejected index
+            # after C++ would have detached it (v1.44.1 stubiborcoupon.cpp:47-75, observable.hpp:232-235).
             for index, _ in components:
                 qassert.require(
                     index.fixing_days() == first.fixing_days(),
@@ -116,6 +108,19 @@ class StubIborCoupon(IborCoupon):
                 qassert.require(
                     index.currency() == first.currency(), f"{index.name()} currency does not match {first.name()}"
                 )
+
+            super().__init__(
+                "Weighted",
+                tenor,
+                first.fixing_days(),
+                first.currency(),
+                first.fixing_calendar(),
+                first.business_day_convention(),
+                first.end_of_month(),
+                first.day_counter(),
+            )
+            self._components: tuple[tuple[IborIndex, float], ...] = tuple(components)
+            for index, _ in self._components:
                 observe(self, index)
             self._name = " + ".join(f"{index.name()}({weight:.4f})" for index, weight in components)
             observe(self, IndexManager().notifier(self._name))
