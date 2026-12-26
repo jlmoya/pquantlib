@@ -13,7 +13,7 @@ equidistribution the sequence was built for.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import cast
+from typing import Final, cast
 
 import numpy as np
 
@@ -24,6 +24,9 @@ from pquantlib.math.randomnumbers.random_number_generator import (
     RandomNumberGenerator,
     SequenceSample,
 )
+
+# Up to this many numbers are faster one by one than as an array.
+_FEW: Final[int] = 20
 
 
 class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUniformRng]:
@@ -84,7 +87,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
 
         # C++ parity: ``nextSequence`` (randomsequencegenerator.hpp:70-79).
         """
-        if isinstance(self._rng, MersenneTwisterUniformRng):
+        if self._dim > _FEW and isinstance(self._rng, MersenneTwisterUniformRng):
             return self.next_sequences(1)[0]
         weight = 1.0
         seq = self._sequence

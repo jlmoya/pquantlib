@@ -6,7 +6,9 @@ import numpy as np
 import pytest
 
 from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
+from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
+from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 from pquantlib.methods.montecarlo.brownian_bridge import BrownianBridge
 
@@ -47,3 +49,17 @@ def test_brownian_bridge() -> None:
         found = bridge.transform_columns(variates)
     for i, j in np.ndindex(3, 4):
         assert np.array_equal(found[:, i, j], bridge.transform(variates[:, i, j]), equal_nan=True)
+
+
+@pytest.mark.parametrize("dimension", [1, 3, 20, 21, 50])
+def test_sequences_of_normal_numbers(dimension: int) -> None:
+    one_by_one, together = (
+        InverseCumulativeRsg(RandomSequenceGenerator.from_seed(dimension, 42), InverseCumulativeNormal())
+        for _ in range(2)
+    )
+    numbers = MersenneTwisterUniformRng(42)
+    expected = [[InverseCumulativeNormal.standard_value(numbers.next_real()) for _ in range(dimension)] for _ in range(60)]
+    assert [one_by_one.next_sequence().value.tolist() for _ in range(60)] == expected
+    found = [sample for count in (1, 2, 57) for sample in together.next_sequences(count)]
+    assert [sample.value.tolist() for sample in found] == expected
+    assert together.last_sequence().value.tolist() == one_by_one.last_sequence().value.tolist() == expected[-1]
