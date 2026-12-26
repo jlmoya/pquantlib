@@ -198,7 +198,7 @@ def _zabr_lognormal_helper(strike: float, forward: float, alpha: float, beta: fl
     """
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
         return (ieee.power(forward, beta - 1.0)) * alpha
-    return ieee.log(forward / strike) / x
+    return ieee.log(ieee.divide(forward, strike)) / x
 
 
 def _zabr_normal_helper(strike: float, forward: float, alpha: float, beta: float, x: float) -> float:
@@ -262,6 +262,8 @@ def zabr_volatility(
             "formula — use ZabrSmileSection. This function supports "
             "ShortMaturityLognormal and ShortMaturityNormal."
         )
+    # QuantLib v1.44.1 zabr.cpp:323-324 checks strikes before the ATM helper.
+    qassert.require(strike > 0.0 or beta < 1.0, f"strikes must be positive ({strike:g}) if beta = 1")
     # ATM short-circuit: at strike == forward both helpers return a
     # closed-form value independent of x(K). This avoids a degenerate
     # x(K) = 0 numerator/denominator that would otherwise need special
