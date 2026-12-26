@@ -368,6 +368,28 @@ class MakeOIS:
             return Frequency.Once, DateGeneration.Zero
         return frequency, rule
 
+    def _swap(
+        self, fixed_rate: float, fixed_schedule: Schedule, overnight_schedule: Schedule
+    ) -> OvernightIndexedSwap:
+        return OvernightIndexedSwap(
+            self._type,
+            self._nominal,
+            fixed_schedule,
+            fixed_rate,
+            self._fixed_day_count,
+            self._overnight_index,
+            self._overnight_spread,
+            self._payment_lag,
+            self._payment_adjustment,
+            self._payment_calendar,
+            self._telescopic_value_dates,
+            self._averaging_method,
+            self._lookback_days,
+            self._lockout_days,
+            self._apply_observation_shift,
+            overnight_schedule=overnight_schedule,
+        )
+
     def build(self) -> OvernightIndexedSwap:
         """Construct the swap.
 
@@ -414,23 +436,7 @@ class MakeOIS:
 
         used_fixed_rate = self._fixed_rate
         if used_fixed_rate is None:
-            # As in C++, this swap has none of the averaging method, lookback,
-            # lockout and observation shift, so with one of them set the rate is
-            # not quite the fair rate of the swap returned.
-            temp = OvernightIndexedSwap(
-                self._type,
-                self._nominal,
-                fixed_schedule,
-                0.0,
-                self._fixed_day_count,
-                self._overnight_index,
-                self._overnight_spread,
-                self._payment_lag,
-                self._payment_adjustment,
-                self._payment_calendar,
-                self._telescopic_value_dates,
-                overnight_schedule=overnight_schedule,
-            )
+            temp = self._swap(0.0, fixed_schedule, overnight_schedule)
             if self._engine is None:
                 discount = self._overnight_index.forecast_term_structure()
                 qassert.require(
@@ -445,24 +451,7 @@ class MakeOIS:
                 temp.set_pricing_engine(self._engine)
             used_fixed_rate = temp.fair_rate()
 
-        ois = OvernightIndexedSwap(
-            self._type,
-            self._nominal,
-            fixed_schedule,
-            used_fixed_rate,
-            self._fixed_day_count,
-            self._overnight_index,
-            self._overnight_spread,
-            self._payment_lag,
-            self._payment_adjustment,
-            self._payment_calendar,
-            self._telescopic_value_dates,
-            self._averaging_method,
-            self._lookback_days,
-            self._lockout_days,
-            self._apply_observation_shift,
-            overnight_schedule=overnight_schedule,
-        )
+        ois = self._swap(used_fixed_rate, fixed_schedule, overnight_schedule)
         ois.set_pricing_engine(
             self._engine
             if self._engine is not None
