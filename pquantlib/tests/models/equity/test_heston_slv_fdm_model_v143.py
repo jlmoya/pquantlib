@@ -167,15 +167,14 @@ def _params(
     )
 
 
-_REL_TOL = 1e-7
-_ABS_TOL = 1e-10
-_REASON = "BiCGstab stops at a relative residual of 1e-8; C++ itself moves by 5e-8"
+_REL_TOL = 6e-8
+_REASON = "BiCGstab stops at a relative residual of 1e-8; C++ itself moves by 5.2e-8"
 
-#: (case, time, spot) -> tolerance, where C++'s own value moves by 1e-5 and
-#: 4e-7 when an input changes in its last bit.
+#: (case, time, spot) -> tolerance, where C++'s own value moves by 1.1e-5 and
+#: 4.4e-7 when an input changes in its last bit.
 _SENSITIVE = {
     ("lev_power_pc2", 0.15, 70.0): 2e-5,
-    ("lev_plain_pc2", 0.05, 70.0): 1e-6,
+    ("lev_plain_pc2", 0.05, 70.0): 5e-7,
 }
 
 _CASES = {
@@ -332,7 +331,7 @@ def test_leverage_function_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> Non
         tolerance.custom(
             leverage.local_vol_at_time(t, s, True),
             b,
-            abs_tol=_ABS_TOL,
+            abs_tol=0.0,
             rel_tol=_SENSITIVE.get((tag, t, s), _REL_TOL),
             reason=_REASON,
         )

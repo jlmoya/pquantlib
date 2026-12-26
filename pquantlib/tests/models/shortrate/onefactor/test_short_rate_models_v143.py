@@ -90,7 +90,7 @@ def test_vasicek_ordinary_branch_is_unchanged() -> None:
     # A one-year zero on a 5% short rate sits just under exp(-0.05); the exact
     # value is pinned by test_vasicek.py against the C++ probe, so this only
     # asserts the ordinary branch still produces a sane, non-degenerate number.
-    assert abs(p - math.exp(-0.05)) < 1.0e-3
+    assert abs(p - math.exp(-0.05)) < 1.5e-5  # 1.47e-5 in C++
 
 
 class _Flag:

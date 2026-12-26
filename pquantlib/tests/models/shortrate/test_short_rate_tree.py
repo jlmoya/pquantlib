@@ -84,13 +84,12 @@ def test_vasicek_tree_reprices_discount_bond() -> None:
 
     expected = v.discount(end)
     # Vasicek tree is centred around x0 = r0 - b = 0 (b=r0=0.05); the
-    # trinomial spacing is sigma*sqrt(3*dt) — discretisation error is
-    # ~ sigma^2 * dt ~ 1e-6 at 50 steps.
+    # trinomial spacing is sigma*sqrt(3*dt).
     custom(
         pv, expected,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="trinomial tree convergence at N=50",
+        abs_tol=5e-7,
+        rel_tol=0.0,
+        reason="the tree of C++ is 4.3e-7 below at 50 steps",
     )
 
 

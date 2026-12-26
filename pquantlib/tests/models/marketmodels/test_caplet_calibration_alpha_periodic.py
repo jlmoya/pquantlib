@@ -48,7 +48,7 @@ from pquantlib.models.marketmodels.models.volatility_interpolation_specifier_abc
     VolatilityInterpolationSpecifierabcd,
 )
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import custom, tight
 
 _CAPLET_VOLS = [
     0.1640, 0.1740, 0.1840, 0.1940, 0.1840,
@@ -99,7 +99,10 @@ def test_alpha_form_calibration(ref: dict[str, Any]) -> None:
     result = calibrator.calibrate(3, 10, 1e-4)
     assert result is bool(ref["af_cal_result"])
     assert calibrator.failures() == int(ref["af_cal_failures"])
-    loose(calibrator.caplet_rms_error(), ref["af_cal_caplet_rms"])
+    custom(
+        calibrator.caplet_rms_error(), ref["af_cal_caplet_rms"], abs_tol=2e-13, rel_tol=0.0,
+        reason="C++ moves by 1.6e-13 when the last bit of an input changes",
+    )
     # alpha() must be available post-calibration
     assert len(calibrator.alpha()) == n
 
@@ -113,7 +116,10 @@ def test_alpha_form_calibration(ref: dict[str, Any]) -> None:
     caplet_tot_cov = flmm.total_covariance(n - 1)
     for i in range(n):
         v = math.sqrt(caplet_tot_cov[i, i] / rate_times[i])
-        loose(v, ref[f"af_cal_caplet_vol_{i}"])
+        custom(
+            v, ref[f"af_cal_caplet_vol_{i}"], abs_tol=5e-13, rel_tol=0.0,
+            reason="C++ moves by 4.8e-13 when the last bit of an input changes",
+        )
         assert math.fabs(v - f["caplet_vols"][i]) < 1e-4
 
     swap_term_cov = np.zeros((n, n), dtype=np.float64)
@@ -157,7 +163,10 @@ def test_periodic_calibration(ref: dict[str, Any]) -> None:
     assert result.iterations_done == int(ref["pc_iterations_done"])
     tight(result.total_swaption_error, ref["pc_total_swaption_error"])
     for i in range(number_big_rates):
-        loose(result.final_scales[i], ref[f"pc_final_scale_{i}"])
+        custom(
+            result.final_scales[i], ref[f"pc_final_scale_{i}"], abs_tol=2e-10, rel_tol=0.0,
+            reason="C++ moves by 1.2e-10 when the last bit of an input changes",
+        )
 
     # implied caplet vols
     smm = PseudoRootFacade(
@@ -168,7 +177,10 @@ def test_periodic_calibration(ref: dict[str, Any]) -> None:
     caplet_tot_cov = flmm.total_covariance(n - 1)
     for i in range(n):
         v = math.sqrt(caplet_tot_cov[i, i] / rate_times[i])
-        loose(v, ref[f"pc_caplet_vol_{i}"])
+        custom(
+            v, ref[f"pc_caplet_vol_{i}"], abs_tol=7e-12, rel_tol=0.0,
+            reason="C++ moves by 6.6e-12 when the last bit of an input changes",
+        )
         assert math.fabs(v - f["caplet_vols"][i]) < 1e-4
 
     # periodic swaption fit
@@ -179,4 +191,7 @@ def test_periodic_calibration(ref: dict[str, Any]) -> None:
     for i in range(number_big_rates):
         time = adapted_smm.evolution().rate_times()[i]
         sv = math.sqrt(swap_terminal_cov[i, i] / time)
-        loose(sv, ref[f"pc_swaption_vol_{i}"])
+        custom(
+            sv, ref[f"pc_swaption_vol_{i}"], abs_tol=2e-11, rel_tol=0.0,
+            reason="C++ moves by 1.9e-11 when the last bit of an input changes",
+        )
