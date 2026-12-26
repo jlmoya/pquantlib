@@ -250,9 +250,9 @@ def test_fdm_heston_american() -> None:
 
 
 def test_fdm_heston_ikonen_toivanen() -> None:
-    """American puts from "Efficient numerical methods for pricing American options under stochastic volatility"
+    """American puts of a paper.
 
-    by Samuli Ikonen and Jari Toivanen.
+    S. Ikonen, J. Toivanen: "Efficient numerical methods for pricing American options under stochastic volatility".
     """
     r_ts, q_ts = flat_rate(0.10, Actual360()), flat_rate(0.0, Actual360())
     set_evaluation_date(date(28, Month.March, 2004))
@@ -302,9 +302,10 @@ def test_fdm_heston_european_with_dividends() -> None:
 
 
 def test_fdm_heston_convergence() -> None:
-    """The cases of "ADI finite difference schemes for option pricing in the Heston model with correlation"
+    """The models of a paper.
 
-    by K.J. in 't Hout and S. Foulon.
+    K.J. in 't Hout, S. Foulon: "ADI finite difference schemes for option pricing in the Heston model with
+    correlation".
     """
     values = (
         # kappa, theta, sigma, rho, r, q, t, strike
