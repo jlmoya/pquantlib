@@ -31,6 +31,8 @@ from pquantlib.models.marketmodels.models.ctsmm_caplet_calibration import (
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pquantlib.math.matrix import Matrix
     from pquantlib.models.marketmodels.curve_state import CurveState
     from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -53,7 +55,7 @@ class CTSMMCapletAlphaFormCalibration(CTSMMCapletCalibration):
         self,
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         caplet_vols: list[float],
         cs: CurveState,
         displacement: float,
@@ -104,7 +106,7 @@ class CTSMMCapletAlphaFormCalibration(CTSMMCapletCalibration):
     def caplet_alpha_form_calibration(  # noqa: PLR0915
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         caplet_vols: list[float],
         cs: CurveState,
         displacement: float,
