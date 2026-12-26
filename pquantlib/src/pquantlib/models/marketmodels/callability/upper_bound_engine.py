@@ -24,6 +24,7 @@ import copy
 from typing import TYPE_CHECKING
 
 from pquantlib.math.array import total
+from pquantlib.math.statistics.sequence_statistics import SequenceStatisticsInc
 from pquantlib.models.marketmodels.accounting_engine import AccountingEngine
 from pquantlib.models.marketmodels.discounter import MarketModelDiscounter
 from pquantlib.models.marketmodels.products.call_specified_multiproduct import (
@@ -265,7 +266,7 @@ class UpperBoundEngine:
                     callable_hedge.save()
 
                     inner_engine = AccountingEngine(current_evolver, callable_hedge, 1.0)
-                    inner_stats = _MeanCollector(callable_hedge.number_of_products())
+                    inner_stats = SequenceStatisticsInc(callable_hedge.number_of_products())
                     inner_engine.multiple_path_values(inner_stats, inner_paths)
 
                     values = inner_stats.mean()
@@ -316,23 +317,3 @@ class UpperBoundEngine:
         return numeraire_units / principal_in_numeraire_portfolio
 
 
-class _MeanCollector:
-    """Minimal SequenceStatisticsInc shim collecting per-dimension means.
-
-    # C++ parity: the SequenceStatisticsInc used by the inner AccountingEngine
-    # (only its ``mean()`` is consumed).
-    """
-
-    def __init__(self, dimension: int) -> None:
-        self._sums = [0.0] * dimension
-        self._weights = 0.0
-
-    def add(self, values: list[float], weight: float = 1.0) -> None:
-        for i, v in enumerate(values):
-            self._sums[i] += v * weight
-        self._weights += weight
-
-    def mean(self) -> list[float]:
-        if self._weights == 0.0:
-            return list(self._sums)
-        return [s / self._weights for s in self._sums]
