@@ -106,7 +106,7 @@ class Basket(LazyObject):
 
         # C++ parity: ``Basket::computeBasket`` (basket.hpp:79-98).
         """
-        self._failure: LibraryException | None = None
+        self._failure: str | None = None
         today = ObservableSettings().evaluation_date_or_today()
         self._live_keys = self.remaining_default_keys(today)
         self._settled_loss = self.settled_loss(today)
@@ -121,16 +121,17 @@ class Basket(LazyObject):
 
     def update(self) -> None:
         # In C++ a failure stops the notification. Here a basket may still wait for the
-        # garbage collector, so the failure is kept for those who ask this basket.
+        # garbage collector, so the message is kept for those who ask this basket. The
+        # exception itself would keep the variables of all callers alive.
         try:
             self._compute_basket()
         except LibraryException as e:
-            self._failure = e
+            self._failure = str(e)
         super().update()
 
     def _require_stock(self) -> None:
         if self._failure is not None:
-            raise LibraryException(str(self._failure))
+            raise LibraryException(self._failure)
 
     def _perform_calculations(self) -> None:
         self._compute_basket()

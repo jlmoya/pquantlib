@@ -6,6 +6,8 @@ Reference:    migration-harness/references/cluster/w3c.json
 
 from __future__ import annotations
 
+import gc
+import weakref
 from typing import Any
 
 import pytest
@@ -233,3 +235,19 @@ def test_basket_refuses_statistics_its_model_lacks() -> None:
     ):
         with pytest.raises(LibraryException, match=f"{name} Not implemented for this model"):
             call()
+
+
+def test_a_basket_that_cannot_be_updated_keeps_nothing_of_its_callers_alive() -> None:
+    # An exception refers to the functions that were running, with all their variables.
+    basket = _make_5_issuer_basket()
+
+    def move_before_inception() -> weakref.ref[SimpleQuote]:
+        unrelated = SimpleQuote(1.0)
+        ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2023)
+        return weakref.ref(unrelated)
+
+    unrelated = move_before_inception()
+    gc.collect()
+    assert unrelated() is None
+    with pytest.raises(LibraryException, match=r"^Target date lies before basket inception$"):
+        basket.remaining_size()
