@@ -147,6 +147,13 @@ int main() {
     message("cds option/arguments", [&] { CreditDefaultSwap::arguments a; cdsOption.setupArguments(&a); });
     message("cds option/results", [&] { Instrument::results r; cdsOption.fetchResults(&r); });
 
+    // an exercise until one date has no order to check, not even if that date is missing
+    for (const auto& [name, last] : std::vector<std::pair<std::string, Date>>{{"a date", today}, {"no date", Date()}})
+        out.addCase("american exercise/" + name, json::object(), attempt([&, d = last]() -> json {
+            const AmericanExercise exercise(d);
+            return {exercise.date(0).serialNumber(), exercise.lastDate().serialNumber()};
+        }));
+
     // values and other results of a stock and of a composite
     const auto addResults = [&](const std::string& name, const Instrument& instrument) {
         out.addCase(name, json::object(),

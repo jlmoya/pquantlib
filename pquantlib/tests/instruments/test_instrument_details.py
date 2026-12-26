@@ -22,7 +22,7 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
-from pquantlib.exercise import EuropeanExercise
+from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.indexes.equity_index import EquityIndex
 from pquantlib.indexes.ibor.euribor import Euribor
@@ -159,6 +159,12 @@ def test_cds_option_refuses_the_carriers_of_others() -> None:
         == _CASES["message/cds option/arguments"]
     )
     assert _attempt(lambda: option.fetch_results(InstrumentResults())) == _CASES["message/cds option/results"]
+
+
+@pytest.mark.parametrize(("name", "last"), [("a date", _TODAY), ("no date", Date())])
+def test_american_exercise_until_one_date(name: str, last: Date) -> None:
+    exercise = AmericanExercise(last)
+    assert [d.serial_number() for d in exercise.dates()] == _CASES[f"american exercise/{name}"]
 
 
 # --- results ----------------------------------------------------------------------------------------------------------

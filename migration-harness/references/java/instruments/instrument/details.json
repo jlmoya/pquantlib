@@ -55,6 +55,22 @@
    "name": "message/cds option/results"
   },
   {
+   "expected": [
+    367,
+    42263
+   ],
+   "inputs": {},
+   "name": "american exercise/a date"
+  },
+  {
+   "expected": [
+    367,
+    0
+   ],
+   "inputs": {},
+   "name": "american exercise/no date"
+  },
+  {
    "expected": {
     "NPV": 10.0,
     "additionalResults": 0,
