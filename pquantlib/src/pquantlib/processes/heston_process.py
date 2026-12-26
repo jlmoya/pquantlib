@@ -24,7 +24,7 @@ import math
 from collections.abc import Callable
 from enum import IntEnum
 from functools import lru_cache
-from typing import Final
+from typing import Final, NamedTuple
 
 import numpy as np
 import numpy.typing as npt
@@ -58,6 +58,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+from pquantlib.time.time_grid import TimeGrid
 
 _M_2_PI: Final[float] = 2.0 / math.pi
 # C++ passes Null<Size>() as the most evaluations of an integral: there is no limit.
@@ -83,6 +84,10 @@ class Discretization(IntEnum):
     BroadieKayaExactSchemeTrapezoidal = 8
 
 
+_QUADRATIC_EXPONENTIAL: Final = (
+    Discretization.QuadraticExponential,
+    Discretization.QuadraticExponentialMartingale,
+)
 _EXACT_SCHEMES: Final = (
     Discretization.BroadieKayaExactSchemeLobatto,
     Discretization.BroadieKayaExactSchemeTrapezoidal,
@@ -231,6 +236,62 @@ class _IntegratedVariance:
         return max(0.0, min(1.0, value))
 
 
+class _QuadraticExponentialStep(NamedTuple):
+    """What a step of the quadratic exponential schemes needs and all paths share; ``s2`` is the part without V."""
+
+    martingale: bool
+    sigma: float
+    kappa: float
+    theta: float
+    ex: float
+    s2: float
+    k0: float
+    k1: float
+    k2: float
+    k3: float
+    k4: float
+    a_coef: float
+    drift: float
+
+
+_NORMAL_DISTRIBUTION: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
+
+
+def _evolve_quadratic_exponential(
+    step: _QuadraticExponentialStep, s0: float, v0: float, dw0: float, dw1: float
+) -> tuple[float, float]:
+    """See L. Andersen, Efficient Simulation of the Heston Stochastic Volatility Model."""
+    martingale, sigma, kappa, theta, ex, s2, k0, k1, k2, k3, k4, a_coef, drift = step
+    m = theta + (v0 - theta) * ex
+    s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + s2
+    psi = s2 / (m * m)
+
+    if psi < 1.5:
+        b2 = 2 / psi - 1 + ieee.sqrt(2 / psi * (2 / psi - 1))
+        b = ieee.sqrt(b2)
+        a = m / (1 + b2)
+        if martingale:
+            if not a_coef < 1 / (2 * a):
+                qassert.fail("illegal value")
+            k0 = (
+                -a_coef * b2 * a / (1 - 2 * a_coef * a)
+                + 0.5 * ieee.log(1 - 2 * a_coef * a)
+                - (k1 + 0.5 * k3) * v0
+            )
+        v1 = a * (b + dw1) * (b + dw1)
+    else:
+        p = (psi - 1) / (psi + 1)
+        beta = (1 - p) / m
+        u = _NORMAL_DISTRIBUTION(dw1)
+        if martingale:
+            if not a_coef < beta:
+                qassert.fail("illegal value")
+            k0 = -ieee.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
+        v1 = 0.0 if u <= p else ieee.log((1 - p) / (1 - u)) / beta
+
+    return s0 * ieee.exp(drift + k0 + k1 * v0 + k2 * v1 + ieee.sqrt(k3 * v0 + k4 * v1) * dw0), v1
+
+
 class HestonProcess(StochasticProcess):
     """Square-root stochastic-volatility process.
 
@@ -276,6 +337,9 @@ class HestonProcess(StochasticProcess):
         self._sigma: float = sigma
         self._rho: float = rho
         self._forward_rate_spreads: dict[tuple[float, float], float] = {}
+        self._quadratic_exponential_steps: dict[tuple[float, float], _QuadraticExponentialStep] = {}
+        self._path_grid: TimeGrid | None = None
+        self._path_steps: list[_QuadraticExponentialStep] = []
         # C++ parity: hestonprocess.cpp:51-53 — register with all
         # observables so process notifies its own observers on change.
         risk_free_rate.register_with(self)
@@ -458,11 +522,10 @@ class HestonProcess(StochasticProcess):
         v0 = float(x0[1])
         draws = [float(z) for z in dw]
         scheme = self._disc_scheme
-        if scheme in (
-            Discretization.QuadraticExponential,
-            Discretization.QuadraticExponentialMartingale,
-        ):
-            step = self._evolve_quadratic_exponential(t0, s0, v0, dt, draws)
+        if scheme in _QUADRATIC_EXPONENTIAL:
+            step = _evolve_quadratic_exponential(
+                self._quadratic_exponential_step(t0, dt), s0, v0, draws[0], draws[1]
+            )
         elif scheme in _EXACT_SCHEMES:
             step = self._evolve_exact(t0, s0, v0, dt, draws)
         elif scheme == Discretization.NonCentralChiSquareVariance:
@@ -514,57 +577,52 @@ class HestonProcess(StochasticProcess):
         ) * dt + vol * sqrhov * dw[0] * ieee.sqrt(dt)
         return s0 * ieee.exp(dy + rho / sigma * (v1 - v0)), v1
 
-    def _evolve_quadratic_exponential(
-        self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
-    ) -> tuple[float, float]:
-        """See L. Andersen, Efficient Simulation of the Heston Stochastic Volatility Model."""
-        sigma = self._sigma
-        kappa = self._kappa
-        theta = self._theta
-        rho = self._rho
-        martingale = self._disc_scheme == Discretization.QuadraticExponentialMartingale
-        ex = ieee.exp(-kappa * dt)
-        m = theta + (v0 - theta) * ex
-        s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + theta * sigma * sigma / (
-            2 * kappa
-        ) * (1 - ex) * (1 - ex)
-        psi = s2 / (m * m)
+    def evolve_path(self, time_grid: TimeGrid, dw: npt.NDArray[np.float64]) -> npt.NDArray[np.float64] | None:
+        if self._disc_scheme not in _QUADRATIC_EXPONENTIAL or type(self).evolve is not HestonProcess.evolve:
+            return None
+        if self._path_grid is not time_grid:
+            self._path_steps = [
+                self._quadratic_exponential_step(time_grid[i], time_grid.dt(i)) for i in range(len(time_grid) - 1)
+            ]
+            self._path_grid = time_grid
+        s, v = map(float, self.initial_values())
+        spots, variances = [s], [v]
+        draws = iter(dw.tolist())
+        for step, dw0, dw1 in zip(self._path_steps, draws, draws, strict=True):
+            s, v = _evolve_quadratic_exponential(step, s, v, dw0, dw1)
+            spots.append(s)
+            variances.append(v)
+        return np.array([spots, variances])
 
+    def _quadratic_exponential_step(self, t0: float, dt: float) -> _QuadraticExponentialStep:
+        step = self._quadratic_exponential_steps.get((t0, dt))
+        if step is not None:
+            return step
+        sigma, kappa, theta, rho = self._sigma, self._kappa, self._theta, self._rho
+        ex = ieee.exp(-kappa * dt)
         g1 = 0.5
         g2 = 0.5
-        k0 = -rho * kappa * theta * dt / sigma
         k1 = g1 * dt * (kappa * rho / sigma - 0.5) - rho / sigma
         k2 = g2 * dt * (kappa * rho / sigma - 0.5) + rho / sigma
         k3 = g1 * dt * (1 - rho * rho)
         k4 = g2 * dt * (1 - rho * rho)
-        a_coef = k2 + 0.5 * k4
-
-        if psi < 1.5:
-            b2 = 2 / psi - 1 + ieee.sqrt(2 / psi * (2 / psi - 1))
-            b = ieee.sqrt(b2)
-            a = m / (1 + b2)
-            if martingale:
-                qassert.require(a_coef < 1 / (2 * a), "illegal value")
-                k0 = (
-                    -a_coef * b2 * a / (1 - 2 * a_coef * a)
-                    + 0.5 * ieee.log(1 - 2 * a_coef * a)
-                    - (k1 + 0.5 * k3) * v0
-                )
-            v1 = a * (b + dw[1]) * (b + dw[1])
-        else:
-            p = (psi - 1) / (psi + 1)
-            beta = (1 - p) / m
-            u = CumulativeNormalDistribution()(dw[1])
-            if martingale:
-                qassert.require(a_coef < beta, "illegal value")
-                k0 = -ieee.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
-            v1 = 0.0 if u <= p else ieee.log((1 - p) / (1 - u)) / beta
-
-        mu = self._forward_rate_spread(t0, dt)
-        return (
-            s0 * ieee.exp(mu * dt + k0 + k1 * v0 + k2 * v1 + ieee.sqrt(k3 * v0 + k4 * v1) * dw[0]),
-            v1,
+        step = _QuadraticExponentialStep(
+            martingale=self._disc_scheme == Discretization.QuadraticExponentialMartingale,
+            sigma=sigma,
+            kappa=kappa,
+            theta=theta,
+            ex=ex,
+            s2=theta * sigma * sigma / (2 * kappa) * (1 - ex) * (1 - ex),
+            k0=-rho * kappa * theta * dt / sigma,
+            k1=k1,
+            k2=k2,
+            k3=k3,
+            k4=k4,
+            a_coef=k2 + 0.5 * k4,
+            drift=self._forward_rate_spread(t0, dt) * dt,
         )
+        self._quadratic_exponential_steps[t0, dt] = step
+        return step
 
     def _evolve_exact(
         self, t0: float, s0: float, v0: float, dt: float, dw: list[float]
@@ -629,6 +687,8 @@ class HestonProcess(StochasticProcess):
 
     def update(self) -> None:
         self._forward_rate_spreads.clear()
+        self._quadratic_exponential_steps.clear()
+        self._path_grid = None
         super().update()
 
     def time(self, date: Date) -> float:

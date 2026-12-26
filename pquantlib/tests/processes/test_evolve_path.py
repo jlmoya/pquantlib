@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.experimental.processes.extended_black_scholes_process import ExtendedBlackScholesMertonProcess
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import SequenceSample
 from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
+from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
+from pquantlib.processes.heston_process import Discretization, HestonProcess
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
@@ -138,3 +141,60 @@ def test_steps_that_depend_on_the_underlying_are_taken_one_by_one() -> None:
         assert process.evolve_path(_GRID, dw) is None
         array = StochasticProcessArray([process], [[1.0]])
         assert array.evolve_path(_GRID, dw) is None
+
+
+def _heston(spot: SimpleQuote, scheme: Discretization, sigma: float) -> HestonProcess:
+    return HestonProcess(
+        risk_free_rate=_zero_curve(),
+        dividend_yield=FlatForward.from_rate(_TODAY, 0.03, _DC),
+        s0=spot,
+        v0=0.04,
+        kappa=1.2,
+        theta=0.05,
+        sigma=sigma,
+        rho=-0.6,
+        discretization=scheme,
+    )
+
+
+# with the high volatility of the variance both branches of the schemes are taken
+@pytest.mark.parametrize("sigma", [0.2, 1.5])
+@pytest.mark.parametrize(
+    "scheme", [Discretization.QuadraticExponential, Discretization.QuadraticExponentialMartingale]
+)
+def test_spot_and_variance_are_the_same_as_step_by_step(scheme: Discretization, sigma: float) -> None:
+    spot = SimpleQuote(100.0)
+    process = _heston(spot, scheme, sigma)
+    dw = _Numbers(2 * (len(_GRID) - 1)).next_sequence().value
+    for s0 in (100.0, 90.0):
+        spot.set_value(s0)
+        x = process.initial_values()
+        states = [x]
+        for i in range(len(_GRID) - 1):
+            x = process.evolve(_GRID[i], x, _GRID.dt(i), dw[2 * i : 2 * i + 2])
+            states.append(x)
+        path = process.evolve_path(_GRID, dw)
+        assert path is not None
+        assert path.tolist() == np.array(states).T.tolist()
+
+
+def test_other_schemes_and_jumps_are_taken_one_by_one() -> None:
+    dw = _Numbers(4 * (len(_GRID) - 1)).next_sequence().value
+    spot = SimpleQuote(100.0)
+    assert _heston(spot, Discretization.FullTruncation, 0.2).evolve_path(_GRID, dw) is None
+    curve = FlatForward.from_rate(_TODAY, 0.03, _DC)
+    bates = BatesProcess(
+        risk_free_rate=curve,
+        dividend_yield=curve,
+        s0=spot,
+        v0=0.04,
+        kappa=1.2,
+        theta=0.05,
+        sigma=0.2,
+        rho=-0.6,
+        lambda_=0.1,
+        nu=-0.1,
+        delta=0.2,
+        discretization=Discretization.QuadraticExponential,
+    )
+    assert bates.evolve_path(_GRID, dw) is None
