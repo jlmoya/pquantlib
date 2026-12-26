@@ -103,22 +103,22 @@ def _builders() -> dict[str, Callable[[], BondHelper]]:
         "fixed_rate_clean": lambda: FixedRateBondHelper(
             SimpleQuote(101.5), 3, 100.0, _annual_schedule(), [0.04], _THIRTY360,
             BusinessDayConvention.Following, 100.0,
-            Date.from_ymd(15, Month.June, 2020), TARGET(), BondPriceType.Clean,
+            Date.from_ymd(15, Month.June, 2020), TARGET(), price_type=BondPriceType.Clean,
         ),
         "fixed_rate_dirty": lambda: FixedRateBondHelper(
             SimpleQuote(101.5), 3, 100.0, _annual_schedule(), [0.04], _THIRTY360,
             BusinessDayConvention.Following, 100.0,
-            Date.from_ymd(15, Month.June, 2020), TARGET(), BondPriceType.Dirty,
+            Date.from_ymd(15, Month.June, 2020), TARGET(), price_type=BondPriceType.Dirty,
         ),
         "fixed_rate_settle0": lambda: FixedRateBondHelper(
             SimpleQuote(101.5), 0, 100.0, _annual_schedule(), [0.04], _THIRTY360,
             BusinessDayConvention.Following, 100.0,
-            Date.from_ymd(15, Month.June, 2020), TARGET(), BondPriceType.Clean,
+            Date.from_ymd(15, Month.June, 2020), TARGET(), price_type=BondPriceType.Clean,
         ),
         "fixed_rate_semi_act365": lambda: FixedRateBondHelper(
             SimpleQuote(98.25), 2, 1000.0, _semi_schedule(), [0.025], Actual365Fixed(),
             BusinessDayConvention.ModifiedFollowing, 100.0,
-            Date.from_ymd(1, Month.March, 2021), TARGET(), BondPriceType.Clean,
+            Date.from_ymd(1, Month.March, 2021), TARGET(), price_type=BondPriceType.Clean,
         ),
         "zero_coupon_clean": lambda: BondHelper(
             SimpleQuote(82.0),

@@ -1,0 +1,221 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "impliedQuote": 101.94647925394472
+   },
+   "inputs": {},
+   "name": "defaults"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42072,
+     42254,
+     42436,
+     42620,
+     42801,
+     42985,
+     0
+    ],
+    "impliedQuote": 101.94689353384
+   },
+   "inputs": {},
+   "name": "default convention"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "no calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "impliedQuote": 101.94647925394472
+   },
+   "inputs": {},
+   "name": "no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "impliedQuote": 101.94647925394472
+   },
+   "inputs": {},
+   "name": "no days, no calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "impliedQuote": 101.94647925394472
+   },
+   "inputs": {},
+   "name": "no months"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42079,
+     42261,
+     42443,
+     42627,
+     42808,
+     42992,
+     0
+    ],
+    "impliedQuote": 101.94689353384
+   },
+   "inputs": {},
+   "name": "days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42079,
+     42261,
+     42443,
+     42627,
+     42808,
+     42992,
+     0
+    ],
+    "impliedQuote": 101.90579764342903
+   },
+   "inputs": {},
+   "name": "days, dirty"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42075,
+     42257,
+     42439,
+     42625,
+     42804,
+     42990,
+     0
+    ],
+    "impliedQuote": 101.94689353384
+   },
+   "inputs": {},
+   "name": "business days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42072,
+     42254,
+     42436,
+     42620,
+     42801,
+     42985,
+     0
+    ],
+    "impliedQuote": 101.94689353384
+   },
+   "inputs": {},
+   "name": "weeks"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42072,
+     42254,
+     42436,
+     42620,
+     42801,
+     42985,
+     0
+    ],
+    "impliedQuote": 101.94689353384
+   },
+   "inputs": {},
+   "name": "weeks, preceding"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42125,
+     42307,
+     42490,
+     42673,
+     42855,
+     43038,
+     0
+    ],
+    "impliedQuote": 102.12594502385295
+   },
+   "inputs": {},
+   "name": "month"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42125,
+     42308,
+     42490,
+     42674,
+     42855,
+     43039,
+     0
+    ],
+    "impliedQuote": 102.12594502385295
+   },
+   "inputs": {},
+   "name": "month, end of month"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42124,
+     42307,
+     42489,
+     42674,
+     42853,
+     43039,
+     0
+    ],
+    "impliedQuote": 103.01361625672966
+   },
+   "inputs": {},
+   "name": "month, preceding, end of month"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "termstructures/yield/ex_coupon_bond_helper"
+}
