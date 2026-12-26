@@ -7,10 +7,14 @@
 #include <ql/experimental/credit/basket.hpp>
 #include <ql/experimental/credit/cdo.hpp>
 #include <ql/experimental/credit/constantlosslatentmodel.hpp>
+#include <ql/experimental/credit/interpolatedaffinehazardratecurve.hpp>
 #include <ql/experimental/credit/onefactorgaussiancopula.hpp>
 #include <ql/experimental/credit/onefactorstudentcopula.hpp>
 #include <ql/experimental/credit/randomdefaultmodel.hpp>
+#include <ql/math/interpolations/backwardflatinterpolation.hpp>
 #include <ql/math/interpolations/bilinearinterpolation.hpp>
+#include <ql/math/interpolations/linearinterpolation.hpp>
+#include <ql/models/shortrate/onefactormodels/coxingersollross.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/credit/flathazardrate.hpp>
@@ -18,6 +22,7 @@
 #include <ql/time/calendars/target.hpp>
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
+#include <ql/time/daycounters/thirty360.hpp>
 #include <ql/version.hpp>
 #include "../../common.hpp"
 
@@ -201,6 +206,38 @@ namespace {
                      {"missing", message([&] { p.defaultKey("alpha"); })}});
     }
 
+    template <class Interpolator>
+    void affineCurve(ReferenceWriter& out, const std::string& interpolation) {
+        const auto model = ext::make_shared<CoxIngersollRoss>(0.02, 0.04, 0.5, 0.1, true);
+        const Date first(30, October, 2015);
+        const std::vector<std::pair<std::vector<Date>, std::vector<Real>>> nodes = {
+            {{first}, {0.01}},
+            {{first}, {0.01, 0.02}},
+            {{first, first + 1}, {0.01, 0.02}},
+            {{first, first + 90, first + 60}, {0.01, 0.02, 0.03}},
+            {{first, first + 90, first + 90}, {0.01, 0.02, 0.03}},
+            {{first, first + 90, first + 400}, {0.01, 0.02}},
+            {{first, first + 90, first + 400}, {0.01, -0.02, 0.03}}};
+        for (Size i = 0; i < nodes.size(); ++i) {
+            for (bool thirty : {false, true}) {
+                const DayCounter counter = thirty ? DayCounter(Thirty360(Thirty360::BondBasis)) : DayCounter(Actual365Fixed());
+                json dates = json::array(), values = json::array();
+                for (const Date& d : nodes[i].first)
+                    dates.push_back(d.serialNumber());
+                const std::string text = message([&] {
+                    const InterpolatedAffineHazardRateCurve<Interpolator> curve(nodes[i].first, nodes[i].second, counter, model);
+                    for (Time t : {0.0, 0.1, 0.5, 3.0}) {
+                        values.push_back(curve.hazardRate(t, true));
+                        values.push_back(curve.survivalProbability(t, true));
+                    }
+                });
+                out.addCase("affine curve, " + interpolation + ", nodes " + std::to_string(i) + (thirty ? ", 30/360" : ""),
+                            {{"affine", interpolation}, {"dates", dates}, {"rates", nodes[i].second}, {"thirty", thirty}},
+                            text == "none" ? values : json(text));
+            }
+        }
+    }
+
     void others(ReferenceWriter& out) {
         out.addCase("default types", {{"types", true}},
                     {message([] { DefaultType(AtomicDefault::Restructuring, Restructuring::NoRestructuring); }),
@@ -239,6 +276,8 @@ int main() {
     randomDefaults(out);
     latentModels(out);
     pools(out);
+    affineCurve<BackwardFlat>(out, "backward flat");
+    affineCurve<Linear>(out, "linear");
     others(out);
     out.write();
     return 0;

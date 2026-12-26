@@ -12,6 +12,8 @@ import pytest
 
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
+from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.experimental.credit.base_correlation_structure import BaseCorrelationTermStructure
 from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.constant_loss_latent_model import (
@@ -26,6 +28,9 @@ from pquantlib.experimental.credit.default_type import (
     Restructuring,
     Seniority,
 )
+from pquantlib.experimental.credit.interpolated_affine_hazard_rate_curve import (
+    InterpolatedAffineHazardRateCurve,
+)
 from pquantlib.experimental.credit.issuer import Issuer
 from pquantlib.experimental.credit.one_factor_copula import (
     OneFactorCopula,
@@ -38,6 +43,9 @@ from pquantlib.experimental.credit.pool import Pool
 from pquantlib.experimental.credit.random_default_model import GaussianRandomDefaultModel
 from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPolicy
 from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
+from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
+from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.models.shortrate.onefactor.cox_ingersoll_ross import CoxIngersollRoss
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
@@ -251,3 +259,18 @@ def test_baskets() -> None:
     ]
     actual = [_message(lambda a=a: Basket(_TODAY, names, a[0], pool, a[1], a[2])) for a in arguments]
     assert actual == _case("baskets")
+
+
+@pytest.mark.parametrize(("inputs", "expected"), _with("affine"))
+def test_nodes_of_an_affine_curve(inputs: dict[str, Any], expected: object) -> None:
+    def values() -> list[float]:
+        curve = InterpolatedAffineHazardRateCurve(
+            [Date(d) for d in inputs["dates"]],
+            inputs["rates"],
+            Thirty360(Thirty360Convention.BondBasis) if inputs["thirty"] else Actual365Fixed(),
+            CoxIngersollRoss(0.02, 0.04, 0.5, 0.1, with_feller_constraint=True),
+            interpolator=BackwardFlatInterpolation if inputs["affine"] == "backward flat" else LinearInterpolation,
+        )
+        return [f(t, True) for t in (0.0, 0.1, 0.5, 3.0) for f in (curve.hazard_rate, curve.survival_probability)]
+
+    check(outcome(values), expected)
