@@ -30,11 +30,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
+import numpy as np
+
 from pquantlib import qassert
+from pquantlib.math.array import Array
 from pquantlib.methods.lattices.tree_lattice import TreeLattice
 
 if TYPE_CHECKING:
-    from pquantlib.math.array import Array
     from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 
 # C++ parity: lattice2d.hpp:77-98. The two 3x3 patterns are reflections of
@@ -147,6 +149,34 @@ class TreeLattice2D(TreeLattice):
         # C++ leaves the literal 36 in place with a "does this depend on
         # T::branches?" comment (lattice2d.hpp:129); carried verbatim.
         return prob1 * prob2 + self._rho * self._m[branch1][branch2] / 36.0
+
+    # --- rollback ---------------------------------------------------------
+
+    def discounts(self, i: int) -> Array:
+        """``discount(i, index)`` for all nodes of slice ``i``."""
+        return np.array([self.discount(i, j) for j in range(self.size(i))], dtype=np.float64)
+
+    def stepback(self, i: int, values: Array) -> Array:
+        """One step of the rollback, for all nodes at once.
+
+        # C++ parity: ``TreeLattice<Impl>::stepback`` (lattice.hpp:166-179). The branches are added in the same order,
+        # so the digits are the same too.
+        """
+        branches = range(self._branches)
+        nodes1, nodes2 = range(self._tree1.size(i)), range(self._tree2.size(i))
+        next1 = [[self._tree1.descendant(i, j, b) for j in nodes1] for b in branches]
+        next2 = [[self._tree2.descendant(i, j, b) for j in nodes2] for b in branches]
+        prob1 = [[self._tree1.probability(i, j, b) for j in nodes1] for b in branches]
+        prob2 = [[self._tree2.probability(i, j, b) for j in nodes2] for b in branches]
+
+        after = values.reshape(self._tree2.size(i + 1), self._tree1.size(i + 1))
+        result = np.zeros((len(nodes2), len(nodes1)), dtype=np.float64)
+        for branch2 in branches:
+            rows = after[next2[branch2]]
+            for branch1 in branches:
+                correction = self._rho * self._m[branch1][branch2] / 36.0
+                result += (np.outer(prob2[branch2], prob1[branch1]) + correction) * rows[:, next1[branch1]]
+        return result.ravel() * self.discounts(i)
 
     # --- members with no 2-D meaning --------------------------------------
 

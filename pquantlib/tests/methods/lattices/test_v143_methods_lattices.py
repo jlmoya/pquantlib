@@ -29,6 +29,7 @@ from collections.abc import Callable
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
@@ -410,8 +411,17 @@ def test_lattice2d_state_prices(prefix: str, cpp: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize("prefix", list(_L2D_CASES))
+def test_lattice2d_rolls_back_as_node_by_node(prefix: str) -> None:
+    """The rollback of all nodes at once gives every digit of the one that goes from node to node as in C++."""
+    lattice = _make_lattice_2d(_L2D_CASES[prefix])
+    for i in range(5):
+        values = np.sin(np.arange(lattice.size(i + 1), dtype=np.float64))
+        assert np.array_equal(lattice.stepback(i, values), TreeLattice.stepback(lattice, i, values))
+
+
+@pytest.mark.parametrize("prefix", list(_L2D_CASES))
 def test_lattice2d_discount_bond_rollback(prefix: str, cpp: dict[str, Any]) -> None:
-    """Generic TreeLattice::stepback (BlackScholesLattice overrides it)."""
+    """The rollback of TreeLattice::stepback."""
     lattice = _make_lattice_2d(_L2D_CASES[prefix])
     bond = DiscretizedDiscountBond()
     bond.initialize(lattice, 2.0)

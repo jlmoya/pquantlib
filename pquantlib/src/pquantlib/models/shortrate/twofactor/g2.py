@@ -41,6 +41,7 @@ from pquantlib import qassert
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SwaptionArguments
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -129,6 +130,9 @@ class _Dynamics(ShortRateDynamics):
     def short_rate(self, t: float, x: float, y: float) -> float:
         # C++ parity: g2.hpp:126 — ``fitting_(t) + x + y``.
         return self._fitting(t) + x + y
+
+    def short_rates(self, t: float, x: Array, y: Array) -> Array:
+        return self._fitting(t) + x + y[:, np.newaxis]
 
 
 class _SwaptionPricingFunction:

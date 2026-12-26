@@ -21,7 +21,10 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import TYPE_CHECKING
 
-from pquantlib.math import ieee
+import numpy as np
+
+from pquantlib.math import elementwise, ieee
+from pquantlib.math.array import Array
 from pquantlib.methods.lattices.tree_lattice_2d import TreeLattice2D
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import ShortRateModel
@@ -85,6 +88,15 @@ class ShortRateDynamics:
         # C++ parity: pure-virtual ``shortRate(Time, Real, Real)``.
         """
 
+    def short_rates(self, t: float, x: Array, y: Array) -> Array:
+        """``short_rate(t, x, y)`` for every ``x``, in a row for each ``y``.
+
+        A dynamics whose short rate can be calculated for whole arrays should override this: a tree asks for all of its
+        nodes.
+        """
+        columns = [float(v) for v in x]
+        return np.array([[self.short_rate(t, u, float(v)) for u in columns] for v in y], dtype=np.float64)
+
     def process(self) -> StochasticProcessArray:
         """Joint process of the two variables.
 
@@ -115,6 +127,13 @@ class ShortRateTree(TreeLattice2D):
         y = self._tree2.underlying(i, index2)
         r = self._dynamics.short_rate(self._time_grid[i], x, y)
         return ieee.exp(-r * self._time_grid.dt(i))
+
+    def discounts(self, i: int) -> Array:
+        tree1, tree2 = self._tree1, self._tree2
+        x = np.array([tree1.underlying(i, j) for j in range(tree1.size(i))], dtype=np.float64)
+        y = np.array([tree2.underlying(i, j) for j in range(tree2.size(i))], dtype=np.float64)
+        rates = self._dynamics.short_rates(self._time_grid[i], x, y)
+        return elementwise.exp(-rates.ravel() * self._time_grid.dt(i))
 
 
 class TwoFactorModel(ShortRateModel):
