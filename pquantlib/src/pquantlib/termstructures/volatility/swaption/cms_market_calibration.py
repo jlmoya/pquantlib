@@ -1,6 +1,6 @@
 """CmsMarketCalibration — calibrate the smile of a swaption cube to CMS quotes.
 
-# C++ parity: ql/termstructures/volatility/swaption/cmsmarketcalibration.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/swaption/cmsmarketcalibration.{hpp,cpp} (v1.44.1).
 
 The optimizer moves the betas of a :class:`SabrSwaptionVolatilityCube` and, unless it is
 fixed, the mean reversion of the pricers, until the CMS swaps of a :class:`CmsMarket` have
@@ -164,7 +164,7 @@ class CmsMarketCalibration:
     ) -> Array:
         """One beta for each swap tenor. The last value of the guess can be the mean reversion.
 
-        # C++ parity: ``compute(..., const Array& guess, bool)`` (cmsmarketcalibration.cpp:313-376).
+        # C++ parity: ``compute(..., const Array& guess, bool)`` (cmsmarketcalibration.cpp:338-398).
         # If the mean reversion is fixed, the optimizer starts from the betas themselves and not
         # from their transforms.
         """
@@ -207,7 +207,7 @@ class CmsMarketCalibration:
 
         The result has one more column with the mean reversion, if there is one.
 
-        # C++ parity: ``compute(..., const Matrix& guess, bool, Real)`` (cmsmarketcalibration.cpp:378-466).
+        # C++ parity: ``compute(..., const Matrix& guess, bool, Real)`` (cmsmarketcalibration.cpp:400-487).
         """
         betas = self._checked_guess(guess, is_mean_reversion_fixed, mean_reversion_guess)
         lengths, tenors = len(self._cms_market.swap_lengths()), len(self._cms_market.swap_tenors())
@@ -240,10 +240,7 @@ class CmsMarketCalibration:
 
         The result has one more column with the mean reversion, if there is one.
 
-        # C++ parity: ``computeParametric`` (cmsmarketcalibration.cpp:468-570). Its objective function for a free
-        # mean reversion does not expect the mean reversion among the parameters and refuses every guess, and so
-        # does this one. With more than one swap tenor or other than three swap lengths C++ writes outside of its
-        # arrays; the values that it writes inside of them are the ones used here.
+        # C++ parity: ``computeParametric`` (cmsmarketcalibration.cpp:489-582).
         """
         parameters = self._checked_guess(guess, is_mean_reversion_fixed, mean_reversion_guess)
         qassert.require(
@@ -255,13 +252,16 @@ class CmsMarketCalibration:
             start += [self.beta_transform_inverse(float(long)), self.beta_transform_inverse(float(short))]
             start.append(sqrt(float(decay)))
         reversion = mean_reversion_guess
-        if not is_mean_reversion_fixed:
+        if is_mean_reversion_fixed:
+            x = self._minimize(end_criteria, method, _BetaCurvePerTenor(self, False, reversion), start)
+        else:
             assert reversion is not None
             start.append(self.reversion_transform_inverse(reversion))
-        x = self._minimize(end_criteria, method, _BetaCurvePerTenor(self, not is_mean_reversion_fixed, reversion), start)
+            x = self._minimize(end_criteria, method, _BetaCurvePerTenor(self, True, None), start)
+            reversion = self.reversion_transform_direct(float(x[-1]))
         result = [
             [self.beta_transform_direct(float(a)), self.beta_transform_direct(float(b)), float(c * c)]
-            for a, b, c in x.reshape(-1, 3)
+            for a, b, c in x[: 3 * parameters.shape[1]].reshape(-1, 3)
         ]
         self._keep_results()
         return _with_column(np.array(result, dtype=np.float64).T, reversion)
@@ -308,7 +308,7 @@ def _with_column(m: Matrix, value: float | None) -> Matrix:
 class _ObjectiveFunction(CostFunction):
     """The errors of the CMS market as a function of transformed betas and mean reversion.
 
-    # C++ parity: ``ObjectiveFunction`` and its five subclasses (cmsmarketcalibration.cpp:31-290), a pair for each
+    # C++ parity: ``ObjectiveFunction`` and its five subclasses (cmsmarketcalibration.cpp:38-310), a pair for each
     # layout of the betas: with the mean reversion among the parameters (``free``), or with the given one. If that
     # is ``None``, the pricers keep theirs.
     """
@@ -375,18 +375,11 @@ class _BetaPerTenorAndLength(_ObjectiveFunction):
             self._cube.recalibration_from_tenors(self._lengths, betas, tenor)
 
     def _index_of_mean_reversion(self) -> int:
-        """Where C++ reads it: at the sum of the numbers of lengths and tenors.
-
-        It is stored behind the betas, at the product. With more than two of either, C++ takes one of the last
-        betas for the mean reversion, and the mean reversion does nothing. With only one of either it reads the
-        number behind the parameters; this port then reads the mean reversion.
-        """
-        return min(len(self._lengths) + len(self._tenors), len(self._lengths) * len(self._tenors))
+        return len(self._lengths) * len(self._tenors)
 
 
 class _BetaCurvePerTenor(_ObjectiveFunction):
     def _recalibrate(self, x: Array) -> None:
-        qassert.require(x.size == 3 * len(self._tenors), "bad calibration guess (3*nSwapTenors) != x.size()")
         times = [self._cube.time_from_reference(self._cube.option_date_from_tenor(p)) for p in self._lengths]
         for i, tenor in enumerate(self._tenors):
             long = CmsMarketCalibration.beta_transform_direct(float(x[3 * i]))

@@ -222,16 +222,34 @@ int main() {
     grid("a beta per tenor and length, fixed mean reversion", CmsMarketCalibration::OnSpread, true, 0.02);
     grid("a beta per tenor and length, no mean reversion", CmsMarketCalibration::OnPrice, true, none);
 
-    // C++ writes outside of its arrays when there is more than one tenor
-    const auto parametric = [&](const std::string& name, CmsMarketCalibration::CalibrationType type, Real reversion) {
-        Setup s({5 * Years});
+    const auto parametric = [&](const std::string& name, CmsMarketCalibration::CalibrationType type, Setup s,
+                                const Matrix& guess, bool fixed, Real reversion) {
         CmsMarketCalibration c = s.calibration(type);
         const auto v = ext::make_shared<Visits>();
-        const json result = table(c.computeParametric(end, v, Matrix{{0.5}, {0.7}, {0.3}}, true, reversion));
+        const json result = table(c.computeParametric(end, v, guess, fixed, reversion));
         out.addCase("calibration: " + name, json::object(), calibrated(c, result, *v));
     };
-    parametric("parametric betas, fixed mean reversion", CmsMarketCalibration::OnSpread, 0.02);
-    parametric("parametric betas, no mean reversion", CmsMarketCalibration::OnPrice, none);
+    const Matrix single{{0.5}, {0.7}, {0.3}}, both{{0.5, 0.6}, {0.7, 0.45}, {0.3, 0.2}};
+    parametric("parametric betas, fixed mean reversion", CmsMarketCalibration::OnSpread, Setup({5 * Years}), single,
+               true, 0.02);
+    parametric("parametric betas, no mean reversion", CmsMarketCalibration::OnPrice, Setup({5 * Years}), single, true,
+               none);
+    parametric("parametric betas, free mean reversion", CmsMarketCalibration::OnSpread, Setup({5 * Years}), single,
+               false, 0.02);
+    parametric("two curves of betas, fixed mean reversion", CmsMarketCalibration::OnForwardCmsPrice, Setup(), both,
+               true, 0.02);
+    parametric("two curves of betas, no mean reversion", CmsMarketCalibration::OnSpread, Setup(), both, true, none);
+    parametric("two curves of betas, free mean reversion", CmsMarketCalibration::OnPrice, Setup(), both, false, 0.02);
+    parametric("two curves of betas, four swap lengths", CmsMarketCalibration::OnSpread,
+               Setup({2 * Years, 5 * Years}, {1 * Years, 2 * Years, 3 * Years, 5 * Years}), both, false, 0.02);
+
+    {
+        Setup s({5 * Years});
+        CmsMarketCalibration c = s.calibration();
+        const auto v = ext::make_shared<Visits>();
+        const json result = table(c.compute(end, v, Matrix{{0.5}, {0.45}, {0.4}}, false, 0.02));
+        out.addCase("calibration: one tenor, free mean reversion", json::object(), calibrated(c, result, *v));
+    }
 
     {
         // quotes that betas inside of (0, 1) can reach
@@ -291,10 +309,6 @@ int main() {
             [&](Setup& s) { s.calibration().computeParametric(end, visit, Matrix(2, 3, 0.5), true); });
     refused("rows of the parameters",
             [&](Setup& s) { s.calibration().computeParametric(end, visit, Matrix(2, 2, 0.5), true); });
-    refused("parametric with free mean reversion", [&](Setup&) {
-        Setup s({5 * Years});
-        s.calibration().computeParametric(end, visit, Matrix(3, 1, 0.5), false, 0.02);
-    });
     out.write();
     return 0;
 }
