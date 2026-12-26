@@ -253,7 +253,10 @@ def test_every_case_is_compared() -> None:
 
 
 def test_large_rates() -> None:
-    """C++ ``piecewiseyieldcurve.cpp``, testLargeRates."""
+    """Deposits at rates of up to 240%.
+
+    # C++ parity: test-suite/piecewiseyieldcurve.cpp, testLargeRates.
+    """
     today = Date.from_ymd(12, Month.October, 2017)
     ObservableSettings().evaluation_date = today
     helpers = [
@@ -282,9 +285,9 @@ def test_large_rates() -> None:
 
 
 def test_iterative_bootstrap_retries() -> None:
-    """C++ ``piecewiseyieldcurve.cpp``, testIterativeBootstrapRetries.
+    """An ARS curve with USD as collateral on 25 September 2019, which needs wider bounds than the first ones.
 
-    An ARS curve with USD as collateral on 25 September 2019, which needs wider bounds than the first ones.
+    # C++ parity: test-suite/piecewiseyieldcurve.cpp, testIterativeBootstrapRetries.
     """
     asof = Date.from_ymd(25, Month.September, 2019)
     ObservableSettings().evaluation_date = asof
@@ -359,4 +362,4 @@ def test_iterative_bootstrap_retries() -> None:
     of_dates = curve(dated, max_attempts=5)
     assert ars.dates() == of_dates.dates()
     for date in ars.dates():
-        tolerance.loose(ars.discount(date), of_dates.discount(date), reason="the tolerance of C++'s test")
+        tolerance.tight(ars.discount(date), of_dates.discount(date))
