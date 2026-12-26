@@ -238,7 +238,7 @@ class FdHestonVanillaEngine(
 
         # 1.2 The equity mesher
         payoff = args.payoff
-        qassert.require(isinstance(payoff, StrikedTypePayoff), "wrong payoff type given")
+        qassert.require(isinstance(payoff, StrikedTypePayoff), "non-striked payoff given")
         assert isinstance(payoff, StrikedTypePayoff)
 
         helper = process_helper(

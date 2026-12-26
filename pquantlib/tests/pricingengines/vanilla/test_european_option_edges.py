@@ -1,4 +1,4 @@
-"""The cases of C++'s test-suite/europeanoption.cpp about trees that degenerate."""
+"""The cases of C++'s test-suite/europeanoption.cpp about trees that degenerate and payoffs without a strike."""
 
 from __future__ import annotations
 
@@ -9,13 +9,20 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.payoffs import OptionType, Payoff, PlainVanillaPayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.pricingengines.vanilla.analytic_european_engine import AnalyticEuropeanEngine
 from pquantlib.pricingengines.vanilla.binomial_engine import BinomialVanillaEngine, TreeBuilder
+from pquantlib.pricingengines.vanilla.fd_black_scholes_vanilla_engine import FdBlackScholesVanillaEngine
+from pquantlib.pricingengines.vanilla.fd_cir_vanilla_engine import MakeFdCIRVanillaEngine
+from pquantlib.pricingengines.vanilla.fd_heston_vanilla_engine import FdHestonVanillaEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
+from pquantlib.processes.cox_ingersoll_ross_process import CoxIngersollRossProcess
+from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -73,3 +80,41 @@ def test_binomial_greeks_with_coincident_nodes() -> None:
     for name in ("delta", "gamma", "theta"):
         with pytest.raises(LibraryException, match=f"{name} not provided"):
             getattr(option, name)()
+
+
+class _CappedCallPayoff(Payoff):
+    def name(self) -> str:
+        return "CappedCall"
+
+    def description(self) -> str:
+        return self.name()
+
+    def __call__(self, price: float) -> float:
+        return min(max(price - 100.0, 0.0), 20.0)
+
+
+def test_fd_engines_with_non_striked_payoff() -> None:
+    today = Date.from_ymd(15, Month.May, 2026)
+    process = _process(today, 0.0, 0.03, 0.2, Actual360())
+    heston = HestonModel(
+        HestonProcess(
+            risk_free_rate=process.risk_free_rate(),
+            dividend_yield=process.dividend_yield(),
+            s0=process.state_variable(),
+            v0=0.04,
+            kappa=1.0,
+            theta=0.04,
+            sigma=0.5,
+            rho=-0.7,
+        )
+    )
+    cir = CoxIngersollRossProcess(1.0, 0.02, 0.03, 0.03)
+    option = OneAssetOption(_CappedCallPayoff(), EuropeanExercise(today + Period(1, TimeUnit.Years)))
+    for engine in (
+        FdBlackScholesVanillaEngine(process),
+        FdHestonVanillaEngine(heston),
+        MakeFdCIRVanillaEngine(cir, process, 0.0).engine(),
+    ):
+        option.set_pricing_engine(engine)
+        with pytest.raises(LibraryException, match="non-striked payoff given"):
+            option.npv()
