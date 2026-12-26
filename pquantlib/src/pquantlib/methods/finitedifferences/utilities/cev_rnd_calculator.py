@@ -63,7 +63,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
         """# C++ parity: ``CEVRNDCalculator::X``."""
         # NaN for f < 0, where the solver may step; Boost then refuses it
         denominator = self._alpha * (1.0 - self._beta)
-        return power(f, 2.0 * (1.0 - self._beta)) / (denominator * denominator)
+        return ieee.divide(power(f, 2.0 * (1.0 - self._beta)), denominator * denominator)
 
     def _inv_x(self, x: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::invX``."""

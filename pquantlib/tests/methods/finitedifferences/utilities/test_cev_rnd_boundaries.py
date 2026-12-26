@@ -13,3 +13,7 @@ def test_cev_unit_beta_refused() -> None:
 
 def test_cev_zero_time_mass() -> None:
     assert CEVRNDCalculator(1.0, 0.2, 0.5).mass_at_zero(0.0) == 0.0
+
+
+def test_cev_zero_alpha_mass() -> None:
+    assert CEVRNDCalculator(1.0, 0.0, 0.5).mass_at_zero(1.0) == 0.0
