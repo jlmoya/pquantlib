@@ -2,7 +2,7 @@
 """Transcribe the C++ QuantLib Sobol / lattice data tables into PQuantLib.
 
 # C++ parity: ql/math/randomnumbers/{sobolrsg,primitivepolynomials,
-# latticerules}.cpp (v1.43).
+# latticerules}.cpp (v1.44.1).
 
 These tables are pure data — 21 200 primitive polynomials modulo two, ten
 families of Sobol free-direction integers (the largest, Joe-Kuo D6, covers
@@ -127,12 +127,12 @@ def main() -> int:
     _write_rows(
         OUT / "sobol_primitive_polynomials.txt",
         _primitive_polynomials(pp_arrays, "PrimitivePolynomialDegree", 18),
-        "PrimitivePolynomials[degree-1][*] — primitivepolynomials.cpp (v1.43)",
+        "PrimitivePolynomials[degree-1][*] — primitivepolynomials.cpp (v1.44.1)",
     )
     _write_rows(
         OUT / "sobol_alt_primitive_polynomials.txt",
         _primitive_polynomials(sobol_arrays, "AltPrimitivePolynomialDegree", 8),
-        "AltPrimitivePolynomials[degree-1][*] — sobolrsg.cpp (v1.43)",
+        "AltPrimitivePolynomials[degree-1][*] — sobolrsg.cpp (v1.44.1)",
     )
 
     print("direction integers...")
@@ -151,7 +151,7 @@ def main() -> int:
         _write_rows(
             OUT / f"sobol_init_{key}.txt",
             _initializer_rows(sobol_arrays, table),
-            f"{table}[dim-2][*] — sobolrsg.cpp (v1.43)",
+            f"{table}[dim-2][*] — sobolrsg.cpp (v1.44.1)",
         )
 
     print("lattice rules...")
@@ -161,7 +161,7 @@ def main() -> int:
         _write_rows(
             OUT / f"lattice_rule_{letter.lower()}.txt",
             [vals],
-            f"latticeRule {letter} generating vector — latticerules.cpp (v1.43)",
+            f"latticeRule {letter} generating vector — latticerules.cpp (v1.44.1)",
         )
 
     print("done.")

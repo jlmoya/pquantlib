@@ -24,11 +24,11 @@ The `phase*` documents in this repo are finished history.
 
 **C++ QuantLib v1.44.1 is source of truth.** Where Python idioms force divergence (no inheritance from generics, dataclass-vs-Pydantic, async vs threads), the divergence is documented inline with a `# C++ parity:` comment citing the C++ source line.
 
-Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The harness submodule stays at `v1.43` until phase 1 of the plan moves it; check with `git submodule status`.
+Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The harness submodule is at this commit; check with `git submodule status`.
 
 ## Current state
 
-- **Work:** moving from v1.43 to v1.44.1, together with the Java port. **Branch:** `migration/v1.44` in both repos.
+- **Work:** v1.44.1 is ported; tests, limits and documents are being completed for the release, together with the Java port. **Branch:** `migration/v1.44` in both repos.
 - **Published:** `pquantlib 1.42.1` on PyPI. v1.43 was never released.
 - **Goal:** release 1.44.1 to PyPI and Maven Central, only when everything in the plan's "What green means" holds.
 - **CI:** `.github/workflows/ci.yml` runs on every push; `release.yml` cannot publish unless it passes.
@@ -106,7 +106,7 @@ Default: autonomous work. Pause only for these triggers (full list per JQuantLib
 |---------|-----------|
 | A1 | Phase scope > 1000 classes |
 | A2 | Tolerance looser than 1e-8 needed |
-| A3 | Cross-validation suggests v1.42.1 itself is wrong |
+| A3 | Cross-validation suggests v1.44.1 itself is wrong |
 | A4 | Stub needs a Python dep not in the locked workspace |
 | A6 | End of every phase — report summary, wait for ack |
 

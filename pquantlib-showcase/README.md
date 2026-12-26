@@ -1,7 +1,7 @@
 # PQuantLib Showcase
 
 An interactive **Streamlit** web app that drives the [PQuantLib](../pquantlib) library
-— a pure-Python port of QuantLib v1.42.1 — live in your browser. Move a slider, and a
+— a pure-Python port of QuantLib v1.44.1 — live in your browser. Move a slider, and a
 real pricing engine recomputes the answer. Nothing is mocked.
 
 > Every curve, price, Greek, smile and calibration on every page is produced by

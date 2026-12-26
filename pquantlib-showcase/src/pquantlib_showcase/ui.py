@@ -55,7 +55,7 @@ def about_sidebar() -> None:
     with st.sidebar:
         st.markdown(f"### PQuantLib `v{pquantlib.__version__}`")
         st.caption(
-            "A pure-Python port of QuantLib v1.42.1 — functional 1:1 with the C++ "
+            "A pure-Python port of QuantLib v1.44.1 — functional 1:1 with the C++ "
             "library across **4048** cross-validated tests."
         )
         st.markdown(

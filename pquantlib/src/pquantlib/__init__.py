@@ -1,4 +1,4 @@
-"""PQuantLib — Python port of QuantLib v1.42.1.
+"""PQuantLib — Python port of QuantLib v1.44.1.
 
 See the project README for migration discipline, ground-truth principle,
 and the per-phase design/plan/completion docs under ``docs/migration/``.
