@@ -932,10 +932,16 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         return self._deflated_zerobond_array(T, t, y) * self._numeraire_array(t, y)
 
     def numeraire_impl(self, t: float, y: float, yts: YieldTermStructureProtocol | None) -> float:
+        return float(self.numeraires_impl(t, np.array([y], dtype=np.float64), yts)[0])
+
+    def numeraires_impl(self, t: float, states: _Array, yts: YieldTermStructureProtocol | None) -> _Array:
         ts = self.term_structure
         if t == 0.0:
-            return ts.discount(self._numeraire_time, True) if yts is None else yts.discount(self._numeraire_time)
-        base = float(self._numeraire_array(t, np.array([y], dtype=np.float64))[0])
+            return np.full(
+                states.size,
+                ts.discount(self._numeraire_time, True) if yts is None else yts.discount(self._numeraire_time),
+            )
+        base = self._numeraire_array(t, states)
         if yts is None:
             return base
         return base * (
@@ -952,10 +958,19 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         y: float,
         yts: YieldTermStructureProtocol | None,
     ) -> float:
+        return float(self.zerobonds_impl(T, t, np.array([y], dtype=np.float64), yts)[0])
+
+    def zerobonds_impl(
+        self,
+        T: float,  # noqa: N803 — math symbol
+        t: float,
+        states: _Array,
+        yts: YieldTermStructureProtocol | None,
+    ) -> _Array:
         ts = self.term_structure
         if t == 0.0:
-            return (ts if yts is None else yts).discount(T, True)
-        base = float(self._zerobond_array(T, t, np.array([y], dtype=np.float64))[0])
+            return np.full(states.size, (ts if yts is None else yts).discount(T, True))
+        base = self._zerobond_array(T, t, states)
         if yts is None:
             return base
         return base * (yts.discount(T) / yts.discount(t) * ts.discount(t) / ts.discount(T))
