@@ -16,6 +16,7 @@ from typing import cast
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.exceptions import LibraryException
@@ -238,3 +239,32 @@ def test_yoy_helper_inflation_index_inspector() -> None:
         nominal_yts=_nominal(),
     )
     assert h.inflation_index() is yyii
+
+
+@pytest.mark.parametrize("days", [0, 1])
+def test_yoy_helper_keeps_swap_on_failed_date_change(days: int) -> None:
+    today = Date.from_ymd(16, Month.September, 2015)
+    maturity = Date.from_ymd(16, Month.September, 2020)
+    settings = ObservableSettings()
+    settings.evaluation_date = today
+    dc = Actual365Fixed()
+    helper = YearOnYearInflationSwapHelper(
+        SimpleQuote(0.02), Period(3, TimeUnit.Months), maturity, TARGET(),
+        BusinessDayConvention.ModifiedFollowing, dc, YYEUHICP(), InterpolationType.Flat,
+        cast(YieldTermStructureProtocol, FlatForward.from_rate(today, 0.04, dc)),
+    )
+    original = helper.swap()
+    assert original.start_date() == today
+    with pytest.raises(LibraryException) as error:
+        settings.evaluation_date = maturity + 1
+    assert str(error.value).endswith(
+        "could not notify one or more observers: effective date (September 17th, 2020) "
+        "later than or equal to termination date (September 16th, 2020)"
+    )
+    assert settings.evaluation_date == maturity + 1
+    assert helper.swap() is original
+    helper.update()
+    assert helper.swap() is original
+    settings.evaluation_date = today + days
+    assert helper.swap() is not original
+    assert helper.swap().start_date() == today + days
