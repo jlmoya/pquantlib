@@ -7,6 +7,7 @@ import pytest
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.index_manager import IndexManager
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_series import TimeSeries
@@ -107,3 +108,42 @@ def test_shared_history_notifies_only_the_exact_spelling() -> None:
     manager.clear_histories()
     assert (original.count, other.count) == (1, 1)
     assert not index.has_historical_fixing(_FRIDAY)
+
+
+def test_writing_a_local_series_does_not_change_index_or_cached_fixing() -> None:
+    index = Euribor6M()
+    index.add_fixing(_FRIDAY, 0.01)
+
+    class CachedFixing(LazyObject):
+        rate: float | None = None
+        calculations = 0
+
+        def _perform_calculations(self) -> None:
+            self.calculations += 1
+            self.rate = index.past_fixing(_FRIDAY)
+
+    cache = CachedFixing()
+    index.register_with(cache)
+    cache.calculate()
+    local = index.time_series()
+    local[_FRIDAY] = 0.09
+    assert local[_FRIDAY] == 0.09
+    cache.calculate()
+    assert (cache.calculations, cache.rate, index.past_fixing(_FRIDAY)) == (1, 0.01, 0.01)
+    index.add_fixing(_FRIDAY, 0.02, force_overwrite=True)
+    cache.calculate()
+    assert (cache.calculations, cache.rate, index.past_fixing(_FRIDAY)) == (2, 0.02, 0.02)
+
+
+def test_history_input_and_output_do_not_alias_managed_fixings() -> None:
+    manager = IndexManager()
+    index = Euribor6M()
+    source = TimeSeries[float]()
+    source[_FRIDAY] = 0.01
+    manager.set_history(index.name(), source)
+    source[_FRIDAY] = 0.09
+    assert index.past_fixing(_FRIDAY) == 0.01
+    local = manager.get_history(index.name())
+    local.find(_FRIDAY + 3)
+    assert local.size() == 2
+    assert index.time_series().size() == 1

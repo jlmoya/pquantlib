@@ -20,6 +20,28 @@ from pquantlib.time.time_series import TimeSeries
 _NULL_REAL = float.fromhex("0x1.fffffep+127")
 
 
+class _HistoryView(TimeSeries[float]):
+    """Read the live const series, detaching on a local edit (v1.44.1 index.hpp:70-75)."""
+
+    def __init__(self, source: TimeSeries[float]) -> None:
+        self._values = source._values
+        self._shared = True
+
+    def _detach(self) -> None:
+        if self._shared:
+            self._values = self._values.copy()
+            self._shared = False
+
+    def __setitem__(self, d: Date, value: float) -> None:
+        self._detach()
+        super().__setitem__(d, value)
+
+    def find(self, d: Date) -> tuple[Date, float]:
+        if d not in self:
+            self._detach()
+        return super().find(d)
+
+
 class IndexManager(Singleton):
     """Global repository for past index fixings (singleton; case-insensitive names)."""
 
@@ -39,6 +61,9 @@ class IndexManager(Singleton):
         return self._history_key(name) in self._data
 
     def get_history(self, name: str) -> TimeSeries[float]:
+        return _HistoryView(self._history(name))
+
+    def _history(self, name: str) -> TimeSeries[float]:
         key = self._history_key(name)
         if key not in self._data:
             self._data[key] = TimeSeries[float]()
@@ -52,8 +77,12 @@ class IndexManager(Singleton):
         return self._notifiers.setdefault(name, Observable())
 
     def set_history(self, name: str, history: TimeSeries[float]) -> None:
+        # setHistory takes its argument by value before notifying (v1.44.1 indexmanager.cpp:32-35).
+        replacement = TimeSeries[float]()
+        for day, value in history.items():
+            replacement[day] = cast("float", None) if value == _NULL_REAL else value
         self.notifier(name).notify_observers()
-        self._data[self._history_key(name)] = history
+        self._data[self._history_key(name)] = replacement
 
     def clear_history(self, name: str) -> None:
         self.notifier(name).notify_observers()
@@ -101,7 +130,7 @@ class IndexManager(Singleton):
         comparison is ``close()`` rather than ``==`` — a round-tripped double
         must not count as a conflict.
         """
-        history = self.get_history(name)
+        history = self._history(name)
         invalid: tuple[Date, float] | None = None
         duplicated: tuple[Date, float] | None = None
         for d, value in zip(dates, values, strict=True):
