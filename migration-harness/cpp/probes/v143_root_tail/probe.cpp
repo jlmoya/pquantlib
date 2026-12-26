@@ -470,18 +470,14 @@ namespace {
                     : "null")
             << ",\n";
 
-        // Case 3: evaluation date UNSET on entry. The C++ ctor snapshots the
-        // RESOLVED date (DateProxy::operator Date() -> todaysDate()), so it
-        // comes back ANCHORED rather than unset. Pinned as a boolean because
-        // "today" is not reproducible in a reference file.
+        // Case 3: evaluation date unset on entry. It is saved as it is.
         Settings::instance().resetEvaluationDate();
-        const Date todayAtEntry = Date::todaysDate();
         {
             SavedSettings guard;
             Settings::instance().evaluationDate() = Date(1, December, 2030);
         }
-        out << "    \"unset_entry_restores_to_today\": "
-            << boolstr(Date(Settings::instance().evaluationDate()) == todayAtEntry) << "\n";
+        out << "    \"unset_entry_restores_to_unset\": "
+            << boolstr(Settings::instance().evaluationDate().value() == Date()) << "\n";
         out << "  },\n";
 
         // leave the global state clean for the next section

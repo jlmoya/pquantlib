@@ -1,15 +1,13 @@
 """Tests for ql/settings.{hpp,cpp} ``SavedSettings``.
 
 Every expected value comes from ``migration-harness/cpp/probes/v143_root_tail/probe.cpp``
-(``emitSavedSettings``) run against C++ QuantLib v1.43; the reference lives at
+(``emitSavedSettings``) run against C++ QuantLib v1.44.1; the reference lives at
 ``migration-harness/references/v143/root/tail.json``.
 
 The probe sets ``Settings::instance().evaluationDate()`` in ``emitSavedSettings``
 (`Settings::instance().evaluationDate() = EVAL_DATE;`, first statement of the
 "Case 1" block). Every global it touches is pinned here by the
-``_pinned_settings`` autouse fixture and restored in teardown, so the module is
-NOT wall-clock dependent — except for the one assertion that is explicitly ABOUT
-today's date, which the probe itself reduced to a boolean for that reason.
+``_pinned_settings`` autouse fixture and restored in teardown.
 """
 
 from __future__ import annotations
@@ -23,6 +21,13 @@ from pquantlib.patterns.observable_settings import ObservableSettings, SavedSett
 from pquantlib.testing import reference_reader
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+
+
+class _Counter:
+    count = 0
+
+    def update(self) -> None:
+        self.count += 1
 
 
 @pytest.fixture(scope="module")
@@ -85,21 +90,41 @@ def test_optional_unset_is_restored_as_unset(cpp: dict[str, Any]) -> None:
     assert settings.include_todays_cash_flows is cpp["saved_settings"]["optional_unset_restore"]
 
 
-def test_unset_evaluation_date_comes_back_anchored(cpp: dict[str, Any]) -> None:
-    """C++ snapshots the RESOLVED date, so an unset date restores ANCHORED.
-
-    The C++ ctor reads ``Settings::instance().evaluationDate()`` through
-    ``DateProxy::operator Date()`` (ql/settings.hpp:135-140), which maps the null
-    date to ``Date::todaysDate()``. The probe reduced this to a boolean because
-    "today" is not reproducible in a reference file.
-    """
-    assert cpp["saved_settings"]["unset_entry_restores_to_today"] is True
+def test_unset_evaluation_date_comes_back_unset(cpp: dict[str, Any]) -> None:
+    assert cpp["saved_settings"]["unset_entry_restores_to_unset"] is True
     settings = ObservableSettings()
     settings.reset_evaluation_date()
-    today_at_entry = Date.todays_date()
     with SavedSettings():
         settings.evaluation_date = Date.from_ymd(1, Month.December, 2030)
-    assert settings.evaluation_date == today_at_entry
+    assert settings.evaluation_date is None
+
+
+def test_evaluation_date_handling() -> None:
+    """``testEvaluationDateHandling`` of test-suite/settings.cpp."""
+    settings = ObservableSettings()
+    settings.reset_evaluation_date()
+
+    today = Date.todays_date()
+    evaluation_date = settings.evaluation_date_or_today()
+    assert evaluation_date in (today, Date.todays_date())
+
+    explicit_date = Date.from_ymd(18, Month.July, 2026)
+    settings.evaluation_date = explicit_date
+    assert settings.evaluation_date_or_today() == explicit_date
+
+
+def test_notifications_on_date_change() -> None:
+    """``testNotificationsOnDateChange`` of test-suite/settings.cpp."""
+    settings = ObservableSettings()
+    settings.evaluation_date = Date.from_ymd(11, Month.February, 2021)
+    flag = _Counter()
+    settings.register_with(flag)
+
+    settings.evaluation_date = Date.from_ymd(11, Month.February, 2021)
+    assert flag.count == 0
+
+    settings.evaluation_date = Date.from_ymd(12, Month.February, 2021)
+    assert flag.count > 0
 
 
 def test_evaluation_date_after_every_kind_of_change() -> None:
@@ -108,12 +133,6 @@ def test_evaluation_date_after_every_kind_of_change() -> None:
     C++ probe: migration-harness/cpp/probes/v143_root_savedsettings/probe.cpp.
     """
     settings = ObservableSettings()
-
-    class Counter:
-        count = 0
-
-        def update(self) -> None:
-            self.count += 1
 
     def change(what: str) -> None:
         if what == "anchor":
@@ -134,7 +153,7 @@ def test_evaluation_date_after_every_kind_of_change() -> None:
         }
         settings.reset_evaluation_date()
         change(case["before"])
-        counter = Counter()
+        counter = _Counter()
         settings.register_with(counter)
         with SavedSettings():
             change(case["inside"])
@@ -159,7 +178,7 @@ def test_anchor_and_reset_evaluation_date() -> None:
     settings = ObservableSettings()
     pinned = Date.from_ymd(3, Month.March, 2025)
     settings.evaluation_date = pinned
-    settings.anchor_evaluation_date()  # no-op when already set (ql/settings.cpp:38-43)
+    settings.anchor_evaluation_date()  # no-op when already set
     assert settings.evaluation_date == pinned
 
     settings.reset_evaluation_date()

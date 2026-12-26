@@ -1,6 +1,6 @@
 """Global library settings (singleton + observable).
 
-# C++ parity: ql/settings.{hpp,cpp} @ v1.43 — class Settings + SavedSettings.
+# C++ parity: ql/settings.{hpp,cpp} @ v1.44.1 — class Settings + SavedSettings.
 
 The C++ ``Settings`` singleton carries a handful of boolean flags that
 affect library-wide behavior (e.g. enforcement of business-day conventions
@@ -36,20 +36,20 @@ from pquantlib.time.date import Date
 class ObservableSettings(Singleton, Observable):
     """Library-wide mutable flags + global evaluation date.
 
-    # C++ parity: the mutable state of ``class Settings`` (ql/settings.hpp:112-116)
+    # C++ parity: the mutable state of ``class Settings`` (ql/settings.hpp:114-117)
     # is exactly four fields::
     #
     #     DateProxy evaluationDate_;
     #     bool includeReferenceDateEvents_ = false;
-    #     ext::optional<bool> includeTodaysCashFlows_;
+    #     std::optional<bool> includeTodaysCashFlows_;
     #     bool enforcesTodaysHistoricFixings_ = false;
     #
     # ``include_todays_cash_flows`` is ``bool | None`` because the C++ field is
-    # an ``ext::optional<bool>``: unset means "no override", which is NOT the
+    # a ``std::optional<bool>``: unset means "no override", which is NOT the
     # same as ``False``. (It was previously spelled ``include_today_in_payments:
     # bool = False`` — wrong name and wrong type, and never read by anything.)
     #
-    # ``enforces_business_day_convention`` has no C++ counterpart in v1.43; it
+    # ``enforces_business_day_convention`` has no C++ counterpart; it
     # is a jquantlib-era carry-over kept only because an existing test asserts
     # its presence. It is deliberately NOT part of the SavedSettings snapshot,
     # which mirrors the C++ four fields.
@@ -137,7 +137,7 @@ class ObservableSettings(Singleton, Observable):
     def anchor_evaluation_date(self) -> None:
         """Pin the evaluation date to today if it is not already pinned.
 
-        # C++ parity: ``Settings::anchorEvaluationDate`` (ql/settings.cpp:38-43) —
+        # C++ parity: ``Settings::anchorEvaluationDate`` (ql/settings.cpp:53-58) —
         # a no-op when a date is already set.
         """
         if self._evaluation_date is None:
@@ -146,7 +146,7 @@ class ObservableSettings(Singleton, Observable):
     def reset_evaluation_date(self) -> None:
         """Un-pin the evaluation date, letting it track today again.
 
-        # C++ parity: ``Settings::resetEvaluationDate`` (ql/settings.cpp:45-47).
+        # C++ parity: ``Settings::resetEvaluationDate`` (ql/settings.cpp:60-62).
         """
         self.evaluation_date = None
 
@@ -159,7 +159,7 @@ def date_or_evaluation_date(d: Date | None) -> Date:
 class SavedSettings:
     """Snapshot of :class:`ObservableSettings`, restored on exit.
 
-    # C++ parity: ``class SavedSettings`` (ql/settings.hpp:120, ql/settings.cpp:49-67).
+    # C++ parity: ``class SavedSettings`` (ql/settings.hpp:122-131, ql/settings.cpp:64-83).
     #
     # C++ uses RAII: the constructor snapshots the four mutable ``Settings``
     # fields and the destructor puts them back. Python's deterministic analogue
@@ -167,11 +167,8 @@ class SavedSettings:
     # context manager AND callable via explicit :meth:`restore` for callers that
     # want the C++ object-lifetime shape.
     #
-    # Note the C++ constructor reads ``Settings::instance().evaluationDate()``
-    # through ``DateProxy::operator Date()``, which RESOLVES an unset date to
-    # ``Date::todaysDate()``. An evaluation date that was unset on entry and set
-    # inside is therefore anchored to today afterwards; one that was left alone
-    # stays unset, because the destructor compares resolved dates as well.
+    # The evaluation date is saved as it is, not as the day that it stands for:
+    # one that was unset on entry is unset again afterwards.
 
     Usage::
 
@@ -190,7 +187,7 @@ class SavedSettings:
 
     def __init__(self) -> None:
         settings = ObservableSettings()
-        self._evaluation_date: Date = settings.evaluation_date_or_today()
+        self._evaluation_date: Date | None = settings.evaluation_date
         self._include_reference_date_events: bool = settings.include_reference_date_events
         self._include_todays_cash_flows: bool | None = settings.include_todays_cash_flows
         self._enforces_todays_historic_fixings: bool = settings.enforces_todays_historic_fixings
@@ -198,13 +195,11 @@ class SavedSettings:
     def restore(self) -> None:
         """Put every snapshotted field back.
 
-        # C++ parity: ``SavedSettings::~SavedSettings`` (ql/settings.cpp:55-67).
-        # The evaluation date is only re-assigned when it actually differs, so
-        # no spurious observer notification is emitted — same guard as C++.
+        # C++ parity: ``SavedSettings::~SavedSettings`` (ql/settings.cpp:70-83).
+        # The setter of the evaluation date only notifies when it changes.
         """
         settings = ObservableSettings()
-        if settings.evaluation_date_or_today() != self._evaluation_date:
-            settings.evaluation_date = self._evaluation_date
+        settings.evaluation_date = self._evaluation_date
         settings.include_reference_date_events = self._include_reference_date_events
         settings.include_todays_cash_flows = self._include_todays_cash_flows
         settings.enforces_todays_historic_fixings = self._enforces_todays_historic_fixings
