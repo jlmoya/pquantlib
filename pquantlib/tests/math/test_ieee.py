@@ -81,6 +81,15 @@ def _catches_what_they_raise(node: ast.Try) -> bool:
     return {"ArithmeticError", "ValueError"} <= caught
 
 
+_POWERS_OF_COMPLEX_NUMBERS = {
+    "pricingengines/asian/analytic_discr_geom_av_price_heston_engine.py",
+    "pricingengines/vanilla/cos_heston_engine.py",
+    "pricingengines/vanilla/fft_vanilla_engine.py",
+    "pricingengines/vanilla/fft_variance_gamma_engine.py",
+    "processes/heston_process.py",
+}
+
+
 def test_source_does_not_use_functions_that_raise() -> None:
     root = Path(pquantlib.__file__).parent
     found: list[str] = []
@@ -102,3 +111,20 @@ def test_source_does_not_use_functions_that_raise() -> None:
                 continue
             found += [f"{name}:{node.lineno}: math.{n}" for n in names if n in _RAISING]
     assert not found, "use pquantlib.math.ieee: " + ", ".join(found[:20])
+
+
+def _is_a_number(node: ast.expr) -> bool:
+    return isinstance(node, ast.Constant) or (isinstance(node, ast.UnaryOp) and isinstance(node.operand, ast.Constant))
+
+
+def test_source_does_not_use_the_power_operator_for_real_numbers() -> None:
+    # `**` raises where std::pow gives infinity, and gives a complex number for a negative base with a fraction.
+    root = Path(pquantlib.__file__).parent
+    found = [
+        f"{name}:{node.lineno}"
+        for path in sorted(root.rglob("*.py"))
+        if (name := path.relative_to(root).as_posix()) not in _POWERS_OF_COMPLEX_NUMBERS
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow) and not _is_a_number(node.left)
+    ]
+    assert not found, "use ieee.power, or x * x: " + ", ".join(found[:20])

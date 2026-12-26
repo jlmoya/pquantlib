@@ -78,8 +78,8 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
 
         c = max(c, -0.45 * b)
 
-        h = 1.0 - 2.0 * (b + c) * (b + 3.0 * c) / (3.0 * (b + 2.0 * c) ** 2)
-        p = (b + 2.0 * c) / (b + c) ** 2
+        h = 1.0 - 2.0 * (b + c) * (b + 3.0 * c) / (3.0 * ieee.power(b + 2.0 * c, 2.0))
+        p = (b + 2.0 * c) / ieee.power(b + c, 2.0)
         m = (h - 1.0) * (1.0 - 3.0 * h)
 
         u = (

@@ -178,7 +178,7 @@ class D0Interpolator:
         self._nu = nu
         self._rho = rho
         self._gamma = 1.0 / (2.0 * (1.0 - beta))
-        self._sigma_i = alpha * forward ** (beta - 1.0)
+        self._sigma_i = alpha * ieee.power(forward, beta - 1.0)
 
     def _phi(self, d0: float) -> float:
         # C++: gamma_q_inv(gamma_, d0) * expiryTime_, with cutoff guard.
@@ -330,7 +330,7 @@ class NoArbSabrModel:
         qassert.require(
             BETA_MIN <= beta <= BETA_MAX, f"beta ({beta:g}) out of bounds"
         )
-        sigma_i = alpha * forward ** (beta - 1.0)
+        sigma_i = alpha * ieee.power(forward, beta - 1.0)
         qassert.require(
             SIGMA_I_MIN <= sigma_i <= SIGMA_I_MAX,
             f"sigmaI = alpha*forward^(beta-1.0) ({sigma_i:g}) out of bounds, "
@@ -418,14 +418,14 @@ class NoArbSabrModel:
         alpha, beta, nu, rho, expiry = self._alpha, self._beta, self._nu, self._rho, self._expiry_time
         one_minus_beta = 1.0 - beta
         alpha_omb = alpha * one_minus_beta
-        big_f_omb = forward**one_minus_beta
+        big_f_omb = ieee.power(forward, one_minus_beta)
         big_zf = big_f_omb / alpha_omb
         kappa1 = 0.125 * nu * nu * (2.0 - 3.0 * rho * rho) - 0.25 * rho * nu * alpha * (beta / big_f_omb)
         gamma = 1.0 / (2.0 * one_minus_beta)
         one_minus_gamma = 1.0 - gamma
         sqrt_omr = ieee.sqrt(1.0 - rho * rho)
         atan_rho = math.atan(rho / sqrt_omr)
-        big_zf_gamma = big_zf**gamma
+        big_zf_gamma = ieee.power(big_zf, gamma)
         half_beta_rho = 0.5 * beta * rho
         two_rho_nu, rho_nu, nu_nu = 2.0 * rho * nu, rho * nu, nu * nu
         one_minus_rho, two_expiry, drift = 1.0 - rho, 2.0 * expiry, kappa1 * expiry
@@ -433,7 +433,7 @@ class NoArbSabrModel:
         bessel = modified_bessel_i_exponentially_weighted
 
         def density(f: float) -> float:
-            zf = f**one_minus_beta / alpha_omb
+            zf = ieee.power(f, one_minus_beta) / alpha_omb
             z = big_zf - zf
             jmzf = sqrt(1.0 + two_rho_nu * zf + nu_nu * zf * zf)
             jz = sqrt(1.0 - two_rho_nu * z + nu_nu * z * z)
@@ -443,9 +443,9 @@ class NoArbSabrModel:
                 + (1.0 + rho_nu * zf) / sqrt_omr * (atan((nu * z - rho) / sqrt_omr) + atan_rho)
             )
             return (
-                jz ** (-1.5)
-                / (alpha * f**beta * expiry)
-                * zf**one_minus_gamma
+                ieee.power(jz, -1.5)
+                / (alpha * ieee.power(f, beta) * expiry)
+                * ieee.power(zf, one_minus_gamma)
                 * big_zf_gamma
                 * exp(-(xz * xz) / two_expiry + (h + drift))
                 * bessel(gamma, big_zf * zf / expiry)

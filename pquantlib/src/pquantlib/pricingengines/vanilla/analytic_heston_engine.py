@@ -718,7 +718,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                 * (
                     -2
                     * rho2
-                    * (2 * theta + kt * theta - v0 - kt * v0 + ekt * ((-2 + kt) * theta + v0)) ** 2
+                    * ieee.power(2 * theta + kt * theta - v0 - kt * v0 + ekt * ((-2 + kt) * theta + v0), 2.0)
                     * z
                     * z
                     * zpi
@@ -739,7 +739,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                     )
                 )
             )
-            / (16.0 * (kappa * kappa) ** 2)
+            / (16.0 * ieee.power(kappa * kappa, 2.0))
             * sigma2
         )
 

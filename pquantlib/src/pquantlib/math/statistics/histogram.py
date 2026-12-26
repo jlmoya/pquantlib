@@ -218,13 +218,13 @@ class Histogram:
             elif self._algorithm == Histogram.Algorithm.FD:
                 r1 = _quantile(self._data, 0.25)
                 r2 = _quantile(self._data, 0.75)
-                h = 2.0 * (r2 - r1) * float(len(self._data)) ** (-1.0 / 3.0)
+                h = 2.0 * (r2 - r1) * ieee.power(float(len(self._data)), -1.0 / 3.0)
                 self._bins = math.ceil((data_max - data_min) / h)
             elif self._algorithm == Histogram.Algorithm.Scott:
                 summary = IncrementalStatistics()
                 summary.add_sequence(self._data)
                 variance = summary.variance()
-                h = 3.5 * ieee.sqrt(variance) * float(len(self._data)) ** (-1.0 / 3.0)
+                h = 3.5 * ieee.sqrt(variance) * ieee.power(float(len(self._data)), -1.0 / 3.0)
                 self._bins = math.ceil((data_max - data_min) / h)
             elif self._algorithm == Histogram.Algorithm.None_:
                 qassert.fail("a bin-partition algorithm is required")

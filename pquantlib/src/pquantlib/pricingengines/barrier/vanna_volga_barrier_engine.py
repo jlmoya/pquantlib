@@ -259,7 +259,7 @@ class VannaVolgaBarrierEngine(
         atm_v = atm_vol_quote.value()
 
         def greeks(strike: float) -> tuple[float, float, float]:
-            d1 = ieee.divide(ieee.log(ieee.divide(forward, strike)) + 0.5 * atm_v**2 * t, atm_v * sqrt_t)
+            d1 = ieee.divide(ieee.log(ieee.divide(forward, strike)) + 0.5 * (atm_v * atm_v) * t, atm_v * sqrt_t)
             vega = spot * norm(d1) * sqrt_t * f_disc
             vanna = ieee.divide(vega, spot) * (1.0 - ieee.divide(d1, atm_v * sqrt_t))
             volga = ieee.divide(vega * d1 * (d1 - atm_v * sqrt_t), atm_v)
@@ -324,11 +324,11 @@ class VannaVolgaBarrierEngine(
         mu = (
             self._domestic_ts.zero_rate(t, Compounding.Continuous).rate()
             - self._foreign_ts.zero_rate(t, Compounding.Continuous).rate()
-            - atm_value**2 / 2.0
+            - (atm_value * atm_value) / 2.0
         )
         h2 = ieee.divide(ieee.log(ieee.divide(barrier, spot)) + mu * t, atm_value * sqrt_t)
         h2_prime = ieee.divide(ieee.log(ieee.divide(spot, barrier)) + mu * t, atm_value * sqrt_t)
-        factor = ieee.power(ieee.divide(barrier, spot), ieee.divide(2.0 * mu, atm_value**2))
+        factor = ieee.power(ieee.divide(barrier, spot), ieee.divide(2.0 * mu, atm_value * atm_value))
         if bt in (BarrierType.UpIn, BarrierType.UpOut):
             prob_touch = cnd(h2_prime) + factor * cnd(-h2)
         else:

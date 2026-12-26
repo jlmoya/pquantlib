@@ -22,6 +22,7 @@ from pquantlib.experimental.inflation.cpi_cap_floor_term_price_surface import (
 )
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.matrix import Matrix
@@ -99,11 +100,11 @@ class InterpolatedCPICapFloorTermPriceSurface(CPICapFloorTermPriceSurface):
             opt_date = self.cpi_option_date_from_tenor(mat)
             df = self._nominal_ts.discount(opt_date)
             atm_quote = self.atm_rate(opt_date)
-            atm = (1.0 + atm_quote) ** mat.length
+            atm = ieee.power(1.0 + atm_quote, mat.length)
             s = atm * df
             for i in range(n_k):
                 k_quote = self._cf_strikes[i]
-                k = (1.0 + k_quote) ** mat.length
+                k = ieee.power(1.0 + k_quote, mat.length)
                 # Locate this combined strike in the floor/cap input strikes.
                 ind_f = _find_close(self._f_strikes, k_quote)
                 ind_c = _find_close(self._c_strikes, k_quote)

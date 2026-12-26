@@ -33,7 +33,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
-from pquantlib.math import elementwise
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.inverse_cumulative_normal import (
@@ -224,7 +224,7 @@ class FdndimBlackScholesVanillaEngine(GenericEngine[OptionArguments, BasketOptio
             x_grid = (
                 self._x_grids[i]
                 if len(self._x_grids) > 1
-                else max(4, int(self._x_grids[0] * (lambdas[i] / lambdas[0]) ** 0.1))
+                else max(4, int(self._x_grids[0] * ieee.power(lambdas[i] / lambdas[0], 0.1)))
             )
             qassert.require(x_grid >= 4, "minimum grid size is four")
 

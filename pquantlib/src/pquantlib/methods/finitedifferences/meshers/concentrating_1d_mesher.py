@@ -55,7 +55,7 @@ class _OdeIntegrationFct:
     def _jac(self, a: float, y: float) -> float:
         s = 0.0
         for p, b in zip(self._points, self._betas, strict=True):
-            s += 1.0 / (b + (y - p) ** 2)
+            s += 1.0 / (b + ieee.power(y - p, 2.0))
         return a / ieee.sqrt(s)
 
     def solve(self, a: float, y0: float, x0: float, x1: float) -> float:
@@ -186,7 +186,7 @@ class Concentrating1dMesher(Fdm1dMesher):
         qassert.require(end > start, "end must be larger than start")
 
         points = [p for p, _, _ in c_points]
-        betas = [(d * (end - start)) ** 2 for _, d, _ in c_points]
+        betas = [ieee.power(d * (end - start), 2.0) for _, d, _ in c_points]
 
         # Initial guess for the scaling factor a so that y(1) = end.
         a_init = 0.0

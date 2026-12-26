@@ -24,6 +24,7 @@ import sys
 
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
@@ -94,9 +95,9 @@ class GeometricAPOPathPricer(PathPricer[Path]):
             if product < _QL_MAX_REAL / price:
                 product *= price
             else:
-                average_price *= product ** (1.0 / fixings)
+                average_price *= ieee.power(product, 1.0 / fixings)
                 product = price
-        average_price *= product ** (1.0 / fixings)
+        average_price *= ieee.power(product, 1.0 / fixings)
         return self._discount * self._payoff(average_price)
 
 

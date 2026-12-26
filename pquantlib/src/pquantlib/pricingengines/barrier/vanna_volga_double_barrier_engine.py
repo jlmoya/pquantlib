@@ -256,7 +256,7 @@ class VannaVolgaDoubleBarrierEngine(
         atm_v = atm_vol_quote.value()
 
         def greeks(strike: float) -> tuple[float, float, float]:
-            d1 = ieee.divide(ieee.log(ieee.divide(forward, strike)) + 0.5 * atm_v**2 * t, atm_v * sqrt_t)
+            d1 = ieee.divide(ieee.log(ieee.divide(forward, strike)) + 0.5 * (atm_v * atm_v) * t, atm_v * sqrt_t)
             vega = spot * norm(d1) * sqrt_t * f_disc
             vanna = ieee.divide(vega, spot) * (1.0 - ieee.divide(d1, atm_v * sqrt_t))
             volga = ieee.divide(vega * d1 * (d1 - atm_v * sqrt_t), atm_v)

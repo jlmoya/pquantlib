@@ -108,13 +108,13 @@ def _zabr_y(
     # C++ parity: ``ZabrModel::y`` (zabr.cpp:363-375).
     """
     if math.isclose(beta, 1.0, abs_tol=1e-15, rel_tol=1e-13):
-        return ieee.log(forward / strike) * (alpha ** (gamma - 2.0))
+        return ieee.log(forward / strike) * (ieee.power(alpha, gamma - 2.0))
     # beta != 1
     if strike < 0.0:
-        sign_term = (forward ** (1.0 - beta)) + ((-strike) ** (1.0 - beta))
+        sign_term = (ieee.power(forward, 1.0 - beta)) + (ieee.power(-strike, 1.0 - beta))
     else:
-        sign_term = (forward ** (1.0 - beta)) - (strike ** (1.0 - beta))
-    return sign_term * (alpha ** (gamma - 2.0)) / (1.0 - beta)
+        sign_term = (ieee.power(forward, 1.0 - beta)) - (ieee.power(strike, 1.0 - beta))
+    return sign_term * (ieee.power(alpha, gamma - 2.0)) / (1.0 - beta)
 
 
 def _zabr_f_ode(y: float, u: float, nu: float, rho: float, gamma: float) -> float:
@@ -160,7 +160,7 @@ def _zabr_x_general(
     # (zabr.cpp:47). The y / F formulas below already presume this
     # transformed nu. To match the C++ semantics from the ZabrModel ctor
     # we must apply that transform here too.
-    nu_transformed = nu * (alpha ** (1.0 - gamma))
+    nu_transformed = nu * (ieee.power(alpha, 1.0 - gamma))
     if math.isclose(gamma, 1.0, abs_tol=1e-15, rel_tol=1e-13):
         # Closed form (zabr.cpp:332-338):
         #   J = sqrt(1 + nu^2 y^2 - 2 rho nu y)
@@ -187,7 +187,7 @@ def _zabr_x_general(
     # (y0, u0) = (0, 0) to y = y(strike); zabr.cpp:356-357.
     u_final = AdaptiveRungeKutta(1.0e-8, 1.0e-5, 0.0).solve_1d(rhs, 0.0, 0.0, y_strike)
     # C++ scales by alpha^(1 - gamma) (zabr.cpp:358).
-    return u_final * (alpha ** (1.0 - gamma))
+    return u_final * (ieee.power(alpha, 1.0 - gamma))
 
 
 def _zabr_lognormal_helper(strike: float, forward: float, alpha: float, beta: float, x: float) -> float:
@@ -197,7 +197,7 @@ def _zabr_lognormal_helper(strike: float, forward: float, alpha: float, beta: fl
     #             (zabr.cpp:58-64).
     """
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
-        return (forward ** (beta - 1.0)) * alpha
+        return (ieee.power(forward, beta - 1.0)) * alpha
     return ieee.log(forward / strike) / x
 
 
@@ -207,7 +207,7 @@ def _zabr_normal_helper(strike: float, forward: float, alpha: float, beta: float
     # C++ parity: ``ZabrModel::normalVolatilityHelper`` (zabr.cpp:78-83).
     """
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
-        return (forward**beta) * alpha
+        return (ieee.power(forward, beta)) * alpha
     return (forward - strike) / x
 
 
@@ -268,8 +268,8 @@ def zabr_volatility(
     # handling.
     if math.isclose(strike, forward, abs_tol=1e-15, rel_tol=1e-13):
         if mode == ZabrEvaluation.ShortMaturityNormal:
-            return (forward**beta) * alpha
-        return (forward ** (beta - 1.0)) * alpha
+            return (ieee.power(forward, beta)) * alpha
+        return (ieee.power(forward, beta - 1.0)) * alpha
     # Off-ATM: compute x(K), then lognormal/normal helper. For
     # ``gamma == 1`` this still uses the closed-form branch of
     # ``_zabr_x_general``; for ``gamma != 1`` it integrates the

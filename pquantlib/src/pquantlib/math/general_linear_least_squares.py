@@ -80,7 +80,7 @@ class GeneralLinearLeastSquares:
                 u = dot_product(u_matrix[:, i], y_arr) / float(w[i])
                 for j in range(m):
                     a[j] += u * float(v_matrix[j, i])
-                    err[j] += float(v_matrix[j, i]) ** 2 / (float(w[i]) ** 2)
+                    err[j] += ieee.power(float(v_matrix[j, i]), 2.0) / (ieee.power(float(w[i]), 2.0))
 
         self._a: Array = a
         self._err: Array = np.sqrt(err)

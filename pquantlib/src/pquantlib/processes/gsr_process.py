@@ -393,10 +393,10 @@ class GsrProcessCore:
                     * vk
                     / 4.0
                     * (
-                        4.0 * (cap - tk) ** 2
+                        4.0 * ieee.power(cap - tk, 2.0)
                         - (
-                            (fl - 2.0 * tk + cap) ** 2
-                            + (cap - fl) ** 2
+                            ieee.power(fl - 2.0 * tk + cap, 2.0)
+                            + ieee.power(cap - fl, 2.0)
                         )
                     )
                 )
@@ -487,9 +487,9 @@ class GsrProcessCore:
             fl = self._floored_time(k_idx, w)
             if self._rev_zero_at(k_idx):
                 res3 *= (
-                    -(cap_t - cap_T) ** 2
-                    - 2.0 * (cap_t - fl) ** 2
-                    + (2.0 * fl - cap_T - cap_t) ** 2
+                    -ieee.power(cap_t - cap_T, 2.0)
+                    - 2.0 * ieee.power(cap_t - fl, 2.0)
+                    + ieee.power(2.0 * fl - cap_T - cap_t, 2.0)
                 ) / 4.0
             else:
                 rev = self._rev(k_idx)

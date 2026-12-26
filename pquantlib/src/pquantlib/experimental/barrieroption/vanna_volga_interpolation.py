@@ -136,7 +136,7 @@ class VannaVolgaInterpolation:
 
     def _vega(self, k: float) -> float:
         d1 = ieee.divide(
-            ieee.log(ieee.divide(self._fwd, k)) + 0.5 * self._atm_vol**2 * self._t,
+            ieee.log(ieee.divide(self._fwd, k)) + 0.5 * (self._atm_vol * self._atm_vol) * self._t,
             self._atm_vol * ieee.sqrt(self._t),
         )
         norm = NormalDistribution()

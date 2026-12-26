@@ -64,8 +64,8 @@ class NonCentralCumulativeChiSquareSankaranApprox:
         # C++ parity: chisquaredistribution.cpp:100-107.
         df = self._df
         ncp = self._ncp
-        h = 1 - 2 * (df + ncp) * (df + 3 * ncp) / (3 * (df + 2 * ncp) ** 2)
-        p = (df + 2 * ncp) / (df + ncp) ** 2
+        h = 1 - 2 * (df + ncp) * (df + 3 * ncp) / (3 * ieee.power(df + 2 * ncp, 2.0))
+        p = (df + 2 * ncp) / ieee.power(df + ncp, 2.0)
         m = (h - 1) * (1 - 3 * h)
 
         u = (ieee.power(x / (df + ncp), h) - (1 + h * p * (h - 1 - 0.5 * (2 - h) * m * p))) / (

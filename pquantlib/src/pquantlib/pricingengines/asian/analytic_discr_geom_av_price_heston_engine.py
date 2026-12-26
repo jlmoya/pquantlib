@@ -159,7 +159,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
         )
 
         ratio = self._f_tilde(z_kp1, omega_kp1, d_tau_k) / self._f(z_kp1, omega_kp1, d_tau_k)
-        result = omega_k + self._kappa / self._sigma**2 - 2.0 * ratio / self._sigma**2
+        result = omega_k + self._kappa / (self._sigma * self._sigma) - 2.0 * ratio / (self._sigma * self._sigma)
         self._omega_tilde_lookup[k] = result
         return result
 
@@ -181,7 +181,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
         n = len(t_n)
         a_term = self._a(s, w, t, t_total, k_star, t_n)
         omega_term = self._v0 * self._omega_tilde(s, w, k_star, k_star, n, tau_k)
-        term3 = self._kappa * self._kappa * self._theta * (t_total - t) / self._sigma**2
+        term3 = self._kappa * self._kappa * self._theta * (t_total - t) / (self._sigma * self._sigma)
 
         summation = complex(0.0)
         for i in range(k_star + 1, n + 2):
@@ -189,7 +189,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(
             z_k = self._z(s, w, i, n)
             omega_tilde_k = self._omega_tilde(s, w, i, k_star, n, tau_k)
             summation += cmath.log(self._f(z_k, omega_tilde_k, d_tau))
-        term4 = 2 * self._kappa * self._theta * summation / self._sigma**2
+        term4 = 2 * self._kappa * self._theta * summation / (self._sigma * self._sigma)
 
         return cmath.exp(a_term + omega_term + term3 - term4)
 

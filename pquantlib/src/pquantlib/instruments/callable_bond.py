@@ -355,7 +355,7 @@ class CallableBond(Bond):
         dirty = p + self.accrued_amount()
         if dirty == 0.0:
             return 0.0
-        return (ppp + pmm - 2 * p) / (bump**2 * dirty)
+        return (ppp + pmm - 2 * p) / ((bump * bump) * dirty)
 
     # ------------------------------------------------------------------
     # NPVSpreadHelper — re-runs the bond's current engine with a spread

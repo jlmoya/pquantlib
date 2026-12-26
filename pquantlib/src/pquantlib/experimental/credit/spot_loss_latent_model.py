@@ -417,7 +417,7 @@ class SpotLossLatentModel:
         # reduces to rho_d * rho_l = (loading_default)^2 * (loading_rr)^2.
         # In the one-factor Gaussian copula the default loading is sqrt(rho)
         # so the cross factor is rho * rr_loading[i]^2.
-        return self._copula.correlation() * self._rr_loading[i] ** 2
+        return self._copula.correlation() * ieee.power(self._rr_loading[i], 2.0)
 
     def conditional_default_probability(
         self, prob: float, m: float
@@ -447,18 +447,18 @@ class SpotLossLatentModel:
         inv_p = self._inv_norm(prob)
         inv_rr = self._inv_norm(self._rr_mean[i_name])
         cross = self._cross_idiosync(i_name)
-        sum_betas_loss = self._rr_loading[i_name] ** 2
+        sum_betas_loss = ieee.power(self._rr_loading[i_name], 2.0)
         # Eq. 44 reduction with sum_ms = sqrt(rho) m
         sum_ms = np.sqrt(rho) * m
         num = (
             sum_ms
-            + np.sqrt(1.0 - cross) * np.sqrt(1.0 + self._model_a**2) * inv_rr
+            + np.sqrt(1.0 - cross) * np.sqrt(1.0 + self._model_a * self._model_a) * inv_rr
             - np.sqrt(cross) * inv_p
         )
         denom = np.sqrt(
             1.0
             - sum_betas_loss
-            + self._model_a**2 * (1.0 - cross)
+            + (self._model_a * self._model_a) * (1.0 - cross)
         )
         return float(self._cum_norm(float(num / denom)))
 

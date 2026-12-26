@@ -112,7 +112,7 @@ class FdmHestonGreensFct:
             v = ieee.exp(v_raw) if self._trafo_type == TransformationType.Log else v_raw
 
             if algorithm == FdmHestonGreensFctAlgorithm.ZeroCorrelation:
-                p_x = _ONE_OVER_SQRT_TWO_PI / sd_x * ieee.exp(-0.5 * ((x - x0) / sd_x) ** 2)
+                p_x = _ONE_OVER_SQRT_TWO_PI / sd_x * ieee.exp(-0.5 * ieee.power((x - x0) / sd_x, 2.0))
                 ret = sqrt_rnd.pdf(v, t) * p_x
             elif algorithm == FdmHestonGreensFctAlgorithm.SemiAnalytical:
                 ret = p.pdf(x, v, t, 1e-4)
@@ -122,8 +122,8 @@ class FdmHestonGreensFct:
                     / (_TWO_PI * sd_x * sd_v * ieee.sqrt(1.0 - rho * rho))
                     * ieee.exp(
                         -(
-                            ((x - x0) / sd_x) ** 2
-                            + ((v - z0) / sd_v) ** 2
+                            ieee.power((x - x0) / sd_x, 2.0)
+                            + ieee.power((v - z0) / sd_v, 2.0)
                             - 2.0 * rho * (x - x0) * (v - z0) / (sd_x * sd_v)
                         )
                         / (2.0 * (1.0 - rho * rho))

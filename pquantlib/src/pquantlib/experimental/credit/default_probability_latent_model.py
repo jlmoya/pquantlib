@@ -478,5 +478,5 @@ class DefaultProbabilityLatentModel:
             pj_m = self._copula.conditional_probability(prob_j, mk)
             e1i1j += pi_m * pj_m * self._copula.density_dm(k)
         pipj = prob_i * prob_j
-        denom = (pipj * (1.0 - prob_i) * (1.0 - prob_j)) ** 0.5
+        denom = ieee.power(pipj * (1.0 - prob_i) * (1.0 - prob_j), 0.5)
         return (e1i1j - pipj) / denom if denom > 0 else 0.0

@@ -124,7 +124,7 @@ class CreditRiskPlus:
 
     def relative_default_variance(self) -> float:
         # C++ parity: creditriskplus.hpp inline.
-        return (self.unexpected_loss() ** 2 - self._el2) / (self.expected_loss() ** 2)
+        return (ieee.power(self.unexpected_loss(), 2.0) - self._el2) / (ieee.power(self.expected_loss(), 2.0))
 
     def sector_exposures(self) -> list[float]:
         return self._sector_exposure
@@ -256,7 +256,7 @@ class CreditRiskPlus:
 
         # loss distribution
         self._loss = []
-        self._loss.append((1.0 - p_c) ** alpha_c)  # A(0)
+        self._loss.append(ieee.power(1.0 - p_c, alpha_c))  # A(0)
 
         for nn in range(self._upper_index - 1):  # compute A(n+1) recursively
             res = 0.0

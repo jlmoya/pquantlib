@@ -78,7 +78,7 @@ class HestonRNDCalculator(RiskNeutralDensityCalculator):
     def _c_inf(self, t: float) -> float:
         """# C++ parity: ``CpxPv_Helper`` ctor — the Fourier-domain scale."""
         p = self._process
-        return min(10.0, max(0.0001, ieee.sqrt(1.0 - p.rho ** 2) / p.sigma)) * (
+        return min(10.0, max(0.0001, ieee.sqrt(1.0 - p.rho * p.rho) / p.sigma)) * (
             p.v0 + p.kappa * p.theta * t
         )
 
