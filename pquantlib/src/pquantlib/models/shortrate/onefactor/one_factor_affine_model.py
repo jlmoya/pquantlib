@@ -78,6 +78,10 @@ class OneFactorAffineModel(OneFactorModel, AffineModel):
 
     # --- discount-bond surface ------------------------------------------
 
+    def bond_coefficients(self, now: float, maturity: float) -> tuple[float, tuple[float, ...]]:
+        """``A`` and ``B`` of the bond price ``A exp(-B r)``, which do not depend on the rate."""
+        return self._a(now, maturity), (self._b(now, maturity),)
+
     def discount_bond_scalar(self, now: float, maturity: float, rate: float) -> float:
         """Scalar discount bond P(now, maturity, r).
 

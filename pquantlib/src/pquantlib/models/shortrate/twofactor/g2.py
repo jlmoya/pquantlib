@@ -28,19 +28,6 @@ log-normal vol surface (g2.cpp:79-87).
 
 ``swaption(...)`` via 1-D segment integration of an inner Brent root
 search — porting the ``SwaptionPricingFunction`` nested class (g2.cpp:111-216).
-
-Multiple inheritance note: the C++ class derives from ``TwoFactorModel,
-AffineModel, TermStructureConsistentModel``. Python doesn't ship a
-concrete ``AffineModel`` base — its surface is captured by
-``ShortRateModelProtocol`` (structural typing). The Python class
-therefore inherits ``TwoFactorModel + TermStructureConsistentModel``
-only; ``discount`` / ``discount_bond`` / ``discount_bond_option`` are
-implemented directly on G2 to satisfy ``ShortRateModelProtocol``.
-
-Deferred from L4-D: the C++ ``tree(grid)`` override from TwoFactorModel
-is inherited but raises LibraryException (see two_factor_model.py for
-the deferral note). G2's calibration via ``calibrate`` (inherited from
-CalibratedModel) works once concrete SwaptionHelpers from L4-C land.
 """
 
 from __future__ import annotations
@@ -54,6 +41,7 @@ from pquantlib import qassert
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SwaptionArguments
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -61,6 +49,7 @@ from pquantlib.math.integrals.segment import SegmentIntegral
 from pquantlib.math.optimization.constraint import BoundaryConstraint, PositiveConstraint
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.model import (
+    AffineModel,
     TermStructureConsistentModel,
     _PrivateConstraint,  # pyright: ignore[reportPrivateUsage]
 )
@@ -140,6 +129,9 @@ class _Dynamics(ShortRateDynamics):
 
     def short_rate(self, t: float, x: float, y: float) -> float:
         # C++ parity: g2.hpp:126 — ``fitting_(t) + x + y``.
+        return self._fitting(t) + x + y
+
+    def short_rates(self, t: float, x: Array, y: Array) -> Array:
         return self._fitting(t) + x + y
 
 
@@ -288,15 +280,11 @@ class _SwaptionPricingFunction:
         return ieee.exp(-0.5 * temp * temp) * value / (self._sigma_x * ieee.sqrt(2.0 * math.pi))
 
 
-class G2(TwoFactorModel, TermStructureConsistentModel):
+class G2(TwoFactorModel, AffineModel, TermStructureConsistentModel):
     """Brigo-Mercurio G2++ Gaussian two-additive-factor short-rate model.
 
     # C++ parity: ``class G2`` in
-    # ql/models/shortrate/twofactormodels/g2.hpp:54-116 (v1.42.1).
-
-    Multiple-inheritance note: see module docstring — Python omits the
-    explicit ``AffineModel`` base since its surface is captured by
-    ``ShortRateModelProtocol``.
+    # ql/models/shortrate/twofactormodels/g2.hpp:54-116 (v1.44.1).
     """
 
     def __init__(
@@ -312,7 +300,7 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
         # bound to arguments_[0..4]. Python rebinds the list slots.
         # Diamond inheritance note: the MRO chains
         # TwoFactorModel -> ShortRateModel -> CalibratedModel -> Model ->
-        # TermStructureConsistentModel -> Observable. We call
+        # AffineModel -> TermStructureConsistentModel -> Observable. We call
         # ``TwoFactorModel.__init__`` once; the cooperative super()
         # chain threads through ``TermStructureConsistentModel.__init__``
         # with ``term_structure=None`` (the diamond-cooperative default).
@@ -448,30 +436,32 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
         self,
         now: float,
         maturity: float,
-        x_or_factors: float | npt.NDArray[np.float64],
+        factors: float | npt.NDArray[np.float64],
         y: float | None = None,
     ) -> float:
         """Closed-form discount-bond ``P(now, maturity, x, y)``.
 
         # C++ parity: g2.hpp:67-77 — two overloads merged. The Array
         # overload calls into the (Real, Real) overload; in Python we
-        # branch on the type of ``x_or_factors``.
+        # branch on the type of ``factors``.
         """
-        if isinstance(x_or_factors, np.ndarray):
+        if isinstance(factors, np.ndarray):
             qassert.require(
-                x_or_factors.size > 1, "g2 model needs two factors to compute discount bond"
+                factors.size > 1, "g2 model needs two factors to compute discount bond"
             )
-            xv = float(x_or_factors[0])
-            yv = float(x_or_factors[1])
+            xv = float(factors[0])
+            yv = float(factors[1])
         else:
             assert y is not None, "discount_bond: scalar overload requires y"
-            xv = float(x_or_factors)
+            xv = float(factors)
             yv = float(y)
-        a = self.a()
-        b = self.b()
-        return self.A(now, maturity) * ieee.exp(
-            -self.B(a, maturity - now) * xv - self.B(b, maturity - now) * yv
-        )
+        bond, (b_x, b_y) = self.bond_coefficients(now, maturity)
+        return bond * ieee.exp(-b_x * xv - b_y * yv)
+
+    def bond_coefficients(self, now: float, maturity: float) -> tuple[float, tuple[float, ...]]:
+        """``A`` and the two ``B`` of the bond price, which do not depend on the state."""
+        time = maturity - now
+        return self.A(now, maturity), (self.B(self.a(), time), self.B(self.b(), time))
 
     def discount_bond_option(
         self,

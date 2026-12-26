@@ -18,7 +18,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.array import inner_product
+from pquantlib.math.matrix import Matrix, matrix_product
 
 if TYPE_CHECKING:
     from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
@@ -37,7 +38,7 @@ class LMMNormalDriftCalculator:
         numeraire: int,
         alive: int,
     ) -> None:
-        self._pseudo: Matrix = np.asarray(pseudo, dtype=np.float64)
+        self._pseudo: Matrix = np.array(pseudo, dtype=np.float64)
         self._number_of_rates = len(taus)
         self._number_of_factors = self._pseudo.shape[1]
         self._is_full_factor = self._number_of_factors == self._number_of_rates
@@ -62,13 +63,14 @@ class LMMNormalDriftCalculator:
         self._one_over_taus = [1.0 / t for t in taus]
 
         # Compute covariance matrix from pseudoroot
-        self._c: Matrix = self._pseudo @ self._pseudo.T
+        self._c: Matrix = matrix_product(self._pseudo, self._pseudo.T)
 
-        # Temporary buffers (mutable, reused per call).
+        # The matrices as lists of rows, which are faster to read one by one.
+        self._pseudo_rows: list[list[float]] = self._pseudo.tolist()
+        self._covariance_rows: list[list[float]] = self._c.tolist()
+
+        # Temporary buffer (mutable, reused per call), a mutable member in C++.
         self._tmp = [0.0] * self._number_of_rates
-        self._e: Matrix = np.zeros(
-            (self._number_of_factors, self._number_of_rates), dtype=np.float64
-        )
 
         # Lower / upper extrema for (non-reduced) drift calculation.
         self._downs = [0] * self._number_of_rates
@@ -101,12 +103,8 @@ class LMMNormalDriftCalculator:
         for i in range(self._alive, self._number_of_rates):
             down = self._downs[i]
             up = self._ups[i]
-            total = 0.0
-            for k in range(down, up):
-                total += self._tmp[k] * self._c[i, k]
-            drifts[i] = total
-            if self._numeraire > i + 1:
-                drifts[i] = -drifts[i]
+            total = inner_product(self._tmp[down:up], self._covariance_rows[i][down:up])
+            drifts[i] = -total if self._numeraire > i + 1 else total
 
     def compute_reduced(self, arg: LMMCurveState | list[float], drifts: list[float]) -> None:
         """Drifts with factor reduction (pseudo-square-root).
@@ -118,31 +116,28 @@ class LMMNormalDriftCalculator:
         for i in range(self._alive, self._number_of_rates):
             self._tmp[i] = 1.0 / (self._one_over_taus[i] + forwards[i])
 
-        # Enforce initialization.
-        init_col = max(0, self._numeraire - 1)
-        for r in range(self._number_of_factors):
-            self._e[r, init_col] = 0.0
-
         # 1st step: drift at the numeraire is zero.
         if self._numeraire > 0:
             drifts[self._numeraire - 1] = 0.0
 
-        # 2nd step: backward from N-2 down to alive.
+        # The columns of C++'s matrix e_: each is made from the one before and used at once.
+        rows = self._pseudo_rows
+        # 2nd step: move backward from N-2 down to alive.
+        e = [0.0] * self._number_of_factors
         for i in range(self._numeraire - 2, self._alive - 1, -1):
-            drifts[i] = 0.0
-            for r in range(self._number_of_factors):
-                self._e[r, i] = self._e[r, i + 1] + self._tmp[i + 1] * self._pseudo[i + 1, r]
-                drifts[i] -= self._e[r, i] * self._pseudo[i, r]
+            factor = self._tmp[i + 1]
+            e = [x + factor * p for x, p in zip(e, rows[i + 1], strict=True)]
+            drift = 0.0
+            for x, p in zip(e, rows[i], strict=True):
+                drift -= x * p
+            drifts[i] = drift
 
-        # 3rd step: forward from N up to n (excluded).
+        # 3rd step: move forward from N up to n (excluded).
+        e = [0.0] * self._number_of_factors
         for i in range(self._numeraire, self._number_of_rates):
-            drifts[i] = 0.0
-            for r in range(self._number_of_factors):
-                if i == 0:
-                    self._e[r, i] = self._tmp[i] * self._pseudo[i, r]
-                else:
-                    self._e[r, i] = self._e[r, i - 1] + self._tmp[i] * self._pseudo[i, r]
-                drifts[i] += self._e[r, i] * self._pseudo[i, r]
+            factor = self._tmp[i]
+            e = [x + factor * p for x, p in zip(e, rows[i], strict=True)]
+            drifts[i] = inner_product(e, rows[i])
 
     @staticmethod
     def _forwards(arg: LMMCurveState | list[float]) -> list[float]:

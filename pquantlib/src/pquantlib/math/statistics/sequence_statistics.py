@@ -228,15 +228,13 @@ class GenericSequenceStatistics[S: SequenceElementStatistics]:
             qassert.require(len(sample) > 0, "sample error: end<=begin")
             self.reset(len(sample))
 
-        qassert.require(
-            len(sample) == self._dimension,
-            f"sample size mismatch: {self._dimension} required, {len(sample)} provided",
-        )
+        if len(sample) != self._dimension:
+            qassert.fail(f"sample size mismatch: {self._dimension} required, {len(sample)} provided")
 
         arr = np.asarray(sample, dtype=np.float64)
-        self._quadratic_sum = self._quadratic_sum + weight * np.outer(arr, arr)
-        for i in range(self._dimension):
-            self._stats[i].add(sample[i], weight)
+        self._quadratic_sum += weight * np.multiply.outer(arr, arr)
+        for statistics, value in zip(self._stats, sample, strict=True):
+            statistics.add(value, weight)
 
 
 class SequenceStatistics(GenericSequenceStatistics[Statistics]):

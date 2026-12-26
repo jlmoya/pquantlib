@@ -123,9 +123,7 @@ class StandardSystemFiniteDifferenceModel:
         ``from_time`` must be a later time than ``to_time``.
         """
         if from_time <= to_time:
-            raise LibraryException(
-                f"trying to roll back from {from_time} to {to_time}"
-            )
+            raise LibraryException(f"trying to roll back from {from_time:g} to {to_time:g}")
 
         dt = (from_time - to_time) / steps
         t = from_time

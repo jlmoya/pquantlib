@@ -36,17 +36,15 @@ from pquantlib.experimental.finitedifferences.fdm_ext_ou_jump_op import (
 from pquantlib.experimental.finitedifferences.fdm_extended_ornstein_uhlenbeck_op import (
     FdmExtendedOrnsteinUhlenbeckOp,
 )
-from pquantlib.experimental.finitedifferences.nine_point_linear_op import (
-    NinePointLinearOp,
-)
-from pquantlib.experimental.finitedifferences.second_order_mixed_derivative_op import (
-    SecondOrderMixedDerivativeOp,
-)
 from pquantlib.experimental.processes.kluge_ext_ou_process import KlugeExtOUProcess
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import FdmBoundaryConditionSet
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
+from pquantlib.methods.finitedifferences.operators.nine_point_linear_op import NinePointLinearOp
+from pquantlib.methods.finitedifferences.operators.second_order_mixed_derivative_op import (
+    SecondOrderMixedDerivativeOp,
+)
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 

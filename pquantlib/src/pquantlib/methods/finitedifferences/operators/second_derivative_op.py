@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from typing import final
 
+import numpy as np
+
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import (
     TripleBandLinearOp,
@@ -36,23 +38,15 @@ class SecondDerivativeOp(TripleBandLinearOp):
     def __init__(self, direction: int, mesher: FdmMesher) -> None:
         super().__init__(direction, mesher)
         layout = mesher.layout()
-        last_coord = layout.dim()[direction] - 1
-        for iter_ in layout.iter():
-            i = iter_.index
-            coord = iter_.coordinates[direction]
-            if coord in (0, last_coord):
-                self._lower[i] = 0.0
-                self._diag[i] = 0.0
-                self._upper[i] = 0.0
-            else:
-                hm = mesher.dminus(iter_, direction)
-                hp = mesher.dplus(iter_, direction)
-                zetam1 = hm * (hm + hp)
-                zeta0 = hm * hp
-                zetap1 = hp * (hm + hp)
-                self._lower[i] = 2.0 / zetam1
-                self._diag[i] = -2.0 / zeta0
-                self._upper[i] = 2.0 / zetap1
+        coordinates = layout.coordinates(direction)
+        hm, hp = mesher.steps(direction)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            self._lower = 2.0 / (hm * (hm + hp))
+            self._diag = -2.0 / (hm * hp)
+            self._upper = 2.0 / (hp * (hm + hp))
+        boundary = (coordinates == 0) | (coordinates == layout.dim()[direction] - 1)
+        for band in (self._lower, self._diag, self._upper):
+            band[boundary] = 0.0
 
 
 __all__ = ["SecondDerivativeOp"]

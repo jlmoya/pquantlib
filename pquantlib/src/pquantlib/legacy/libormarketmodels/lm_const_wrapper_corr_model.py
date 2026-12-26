@@ -39,6 +39,9 @@ class LmConstWrapperCorrelationModel(LmCorrelationModel):
         """# C++ parity: lmconstwrappercorrmodel.hpp:39."""
         return self._corr_model.factors()
 
+    def depends_on_rates(self) -> bool:
+        return self._corr_model.depends_on_rates()
+
     def correlation(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lmconstwrappercorrmodel.hpp:41-43."""
         return self._corr_model.correlation(t, x)

@@ -64,18 +64,10 @@ class SpreadedSmileSection(SmileSection):
         )
         self._base: SmileSection = base
         self._spread: Quote = vol_spread
-        # Register *this section* as an observer of both the base smile
-        # and the spread Quote — when either fires its notify_observers,
-        # this section's update() will run, which in turn re-notifies
-        # any observer registered with us. Note: register_with(obs)
-        # means "obs is registered as listener of self".
+        # The section observes both. They do not keep it alive: an observable
+        # has weak references to its observers.
         base.register_with(self)
         vol_spread.register_with(self)
-        # Pin a strong reference on the base + spread to keep them alive
-        # past their weakref-only observer registration. Without this,
-        # SimpleQuote.set_value cannot reach this section because the
-        # WeakSet entry is reaped.
-        # (No-op: ``self._base`` / ``self._spread`` already pin them.)
 
     # --- delegating overrides -----------------------------------------
 

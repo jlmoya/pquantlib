@@ -1,6 +1,7 @@
 """Gsr against other models and against a simulation, for swaptions on Ibor and overnight rates.
 
-# C++ parity: test-suite/gsr.cpp:66-428 (helpers), 539-637, 703-755 and 757-1140 (v1.44.1).
+# C++ parity: test-suite/gsr.cpp (v1.44.1), all cases but ``testGsrProcess`` and ``testGsrProcessWithPathGenerator``,
+which are in ``tests/cpp_suite/short_rates/test_gsr.py``.
 """
 
 from __future__ import annotations
@@ -66,6 +67,8 @@ from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 _TODAY = Date.from_ymd(30, Month.June, 2025)
+# where C++'s case does not set a date
+_SUITE_DATE = Date.from_ymd(16, Month.September, 2015)
 _FOLLOWING = BusinessDayConvention.Following
 _MODIFIED = BusinessDayConvention.ModifiedFollowing
 _ACT_365 = Actual365Fixed()
@@ -492,7 +495,7 @@ def test_sofr_swaption_payment_lag() -> None:
 
 
 def _ibor_swaption(curve: YieldTermStructure) -> Swaption:
-    expiry = TARGET().advance(_TODAY, 5, TimeUnit.Years)
+    expiry = TARGET().advance(_SUITE_DATE, 5, TimeUnit.Years)
     index = EuriborSwapIsdaFixA(_years(10), curve)
     swap = (
         MakeVanillaSwap(_years(10), index.ibor_index())
@@ -509,8 +512,9 @@ def _ibor_swaption(curve: YieldTermStructure) -> Swaption:
 
 def test_gsr_model() -> None:
     # C++ parity: gsr.cpp:539-637.
+    ObservableSettings().evaluation_date = _SUITE_DATE
     curve = FlatForward.from_rate(None, 0.03, _ACT_365, settlement_days=0, calendar=TARGET())
-    steps = [_TODAY + Period(6 * i, TimeUnit.Months) for i in range(1, 60)]
+    steps = [_SUITE_DATE + Period(6 * i, TimeUnit.Months) for i in range(1, 60)]
     model = Gsr(curve, [], [0.01], [0.01], 50.0)
     stepped = Gsr(curve, steps, [0.01] * 60, [0.01] * 60, 50.0)
     hull_white = HullWhite(curve, 0.01, 0.01)
@@ -545,6 +549,7 @@ def test_gsr_model() -> None:
 
 def test_gsr_model_quote_update() -> None:
     # C++ parity: gsr.cpp:703-755.
+    ObservableSettings().evaluation_date = _SUITE_DATE
     rate = SimpleQuote(0.03)
     curve = FlatForward(None, rate, _ACT_365, settlement_days=0, calendar=TARGET())
     model = Gsr(curve, [], [0.01], [0.01], 50.0)

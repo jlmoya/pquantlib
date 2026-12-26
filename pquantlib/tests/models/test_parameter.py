@@ -157,7 +157,7 @@ def test_term_structure_fitting_default_impl() -> None:
     p = TermStructureFittingParameter()
     assert p.size == 0
     # No values set => lookup raises.
-    with pytest.raises(RuntimeError, match="fitting parameter not set"):
+    with pytest.raises(LibraryException, match=r"^fitting parameter not set!$"):
         p(1.0)
 
 
@@ -171,7 +171,7 @@ def test_term_structure_fitting_set_change_reset_roundtrip() -> None:
     impl.change(0.25)  # overwrites last
     tolerance.exact(p(2.0), 0.25)
     impl.reset()
-    with pytest.raises(RuntimeError):
+    with pytest.raises(LibraryException):
         p(1.0)
 
 

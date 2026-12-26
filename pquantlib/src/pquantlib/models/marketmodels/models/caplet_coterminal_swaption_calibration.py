@@ -20,7 +20,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
-from pquantlib.math.matrix import inverse
+from pquantlib.math.matrix import inverse, matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
@@ -31,6 +31,8 @@ from pquantlib.models.marketmodels.models.ctsmm_caplet_calibration import (
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pquantlib.math.matrix import Matrix
     from pquantlib.models.marketmodels.curve_state import CurveState
     from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -52,7 +54,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
         self,
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         mkt_caplet_vols: list[float],
         cs: CurveState,
         displacement: float,
@@ -78,7 +80,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
     def calibration_function(  # noqa: PLR0915
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         caplet_vols: list[float],
         cs: CurveState,
         displacement: float,
@@ -157,7 +159,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 for k in range(csp.shape[1]):
                     csp[j][k] *= ieee.sqrt(swap_time_inhomogeneous_variances[i][j])
             covariance_swap_pseudos.append(csp)
-            marginal = csp @ csp.T
+            marginal = matrix_product(csp, csp.T)
             covariance_swap_marginal_covs.append(marginal)
             cov = marginal.copy()
             if i > 0:

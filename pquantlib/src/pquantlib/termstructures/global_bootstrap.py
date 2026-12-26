@@ -76,6 +76,7 @@ from pquantlib.math.optimization.cost_function import SimpleCostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.problem import Problem
+from pquantlib.patterns.observer import Observer, register_with_observables
 
 if TYPE_CHECKING:
     from pquantlib.math.array import Array
@@ -242,7 +243,7 @@ class MultiCurveBootstrap:
     passes ``self``.
     """
 
-    __slots__ = ("_contributors", "_end_criteria", "_observers", "_optimizer", "_running")
+    __slots__ = ("_contributors", "_end_criteria", "_observers", "_optimizer")
 
     def __init__(
         self,
@@ -283,7 +284,6 @@ class MultiCurveBootstrap:
             )
         self._contributors: list[MultiCurveBootstrapContributor] = []
         self._observers: list[MultiCurveBootstrapObserver] = []
-        self._running: bool = False
 
     def add(self, c: MultiCurveBootstrapContributor) -> None:
         """C++ parity: globalbootstrap.cpp:41-44."""
@@ -297,10 +297,6 @@ class MultiCurveBootstrap:
     def contributors(self) -> list[MultiCurveBootstrapContributor]:
         """Read-only view of the registered contributors (no C++ counterpart)."""
         return list(self._contributors)
-
-    def is_running(self) -> bool:
-        """Whether the curves are being solved for right now (no C++ counterpart)."""
-        return self._running
 
     def optimizer(self) -> OptimizationMethod:
         """C++ ``optimizer_`` (globalbootstrap.hpp:65), resolved by the ctor."""
@@ -345,13 +341,6 @@ class MultiCurveBootstrap:
 
     def run_multi_curve_bootstrap(self) -> None:
         """C++ parity: ``MultiCurveBootstrap::runMultiCurveBootstrap``, cpp:50-116."""
-        self._running = True
-        try:
-            self._solve()
-        finally:
-            self._running = False
-
-    def _solve(self) -> None:
         guess_sizes: list[int] = []
         global_guess: list[float] = []
         for c in self._contributors:
@@ -455,14 +444,9 @@ class GlobalBootstrap(MultiCurveBootstrapContributor):
         # C++ parity: ``GlobalBootstrap<Curve>::setup`` at hpp:247-272.
         """
         self._ts = ts
-        # C++ parity: hpp:249-252 — ``ts_->registerWithObservables(h)``, i.e.
-        # the CURVE observes each helper. pquantlib has no Handle layer, so
-        # the registration is spelled the other way round: the helper (an
-        # Observable) registers the curve (an Observer).
-        curve_as_observer = getattr(ts, "update", None)
-        if callable(curve_as_observer):
+        if isinstance(ts, Observer):
             for h in list(ts.instruments()) + self._additional_helpers:
-                h.register_with(ts)  # pyright: ignore[reportArgumentType]
+                register_with_observables(ts, h)
 
         # C++ parity: hpp:255 — ``accuracy_ != Null<Real>() ? accuracy_
         # : ts_->accuracy_``. See the module docstring on friendship: C++

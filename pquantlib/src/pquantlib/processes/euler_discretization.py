@@ -25,6 +25,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib.math import ieee
+from pquantlib.math.matrix import matrix_product
 from pquantlib.processes.stochastic_process import (
     StochasticProcess,
     StochasticProcessDiscretization,
@@ -134,7 +135,7 @@ class EulerDiscretization(StochasticProcessDiscretization, StochasticProcess1DDi
         # C++ parity: ``EulerDiscretization::covariance``.
         """
         sigma = process.diffusion(t0, x0)
-        return sigma @ sigma.T * dt
+        return matrix_product(sigma, sigma.T) * dt
 
     # --- variance (1-D only) --------------------------------------------
 

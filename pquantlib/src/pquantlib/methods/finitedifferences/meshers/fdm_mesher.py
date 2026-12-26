@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+import numpy as np
+
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpIterator,
@@ -53,6 +55,14 @@ class FdmMesher(ABC):
     @abstractmethod
     def locations(self, direction: int) -> Array:
         """All physical locations along ``direction`` (length = layout.size())."""
+
+    def steps(self, direction: int) -> tuple[Array, Array]:
+        """:meth:`dminus` and :meth:`dplus` of every point along ``direction``."""
+        points = list(self._layout.iter())
+        return (
+            np.array([self.dminus(point, direction) for point in points], dtype=np.float64),
+            np.array([self.dplus(point, direction) for point in points], dtype=np.float64),
+        )
 
 
 __all__ = ["FdmMesher"]

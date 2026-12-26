@@ -21,6 +21,7 @@ from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product
 from pquantlib.math.ieee import log, power, sqrt
 from pquantlib.math.interpolations.sabr_formula import (
+    shifted_sabr_smile,
     shifted_sabr_volatility,
     validate_sabr_parameters,
 )
@@ -95,11 +96,10 @@ class SABRWrapper:
         # with the best parameters once the calibration has stored them.
         self._params: Sequence[float] = params
         self._shift: float = 0.0 if len(add_params) == 0 else float(add_params[0])
-        qassert.require(
-            self._forward + self._shift > 0.0,
-            f"forward+shift must be positive: {self._forward:g} with shift "
-            f"{self._shift:g} not allowed",
-        )
+        if not self._forward + self._shift > 0.0:
+            qassert.fail(
+                f"forward+shift must be positive: {self._forward:g} with shift {self._shift:g} not allowed"
+            )
         validate_sabr_parameters(
             self._params[0], self._params[1], self._params[2], self._params[3]
         )
@@ -121,6 +121,15 @@ class SABRWrapper:
             self._params[3],
             self._shift,
             volatility_type,
+        )
+
+    def volatilities(
+        self, strikes: Sequence[float], volatility_type: VolatilityType = VolatilityType.ShiftedLognormal
+    ) -> list[float]:
+        """:meth:`volatility` at every strike."""
+        alpha, beta, nu, rho = self._params
+        return shifted_sabr_smile(
+            strikes, self._forward, self._t, alpha, beta, nu, rho, self._shift, volatility_type
         )
 
 
@@ -272,20 +281,15 @@ class SABRSpecs:
         del param_is_fixed, params, forward
         eps1 = self.eps1()
         eps2 = self.eps2()
-        y = np.zeros(4, dtype=np.float64)
-        x0 = float(x[0])
-        y[0] = x0 * x0 + eps1 if abs(x0) < 5.0 else (10.0 * abs(x0) - 25.0) + eps1
-        x1 = float(x[1])
-        y[1] = ieee.exp(-(x1 * x1)) if abs(x1) < ieee.sqrt(-ieee.log(eps1)) else eps1
-        x2 = float(x[2])
-        y[2] = x2 * x2 + eps1 if abs(x2) < 5.0 else (10.0 * abs(x2) - 25.0) + eps1
-        x3 = float(x[3])
-        y[3] = (
-            eps2 * ieee.sin(x3)
-            if abs(x3) < 2.5 * math.pi
-            else eps2 * (1.0 if x3 > 0.0 else -1.0)
+        x0, x1, x2, x3 = x.tolist()
+        return np.array(
+            [
+                x0 * x0 + eps1 if abs(x0) < 5.0 else (10.0 * abs(x0) - 25.0) + eps1,
+                ieee.exp(-(x1 * x1)) if abs(x1) < ieee.sqrt(-ieee.log(eps1)) else eps1,
+                x2 * x2 + eps1 if abs(x2) < 5.0 else (10.0 * abs(x2) - 25.0) + eps1,
+                eps2 * ieee.sin(x3) if abs(x3) < 2.5 * math.pi else eps2 * (1.0 if x3 > 0.0 else -1.0),
+            ]
         )
-        return y
 
     def weight(
         self,
@@ -378,6 +382,10 @@ class SABRInterpolation(XabrInterpolation):
     def _value(self, x: float) -> float:
         assert isinstance(self._model, SABRWrapper)
         return self._model.volatility(x, self._volatility_type)
+
+    def _volatilities(self, strikes: list[float]) -> list[float]:
+        assert isinstance(self._model, SABRWrapper)
+        return self._model.volatilities(strikes, self._volatility_type)
 
     def alpha(self) -> float:
         return self._params[0]

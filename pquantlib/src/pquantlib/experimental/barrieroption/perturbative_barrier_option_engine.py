@@ -21,15 +21,16 @@ CDF. It is reproduced here function-for-function, including:
 * two transcription defects in ``_pntgnd`` — see the parity notes there.
 
 Performance note: with the default number of points order 2 is an integral of
-1000 x 100 points, each of which needs 24 trivariate normals. C++ takes some
-seconds for it, the port some ten minutes; 100 x 10 points change the price of
-the C++ test case by 2e-7.
+1000 x 100 points, each of which needs 12 trivariate normals. C++ takes some
+seconds for it, the port two or three minutes; 100 x 10 points change the
+price of the C++ test case by 2e-7.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Final
 
 from pquantlib import qassert
@@ -125,24 +126,20 @@ def _phid(z: float) -> float:
     if zabs > 37:
         p = 0.0
     else:
+        # every divisor is positive and the exponent is negative
         expntl = ieee.exp(-zabs * zabs / 2)
         if zabs < cutoff:
             p = (
-                ieee.divide(expntl
-                * (
-                    (((((p6 * zabs + p5) * zabs + p4) * zabs + p3) * zabs + p2) * zabs + p1)
+                expntl
+                * ((((((p6 * zabs + p5) * zabs + p4) * zabs + p3) * zabs + p2) * zabs + p1) * zabs + p0)
+                / (
+                    ((((((q7 * zabs + q6) * zabs + q5) * zabs + q4) * zabs + q3) * zabs + q2) * zabs + q1)
                     * zabs
-                    + p0
-                ), (
-                        (((((q7 * zabs + q6) * zabs + q5) * zabs + q4) * zabs + q3) * zabs + q2)
-                        * zabs
-                        + q1
-                    )
-                    * zabs
-                    + q0)
+                    + q0
+                )
             )
         else:
-            p = ieee.divide(ieee.divide(expntl, zabs + ieee.divide(1, zabs + ieee.divide(2, zabs + ieee.divide(3, zabs + ieee.divide(4, zabs + 0.65))))), _SQRT_TWO_PI)
+            p = expntl / (zabs + 1 / (zabs + 2 / (zabs + 3 / (zabs + 4 / (zabs + 0.65))))) / _SQRT_TWO_PI
     if z > 0:
         p = 1 - p
     return p
@@ -178,6 +175,12 @@ _XL: Final[tuple[tuple[float, ...], ...]] = (
     (0.0, 0.0, 0.0, -0.7652652113349733e-01),
 )
 
+# For each N the weights with 1 - x and 1 + x, in the order of the sums.
+_NODES: Final[dict[int, list[tuple[float, float]]]] = {
+    ng: [(_WL[i][ng], sign * _XL[i][ng] + 1) for i in range(points) for sign in (-1, 1)]
+    for ng, points in ((1, 3), (2, 6), (3, 10))
+}
+
 
 def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — transliteration
     """P(X > a, Y > b) for a standard bivariate normal with correlation ``rho``.
@@ -190,13 +193,10 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
 
     if math.fabs(r) < 0.3:
         ng = 1
-        lg = 3
     elif math.fabs(r) < 0.75:
         ng = 2
-        lg = 6
     else:
         ng = 3
-        lg = 10
 
     h = dh
     k = dk
@@ -207,10 +207,9 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
         if math.fabs(r) > 0:
             hs = (h * h + k * k) / 2
             asr = ieee.asin(r)
-            for i in range(1, lg + 1):
-                for is_ in (-1, 1):
-                    sn = ieee.sin(asr * (is_ * _XL[i - 1][ng] + 1) / 2)
-                    bvn = bvn + _WL[i - 1][ng] * ieee.exp(ieee.divide(sn * hk - hs, 1.0 - sn * sn))
+            for weight, node in _NODES[ng]:
+                sn = ieee.sin(asr * node / 2)
+                bvn = bvn + weight * ieee.exp((sn * hk - hs) / (1.0 - sn * sn))
             bvn = ieee.divide(bvn * asr, 2 * _TWO_PI)
         bvn = bvn + _phid(-h) * _phid(-k)
     else:
@@ -236,17 +235,16 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
                     1 - c * bs * (1 - d * bs / 5) / 3
                 )
             aa = aa / 2
-            for i in range(1, lg + 1):
-                for is_ in (-1, 1):
-                    xs = aa * (is_ * _XL[i - 1][ng] + 1)
-                    xs = xs * xs
+            for weight, node in _NODES[ng]:
+                xs = aa * node
+                xs = xs * xs
+                asr = -(ieee.divide(bs, xs) + hk) / 2
+                if asr > -100:
                     rs = _pow(1 - xs, 2)
-                    asr = -(ieee.divide(bs, xs) + hk) / 2
-                    if asr > -100:
-                        bvn = bvn + aa * _WL[i - 1][ng] * ieee.exp(asr) * (
-                            ieee.divide(ieee.exp(ieee.divide(-hk * (1 - rs), 2 * (1 + rs))), rs)
-                            - (1 + c * xs * (1 + d * xs))
-                        )
+                    bvn = bvn + aa * weight * ieee.exp(asr) * (
+                        ieee.divide(ieee.exp(ieee.divide(-hk * (1 - rs), 2 * (1 + rs))), rs)
+                        - (1 + c * xs * (1 + d * xs))
+                    )
             bvn = ieee.divide(-bvn, _TWO_PI)
         if r > 0:
             bvn = bvn + _phid(-max(h, k))
@@ -577,7 +575,7 @@ def _pntgnd(
     result = 0.0
     dt = rr * (rr - (ra - rb) * (ra - rb) - 2 * ra * rb * (1 - r))
     if dt > 0:
-        bt = ieee.divide(bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb), ieee.sqrt(dt))
+        bt = (bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb)) / ieee.sqrt(dt)
         ft = _fdiv(ieee.sqrt(ba - r * bb), rr) + bb * bb
         if nuc < 1:
             if bt > -10 and ft < 100:
@@ -666,19 +664,25 @@ def _krnrdt(a: float, b: float, integrand: Callable[[float], float]) -> tuple[fl
     """Kronrod rule of 23 points over ``[a, b]``; returns (integral, error).
 
     # C++ parity: ``KRNRDT`` (.cpp:1015-1085), which gives the error back in
-    # its last argument.
+    # its last argument. A NaN at one point makes both of them NaN, so the
+    # points after it are not calculated.
     """
     n = 11
     wid = (b - a) / 2.0
     cen = (b + a) / 2.0
 
     fc = integrand(cen)
+    if math.isnan(fc):
+        return math.nan, math.nan
     resg = fc * _WG[1]
     resk = fc * _WGK[1]
 
     for j in range(1, n + 1):
         t = wid * _XGK[j + 1]
-        fc = integrand(cen - t) + integrand(cen + t)
+        fc = integrand(cen - t)
+        if math.isnan(fc):
+            return math.nan, math.nan
+        fc = fc + integrand(cen + t)
         resk = resk + _WGK[j + 1] * fc
         if j % 2 == 0:
             resg = resg + _WG[1 + j // 2] * fc
@@ -709,6 +713,9 @@ def _adonet(a: float, b: float, tol: float, integrand: Callable[[float], float])
         ai[im] = (ai[ip] + bi[ip]) / 2.0
         bi[ip] = ai[im]
         fi[ip], ei[ip] = _krnrdt(ai[ip], bi[ip], integrand)
+        if math.isnan(fi[ip]):
+            # the sum is NaN then, and so is the error, which ends the loop
+            return math.nan
         fi[im], ei[im] = _krnrdt(ai[im], bi[im], integrand)
 
         err = 0.0
@@ -831,6 +838,14 @@ def _tvtl(nu: int, limit: list[float], sigmarho: list[float], epsi: float) -> fl
     # C++ parity: ``tvtl`` (.cpp:812-921). ``sigmarho`` holds r21, r31, r23
     # in that order, one-based.
     """
+    return _trivariate_probability(nu, tuple(limit), tuple(sigmarho), epsi)
+
+
+# ``_dll`` and ``_ddll`` ask for the same twelve probabilities one after the other
+@lru_cache(maxsize=16)
+def _trivariate_probability(
+    nu: int, limit: tuple[float, ...], sigmarho: tuple[float, ...], epsi: float
+) -> float:
     one = 1.0
     zro = 0.0
     eps = max(1.0e-14, epsi)

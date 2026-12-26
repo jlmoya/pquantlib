@@ -167,11 +167,13 @@ class BlackCalculator:
             self._dalpha_dd1: float = self._n_d1
             self._beta: float = -self._cum_d2
             self._dbeta_dd2: float = -self._n_d2
-        else:  # Put
+        elif payoff.option_type() == OptionType.Put:
             self._alpha = -1.0 + self._cum_d1
             self._dalpha_dd1 = self._n_d1
             self._beta = 1.0 - self._cum_d2
             self._dbeta_dd2 = -self._n_d2
+        else:
+            qassert.fail("invalid option type")
 
         # Payoff-subtype dispatch (replaces C++ Visitor).
         self._dispatch_payoff(payoff)

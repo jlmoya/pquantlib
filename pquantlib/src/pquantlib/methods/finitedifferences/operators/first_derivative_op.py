@@ -28,6 +28,8 @@ from __future__ import annotations
 
 from typing import final
 
+import numpy as np
+
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import (
     TripleBandLinearOp,
@@ -44,29 +46,25 @@ class FirstDerivativeOp(TripleBandLinearOp):
     def __init__(self, direction: int, mesher: FdmMesher) -> None:
         super().__init__(direction, mesher)
         layout = mesher.layout()
-        last_coord = layout.dim()[direction] - 1
-        for iter_ in layout.iter():
-            i = iter_.index
-            hm = mesher.dminus(iter_, direction)
-            hp = mesher.dplus(iter_, direction)
-            coord = iter_.coordinates[direction]
-            if coord == 0:
-                # Upwinding (forward) stencil at the lower boundary.
-                self._lower[i] = 0.0
-                self._upper[i] = 1.0 / hp
-                self._diag[i] = -self._upper[i]
-            elif coord == last_coord:
-                # Downwinding (backward) stencil at the upper boundary.
-                self._diag[i] = 1.0 / hm
-                self._lower[i] = -self._diag[i]
-                self._upper[i] = 0.0
-            else:
-                zetam1 = hm * (hm + hp)
-                zeta0 = hm * hp
-                zetap1 = hp * (hm + hp)
-                self._lower[i] = -hp / zetam1
-                self._diag[i] = (hp - hm) / zeta0
-                self._upper[i] = hm / zetap1
+        coordinates = layout.coordinates(direction)
+        hm, hp = mesher.steps(direction)
+
+        with np.errstate(divide="ignore", invalid="ignore"):
+            self._lower = -hp / (hm * (hm + hp))
+            self._diag = (hp - hm) / (hm * hp)
+            self._upper = hm / (hp * (hm + hp))
+
+        # Downwinding (backward) stencil at the upper boundary.
+        last = coordinates == layout.dim()[direction] - 1
+        self._diag[last] = 1.0 / hm[last]
+        self._lower[last] = -self._diag[last]
+        self._upper[last] = 0.0
+
+        # Upwinding (forward) stencil at the lower boundary.
+        first = coordinates == 0
+        self._lower[first] = 0.0
+        self._upper[first] = 1.0 / hp[first]
+        self._diag[first] = -self._upper[first]
 
 
 __all__ = ["FirstDerivativeOp"]

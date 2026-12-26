@@ -81,12 +81,8 @@ class FdmLocalVolFwdOp(MatrixDecomposition):
         r = self._r_ts.forward_rate(t1, t2, Compounding.Continuous).rate()
         q = self._q_ts.forward_rate(t1, t2, Compounding.Continuous).rate()
 
-        size = self._mesher.layout().size()
-        v = np.empty(size, dtype=np.float64)
-        t_mid = 0.5 * (t1 + t2)
-        for i in range(size):
-            lv = self._local_vol.local_vol_at_time(t_mid, float(self._x[i]), True)
-            v[i] = lv * lv
+        lv = self._local_vol.local_vols_at_time(0.5 * (t1 + t2), self._x, True)
+        v = lv * lv
 
         # C++: mapT_.axpyb(Array(1, 1.0), dxMap_.multR(-r + q + 0.5*v),
         #                  dxxMap_.multR(0.5*v), Array(1, 0.0));

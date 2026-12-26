@@ -16,14 +16,14 @@ ui.about_sidebar()
 
 ui.hero(
     "PQuantLib in action",
-    "A pure-Python port of QuantLib v1.42.1 — quantitative finance, live in your browser.",
+    "A pure-Python port of QuantLib v1.44.1 — quantitative finance, live in your browser.",
     pills=[f"v{pquantlib.__version__}", "4048 tests", "functional 1:1 with C++ QuantLib", "numpy · scipy"],
 )
 
 st.markdown(
     """
 PQuantLib is a faithful Python translation of the industry-standard **QuantLib** C++
-library (v1.42.1). This app drives the library directly — every price, curve, Greek and
+library (v1.44.1). This app drives the library directly — every price, curve, Greek and
 calibration you see below is computed **live** by PQuantLib when you move a slider.
 """
 )

@@ -15,8 +15,7 @@ are handed to one optimizer.
 pquantlib has no ``Handle`` / ``RelinkableHandle`` (both allowlisted in
 ``migration-harness/check_coverage.py``), so the forward reference that C++
 spells as an empty relinkable handle is
-:class:`~pquantlib.termstructures.multi_curve.InternalCurveLink` here — see
-that module's docstring for the full divergence note.
+:class:`~pquantlib.termstructures.relinkable_yield_term_structure.RelinkableYieldTermStructure` here.
 """
 
 from __future__ import annotations
@@ -36,10 +35,10 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
 from pquantlib.termstructures.multi_curve import (
-    InternalCurveLink,
     MultiCurve,
     MultiCurveBootstrapProvider,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.termstructures.yield_.yield_traits import Discount
@@ -107,8 +106,8 @@ def _build_cycle() -> _Cycle:
     ``ZeroSpreadedTermStructure`` after ``addBootstrappedCurve`` for
     exactly the same reason — an empty handle cannot be dereferenced).
     """
-    link_3m = InternalCurveLink()
-    link_ois = InternalCurveLink()
+    link_3m = RelinkableYieldTermStructure()
+    link_ois = RelinkableYieldTermStructure()
 
     # probe.cpp:570-571.
     index_3m = IborIndex(
@@ -172,15 +171,15 @@ def cycle() -> Iterator[_Cycle]:
 
 def test_internal_link_is_empty_until_added() -> None:
     """# C++ parity: ``Handle::empty()`` — multicurve.cpp:35 / :48."""
-    link = InternalCurveLink()
+    link = RelinkableYieldTermStructure()
     assert link.empty()
-    with pytest.raises(LibraryException, match="not linked yet"):
+    with pytest.raises(LibraryException, match="empty Handle cannot be dereferenced"):
         link.reference_date()
 
 
 def test_adding_a_curve_twice_is_rejected() -> None:
     """# C++ parity: multicurve.cpp:35-36 and :48-49."""
-    link = InternalCurveLink()
+    link = RelinkableYieldTermStructure()
     curve = PiecewiseYieldCurve(
         Discount,
         _TODAY,
@@ -269,10 +268,9 @@ def test_cycle_members_stay_alive_through_any_member(cycle: _Cycle) -> None:
 def test_multi_curve_update_fans_out_without_recursing(cycle: _Cycle) -> None:
     """# C++ parity: multicurve.cpp:73-76.
 
-    C++ terminates because each member is a LazyObject that stops
-    re-notifying on the second lap; pquantlib's TermStructure notifies
-    unconditionally, so ``MultiCurve.update`` carries an explicit latch. If
-    the latch were missing this call would blow the stack.
+    It terminates because the MultiCurve observes what its members observe and
+    not the members: what they notify does not come back to it. The number of
+    notifications is compared in ``test_bootstrap_notifications.py``.
     """
     cycle.multi_curve.update()
 

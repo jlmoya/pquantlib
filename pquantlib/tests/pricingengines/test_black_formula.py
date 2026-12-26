@@ -243,6 +243,7 @@ _CALL, _PUT = OptionType.Call, OptionType.Put
     ],
 )
 def test_itm_probabilities_with_zero_volatility(option_type: OptionType, strike: float, forward: float) -> None:
+    """# C++ parity: test-suite/blackformula.cpp, testItmProbabilitiesWithZeroVolatility."""
     expected = 1.0 if int(option_type) * (forward - strike) > 0.0 else 0.0
     for function in (
         black_formula_cash_itm_probability,
@@ -257,6 +258,7 @@ def test_itm_probabilities_with_zero_volatility(option_type: OptionType, strike:
 @pytest.mark.parametrize("offset", [0.01, 0.03, 0.07])
 @pytest.mark.parametrize("forward", [-0.01, 0.005, 0.05, 1.0])
 def test_bachelier_implied_vol_at_intrinsic(forward: float, offset: float, option_type: OptionType) -> None:
+    """# C++ parity: test-suite/blackformula.cpp, testBachelierImpliedVolAtIntrinsic."""
     tte = 0.01
     strike = forward - int(option_type) * offset
     price = bachelier_black_formula(option_type, strike, forward, 1e-5 * math.sqrt(tte))
@@ -269,6 +271,7 @@ def test_bachelier_implied_vol_at_intrinsic(forward: float, offset: float, optio
 def test_implied_std_dev_approximation_rs_stays_finite(
     ratio: float, std_dev: float, option_type: OptionType
 ) -> None:
+    """# C++ parity: test-suite/blackformula.cpp, testImpliedStdDevApproximationRSStaysFinite."""
     price = black_formula(option_type, 1.0 / ratio, 1.0, std_dev, 1.0)
     approximation = black_formula_implied_std_dev_approximation_rs(option_type, 1.0 / ratio, 1.0, price, 1.0)
     assert math.isfinite(approximation)
@@ -290,6 +293,7 @@ def test_implied_std_dev_approximation_rs_stays_finite(
 def test_deep_in_the_money_prices_not_below_intrinsic(
     option_type: OptionType, strike: float, forward: float, discount: float
 ) -> None:
+    """# C++ parity: test-suite/blackformula.cpp, testDeepInTheMoneyPricesNotBelowIntrinsic."""
     moneyness = int(option_type) * (forward - strike)
     intrinsic = discount * max(moneyness, 0.0)
     assert black_formula(option_type, strike, forward, 0.01, discount) >= intrinsic
@@ -297,6 +301,7 @@ def test_deep_in_the_money_prices_not_below_intrinsic(
 
 
 def test_implied_std_dev_li_rs_at_intrinsic() -> None:
+    """# C++ parity: test-suite/blackformula.cpp, testImpliedStdDevLiRSAtIntrinsic."""
     compared = 0
     for ratio in (1.5, 2.0, 5.0, 10.0):
         for std_dev in (1e-7, 1e-4, 0.01):

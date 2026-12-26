@@ -19,6 +19,7 @@ or a ``ZeroDivisionError`` still propagates, as they do in C++.
 from __future__ import annotations
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVolTermStructure,
@@ -54,6 +55,10 @@ class NoExceptLocalVolSurface(LocalVolSurface):
             return super()._local_vol_impl(t, underlying_level)
         except LibraryException:
             return self._illegal_local_vol_overwrite
+
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        del illegal
+        return super()._local_vols_impl(t, underlying_levels, self._illegal_local_vol_overwrite)
 
 
 __all__ = ["NoExceptLocalVolSurface"]

@@ -106,6 +106,10 @@ class Gaussian1dFloatFloatSwaptionEngine(
         observe(self, oas)
         observe(self, discount_curve)
 
+    def discounting_curve(self) -> YieldTermStructureProtocol:
+        """The curve given, or else the one of the model."""
+        return self._discount_curve if self._discount_curve is not None else self._onefactormodel.term_structure
+
     def calculate(self) -> None:
         """# C++ parity: ``calculate`` (gaussian1dfloatfloatswaptionengine.cpp:27-56)."""
         args = self._arguments

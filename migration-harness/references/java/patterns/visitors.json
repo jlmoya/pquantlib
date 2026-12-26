@@ -954,6 +954,20 @@
    "expected": {
     "accepted": [
      "Event",
+     "DefaultSettlement"
+    ],
+    "chosen": [
+     "DefaultSettlement"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DefaultSettlement"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
      "CashFlow",
      "CommodityCashFlow"
     ],
@@ -1345,6 +1359,262 @@
    },
    "inputs": {},
    "name": "SabrVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVolatilityTermStructure",
+     "BlackConstantVol"
+    ],
+    "chosen": [
+     "BlackConstantVol"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "BlackConstantVol"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "BlackVarianceCurve"
+    ],
+    "chosen": [
+     "BlackVarianceCurve"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "BlackVarianceCurve"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "BlackVarianceSurface"
+    ],
+    "chosen": [
+     "BlackVarianceSurface"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "BlackVarianceSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVolatilityTermStructure",
+     "BlackVolatilitySurfaceDelta"
+    ],
+    "chosen": [
+     "BlackVolatilitySurfaceDelta"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "BlackVolatilitySurfaceDelta"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "ImpliedVolTermStructure"
+    ],
+    "chosen": [
+     "ImpliedVolTermStructure"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "ImpliedVolTermStructure"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "PiecewiseBlackVarianceSurface"
+    ],
+    "chosen": [
+     "PiecewiseBlackVarianceSurface"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "PiecewiseBlackVarianceSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "ExtendedBlackVarianceCurve"
+    ],
+    "chosen": [
+     "ExtendedBlackVarianceCurve"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "ExtendedBlackVarianceCurve"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure",
+     "ExtendedBlackVarianceSurface"
+    ],
+    "chosen": [
+     "ExtendedBlackVarianceSurface"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "ExtendedBlackVarianceSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure"
+    ],
+    "chosen": [
+     "BlackVolTermStructure"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "HestonBlackVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVarianceTermStructure"
+    ],
+    "chosen": [
+     "BlackVarianceTermStructure"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "AndreasenHugeVolatilityAdapter"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolTermStructure",
+     "BlackVolatilityTermStructure"
+    ],
+    "chosen": [
+     "BlackVolatilityTermStructure"
+    ],
+    "none": "not a Black-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "SABRVolTermStructure"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure",
+     "LocalConstantVol"
+    ],
+    "chosen": [
+     "LocalConstantVol"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "LocalConstantVol"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure",
+     "LocalVolCurve"
+    ],
+    "chosen": [
+     "LocalVolCurve"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "LocalVolCurve"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure",
+     "LocalVolSurface"
+    ],
+    "chosen": [
+     "LocalVolSurface"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "LocalVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure",
+     "LocalVolSurface"
+    ],
+    "chosen": [
+     "LocalVolSurface"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "NoExceptLocalVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure"
+    ],
+    "chosen": [
+     "LocalVolTermStructure"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "FixedLocalVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure"
+    ],
+    "chosen": [
+     "LocalVolTermStructure"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "GridModelLocalVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "LocalVolTermStructure"
+    ],
+    "chosen": [
+     "LocalVolTermStructure"
+    ],
+    "none": "not a local-volatility term structure visitor"
+   },
+   "inputs": {},
+   "name": "AndreasenHugeLocalVolAdapter"
   },
   {
    "expected": {

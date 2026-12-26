@@ -356,15 +356,15 @@ def test_nan_strike_takes_the_same_branch_as_zero() -> None:
         tolerance.tight(surface.black_vol_at_time(t, math.nan, True), expected[j])
 
 
-def test_smile_section_hook_returns_the_native_smile() -> None:
-    """``smile_section_at_time`` hands back the real section, not an adapter."""
+def test_smile_section_reads_the_surface() -> None:
+    """Unlike that of ``black_vol_smile``, the smile of ``smile_section_at_time`` has the forward as its level."""
     surface = _surface()
-    t = _TIMES[4]
-    section = surface.smile_section_at_time(t, True)
-    assert isinstance(section, InterpolatedSmileSection)
-    expected = _REF["surfaces"]["spot_dn_linear"]["smile_volatility"]
-    for i, k in enumerate(_STRIKES):
-        tolerance.tight(section.volatility(k), expected[4 * len(_STRIKES) + i])
+    expected = _REF["surfaces"]["spot_dn_linear"]["black_vol"]
+    for j, t in enumerate(_TIMES):
+        section = surface.smile_section_at_time(t, True)
+        tolerance.tight(section.atm_level(), _REF["inspectors"]["atm_level"][j])
+        for i, k in enumerate(_STRIKES):
+            tolerance.tight(section.volatility(k), expected[j * len(_STRIKES) + i])
 
 
 def test_black_vol_smile_by_date_matches_by_time() -> None:

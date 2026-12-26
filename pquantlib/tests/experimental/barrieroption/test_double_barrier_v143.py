@@ -1771,18 +1771,18 @@ class TestPerturbativeBarrierOptionEngine:
         assert str(error.value) == cpp[f"{key}_message"]
 
     def test_perturbative_order0(self) -> None:
-        """# C++ parity: testPerturbativeOrder0 (barrieroption.cpp, v1.44.1)."""
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder0."""
         assert abs(_perturbative_barrier_option_value(0) - 0.897365) <= 1.0e-6
 
     def test_perturbative_order1(self) -> None:
-        """# C++ parity: testPerturbativeOrder1 (barrieroption.cpp, v1.44.1)."""
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder1."""
         assert abs(_perturbative_barrier_option_value(1) - 0.894374) <= 1.0e-6
 
     def test_perturbative_order2_fast(self, cpp: dict[str, Any]) -> None:
-        """# C++ parity: testPerturbativeOrder2Fast (barrieroption.cpp, v1.44.1).
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder2Fast.
 
-        testPerturbativeOrder2FullResolution is the same with 1000 x 100
-        points, which would take some ten minutes here. What C++ gives for it
+        The full resolution, 1000 x 100 points, is a slow case of
+        cpp_suite/exotic_options/test_barrieroption.py. What C++ gives for it
         is recorded and compared with the same number.
         """
         value = _perturbative_barrier_option_value(2, 100, 10)

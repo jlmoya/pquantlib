@@ -149,3 +149,18 @@ def test_enorm_of_long_columns_and_of_lists_agree() -> None:
         column[7] = 1.0e-30  # one of the small components, which have a sum of their own
         column[8] = 1.0e25
         assert qrfac(column.reshape((size, 1)).copy(), False)[2] == [enorm(column.tolist())]
+
+
+@pytest.mark.parametrize("pivot", [True, False])
+def test_the_factorization_does_not_depend_on_who_does_it(pivot: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Loops do small matrices and NumPy large ones, with the same digits."""
+    rng = np.random.default_rng(42)
+    for m, n in ((1, 1), (3, 5), (5, 4), (12, 3), (20, 6)):
+        a = rng.normal(size=(m, n))
+        a[:, 0] = a[:, -1] * 2.0
+        results: list[Any] = []
+        for few_residuals in (0, 1000):
+            monkeypatch.setattr("pquantlib.math.optimization.lmdif._FEW_RESIDUALS", few_residuals)
+            factored = a.copy()
+            results.append((qrfac(factored, pivot), factored.tolist()))
+        assert results[0] == results[1]

@@ -15,7 +15,10 @@ from typing import Any
 
 import pytest
 
+from pquantlib.methods.montecarlo.parametric_exercise import ParametricExercise
 from pquantlib.models.marketmodels.callability import (
+    ExerciseStrategy,
+    LongstaffSchwartzExerciseStrategy,
     MarketModelBasisSystem,
     MarketModelParametricExercise,
     ParametricExerciseAdapter,
@@ -24,9 +27,6 @@ from pquantlib.models.marketmodels.callability import (
     TriggeredSwapExercise,
 )
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
-from pquantlib.models.marketmodels.products import (
-    ExerciseStrategy as ProtoExerciseStrategy,
-)
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
 
@@ -140,6 +140,12 @@ def test_triggered_swap_exercise_node_data(ref: dict[str, Any]) -> None:
     assert tse.exercise(0, [0.06], [0.05]) is False
 
 
+def test_base_classes() -> None:
+    assert issubclass(TriggeredSwapExercise, ParametricExercise)
+    assert issubclass(ParametricExerciseAdapter, ExerciseStrategy)
+    assert issubclass(LongstaffSchwartzExerciseStrategy, ExerciseStrategy)
+
+
 def test_parametric_exercise_adapter(ref: dict[str, Any]) -> None:
     strikes = [0.04, 0.045, 0.05]
     tse = TriggeredSwapExercise(_RATE_TIMES, _EXERCISE_TIMES, strikes)
@@ -148,7 +154,6 @@ def test_parametric_exercise_adapter(ref: dict[str, Any]) -> None:
     adapter = ParametricExerciseAdapter(tse, parameters)
     cs = _flat_state()
 
-    assert isinstance(adapter, ProtoExerciseStrategy)
     # exercise_times are the evolution times flagged as exercise times.
     for a, e in zip(adapter.exercise_times(), _EXERCISE_TIMES, strict=True):
         tight(a, float(e))

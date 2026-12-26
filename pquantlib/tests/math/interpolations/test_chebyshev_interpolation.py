@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
 from pquantlib.math.interpolations.chebyshev_interpolation import (
     ChebyshevInterpolation,
     PointsType,
@@ -89,7 +90,7 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
 def test_values_argument_constructor() -> None:
     """Pass explicit y-values instead of a callable ``f``."""
     nodes = chebyshev_nodes_canonical(5, PointsType.SecondKind)
-    ys = np.sin(nodes)  # sin(t) for t in [-1, 1]
+    ys = elementwise.sin(nodes)  # sin(t) for t in [-1, 1]
     interp = ChebyshevInterpolation(values=ys, points_type=PointsType.SecondKind)
     for i, t in enumerate(nodes):
         tolerance.tight(interp(float(t)), float(ys[i]))

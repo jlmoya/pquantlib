@@ -60,6 +60,16 @@ def floating_rate(
     return model.forward_rate(fixing, expiry, y, index)
 
 
+def floating_rates(
+    model: Gaussian1dModel, coupon: CashFlow, fixing: Date, index: IborIndex, expiry: Date, states: Array
+) -> Array:
+    """``floating_rate`` for each of ``states``."""
+    if isinstance(coupon, OvernightIndexedCoupon):
+        rates = [floating_rate(model, coupon, fixing, index, expiry, y) for y in states.tolist()]
+        return np.array(rates, dtype=np.float64)
+    return model.forward_rates(fixing, expiry, states, index)
+
+
 class RollBack:
     """The expected values, at a state of an earlier date, of what is known at a later one."""
 
@@ -175,4 +185,4 @@ class ExerciseProbabilities:
         return [float(v) * scale for v in values]
 
 
-__all__ = ["ExerciseProbabilities", "Probabilities", "RollBack", "floating_rate"]
+__all__ = ["ExerciseProbabilities", "Probabilities", "RollBack", "floating_rate", "floating_rates"]

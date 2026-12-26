@@ -46,18 +46,12 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.constants import QL_MAX_INTEGER, QL_MIN_INTEGER
 from pquantlib.methods.lattices.tree import Tree
 
 if TYPE_CHECKING:
     from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
     from pquantlib.time.time_grid import TimeGrid
-
-# Sentinels matching ``QL_MAX_INTEGER`` / ``QL_MIN_INTEGER`` (C++ uses
-# ``std::numeric_limits<Integer>::max()`` / ``min()`` to initialise
-# the ``kMin_``/``jMin_`` invariants — Python's ``sys.maxsize`` is
-# the closest analogue).
-_INTEGER_MAX = 2**31 - 1
-_INTEGER_MIN = -(2**31)
 
 # C++ parity: trinomialtree.cpp:26-33 (v1.43) ``kFloorThreshold``. The dx
 # floor (Clewlow-Strickland 1998) is applied only on grid steps shorter
@@ -128,10 +122,10 @@ class TrinomialTree(Tree[float]):
             # three parallel arrays for p1, p2, p3.
             self._k: list[int] = []
             self._probs: list[list[float]] = [[], [], []]
-            self._k_min: int = _INTEGER_MAX
-            self._j_min: int = _INTEGER_MAX
-            self._k_max: int = _INTEGER_MIN
-            self._j_max: int = _INTEGER_MIN
+            self._k_min: int = QL_MAX_INTEGER
+            self._j_min: int = QL_MAX_INTEGER
+            self._k_max: int = QL_MIN_INTEGER
+            self._j_max: int = QL_MIN_INTEGER
 
         def add(self, k: int, p1: float, p2: float, p3: float) -> None:
             """Record a parent's central-branch index + three probabilities.

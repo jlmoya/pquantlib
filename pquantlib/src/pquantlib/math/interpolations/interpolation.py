@@ -28,15 +28,17 @@ C++ ``templateImpl::secondDerivative`` default. Concretes override.
 
 The C++ ``locate(x)`` helper uses ``upper_bound`` on the half-open
 sub-range ``[xBegin, xEnd-1)``. Replicated here in ``_locate`` via
-``numpy.searchsorted(side='right')`` minus one, with the boundary
+``bisect_right`` minus one, with the boundary
 clamps ``x < xs[0] -> 0`` and ``x > xs[-1] -> n-2``.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from bisect import bisect_right
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
@@ -78,6 +80,14 @@ class Interpolation(ABC):
     def __call__(self, x: float, *, allow_extrapolation: bool = False) -> float:
         self._check_range(x, allow_extrapolation)
         return self._value(x)
+
+    def at_points(self, x: Array, *, allow_extrapolation: bool = False) -> Array:
+        """The value at every point of ``x``: the same numbers as one call for each, but faster for many points."""
+        inside = (x >= self._xs[0]) & (x <= self._xs[-1])
+        if not (allow_extrapolation or self._allow_extrapolation or bool(inside.all())):
+            for point in x.tolist():
+                self._check_range(point, False)
+        return self._values(x)
 
     def primitive(self, x: float, *, allow_extrapolation: bool = False) -> float:
         self._check_range(x, allow_extrapolation)
@@ -143,6 +153,10 @@ class Interpolation(ABC):
     @abstractmethod
     def _value(self, x: float) -> float: ...
 
+    def _values(self, x: Array) -> Array:
+        """``_value`` of every point. A subclass may calculate all of them at once."""
+        return np.array([self._value(point) for point in x.tolist()], dtype=np.float64)
+
     def _primitive(self, x: float) -> float:
         del x
         raise NotImplementedError("primitive not implemented for this interpolation")
@@ -174,15 +188,16 @@ class Interpolation(ABC):
             return n - 2
         # C++ ``upper_bound(xBegin, xEnd-1, x) - xBegin - 1``: search excludes
         # the last element, so for x == xs[-1] we still get n-2 (clamped above).
-        # numpy.searchsorted(side='right') returns the upper_bound index into
-        # the full array; subtract 1 for the C++ convention.
-        idx = int(np.searchsorted(xs[:-1], x, side="right")) - 1
-        return idx
+        return bisect_right(xs, x, 0, n - 1) - 1
+
+    def _locate_points(self, x: Array) -> npt.NDArray[np.intp]:
+        """``_locate`` for every point."""
+        return np.maximum(np.searchsorted(self._xs[:-1], x, side="right") - 1, 0)
 
     def _check_range(self, x: float, allow_extrapolation: bool) -> None:
         if allow_extrapolation or self._allow_extrapolation:
             return
-        qassert.require(
-            self.is_in_range(x),
-            f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed",
-        )
+        if not self.is_in_range(x):
+            qassert.fail(
+                f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed"
+            )

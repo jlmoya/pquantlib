@@ -40,6 +40,7 @@ from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
@@ -288,6 +289,10 @@ class CPICashFlow(IndexedCashFlow):
 
     def cpi_index(self) -> ZeroInflationIndex:
         return self._cpi_index
+
+    def frequency(self) -> Frequency:
+        """Of the index."""
+        return self._frequency
 
     def base_date(self) -> Date:
         """C++ parity: ql/cashflows/cpicoupon.cpp:159-166 — raises if no

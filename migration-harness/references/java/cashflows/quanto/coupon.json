@@ -1,0 +1,438 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "adjusted": 0.03090269880938266,
+    "both": 0.04488360022605076,
+    "capletPrice": 0.0026139782226202554,
+    "capletRate": 0.0055743521701864225,
+    "floorletPrice": 0.002549182628499426,
+    "floorletRate": 0.0054361744847029134,
+    "rate": 0.04835404821407399,
+    "swapletPrice": 0.022674640056495072,
+    "swapletRate": 0.04835404821407399
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": false,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.3
+   },
+   "name": "lognormal, in advance, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.028246422371911894,
+    "both": 0.04405738479934632,
+    "capletPrice": 0.0018174235496449611,
+    "capletRate": 0.003875686040703129,
+    "floorletPrice": 0.003235036368784303,
+    "floorletRate": 0.006898769028338823,
+    "rate": 0.04436963355786784,
+    "swapletPrice": 0.020806230450637044,
+    "swapletRate": 0.04436963355786784
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": false,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.3
+   },
+   "name": "lognormal, in advance, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031293773503806334,
+    "both": 0.04481351780446745,
+    "capletPrice": 0.003182884760359447,
+    "capletRate": 0.006787554853298603,
+    "floorletPrice": 0.0028528822643850925,
+    "floorletRate": 0.006083819025018591,
+    "rate": 0.048940660255709506,
+    "swapletPrice": 0.022949719752780345,
+    "swapletRate": 0.048940660255709506
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": false,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.3
+   },
+   "name": "lognormal, in arrears, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.02795891684856539,
+    "both": 0.04388921082942363,
+    "capletPrice": 0.002117922250323539,
+    "capletRate": 0.0045165045332867144,
+    "floorletPrice": 0.003701121846413658,
+    "floorletRate": 0.007892704085345995,
+    "rate": 0.043938375272848086,
+    "swapletPrice": 0.02060400071506429,
+    "swapletRate": 0.043938375272848086
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": false,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.3
+   },
+   "name": "lognormal, in arrears, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": false,
+    "payment": 42443,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42261,
+    "volatility": 0.3
+   },
+   "name": "lognormal, fixed, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": false,
+    "payment": 42443,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42261,
+    "volatility": 0.3
+   },
+   "name": "lognormal, fixed, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.030777150910353157,
+    "both": 0.04520038963303239,
+    "capletPrice": 0.0021076838539518983,
+    "capletRate": 0.004494670982211343,
+    "floorletPrice": 0.0022327931699020654,
+    "floorletRate": 0.0047614686857431945,
+    "rate": 0.04816572636552974,
+    "swapletPrice": 0.022586330384642778,
+    "swapletRate": 0.04816572636552974
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": false,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.01,
+    "start": 42996,
+    "volatility": 0.2
+   },
+   "name": "shifted, in advance, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.028405631005468345,
+    "both": 0.04437038495578597,
+    "capletPrice": 0.0014777208514390096,
+    "capletRate": 0.0031512643693303814,
+    "floorletPrice": 0.0028794634850764704,
+    "floorletRate": 0.006140503921612205,
+    "rate": 0.04460844650820252,
+    "swapletPrice": 0.020918216890028738,
+    "swapletRate": 0.04460844650820252
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": false,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.01,
+    "start": 42996,
+    "volatility": 0.2
+   },
+   "name": "shifted, in advance, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031108944303273028,
+    "both": 0.045156578905511224,
+    "capletPrice": 0.002586377447300638,
+    "capletRate": 0.0055154930563382915,
+    "floorletPrice": 0.0025058063147567807,
+    "floorletRate": 0.005343673771975617,
+    "rate": 0.04866341645490954,
+    "swapletPrice": 0.022819711953573903,
+    "swapletRate": 0.04866341645490954
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": false,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.01,
+    "start": 42996,
+    "volatility": 0.2
+   },
+   "name": "shifted, in arrears, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.028137707361272014,
+    "both": 0.044225972570511085,
+    "capletPrice": 0.0017435652934210627,
+    "capletRate": 0.0037181820770874055,
+    "floorletPrice": 0.0033131690656280992,
+    "floorletRate": 0.007065388307889341,
+    "rate": 0.044206561041908024,
+    "swapletPrice": 0.02072976093590012,
+    "swapletRate": 0.044206561041908024
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": false,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.01,
+    "start": 42996,
+    "volatility": 0.2
+   },
+   "name": "shifted, in arrears, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": false,
+    "payment": 42443,
+    "rho": 0.4,
+    "shift": 0.01,
+    "start": 42261,
+    "volatility": 0.2
+   },
+   "name": "shifted, fixed, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": false,
+    "payment": 42443,
+    "rho": -0.6,
+    "shift": 0.01,
+    "start": 42261,
+    "volatility": 0.2
+   },
+   "name": "shifted, fixed, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.030770143498281614,
+    "both": 0.04572753975925185,
+    "capletPrice": 0.0019044597255870994,
+    "capletRate": 0.0040612921379725424,
+    "floorletPrice": 0.0022931118933811863,
+    "floorletRate": 0.004890099369893144,
+    "rate": 0.048155215247422424,
+    "swapletPrice": 0.02258140141119635,
+    "swapletRate": 0.048155215247422424
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": true,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.008
+   },
+   "name": "normal, in advance, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.02837343116951449,
+    "both": 0.04489801964029775,
+    "capletPrice": 0.001371921308785366,
+    "capletRate": 0.0029256450795090267,
+    "floorletPrice": 0.0030430022309265795,
+    "floorletRate": 0.006489253025545179,
+    "rate": 0.04456014675427174,
+    "swapletPrice": 0.020895567710163813,
+    "swapletRate": 0.04456014675427174
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": false,
+    "normal": true,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.008
+   },
+   "name": "normal, in advance, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031092311913228473,
+    "both": 0.0457523577889023,
+    "capletPrice": 0.0023404530032977515,
+    "capletRate": 0.004991055076608217,
+    "floorletPrice": 0.002564667183600373,
+    "floorletRate": 0.005469195556793104,
+    "rate": 0.04863846786984271,
+    "swapletPrice": 0.022808012825844107,
+    "swapletRate": 0.04863846786984271
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": true,
+    "payment": 43178,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.008
+   },
+   "name": "normal, in arrears, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.028097364713763933,
+    "both": 0.04482241961681153,
+    "capletPrice": 0.0016351320277561835,
+    "capletRate": 0.003486946329004729,
+    "floorletPrice": 0.0035124576192804213,
+    "floorletRate": 0.007490374473394409,
+    "rate": 0.0441460470706459,
+    "swapletPrice": 0.020701384149106945,
+    "swapletRate": 0.0441460470706459
+   },
+   "inputs": {
+    "end": 43178,
+    "inArrears": true,
+    "normal": true,
+    "payment": 43178,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42996,
+    "volatility": 0.008
+   },
+   "name": "normal, in arrears, negative"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": true,
+    "payment": 42443,
+    "rho": 0.4,
+    "shift": 0.0,
+    "start": 42261,
+    "volatility": 0.008
+   },
+   "name": "normal, fixed, positive"
+  },
+  {
+   "expected": {
+    "adjusted": 0.031,
+    "both": 0.0485,
+    "capletPrice": 0.0,
+    "capletRate": 0.0,
+    "floorletPrice": 0.0,
+    "floorletRate": 0.0,
+    "rate": 0.0485,
+    "swapletPrice": 0.02415936121697007,
+    "swapletRate": 0.0485
+   },
+   "inputs": {
+    "end": 42443,
+    "inArrears": false,
+    "normal": true,
+    "payment": 42443,
+    "rho": -0.6,
+    "shift": 0.0,
+    "start": 42261,
+    "volatility": 0.008
+   },
+   "name": "normal, fixed, negative"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "cashflows/quanto/coupon"
+}

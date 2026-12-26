@@ -1,7 +1,7 @@
 [project]
 name = "pquantlib"
-version = "1.42.1"
-description = "PQuantLib core — Python port of QuantLib v1.42.1"
+version = "1.44.1"
+description = "PQuantLib core — Python port of QuantLib v1.44.1"
 authors = [{ name = "Jose Moya", email = "jlmoya@gmail.com" }]
 license = "BSD-3-Clause"
 license-files = ["LICENSE.TXT"]
@@ -9,7 +9,6 @@ requires-python = ">=3.14"
 readme = "README.md"
 dependencies = [
     "numpy>=2.1",
-    "mpmath>=1.3",
     "scipy>=1.13",
 ]
 keywords = ["quantitative-finance", "derivatives", "quantlib", "options", "fixed-income"]

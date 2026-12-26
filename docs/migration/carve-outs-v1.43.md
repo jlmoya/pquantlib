@@ -1,4 +1,6 @@
-# PQuantLib carve-outs
+# PQuantLib carve-outs, up to v1.43 (history)
+
+This list was kept while the port grew. Nearly all of it was closed later; `../differences.md` tells what is different now.
 
 Comprehensive list of C++ QuantLib surface area NOT ported to PQuantLib. **Re-baselined against v1.43 during the 2026-08 coverage programme; the file previously described itself as current "as of the terminal release" against v1.42.1.** Two of its structural claims did not survive that check and are struck through in place rather than deleted — see the currencies entry and the pricingengines/math entry. Treat the remaining rationales as unverified until each is re-checked against v1.43. Each item includes the C++ source location, the rationale for deferral, and (where applicable) the access pattern for users who need the functionality.
 
@@ -81,14 +83,6 @@ Still deferred (covered elsewhere in Phase 11 plan):
 **Access:** `from pquantlib.models.equity.gjr_garch_model import GjrGarchModel`, `from pquantlib.models.equity.piecewise_time_dependent_heston_model import PiecewiseTimeDependentHestonModel`, `from pquantlib.models.equity.heston_slv_mc_model import HestonSlvMcModel`, `from pquantlib.models.equity.heston_slv_fdm_model import HestonSlvFdmModel` (returns unit leverage).
 
 ## Category 2 — Engine-pair carry-overs
-
-### Tree/lattice multi-asset
-
-- **TreeLattice2D + G2.tree()**: 2-D lattice for G2 tree-based engines. G2 swaption is supported via `G2SwaptionEngine` (1-D analytic integration); the tree variant defers.
-- **TFLattice variants** (TF-lattice scheme): one-off specialty.
-- **Joshi4 / AdditiveEQP / Trigeorgis tree builders**: equity tree alternatives to CRR / JarrowRudd / Tian / LeisenReimer.
-
-**Why deferred:** TreeLattice2D needs care + 2-D backward induction; the analytic G2SwaptionEngine covers the common case.
 
 ### Multi-asset finite-difference — **CLOSED** (partially by Phase 11 W5-C, remainder by the v1.43 wave-9 finish)
 
@@ -320,54 +314,6 @@ The audit script matches by `class Name`. The ~1000 raw "missing" names split in
 The **complete** vanilla + American + analytic-exotic + calibration surface, plus: all short-rate models (Vasicek/HullWhite/CIR/ExtendedCIR/G2++/BlackKarasinski/Gsr/**MarkovFunctional**) + equity stochastic-vol (Heston/Bates + **all Bates variants** + **GjrGarch** + **PiecewiseTimeDependentHeston** + **HestonSLV** MC) + Gaussian1d (model + engines + swaption vol) + the full SABR/ZABR/SVI/NoArbSABR smile-cube family + full inflation (Tier-1 + piecewise + experimental YoY-optionlet-stripping) + full credit (Tier-1 CDS + experimental CDO/basket/NthToDefault) + the complete commodity/energy stack + variance-gamma + FFT engines + CLV models + **the entire MarketModels/BGM/LMM domain** (W9–W11, with two passing canonical end-to-end validations) + the experimental finite-difference / exotic-option / heuristic-optimizer trees + the core cashflows CMS/CappedFloored/Digital coupon families (W12).
 
 **Remaining backlog (none blocking; all documented):** EquityCashFlow batch; CMS/overnight cap-floor pricing; PathwiseVegasAccountingEngine (Giles-Glasserman); MarkovFunctional caplet-calibration + Gaussian1d-engine edge cases; the W8-B `cluster_w8b/probe.cpp` reconstruction (reference JSON committed, tests pass). These are small follow-ups against a functionally-complete library.
-
-## Sample programs (`pquantlib-samples`) — PENDING samples
-
-The sibling-migration W-S5 wave ports the JQuantLib `org.jquantlib.samples`
-programs into `pquantlib-samples/src/pquantlib_samples/`. Most run to completion
-(COMPLETE) or run with a documented minor gap (INCOMPLETE: `equity_options` — the
-American analytic approximations Barone-Adesi/Whaley, Bjerksund/Stensland, Ju
-Quadratic, IntegralEngine are not ported, so those rows print `N/A`). Three are
-genuinely blocked by a core class that does not exist in pquantlib (verified by
-re-inspection); their modules exist with a `run()` that raises
-`NotImplementedError`, and they sit in `all_samples.PENDING` (skipped by the
-smoke suite):
-
-- ~~**`bonds`** — QuantLib `Examples/Bonds`. Bootstraps a depo-bond discounting
-  curve from fixed-rate bond helpers. Blocked: pquantlib ships `BondHelper` but
-  its `implied_quote()` is an explicit deferred stub (`"requires L3 Bond +
-  DiscountingBondEngine (deferred to L3)"`, never closed) and there is no
-  functional `FixedRateBondHelper`. The deposit/swap helper legs bootstrap, but
-  the depo-bond curve — the spine of the sample — does not. (Java AllSamples also
-  kept Bonds in its `pending` bucket.)~~ **UNBLOCKED by the v1.43
-  termstructures/yield sweep.** The stub's premise had expired: `Bond` and
-  `DiscountingBondEngine` were both already present, so `BondHelper.implied_quote`
-  is now implemented against v1.43 and `FixedRateBondHelper` exists. The sample
-  itself has not been rewritten — that is a `pquantlib-samples` follow-up, no
-  longer a core gap.
-- **`replication`** — QuantLib `Examples/Replication` (static replication of a
-  down-and-out barrier via `CompositeInstrument`). Blocked: `CompositeInstrument`
-  is not ported to pquantlib (no class of that name in any module). The Java
-  original was itself an incomplete stub.
-- **`cox_ross_with_hull_white`** — prices options with a
-  `BinomialVanillaEngine<ExtendedCoxRossRubinstein>` over a `HullWhiteProcess`.
-  Blocked: The extended binomial-tree family (`ExtendedCoxRossRubinstein` etc.)
-  IS ported at `pquantlib.experimental.lattices.extended_binomial_tree`. However,
-  no engine wires the extended binomial trees to a diffusion process (the ported
-  `BinomialVanillaEngine` only accepts a constant-coefficient
-  `GeneralizedBlackScholesProcess`, not the extended trees or a short-rate
-  process), and there is no equity-style `HullWhiteProcess` (only
-  `HullWhiteForwardProcess` + the short-rate `HullWhite` model exist). The Java
-  original threw `UnsupportedOperationException` for the same reason.
-
-Note also: `bermudan_swaption` (COMPLETE) calibrates Hull-White with
-`TreeSwaptionEngine` rather than the analytic Jamshidian engine, because
-pquantlib's `JamshidianSwaptionEngine` → `OneFactorAffineModel.discount_bond`
-path has a multi-factor signature issue (`'float' object is not subscriptable`)
-that surfaces during calibration; the tree-engine calibration path is exercised
-instead (matching the C++ HW2 / Black-Karasinski legs). Small core follow-up.
-
----
 
 ## v1.43 coverage wave 5 — `instruments` + `cashflows`
 

@@ -27,7 +27,7 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 
 
-def test_hull_white_updates_r0_when_the_curve_moves() -> None:
+def test_hull_white_updates_r0_when_term_structure_relinks() -> None:
     """``r0`` must follow the term structure the model observes.
 
     C++ ``HullWhite::generateArguments`` refreshes ``r0_`` from the curve; this

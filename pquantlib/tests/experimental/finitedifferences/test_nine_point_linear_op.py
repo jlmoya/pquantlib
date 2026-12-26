@@ -11,17 +11,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from pquantlib.experimental.finitedifferences.nine_point_linear_op import (
-    NinePointLinearOp,
-)
-from pquantlib.experimental.finitedifferences.second_order_mixed_derivative_op import (
-    SecondOrderMixedDerivativeOp,
-)
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import (
     FdmMesherComposite,
 )
 from pquantlib.methods.finitedifferences.meshers.uniform_1d_mesher import (
     Uniform1dMesher,
+)
+from pquantlib.methods.finitedifferences.operators.nine_point_linear_op import NinePointLinearOp
+from pquantlib.methods.finitedifferences.operators.second_order_mixed_derivative_op import (
+    SecondOrderMixedDerivativeOp,
 )
 from pquantlib.testing import tolerance
 

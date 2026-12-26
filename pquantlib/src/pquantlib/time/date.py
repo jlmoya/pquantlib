@@ -136,6 +136,24 @@ def is_leap(year: int) -> bool:
 _YEAR_OFFSET: Final[tuple[int, ...]] = _build_year_offset()
 
 
+def _build_month_and_day() -> tuple[bytes, bytes]:
+    """The month and the day of the month of every serial number; 0 for the null date.
+
+    C++ works them out from the year each time. Here that would take most of the time of a long schedule.
+    """
+    months, days = [b"\0"], [b"\0"]
+    for y in range(1900, _MAX_YEAR + 1):
+        for m, length in enumerate((_MONTH_LEAP_LENGTH if is_leap(y) else _MONTH_LENGTH)[1:], 1):
+            months.append(bytes((m,)) * length)
+            days.append(bytes(range(1, length + 1)))
+    return b"".join(months), b"".join(days)
+
+
+_MONTH_OF, _DAY_OF = _build_month_and_day()
+_MONTHS: Final[tuple[Month, ...]] = tuple(Month(m) for m in range(1, 13))
+_WEEKDAYS: Final[tuple[Weekday, ...]] = tuple(Weekday(w) for w in (7, 1, 2, 3, 4, 5, 6))
+
+
 def _check_serial(serial: int) -> None:
     if not _MIN_SERIAL <= serial <= _MAX_SERIAL:
         qassert.fail(
@@ -149,13 +167,7 @@ def _month_length(m: Month | int, leap: bool) -> int:
 
 
 def _month_offset(m: Month | int, leap: bool) -> int:
-    """Cumulative day-of-year through end of month ``m - 1``.
-
-    Accepts ``int`` rather than just ``Month`` because the ``Date.month``
-    algorithm probes ``monthOffset(13, leap)`` as the year-end sentinel
-    (C++ allows ``Month(13)`` as an unchecked enum cast; Python ``IntEnum``
-    does not).
-    """
+    """Cumulative day-of-year through end of month ``m - 1``."""
     idx = int(m)
     return _MONTH_LEAP_OFFSET[idx] if leap else _MONTH_OFFSET[idx]
 
@@ -211,41 +223,37 @@ class Date:
 
     @classmethod
     def min_date(cls) -> Date:
-        return cls(_MIN_SERIAL)
+        return _MIN_DATE
 
     @classmethod
     def max_date(cls) -> Date:
-        return cls(_MAX_SERIAL)
+        return _MAX_DATE
 
     # --- inspectors --------------------------------------------------------
 
     def weekday(self) -> Weekday:
-        w = self.serial % 7
-        return Weekday(7 if w == 0 else w)
+        return _WEEKDAYS[self.serial % 7]
 
     def day_of_year(self) -> int:
-        return self.serial - _year_offset(self.year())
+        return self.serial - _YEAR_OFFSET[self.year() - 1900]
 
     def year(self) -> int:
-        y = (self.serial // 365) + 1900
-        # yearOffset[y - 1900] is Dec 31 of (y - 1); if our serial is at or
-        # before that, we're still in year (y - 1).
-        if self.serial <= _year_offset(y):
-            y -= 1
-        return y
+        y = self.serial // 365
+        # yearOffset[y] is Dec 31 of the year before; if our serial is at or
+        # before that, we're still in that year.
+        return y + 1899 if self.serial <= _YEAR_OFFSET[y] else y + 1900
 
     def month(self) -> Month:
-        d = self.day_of_year()
-        m = d // 30 + 1
-        leap = is_leap(self.year())
-        while d <= _month_offset(m, leap):
-            m -= 1
-        while d > _month_offset(m + 1, leap):
-            m += 1
-        return Month(m)
+        m = _MONTH_OF[self.serial]
+        if not m:
+            qassert.fail("year outside valid range")
+        return _MONTHS[m - 1]
 
     def day_of_month(self) -> int:
-        return self.day_of_year() - _month_offset(self.month(), is_leap(self.year()))
+        d = _DAY_OF[self.serial]
+        if not d:
+            qassert.fail("year outside valid range")
+        return d
 
     def serial_number(self) -> int:
         """C++ ``serialNumber()`` accessor (alias for the ``serial`` field)."""
@@ -357,6 +365,10 @@ class Date:
         t = int(target)
         skip = n - (1 if t >= first else 0)
         return cls.from_ymd((1 + t + skip * 7) - first, month, year)
+
+
+_MIN_DATE: Final[Date] = Date(_MIN_SERIAL)
+_MAX_DATE: Final[Date] = Date(_MAX_SERIAL)
 
 
 # --- internal: Period advance helper ---------------------------------------

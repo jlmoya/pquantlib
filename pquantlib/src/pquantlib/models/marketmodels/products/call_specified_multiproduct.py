@@ -12,18 +12,6 @@ vector). The evolution merges four time series: the underlying's evolution
 times, the strategy's exercise times, the rebate's evolution times, and the
 strategy's relevant times.
 
-The ``ExerciseStrategy`` Protocol here is a forward-declaration of the W11-C
-callability interface; W11-C provides the concretes (e.g.
-``SwapRateTrigger``-style strategies). Its required shape (mirrors the C++
-``ExerciseStrategy<CurveState>``):
-
-    exercise_times() -> list[float]
-    relevant_times() -> list[float]
-    reset() -> None
-    exercise(current_state: CurveState) -> bool
-    next_step(current_state: CurveState) -> None
-    clone() -> ExerciseStrategy
-
 C++ holds the underlying, the strategy and the rebate as ``Clone<>``: the
 product has its own copy of each of them.
 """
@@ -31,7 +19,7 @@ product has its own copy of each of them.
 from __future__ import annotations
 
 import copy
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -46,21 +34,8 @@ from pquantlib.models.marketmodels.multi_product import (
 from pquantlib.models.marketmodels.products.cash_rebate import MarketModelCashRebate
 from pquantlib.models.marketmodels.utilities import merge_times
 
-
-@runtime_checkable
-class ExerciseStrategy(Protocol):
-    """The callability exercise-strategy interface (W11-C provides concretes).
-
-    # C++ parity: ql/methods/montecarlo/exercisestrategy.hpp
-    # ExerciseStrategy<CurveState>.
-    """
-
-    def exercise_times(self) -> list[float]: ...
-    def relevant_times(self) -> list[float]: ...
-    def reset(self) -> None: ...
-    def exercise(self, current_state: CurveState) -> bool: ...
-    def next_step(self, current_state: CurveState) -> None: ...
-    def clone(self) -> ExerciseStrategy: ...
+if TYPE_CHECKING:
+    from pquantlib.models.marketmodels.callability.exercise_strategy import ExerciseStrategy
 
 
 class CallSpecifiedMultiProduct(MarketModelMultiProduct):
@@ -106,7 +81,9 @@ class CallSpecifiedMultiProduct(MarketModelMultiProduct):
             list(self._rebate.evolution().evolution_times()),
             list(exercise_strategy.relevant_times()),
         ]
-        merged_evolution_times, self._is_present = merge_times(all_evolution_times)
+        merged_evolution_times, is_present = merge_times(all_evolution_times)
+        # By time: whether it is one of the underlying, an exercise, one of the rebate, one of the strategy.
+        self._present_at = list(zip(*is_present, strict=True))
 
         # TODO (C++): add relevant rates
         self._evolution = EvolutionDescription(rate_times1, merged_evolution_times)
@@ -157,26 +134,24 @@ class CallSpecifiedMultiProduct(MarketModelMultiProduct):
         number_cash_flows_this_step: list[int],
         cash_flows_generated: list[list[CashFlow]],
     ) -> bool:
-        is_underlying_time = self._is_present[0][self._current_index]
-        is_exercise_time = self._is_present[1][self._current_index]
-        is_rebate_time = self._is_present[2][self._current_index]
-        is_strategy_relevant_time = self._is_present[3][self._current_index]
-
+        is_underlying_time, is_exercise_time, is_rebate_time, is_strategy_relevant_time = self._present_at[
+            self._current_index
+        ]
         done = False
 
-        if not self._was_called and is_strategy_relevant_time:
-            self._strategy.next_step(current_state)
-
-        if not self._was_called and is_exercise_time and self._callable:
-            self._was_called = self._strategy.exercise(current_state)
+        if not self._was_called:
+            if is_strategy_relevant_time:
+                self._strategy.next_step(current_state)
+            if is_exercise_time and self._callable:
+                self._was_called = self._strategy.exercise(current_state)
 
         if self._was_called:
             if is_rebate_time:
                 done = self._rebate.next_time_step(
                     current_state, number_cash_flows_this_step, cash_flows_generated
                 )
-                for i in range(len(number_cash_flows_this_step)):
-                    for j in range(number_cash_flows_this_step[i]):
+                for i, number in enumerate(number_cash_flows_this_step):
+                    for j in range(number):
                         cash_flows_generated[i][j].time_index += self._rebate_offset
         else:
             if is_rebate_time:
@@ -191,7 +166,7 @@ class CallSpecifiedMultiProduct(MarketModelMultiProduct):
                 )
 
         self._current_index += 1
-        return done or self._current_index == len(self._evolution.evolution_times())
+        return done or self._current_index == len(self._present_at)
 
     def clone(self) -> MarketModelMultiProduct:
         other = copy.copy(self)

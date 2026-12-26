@@ -41,6 +41,7 @@ from pquantlib.experimental.credit.one_factor_copula import (
 )
 from pquantlib.experimental.credit.pool import Pool
 from pquantlib.experimental.credit.random_default_model import GaussianRandomDefaultModel
+from pquantlib.experimental.credit.recovery_rate_quote import RecoveryRateQuote
 from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPolicy
 from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
@@ -274,3 +275,14 @@ def test_nodes_of_an_affine_curve(inputs: dict[str, Any], expected: object) -> N
         return [f(t, True) for t in (0.0, 0.1, 0.5, 3.0) for f in (curve.hazard_rate, curve.survival_probability)]
 
     check(outcome(values), expected)
+
+
+def test_recoveries_by_seniority() -> None:
+    case = next(c for c in _CASES if c["name"] == "recoveries by seniority")
+    recoveries = RecoveryRateQuote.make_isda_map(case["inputs"]["recoveries"])
+    assert {str(int(seniority)): rate for seniority, rate in recoveries.items()} == case["expected"]
+
+
+@pytest.mark.parametrize(("inputs", "expected"), _with("summed to"))
+def test_cumulative_y_by_sums(inputs: dict[str, Any], expected: float) -> None:
+    check(OneFactorGaussianCopula(inputs["correlation"]).test_cumulative_y(inputs["summed to"]), expected)

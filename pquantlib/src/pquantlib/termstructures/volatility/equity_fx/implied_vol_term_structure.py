@@ -26,6 +26,7 @@ time-dependent-only structures.
 from __future__ import annotations
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
     BlackVolTermStructure,
@@ -82,6 +83,10 @@ class ImpliedVolTermStructure(BlackVarianceTermStructure):
         return self._original_ts.black_forward_variance_at_time(
             time_shift, time_shift + t, strike, True
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ImpliedVolTermStructure, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["ImpliedVolTermStructure"]

@@ -18,6 +18,7 @@ is what these cases exist to catch.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -94,13 +95,13 @@ def test_physical_grids_derived_in_constructor(
     x_spacing = layout.spacing()[equity_direction]
     locs = mesher.locations(equity_direction)
     xs = np.array(
-        [np.exp(float(locs[i * x_spacing])) for i in range(layout.dim()[equity_direction])],
+        [math.exp(float(locs[i * x_spacing])) for i in range(layout.dim()[equity_direction])],
         dtype=np.float64,
     )
     a_spacing = layout.spacing()[average_direction]
     locs = mesher.locations(average_direction)
     avgs = np.array(
-        [np.exp(float(locs[i * a_spacing])) for i in range(layout.dim()[average_direction])],
+        [math.exp(float(locs[i * a_spacing])) for i in range(layout.dim()[average_direction])],
         dtype=np.float64,
     )
     _fixtures.assert_array_tight(xs, reference, x_key)

@@ -10,6 +10,8 @@ in ``[-1, 1]``.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.experimental.math.copula_sample import VectorSample
 from pquantlib.math import ieee
@@ -27,7 +29,7 @@ class FarlieGumbelMorgensternCopulaRng:
         qassert.require(
             -1.0 <= theta <= 1.0, f"theta ({theta:g}) must be in [-1,1]"
         )
-        self._uniform_generator = uniform_generator
+        self._uniform_generator = copy.deepcopy(uniform_generator)
         self._theta = theta
 
     def next(self) -> VectorSample:

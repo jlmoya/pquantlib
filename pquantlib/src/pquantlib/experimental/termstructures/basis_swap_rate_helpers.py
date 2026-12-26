@@ -35,6 +35,7 @@ from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
@@ -104,6 +105,7 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         self._payment_lag: int = payment_lag
         self._rule: DateGeneration = rule
         self._swap: Swap
+        self._swap_discount_curve: YieldTermStructureProtocol | None = None
 
     @abstractmethod
     def _make_legs(self) -> tuple[Leg, Leg]:
@@ -111,9 +113,8 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
 
     def _discount_curve(self) -> YieldTermStructureProtocol | None:
         """The curve for both legs. There is none before the helper is given the curve being bootstrapped."""
-        if self._term_structure is None or self._discount_handle is None:
-            return self._term_structure
-        return self._discount_handle
+        given = linked(self._discount_handle)
+        return self._term_structure if self._term_structure is None or given is None else given
 
     def _observe_all(self, indices: Iterable[IborIndex]) -> None:
         for index in indices:
@@ -164,7 +165,8 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
 
     def _make_swap(self) -> Swap:
         swap = Swap.from_legs(*self._make_legs())
-        swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve()))
+        self._swap_discount_curve = self._discount_curve()
+        swap.set_pricing_engine(DiscountingSwapEngine(self._swap_discount_curve))
         return swap
 
     def _initialize_dates(self) -> None:
@@ -183,7 +185,7 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked:
+        if relinked or self._discount_curve() is not self._swap_discount_curve:
             with unobserved(*self._unobserved_curves()):
                 self._swap = self._make_swap()
 

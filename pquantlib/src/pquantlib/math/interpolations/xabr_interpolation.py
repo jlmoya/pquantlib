@@ -244,7 +244,7 @@ class XabrInterpolation(Interpolation):
     def _bind(self, x: Array) -> None:
         """Take the parameters behind the free point ``x`` (``XABRError``)."""
         y = self._specs.direct(x, self._param_is_fixed, self._params, self._forward)
-        self._params = [float(p) for p in y]
+        self._params = y.tolist()
         self._model = self._new_model()
 
     def _vega_weights(self) -> Array:
@@ -261,7 +261,7 @@ class XabrInterpolation(Interpolation):
         return weights / total
 
     def _residuals(self) -> Array:
-        return np.array([self._value(k) for k in self._xs.tolist()]) - self._ys
+        return np.array(self._volatilities(self._xs.tolist())) - self._ys
 
     def _interpolation_squared_error(self) -> float:
         total = 0.0
@@ -287,6 +287,10 @@ class XabrInterpolation(Interpolation):
 
     def _value(self, x: float) -> float:
         return self._model.volatility(x)
+
+    def _volatilities(self, strikes: list[float]) -> list[float]:
+        """``_value`` of every strike. A model may have a faster way to them."""
+        return [self._value(k) for k in strikes]
 
     def _primitive(self, x: float) -> float:
         del x

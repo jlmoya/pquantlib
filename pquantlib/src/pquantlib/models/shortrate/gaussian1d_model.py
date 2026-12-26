@@ -172,6 +172,22 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         # gaussian1dmodel.hpp:197-198.
         """
 
+    def numeraires_impl(
+        self, t: float, states: npt.NDArray[np.float64], yts: YieldTermStructureProtocol | None
+    ) -> npt.NDArray[np.float64]:
+        """``numeraire_impl`` for many states; a subclass may have a faster way."""
+        return np.array([self.numeraire_impl(t, y, yts) for y in states.tolist()], dtype=np.float64)
+
+    def zerobonds_impl(
+        self,
+        T: float,  # noqa: N803 — math symbol
+        t: float,
+        states: npt.NDArray[np.float64],
+        yts: YieldTermStructureProtocol | None,
+    ) -> npt.NDArray[np.float64]:
+        """``zerobond_impl`` for many states; a subclass may have a faster way."""
+        return np.array([self.zerobond_impl(T, t, y, yts) for y in states.tolist()], dtype=np.float64)
+
     def state_process(self) -> StochasticProcess1D:
         """Underlying 1-D state process.
 
@@ -231,6 +247,27 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         t_T = ts.time_from_reference(maturity)  # noqa: N806 — math symbol
         t_t = ts.time_from_reference(reference_date) if reference_date is not None else 0.0
         return self.zerobond(t_T, t_t, y, yts)
+
+    # --- the same for many states at once (C++ has only one state at a time) ---
+
+    def numeraires(
+        self, t: float, states: npt.NDArray[np.float64], yts: YieldTermStructureProtocol | None = None
+    ) -> npt.NDArray[np.float64]:
+        """``numeraire`` for each of ``states``."""
+        return self.numeraires_impl(t, states, yts)
+
+    def zerobonds_date(
+        self,
+        maturity: Date,
+        reference_date: Date | None,
+        states: npt.NDArray[np.float64],
+        yts: YieldTermStructureProtocol | None = None,
+    ) -> npt.NDArray[np.float64]:
+        """``zerobond_date`` for each of ``states``."""
+        ts = self.term_structure
+        maturity_time = ts.time_from_reference(maturity)
+        reference_time = ts.time_from_reference(reference_date) if reference_date is not None else 0.0
+        return self.zerobonds_impl(maturity_time, reference_time, states, yts)
 
     def zerobond_option(
         self,
@@ -334,6 +371,16 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
 
         # C++ parity: gaussian1dmodel.cpp:29-53.
         """
+        return float(self.forward_rates(fixing, reference_date, np.array([y], dtype=np.float64), ibor_index)[0])
+
+    def forward_rates(
+        self,
+        fixing: Date,
+        reference_date: Date | None,
+        states: npt.NDArray[np.float64],
+        ibor_index: IborIndex | None = None,
+    ) -> npt.NDArray[np.float64]:
+        """``forward_rate`` for each of ``states``."""
         qassert.require(ibor_index is not None, "no ibor index given")
         # Help pyright narrow the type.
         assert ibor_index is not None
@@ -344,7 +391,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
                 self._evaluation_date - 1
             )
             if fixing <= cutoff:
-                return ibor_index.fixing(fixing)
+                return np.full(states.size, ibor_index.fixing(fixing))
 
         yts = ibor_index.forecast_term_structure()  # may be None — fall back to model curve
 
@@ -357,9 +404,10 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         )
         dcf = ibor_index.day_counter().year_fraction(value_date, end_date)
 
-        p_val = self.zerobond_date(value_date, reference_date, y, yts)
-        p_end = self.zerobond_date(end_date, reference_date, y, yts)
-        return (p_val - p_end) / (dcf * p_end)
+        p_val = self.zerobonds_date(value_date, reference_date, states, yts)
+        p_end = self.zerobonds_date(end_date, reference_date, states, yts)
+        with np.errstate(all="ignore"):
+            return (p_val - p_end) / (dcf * p_end)
 
     def compounded_rate(
         self,

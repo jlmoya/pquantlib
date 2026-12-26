@@ -65,6 +65,6 @@ int main() {
 
 ## Notes
 
-- All probe binaries are built with the same C++ standard library and optimization flags as QuantLib v1.42.1's recommended build.
+- All probe binaries are built with the same C++ standard library and optimization flags as QuantLib v1.44.1's recommended build.
 - Reference JSONs are committed (small) so tests don't require the C++ build at runtime.
 - A C++ rebuild is only required when adding NEW probes or updating the QuantLib submodule pin.

@@ -15,6 +15,7 @@ sign flip while ``LfmCovarianceProxy.diffusion`` is not.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Final
 
 import numpy as np
@@ -157,7 +158,7 @@ def test_linexp_correlation_rank_reduced_matrix_is_not_the_analytic_formula(
     analytic = np.array(
         [
             [
-                LINEXP_RHO + (1 - LINEXP_RHO) * np.exp(-LINEXP_BETA * abs(i - j))
+                LINEXP_RHO + (1 - LINEXP_RHO) * math.exp(-LINEXP_BETA * abs(i - j))
                 for j in range(LINEXP_SIZE)
             ]
             for i in range(LINEXP_SIZE)

@@ -6,10 +6,10 @@ S(t) = exp(-h * t); h(t) = h (constant); p(t) = h * S(t).
 
 C++ has four constructors: (Date, Quote, dc), (Date, Rate, dc),
 (settlement_days, Calendar, Quote, dc), (settlement_days, Calendar, Rate, dc).
-The Python port collapses to a single keyword-driven ``__init__`` taking a
-``Quote`` (and a classmethod ``from_rate`` wrapping a plain float in
-SimpleQuote, plus optional jump support inherited from the abstract
-``DefaultProbabilityTermStructure``).
+Here ``FlatHazardRate(...)`` is for a date and
+``FlatHazardRate.with_settlement_days(...)`` for settlement days. The hazard
+rate is a quote or a number in both. They also take the jumps of
+``DefaultProbabilityTermStructure``.
 """
 
 from __future__ import annotations
@@ -29,14 +29,14 @@ class FlatHazardRate(HazardRateStructure):
     def __init__(
         self,
         reference_date: Date,
-        hazard_rate: Quote,
+        hazard_rate: Quote | float,
         day_counter: DayCounter,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
     ) -> None:
-        """Construct from a date + Quote.
+        """A constant hazard rate from a date.
 
-        # C++ parity: FlatHazardRate(Date, Handle<Quote>, dc).
+        # C++ parity: FlatHazardRate(Date, Handle<Quote>, dc) and FlatHazardRate(Date, Rate, dc).
         """
         super().__init__(
             reference_date=reference_date,
@@ -45,8 +45,11 @@ class FlatHazardRate(HazardRateStructure):
             jumps=jumps,
             jump_dates=jump_dates,
         )
-        self._hazard_rate_quote: Quote = hazard_rate
-        hazard_rate.register_with(self)
+        self._set_hazard_rate(hazard_rate)
+
+    def _set_hazard_rate(self, hazard_rate: Quote | float) -> None:
+        self._hazard_rate_quote: Quote = hazard_rate if isinstance(hazard_rate, Quote) else SimpleQuote(hazard_rate)
+        self._hazard_rate_quote.register_with(self)
 
     @classmethod
     def from_rate(
@@ -61,21 +64,21 @@ class FlatHazardRate(HazardRateStructure):
 
         # C++ parity: FlatHazardRate(Date, Rate, dc).
         """
-        return cls(reference_date, SimpleQuote(hazard_rate), day_counter, jumps, jump_dates)
+        return cls(reference_date, hazard_rate, day_counter, jumps, jump_dates)
 
     @classmethod
     def with_settlement_days(
         cls,
         settlement_days: int,
         calendar: Calendar,
-        hazard_rate: Quote,
+        hazard_rate: Quote | float,
         day_counter: DayCounter,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
     ) -> FlatHazardRate:
-        """Construct in moving (settlement-days) mode.
+        """A constant hazard rate from a number of settlement days after the evaluation date.
 
-        # C++ parity: FlatHazardRate(Natural, Calendar, Handle<Quote>, dc).
+        # C++ parity: FlatHazardRate(Natural, Calendar, Handle<Quote>, dc) and the one with a Rate.
         """
         instance = cls.__new__(cls)
         # Skip the default __init__ to set the moving-mode base directly.
@@ -87,8 +90,7 @@ class FlatHazardRate(HazardRateStructure):
             jumps=jumps,
             jump_dates=jump_dates,
         )
-        instance._hazard_rate_quote = hazard_rate
-        hazard_rate.register_with(instance)
+        instance._set_hazard_rate(hazard_rate)
         return instance
 
     # ---- inspectors --------------------------------------------------------

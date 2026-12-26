@@ -70,6 +70,19 @@ def test_gaussian_statistics_is_the_typedef() -> None:
 
 
 @pytest.mark.parametrize("name", DATASETS)
+def test_gaussian_statistics_from_other_statistics(cpp: dict[str, Any], name: str) -> None:
+    """# C++ parity: ``GenericGaussianStatistics(const Stat&)`` copies the samples."""
+    block = cpp[name]
+    source = build(block)
+    stats = GaussianStatistics(source)
+    source.add(1000.0)
+    assert stats.samples() == source.samples() - 1
+    target = float(block["target"])
+    check(stats.gaussian_downside_variance, block["gaussian_downside_variance"])
+    check(lambda: stats.gaussian_shortfall(target), block["gaussian_shortfall"])
+
+
+@pytest.mark.parametrize("name", DATASETS)
 def test_closed_forms_over_general_statistics(cpp: dict[str, Any], name: str) -> None:
     """Every Gaussian closed form, over each data-set block.
 

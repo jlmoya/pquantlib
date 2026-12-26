@@ -75,7 +75,7 @@ class RandomizedLDS[
 
     def __init__(self, ldsg: Lds, prsg: Prs | None = None) -> None:
         # C++ parity: randomizedlds.hpp:87-113 (both reference constructors).
-        self._ldsg: Lds = ldsg
+        self._ldsg: Lds = copy.deepcopy(ldsg)
         self._pristine_ldsg: Lds = copy.deepcopy(ldsg)
         self._dimension: int = ldsg.dimension()
         if prsg is None:
@@ -88,7 +88,7 @@ class RandomizedLDS[
                 f"generator mismatch: {self._dimension}-dim low discrepancy "
                 f"and {prsg.dimension()}-dim pseudo random",
             )
-            self._prsg = prsg
+            self._prsg = copy.deepcopy(prsg)
         self._x: Array = np.zeros(self._dimension, dtype=np.float64)
         self._x_weight: float = 1.0
         self._randomizer: Array = np.zeros(self._dimension, dtype=np.float64)

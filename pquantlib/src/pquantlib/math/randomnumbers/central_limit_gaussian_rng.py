@@ -11,6 +11,8 @@ it is what C++ ships and what a port has to reproduce.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.math.randomnumbers.random_number_generator import (
     RandomNumberGenerator,
     Sample,
@@ -28,7 +30,7 @@ class CLGaussianRng[Rng: RandomNumberGenerator]:
 
     def __init__(self, uniform_generator: Rng) -> None:
         # C++ parity: centrallimitgaussianrng.hpp:58-60.
-        self._uniform_generator: Rng = uniform_generator
+        self._uniform_generator: Rng = copy.deepcopy(uniform_generator)
 
     def next(self) -> Sample:
         """One approximately-standard-normal sample.

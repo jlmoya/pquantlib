@@ -80,10 +80,12 @@ class VolatilityTermStructure(TermStructure):
 
         # C++ parity: VolatilityTermStructure::checkStrike
         """
-        qassert.require(
+        if not (
             extrapolate
             or self.allows_extrapolation()
-            or (self.min_strike() <= strike <= self.max_strike()),
-            f"strike ({strike:g}) is outside the curve domain "
-            f"[{self.min_strike():g},{self.max_strike():g}]",
-        )
+            or (self.min_strike() <= strike <= self.max_strike())
+        ):
+            qassert.fail(
+                f"strike ({strike:g}) is outside the curve domain "
+                f"[{self.min_strike():g},{self.max_strike():g}]"
+            )

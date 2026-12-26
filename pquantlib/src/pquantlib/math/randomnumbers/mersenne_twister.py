@@ -7,9 +7,9 @@
 Period 2^19937 - 1, 32-bit output via Tempering, 624-word state.
 Bit-identical sequence to the C++ reference for any nonzero seed.
 
-The 32-bit arithmetic is done with explicit ``& 0xFFFFFFFF`` masks at
-every word-store site to match the C++ ``unsigned long`` (32-bit
-truncation) behavior portably under Python's arbitrary-precision ints.
+The state is an array of unsigned 32-bit integers. C++ makes a new state in
+one go too, but tempers a number when it is asked for; here all 624 numbers
+of a state are tempered at once, which gives the same sequence.
 
 Both C++ constructors are here: the single-seed one and the
 ``std::vector<unsigned long>`` one (Matsumoto's ``init_by_array``), exposed
@@ -22,11 +22,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Final
 
+import numpy as np
+
+from pquantlib.math.array import Array
 from pquantlib.math.randomnumbers.random_number_generator import Sample
 
 _N: Final[int] = 624  # state size
 _M: Final[int] = 397  # shift size
-_MATRIX_A: Final[int] = 0x9908B0DF
+_MATRIX_A: Final = np.uint32(0x9908B0DF)
 _UPPER_MASK: Final[int] = 0x80000000  # most significant w-r bits
 _LOWER_MASK: Final[int] = 0x7FFFFFFF  # least significant r bits
 _MASK32: Final[int] = 0xFFFFFFFF
@@ -45,13 +48,10 @@ class MersenneTwisterUniformRng:
     a random seed will be chosen based on clock()").
     """
 
-    __slots__ = ("_mt", "_mti")
+    __slots__ = ("_mt", "_mti", "_numbers", "_tempered")
 
-    def __init__(self, seed: int) -> None:
-        # Mutable state. C++ marks both as ``mutable``; Python plain attrs.
-        self._mt: list[int] = [0] * _N
-        self._mti: int = _N
-        self._seed_initialization(seed)
+    def __init__(self, seed: int = 0) -> None:
+        self._set_state(self._seeded_state(seed))
 
     @classmethod
     def from_seeds(cls, seeds: Sequence[int]) -> MersenneTwisterUniformRng:
@@ -61,10 +61,7 @@ class MersenneTwisterUniformRng:
         # long>&)`` (mt19937uniformrng.cpp:104-123).
         """
         rng = cls.__new__(cls)
-        rng._mt = [0] * _N
-        rng._mti = _N
-        rng._seed_initialization(19650218)
-        mt = rng._mt
+        mt = cls._seeded_state(19650218)
         n_seeds = len(seeds)
         i = 1
         j = 0
@@ -89,9 +86,18 @@ class MersenneTwisterUniformRng:
                 i = 1
         # MSB is 1, assuring a non-zero initial array.
         mt[0] = _UPPER_MASK
+        rng._set_state(mt)
         return rng
 
-    def _seed_initialization(self, seed: int) -> None:
+    def _set_state(self, state: list[int]) -> None:
+        self._mt = np.array(state, dtype=np.uint32)
+        self._mti: int = _N
+        # The tempered numbers of the state, as an array and as Python integers.
+        self._tempered = np.zeros(_N, dtype=np.uint32)
+        self._numbers: list[int] = [0] * _N
+
+    @staticmethod
+    def _seeded_state(seed: int) -> list[int]:
         # C++ parity: mt19937uniformrng.cpp:86-100.
         if seed == 0:
             # C++ parity: mt19937uniformrng.cpp:88 — seed 0 defers to the
@@ -103,46 +109,60 @@ class MersenneTwisterUniformRng:
             )
 
             seed = SeedGenerator.instance().get()
-        self._mt[0] = seed & _MASK32
+        prev = seed & _MASK32
+        state = [prev]
         for mti in range(1, _N):
-            prev = self._mt[mti - 1]
-            self._mt[mti] = (1812433253 * (prev ^ (prev >> 30)) + mti) & _MASK32
-        self._mti = _N
+            prev = (1812433253 * (prev ^ (prev >> 30)) + mti) & _MASK32
+            state.append(prev)
+        return state
 
     def _twist(self) -> None:
         # C++ parity: mt19937uniformrng.cpp:125-143.
         mt = self._mt
-        # mag01[x] = x * MATRIX_A  for x = 0, 1
-        for kk in range(_N - _M):
-            y = (mt[kk] & _UPPER_MASK) | (mt[kk + 1] & _LOWER_MASK)
-            mt[kk] = mt[kk + _M] ^ (y >> 1) ^ (_MATRIX_A if y & 1 else 0)
-        for kk in range(_N - _M, _N - 1):
-            y = (mt[kk] & _UPPER_MASK) | (mt[kk + 1] & _LOWER_MASK)
-            mt[kk] = mt[kk + (_M - _N)] ^ (y >> 1) ^ (_MATRIX_A if y & 1 else 0)
-        y = (mt[_N - 1] & _UPPER_MASK) | (mt[0] & _LOWER_MASK)
-        mt[_N - 1] = mt[_M - 1] ^ (y >> 1) ^ (_MATRIX_A if y & 1 else 0)
+        # A new word needs the one 397 places on, which from place 227 is itself new.
+        for first, last, shift in (
+            (0, _N - _M, _M),
+            (_N - _M, 2 * (_N - _M), _M - _N),
+            (2 * (_N - _M), _N - 1, _M - _N),
+        ):
+            y = (mt[first:last] & _UPPER_MASK) | (mt[first + 1 : last + 1] & _LOWER_MASK)
+            mt[first:last] = mt[first + shift : last + shift] ^ (y >> 1) ^ ((y & 1) * _MATRIX_A)
+        z = (mt[_N - 1 :] & _UPPER_MASK) | (mt[:1] & _LOWER_MASK)
+        mt[_N - 1 :] = mt[_M - 1 : _M] ^ (z >> 1) ^ ((z & 1) * _MATRIX_A)
         self._mti = 0
+
+        # Tempering, mt19937uniformrng.hpp:62-76.
+        y = mt ^ (mt >> 11)
+        y ^= (y << 7) & 0x9D2C5680
+        y ^= (y << 15) & 0xEFC60000
+        y ^= y >> 18
+        self._tempered = y
+        self._numbers = y.tolist()
 
     def next_int32(self) -> int:
         """Return a random integer in ``[0, 0xFFFFFFFF]`` (C++ ``nextInt32``)."""
         if self._mti == _N:
             self._twist()
-        y = self._mt[self._mti]
+        number = self._numbers[self._mti]
         self._mti += 1
-        # Tempering — every ``&= _MASK32`` matches the C++ ``unsigned long``
-        # truncation that Python's arbitrary-precision int does not perform.
-        y ^= y >> 11
-        y ^= (y << 7) & 0x9D2C5680
-        y &= _MASK32
-        y ^= (y << 15) & 0xEFC60000
-        y &= _MASK32
-        y ^= y >> 18
-        return y & _MASK32
+        return number
 
     def next_real(self) -> float:
         """Return a random uniform in (0.0, 1.0) — C++ ``nextReal``."""
         # C++ parity: mt19937uniformrng.hpp:57.
         return (float(self.next_int32()) + 0.5) * _INV_2_POW_32
+
+    def next_reals(self, count: int) -> Array:
+        """What ``count`` calls of ``next_real`` return."""
+        parts: list[Array] = []
+        while count > 0:
+            if self._mti == _N:
+                self._twist()
+            part = self._tempered[self._mti : self._mti + count]
+            parts.append((part.astype(np.float64) + 0.5) * _INV_2_POW_32)
+            self._mti += len(part)
+            count -= len(part)
+        return np.concatenate(parts) if parts else np.empty(0, dtype=np.float64)
 
     def next(self) -> Sample:
         """One sample with weight 1.0."""

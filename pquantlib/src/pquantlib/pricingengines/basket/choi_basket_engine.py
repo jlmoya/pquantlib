@@ -52,7 +52,6 @@ from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise, Exercise
 from pquantlib.instruments.basket_option import (
     AverageBasketPayoff,
-    BasketOption,
     BasketOptionResults,
     SpreadBasketPayoff,
 )
@@ -77,7 +76,7 @@ from pquantlib.math.matrixutilities.svd import SVD
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.basket.single_factor_bsm_basket_engine import (
-    SingleFactorBsmBasketEngine,
+    single_factor_basket_value,
 )
 from pquantlib.pricingengines.basket.vector_bsm_process_extractor import (
     VectorBsmProcessExtractor,
@@ -276,17 +275,15 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
             if product <= float(self._max_nr_integration_steps):
                 break
 
-        quotes: list[SimpleQuote] = []
         inner_processes: list[GeneralizedBlackScholesProcess] = []
         for i in range(n):
-            quotes.append(SimpleQuote(float(fwd[i])))
             bv = self._processes[i].black_volatility()
             vol = float(v_star1[i]) / ieee.sqrt(
                 bv.day_counter().year_fraction(bv.reference_date(), maturity_date)
             )
             inner_processes.append(
                 BlackProcess(
-                    x0=quotes[i],
+                    x0=SimpleQuote(float(fwd[i])),
                     risk_free_ts=self._processes[i].risk_free_rate(),
                     black_vol_ts=BlackConstantVol(
                         reference_date=bv.reference_date(),
@@ -297,8 +294,17 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                 )
             )
 
-        option = BasketOption(avg_payoff, exercise)
-        option.set_pricing_engine(SingleFactorBsmBasketEngine(inner_processes))
+        payoff = avg_payoff.base_payoff()
+        qassert.require(
+            isinstance(payoff, PlainVanillaPayoff), "non-plain vanilla payoff given"
+        )
+        assert isinstance(payoff, PlainVanillaPayoff)
+        # C++ prices a BasketOption with a SingleFactorBsmBasketEngine for each node, which reads the same
+        # discounts and volatilities every time: only the spots change
+        inner_extractor = VectorBsmProcessExtractor(inner_processes)
+        inner_dq = inner_extractor.get_dividend_yield_df(maturity_date)
+        inner_dr0 = inner_extractor.get_interest_rate_df(maturity_date)
+        inner_std_dev = inner_extractor.get_black_std_dev(maturity_date)
 
         vq: Array = np.zeros(n, dtype=np.float64)
         for i in range(n):
@@ -312,10 +318,12 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
         def bsm1d_pricer(z: Array) -> float:
             # C++ parity: choibasketengine.cpp:211-219.
             f = elementwise.exp(-_M_SQRT2 * matrix_product(v_mat, z) - vq) * fwd
-            for i in range(int(f.shape[0])):
-                quotes[i].set_value(float(f[i]))
-            npv = option.npv()
-            d_store.append(float(option.result("d")))
+            npv, d = single_factor_basket_value(
+                payoff, weights * f * inner_dq / inner_dr0, inner_std_dev, inner_dr0
+            )
+            if d is None:
+                qassert.fail("d not provided")
+            d_store.append(d)
             return ieee.exp(-dot_product(z, z)) * npv
 
         results.value = ghq(bsm1d_pricer) * norm_factor
@@ -323,11 +331,6 @@ class ChoiBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
         if not self._calc_fwd_delta:
             return
 
-        payoff = avg_payoff.base_payoff()
-        qassert.require(
-            isinstance(payoff, PlainVanillaPayoff), "non-plain vanilla payoff given"
-        )
-        assert isinstance(payoff, PlainVanillaPayoff)
         put_indicator = 0.0 if payoff.option_type() == OptionType.Call else -1.0
 
         n_dist = CumulativeNormalDistribution()

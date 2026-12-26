@@ -64,15 +64,16 @@ class LfmCovarianceProxy(LfmCovarianceParameterization):
 
     # --- parameterization -------------------------------------------------
 
+    def depends_on_rates(self) -> bool:
+        return self._vola_model.depends_on_rates() or self._corr_model.depends_on_rates()
+
     def diffusion(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lfmcovarproxy.cpp:47-58 — scale row i of the
         correlation pseudo-root by ``vol[i]``.
         """
         pca = self._corr_model.pseudo_sqrt(t, x)
         vol = self._vola_model.volatility(t, x)
-        for i in range(self._size):
-            pca[i, :] *= vol[i]
-        return pca
+        return pca * vol[:, np.newaxis]
 
     def covariance(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lfmcovarproxy.cpp:60-73 — the analytic form, NOT
@@ -81,11 +82,7 @@ class LfmCovarianceProxy(LfmCovarianceParameterization):
         volatility = self._vola_model.volatility(t, x)
         correlation = self._corr_model.correlation(t, x)
 
-        tmp = np.zeros((self._size, self._size), dtype=np.float64)
-        for i in range(self._size):
-            for j in range(self._size):
-                tmp[i, j] = volatility[i] * correlation[i, j] * volatility[j]
-        return tmp
+        return volatility[:, np.newaxis] * correlation * volatility
 
     def integrated_covariance_scalar(
         self, i: int, j: int, t: float, x: Array | None = None

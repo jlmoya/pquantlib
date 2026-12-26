@@ -69,5 +69,9 @@ class Fdm1dMesher:
         """Backward spacing at ``index``; NaN at the first node."""
         return float(self._dminus[index])
 
+    def steps(self) -> tuple[Array, Array]:
+        """:meth:`dminus` and :meth:`dplus` of every node."""
+        return self._dminus, self._dplus
+
 
 __all__ = ["Fdm1dMesher"]

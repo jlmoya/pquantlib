@@ -58,10 +58,9 @@ if TYPE_CHECKING:
 
 
 class ProtectionSide(IntEnum):
-    """CDS protection side.
+    """The side of a protection: of a swap, an nth to default or a CDO.
 
-    # C++ parity: ``Protection::Side`` namespace enum
-    # (ql/instruments/creditdefaultswap.hpp imports it from ql/default.hpp).
+    # C++ parity: ``Protection::Side`` (ql/default.hpp).
     """
 
     Buyer = 0

@@ -20,13 +20,17 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import final
 
+import numpy as np
+
 from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.basket_option import BasketPayoff
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.integrals.simpson import SimpsonIntegral
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpIterator,
+    FdmLinearOpLayout,
 )
 from pquantlib.payoffs import Payoff
 
@@ -50,6 +54,19 @@ class FdmInnerValueCalculator(ABC):
 
         # C++ parity: ``avgInnerValue(const FdmLinearOpIterator&, Time)``.
         """
+
+    def inner_values(self, layout: FdmLinearOpLayout, t: float) -> Array:
+        """:meth:`inner_value` of every point of ``layout``, by index; not in C++.
+
+        A step condition asks for all of them at each step, and what depends only on ``t`` is then
+        worked out once.
+        """
+        value = self._inner_value_at(t)
+        return np.array([value(iterator) for iterator in layout.iter()], dtype=np.float64)
+
+    def _inner_value_at(self, t: float) -> Callable[[FdmLinearOpIterator], float]:
+        """:meth:`inner_value` as a function of the point."""
+        return lambda iterator: self.inner_value(iterator, t)
 
 
 def _identity(x: float) -> float:
@@ -76,6 +93,7 @@ class FdmCellAveragingInnerValue(FdmInnerValueCalculator):
         self._direction: int = direction
         self._grid_mapping: Callable[[float], float] = grid_mapping
         self._avg_inner_values: list[float] = []
+        self._inner_values: Array | None = None
 
     def inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
         """``payoff(gridMapping(location))``.
@@ -86,6 +104,14 @@ class FdmCellAveragingInnerValue(FdmInnerValueCalculator):
         del t
         loc = self._mesher.location(iterator, self._direction)
         return self._payoff(self._grid_mapping(loc))
+
+    def inner_values(self, layout: FdmLinearOpLayout, t: float) -> Array:
+        """The same at all times, so they are kept."""
+        if layout is not self._mesher.layout():
+            return super().inner_values(layout, t)
+        if self._inner_values is None:
+            self._inner_values = super().inner_values(layout, t)
+        return self._inner_values
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
         """Cell-averaged payoff, cached per coordinate along ``direction``.

@@ -21,7 +21,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.models.marketmodels.piecewise_constant_correlation import (
     PiecewiseConstantCorrelation,
 )
@@ -89,7 +89,7 @@ class CotSwapFromFwdCorrelation(PiecewiseConstantCorrelation):
         rate_times = curve_state.rate_times()
         corr_times = fwd_corr.times()
         for k in range(len(fwd_corr_matrices)):
-            sandwiched = zed @ fwd_corr_matrices[k] @ zed_t
+            sandwiched = matrix_product(matrix_product(zed, fwd_corr_matrices[k]), zed_t)
             self._swap_corr_matrices[k] = _correlation_matrix_from_covariance(sandwiched)
             # zero expired rates' correlation coefficients
             for i in range(self._number_of_rates):

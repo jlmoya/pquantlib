@@ -237,6 +237,7 @@ def test_start_of_month_and_end_of_month_with_weekend_adjust() -> None:
 
 
 def test_modified_calendars() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testModifiedCalendars."""
     c1: Calendar = TARGET()
     c2 = UnitedStates(UnitedStates.Market.NYSE)
     d1 = Date.from_ymd(1, Month.May, 2004)  # holiday for both calendars
@@ -269,12 +270,13 @@ def test_modified_calendars() -> None:
 
 
 def test_joint_calendars() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testJointCalendars."""
     parts: list[Calendar] = [
         TARGET(), UnitedKingdom(), UnitedStates(UnitedStates.Market.NYSE), Japan(), Germany(),
     ]
     holidays, business_days = JointCalendarRule.JoinHolidays, JointCalendarRule.JoinBusinessDays
     joined = [(n, JointCalendar(parts[:n], holidays), JointCalendar(parts[:n], business_days)) for n in (2, 3, 4, 5)]
-    first = ObservableSettings().evaluation_date_or_today()
+    first = Date.todays_date()
     for i in range(first + Period(1, TimeUnit.Years) - first):
         d = first + i
         open_days = [c.is_business_day(d) for c in parts]
@@ -284,6 +286,7 @@ def test_joint_calendars() -> None:
 
 
 def test_start_of_month() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testStartOfMonth."""
     c = TARGET()
     counter = Date.min_date() + Period(2, TimeUnit.Months)
     while counter < Date.max_date():
@@ -295,6 +298,7 @@ def test_start_of_month() -> None:
 
 
 def test_end_of_month() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testEndOfMonth."""
     c = TARGET()
     counter, last = Date.min_date(), Date.max_date() - Period(2, TimeUnit.Months)
     while counter <= last:
@@ -306,6 +310,7 @@ def test_end_of_month() -> None:
 
 
 def test_bespoke_calendars() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testBespokeCalendars."""
     a1, b1 = BespokeCalendar(), BespokeCalendar()
     # from Saturday to Tuesday
     days = [Date.from_ymd(day, Month.October, 2008) for day in (4, 5, 6, 7)]
@@ -335,6 +340,7 @@ def test_bespoke_calendars() -> None:
 
 
 def test_day_lists() -> None:
+    """# C++ parity: test-suite/calendars.cpp, testDayLists."""
     germany = Germany()
     first = ObservableSettings().evaluation_date_or_today()
     end = first + Period(1, TimeUnit.Years)

@@ -22,7 +22,7 @@ Concrete subclasses:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from collections.abc import Mapping
 
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
@@ -62,37 +62,26 @@ def make_isda_conv_map() -> dict[Seniority, float]:
     return dict(ISDA_CONV_RECOVERIES)
 
 
-@dataclass(frozen=True, slots=True)
-class DefaultSettlement:
-    """Settlement attached to a ``DefaultEvent``.
+class DefaultSettlement(Event):
+    """Settlement of a ``DefaultEvent``: its date and the recovery rates by seniority.
 
-    Encodes the settlement date + per-seniority recovery rates. When
-    ``NoSeniority`` is passed to the seniority-based constructor, every
-    seniority in the ISDA convention map is assigned the supplied
-    recovery rate.
+    # C++ parity: nested ``DefaultEvent::DefaultSettlement`` (defaultevent.hpp:51-86).
 
-    The C++ class has two constructors; we provide both as factory
-    classmethods (``from_map`` / ``from_seniority``) plus a normal
-    init taking the already-finalised state.
+    Without rates all seniorities recover 40%.
     """
 
-    date: Date = field(default_factory=Date)
-    recovery_rates: dict[Seniority, float] = field(default_factory=dict[Seniority, float])
+    def __init__(self, date: Date | None = None, recovery_rates: Mapping[Seniority, float] | None = None) -> None:
+        # C++ parity: defaultevent.cpp:55-63.
+        super().__init__()
+        rates = dict.fromkeys(ISDA_CONV_RECOVERIES, 0.4) if recovery_rates is None else dict(recovery_rates)
+        qassert.require(Seniority.NoSeniority not in rates, "NoSeniority is not a valid realized seniority.")
+        self._settlement_date: Date = date if date is not None else Date()
+        self._recovery_rates: dict[Seniority, float] = rates
 
     @classmethod
-    def from_map(
-        cls, date: Date, recovery_rates: dict[Seniority, float]
-    ) -> DefaultSettlement:
-        """Construct from explicit per-seniority recovery-rate map.
-
-        # C++ parity: DefaultSettlement(Date, map<Seniority, Real>)
-        # at defaultevent.cpp:54-61.
-        """
-        qassert.require(
-            Seniority.NoSeniority not in recovery_rates,
-            "NoSeniority is not a valid realized seniority.",
-        )
-        return cls(date=date, recovery_rates=dict(recovery_rates))
+    def from_map(cls, date: Date, recovery_rates: Mapping[Seniority, float]) -> DefaultSettlement:
+        """Construct from explicit per-seniority recovery-rate map."""
+        return cls(date, recovery_rates)
 
     @classmethod
     def from_seniority(
@@ -109,7 +98,7 @@ class DefaultSettlement:
         seniority gets the supplied value.
 
         # C++ parity: DefaultSettlement(Date, Seniority, Real)
-        # at defaultevent.cpp:63-75.
+        # at defaultevent.cpp:65-77.
         """
         rates = make_isda_conv_map()
         if seniority == Seniority.NoSeniority:
@@ -117,27 +106,30 @@ class DefaultSettlement:
                 rates[k] = recovery_rate
         else:
             rates[seniority] = recovery_rate
-        return cls(
-            date=date if date is not None else Date(),
-            recovery_rates=rates,
-        )
+        return cls(date, rates)
+
+    def date(self) -> Date:
+        """The settlement date; the null date when the event is not settled."""
+        return self._settlement_date
 
     def recovery_rate(self, seniority: Seniority) -> float | None:
         """Return recovery rate for the requested seniority, or None if absent.
 
         # C++ parity: DefaultEvent::DefaultSettlement::recoveryRate at
-        # defaultevent.cpp:77-88 — returns ``Null<Real>()`` when seniority
+        # defaultevent.cpp:79-90 — returns ``Null<Real>()`` when seniority
         # is not in the recoveries map. The Python port returns ``None``.
-        # NoSeniority is rejected.
         """
         qassert.require(
             seniority != Seniority.NoSeniority,
             "NoSeniority is not valid for recovery rate request.",
         )
-        return self.recovery_rates.get(seniority)
+        return self._recovery_rates.get(seniority)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DefaultSettlement, self, visitor):
+            super().accept(visitor)
 
 
-# Sentinel constants used to keep call sites readable.
 _NULL_DATE: Date = Date()
 
 
@@ -153,8 +145,8 @@ class DefaultEvent(Event):
     - ``settlement``: nested ``DefaultSettlement`` (date + recoveries)
 
     Two C++ constructors are mirrored by the ``from_map``/``from_rate``
-    classmethods; passing no settlement info yields an "unsettled" event
-    with empty recoveries (and ``has_settled() == False``).
+    classmethods. An event without a settlement has the conventional
+    recovery rates, and ``has_settled() == False``.
     """
 
     def __init__(
@@ -170,7 +162,7 @@ class DefaultEvent(Event):
         self._event_type = atomic_ev_type
         self._currency = currency
         self._seniority = bonds_seniority
-        self._settlement = settlement if settlement is not None else DefaultSettlement()
+        self._settlement = settlement if settlement is not None else DefaultSettlement(None, ISDA_CONV_RECOVERIES)
 
     # ----- C++ multi-arg constructor variants as factories ---------------------
 
@@ -186,27 +178,14 @@ class DefaultEvent(Event):
     ) -> DefaultEvent:
         """Mirror C++ DefaultEvent(Date, DefaultType, Currency, Seniority, Date, map).
 
-        # C++ parity: defaultevent.cpp:90-106.
+        # C++ parity: defaultevent.cpp:92-109. A settled event needs its own
+        # recovery rates, the conventional ones do not do.
         """
-        actual_settle = settle_date if settle_date is not None else _NULL_DATE
-        rates = (
-            recovery_rates
-            if recovery_rates is not None and len(recovery_rates) > 0
-            else make_isda_conv_map()
-        )
-        if actual_settle != _NULL_DATE:
-            qassert.require(
-                actual_settle >= credit_event_date,
-                "Settlement date should be after default date.",
-            )
-            if recovery_rates is not None:
-                qassert.require(
-                    bonds_seniority in recovery_rates,
-                    "Settled events must contain the seniority of the default",
-                )
-            settlement = DefaultSettlement.from_map(actual_settle, rates)
-        else:
-            settlement = DefaultSettlement()
+        rates = recovery_rates or {}
+        settlement = DefaultSettlement(settle_date, rates or ISDA_CONV_RECOVERIES)
+        if settlement.date() != _NULL_DATE:
+            qassert.require(settlement.date() >= credit_event_date, "Settlement date should be after default date.")
+            qassert.require(bonds_seniority in rates, "Settled events must contain the seniority of the default")
         return cls(
             credit_event_date,
             atomic_ev_type,
@@ -280,7 +259,7 @@ class DefaultEvent(Event):
 
     def has_settled(self) -> bool:
         """True iff this event has an associated settlement date."""
-        return self._settlement.date != _NULL_DATE
+        return self._settlement.date() != _NULL_DATE
 
     def recovery_rate(self, seniority: Seniority) -> float | None:
         """Return the recovery rate of a settled event, or None if unsettled.
@@ -492,15 +471,6 @@ class BankruptcyEvent(DefaultEvent):
         settle_date: Date | None = None,
         recovery_rates: dict[Seniority, float] | None = None,
     ) -> BankruptcyEvent:
-        if (
-            settle_date is not None
-            and settle_date != _NULL_DATE
-            and recovery_rates is not None
-        ):
-            qassert.require(
-                len(recovery_rates) == len(ISDA_CONV_RECOVERIES),
-                "Bankruptcy event should have settled for all seniorities.",
-            )
         base = DefaultEvent.from_map(
             credit_event_date,
             DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring),
@@ -509,6 +479,11 @@ class BankruptcyEvent(DefaultEvent):
             settle_date,
             recovery_rates,
         )
+        if base.has_settled():
+            qassert.require(
+                len(recovery_rates or {}) == len(ISDA_CONV_RECOVERIES),
+                "Bankruptcy event should have settled for all seniorities.",
+            )
         return cls(credit_event_date, currency, bonds_seniority, base.settlement())
 
     @classmethod

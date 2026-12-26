@@ -95,10 +95,8 @@ class InterestRateIndex(Index):
 
         # C++ parity: ``InterestRateIndex::fixing`` (interestrateindex.cpp:63-95).
         """
-        qassert.require(
-            self.is_valid_fixing_date(fixing_date),
-            f"Fixing date {fixing_date} is not valid",
-        )
+        if not self.is_valid_fixing_date(fixing_date):
+            qassert.fail(f"Fixing date {fixing_date} is not valid")
         settings = ObservableSettings()
         today = settings.evaluation_date_or_today()
         if fixing_date > today or (fixing_date == today and forecast_todays_fixing):
@@ -140,10 +138,8 @@ class InterestRateIndex(Index):
 
     def value_date(self, fixing_date: Date) -> Date:
         """Mirror C++ inline ``InterestRateIndex::valueDate`` — advance ``+fixingDays``."""
-        qassert.require(
-            self.is_valid_fixing_date(fixing_date),
-            f"{fixing_date} is not a valid fixing date",
-        )
+        if not self.is_valid_fixing_date(fixing_date):
+            qassert.fail(f"{fixing_date} is not a valid fixing date")
         return self._fixing_calendar.advance(fixing_date, self._fixing_days, TimeUnit.Days)
 
     @abstractmethod

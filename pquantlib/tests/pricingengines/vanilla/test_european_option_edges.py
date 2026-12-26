@@ -34,7 +34,9 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 
-def _process(today: Date, q: float, r: float, vol: float, day_counter: DayCounter) -> BlackScholesMertonProcess:
+def _process(
+    today: Date, q: float, r: float, vol: float, day_counter: DayCounter
+) -> BlackScholesMertonProcess:
     ObservableSettings().evaluation_date = today
     return BlackScholesMertonProcess(
         x0=SimpleQuote(100.0),
@@ -53,6 +55,7 @@ def _option(option_type: OptionType, strike: float, maturity: Date, engine: Pric
 
 
 def test_far_out_of_the_money_binomial_engines() -> None:
+    """# C++ parity: test-suite/europeanoption.cpp, testFarOutOfTheMoneyBinomialEngines."""
     today = Date.from_ymd(15, Month.August, 2026)
     tomorrow = today + 1
     process = _process(today, 0.01, 0.03, 0.15, Actual365Fixed())
@@ -73,6 +76,7 @@ def test_far_out_of_the_money_binomial_engines() -> None:
 
 
 def test_large_drift_binomial_engines() -> None:
+    """# C++ parity: test-suite/europeanoption.cpp, testLargeDriftBinomialEngines."""
     today = Date.from_ymd(15, Month.August, 2026)
     maturity = today + Period(1, TimeUnit.Years)
     process = _process(today, 0.0, 0.10, 0.02, Actual365Fixed())
@@ -89,6 +93,7 @@ def test_large_drift_binomial_engines() -> None:
 
 
 def test_binomial_greeks_with_coincident_nodes() -> None:
+    """# C++ parity: test-suite/europeanoption.cpp, testBinomialGreeksWithCoincidentNodes."""
     # the up probability is 0.99999999999999645, and the up and down factors round to one double
     today = Date.from_ymd(16, Month.September, 2015)
     maturity = today + Period(1, TimeUnit.Years)
@@ -115,6 +120,7 @@ class _CappedCallPayoff(Payoff):
 
 
 def test_fd_engines_with_non_striked_payoff() -> None:
+    """# C++ parity: test-suite/europeanoption.cpp, testFdEnginesWithNonStrikedPayoff."""
     today = Date.from_ymd(15, Month.May, 2026)
     process = _process(today, 0.0, 0.03, 0.2, Actual360())
     heston = HestonModel(

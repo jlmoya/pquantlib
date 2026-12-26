@@ -34,6 +34,9 @@ class LmConstWrapperVolatilityModel(LmVolatilityModel):
         """
         return self._vola_model
 
+    def depends_on_rates(self) -> bool:
+        return self._vola_model.depends_on_rates()
+
     def volatility(self, t: float, x: Array | None = None) -> Array:
         """# C++ parity: lmconstwrappervolmodel.hpp:40-42."""
         return self._vola_model.volatility(t, x)

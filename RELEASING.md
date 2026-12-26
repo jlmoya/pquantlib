@@ -4,17 +4,17 @@ How to publish the **`pquantlib`** package (sources in [`pquantlib/`](pquantlib/
 The other workspace members (`pquantlib-contrib`, `pquantlib-helpers`, `pquantlib-samples`,
 `pquantlib-showcase`) are **not** published by this process.
 
-- **Versioning** tracks the ported C++ QuantLib release (currently `1.42.1`). The git tag is `v<version>`.
+- **Versioning** tracks the ported C++ QuantLib release (currently `1.44.1`). The git tag is `v<version>`.
 - **Publishing is automated** by [`.github/workflows/release.yml`](.github/workflows/release.yml) —
   GitHub Actions builds `python -m build pquantlib` → `pquantlib/dist/` and uploads to PyPI/TestPyPI
   via **OIDC Trusted Publishing** (no API tokens).
 
 ## One-time setup — Trusted Publishers
 
-Configure a Trusted Publisher on each index so GitHub can publish without a stored token. Because the
-project doesn't exist on either index yet, add a **pending** publisher (the first publish creates it).
+Configure a Trusted Publisher on each index so GitHub can publish without a stored token. This was done for
+the release of `1.42.1`; it is needed again only for a new index or another repository.
 
-**TestPyPI** — <https://test.pypi.org> → *Account settings → Publishing → Add a pending publisher*:
+**TestPyPI** — <https://test.pypi.org> → *the project → Publishing*:
 
 | Field | Value |
 |---|---|
@@ -41,7 +41,7 @@ reviewers under *Settings → Environments* if you want a manual approval gate b
    ```
 
 2. **Dry-run on TestPyPI first** — GitHub → *Actions → release → Run workflow* → `target: testpypi`.
-   Then sanity-check it (Python ≥ 3.14; the extra index supplies numpy/scipy/mpmath, which aren't on TestPyPI):
+   Then sanity-check it (Python ≥ 3.14; the extra index supplies numpy and scipy, which aren't on TestPyPI):
    ```bash
    uv pip install --index-url https://test.pypi.org/simple/ \
                   --extra-index-url https://pypi.org/simple/ pquantlib

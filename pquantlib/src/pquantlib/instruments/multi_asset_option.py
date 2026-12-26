@@ -22,6 +22,7 @@ from pquantlib import qassert
 from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.instrument import Instrument
+from pquantlib.math.optimization.end_criteria import NULL_REAL
 from pquantlib.option import Greeks, Option, OptionArguments
 from pquantlib.payoffs import Payoff
 from pquantlib.pricingengines.pricing_engine import (
@@ -83,7 +84,8 @@ class MultiAssetOption(Option):
     def theta(self) -> float:
         """# C++ parity: ``MultiAssetOption::theta``."""
         self.calculate()
-        qassert.require(self._theta is not None, "theta not provided")
+        # a finite difference solver gives this value when it stops at time 0
+        qassert.require(self._theta is not None and self._theta != NULL_REAL, "theta not provided")
         assert self._theta is not None
         return self._theta
 

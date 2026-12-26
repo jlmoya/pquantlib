@@ -1,7 +1,7 @@
-"""Default curves give back the quotes they were made from: C++ ``defaultprobabilitycurves.cpp`` (v1.44.1).
+"""Default curves give back the quotes they were made from.
 
-# C++ parity: testFlatHazardConsistency, testFlatDensityConsistency, testLinearDensityConsistency,
-# testLogLinearSurvivalConsistency and testUpfrontBootstrap (:153-398), with a tolerance of 1e-6. With each day of
+# C++ parity: test-suite/defaultprobabilitycurves.cpp (v1.44.1): testFlatHazardConsistency, testFlatDensityConsistency, testLinearDensityConsistency,
+# testLogLinearSurvivalConsistency and testUpfrontBootstrap, with a tolerance of 1e-6. With each day of
 # 2026 and 2027 as evaluation date C++ is not further off than 1.5e-13, except on March, June, September and
 # December 20th: then the swaps of the test start in another period than those of the helpers.
 """

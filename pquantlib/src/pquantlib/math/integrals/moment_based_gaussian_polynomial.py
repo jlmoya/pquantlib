@@ -1,11 +1,16 @@
 """Gaussian orthogonal polynomial defined by the moments of a distribution.
 
-# C++ parity: ql/math/integrals/momentbasedgaussianpolynomial.hpp (v1.43).
+# C++ parity: ql/math/integrals/momentbasedgaussianpolynomial.hpp (v1.44.1).
 
 Subclasses supply :meth:`MomentBasedGaussianPolynomial.moment` (the ``i``-th
 raw moment) and the weight ``w(x)``; the base derives the three-term
 recurrence coefficients ``alpha`` / ``beta`` lazily through the modified-moment
 determinant recursion ``z(k, i)``.
+
+The recursion loses digits quickly for large ``n``. C++ therefore has the number
+type as a template argument ``mp_real``, for which Boost's multiprecision types
+can be given. Here it is the type that ``moment`` returns: ``float``, or
+``Fraction`` or ``Decimal`` for coefficients without this loss.
 
 References:
 
@@ -14,28 +19,30 @@ References:
 * M. Morandi Cecchi and M. Redivo Zaglia, "Computing the coefficients of a
   recurrence formula for numerical integration by moments and modified
   moments", J. Comput. Appl. Math. 49 (1993).
-
-# C++ parity divergence: the C++ class is a template ``<mp_real>`` so the
-# recursion can run in arbitrary precision (boost.multiprecision) to fight the
-# cancellation that the determinant recursion suffers for large ``n``. This is
-# the ``mp_real == Real`` specialization only; arbitrary precision would need
-# ``mpmath`` and is not ported.
 """
 
 from __future__ import annotations
 
 from abc import abstractmethod
-from math import isnan, nan
+from decimal import Decimal
+from fractions import Fraction
+from typing import cast
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.ieee import divide
 from pquantlib.math.integrals.gaussian_orthogonal_polynomial import (
     OrthogonalPolynomialBase,
 )
 
 
-class MomentBasedGaussianPolynomial(OrthogonalPolynomialBase):
+def _divide[N: (float, Fraction, Decimal)](a: N, b: N) -> N:
+    if isinstance(a, float):
+        return cast("N", ieee.divide(float(a), float(b)))
+    return a / b
+
+
+class MomentBasedGaussianPolynomial[N: (float, Fraction, Decimal) = float](OrthogonalPolynomialBase):
     """Orthogonal polynomial reconstructed from raw moments.
 
     # C++ parity: momentbasedgaussianpolynomial.hpp:48-68.
@@ -44,78 +51,66 @@ class MomentBasedGaussianPolynomial(OrthogonalPolynomialBase):
     __slots__ = ("_b", "_c", "_z_tab")
 
     def __init__(self) -> None:
-        # C++ parity: z_(1, std::vector<mp_real>()).
-        self._z_tab: list[list[float]] = [[]]
-        self._b: list[float] = []
-        self._c: list[float] = []
+        self._z_tab: dict[tuple[int, int], N] = {}
+        self._b: dict[int, N] = {}
+        self._c: dict[int, N] = {}
 
     @abstractmethod
-    def moment(self, i: int) -> float:
+    def moment(self, i: int) -> N:
         """The ``i``-th raw moment of the distribution."""
 
     def mu_0(self) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:157-162 (Real
-        # specialization) — the zeroth moment must be normalised to one.
+        # C++ parity: momentbasedgaussianpolynomial.hpp:157-169. Only the
+        # specialization for Real wants the zeroth moment to be one.
         m0 = self.moment(0)
-        qassert.require(close_enough(m0, 1.0), "zero moment must by one.")
-        return self.moment(0)
+        if not isinstance(m0, Fraction | Decimal):
+            qassert.require(close_enough(m0, 1.0), "zero moment must by one.")
+        return float(m0)
 
     def alpha(self, u: int) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:139-142.
-        return self._alpha(u)
+        # C++ parity: momentbasedgaussianpolynomial.hpp:137-145.
+        return float(self._alpha(u))
 
     def beta(self, u: int) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:150-153.
-        return self._beta(u)
+        # C++ parity: momentbasedgaussianpolynomial.hpp:147-156.
+        return 1.0 if u == 0 else float(self._beta(u))
 
     # ---- internal modified-moment recursion ---------------------------
 
-    def _z(self, k: int, i: int) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:76-101 (``z``).
-        if k == -1:
-            return 0.0
-        rows = len(self._z_tab)
-        cols = len(self._z_tab[0])
-        if cols <= i:
-            for row in self._z_tab:
-                row.extend([nan] * (i + 1 - len(row)))
-        if rows <= k:
-            width = len(self._z_tab[0])
-            for _ in range(k + 1 - rows):
-                self._z_tab.append([nan] * width)
-        if isnan(self._z_tab[k][i]):
-            if k == 0:
-                self._z_tab[k][i] = self.moment(i)
-            else:
-                self._z_tab[k][i] = (
-                    self._z(k - 1, i + 1)
-                    - self._alpha(k - 1) * self._z(k - 1, i)
-                    - self._beta(k - 1) * self._z(k - 2, i)
-                )
-        return self._z_tab[k][i]
+    def _z(self, k: int, i: int) -> N:
+        # C++ parity: momentbasedgaussianpolynomial.hpp:73-100 (``z``).
+        found = self._z_tab.get((k, i))
+        if found is not None:
+            return found
+        if k == 0:
+            result = self.moment(i)
+        else:
+            result = self._z(k - 1, i + 1) - self._alpha(k - 1) * self._z(k - 1, i)
+            # z(-1, i) is zero
+            if k > 1:
+                result = result - self._beta(k - 1) * self._z(k - 2, i)
+        self._z_tab[k, i] = result
+        return result
 
-    def _alpha(self, u: int) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:103-120 (``alpha_``).
-        if len(self._b) <= u:
-            self._b.extend([nan] * (u + 1 - len(self._b)))
-        if isnan(self._b[u]):
-            if u == 0:
-                self._b[u] = self.moment(1)
-            else:
-                self._b[u] = divide(-self._z(u - 1, u), self._z(u - 1, u - 1)) + divide(
-                    self._z(u, u + 1), self._z(u, u)
-                )
-        return self._b[u]
-
-    def _beta(self, u: int) -> float:
-        # C++ parity: momentbasedgaussianpolynomial.hpp:122-135 (``beta_``).
+    def _alpha(self, u: int) -> N:
+        # C++ parity: momentbasedgaussianpolynomial.hpp:102-119 (``alpha_``).
+        found = self._b.get(u)
+        if found is not None:
+            return found
         if u == 0:
-            return 1.0
-        if len(self._c) <= u:
-            self._c.extend([nan] * (u + 1 - len(self._c)))
-        if isnan(self._c[u]):
-            self._c[u] = divide(self._z(u, u), self._z(u - 1, u - 1))
-        return self._c[u]
+            result = self.moment(1)
+        else:
+            result = _divide(-self._z(u - 1, u), self._z(u - 1, u - 1)) + _divide(self._z(u, u + 1), self._z(u, u))
+        self._b[u] = result
+        return result
+
+    def _beta(self, u: int) -> N:
+        # C++ parity: momentbasedgaussianpolynomial.hpp:121-135 (``beta_``), for u > 0.
+        found = self._c.get(u)
+        if found is None:
+            found = _divide(self._z(u, u), self._z(u - 1, u - 1))
+            self._c[u] = found
+        return found
 
 
 __all__ = ["MomentBasedGaussianPolynomial"]

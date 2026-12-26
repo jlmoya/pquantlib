@@ -21,9 +21,9 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, inner_product
 from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 
 
 class LfmCovarianceParameterization(ABC):
@@ -48,6 +48,10 @@ class LfmCovarianceParameterization(ABC):
         """# C++ parity: lfmcovarparam.hpp:46."""
         return self._factors
 
+    def depends_on_rates(self) -> bool:
+        """Whether the matrices depend on the rates ``x``. If not, many paths share them. C++ has no such method."""
+        return True
+
     # --- parameterization -------------------------------------------------
 
     @abstractmethod
@@ -64,8 +68,7 @@ class LfmCovarianceParameterization(ABC):
         # (lfmcovarparam.cpp:47-51).
         """
         sigma = self.diffusion(t, x)
-        result: Matrix = sigma @ sigma.T
-        return result
+        return matrix_product(sigma, sigma.T)
 
     def integrated_covariance(self, t: float, x: Array | None = None) -> Matrix:
         """Integral of the instantaneous covariance over [0, t], numerically.
@@ -91,7 +94,7 @@ class LfmCovarianceParameterization(ABC):
                     # C++ parity: LfmCovarianceParameterization::Var_Helper
                     # (lfmcovarparam.cpp:40-45).
                     m = self.diffusion(u)
-                    return float(np.dot(m[i], m[j]))
+                    return inner_product(m[i].tolist(), m[j].tolist())
 
                 integrator = GaussKronrodAdaptive(1e-10, 10000)
                 total = 0.0

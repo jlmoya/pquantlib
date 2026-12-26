@@ -15,6 +15,7 @@ from the header.
 
 from __future__ import annotations
 
+import copy
 from typing import Final, Protocol, runtime_checkable
 
 from pquantlib.math import ieee
@@ -53,7 +54,7 @@ class ZigguratGaussianRng[Rng: UInt64Generator]:
 
     def __init__(self, uint64_generator: Rng) -> None:
         # C++ parity: zigguratgaussianrng.hpp:61-62.
-        self._uint64_generator: Rng = uint64_generator
+        self._uint64_generator: Rng = copy.deepcopy(uint64_generator)
 
     def next(self) -> Sample:
         """One standard-normal sample with weight 1.0.

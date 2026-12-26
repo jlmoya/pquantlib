@@ -76,6 +76,11 @@ _EXCEPT = {
 }
 
 
+def _catches_what_they_raise(node: ast.Try) -> bool:
+    caught = {n.id for h in node.handlers if h.type for n in ast.walk(h.type) if isinstance(n, ast.Name)}
+    return {"ArithmeticError", "ValueError"} <= caught
+
+
 def test_source_does_not_use_functions_that_raise() -> None:
     root = Path(pquantlib.__file__).parent
     found: list[str] = []
@@ -83,7 +88,12 @@ def test_source_does_not_use_functions_that_raise() -> None:
         name = path.relative_to(root).as_posix()
         if name in _EXCEPT:
             continue
-        for node in ast.walk(ast.parse(path.read_text())):
+        tree = ast.parse(path.read_text())
+        tried = [n for n in ast.walk(tree) if isinstance(n, ast.Try) and _catches_what_they_raise(n)]
+        safe = {id(n) for t in tried for statement in t.body for n in ast.walk(statement)}
+        for node in ast.walk(tree):
+            if id(node) in safe:
+                continue
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "math":
                 names = [node.attr]
             elif isinstance(node, ast.ImportFrom) and node.module == "math":

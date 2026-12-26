@@ -117,11 +117,13 @@ class IncrementalStatistics:
         # order: count, sum_of_weights, weighted_sum, immediate mean, raw
         # moments, then the variance recurrence).
         """
-        qassert.require(weight >= 0.0, f"negative weight ({weight:g}) not allowed")
+        if not weight >= 0.0:
+            qassert.fail(f"negative weight ({weight:g}) not allowed")
 
         self._count += 1
         w_sum_prev = self._weight_sum
-        self._weight_sum = w_sum_prev + weight
+        w_sum = w_sum_prev + weight
+        self._weight_sum = w_sum
 
         # tag::weighted_sum — plain running sum.
         self._weighted_sum += weight * value
@@ -135,16 +137,17 @@ class IncrementalStatistics:
         self._moment4_sum += weight * x4
 
         # tag::immediate_weighted_mean
-        self._immediate_mean = _fdiv(
-            self._immediate_mean * w_sum_prev + value * weight, self._weight_sum
-        )
+        mean = self._immediate_mean * w_sum_prev + value * weight
+        mean = mean / w_sum if w_sum != 0.0 else _fdiv(mean, w_sum)
+        self._immediate_mean = mean
 
         # tag::weighted_variance — only from the second sample on.
         if self._count > 1:
-            tmp = value - self._immediate_mean
-            self._variance = _fdiv(self._variance * w_sum_prev, self._weight_sum) + _fdiv(
-                tmp * tmp * weight, w_sum_prev
-            )
+            tmp = value - mean
+            if w_sum_prev != 0.0:
+                self._variance = self._variance * w_sum_prev / w_sum + tmp * tmp * weight / w_sum_prev
+            else:
+                self._variance = _fdiv(self._variance * w_sum_prev, w_sum) + _fdiv(tmp * tmp * weight, w_sum_prev)
 
         self._min = min(self._min, value)
         self._max = max(self._max, value)

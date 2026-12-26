@@ -33,6 +33,7 @@ class ZeroYieldStructure(YieldTermStructure):
         day_counter: DayCounter | None = None,
         jumps: list[Quote] | None = None,
         jump_dates: list[Date] | None = None,
+        settlement_days: int | None = None,
     ) -> None:
         super().__init__(
             reference_date=reference_date,
@@ -40,6 +41,7 @@ class ZeroYieldStructure(YieldTermStructure):
             day_counter=day_counter,
             jumps=jumps,
             jump_dates=jump_dates,
+            settlement_days=settlement_days,
         )
 
     @abstractmethod

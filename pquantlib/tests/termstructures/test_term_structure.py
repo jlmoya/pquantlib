@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Iterator
 
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.constants import QL_EPSILON
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.calendar import Calendar
@@ -114,6 +117,28 @@ def test_check_range_rejects_date_past_max_when_no_extrapolation() -> None:
     )
     with pytest.raises(LibraryException, match="past max curve date"):
         ts.check_range(Date.from_ymd(15, Month.June, 2030), extrapolate=False)
+
+
+def test_check_time_range_ends_after_the_rounding_of_the_last_time() -> None:
+    # C++ parity: termstructure.cpp:64-72, ``t <= maxTime() || close_enough(t, maxTime())``.
+    ref = Date.from_ymd(15, Month.June, 2026)
+    ts = _StubTS(
+        reference_date=ref,
+        day_counter=Actual360(),
+        max_date=Date.from_ymd(15, Month.June, 2027),
+    )
+    last = ts.max_time()
+    ts.check_time_range(last, extrapolate=False)
+    ts.check_time_range(math.nextafter(last, math.inf), extrapolate=False)
+    ts.check_time_range(last * (1.0 + 40 * QL_EPSILON), extrapolate=False)
+    for past in (last * (1.0 + 45 * QL_EPSILON), last + 1.0, math.nan):
+        with pytest.raises(LibraryException):
+            ts.check_time_range(past, extrapolate=False)
+    with pytest.raises(LibraryException, match=re.escape("time (2) is past max curve time (1.01389)")):
+        ts.check_time_range(2.0, extrapolate=False)
+    ts.check_time_range(2.0, extrapolate=True)
+    with pytest.raises(LibraryException, match=re.escape("negative time (-1) given")):
+        ts.check_time_range(-1.0, extrapolate=True)
 
 
 def test_check_range_accepts_date_past_max_when_extrapolation_allowed() -> None:

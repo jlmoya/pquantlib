@@ -30,8 +30,6 @@ directional parts so that ``apply`` sums to the full ``-r I``.
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
-
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
@@ -57,32 +55,13 @@ from pquantlib.methods.finitedifferences.operators.second_order_mixed_derivative
 from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import (
     TripleBandLinearOp,
 )
+from pquantlib.methods.finitedifferences.utilities.fdm_quanto_helper import FdmQuantoHelper
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import (
     LocalVolTermStructure,
 )
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
-
-
-@runtime_checkable
-class _FdmQuantoHelperLike(Protocol):
-    """Structural stand-in for ``FdmQuantoHelper``.
-
-    # C++ parity: ql/methods/finitedifferences/utilities/fdmquantohelper.hpp
-    # — ``Array quantoAdjustment(const Array& equityVol, Time t1, Time t2)``.
-
-    ``FdmHestonOp`` only ever calls the ``Array`` overload of
-    ``quantoAdjustment`` — spelled ``quanto_adjustment_array`` in Python,
-    which cannot overload on argument type. The dependency is expressed
-    structurally so this module does not have to import from
-    ``methods.finitedifferences.utilities`` (which imports back from
-    ``operators``); ``FdmQuantoHelper`` satisfies the Protocol.
-    """
-
-    def quanto_adjustment_array(self, equity_vol: Array, t1: float, t2: float) -> Array:
-        """Quanto drift adjustment for a per-node equity vol vector."""
-        ...
 
 
 class FdmHestonEquityPart:
@@ -97,7 +76,7 @@ class FdmHestonEquityPart:
         mesher: FdmMesher,
         rTS: YieldTermStructure,  # noqa: N803 — C++ member name preserved
         qTS: YieldTermStructure,  # noqa: N803 — C++ member name preserved
-        quanto_helper: _FdmQuantoHelperLike | None = None,
+        quanto_helper: FdmQuantoHelper | None = None,
         leverage_fct: LocalVolTermStructure | None = None,
     ) -> None:
         # C++ parity: fdmhestonop.cpp:32-52. Note ``dxxMap_`` is built in
@@ -111,7 +90,7 @@ class FdmHestonEquityPart:
         self._mesher: FdmMesher = mesher
         self._rTS: YieldTermStructure = rTS
         self._qTS: YieldTermStructure = qTS
-        self._quanto_helper: _FdmQuantoHelperLike | None = quanto_helper
+        self._quanto_helper: FdmQuantoHelper | None = quanto_helper
         self._leverage_fct: LocalVolTermStructure | None = leverage_fct
 
         # On the boundary s_min / s_max the second derivative d^2V/dS^2 is
@@ -232,7 +211,7 @@ class FdmHestonOp(MatrixDecomposition):
         self,
         mesher: FdmMesher,
         heston_process: HestonProcess,
-        quanto_helper: _FdmQuantoHelperLike | None = None,
+        quanto_helper: FdmQuantoHelper | None = None,
         leverage_fct: LocalVolTermStructure | None = None,
         mixing_factor: float = 1.0,
     ) -> None:

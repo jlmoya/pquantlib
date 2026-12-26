@@ -12,9 +12,9 @@ calibration fits the average (Black) one, so neither port nor C++ can recover
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
-import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
@@ -181,5 +181,5 @@ def test_value_is_the_average_black_vol_not_the_instantaneous_form() -> None:
     model = AbcdFunction(a, b, c, d)
     for t in [0.1, 1.5, 4.0, 7.0]:
         tolerance.tight(calib.value(t), model.volatility(0.0, t, t))
-        instantaneous = (a + b * t) * float(np.exp(-c * t)) + d
+        instantaneous = (a + b * t) * math.exp(-c * t) + d
         assert abs(calib.value(t) - instantaneous) > 1e-4

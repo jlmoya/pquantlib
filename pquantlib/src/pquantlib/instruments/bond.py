@@ -48,6 +48,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.math.closeness import close
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
@@ -261,6 +262,23 @@ class Bond(Instrument):
         for cf in bond._cashflows:
             cf.register_with(bond)
         return bond
+
+    @staticmethod
+    def copy_of(bond: Bond) -> Bond:
+        """A bond with the same cash flows, engine and results that observes what ``bond`` observes.
+
+        It is a ``Bond`` and nothing more: what a derived class adds, such as the rights of a callable bond, stays
+        behind. The observers of ``bond`` do not observe the copy.
+
+        # C++ parity: the implicit ``Bond::Bond(const Bond&)`` as in ``make_shared<Bond>(*bond)``, with the copy
+        # constructors of ``Observable`` and ``Observer`` (ql/patterns/observable.hpp:182-221).
+        """
+        copy = Bond(bond._settlement_days, bond._calendar)
+        for name in vars(copy).keys() - {"_observers", "_watched_observables"}:
+            value = getattr(bond, name)
+            setattr(copy, name, value.copy() if isinstance(value, list | dict) else value)
+        register_with_observables(copy, bond)
+        return copy
 
     # ------------------------------------------------------------------
     # Instrument interface

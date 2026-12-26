@@ -51,6 +51,10 @@ def matrix_product(m1: Matrix, m2: Matrix | Array) -> Matrix:
             m2.shape[0] == columns,
             f"vectors and matrices with different sizes ({m2.shape[0]}, {rows}x{columns}) cannot be multiplied",
         )
+        if columns > 0:
+            with np.errstate(all="ignore"):
+                # + 0.0 since C++ starts from there: no sum is -0.0
+                return np.add.accumulate(m1 * m2, axis=1)[:, -1] + 0.0
     else:
         qassert.require(
             m2.shape[0] == columns,

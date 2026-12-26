@@ -26,6 +26,7 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.derived_term_structure import RelativeDerivedYieldTermStructure
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -63,7 +64,8 @@ class InterpolatedPiecewiseZeroSpreadedTermStructure(RelativeDerivedYieldTermStr
         self._interpolation: Interpolation | None = None
         for spread in self._spreads:
             spread.register_with(self)
-        self._update_interpolation()
+        if linked(original_curve) is not None:
+            self._update_interpolation()
 
     def max_date(self) -> Date:
         return min(self._original.max_date(), self._dates[-1])
@@ -71,7 +73,8 @@ class InterpolatedPiecewiseZeroSpreadedTermStructure(RelativeDerivedYieldTermStr
     # ---- Observer -----------------------------------------------------------
 
     def update(self) -> None:
-        self._update_interpolation()
+        if linked(self._original) is not None:
+            self._update_interpolation()
         super().update()
 
     def _update_interpolation(self) -> None:

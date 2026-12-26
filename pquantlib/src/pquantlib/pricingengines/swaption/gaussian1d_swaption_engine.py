@@ -44,6 +44,7 @@ from pquantlib.instruments.swaption import (
     SwaptionArguments,
     SwaptionResults,
 )
+from pquantlib.math.array import Array
 from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
@@ -52,7 +53,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_roll_back import (
     ExerciseProbabilities,
     Probabilities,
     RollBack,
-    floating_rate,
+    floating_rates,
 )
 
 if TYPE_CHECKING:
@@ -134,13 +135,12 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
             time0 = max(model.term_structure.time_from_reference(expiry), 0.0)
             expected = roll_back.between(later, time1, time0)
             now = np.zeros_like(later)
-            for k, state in enumerate(states.tolist()):
-                now[:, k] = expected(state)
-                value = (
-                    float(option_type)
-                    * self._swap_npv(expiry, state)
-                    / model.numeraire(time0, state, curve)
+            with np.errstate(all="ignore"):
+                values = (
+                    float(option_type) * self._swap_npvs(expiry, states) / model.numeraires(time0, states, curve)
                 )
+            for k, (state, value) in enumerate(zip(states.tolist(), values.tolist(), strict=True)):
+                now[:, k] = expected(state)
                 exercised.at_exercise_date(now[1:, k], i - first_alive, time0, state, value >= now[0, k])
                 now[0, k] = max(float(now[0, k]), value)
             later = now
@@ -151,8 +151,8 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         if exercised.count > 0:
             self._results.additional_results["probabilities"] = exercised.today(today[1:])
 
-    def _swap_npv(self, expiry: Date, y: float) -> float:
-        """The floating flows less the fixed ones that are exercised into, at ``expiry`` in the state ``y``.
+    def _swap_npvs(self, expiry: Date, states: Array) -> Array:
+        """The floating flows less the fixed ones that are exercised into, at ``expiry`` in each of ``states``.
 
         # C++ parity: gaussian1dswaptionengine.cpp:270-299.
         """
@@ -165,30 +165,30 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         assert nominal is not None
         leg = swap.floating_leg()
 
-        floating = 0.0
+        floating = np.zeros(states.size, dtype=np.float64)
         for i in range(bisect_right(swap.floating_schedule().dates, expiry - 1), len(args.floating_coupons)):
             floating += (
                 nominal
                 * args.floating_accrual_times[i]
                 * (
                     args.floating_spreads[i]
-                    + floating_rate(
+                    + floating_rates(
                         model,
                         leg[i],
                         args.floating_fixing_dates[i],  # type: ignore[arg-type]
                         swap.ibor_index(),  # type: ignore[arg-type]
                         expiry,
-                        y,
+                        states,
                     )
                 )
-                * model.zerobond_date(args.floating_pay_dates[i], expiry, y, curve)  # type: ignore[arg-type]
+                * model.zerobonds_date(args.floating_pay_dates[i], expiry, states, curve)  # type: ignore[arg-type]
             )
-        fixed = 0.0
+        fixed = np.zeros(states.size, dtype=np.float64)
         for i in range(bisect_right(swap.fixed_schedule().dates, expiry - 1), len(args.fixed_coupons)):
-            fixed += args.fixed_coupons[i] * model.zerobond_date(
+            fixed += args.fixed_coupons[i] * model.zerobonds_date(
                 args.fixed_pay_dates[i],  # type: ignore[arg-type]
                 expiry,
-                y,
+                states,
                 curve,
             )
         return floating - fixed

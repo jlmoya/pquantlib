@@ -113,7 +113,7 @@ def _updates_enabled_again() -> Iterator[None]:  # pyright: ignore[reportUnusedF
 
 @pytest.mark.usefixtures("_updates_enabled_again")
 def test_observable_settings() -> None:
-    """testObservableSettings of test-suite/observable.cpp."""
+    """# C++ parity: test-suite/observable.cpp, testObservableSettings."""
     settings = ObservableSettings()
     quote = SimpleQuote(100.0)
     first = _Counter()

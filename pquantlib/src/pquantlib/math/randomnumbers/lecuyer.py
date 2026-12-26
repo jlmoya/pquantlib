@@ -53,7 +53,7 @@ class LecuyerUniformRng:
 
     __slots__ = ("_buffer", "_temp1", "_temp2", "_y")
 
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int = 0) -> None:
         if seed == 0:
             # C++ parity: lecuyeruniformrng.cpp:45 — seed 0 defers to the
             # clock-seeded SeedGenerator singleton.

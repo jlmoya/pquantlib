@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 class StatsAddLike(Protocol):
     """Minimal sequence-statistics protocol exposing ``add(values)``."""
 
-    def add(self, values: list[float], weight: float = ...) -> None: ...
+    def add(self, values: list[float], weight: float = ..., /) -> None: ...
 
 
 class ProxyGreekEngine:

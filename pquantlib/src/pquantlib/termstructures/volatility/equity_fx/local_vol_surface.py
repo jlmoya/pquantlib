@@ -41,8 +41,15 @@ this class returns.
 
 from __future__ import annotations
 
+import numpy as np
+from numpy.typing import NDArray
+
 from pquantlib import qassert
+from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
+from pquantlib.math.array import Array
 from pquantlib.math.ieee import divide, exp, log, sqrt
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -185,6 +192,64 @@ class LocalVolSurface(LocalVolTermStructure):
             "the black vol surface is not smooth enough",
         )
         return sqrt(result)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(LocalVolSurface, self, visitor):
+            super().accept(visitor)
+
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        """The same for all levels at once: they share the discount factors and the Black surface is asked by rows."""
+        try:
+            with np.errstate(all="ignore"):
+                vols, legal = self._legal_local_vols(t, underlying_levels)
+        except (LibraryException, ArithmeticError):
+            # the Black surface has no value for some of them
+            return super()._local_vols_impl(t, underlying_levels, illegal)
+        if not legal.all():
+            if illegal is None:
+                self._local_vol_impl(t, float(underlying_levels[int(np.argmin(legal))]))
+            vols[~legal] = illegal
+        return vols
+
+    def _legal_local_vols(self, t: float, strikes: Array) -> tuple[Array, NDArray[np.bool_]]:
+        """The volatilities, and which of them pass the checks of ``_local_vol_impl``."""
+        bts = self._black_ts
+        dr = self._risk_free_ts.discount(t, True)
+        dq = self._dividend_ts.discount(t, True)
+
+        def moved(time: float) -> Array:
+            """Variances at the same moneyness and another time."""
+            drt = self._risk_free_ts.discount(time, True)
+            dqt = self._dividend_ts.discount(time, True)
+            return bts.black_variances_at_time(time, strikes * dr * dqt / (drt * dq), True)
+
+        y = elementwise.log(strikes / (self._underlying.value() * dq / dr))
+        dy = np.where(np.abs(y) > 1.0e-3, y * 1.0e-4, 1.0e-6)
+        factor = elementwise.exp(dy)
+        w = bts.black_variances_at_time(t, strikes, True)
+        wp = bts.black_variances_at_time(t, strikes * factor, True)
+        wm = bts.black_variances_at_time(t, strikes / factor, True)
+        dwdy = (wp - wm) / (2.0 * dy)
+        d2wdy2 = (wp - 2.0 * w + wm) / (dy * dy)
+
+        if t == 0.0:
+            dt = 1.0e-4
+            wpt = moved(t + dt)
+            legal = wpt >= w
+            dwdt = (wpt - w) / dt
+        else:
+            dt = min(1.0e-4, t / 2.0)
+            wpt = moved(t + dt)
+            wmt = moved(t - dt)
+            legal = (wpt >= w) & (w >= wmt)
+            dwdt = (wpt - wmt) / (2.0 * dt)
+
+        den1 = 1.0 - y / w * dwdy
+        den2 = 0.25 * (-0.25 - 1.0 / w + y * y / w / w) * dwdy * dwdy
+        den3 = 0.5 * d2wdy2
+        result = dwdt / (den1 + den2 + den3)
+        flat = (dwdy == 0.0) & (d2wdy2 == 0.0)
+        return np.sqrt(np.where(flat, dwdt, result)), legal & (flat | (result >= 0.0))
 
 
 __all__ = ["LocalVolSurface"]

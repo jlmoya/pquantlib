@@ -30,6 +30,7 @@ from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.step_conditions.inner_value_calculator_protocol import (
     FdmInnerValueCalculatorLike,
+    FdmInnerValuesCalculatorLike,
 )
 from pquantlib.methods.finitedifferences.step_conditions.step_condition import (
     StepCondition,
@@ -67,6 +68,11 @@ class FdmAmericanStepCondition(StepCondition):
             a.size == layout.size(),
             f"inconsistent array dimensions: a has {a.size}, layout has {layout.size()}",
         )
+        if isinstance(self._calculator, FdmInnerValuesCalculatorLike):
+            inner_values = self._calculator.inner_values(layout, t)
+            higher = inner_values > a
+            a[higher] = inner_values[higher]
+            return
         for iterator in layout.iter():
             inner_value = self._calculator.inner_value(iterator, t)
             # C++ writes only when strictly greater; max() returns its left

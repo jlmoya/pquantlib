@@ -4,25 +4,18 @@
 #   ql/experimental/coupons/swapspreadindex.hpp
 #   ql/experimental/coupons/cmsspreadcoupon.hpp
 #   ql/experimental/coupons/proxyibor.hpp
-#   ql/experimental/coupons/quantocouponpricer.hpp
 
 Cross-validates SwapSpreadIndex against
-``migration-harness/references/cluster/w8a.json``. The CMS-spread coupon shell,
-ProxyIbor, and the quanto adjustment are exercised structurally (their full
-pricing depends on the deferred CmsCoupon/CmsCouponPricer + cap/floor families
-— see docs/carve-outs.md).
+``migration-harness/references/cluster/w8a.json``.
 """
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import pytest
 
 from pquantlib.cashflows.cms_spread_coupon import CmsSpreadCoupon
-from pquantlib.cashflows.ibor_coupon import IborCoupon
-from pquantlib.cashflows.quanto_coupon_pricer import BlackIborQuantoCouponPricer
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -35,13 +28,6 @@ from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
-from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
-    BlackConstantVol,
-)
-from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import (
-    ConstantOptionletVolatility,
-)
-from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import exact, tight
@@ -280,110 +266,3 @@ def test_cms_spread_coupon_rate_requires_pricer() -> None:
     )
     with pytest.raises(LibraryException, match="pricer not set"):
         cpn.rate()
-
-
-# ---------------------------------------------------------------------------
-# BlackIborQuantoCouponPricer — quanto adjustment formula
-# ---------------------------------------------------------------------------
-
-
-def _quanto_pricer(
-    caplet_vol: float,
-    fx_vol: float,
-    rho: float,
-    vol_type: VolatilityType,
-    shift: float = 0.0,
-) -> BlackIborQuantoCouponPricer:
-    cal = TARGET()
-    dc = Actual365Fixed()
-    caplet = ConstantOptionletVolatility(
-        business_day_convention=BusinessDayConvention.ModifiedFollowing,
-        volatility=caplet_vol,
-        calendar=cal,
-        day_counter=dc,
-        reference_date=_TODAY,
-        volatility_type=vol_type,
-        displacement=shift,
-    )
-    fxvol = BlackConstantVol(
-        reference_date=_TODAY, calendar=cal, day_counter=dc, volatility=fx_vol
-    )
-    return BlackIborQuantoCouponPricer(fxvol, SimpleQuote(rho), caplet)
-
-
-def test_quanto_adjustment_lognormal() -> None:
-    """Shifted-lognormal quanto factor exp(sigma*fxsigma*rho*t1).
-
-    Reason: hand-derived Hull quanto adjustment (Hull 6th ed., p.642).
-    The pricer's caplet/fx vol surfaces are flat-constant so
-    sigma=caplet_vol, fxsigma=fx_vol exactly; t1 = Act/365 from today to the
-    fixing date. We feed an explicit fixing (no coupon convexity), isolating
-    the quanto adjustment.
-    """
-    pricer = _quanto_pricer(0.20, 0.15, 0.30, VolatilityType.ShiftedLognormal)
-
-    # bind a coupon whose fixing date is one year out.
-    curve = _curve()
-    euribor6m = Euribor.six_months(curve)
-    start = _d(15, Month.January, 2025)
-    end = _d(15, Month.July, 2025)
-    cpn = IborCoupon(
-        _d(17, Month.July, 2025), 1.0e6, start, end, 2, euribor6m,
-        day_counter=Actual360(),
-    )
-    cpn.set_pricer(pricer)
-    pricer.initialize(cpn)
-
-    fixing = 0.03
-    d1 = cpn.fixing_date()
-    volatility = pricer.caplet_volatility()
-    assert volatility is not None
-    t1 = volatility.time_from_reference(d1)
-    expected = 0.03 * math.exp(0.20 * 0.15 * 0.30 * t1)
-    tight(pricer.quanto_adjusted_fixing(fixing), expected)
-
-
-def test_quanto_adjustment_normal() -> None:
-    """Normal quanto factor: fixing + sigma*fxsigma*rho*t1.
-
-    Reason: hand-derived Hull quanto adjustment for normal caplet vols.
-    """
-    pricer = _quanto_pricer(0.010, 0.15, 0.30, VolatilityType.Normal)
-
-    curve = _curve()
-    euribor6m = Euribor.six_months(curve)
-    start = _d(15, Month.January, 2025)
-    end = _d(15, Month.July, 2025)
-    cpn = IborCoupon(
-        _d(17, Month.July, 2025), 1.0e6, start, end, 2, euribor6m,
-        day_counter=Actual360(),
-    )
-    cpn.set_pricer(pricer)
-    pricer.initialize(cpn)
-
-    fixing = 0.03
-    d1 = cpn.fixing_date()
-    volatility = pricer.caplet_volatility()
-    assert volatility is not None
-    t1 = volatility.time_from_reference(d1)
-    expected = 0.03 + 0.010 * 0.15 * 0.30 * t1
-    tight(pricer.quanto_adjusted_fixing(fixing), expected)
-
-
-def test_quanto_adjustment_identity_for_past_fixing() -> None:
-    """A fixing date at/before the reference date leaves the fixing unchanged."""
-    pricer = _quanto_pricer(0.20, 0.15, 0.30, VolatilityType.ShiftedLognormal)
-
-    curve = _curve()
-    euribor6m = Euribor.six_months(curve)
-    # coupon starting essentially at the reference date -> fixing date <= ref.
-    start = _d(15, Month.January, 2024)
-    end = _d(15, Month.July, 2024)
-    cpn = IborCoupon(
-        _d(17, Month.July, 2024), 1.0e6, start, end, 2, euribor6m,
-        day_counter=Actual360(),
-    )
-    cpn.set_pricer(pricer)
-    pricer.initialize(cpn)
-    # fixing date is before today -> no adjustment
-    assert pricer.quanto_adjusted_fixing(0.03) == 0.03

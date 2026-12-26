@@ -54,6 +54,11 @@ class LinearInterpolation(Interpolation):
         i = self._locate(x)
         return float(self._ys[i]) + (x - float(self._xs[i])) * float(self._slopes[i])
 
+    @np.errstate(over="ignore", invalid="ignore")
+    def _values(self, x: Array) -> Array:
+        i = self._locate_points(x)
+        return self._ys[i] + (x - self._xs[i]) * self._slopes[i]
+
     def _primitive(self, x: float) -> float:
         i = self._locate(x)
         dx = x - float(self._xs[i])

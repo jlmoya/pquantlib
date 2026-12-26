@@ -9,6 +9,7 @@ C++ parity:
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -16,6 +17,7 @@ import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.processes.gsr_process import GsrProcess
+from pquantlib.processes.mf_state_process import MfStateProcess
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
 
@@ -161,7 +163,7 @@ def test_gsr_process_loose_ou_equivalence() -> None:
         T=horizon,
     )
     # OU variance over [0, 1]: sigma^2/(2*kappa) * (1 - exp(-2*kappa*1)).
-    expected_var = sigma * sigma / (2.0 * kappa) * (1.0 - np.exp(-2.0 * kappa))
+    expected_var = sigma * sigma / (2.0 * kappa) * (1.0 - math.exp(-2.0 * kappa))
     tight(p.variance_1d(0.0, 0.0, 1.0), expected_var)
 
 
@@ -182,6 +184,24 @@ def test_gsr_process_set_vols_then_explicit_flush() -> None:
     # The new variance should be roughly 4x larger (sigma doubled).
     expected_factor_min = 3.5
     expected_factor_max = 4.5
-    initial = 0.01 * 0.01 / (2 * 0.05) * (1.0 - np.exp(-2 * 0.05))
+    initial = 0.01 * 0.01 / (2 * 0.05) * (1.0 - math.exp(-2 * 0.05))
     ratio = new_var / initial
     assert expected_factor_min < ratio < expected_factor_max
+
+
+def test_arrays_belong_to_the_process() -> None:
+    """What happens to the arrays of the caller afterwards does not matter."""
+    times, vols, reversions = np.array([1.0]), np.array([0.005, 0.006]), np.array([0.03])
+    gsr = GsrProcess(times, vols, reversions)
+    markov = MfStateProcess(0.03, times, vols)
+    expected = [gsr.variance_1d(0.0, 0.0, 2.0), markov.variance_1d(0.0, 0.0, 2.0)]
+    for array in (times, vols, reversions):
+        array.fill(math.nan)
+    gsr.flush_cache()
+    assert [gsr.variance_1d(0.0, 0.0, 2.0), markov.variance_1d(0.0, 0.0, 2.0)] == expected
+
+    vols = np.array([0.005, 0.006])
+    gsr.set_vols(vols)
+    vols.fill(math.nan)
+    gsr.flush_cache()
+    assert gsr.variance_1d(0.0, 0.0, 2.0) == expected[0]

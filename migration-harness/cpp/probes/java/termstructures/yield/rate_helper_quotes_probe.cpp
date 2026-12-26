@@ -1,5 +1,5 @@
 // migration-harness/cpp/probes/termstructures/yield/rate_helper_quotes_probe.cpp
-// Dates and implied quotes of deposit, FRA and swap helpers on a flat curve, for each argument of their constructors:
+// Dates and implied quotes of deposit, FRA, futures and swap helpers on a flat curve, for each argument of their constructors:
 // pillar, fixing of the past, IMM dates, indexed coupons, end of month, settlement days, conventions, discount curve.
 // Also the arguments they refuse. The spot date is 30 June 2015, so that the end of month matters.
 
@@ -12,6 +12,7 @@
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/termstructures/yield/ratehelpers.hpp>
 #include <ql/time/calendars/target.hpp>
+#include <ql/time/calendars/canada.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/thirty360.hpp>
 #include <functional>
@@ -92,6 +93,18 @@ int main() {
     add("fra_missing_fixing", [&] {
         return ext::make_shared<FraRateHelper>(rate, Date(15, June, 2015), Date(15, December, 2015), e6);
     });
+
+    // A day counter that needs the reference period.
+    const DayCounter canadian = Actual365Fixed(Actual365Fixed::Canadian);
+    auto cad = ext::make_shared<IborIndex>("foo", 3 * Months, 2, Currency(), Canada(), ModifiedFollowing, true, canadian);
+    const Date imm(16, September, 2015);
+    add("futures_canadian_months", [&] {
+        return ext::make_shared<FuturesRateHelper>(98.0, imm, 3, target, ModifiedFollowing, true, canadian);
+    });
+    add("futures_canadian_dates", [&] {
+        return ext::make_shared<FuturesRateHelper>(98.0, imm, Date(16, December, 2015), canadian, 0.001);
+    });
+    add("futures_canadian_index", [&] { return ext::make_shared<FuturesRateHelper>(98.0, imm, cad); });
 
     auto swap = [&](const Handle<Quote>& s, const Period& forward, const Handle<YieldTermStructure>& d, Natural days,
                     Pillar::Choice p, const Date& c, bool eom, const ext::optional<bool>& indexed,

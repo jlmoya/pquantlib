@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.math import elementwise
 from pquantlib.math.optimization.conjugate_gradient import ConjugateGradient
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.end_criteria import Type
@@ -63,7 +64,7 @@ def test_least_square_function_values_are_elementwise_squares(
         tolerance.exact(float(a), float(b))
     # Independent re-derivation: every entry is non-negative and is the square
     # of the corresponding residual.
-    diff = EXP_Y - x[0] * np.exp(x[1] * EXP_T)
+    diff = EXP_Y - x[0] * elementwise.exp(x[1] * EXP_T)
     for a, b in zip(got, diff * diff, strict=True):
         tolerance.exact(float(a), float(b))
 

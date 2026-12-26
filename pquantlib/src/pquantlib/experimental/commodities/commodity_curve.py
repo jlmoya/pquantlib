@@ -19,7 +19,7 @@ optional chained *basis* curve whose prices are added on top (the
 #   is always evaluated with extrapolation enabled (C++ ``interpolation_(t,
 #   true)``).
 # - The two C++ ctors (with / without nodes) collapse into one Python ctor
-#   where ``dates``/``prices`` are optional (matching the W7-B convention).
+#   where ``dates``/``prices`` are optional.
 """
 
 from __future__ import annotations

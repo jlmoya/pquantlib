@@ -1,7 +1,7 @@
 """FwdToCotSwapAdapter — forward-rate -> coterminal-swap-rate MarketModel.
 
 # C++ parity: ql/models/marketmodels/models/fwdtocotswapadapter.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Adapts a forward-rate ``MarketModel`` into the dynamics of the coterminal swap
 rates: the pseudo-roots are re-expressed in swap-rate coordinates via the
@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.market_model import MarketModel, MarketModelFactory
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
@@ -71,7 +71,7 @@ class FwdToCotSwapAdapter(MarketModel):
         alive = forward_model.evolution().first_alive_rate()
         self._pseudo_roots: list[Matrix] = []
         for k in range(self._number_of_steps):
-            pr = zed_matrix @ forward_model.pseudo_root(k)
+            pr = matrix_product(zed_matrix, forward_model.pseudo_root(k))
             for i in range(alive[k]):
                 pr[i, :] = 0.0
             self._pseudo_roots.append(np.asarray(pr, dtype=np.float64))
@@ -115,7 +115,13 @@ class FwdToCotSwapAdapterFactory(MarketModelFactory):
     """
 
     def __init__(self, forward_factory: MarketModelFactory) -> None:
+        super().__init__()
         self._forward_factory = forward_factory
+        forward_factory.register_with(self)
+
+    def update(self) -> None:
+        """Pass the notification of the wrapped factory on."""
+        self.notify_observers()
 
     def create(
         self, evolution: EvolutionDescription, number_of_factors: int

@@ -62,6 +62,7 @@ from pquantlib.math.interpolations.cubic_interpolation import (
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import Linear
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.vanilla.black_delta_calculator import BlackDeltaCalculator
 from pquantlib.quotes.quote import Quote
@@ -446,14 +447,6 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
         """
         return self.black_vol_smile(self.time_from_reference(d))
 
-    def _smile_section_impl(self, t: float) -> SmileSection:
-        """# C++ parity: none — v1.43's ``BlackVolTermStructure`` smile hook.
-
-        The base class would wrap this surface in a read-back adapter; this
-        surface has a native smile, so it hands back the real section.
-        """
-        return self.black_vol_smile(t)
-
     # --- BlackVolatilityTermStructure hook ---------------------------------
 
     def _black_vol_impl(self, t: float, strike: float) -> float:
@@ -483,6 +476,10 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
             strike = self.atm_level(tme)
 
         return self.black_vol_smile(tme).volatility(strike)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVolatilitySurfaceDelta, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["BlackVolatilitySurfaceDelta", "SmileInterpolationMethod"]

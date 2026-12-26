@@ -32,10 +32,12 @@ all ten direction-integer families, so the whole class is bit-exact, and
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import Final
 
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -46,6 +48,8 @@ from pquantlib.models.marketmodels.brownian_generator import (
     BrownianGenerator,
     BrownianGeneratorFactory,
 )
+
+_PATHS_AT_ONCE: Final[int] = 128
 
 
 def _fill_by_factor(m: list[list[int]], factors: int, steps: int) -> None:
@@ -97,8 +101,8 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
 
     # C++ parity: sobolbrowniangenerator.hpp SobolBrownianGeneratorBase.
 
-    Subclasses provide the Sobol (already-Gaussian) sample via
-    ``_next_sequence``.
+    Subclasses provide the Sobol (already-Gaussian) samples via
+    ``_next_sequences``.
     """
 
     class Ordering(IntEnum):
@@ -121,9 +125,9 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
         self._ordered_indices: list[list[int]] = [
             [0] * steps for _ in range(factors)
         ]
-        self._bridged_variates: list[list[float]] = [
-            [0.0] * steps for _ in range(factors)
-        ]
+        # The variates of the current path, first by step and then by factor, and the paths to come.
+        self._path: list[list[float]] = [[0.0] * factors for _ in range(steps)]
+        self._paths: list[list[list[float]]] = []
 
         if ordering == self.Ordering.FACTORS:
             _fill_by_factor(self._ordered_indices, factors, steps)
@@ -134,29 +138,30 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
         else:  # pragma: no cover - defensive
             qassert.fail("unknown ordering")
 
-    def _next_sequence(self) -> np.ndarray:
-        """Next Sobol (already-Gaussian) ``factors*steps`` sample.
+    def _next_sequences(self, count: int) -> Array:
+        """The next ``count`` Sobol samples of ``factors*steps`` normal variates, one in each row.
 
-        # C++ parity: SobolBrownianGeneratorBase::nextSequence (pure virtual).
+        # C++ parity: SobolBrownianGeneratorBase::nextSequence (pure virtual),
+        # which gives one sample.
         """
         raise NotImplementedError
 
     def next_path(self) -> float:
-        """Draw a Sobol sample and Brownian-bridge it; return weight 1.0.
+        """Draw a new bridged path; return weight 1.0.
 
         # C++ parity: sobolbrowniangenerator.cpp
         # SobolBrownianGeneratorBase::nextPath.
+
+        The paths are made ``_PATHS_AT_ONCE`` at a time.
         """
-        sample = self._next_sequence()
-        for i in range(self._factors):
-            # gather the permutation sample[orderedIndices_[i][.]] in step order
-            permuted = np.array(
-                [sample[self._ordered_indices[i][j]] for j in range(self._steps)],
-                dtype=np.float64,
-            )
-            bridged = self._bridge.transform(permuted)
-            for j in range(self._steps):
-                self._bridged_variates[i][j] = float(bridged[j])
+        if not self._paths:
+            samples = self._next_sequences(_PATHS_AT_ONCE)
+            # Axes: path, factor, step; the bridge wants the step first.
+            permuted = samples[:, np.array(self._ordered_indices)]
+            bridged = self._bridge.transform_columns(permuted.transpose(2, 0, 1))
+            self._paths = bridged.transpose(1, 0, 2).tolist()
+            self._paths.reverse()
+        self._path = self._paths.pop()
         self._last_step = 0
         return 1.0
 
@@ -166,8 +171,7 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
         # C++ parity: sobolbrowniangenerator.cpp
         # SobolBrownianGeneratorBase::nextStep.
         """
-        for i in range(self._factors):
-            output[i] = self._bridged_variates[i][self._last_step]
+        output[: self._factors] = self._path[self._last_step]
         self._last_step += 1
         return 1.0
 
@@ -176,6 +180,9 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
 
     def number_of_steps(self) -> int:
         return self._steps
+
+    def paths_in_advance(self) -> int:
+        return _PATHS_AT_ONCE
 
     # -- test interface (C++ parity) --------------------------------------
 
@@ -235,15 +242,9 @@ class SobolBrownianGenerator(SobolBrownianGeneratorBase):
         # C++ parity: InverseCumulativeRsg<SobolRsg, InverseCumulativeNormal>
         # (SobolRsg(factors*steps, seed, integers), InverseCumulativeNormal()).
         self._sobol = SobolRsg(factors * steps, seed, direction_integers)
-        self._icn = InverseCumulativeNormal()
 
-    def _next_sequence(self) -> np.ndarray:
-        # C++ parity: SobolBrownianGenerator::nextSequence — Sobol uniforms
-        # mapped one-by-one through the inverse-cumulative normal.
-        uniforms = self._sobol.next_sequence()
-        return np.array(
-            [self._icn(float(u)) for u in uniforms], dtype=np.float64
-        )
+    def _next_sequences(self, count: int) -> Array:
+        return InverseCumulativeNormal.standard_values(self._sobol.next_sequences(count))
 
 
 class SobolBrownianGeneratorFactory(BrownianGeneratorFactory):
@@ -292,12 +293,10 @@ class Burley2020SobolBrownianGenerator(SobolBrownianGeneratorBase):
         self._sobol = Burley2020SobolRsg(
             factors * steps, seed, direction_integers, scramble_seed
         )
-        self._icn = InverseCumulativeNormal()
 
-    def _next_sequence(self) -> np.ndarray:
-        # C++ parity: Burley2020SobolBrownianGenerator::nextSequence.
-        uniforms = self._sobol.next_sequence()
-        return np.array([self._icn(float(u)) for u in uniforms], dtype=np.float64)
+    def _next_sequences(self, count: int) -> Array:
+        uniforms = np.array([self._sobol.next_sequence() for _ in range(count)], dtype=np.float64)
+        return InverseCumulativeNormal.standard_values(uniforms)
 
 
 class Burley2020SobolBrownianGeneratorFactory(BrownianGeneratorFactory):

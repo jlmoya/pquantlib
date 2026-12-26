@@ -5,12 +5,11 @@
 [![License](https://img.shields.io/pypi/l/pquantlib)](https://github.com/jlmoya/pquantlib/blob/main/pquantlib/LICENSE.TXT)
 
 A pure-Python port of the industry-standard **[QuantLib](https://github.com/lballabio/QuantLib)**
-quantitative-finance library, tracking C++ QuantLib **v1.42.1** (pinned commit `099987f0`) as
-the ground truth. Every ported class is cross-validated against the C++ reference across
-**4000+ tests** using tiered tolerances (exact / tight / loose).
+quantitative-finance library. It follows C++ QuantLib **v1.44.1**: more than 30,000 tests compare it with
+numbers that the C++ library calculated, to 1e-12 wherever that is possible, on Linux and macOS.
 
-The library is fully typed (`py.typed`) and delegates the heavy numerics to the scientific
-Python stack (numpy / scipy / mpmath) rather than re-implementing them.
+It is a reimplementation, not a binding: there is nothing to compile, and it is fully typed (`py.typed`).
+Being Python, it is much slower than the C++ library and its official bindings.
 
 ## Install
 
@@ -18,8 +17,7 @@ Python stack (numpy / scipy / mpmath) rather than re-implementing them.
 uv add pquantlib          # or: pip install pquantlib
 ```
 
-**Requires Python ≥ 3.14.** Runtime dependencies (`numpy`, `scipy`, `mpmath`) are pulled in
-automatically.
+**Requires Python ≥ 3.14.** The dependencies are `numpy` and `scipy`.
 
 ## Quick start — price a European option
 
@@ -69,8 +67,8 @@ the top-level package exposes only `__version__`.
 - **Market models** — the full LMM/BGM stack (models, evolvers, products, callability, pathwise greeks)
 - plus inflation, credit (CDS / default curves), and the `experimental/*` surface
 
-See the [project repository](https://github.com/jlmoya/pquantlib) for the full migration history,
-design docs, and carve-out documentation.
+See the [project repository](https://github.com/jlmoya/pquantlib) for how the port is checked and for what is
+deliberately different from C++.
 
 ## Interactive showcase
 
@@ -87,4 +85,4 @@ It is a separate workspace member, so it is **not** bundled with the `pquantlib`
 
 ## License
 
-BSD-3-Clause — same spirit as upstream QuantLib.
+BSD-3-Clause, like QuantLib. Classes that follow parts of Boost carry its notice too.

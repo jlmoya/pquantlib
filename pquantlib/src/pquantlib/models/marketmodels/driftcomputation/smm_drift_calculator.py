@@ -18,7 +18,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.array import Array, inner_product
+from pquantlib.math.matrix import Matrix, matrix_product
 
 if TYPE_CHECKING:
     from pquantlib.models.marketmodels.curvestates.coterminal_swap_curve_state import (
@@ -40,7 +41,7 @@ class SMMDriftCalculator:
         numeraire: int,
         alive: int,
     ) -> None:
-        self._pseudo: Matrix = np.asarray(pseudo, dtype=np.float64)
+        self._pseudo: Matrix = np.array(pseudo, dtype=np.float64)
         self._number_of_rates = len(taus)
         self._number_of_factors = self._pseudo.shape[1]
         self._numeraire = numeraire
@@ -69,19 +70,19 @@ class SMMDriftCalculator:
         self._one_over_taus = [1.0 / t for t in taus]
 
         # Compute covariance matrix from pseudoroot
-        self._c: Matrix = self._pseudo @ self._pseudo.T
+        self._c: Matrix = matrix_product(self._pseudo, self._pseudo.T)
+
+        self._pseudo_rows: list[list[float]] = self._pseudo.tolist()
+
+        # By rate the columns of its factors, for many paths.
+        self._taus = list(taus)
+        self._columns = self._pseudo[:, :, np.newaxis]
+        self._displaced_columns = self._columns * np.array(displacements, dtype=np.float64)[:, np.newaxis, np.newaxis]
 
         # Cross-variation buffers (zero initialization required for the last
-        # element). Shapes mirror C++: (factors, rates) and (factors, rates+1).
-        self._wkaj: Matrix = np.zeros(
-            (self._number_of_factors, self._number_of_rates), dtype=np.float64
-        )
-        self._wkpj: Matrix = np.zeros(
-            (self._number_of_factors, self._number_of_rates + 1), dtype=np.float64
-        )
-        self._wkajshifted: Matrix = np.zeros(
-            (self._number_of_factors, self._number_of_rates), dtype=np.float64
-        )
+        # element): of each rate the values of all factors.
+        self._wkaj = [[0.0] * self._number_of_factors for _ in range(self._number_of_rates)]
+        self._wkpj = [[0.0] * self._number_of_factors for _ in range(self._number_of_rates + 1)]
 
     def compute(self, cs: CoterminalSwapCurveState, drifts: list[float]) -> None:
         """Compute the SMM drifts at a coterminal-swap curve state.
@@ -95,30 +96,58 @@ class SMMDriftCalculator:
 
         # calculates and stores wkaj_, wkpj_ assuming terminal bond measure
         # (eq 5.4-5.7); last column already zero from construction.
-        for k in range(self._number_of_factors):
-            for j in range(n - 2, self._alive - 2, -1):
-                # < W(k) | P(j+1)/P(n) >
-                annuity = annuities[j + 1]
-                self._wkpj[k, j + 1] = (
-                    sr[j + 1] * (self._pseudo[j + 1, k] * annuity + self._wkaj[k, j + 1])
-                    + self._pseudo[j + 1, k] * self._displacements[j + 1] * annuity
-                )
-                if j >= self._alive:
-                    self._wkaj[k, j] = self._wkpj[k, j + 1] * taus[j] + self._wkaj[k, j + 1]
-
-        numeraire_ratio = cs.discount_ratio(n, self._numeraire)
+        wkaj = self._wkaj
+        wkpj = self._wkpj
+        rows = self._pseudo_rows
+        for j in range(n - 1, self._alive - 1, -1):
+            # < W(k) | P(j)/P(n) >
+            annuity = annuities[j]
+            rate = sr[j]
+            displacement = self._displacements[j]
+            wkpj[j] = [
+                rate * (p * annuity + w) + p * displacement * annuity
+                for p, w in zip(rows[j], wkaj[j], strict=True)
+            ]
+            if j > self._alive:
+                tau = taus[j - 1]
+                wkaj[j - 1] = [x * tau + w for x, w in zip(wkpj[j], wkaj[j], strict=True)]
 
         # change to work for general numeraire
-        for k in range(self._number_of_factors):
-            for j in range(self._alive, n):
-                self._wkajshifted[k, j] = (
-                    -self._wkaj[k, j] / annuities[j]
-                    + self._wkpj[k, self._numeraire] * numeraire_ratio
-                )
+        numeraire_ratio = cs.discount_ratio(n, self._numeraire)
+        shift = [x * numeraire_ratio for x in wkpj[self._numeraire]]
 
         # eq 5.3 (in log coordinates)
         for j in range(self._alive, n):
-            total = 0.0
-            for k in range(self._number_of_factors):
-                total += self._wkajshifted[k, j] * self._pseudo[j, k]
-            drifts[j] = total
+            annuity = annuities[j]
+            shifted = [-w / annuity + x for w, x in zip(wkaj[j], shift, strict=True)]
+            drifts[j] = inner_product(shifted, rows[j])
+
+    def compute_paths(self, rates: Array) -> Array:
+        """``compute`` for many paths: the swap rates and the drifts have a row for each rate, a column for each path.
+
+        The curve state of each path is part of the calculation. The order of the additions is the same.
+        """
+        n = self._number_of_rates
+        alive = self._alive
+        shape = (n - alive, self._number_of_factors, rates.shape[1])
+        annuities = np.empty((n - alive, rates.shape[1]))
+        wkaj = np.zeros(shape)
+        shift: Array | float = 0.0
+        annuity: Array | float = self._taus[n - 1]
+        for j in range(n - 1, alive - 1, -1):
+            k = j - alive
+            annuities[k] = annuity
+            rate = rates[j]
+            discount_ratio = 1.0 + rate * annuity
+            wkpj = rate * (self._columns[j] * annuity + wkaj[k]) + self._displaced_columns[j] * annuity
+            if j > alive:
+                tau = self._taus[j - 1]
+                wkaj[k - 1] = wkpj * tau + wkaj[k]
+                annuity = annuity + tau * discount_ratio
+            if j == self._numeraire:
+                shift = wkpj * (1.0 / discount_ratio)
+
+        drifts = np.zeros_like(rates)
+        shifted = -wkaj / annuities[:, np.newaxis] + shift
+        drifts[alive:] = np.add.accumulate(shifted * self._columns[alive:], axis=1)[:, -1]
+        return drifts

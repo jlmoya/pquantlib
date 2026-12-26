@@ -56,15 +56,13 @@ _SQRT_2PI: Final[float] = ieee.sqrt(2.0 * math.pi)
 
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
-    qassert.require(displacement >= 0.0, f"displacement ({displacement:g}) must be non-negative")
-    qassert.require(
-        strike + displacement >= 0.0,
-        f"strike + displacement ({strike:g} + {displacement:g}) must be non-negative",
-    )
-    qassert.require(
-        forward + displacement > 0.0,
-        f"forward + displacement ({forward:g} + {displacement:g}) must be positive",
-    )
+    # the messages take longer than the checks, and this is called for each point of a grid
+    if not displacement >= 0.0:
+        qassert.fail(f"displacement ({displacement:g}) must be non-negative")
+    if not strike + displacement >= 0.0:
+        qassert.fail(f"strike + displacement ({strike:g} + {displacement:g}) must be non-negative")
+    if not forward + displacement > 0.0:
+        qassert.fail(f"forward + displacement ({forward:g} + {displacement:g}) must be positive")
 
 
 # --- Black 1976 lognormal -----------------------------------------------
@@ -86,8 +84,10 @@ def black_formula(
     ``volatility * sqrt(time_to_maturity)``.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
 
@@ -106,11 +106,11 @@ def black_formula(
     nd1 = _PHI(sign * d1)
     nd2 = _PHI(sign * d2)
     result = discount * sign * (forward * nd1 - strike * nd2)
-    qassert.require(
-        result >= 0.0,
-        f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
-        f"{strike:g} strike , {forward:g} forward",
-    )
+    if not result >= 0.0:
+        qassert.fail(
+            f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
+            f"{strike:g} strike , {forward:g} forward"
+        )
     return result
 
 
@@ -126,8 +126,10 @@ def black_formula_std_dev_derivative(
     # C++ parity: ``blackFormulaStdDevDerivative``.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     forward = forward + displacement
     strike = strike + displacement
@@ -169,8 +171,10 @@ def black_formula_std_dev_second_derivative(
     # C++ parity: ``blackFormulaStdDevSecondDerivative``.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     forward = forward + displacement
     strike = strike + displacement
@@ -214,8 +218,10 @@ def black_formula_forward_derivative(
     # (blackformula.cpp:109-136, v1.43).
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
 
@@ -248,8 +254,10 @@ def bachelier_black_formula_forward_derivative(
     Unlike the lognormal variant there is no ``checkParameters`` call —
     the normal model happily takes negative forwards and strikes.
     """
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
     if std_dev == 0.0:
@@ -275,7 +283,8 @@ def black_formula_implied_std_dev_approximation(
     """
     _check_parameters(strike, forward, displacement)
     qassert.require(black_price >= 0.0, f"blackPrice ({black_price:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     f = forward + displacement
     k = strike + displacement
@@ -295,7 +304,8 @@ def black_formula_implied_std_dev_approximation(
         temp *= _SQRT_2PI
         std_dev = temp / (f + k)
 
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
     return std_dev
 
 
@@ -315,7 +325,8 @@ def black_formula_implied_std_dev_chambers(
     _check_parameters(strike, forward, displacement)
     qassert.require(black_price >= 0.0, f"blackPrice ({black_price:g}) must be non-negative")
     qassert.require(black_atm_price >= 0.0, f"blackAtmPrice ({black_atm_price:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     forward = forward + displacement
     strike = strike + displacement
@@ -339,7 +350,8 @@ def black_formula_implied_std_dev_chambers(
             ds = dc / d1  # first order approximation
         std_dev = s0 + ds
 
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
     return std_dev
 
 
@@ -366,7 +378,8 @@ def black_formula_implied_std_dev_approximation_rs(
     """
     _check_parameters(strike, forward, displacement)
     qassert.require(black_price >= 0.0, f"blackPrice ({black_price:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     call = option_type == OptionType.Call
     forward = forward + displacement
@@ -476,7 +489,8 @@ def black_formula_implied_std_dev(
     initial guess.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
     qassert.require(black_price >= 0.0, f"option price ({black_price:g}) must be non-negative")
 
     # Check the price of the "other" option implied by put-call parity.
@@ -513,7 +527,8 @@ def black_formula_implied_std_dev(
     solver = NewtonSafe()
     solver.set_max_evaluations(max_iterations)
     std_dev = solver.solve(f, accuracy, guess, 0.0, 24.0)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
     return std_dev
 
 
@@ -555,7 +570,8 @@ def black_formula_implied_std_dev_li_rs(
 
     # C++ parity: ``blackFormulaImpliedStdDevLiRS``.
     """
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
     qassert.require(black_price >= 0.0, f"option price ({black_price:g}) must be non-negative")
 
     strike = strike + displacement
@@ -665,8 +681,10 @@ def bachelier_black_formula(
     Bachelier model uses *absolute* volatility; ``std_dev`` is
     ``absolute_vol * sqrt(time_to_maturity)``.
     """
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
     d = (forward - strike) * sign
@@ -674,11 +692,11 @@ def bachelier_black_formula(
         return discount * max(d, 0.0)
     h = d / std_dev
     result = discount * (std_dev * _PHI.derivative(h) + d * _PHI(h))
-    qassert.require(
-        result >= 0.0,
-        f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
-        f"{strike:g} strike , {forward:g} forward",
-    )
+    if not result >= 0.0:
+        qassert.fail(
+            f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
+            f"{strike:g} strike , {forward:g} forward"
+        )
     return result
 
 
@@ -692,8 +710,10 @@ def bachelier_black_formula_std_dev_derivative(
 
     # C++ parity: ``bachelierBlackFormulaStdDevDerivative``.
     """
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     if std_dev == 0.0:
         return 0.0
@@ -856,7 +876,8 @@ def bachelier_black_formula_asset_itm_probability(
 
     # C++ parity: ``bachelierBlackFormulaAssetItmProbability``.
     """
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
     d = (forward - strike) * int(option_type)
     if std_dev == 0.0:
         return 1.0 if d > 0.0 else 0.0
