@@ -109,7 +109,9 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         number_of_fixings = past_fixings + remaining_fixings
         n_real = float(number_of_fixings)
 
-        past_weight = past_fixings / n_real
+        # QuantLib v1.44.1, analytic_discr_geom_av_price.cpp:82-121.
+        # With no fixings the forward becomes NaN and BlackCalculator rejects it.
+        past_weight = ieee.divide(past_fixings, n_real)
         future_weight = 1.0 - past_weight
 
         time_sum = total(fixing_times)
@@ -131,10 +133,10 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         for i in range(past_fixings + 1, number_of_fixings):
             temp += fixing_times[i - past_fixings - 1] * (n_real - float(i))
 
-        variance = vola * vola / (n_real * n_real) * (time_sum + 2.0 * temp)
-        dsig_g_dsig = ieee.sqrt(time_sum + 2.0 * temp) / n_real
+        variance = ieee.divide(vola * vola, n_real * n_real) * (time_sum + 2.0 * temp)
+        dsig_g_dsig = ieee.divide(ieee.sqrt(time_sum + 2.0 * temp), n_real)
         sig_g = vola * dsig_g_dsig
-        dmu_g_dsig = -(vola * time_sum) / n_real
+        dmu_g_dsig = ieee.divide(-(vola * time_sum), n_real)
 
         ex_date = args.exercise.last_date()
         dividend_rate = process.dividend_yield().zero_rate(
@@ -152,7 +154,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         mu_g = (
             past_weight * running_log / float(m)
             + future_weight * ieee.log(s)
-            + nu * time_sum / n_real
+            + ieee.divide(nu * time_sum, n_real)
         )
         forward_price = ieee.exp(mu_g + variance / 2.0)
 

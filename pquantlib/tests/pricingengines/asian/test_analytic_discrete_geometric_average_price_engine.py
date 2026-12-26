@@ -143,9 +143,7 @@ def test_engine_rejects_american_exercise() -> None:
         opt.npv()
 
 
-@pytest.mark.parametrize("days", [0, 1])
-def test_only_fixing_at_expiry(days: int) -> None:
-    # QuantLib v1.44.1, analytic_discr_geom_av_price.cpp:118-125,148-157.
+def _expiry_option(days: int, *, include_fixing: bool) -> DiscreteAveragingAsianOption:
     today = Date.from_ymd(2, Month.January, 2026)
     settings = ObservableSettings()
     settings.evaluation_date = today
@@ -162,10 +160,24 @@ def test_only_fixing_at_expiry(days: int) -> None:
     )
     expiry = today + days
     option = DiscreteAveragingAsianOption(
-        AverageType.Geometric, 1.0, 0, [expiry],
+        AverageType.Geometric, 1.0, 0, [expiry] if include_fixing else [],
         PlainVanillaPayoff(OptionType.Call, 90.0), EuropeanExercise(expiry),
     )
     option.set_pricing_engine(AnalyticDiscreteGeometricAveragePriceAsianEngine(process))
+    return option
+
+
+def test_geometric_without_fixings_rejects_nan_forward() -> None:
+    # QuantLib v1.44.1, analytic_discr_geom_av_price.cpp:82-121 and blackcalculator.cpp:67-68.
+    option = _expiry_option(0, include_fixing=False)
+    with pytest.raises(LibraryException, match=r"^forward \(nan\) must be positive$"):
+        option.npv()
+
+
+@pytest.mark.parametrize("days", [0, 1])
+def test_only_fixing_at_expiry(days: int) -> None:
+    # QuantLib v1.44.1, analytic_discr_geom_av_price.cpp:118-125,148-157.
+    option = _expiry_option(days, include_fixing=True)
     tight(option.npv(), 10.000000000000043)
     if days == 0:
         assert math.isnan(option.rho())
