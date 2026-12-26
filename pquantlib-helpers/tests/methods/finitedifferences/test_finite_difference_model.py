@@ -4,7 +4,7 @@
 
 PRIMARY gate: ``cluster/ws3fd1.json`` (``fd_rollback`` block) holds a
 Crank-Nicolson rollback of a BSM operator over a payoff vector, produced by the
-genuine C++ v1.42.1 ``FiniteDifferenceModel<CrankNicolson<TridiagonalOperator>>``.
+genuine C++ v1.44.1 ``FiniteDifferenceModel<CrankNicolson<TridiagonalOperator>>``.
 This transitively validates MixedScheme.step/setStep, CrankNicolson, and the
 operator algebra used to assemble the implicit/explicit halves.
 """
@@ -188,3 +188,10 @@ def test_rollback_stopping_time_inside_step_triggers_sub_step() -> None:
     assert len(cond.calls) == 5, (
         f"expected 5 condition calls (4 boundaries + 1 interior), got: {cond.calls}"
     )
+
+
+def test_rollback_forward_in_time_is_refused() -> None:
+    model = FiniteDifferenceModel(CrankNicolson(BSMOperator(7, 0.1, 0.05, 0.01, 0.20)))
+    with pytest.raises(LibraryException) as error:
+        model.rollback(_payoff(), 0.0, 1.0 / 3.0, 10)
+    assert str(error.value) == _REF["fd_rollback"]["forward in time"]

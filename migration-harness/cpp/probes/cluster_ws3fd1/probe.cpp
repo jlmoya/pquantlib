@@ -2,26 +2,27 @@
 //
 // Cross-validates the retired pre-1.0 QuantLib FD framework that the
 // dividend-option helpers depend on. Three of the ported classes still
-// exist in C++ v1.42.1 and are exercised here:
+// exist in C++ v1.44.1 and are exercised here:
 //
 //   * TridiagonalOperator (ql/methods/finitedifferences/tridiagonaloperator):
 //     applyTo(v), solveFor(rhs), SOR(rhs, tol), identity(n), and the
 //     operator algebra (+, -, scalar *) used by MixedScheme.step/setStep.
 //   * FiniteDifferenceModel + CrankNicolson<TridiagonalOperator>: a short
 //     rollback of a known BSM operator from a payoff vector. NOTE: the
-//     v1.42.1 MixedScheme/CrankNicolson/FiniteDifferenceModel are the
-//     *deprecated* old-FD-framework headers (still compilable in 1.42.1);
+//     v1.44.1 MixedScheme/CrankNicolson/FiniteDifferenceModel are the
+//     *deprecated* old-FD-framework headers (deprecated since 1.42, still there in 1.44.1);
 //     we instantiate them under QL_DEPRECATED_DISABLE_WARNING.
 //   * BSMOperator: the modern bsmoperator.hpp is an empty deprecated stub
-//     in 1.42.1, so the operator no longer ships as a class. We reproduce
+//     since 1.42, so the operator no longer ships as a class. We reproduce
 //     its documented coefficient formula (identical in old-QuantLib and the
 //     JQuantLib port) directly here and BUILD a TridiagonalOperator from
 //     those coefficients, then emit applyTo/solveFor of that real C++
 //     TridiagonalOperator. This validates both the BSM coefficient stencil
-//     AND the tridiagonal arithmetic against genuine C++ v1.42.1.
+//     AND the tridiagonal arithmetic against genuine C++ v1.44.1.
 //
-// C++ parity: v1.42.1 (099987f0).
+// C++ parity: v1.44.1.
 
+#include <ql/version.hpp>
 #include <ql/math/array.hpp>
 #include <ql/methods/finitedifferences/tridiagonaloperator.hpp>
 #include <ql/methods/finitedifferences/cranknicolson.hpp>
@@ -74,7 +75,7 @@ QL_DEPRECATED_DISABLE_WARNING
 int main() {
     std::cout << std::setprecision(17);
     std::cout << "{\n";
-    std::cout << "  \"quantlib_version\": \"1.42.1\",\n";
+    std::cout << "  \"quantlib_version\": \"" << QL_VERSION << "\",\n";
 
     // ------------------------------------------------------------------
     // TridiagonalOperator: a generic, hand-chosen tridiagonal matrix.
@@ -186,7 +187,12 @@ int main() {
         std::cout << "    \"n\": " << n << ",\n";
         std::cout << "    \"from\": 1.0, \"to\": 0.0, \"steps\": 10,\n";
         std::cout << "    \"payoff\": "; emitArray(payoff); std::cout << ",\n";
-        std::cout << "    \"result\": "; emitArray(a); std::cout << "\n";
+        std::cout << "    \"result\": "; emitArray(a); std::cout << ",\n";
+        try {
+            model.rollback(a, 0.0, 1.0 / 3.0, 10);
+        } catch (std::exception& e) {
+            std::cout << "    \"forward in time\": \"" << e.what() << "\"\n";
+        }
         std::cout << "  }\n";
     }
 
