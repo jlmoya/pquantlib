@@ -3,6 +3,7 @@
 // curves observe, not the helpers and the member curves themselves.
 
 #include <ql/version.hpp>
+#include <ql/indexes/ibor/eonia.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/inflation/euhicp.hpp>
 #include <ql/math/interpolations/convexmonotoneinterpolation.hpp>
@@ -16,6 +17,7 @@
 #include <ql/termstructures/localbootstrap.hpp>
 #include <ql/termstructures/multicurve.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
+#include <ql/termstructures/yield/oisratehelper.hpp>
 #include <ql/termstructures/yield/piecewiseyieldcurve.hpp>
 #include <ql/termstructures/yield/ratehelpers.hpp>
 #include <ql/termstructures/yield/zerospreadedtermstructure.hpp>
@@ -223,6 +225,50 @@ int main() {
         step("fixing, all forwarded", true, [&] { index->addFixing(Date(9, September, 2015), 0.01, true); });
         step("evaluation date, all forwarded", true, [&] { Settings::instance().evaluationDate() = today + 1; });
         out.addCase("multi curve", json::object(), steps);
+    }
+    {
+        const Handle<YieldTermStructure> curve(ext::make_shared<FlatForward>(today, 0.02, Actual365Fixed()));
+        const auto check = [&](const std::string& name, const auto& construct) {
+            Settings::instance().evaluationDate() = today;
+            const auto rate = quote(0.02);
+            const Handle<Quote> h(rate);
+            // Observer::registerWith retains the observable link until unregistration.
+            const ext::shared_ptr<Observable> link = h;
+            const auto before = link.use_count();
+            bool refused = false;
+            try {
+                construct(h);
+            } catch (const Error&) {
+                refused = true;
+            }
+            Settings::instance().evaluationDate() = today + 1;
+            move(rate);
+            out.addCase(name, json::object(), json{{"refused", refused}, {"retained", link.use_count() != before}});
+        };
+        check("FRA", [&](const Handle<Quote>& h) {
+            FraRateHelper helper(h, 3, ext::make_shared<Euribor6M>(), Pillar::CustomDate, today);
+        });
+        check("OIS", [&](const Handle<Quote>& h) {
+            OISRateHelper helper(2, 5 * Years, h, ext::make_shared<Eonia>(), {}, false, 0, Following, Annual,
+                                 TARGET(), 0 * Days, 0.0, Pillar::CustomDate, today);
+        });
+        check("spread CDS", [&](const Handle<Quote>& h) {
+            SpreadCdsHelper helper(h, 1 * Months, 0, TARGET(), Quarterly, Following, DateGeneration::CDS2015,
+                                   Actual360(), 0.4, curve);
+        });
+        check("upfront CDS", [&](const Handle<Quote>& h) {
+            UpfrontCdsHelper helper(h, 0.01, 1 * Months, 0, TARGET(), Quarterly, Following, DateGeneration::CDS2015,
+                                    Actual360(), 0.4, curve);
+        });
+        check("zero coupon", [&](const Handle<Quote>& h) {
+            ZeroCouponInflationSwapHelper helper(h, 3 * Months, today + 4 * Years, TARGET(), Following, Actual360(),
+                                                 ext::make_shared<EUHICP>(), CPI::Linear, Pillar::CustomDate, today);
+        });
+        check("year on year", [&](const Handle<Quote>& h) {
+            YearOnYearInflationSwapHelper helper(h, 3 * Months, today + 4 * Years, TARGET(), Following, Actual360(),
+                                                ext::make_shared<YYEUHICP>(), CPI::Linear, curve,
+                                                Pillar::CustomDate, today);
+        });
     }
     out.write();
     return 0;
