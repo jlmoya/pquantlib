@@ -38,7 +38,7 @@ FROM_JAVA = {"cluster/ws1.json", "cluster/ws2_java.json"}
 LINUX_MOVE = 1e-13
 # The distributions of the C++ standard library are implemented differently on the two systems, and the port follows macOS:
 # cases with these names (a regular expression) keep the numbers of macOS.
-NOT_FOR_LINUX = {"v143/experimental/pso.json": "", "java/experimental/math/annealing/functors.json": "Gaussian|LogNormal"}
+NOT_FOR_LINUX = {"v143/experimental/pso.json": "", "java/experimental/math/annealing/functors.json": "Gaussian|LogNormal|SphereUntilCold"}
 
 
 def targets(build: Path) -> set[str]:

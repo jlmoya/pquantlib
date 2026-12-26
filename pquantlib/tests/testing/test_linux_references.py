@@ -38,8 +38,8 @@ def test_only_references_that_move(script: ModuleType, tmp_path: Path) -> None:
 
 def test_random_numbers_of_the_standard_library_stay_those_of_macos(script: ModuleType, tmp_path: Path) -> None:
     name = "java/experimental/math/annealing/functors.json"
-    mac = {"SamplerGaussian, seed 0": 0.6, "SamplerLogNormal, seed 0": 0.5, "SamplerCauchy, seed 0": 0.25}
-    linux = {"SamplerGaussian, seed 0": 0.9, "SamplerLogNormal, seed 0": 0.7, "SamplerCauchy, seed 0": 0.2500001}
-    expected = {"SamplerGaussian, seed 0": 0.6, "SamplerLogNormal, seed 0": 0.5, "SamplerCauchy, seed 0": 0.2500001}
+    mac = {"SamplerGaussian, seed 0": 0.6, "SamplerLogNormal, seed 0": 0.5, "SphereUntilCold": 0.4, "SamplerCauchy, seed 0": 0.25}
+    linux = {"SamplerGaussian, seed 0": 0.9, "SamplerLogNormal, seed 0": 0.7, "SphereUntilCold": 0.1, "SamplerCauchy, seed 0": 0.2500001}
+    expected = {**mac, "SamplerCauchy, seed 0": 0.2500001}
     assert _kept(script, tmp_path, name, mac, linux) == expected
     assert _kept(script, tmp_path, name, mac, {**linux, "SamplerCauchy, seed 0": 0.25}) is None

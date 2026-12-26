@@ -1,0 +1,576 @@
+{
+ "cases": [
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "european swaption/empty handle"
+  },
+  {
+   "expected": 11310.066807505074,
+   "inputs": {},
+   "name": "european swaption/first model"
+  },
+  {
+   "expected": 15031.033361840608,
+   "inputs": {},
+   "name": "european swaption/second model"
+  },
+  {
+   "expected": 15648.11314941085,
+   "inputs": {},
+   "name": "european swaption/other parameters"
+  },
+  {
+   "expected": 7290.101912371927,
+   "inputs": {},
+   "name": "european swaption/black-karasinski"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "european swaption/cir without a curve"
+  },
+  {
+   "expected": 24921.123626739853,
+   "inputs": {},
+   "name": "european swaption/cir"
+  },
+  {
+   "expected": 11309.81776986194,
+   "inputs": {},
+   "name": "european swaption/grid"
+  },
+  {
+   "expected": 15647.994853680235,
+   "inputs": {},
+   "name": "european swaption/grid, other parameters"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "bermudan swaption/empty handle"
+  },
+  {
+   "expected": 16800.464853802776,
+   "inputs": {},
+   "name": "bermudan swaption/first model"
+  },
+  {
+   "expected": 22750.917773327565,
+   "inputs": {},
+   "name": "bermudan swaption/second model"
+  },
+  {
+   "expected": 23001.243084528898,
+   "inputs": {},
+   "name": "bermudan swaption/other parameters"
+  },
+  {
+   "expected": 10979.753479755056,
+   "inputs": {},
+   "name": "bermudan swaption/black-karasinski"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "bermudan swaption/cir without a curve"
+  },
+  {
+   "expected": 27876.99431973079,
+   "inputs": {},
+   "name": "bermudan swaption/cir"
+  },
+  {
+   "expected": 16800.416148151053,
+   "inputs": {},
+   "name": "bermudan swaption/grid"
+  },
+  {
+   "expected": 23001.366473354614,
+   "inputs": {},
+   "name": "bermudan swaption/grid, other parameters"
+  },
+  {
+   "expected": "timeSteps must be positive, 0 not allowed",
+   "inputs": {},
+   "name": "swaption/no steps"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "swaption/grid without a model"
+  },
+  {
+   "expected": 18481.57457326154,
+   "inputs": {},
+   "name": "cap/model"
+  },
+  {
+   "expected": 25668.47416946435,
+   "inputs": {},
+   "name": "cap/other parameters"
+  },
+  {
+   "expected": 36714.57061131248,
+   "inputs": {},
+   "name": "cap/other curve"
+  },
+  {
+   "expected": 25668.47416946435,
+   "inputs": {},
+   "name": "cap/first curve again"
+  },
+  {
+   "expected": 18472.901890343735,
+   "inputs": {},
+   "name": "cap/grid, model"
+  },
+  {
+   "expected": 25657.71069988308,
+   "inputs": {},
+   "name": "cap/grid, other parameters"
+  },
+  {
+   "expected": 36703.91513973376,
+   "inputs": {},
+   "name": "cap/grid, other curve"
+  },
+  {
+   "expected": 25657.71069988308,
+   "inputs": {},
+   "name": "cap/grid, first curve again"
+  },
+  {
+   "expected": 26857.510889483667,
+   "inputs": {},
+   "name": "cap/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "cap/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "cap/without a model"
+  },
+  {
+   "expected": 19227.112707763525,
+   "inputs": {},
+   "name": "floor/model"
+  },
+  {
+   "expected": 26521.3813919796,
+   "inputs": {},
+   "name": "floor/other parameters"
+  },
+  {
+   "expected": 16832.077282704395,
+   "inputs": {},
+   "name": "floor/other curve"
+  },
+  {
+   "expected": 26521.3813919796,
+   "inputs": {},
+   "name": "floor/first curve again"
+  },
+  {
+   "expected": 19218.45213388354,
+   "inputs": {},
+   "name": "floor/grid, model"
+  },
+  {
+   "expected": 26510.655863851865,
+   "inputs": {},
+   "name": "floor/grid, other parameters"
+  },
+  {
+   "expected": 16854.089018868952,
+   "inputs": {},
+   "name": "floor/grid, other curve"
+  },
+  {
+   "expected": 26510.655863851865,
+   "inputs": {},
+   "name": "floor/grid, first curve again"
+  },
+  {
+   "expected": 5411.531920842704,
+   "inputs": {},
+   "name": "floor/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "floor/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "floor/without a model"
+  },
+  {
+   "expected": -450.91541359404033,
+   "inputs": {},
+   "name": "collar/model"
+  },
+  {
+   "expected": -460.265013565355,
+   "inputs": {},
+   "name": "collar/other parameters"
+  },
+  {
+   "expected": 15801.846887186803,
+   "inputs": {},
+   "name": "collar/other curve"
+  },
+  {
+   "expected": -460.265013565355,
+   "inputs": {},
+   "name": "collar/first curve again"
+  },
+  {
+   "expected": -438.07217639882515,
+   "inputs": {},
+   "name": "collar/grid, model"
+  },
+  {
+   "expected": -460.2249680698607,
+   "inputs": {},
+   "name": "collar/grid, other parameters"
+  },
+  {
+   "expected": 15833.59828884858,
+   "inputs": {},
+   "name": "collar/grid, other curve"
+  },
+  {
+   "expected": -460.2249680698607,
+   "inputs": {},
+   "name": "collar/grid, first curve again"
+  },
+  {
+   "expected": 16097.213232157908,
+   "inputs": {},
+   "name": "collar/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "collar/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "collar/without a model"
+  },
+  {
+   "expected": "timeSteps must be positive, 0 not allowed",
+   "inputs": {},
+   "name": "cap/no steps"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "cap/grid without a model"
+  },
+  {
+   "expected": 96.7598933950779,
+   "inputs": {},
+   "name": "callable bond/model"
+  },
+  {
+   "expected": 99.74765461874823,
+   "inputs": {},
+   "name": "callable bond/settlement value"
+  },
+  {
+   "expected": 96.40262596445926,
+   "inputs": {},
+   "name": "callable bond/other parameters"
+  },
+  {
+   "expected": 94.82048138851133,
+   "inputs": {},
+   "name": "callable bond/other curve"
+  },
+  {
+   "expected": 96.40262596445926,
+   "inputs": {},
+   "name": "callable bond/first curve again"
+  },
+  {
+   "expected": 93.09291981392612,
+   "inputs": {},
+   "name": "callable bond/with a spread"
+  },
+  {
+   "expected": 96.40262596445926,
+   "inputs": {},
+   "name": "callable bond/after the spread"
+  },
+  {
+   "expected": 96.40262596445926,
+   "inputs": {},
+   "name": "callable bond/after the spread, calculated again"
+  },
+  {
+   "expected": 96.40262596445926,
+   "inputs": {},
+   "name": "callable bond/after the spread, same parameters again"
+  },
+  {
+   "expected": 96.76393141735477,
+   "inputs": {},
+   "name": "callable bond/grid, model"
+  },
+  {
+   "expected": 99.75181732746239,
+   "inputs": {},
+   "name": "callable bond/grid, settlement value"
+  },
+  {
+   "expected": 96.40138696546558,
+   "inputs": {},
+   "name": "callable bond/grid, other parameters"
+  },
+  {
+   "expected": 94.820104446582,
+   "inputs": {},
+   "name": "callable bond/grid, other curve"
+  },
+  {
+   "expected": 96.40138696546558,
+   "inputs": {},
+   "name": "callable bond/grid, first curve again"
+  },
+  {
+   "expected": 93.09011871733479,
+   "inputs": {},
+   "name": "callable bond/grid, with a spread"
+  },
+  {
+   "expected": 96.40138696546558,
+   "inputs": {},
+   "name": "callable bond/grid, after the spread"
+  },
+  {
+   "expected": 93.09011871733479,
+   "inputs": {},
+   "name": "callable bond/grid, after the spread, calculated again"
+  },
+  {
+   "expected": 96.40138696546558,
+   "inputs": {},
+   "name": "callable bond/grid, after the spread, same parameters again"
+  },
+  {
+   "expected": 95.98117319834132,
+   "inputs": {},
+   "name": "callable bond/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "callable bond/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "callable bond/without a model"
+  },
+  {
+   "expected": "Spread is not supported for trees other than OneFactorModel",
+   "inputs": {},
+   "name": "callable bond/g2 with a spread"
+  },
+  {
+   "expected": 82.88601781297822,
+   "inputs": {},
+   "name": "callable zero/model"
+  },
+  {
+   "expected": 85.44538018220818,
+   "inputs": {},
+   "name": "callable zero/settlement value"
+  },
+  {
+   "expected": 82.55573360231104,
+   "inputs": {},
+   "name": "callable zero/other parameters"
+  },
+  {
+   "expected": 80.39114508961393,
+   "inputs": {},
+   "name": "callable zero/other curve"
+  },
+  {
+   "expected": 82.55573360231104,
+   "inputs": {},
+   "name": "callable zero/first curve again"
+  },
+  {
+   "expected": 78.21944066745677,
+   "inputs": {},
+   "name": "callable zero/with a spread"
+  },
+  {
+   "expected": 82.55573360231104,
+   "inputs": {},
+   "name": "callable zero/after the spread"
+  },
+  {
+   "expected": 82.55573360231104,
+   "inputs": {},
+   "name": "callable zero/after the spread, calculated again"
+  },
+  {
+   "expected": 82.55573360231104,
+   "inputs": {},
+   "name": "callable zero/after the spread, same parameters again"
+  },
+  {
+   "expected": 82.88324633044435,
+   "inputs": {},
+   "name": "callable zero/grid, model"
+  },
+  {
+   "expected": 85.44252312157211,
+   "inputs": {},
+   "name": "callable zero/grid, settlement value"
+  },
+  {
+   "expected": 82.5532373178261,
+   "inputs": {},
+   "name": "callable zero/grid, other parameters"
+  },
+  {
+   "expected": 80.38985550473726,
+   "inputs": {},
+   "name": "callable zero/grid, other curve"
+  },
+  {
+   "expected": 82.5532373178261,
+   "inputs": {},
+   "name": "callable zero/grid, first curve again"
+  },
+  {
+   "expected": 78.22274627007948,
+   "inputs": {},
+   "name": "callable zero/grid, with a spread"
+  },
+  {
+   "expected": 82.5532373178261,
+   "inputs": {},
+   "name": "callable zero/grid, after the spread"
+  },
+  {
+   "expected": 78.22274627007948,
+   "inputs": {},
+   "name": "callable zero/grid, after the spread, calculated again"
+  },
+  {
+   "expected": 82.5532373178261,
+   "inputs": {},
+   "name": "callable zero/grid, after the spread, same parameters again"
+  },
+  {
+   "expected": 80.90167280995317,
+   "inputs": {},
+   "name": "callable zero/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "callable zero/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "callable zero/without a model"
+  },
+  {
+   "expected": "Spread is not supported for trees other than OneFactorModel",
+   "inputs": {},
+   "name": "callable zero/g2 with a spread"
+  },
+  {
+   "expected": "timeSteps must be positive, 0 not allowed",
+   "inputs": {},
+   "name": "callable bond/no steps"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "callable bond/grid without a model"
+  },
+  {
+   "expected": -2347.1585544575155,
+   "inputs": {},
+   "name": "swap/model"
+  },
+  {
+   "expected": -2347.158554457295,
+   "inputs": {},
+   "name": "swap/other parameters"
+  },
+  {
+   "expected": 20178.484296028186,
+   "inputs": {},
+   "name": "swap/other curve"
+  },
+  {
+   "expected": -2347.158554457295,
+   "inputs": {},
+   "name": "swap/first curve again"
+  },
+  {
+   "expected": -2347.1585544575496,
+   "inputs": {},
+   "name": "swap/grid, model"
+  },
+  {
+   "expected": -2347.158554456945,
+   "inputs": {},
+   "name": "swap/grid, other parameters"
+  },
+  {
+   "expected": 20178.484296029113,
+   "inputs": {},
+   "name": "swap/grid, other curve"
+  },
+  {
+   "expected": -2347.158554456945,
+   "inputs": {},
+   "name": "swap/grid, first curve again"
+  },
+  {
+   "expected": 24018.922260675547,
+   "inputs": {},
+   "name": "swap/cir"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "swap/cir without a curve"
+  },
+  {
+   "expected": "no model specified",
+   "inputs": {},
+   "name": "swap/without a model"
+  },
+  {
+   "expected": "timeSteps must be positive, 0 not allowed",
+   "inputs": {},
+   "name": "swap/no steps"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {},
+   "name": "swap/grid without a model"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/short_rate_tree_engines"
+}

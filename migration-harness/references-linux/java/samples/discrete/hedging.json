@@ -1,0 +1,54 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "value": 2.512067086039888,
+    "vega": 11.457839419963525
+   },
+   "inputs": null,
+   "name": "option"
+  },
+  {
+   "expected": {
+    "formula": 0.4431676191475781,
+    "kurtosis": 1.0051068122623876,
+    "mean": 0.0009759840570792657,
+    "skewness": -0.2745209641650347,
+    "standard deviation": 0.43671051949563894
+   },
+   "inputs": {
+    "samples": 1000,
+    "seed": 42,
+    "trades": 21
+   },
+   "name": "21 trades"
+  },
+  {
+   "expected": {
+    "formula": 0.22158380957378904,
+    "kurtosis": 1.2500011973707226,
+    "mean": 0.0063867245995330515,
+    "skewness": -0.10996602831481693,
+    "standard deviation": 0.21877992020265175
+   },
+   "inputs": {
+    "samples": 1000,
+    "seed": 42,
+    "trades": 84
+   },
+   "name": "84 trades"
+  },
+  {
+   "expected": {
+    "maturity": "maturity must be positive",
+    "rate": "risk free rate (r) must be positive or zero",
+    "strike": "strike must be positive",
+    "volatility": "volatility (sigma) must be positive or zero"
+   },
+   "inputs": null,
+   "name": "refused"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/samples/discrete/hedging"
+}
