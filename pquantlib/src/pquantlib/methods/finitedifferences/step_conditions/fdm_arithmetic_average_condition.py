@@ -150,22 +150,9 @@ class FdmArithmeticAverageCondition(StepCondition):
         w_equity = n_times / float(i_t)
 
         for i in range(n_x):
-            # Allocated per column: PQuantLib's Interpolation base does not
-            # necessarily copy an already-contiguous float64 input, so a
-            # reused buffer would alias the live interpolant's y data.
-            tmp: Array = np.empty(n_a, dtype=np.float64)
-            for j in range(n_a):
-                tmp[j] = a_copy[i * x_spacing + j * a_spacing]
-
-            interp = MonotonicCubicNaturalSpline(self._a, tmp)
-
-            x_i = float(self._x[i])
-            for j in range(n_a):
-                index = i * x_spacing + j * a_spacing
-                a[index] = interp(
-                    w_average * float(self._a[j]) + w_equity * x_i,
-                    allow_extrapolation=True,
-                )
+            line = i * x_spacing + np.arange(n_a) * a_spacing
+            interp = MonotonicCubicNaturalSpline(self._a, a_copy[line])
+            a[line] = interp.values_at(w_average * self._a + w_equity * float(self._x[i]))
 
 
 __all__ = ["FdmArithmeticAverageCondition"]
