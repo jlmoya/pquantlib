@@ -25,6 +25,7 @@ from pquantlib.pricingengines.asian.continuous_arithmetic_asian_levy_engine impo
 )
 from pquantlib.pricingengines.bachelier_calculator import BachelierCalculator
 from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
+from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.black_formula import black_formula_std_dev_second_derivative
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
@@ -144,6 +145,16 @@ def test_binary_barrier_below_barrier_strike(
     tight(option.npv(), expected)
 
 
+@pytest.mark.parametrize("side", [_CALL, OptionType.Put])
+@pytest.mark.parametrize("start", [180, 0, 365])
+def test_partial_fixed_lookback_zero_carry(side: OptionType, start: int) -> None:
+    option = ContinuousPartialFixedLookbackOption(
+        _TODAY + start, PlainVanillaPayoff(side, 100.0), EuropeanExercise(_END)
+    )
+    option.set_pricing_engine(AnalyticContinuousPartialFixedLookbackEngine(_black(rate=0.0)))
+    assert math.isnan(option.npv())
+
+
 def test_partial_fixed_lookback_zero_strike_call() -> None:
     option = ContinuousPartialFixedLookbackOption(
         _TODAY + 180, PlainVanillaPayoff(_CALL, 0.0), EuropeanExercise(_END)
@@ -207,6 +218,22 @@ def test_bachelier_zero_spot(subtests: pytest.Subtests) -> None:
         assert math.isnan(calculator.theta(0.0, 1.0))
     with subtests.test("elasticity"):
         assert math.isnan(calculator.elasticity(0.0))
+
+
+def test_black_theta_zero_spot() -> None:
+    calculator = BlackCalculator.from_type_strike(_CALL, 100.0, 100.0, 0.2)
+    for theta in (calculator.theta, calculator.theta_per_day):
+        exact(theta(0.0, 0.0), 0.0)
+        with pytest.raises(LibraryException, match=r"^positive spot value required: 0 not allowed$"):
+            theta(0.0, 1.0)
+
+
+def test_black_theta_maturity_precedes_spot_check() -> None:
+    calculator = BlackCalculator.from_type_strike(_CALL, 100.0, 100.0, 0.2)
+    with pytest.raises(LibraryException, match=r"^maturity \(-1\) must be non-negative$"):
+        calculator.theta(0.0, -1.0)
+    exact(calculator.theta(0.0, 1e-30), 0.0)
+    tight(calculator.theta(100.0, 1.0), -3.9695254747701196)
 
 
 def test_black_second_derivative_underflow() -> None:
