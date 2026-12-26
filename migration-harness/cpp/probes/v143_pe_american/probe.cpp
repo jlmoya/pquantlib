@@ -1406,7 +1406,7 @@ void emitBawCases() {
                  Option::Call, 100.0);
     emitAmerican("baw_put_ten_years", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, 0.05, 0.25, 3650,
                  Option::Put, 100.0);
-    // variance == 0 -> criticalPrice divides by zero; whatever comes out is pinned.
+    // variance == 0: the exercise value or the discounted intrinsic value, whichever is larger.
     emitAmerican("baw_call_zero_vol", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, 0.05, 0.0, 365,
                  Option::Call, 100.0);
     emitAmerican("baw_put_zero_vol", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, 0.05, 0.0, 365,
@@ -1417,7 +1417,7 @@ void emitBawCases() {
                  0.25, 365, Option::Call, 100.0, false, true);
     emitAmerican("baw_rejects_payoff_at_expiry", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, 0.05,
                  0.25, 365, Option::Call, 100.0, true, false);
-    emitAmerican("baw_rejects_negative_rate", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, -0.01, 0.25,
+    emitAmerican("baw_put_negative_rate_european_arm", AmEngine::BaroneAdesiWhaley, 100.0, 0.06, -0.01, 0.25,
                  365, Option::Put, 100.0);
 }
 

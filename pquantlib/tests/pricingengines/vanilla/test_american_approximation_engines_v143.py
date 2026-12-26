@@ -1,4 +1,4 @@
-"""Cross-validate the three American approximation engines against C++ v1.43.
+"""Cross-validate the three American approximation engines against C++.
 
 Reference: ``migration-harness/references/v143/pe/american`` (produced by
 ``migration-harness/cpp/probes/v143_pe_american/probe.cpp``), cases prefixed
@@ -16,6 +16,7 @@ engine / arm              filled
 ========================  ================================================
 BAW, European arm         everything (delta .. itm_cash_probability)
 BAW, approximation arm    value only
+BAW and Ju, no volatility value only
 Ju, European arm          everything
 Ju, approximation arm     value, delta, gamma
 Bjerksund, all three arms value, delta, gamma, theta, theta_per_day, vega,
@@ -28,8 +29,8 @@ Every absence is asserted, not merely unchecked: the probe writes
 
 Branch coverage
 ---------------
-* the ``dividend_discount >= 1.0 and type == Call`` early-out (BAW and Ju),
-  entered with ``q == 0`` exactly and with ``q < 0``;
+* the arm without early exercise (BAW and Ju), entered with ``q == 0``
+  exactly and with ``q < 0`` for a call, and with ``r < 0`` for a put;
 * both sides of the ``spot < Sk`` / ``spot > Sk`` intrinsic-value test for
   Call and Put in both engines;
 * :meth:`BaroneAdesiWhaleyApproximationEngine.critical_price` pinned
@@ -40,8 +41,7 @@ Branch coverage
 * Bjerksund's put-call transform, its ``bT == rT`` (i.e. ``r == 0``) branch
   in ``B0``, its run-away-boundary fallback (``q > 12.5``), its immediate
   exercise arm and its double-boundary refusal;
-* 1-day and 10-year maturities, and zero volatility (which divides by zero
-  inside ``critical_price``; C++ throws and so must the port).
+* 1-day and 10-year maturities, and zero volatility.
 
 Tolerance is TIGHT (1e-14 abs / 1e-12 rel).  Nothing here is quadrature: BAW
 and Ju are closed forms wrapped around a Newton iteration whose stopping
@@ -59,22 +59,6 @@ initialisers, so those three carry indeterminate values (observed:
 ``deltaForward == -1.03e+80``).  The probe marks them ``"indeterminate"``.
 Python leaves them unset instead, which is the only defensible behaviour —
 there is no correct value to reproduce.
-
-KNOWN FAILURE — ``ju_call_one_day`` delta and gamma
----------------------------------------------------
-This case fails, and is left failing on purpose: the stored reference is out
-of date. It comes from a C++ build with fused multiply-add. The present build,
-with ``-ffp-contract=off``, gives delta ``0.5046069827799783`` and gamma
-``0.3257749166066331``, which are 1.6e-12 and 2.7e-11 away from the reference.
-
-Ju's 1-day case is extraordinarily sensitive to the critical price ``Sk``:
-``d(delta)/delta`` is ``1.07e-12`` per unit in the last place, driven by
-``lambda = 108.7`` appearing as ``(S/Sk)^lambda``, by ``1/h = 7300``, and by
-``1 - chi = 0.074`` against ``chi = 0.926``. One digit of the cdf shows. With
-``M_SQRT_2`` as the literal of mathconstants.hpp in
-:class:`~pquantlib.math.distributions.cumulative_normal_distribution.CumulativeNormalDistribution`
-the port gives the delta of the present build in every digit; ``1/sqrt(2)``
-computed at run time is one unit away from that literal.
 """
 
 from __future__ import annotations
