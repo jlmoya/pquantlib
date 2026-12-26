@@ -1,5 +1,7 @@
 # PQuantLib Migration Documentation
 
+Start with the [1.44.1 upgrade guide](v1.44-release-notes.md) and [API change index](v1.44-api-changes.tsv).
+
 The [current sample catalog](../../pquantlib-samples/README.md) covers all 20 examples from QuantLib v1.44.1 and
 8 additional JQuantLib programs. The counts and classifications in the phase reports describe their respective releases.
 

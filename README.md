@@ -17,17 +17,18 @@ uv add pquantlib        # or: pip install pquantlib
 
 It needs Python 3.14 or later. The [package README](pquantlib/README.md) has a complete example and a list of what is covered.
 
+Upgrading from 1.42.1? See the [release notes and API changes](docs/migration/v1.44-release-notes.md).
+
 ## How it is checked
 
-C++ is the source of truth: signatures, results, error messages and even known defects of QuantLib v1.44.1 are the same here.
+QuantLib v1.44.1 is the reference for results and error messages. See [differences from C++](docs/differences.md) for Python conventions and exceptions.
 
 - **Numbers.** Small C++ programs (`migration-harness/cpp/probes`) are built against the pinned QuantLib and write their results to JSON files
   (`migration-harness/references`). The tests compare with these numbers. No expected value comes from the port itself.
 - **Limits.** A comparison is exact, or within 1e-12 relative or 1e-14 absolute. Where that is impossible, the limit is no wider than what C++'s own
   result moves by when its inputs change in the last bit, and the measured number stands beside it.
 - **C++'s own tests.** The test suite of QuantLib is ported case by case (`pquantlib/tests/cpp_suite`).
-- **Completeness.** `migration-harness/check_coverage.py` compares the classes of both libraries, and `check_test_cases.py` the test cases. Both have to
-  find nothing missing.
+- **Completeness.** The migration checks account for each C++ class and all 1,564 test cases. A missing counterpart requires a documented reason.
 - **Systems.** All of it runs on Linux and macOS for every change. The C libraries of the two systems round `exp`, `log` and `pow` differently, so C++ itself
   gives slightly different numbers on them; `migration-harness/references-linux` has those of Linux where they differ.
 

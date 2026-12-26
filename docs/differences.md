@@ -34,6 +34,9 @@ C++ reaches quotes and curves through `Handle` and `RelinkableHandle`. Here obje
 - `QuantLib::Error` is `LibraryException`, a `RuntimeError`.
 - Dates are whole days. C++ can be built with intraday dates (`QL_HIGH_RESOLUTION_DATE`); that is off by default, and absent here.
 
+- `parse_formatted` follows Boost Gregorian input rules. A Python-only directive selects `datetime.strptime` for the entire format.
+- Python rejects a Boolean passed as a coupon timing adjustment or a nominal curve passed as inflation interpolation with `TypeError`. C++ checks those enum types at compile time.
+
 ## Numbers
 
 - The functions of the C library (`exp`, `log`, `pow`, ...) are those of the system, as in C++. macOS and Linux round them differently, so results differ in the last
