@@ -213,32 +213,45 @@ class BrownianBridge:
             variates.size == self._size,
             "incompatible sequence size",
         )
-        output = np.zeros(self._size, dtype=np.float64)
+        values: list[float] = variates.tolist()
+        output = [0.0] * self._size
         # We use output to store the path...
-        output[self._size - 1] = self._std_dev[0] * float(variates[0])
+        output[self._size - 1] = self._std_dev[0] * values[0]
         for i in range(1, self._size):
-            ell = self._bridge_index[i]
             j = self._left_index[i]
             k = self._right_index[i]
             if j != 0:
-                output[ell] = (
+                output[self._bridge_index[i]] = (
                     self._left_weight[i] * output[j - 1]
                     + self._right_weight[i] * output[k]
-                    + self._std_dev[i] * float(variates[i])
+                    + self._std_dev[i] * values[i]
                 )
             else:
-                output[ell] = (
-                    self._right_weight[i] * output[k]
-                    + self._std_dev[i] * float(variates[i])
-                )
+                output[self._bridge_index[i]] = self._right_weight[i] * output[k] + self._std_dev[i] * values[i]
         # ...then back-difference + normalize by sqrt(dt).
         # NOTE: C++ iterates ``for (Size i = size_-1; i >= 1; --i)`` with
         # post-decrement on the inner ``output[i] -= output[i-1]``. Python
         # range goes (size-1, 0, -1) — same semantics.
         for i in range(self._size - 1, 0, -1):
-            output[i] -= output[i - 1]
-            output[i] = divide(float(output[i]), self._sqrtdt[i])
-        output[0] = divide(float(output[0]), self._sqrtdt[0])
+            output[i] = divide(output[i] - output[i - 1], self._sqrtdt[i])
+        output[0] = divide(output[0], self._sqrtdt[0])
+        return np.array(output, dtype=np.float64)
+
+    def transform_columns(self, variates: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        """``transform`` of many sequences at once: the first index is the variate, the others are free."""
+        qassert.require(len(variates) == self._size, "incompatible sequence size")
+        output = np.empty_like(variates)
+        output[self._size - 1] = self._std_dev[0] * variates[0]
+        for i in range(1, self._size):
+            j = self._left_index[i]
+            path = self._right_weight[i] * output[self._right_index[i]]
+            if j != 0:
+                path = self._left_weight[i] * output[j - 1] + path
+            output[self._bridge_index[i]] = path + self._std_dev[i] * variates[i]
+        with np.errstate(all="ignore"):
+            for i in range(self._size - 1, 0, -1):
+                output[i] = (output[i] - output[i - 1]) / self._sqrtdt[i]
+            output[0] /= self._sqrtdt[0]
         return output
 
 

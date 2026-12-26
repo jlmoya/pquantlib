@@ -137,6 +137,7 @@ class SobolRsg:
     __slots__ = (
         "_dim",
         "_direction_integers",
+        "_direction_words",
         "_first_draw",
         "_integer_sequence",
         "_sequence",
@@ -179,6 +180,7 @@ class SobolRsg:
         self._fill_random(di, degree, max_tabulated, seed)
         self._fill_recurrence(di, degree, ppmt)
         self._direction_integers: list[list[int]] = di
+        self._direction_words = np.array(di, dtype=np.uint32)
 
         # C++ parity: sobolrsg.cpp:78766-78771 — with the Gray code the first
         # draw is precomputed in the constructor.
@@ -390,6 +392,27 @@ class SobolRsg:
         for k in range(self._dim):
             seq[k] = v[k] * _SOBOL_NORM
         return seq.copy()
+
+    def next_sequences(self, count: int) -> Array:
+        """What ``count`` calls of ``next_sequence`` return, one draw in each row."""
+        if not self._use_gray_code:
+            return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
+        if self._first_draw:
+            first = self.next_sequence()[np.newaxis]
+            return first if count == 1 else np.concatenate([first, self.next_sequences(count - 1)])
+
+        last = self._sequence_counter + count
+        qassert.require(last <= _MASK32, "period exceeded")
+        n = np.arange(self._sequence_counter + 1, last + 1, dtype=np.int64)
+        # The number of ones at the end of n is the row of the words that change the draw.
+        words = self._direction_words[np.bitwise_count(n & ~(n + 1))]
+        words[0] ^= np.array(self._integer_sequence, dtype=np.uint32)
+        np.bitwise_xor.accumulate(words, axis=0, out=words)
+        self._sequence_counter = last
+        self._integer_sequence = words[-1].tolist()
+        draws = words.astype(np.float64) * _SOBOL_NORM
+        self._sequence = draws[-1].copy()
+        return draws
 
     def last_sequence(self) -> Array:
         """Most recent normalised draw.
