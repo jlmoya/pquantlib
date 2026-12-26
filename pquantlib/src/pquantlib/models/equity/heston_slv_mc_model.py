@@ -142,8 +142,8 @@ class HestonSLVMCModel(LazyObject):
         for n in range(1, len(grid)):
             t = grid[n - 1]
             dt = grid.dt(n - 1)
-            for i in range(n_paths):
-                states[i] = slv_process.evolve(t, states[i], dt, paths[i, n - 1])
+            with np.errstate(all="ignore"):
+                states = slv_process.evolve_paths(t, states.T, dt, paths[:, n - 1].T).T
 
             # by the spot, then by the variance, as std::pair compares
             states = states[np.lexsort((states[:, 1], states[:, 0]))]

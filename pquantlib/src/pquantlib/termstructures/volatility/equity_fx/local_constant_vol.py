@@ -14,8 +14,11 @@ either ``float`` or ``Quote``.
 
 from __future__ import annotations
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
@@ -72,6 +75,10 @@ class LocalConstantVol(LocalVolTermStructure):
     def _local_vol_impl(self, t: float, underlying_level: float) -> float:
         _ = t, underlying_level
         return self._volatility.value()
+
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        _ = t, illegal
+        return np.full(underlying_levels.shape, self._volatility.value())
 
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(LocalConstantVol, self, visitor):
