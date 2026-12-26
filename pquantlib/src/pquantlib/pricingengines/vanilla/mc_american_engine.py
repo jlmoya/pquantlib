@@ -26,6 +26,7 @@ from collections.abc import Callable
 from pquantlib import qassert
 from pquantlib.exercise import EarlyExercise, EuropeanExercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.early_exercise_path_pricer import (
     EarlyExercisePathPricer,
@@ -98,7 +99,7 @@ class AmericanPathPricer(EarlyExercisePathPricer[Path, float]):
         # payoffs leave scaling = 1.
         # mcamericanengine.cpp:50-52.
         if isinstance(payoff, StrikedTypePayoff):
-            self._scaling: float = 1.0 / payoff.strike()
+            self._scaling: float = ieee.divide(1.0, payoff.strike())
         else:
             self._scaling = 1.0
 

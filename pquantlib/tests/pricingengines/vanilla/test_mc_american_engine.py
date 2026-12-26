@@ -419,3 +419,11 @@ def test_mc_american_constructor_rejects_neither_step_mode() -> None:
             polynom_order=2,
             polynom_type=PolynomialType.Monomial,
         )
+
+
+@pytest.mark.parametrize("strike", [0.0, 100.0])
+def test_american_path_pricer_call_basis_size(strike: float) -> None:
+    # QuantLib v1.44.1, mcamericanengine.cpp:44-52.
+    payoff = PlainVanillaPayoff(OptionType.Call, strike)
+    pricer = AmericanPathPricer(payoff, 2, PolynomialType.Monomial)
+    assert len(pricer.basis_system()) == 4
