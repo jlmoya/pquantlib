@@ -8,6 +8,7 @@ import pytest
 from pquantlib.methods.montecarlo.multi_path import MultiPath
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.payoffs import OptionType
+from pquantlib.pricingengines.asian.mc_discr_arith_av_price_heston import ArithmeticAPOHestonPathPricer
 from pquantlib.pricingengines.asian.mc_discr_geom_av_price import GeometricAPOPathPricer
 from pquantlib.pricingengines.asian.mc_discr_geom_av_price_heston import GeometricAPOHestonPathPricer
 from pquantlib.testing.tolerance import exact
@@ -38,3 +39,16 @@ def test_geometric_heston_without_fixings() -> None:
     # mc_discr_geom_av_price_heston.cpp:44-59 raises the unit product to +infinity.
     pricer = GeometricAPOHestonPathPricer(OptionType.Put, 100.0, 0.95, [])
     exact(pricer(_path(0.0)), 94.05)
+
+
+@pytest.mark.parametrize("pricer_type", [ArithmeticAPOHestonPathPricer, GeometricAPOHestonPathPricer])
+def test_heston_pricer_owns_fixing_indices(
+    pricer_type: type[ArithmeticAPOHestonPathPricer] | type[GeometricAPOHestonPathPricer],
+) -> None:
+    # mc_discr_arith_av_price_heston.cpp:23-29 and mc_discr_geom_av_price_heston.cpp:25-31.
+    indices = [1]
+    path = _path(120.0)
+    pricer = pricer_type(OptionType.Call, 100.0, 1.0, indices)
+    exact(pricer(path), 20.0)
+    indices[0] = 0
+    exact(pricer(path), 20.0)
