@@ -459,40 +459,31 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         return coupon.gearing() * rate + coupon.spread()
 
     def _payment_delay_adjustment(self, start: float, end: float, payment: float) -> float:
-        """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:312-314)."""
+        """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:312-314, v1.44.1)."""
         mrs = self._mrs
         return ieee.exp(
-            0.5
-            * (self._vol * self._vol)
-            / ieee.power(mrs, 3.0)
+            ieee.divide(0.5 * (self._vol * self._vol), ieee.power(mrs, 3.0))
             * (ieee.exp(2 * mrs * start) - 1)
             * (ieee.exp(-mrs * end) - ieee.exp(-mrs * payment))
             * (ieee.exp(-mrs * end) - ieee.exp(-mrs * start))
         )
 
     def _conv_adj1(self, ts: float, te: float) -> float:
-        """# C++ parity: ``convAdj1`` (overnightindexedcouponpricer.cpp:324-327)."""
+        """# C++ parity: ``convAdj1`` (overnightindexedcouponpricer.cpp:324-327, v1.44.1)."""
         mrs = self._mrs
         return (
-            self._vol
-            * self._vol
-            / (4.0 * ieee.power(mrs, 3.0))
+            ieee.divide(self._vol * self._vol, 4.0 * ieee.power(mrs, 3.0))
             * (1.0 - ieee.exp(-2.0 * mrs * ts))
             * ieee.power(1.0 - ieee.exp(-mrs * (te - ts)), 2.0)
         )
 
     def _conv_adj2(self, ts: float, te: float) -> float:
-        """# C++ parity: ``convAdj2`` (overnightindexedcouponpricer.cpp:329-333)."""
+        """# C++ parity: ``convAdj2`` (overnightindexedcouponpricer.cpp:329-333, v1.44.1)."""
         mrs = self._mrs
-        return (
-            self._vol
-            * self._vol
-            / (2.0 * (mrs * mrs))
-            * (
-                (te - ts)
-                - ieee.power(1.0 - ieee.exp(-mrs * (te - ts)), 2.0) / mrs
-                - (1.0 - ieee.exp(-2.0 * mrs * (te - ts))) / (2.0 * mrs)
-            )
+        return ieee.divide(self._vol * self._vol, 2.0 * (mrs * mrs)) * (
+            (te - ts)
+            - ieee.divide(ieee.power(1.0 - ieee.exp(-mrs * (te - ts)), 2.0), mrs)
+            - ieee.divide(1.0 - ieee.exp(-2.0 * mrs * (te - ts)), 2.0 * mrs)
         )
 
     def swaplet_rate(self) -> float:

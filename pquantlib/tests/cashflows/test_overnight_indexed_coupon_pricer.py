@@ -11,6 +11,7 @@ curve. Cross-validated TIGHT against C++ v1.42.1 (099987f0).
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator
 
 import pytest
@@ -23,10 +24,13 @@ from pquantlib.cashflows.overnight_indexed_coupon_pricer import (
     CompoundingOvernightIndexedCouponPricer,
     OvernightIndexedCouponPricer,
 )
+from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
@@ -119,6 +123,57 @@ def test_compounding_effective_spread_and_fixing(sofr_with_history: Sofr) -> Non
 
 
 # --- Arithmetic average ----------------------------------------------------
+
+
+def _arithmetic_coupon(index: Sofr, by_approx: bool, mean_reversion: float) -> OvernightIndexedCoupon:
+    start = Date.from_ymd(6, Month.January, 2025)
+    end = Date.from_ymd(8, Month.January, 2025)
+    coupon = OvernightIndexedCoupon(end, 100.0, start, end, index, averaging_method=RateAveraging.Simple)
+    coupon.set_pricer(ArithmeticAveragedOvernightIndexedCouponPricer(mean_reversion, 0.01, by_approx))
+    return coupon
+
+
+@pytest.mark.parametrize("by_approx", [False, True], ids=["daily", "approx"])
+@pytest.mark.parametrize("mean_reversion", [0.0, 1e-120], ids=["zero", "cube-underflow"])
+def test_arithmetic_zero_adjustment_denominator(by_approx: bool, mean_reversion: float) -> None:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, 0.03, Actual365Fixed())
+    coupon = _arithmetic_coupon(Sofr(curve), by_approx, mean_reversion)
+    assert math.isnan(coupon.rate())
+
+
+@pytest.mark.parametrize(
+    ("by_approx", "expected"), [(False, 0.050006949266531271), (True, 0.049999828740918233)]
+)
+def test_arithmetic_forecast_adjustment(by_approx: bool, expected: float) -> None:
+    reference = Date.from_ymd(29, Month.January, 2025)
+    ObservableSettings().evaluation_date = reference + 1
+    dc = Actual365Fixed()
+    curve = FlatForward.from_rate(reference, 0.05, dc)
+    start, end = reference + 7, reference + 35
+    coupon = OvernightIndexedCoupon(
+        end, 100.0, start, end, Sofr(curve), day_counter=dc, averaging_method=RateAveraging.Simple
+    )
+    coupon.set_pricer(ArithmeticAveragedOvernightIndexedCouponPricer(0.03, 0.01, by_approx))
+    tolerance.tight(coupon.rate(), expected)
+
+
+@pytest.mark.parametrize("by_approx", [False, True], ids=["daily", "approx"])
+def test_arithmetic_zero_reversion_requires_market_data(by_approx: bool) -> None:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    coupon = _arithmetic_coupon(Sofr(), by_approx, 0.0)
+    with pytest.raises(
+        LibraryException, match=r"^null term structure set to this instance of SOFRON Actual/360$"
+    ):
+        coupon.rate()
+
+    ObservableSettings().evaluation_date = Date.from_ymd(7, Month.January, 2025)
+    curve = FlatForward.from_rate(today, 0.03, Actual365Fixed())
+    coupon = _arithmetic_coupon(Sofr(curve), by_approx, 0.0)
+    with pytest.raises(LibraryException, match=r"^Missing SOFRON Actual/360 fixing for January 6th, 2025$"):
+        coupon.rate()
 
 
 def test_arithmetic_rate(sofr_with_history: Sofr, ref: dict[str, float]) -> None:
