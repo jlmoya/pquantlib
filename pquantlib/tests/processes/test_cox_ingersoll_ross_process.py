@@ -96,3 +96,13 @@ def test_cir_zero_speed_variance() -> None:
 def test_cir_exponential_tail() -> None:
     process = CoxIngersollRossProcess(1.0, 1.0, 0.01, 0.01)
     assert process.evolve_1d(0.0, 0.01, 1.0, 9.0) == math.inf
+
+
+def test_cir_zero_speed_evolution() -> None:
+    process = CoxIngersollRossProcess(0.0, 0.1, 0.04, 0.04)
+    assert math.isnan(process.evolve_1d(0.0, 0.04, 1.0, 0.0))
+
+
+def test_cir_positive_speed_evolution() -> None:
+    process = CoxIngersollRossProcess(1.0, 0.1, 0.04, 0.04)
+    tight(process.evolve_1d(0.0, 0.04, 1.0, 0.0), 0.038904158239494932)
