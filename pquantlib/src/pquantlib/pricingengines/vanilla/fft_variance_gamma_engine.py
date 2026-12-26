@@ -19,7 +19,7 @@ from typing import final
 from pquantlib.experimental.variancegamma.variance_gamma_process import (
     VarianceGammaProcess,
 )
-from pquantlib.math import ieee
+from pquantlib.math import complex_functions, ieee
 from pquantlib.pricingengines.vanilla.fft_engine import FFTEngine
 from pquantlib.time.date import Date
 
@@ -87,16 +87,12 @@ class FFTVarianceGammaEngine(FFTEngine):
             )
             / self._nu
         )
-        phi = cmath.exp(i1 * u * (ieee.log(s) + omega * self._t)) * (
-            self._dividend_discount / self._risk_free_discount
-        ) ** (i1 * u)
-        phi = phi * (
-            (
-                1.0
-                - i1 * self._theta * self._nu * u
-                + self._sigma * self._sigma * self._nu * u * u / 2.0
-            )
-            ** (-self._t / self._nu)
+        phi = cmath.exp(i1 * u * (ieee.log(s) + omega * self._t)) * complex_functions.power(
+            self._dividend_discount / self._risk_free_discount, i1 * u
+        )
+        phi = phi * complex_functions.power(
+            1.0 - i1 * self._theta * self._nu * u + self._sigma * self._sigma * self._nu * u * u / 2.0,
+            -self._t / self._nu,
         )
         return phi
 

@@ -73,7 +73,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import ieee
+from pquantlib.math import complex_functions, ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.math.integrals.exponential_integrals import ci, si
@@ -126,7 +126,7 @@ def _clog1p(z: complex) -> complex:
     a, b = z.real, z.imag
     if abs(a) < 0.5 and abs(b) < 0.5:
         return complex(0.5 * ieee.log1p(a * a + 2 * a + b * b), cmath.phase(1.0 + z))
-    return cmath.log(1.0 + z)
+    return complex_functions.log(1.0 + z)
 
 
 class ComplexLogFormula(IntEnum):
@@ -291,11 +291,11 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
 
             return (
                 ieee.exp(-u * self._tan_phi * self._freq)
-                * (
+                * complex_functions.divide(
                     cmath.exp(complex(0.0, u * self._freq))
                     * complex(1, self._tan_phi)
-                    * (phi_bs - engine.ch_f(h_prime, self._term))
-                    / (h_u * h_prime)
+                    * (phi_bs - engine.ch_f(h_prime, self._term)),
+                    h_u * h_prime,
                 ).real
                 * self._s_alpha
             )
@@ -313,10 +313,12 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 * (z_prime * z_prime + complex(-z_prime.imag, z_prime.real))
             )
             return (
-                cmath.exp(complex(0.0, u * self._freq))
-                * (phi_bs - engine.ch_f(z_prime, self._term))
-                / (z * z_prime)
-            ).real * self._s_alpha
+                complex_functions.divide(
+                    cmath.exp(complex(0.0, u * self._freq)) * (phi_bs - engine.ch_f(z_prime, self._term)),
+                    z * z_prime,
+                ).real
+                * self._s_alpha
+            )
 
         raise LibraryException("unknown control variate")
 
@@ -401,18 +403,20 @@ class _BranchCorrectedFj:
         sigma2 = model.sigma() * model.sigma()
 
         t1 = complex(self._t0, -model.rho() * model.sigma() * phi)
-        d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if self._j == 1 else -1.0))
+        d = complex_functions.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if self._j == 1 else -1.0))
         if phi == 0.0 or t1 == d:  # 0/0 in C++
             return math.nan
         ex = cmath.exp(-d * term)
-        p = (t1 + d) / (t1 - d)
+        p = complex_functions.divide(t1 + d, t1 - d)
 
         e = log(abs(p)) + (d * term).real
         if e < 0.0 or ieee.exp(-e) > QL_EPSILON:
-            g = cmath.log((1.0 - p / ex) / (1.0 - p))
+            g = complex_functions.log(
+                complex_functions.divide(1.0 - complex_functions.divide(p, ex), 1.0 - p)
+            )
         else:
             # The exponential is too large for the formula above.
-            g = d * term + cmath.log(p / (p - 1.0))
+            g = d * term + complex_functions.log(complex_functions.divide(p, p - 1.0))
             if g.imag > math.pi or g.imag <= -math.pi:
                 im = ieee.fmod(g.imag, 2 * math.pi)
                 if im > math.pi:
@@ -431,7 +435,7 @@ class _BranchCorrectedFj:
 
         return (
             cmath.exp(
-                model.v0() * (t1 + d) * (ex - 1.0) / (sigma2 * (ex - p))
+                complex_functions.divide(model.v0() * (t1 + d) * (ex - 1.0), sigma2 * (ex - p))
                 + (model.kappa() * model.theta()) / sigma2 * ((t1 + d) * term - 2.0 * g)
                 + complex(0.0, phi * self._log_moneyness)
                 + self._add_on_term(phi, term, self._j)
@@ -793,17 +797,20 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         sigma2 = sigma * sigma
 
         g = kappa + rho * sigma * complex(z.imag, -z.real)
-        d = cmath.sqrt(g * g + (z * z + complex(-z.imag, z.real)) * sigma2)
+        d = complex_functions.sqrt(g * g + (z * z + complex(-z.imag, z.real)) * sigma2)
 
         # C++ parity: .cpp:638-642 — reduce cancellation, see Andersen & Lake.
         r = g - d
         if g.real * d.real + g.imag * d.imag > 0.0:
-            r = -sigma2 * z * complex(z.real, z.imag + 1) / (g + d)
+            r = complex_functions.divide(-sigma2 * z * complex(z.real, z.imag + 1), g + d)
 
-        y = _cexpm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t, 0.0)
+        if d.real != 0.0 or d.imag != 0.0:
+            y = complex_functions.divide(_cexpm1(-d * t), 2.0 * d)
+        else:
+            y = complex(-0.5 * t, 0.0)
 
         a = kappa * theta / sigma2 * (r * t - 2.0 * _clog1p(-r * y))
-        b = z * complex(z.real, z.imag + 1) * y / (1.0 - r * y)
+        b = complex_functions.divide(z * complex(z.real, z.imag + 1) * y, 1.0 - r * y)
         return a + v0 * b
 
     # --- Fj integrand -------------------------------------------------------
@@ -851,28 +858,28 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         rpsig = rsigma * phi
         t1 = complex(t0, -rpsig)
         sgn = 1.0 if j == 1 else -1.0
-        d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, sgn))
+        d = complex_functions.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, sgn))
         ex = cmath.exp(-d * term)
 
         add_on = self.add_on_term(phi, term, j)
 
         if phi != 0.0:
             if sigma > 1e-5:
-                p = (t1 - d) / (t1 + d)
-                g = cmath.log((1.0 - p * ex) / (1.0 - p))
+                p = complex_functions.divide(t1 - d, t1 + d)
+                g = complex_functions.log(complex_functions.divide(1.0 - p * ex, 1.0 - p))
                 arg = (
-                    v0 * (t1 - d) * (1.0 - ex) / (sigma2 * (1.0 - ex * p))
+                    complex_functions.divide(v0 * (t1 - d) * (1.0 - ex), sigma2 * (1.0 - ex * p))
                     + (kappa * theta) / sigma2 * ((t1 - d) * term - 2.0 * g)
                     + complex(0.0, phi * (dd - sx))
                     + add_on
                 )
                 return cmath.exp(arg).imag / phi
             # C++ parity: .cpp:207-219 — sigma ~ 0, L'Hospital expansion.
-            td = phi / (2.0 * t1) * complex(-phi, sgn)
-            p = td * sigma2 / (t1 + d)
+            td = complex_functions.divide(phi, 2.0 * t1) * complex(-phi, sgn)
+            p = complex_functions.divide(td * sigma2, t1 + d)
             g = p * (1.0 - ex)
             arg = (
-                v0 * td * (1.0 - ex) / (1.0 - p * ex)
+                complex_functions.divide(v0 * td * (1.0 - ex), 1.0 - p * ex)
                 + (kappa * theta) * (td * term - 2.0 * g / sigma2)
                 + complex(0.0, phi * (dd - sx))
                 + add_on

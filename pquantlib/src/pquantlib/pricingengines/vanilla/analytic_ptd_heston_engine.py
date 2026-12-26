@@ -61,7 +61,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import ieee
+from pquantlib.math import complex_functions, ieee
 from pquantlib.math.closeness import close_enough
 from pquantlib.models.equity.piecewise_time_dependent_heston_model import (
     PiecewiseTimeDependentHestonModel,
@@ -184,14 +184,14 @@ class _FjHelper:
             rpsig = rho * sigma * phi
 
             t1 = t0 + complex(0.0, -rpsig)
-            d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if j == 1 else -1.0))
-            g = (t1 - d) / (t1 + d)
-            gt = (t1 - d - big_d * sigma2) / (t1 + d - big_d * sigma2)
+            d = complex_functions.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if j == 1 else -1.0))
+            g = complex_functions.divide(t1 - d, t1 + d)
+            gt = complex_functions.divide(t1 - d - big_d * sigma2, t1 + d - big_d * sigma2)
             ex = cmath.exp(-d * tau)
 
-            big_d = (t1 + d) / sigma2 * (g - gt * ex) / (1.0 - gt * ex)
+            big_d = complex_functions.divide((t1 + d) / sigma2 * (g - gt * ex), 1.0 - gt * ex)
 
-            lng = cmath.log((1.0 - gt * ex) / (1.0 - gt))
+            lng = complex_functions.log(complex_functions.divide(1.0 - gt * ex, 1.0 - gt))
 
             big_c = (
                 (kappa * theta) / sigma2 * ((t1 - d) * tau - 2.0 * lng)
@@ -378,23 +378,22 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
             sigma2 = sigma * sigma
 
             k = kappa + rho * sigma * complex(z.imag, -z.real)
-            d = cmath.sqrt(k * k + (z * z + complex(-z.imag, z.real)) * sigma2)
-            g = (k - d) / (k + d)
-            gt = (k - d - big_d * sigma2) / (k + d - big_d * sigma2)
+            d = complex_functions.sqrt(k * k + (z * z + complex(-z.imag, z.real)) * sigma2)
+            g = complex_functions.divide(k - d, k + d)
+            gt = complex_functions.divide(k - d - big_d * sigma2, k + d - big_d * sigma2)
+            ex = cmath.exp(-d * tau)
 
             big_c += (
                 kappa
                 * theta
                 / sigma2
-                * ((k - d) * tau - 2.0 * cmath.log((1.0 - gt * cmath.exp(-d * tau)) / (1.0 - gt)))
+                * (
+                    (k - d) * tau
+                    - 2.0 * complex_functions.log(complex_functions.divide(1.0 - gt * ex, 1.0 - gt))
+                )
             )
 
-            big_d = (
-                (k + d)
-                / sigma2
-                * (g - gt * cmath.exp(-d * tau))
-                / (1.0 - gt * cmath.exp(-d * tau))
-            )
+            big_d = complex_functions.divide((k + d) / sigma2 * (g - gt * ex), 1.0 - gt * ex)
 
         return big_d * v0 + big_c
 

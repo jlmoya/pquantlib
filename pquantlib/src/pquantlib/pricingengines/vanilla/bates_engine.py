@@ -66,6 +66,7 @@ from __future__ import annotations
 import cmath
 
 from pquantlib.math import ieee
+from pquantlib.math.complex_functions import divide
 from pquantlib.models.equity.bates_det_jump_model import BatesDetJumpModel
 from pquantlib.models.equity.bates_double_exp_det_jump_model import (
     BatesDoubleExpDetJumpModel,
@@ -239,8 +240,8 @@ class BatesDoubleExpEngine(AnalyticHestonEngine):
         g = complex(i, phi)
         # C++ parity: .cpp:114-115.
         return t * lambda_ * (
-            p / (1.0 - g * nu_up)
-            + q / (1.0 + g * nu_down)
+            divide(p, 1.0 - g * nu_up)
+            + divide(q, 1.0 + g * nu_down)
             - 1.0
             - g * (p / (1.0 - nu_up) + q / (1.0 + nu_down) - 1.0)
         )

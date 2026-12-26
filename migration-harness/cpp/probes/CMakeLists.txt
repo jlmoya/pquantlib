@@ -1220,6 +1220,8 @@ add_executable(v143_models_hestonslvfdm_probe v143_models_hestonslvfdm/probe.cpp
 target_link_libraries(v143_models_hestonslvfdm_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_halton_probe v143_math_halton/probe.cpp)
 target_link_libraries(v143_math_halton_probe PRIVATE ${QUANTLIB_LIBRARY})
+add_executable(v143_math_complexfunctions_probe v143_math_complexfunctions/probe.cpp)
+target_link_libraries(v143_math_complexfunctions_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_inverse_probe v143_math_inverse/probe.cpp)
 target_link_libraries(v143_math_inverse_probe PRIVATE ${QUANTLIB_LIBRARY})
 add_executable(v143_math_qr_probe v143_math_qr/probe.cpp)
