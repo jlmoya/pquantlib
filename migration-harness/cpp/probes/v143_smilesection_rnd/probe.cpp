@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/v143_smilesection_rnd/probe.cpp
 //
-// Reference values for SmileSectionRNDCalculator, new in C++ QuantLib v1.43
+// Reference values for SmileSectionRNDCalculator, new in C++ QuantLib v1.43, with another algorithm since v1.44
 // (ql/methods/finitedifferences/utilities/smilesectionrndcalculator.{hpp,cpp}).
 //
 // It derives the risk-neutral terminal density implied by a SmileSection via
@@ -16,37 +16,21 @@
 // Constructor:
 //     SmileSectionRNDCalculator(ext::shared_ptr<SmileSection> smile,
 //                               Size nStrikes = 200,
-//                               Real nStd = 5.0);
+//                               Real nStd = 8.0);
 //
-// Behaviour a port has to reproduce, none of it obvious from the signatures
-// ------------------------------------------------------------------------
-//  1. pdf() and cdf() are DIRECT smile evaluations and never touch the strike
-//     grid, so nStrikes / nStd are irrelevant to them:
-//         pdf(x, t) = exp(x) * smile->density(exp(x), 1.0)          [gap 1e-4]
-//         cdf(x, t) = 1 - smile->digitalOptionPrice(exp(x), Call, 1.0)  [gap 1e-5]
-//     Both of those SmileSection helpers are finite differences of
-//     SmileSection::optionPrice with the DEFAULT gaps; a port that uses a
-//     different gap, or an analytic derivative, will not match in the wings.
-//     Case `*_grid_independent_pdf_cdf` pins this independence explicitly.
-//  2. Only invcdf() builds the grid, lazily, once, in initialize():
-//         forward  = smile->atmLevel()             (must not be Null<Real>())
-//         sigmaAtm = smile->volatility(forward)
-//         logStd   = sigmaAtm * sqrt(T)
-//         kMin     = max(forward * exp(-nStd * logStd), QL_EPSILON)
-//         kMax     = forward * exp( nStd * logStd)
-//         K_i      = kMin + (kMax - kMin) * i / (nStrikes - 1),  i in [0, nStrikes)
-//         cdf_i    = clamp(1 - digitalOptionPrice(K_i, Call, 1.0), 0, 1)
-//     then a RUNNING MAXIMUM is applied and points whose monotonised cdf gains
-//     <= 1e-12 over the previous kept point are DROPPED, so the abscissa handed
-//     to the spline is strictly increasing and generally shorter than nStrikes.
-//     Fewer than 4 surviving points is a hard error.
-//  3. The quantile function is a MonotonicCubicNaturalSpline over
-//     (cdf_i -> K_i), i.e. cdf is the abscissa and strike the ordinate.
-//     invcdf(p) requires 0 < p < 1, then CLAMPS p into
-//     [cdf_.front(), cdf_.back()] and returns log(spline(p)).
-//     Consequently invcdf(1e-12) returns exactly log(kMin_kept) and
-//     invcdf(1 - 1e-12) returns exactly log(kMax_kept) -- the sharpest
-//     available pin on the grid construction, captured by `*_grid_endpoints`.
+// Behaviour a port has to reproduce, none of it obvious from the signatures (v1.44.1)
+// -----------------------------------------------------------------------------------
+//  1. pdf() and cdf() are DIRECT smile evaluations and never touch the grid, so nStrikes / nStd are irrelevant to
+//     them. pdf uses the gap of SmileSection::density; cdf a gap of 2e-6 of the strike, with a digital put up to the
+//     forward and a digital call above it. Case `*_grid_independent_pdf_cdf` pins this independence explicitly.
+//  2. Only invcdf() builds the grid, lazily, once, in initialize(): the ends are where the normal quantile of
+//     P(S <= K) reaches +-nStd, or where the smile stops to price; 100 nodes uniform in log-moneyness locate the
+//     map, then nStrikes nodes are placed uniformly in the quantile. Nodes that gain <= 1e-12 are DROPPED, and fewer
+//     than 4 surviving points are a hard error.
+//  3. The quantile function is a MonotonicCubicNaturalSpline from normal quantiles to log-moneyness. invcdf(p)
+//     requires 0 < p < 1, then CLAMPS the normal quantile of p into the grid. Consequently an extreme p returns
+//     exactly the first or the last node -- the sharpest available pin on the grid construction, captured by
+//     `*_grid_endpoints`.
 //  4. checkTime() requires close_enough(t, smile->exerciseTime()); the 2-arg
 //     overloads are not a way to reprice at another maturity.
 //  5. Ordering inside invcdf() is checkTime -> initialize -> p-range check.
@@ -68,7 +52,7 @@
 // so no input value has to be reproduced through a transcendental function.
 //
 // The offsets go out to +-1.2 in log-moneyness, i.e. roughly +-6 ATM standard
-// deviations, well outside the nStd = 5 grid, because that is where a wrong
+// deviations, because that is where a wrong
 // finite-difference gap or a wrong extrapolation first becomes visible.
 //
 // Emits JSON on stdout; regenerate.py redirects it to
@@ -157,10 +141,6 @@ const DayCounter& dayCounter() {
 
 using Smile = ext::shared_ptr<SmileSection>;
 
-Smile flatSmile(Real atm) {
-    return ext::make_shared<FlatSmileSection>(kMaturity, 0.20, dayCounter(), kToday, atm);
-}
-
 Smile flatSmileWithoutAtm() {
     return ext::make_shared<FlatSmileSection>(kMaturity, 0.20, dayCounter(), kToday);
 }
@@ -173,14 +153,47 @@ struct SmileSpec {
     const char* tag;
     Smile smile;
     Real forward;
+    // the same smile with its forward or a parameter up to thirty units off in the last digit
+    std::vector<Smile> neighbours;
 };
+
+SmileSpec specification(const char* tag, Real forward, const std::vector<Real>& params) {
+    const auto make = [](Real f, const std::vector<Real>& p) -> Smile {
+        if (p.size() == 1)
+            return ext::make_shared<FlatSmileSection>(kMaturity, p[0], dayCounter(), kToday, f);
+        return sviSmile(f, p);
+    };
+    SmileSpec spec = {tag, make(forward, params), forward, {}};
+    for (Size i = 0; i <= params.size(); ++i)
+        for (const Real towards : {-QL_MAX_REAL, QL_MAX_REAL}) {
+            Real f = forward;
+            std::vector<Real> p = params;
+            Real& moved = i == 0 ? f : p[i - 1];
+            for (Size n = 0; moved != 0.0 && n < 30; ++n) {
+                moved = std::nextafter(moved, towards);
+                spec.neighbours.push_back(make(f, p));
+            }
+        }
+    return spec;
+}
+
+// How far a quantile moves among the neighbours of a smile: what two correct implementations can differ by.
+Real quantileChange(const SmileSpec& s, Size nStrikes, Real nStd, Real p) {
+    Real lowest = SmileSectionRNDCalculator(s.smile, nStrikes, nStd).invcdf(p), highest = lowest;
+    for (const Smile& moved : s.neighbours) {
+        const Real x = SmileSectionRNDCalculator(moved, nStrikes, nStd).invcdf(p);
+        lowest = std::min(lowest, x);
+        highest = std::max(highest, x);
+    }
+    return highest - lowest;
+}
 
 std::vector<SmileSpec> smiles() {
     return {
-        {"flat", flatSmile(100.0), 100.0},
-        {"svi1", sviSmile(100.0, {0.04, 0.10, 0.30, -0.40, 0.0}), 100.0},
-        {"svi2", sviSmile(96.0, {0.02, 0.08, 0.25, -0.30, 0.0}), 96.0},
-        {"svi_steep", sviSmile(100.0, {0.03, 0.25, 0.15, -0.75, -0.10}), 100.0},
+        specification("flat", 100.0, {0.20}),
+        specification("svi1", 100.0, {0.04, 0.10, 0.30, -0.40, 0.0}),
+        specification("svi2", 96.0, {0.02, 0.08, 0.25, -0.30, 0.0}),
+        specification("svi_steep", 100.0, {0.03, 0.25, 0.15, -0.75, -0.10}),
     };
 }
 
@@ -204,7 +217,7 @@ struct Prob {
 };
 
 // Includes 1e-12 and 1 - 1e-12, which land on the clamp to the grid endpoints,
-// and 1e-6 / 0.9999 which sit outside the region the nStd = 5 grid resolves
+// and 1e-6 / 0.9999 which sit outside the region a coarse grid resolves
 // well -- exactly where a wrong discretisation first shows up.
 const std::vector<Prob>& probabilities() {
     static const std::vector<Prob> v = {
@@ -241,7 +254,7 @@ void emitPdfCdf(const SmileSpec& s) {
 
     for (const Offset& o : offsets()) {
         const Real x = logFwd + o.value;
-        Obj in = baseInputs(s, 200, 5.0);
+        Obj in = baseInputs(s, 200, 8.0);
         in.n("log_forward", logFwd).n("offset", o.value).n("x", x)
             .n("strike", std::exp(x)).n("t", t);
 
@@ -266,14 +279,14 @@ void emitInvCdf(const SmileSpec& s, Size nStrikes, Real nStd, const std::string&
         in.n("p", p.value).n("t", t);
         const Real x = calc.invcdf(p.value, t);
         Obj ex;
-        ex.n("invcdf", x).n("strike", std::exp(x));
+        ex.n("invcdf", x).n("strike", std::exp(x)).n("change", quantileChange(s, nStrikes, nStd, p.value));
         addCase(name(prefix, std::string("invcdf_") + p.tag), in, ex);
     }
 }
 
 // ---------------------------------------------------------------------------
 // The grid initialize() builds, reconstructed from the public formula, plus the
-// two clamped endpoints of invcdf. If a port's kMin/kMax or its dedup rule
+// two clamped endpoints of invcdf. If a port's search for the ends or its dedup rule
 // differ, `invcdf_at_p_min` / `invcdf_at_p_max` diverge immediately.
 // ---------------------------------------------------------------------------
 void emitGridEndpoints(const SmileSpec& s, Size nStrikes, Real nStd,
@@ -301,7 +314,9 @@ void emitGridEndpoints(const SmileSpec& s, Size nStrikes, Real nStd,
         .n("invcdf_at_p_min", invAtPMin)
         .n("invcdf_at_p_max", invAtPMax)
         .n("strike_at_p_min", std::exp(invAtPMin))
-        .n("strike_at_p_max", std::exp(invAtPMax));
+        .n("strike_at_p_max", std::exp(invAtPMax))
+        .n("change_at_p_min", quantileChange(s, nStrikes, nStd, 1e-12))
+        .n("change_at_p_max", quantileChange(s, nStrikes, nStd, 1.0 - 1e-12));
 
     addCase(name(prefix, "grid_endpoints"), baseInputs(s, nStrikes, nStd), ex);
 }
@@ -315,7 +330,7 @@ void emitOverloadAgreement(const SmileSpec& s) {
     const Real x = std::log(s.forward) + 0.15;
     const Real p = 0.3;
 
-    Obj in = baseInputs(s, 200, 5.0);
+    Obj in = baseInputs(s, 200, 8.0);
     in.n("x", x).n("p", p).n("t", t);
 
     Obj ex;
@@ -324,7 +339,8 @@ void emitOverloadAgreement(const SmileSpec& s) {
         .n("cdf_1arg", calc.cdf(x))
         .n("cdf_2arg", calc.cdf(x, t))
         .n("invcdf_1arg", calc.invcdf(p))
-        .n("invcdf_2arg", calc.invcdf(p, t));
+        .n("invcdf_2arg", calc.invcdf(p, t))
+        .n("invcdf_change", quantileChange(s, 200, 8.0, p));
 
     addCase(name(s.tag, "overloads_agree"), in, ex);
 }
@@ -398,7 +414,7 @@ int main() {
 
     // -----------------------------------------------------------------------
     // Per-smile: pdf/cdf ladder, invcdf ladder, grid endpoints, overloads,
-    // grid independence -- all on the DEFAULT calculator (nStrikes 200, nStd 5).
+    // grid independence. The grid of the ladders is given, the overloads use the default one.
     // -----------------------------------------------------------------------
     for (const SmileSpec& s : all) {
         emitPdfCdf(s);
@@ -441,7 +457,7 @@ int main() {
     emitGridEndpoints(flat, 1000, 6.0, "flat_nstrikes1000_nstd6");
 
     // A very narrow grid (nStd = 0.5) makes the clamp dominate: every p outside
-    // [cdf(kMin), cdf(kMax)] collapses onto the same two strikes.
+    // the grid collapses onto the same two strikes.
     emitInvCdf(flat, 200, 0.5, "flat_nstd05", shortLadder);
     emitGridEndpoints(flat, 200, 0.5, "flat_nstd05");
 
@@ -464,7 +480,7 @@ int main() {
             .n("p", 0.65)
             .n("t", t)
             .i("n_strikes", 200)
-            .n("n_std", 5.0);
+            .n("n_std", 8.0);
 
         Obj ex;
         ex.n("wrapped_exercise_time", wrapped->exerciseTime())
@@ -474,7 +490,8 @@ int main() {
             .n("cdf_wrapped", wrappedCalc.cdf(x, t))
             .n("cdf_direct", directCalc.cdf(x, t))
             .n("invcdf_wrapped", wrappedCalc.invcdf(0.65, t))
-            .n("invcdf_direct", directCalc.invcdf(0.65, t));
+            .n("invcdf_direct", directCalc.invcdf(0.65, t))
+            .n("invcdf_change", quantileChange(flat, 200, 8.0, 0.65));
 
         addCase("flat_via_atmsmilesection_matches_direct", in, ex);
     }

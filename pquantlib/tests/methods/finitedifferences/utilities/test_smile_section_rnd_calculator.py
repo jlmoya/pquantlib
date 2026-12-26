@@ -1,4 +1,4 @@
-"""Cross-validate SmileSectionRNDCalculator against the C++ v1.43 probe.
+"""Cross-validate SmileSectionRNDCalculator against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/smilesection/rnd``.
 
@@ -10,7 +10,7 @@ where a wrong finite-difference gap or a mishandled wing shows up first.
 Two properties the class is easy to get wrong are asserted directly rather than
 inferred from agreement: ``pdf``/``cdf`` must be independent of ``n_strikes`` /
 ``n_std`` because they never build the grid, and ``invcdf`` beyond the surviving
-CDF range must clamp onto the retained grid endpoints rather than extrapolate.
+range of the grid must clamp onto its endpoints rather than extrapolate.
 
 Tolerances
 ----------
@@ -21,8 +21,9 @@ port is. Two cancellations stack:
 1. Each Black price is itself a difference of terms of order ``max(F, K)``, so
    its absolute error is about ``eps * max(F, K)`` — for a 2.8 option struck off
    a 100 forward that is ~35x worse than ``eps * |C|``.
-2. ``cdf`` divides a first difference by ``gap = 1e-5``; ``density`` divides a
-   *second* difference by ``gap**2 = 1e-8``, and ``pdf`` then scales by ``S``.
+2. ``cdf`` divides a first difference by a gap of 2e-6 of the strike; ``density``
+   divides a *second* difference by ``gap**2``, where the gap is 1e-4 or 1e-6 of
+   the strike, whichever is larger, and ``pdf`` then scales by ``S``.
 
 which gives the floors implemented in :func:`_cdf_bound` and :func:`_pdf_bound`.
 At ``S = 116``, ``F = 100`` the pdf floor is ~1.2e-3 on a pdf of ~1.39, and the
@@ -32,9 +33,11 @@ blanket tier: the bound is recomputed from each case's own forward and strike,
 and a real porting error (wrong gap, wrong sign, wrong smile) moves these by
 percent, so nothing is given up.
 
-``invcdf`` propagates the ``cdf`` floor through the quantile slope — see
-:func:`_invcdf_bound`. Everything that is not a finite difference (grid
-endpoints, ATM levels, exercise times) is asserted TIGHT.
+``invcdf`` propagates the ``cdf`` floor through the ends of the grid and the
+quantile spline. The reference has how far C++ itself moves there when the
+forward or a parameter of the smile changes in its last digits, and that is the
+tolerance. Everything that is not a finite difference (ATM levels, exercise
+times) is asserted TIGHT.
 """
 
 from __future__ import annotations
@@ -67,57 +70,17 @@ MATURITY = Date.from_ymd(1, Month.March, 2026)
 _REL_TOL = 1.0e-12
 _ABS_TOL = 1.0e-14
 
-# The two SmileSection finite-difference gaps, which C++ defaults differently.
-_CDF_GAP = 1.0e-5
-_PDF_GAP = 1.0e-4
 _EPS = sys.float_info.epsilon
 
 
 def _cdf_bound(forward: float, s: float) -> float:
     """Absolute floor on ``cdf`` at strike ``s`` for a smile with ``forward``."""
-    return 2.0 * _EPS * max(forward, s) / _CDF_GAP
+    return 2.0 * _EPS * max(forward, s) / (2.0e-6 * s)
 
 
 def _pdf_bound(forward: float, s: float) -> float:
     """Absolute floor on ``pdf`` at strike ``s`` for a smile with ``forward``."""
-    return 4.0 * _EPS * max(forward, s) * s / (_PDF_GAP * _PDF_GAP)
-
-
-def _invcdf_bound(
-    rnd: SmileSectionRNDCalculator, forward: float, p: float, log_strike: float
-) -> float:
-    """Absolute floor on ``invcdf``: the ``cdf`` floor times the quantile slope.
-
-    The quantile spline runs through CDF values that each carry
-    :func:`_cdf_bound`, so an error there becomes a log-strike error multiplied
-    by ``d(ln K)/dp``. That derivative is estimated two ways, and the bound has
-    to admit both because each is only valid in one regime:
-
-    * ``1 / pdf(ln K)`` — the analytic slope of the *true* quantile function.
-      Correct wherever the grid resolves the density, and the only estimate
-      available where the spline sits on its clamped plateau and has slope 0.
-    * a central difference of ``invcdf`` itself — the slope of the interpolant
-      actually being evaluated. On a coarse grid (``n_strikes`` 4 or 8, spanning
-      +-5 ATM standard deviations) the spline's local slope is materially
-      steeper than the pointwise density, because the perturbed knots are far
-      away and out in the tail; the analytic estimate understates the
-      sensitivity by ~2.4x there.
-
-    Both are lower bounds on the true sensitivity, so the larger is taken. The
-    bound therefore widens by itself in the tails and on coarse grids — where
-    the quantile is genuinely ill-conditioned — and stays tight in the middle.
-    """
-    density = abs(rnd.pdf(log_strike))
-    analytic = (
-        max(_ABS_TOL, _REL_TOL * abs(log_strike))
-        if density < 1.0e-12
-        else _cdf_bound(forward, math.exp(log_strike)) / density
-    )
-    h = 1.0e-7
-    lo = max(p - h, 5.0e-324)
-    hi = min(p + h, 1.0 - 1.0e-16)
-    spline_slope = abs(rnd.invcdf(hi) - rnd.invcdf(lo)) / (hi - lo)
-    return max(analytic, _cdf_bound(forward, math.exp(log_strike)) * spline_slope)
+    return 4.0 * _EPS * max(forward, s) * s / max(1.0e-4, 1.0e-6 * s) ** 2
 
 
 def _at_tier(actual: float, expected: float, *, what: str) -> None:
@@ -130,7 +93,7 @@ def _within(actual: float, expected: float, bound: float, *, what: str) -> None:
         expected,
         abs_tol=max(_ABS_TOL, bound),
         rel_tol=0.0,
-        reason=f"{what}: finite-difference cancellation floor",
+        reason=f"{what}: cancellation in a finite difference, or how far C++ moves in the last digits",
     )
 
 
@@ -241,15 +204,14 @@ def test_invcdf(cpp: dict[str, Any]) -> None:
         inputs, expected = case["inputs"], case["expected"]
         rnd = _calculator_for(inputs)
         q = rnd.invcdf(float(inputs["p"]), float(inputs["t"]))
-        fwd = float(inputs["forward"])
-        bound = _invcdf_bound(rnd, fwd, float(inputs["p"]), q)
+        bound = float(expected["change"])
 
         _within(q, float(expected["invcdf"]), bound, what=f"{name}: invcdf")
         # The strike is exp(invcdf), so its floor scales with the strike.
         _within(
             math.exp(q),
             float(expected["strike"]),
-            math.exp(q) * bound,
+            math.exp(q) * max(bound, 1.0e-14),
             what=f"{name}: strike",
         )
         checked += 1
@@ -262,9 +224,8 @@ def test_invcdf(cpp: dict[str, Any]) -> None:
 def test_grid_endpoints(cpp: dict[str, Any]) -> None:
     """The surviving grid endpoints, reached through the ``invcdf`` clamp.
 
-    The grid is private and is made monotone and then deduplicated, so
-    ``invcdf`` at 1e-12 and 1 - 1e-12 returning exactly the first and last
-    *retained* strike is the sharpest available pin on how it was built.
+    The grid is private, so ``invcdf`` at 1e-12 and 1 - 1e-12 returning exactly
+    its first and last node is the sharpest available pin on how it was built.
     """
     checked = 0
     for name, case in cpp.items():
@@ -286,25 +247,12 @@ def test_grid_endpoints(cpp: dict[str, Any]) -> None:
             what=f"{name}: sigma atm",
         )
 
-        tiny = 1.0e-12
-        _at_tier(
-            rnd.invcdf(tiny), float(expected["invcdf_at_p_min"]), what=f"{name}: p min"
-        )
-        _at_tier(
-            rnd.invcdf(1.0 - tiny),
-            float(expected["invcdf_at_p_max"]),
-            what=f"{name}: p max",
-        )
-        _at_tier(
-            math.exp(rnd.invcdf(tiny)),
-            float(expected["strike_at_p_min"]),
-            what=f"{name}: strike at p min",
-        )
-        _at_tier(
-            math.exp(rnd.invcdf(1.0 - tiny)),
-            float(expected["strike_at_p_max"]),
-            what=f"{name}: strike at p max",
-        )
+        for p, end in ((1.0e-12, "min"), (1.0 - 1.0e-12, "max")):
+            bound = max(float(expected[f"change_at_p_{end}"]), 1.0e-14)
+            x = rnd.invcdf(p)
+            strike = math.exp(x)
+            _within(x, float(expected[f"invcdf_at_p_{end}"]), bound, what=f"{name}: p {end}")
+            _within(strike, float(expected[f"strike_at_p_{end}"]), strike * bound, what=f"{name}: strike at p {end}")
         checked += 1
     assert checked >= 4, f"expected grid-endpoint cases in the reference, got {checked}"
 
@@ -372,7 +320,7 @@ def test_overloads_agree(cpp: dict[str, Any]) -> None:
         _within(rnd.pdf(x, t), float(expected["pdf_2arg"]), pdf_bound, what=f"{name}: pdf 2-arg")
         _within(rnd.cdf(x), float(expected["cdf_1arg"]), cdf_bound, what=f"{name}: cdf 1-arg")
         _within(rnd.cdf(x, t), float(expected["cdf_2arg"]), cdf_bound, what=f"{name}: cdf 2-arg")
-        inv_bound = _invcdf_bound(rnd, fwd, p, rnd.invcdf(p))
+        inv_bound = float(expected["invcdf_change"])
         _within(
             rnd.invcdf(p), float(expected["invcdf_1arg"]), inv_bound, what=f"{name}: inv 1-arg"
         )
@@ -427,7 +375,7 @@ def test_atm_smile_section_wrapping_matches_direct(cpp: dict[str, Any]) -> None:
     _within(direct.pdf(x), float(expected["pdf_direct"]), pdf_bound, what="pdf direct")
     _within(wrapped.cdf(x), float(expected["cdf_wrapped"]), cdf_bound, what="cdf wrapped")
     _within(direct.cdf(x), float(expected["cdf_direct"]), cdf_bound, what="cdf direct")
-    inv_bound = _invcdf_bound(direct, fwd, p, direct.invcdf(p))
+    inv_bound = float(expected["invcdf_change"])
     _within(wrapped.invcdf(p), float(expected["invcdf_wrapped"]), inv_bound, what="inv wrapped")
     _within(direct.invcdf(p), float(expected["invcdf_direct"]), inv_bound, what="inv direct")
 
