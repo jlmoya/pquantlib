@@ -27,6 +27,8 @@ Methods
   Mersenne twister
 - ``DifferentialEvolution`` (+ ``Candidate``, ``Configuration``) — 7
   strategies x 3 crossover types, likewise seeded
+- ``Cmaes`` (+ ``Configuration``): evolution strategy with adaptation of the
+  covariance matrix, likewise seeded (v1.44.1)
 - ``SphereCylinderOptimizer``
 - ``LevenbergMarquardt``, on top of MINPACK's ``lmdif`` (module ``lmdif``),
   with a forward difference or with the cost function's own Jacobian
