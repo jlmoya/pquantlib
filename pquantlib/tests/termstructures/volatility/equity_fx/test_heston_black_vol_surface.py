@@ -43,6 +43,7 @@ import re
 from functools import partial
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -292,3 +293,19 @@ def test_at_time_zero(name: str) -> None:
                     actual()
             else:
                 tolerance.tight(actual(), expected)
+
+
+@pytest.mark.parametrize(
+    ("formula", "rule"),
+    [
+        (ComplexLogFormula.AngledContour, Integration.gauss_laguerre(64)),
+        (ComplexLogFormula.AndersenPiterbarg, Integration.discrete_trapezoid(64)),
+        (ComplexLogFormula.Gatheral, Integration.gauss_laguerre(64)),
+    ],
+)
+def test_a_row_has_the_variances_of_its_strikes(formula: ComplexLogFormula, rule: Integration) -> None:
+    surface = HestonBlackVolSurface(_model("feller_violated"), formula, rule)
+    strikes = np.array([k for _, k in _STRIKES])
+    for t in (0.05, 1.0, 1.0, 3.0):
+        expected = [surface.black_variance_at_time(t, k, True) for k in strikes.tolist()]
+        assert surface.black_variances_at_time(t, strikes, True).tolist() == expected
