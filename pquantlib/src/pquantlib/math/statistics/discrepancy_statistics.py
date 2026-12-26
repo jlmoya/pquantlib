@@ -61,9 +61,9 @@ class DiscrepancyStatistics(SequenceStatistics):
         self._table = np.zeros((dimension, 64))
         self._tabulated: list[list[tuple[float, float]]] = [s.data() for s in self._stats]
         self._adiscr = 0.0
-        self._bdiscr = 1.0 / 2.0 ** (dimension - 1)
+        self._bdiscr = 1.0 / ieee.power(2.0, dimension - 1)
         self._cdiscr = 0.0
-        self._ddiscr = 1.0 / 3.0**dimension
+        self._ddiscr = 1.0 / ieee.power(3.0, dimension)
 
     def add(self, sample: Sequence[float], weight: float = 1.0) -> None:
         """Add a point and fold it into the running discrepancy sums.

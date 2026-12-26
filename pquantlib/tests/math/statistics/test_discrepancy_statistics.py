@@ -98,3 +98,9 @@ def test_is_a_sequence_statistics(cpp: dict[str, Any]) -> None:
         stats.add([float(c) for c in point])
     assert len(stats.mean()) == 2
     assert stats.covariance().shape == (2, 2)
+
+
+def test_dimension_with_overflowing_power_of_three() -> None:
+    stats = DiscrepancyStatistics(647)
+    assert stats.size() == 647
+    assert stats.samples() == 0
