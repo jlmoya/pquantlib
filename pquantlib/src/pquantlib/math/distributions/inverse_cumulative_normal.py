@@ -19,8 +19,11 @@ import sys
 from dataclasses import dataclass
 from typing import Final
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import M_SQRT2
 from pquantlib.math.distributions.boost_erf import erfc_inv
@@ -115,6 +118,21 @@ class InverseCumulativeNormal:
     def standard_value(x: float) -> float:
         """Quantile for ``average=0, sigma=1`` — matches C++ ``static standard_value(x)``."""
         return _standard_value(x)
+
+    @staticmethod
+    def standard_values(x: Array) -> Array:
+        """``standard_value`` of every element."""
+        z = x - 0.5
+        r = z * z
+        with np.errstate(all="ignore"):
+            values: Array = (
+                (((((_A1 * r + _A2) * r + _A3) * r + _A4) * r + _A5) * r + _A6)
+                * z
+                / (((((_B1 * r + _B2) * r + _B3) * r + _B4) * r + _B5) * r + 1.0)
+            )
+        tails = (x < _X_LOW) | (x > _X_HIGH)
+        values[tails] = [_tail_value(v) for v in x[tails].tolist()]
+        return values
 
 
 # Backward-compat alias used in C++ headers.
