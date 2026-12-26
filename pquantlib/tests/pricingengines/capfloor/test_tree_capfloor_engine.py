@@ -80,14 +80,10 @@ def test_tree_capfloor_engine_matches_cpp_probe(
 def test_tree_capfloor_engine_close_to_analytic_ref(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """The tree engine NPV is within tree-convergence tolerance of the
-    C++ analytic reference (Analytic = 53030; Tree @ N=100 = 53097 —
-    relative error ~1.3e-3).
-    """
     analytic_ref = float(cluster_refs["analytic_cap_ref"]["npv"])
     cap, curve = _build_cap()
     hw = HullWhite(curve, a=0.1, sigma=0.01)
     cap.set_pricing_engine(TreeCapFloorEngine(hw, 100, term_structure=curve))
     tree_npv = cap.npv()
-    # Tree @ 100 steps converges to analytic to ~3%.
-    assert abs(tree_npv - analytic_ref) / abs(analytic_ref) < 0.03
+    # C++'s tree is off by 1.258e-3.
+    assert abs(tree_npv - analytic_ref) / abs(analytic_ref) < 1.3e-3

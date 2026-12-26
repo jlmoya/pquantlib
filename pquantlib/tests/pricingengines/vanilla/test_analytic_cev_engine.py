@@ -232,9 +232,9 @@ def test_beta_approaching_one_is_the_lognormal_limit() -> None:
     d2 = d1 - std_dev
     black = f0 * _std_normal_cdf(d1) - strike * _std_normal_cdf(d2)
     assert below < black < above
-    # Each side is within ~1% of the lognormal limit at |beta - 1| = 0.01.
-    assert abs(below - black) / black < 0.01
-    assert abs(above - black) / black < 0.01
+    # C++'s values are 0.872 % below and 0.878 % above.
+    assert abs(below - black) / black < 0.0088
+    assert abs(above - black) / black < 0.0088
 
 
 def test_american_exercise_throws() -> None:

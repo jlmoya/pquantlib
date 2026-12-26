@@ -589,7 +589,7 @@ def test_shout_right_bites_only_with_early_exercise(cpp: dict[str, Any]) -> None
     shout inner-value calculator is only ever evaluated as the terminal
     condition and the price must land on the vanilla one to within the
     difference between ``FdmShoutLogInnerValueCalculator`` and
-    ``FdmLogInnerValue`` at t = T (both cell-averaged, ~0.1%).
+    ``FdmLogInnerValue`` at t = T (both cell-averaged, 4.9e-4 and 7.8e-4 in C++).
 
     Under an *American* exercise the same calculator floors every time step and
     the price jumps from 11.83 to 14.84. A port that wired the plain
@@ -601,7 +601,7 @@ def test_shout_right_bites_only_with_early_exercise(cpp: dict[str, Any]) -> None
         inputs = cpp[name]["inputs"]
         shout_npv = float(cpp[name]["expected"]["npv"])
         vanilla_npv = _vanilla_twin_npv(inputs)
-        assert abs(shout_npv - vanilla_npv) / vanilla_npv < 1e-3, name
+        assert abs(shout_npv - vanilla_npv) / vanilla_npv < 7.8e-4, name
 
     american = cpp["shout_american_put"]
     shout_npv = float(american["expected"]["npv"])

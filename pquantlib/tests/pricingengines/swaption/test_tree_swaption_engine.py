@@ -95,9 +95,6 @@ def test_tree_swaption_engine_matches_cpp_probe(
 def test_tree_swaption_converges_to_cpp_jamshidian(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """At 100 timesteps the tree engine converges to the (C++) Jamshidian
-    closed-form to ~5% relative — typical tree discretisation error.
-    """
     jamshidian_ref = float(cluster_refs["jamshidian_ref"]["npv"])
 
     swaption, curve = _build_swaption()
@@ -106,8 +103,8 @@ def test_tree_swaption_converges_to_cpp_jamshidian(
     swaption.set_pricing_engine(TreeSwaptionEngine(hw, 100, term_structure=curve))
     tree_npv = swaption.npv()
 
-    # Tree should approach the closed form to ~5% at N=100.
-    assert abs(tree_npv - jamshidian_ref) / abs(jamshidian_ref) < 0.05
+    # C++'s tree is off by 2.29e-2.
+    assert abs(tree_npv - jamshidian_ref) / abs(jamshidian_ref) < 0.023
 
 
 def test_tree_swaption_engine_rejects_par_yield_curve_settlement() -> None:
