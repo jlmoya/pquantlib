@@ -326,14 +326,15 @@ class CallableBond(Bond):
     ) -> float:
         """Effective duration — first differential of dirty price vs a shift.
 
-        # C++ parity: callablebond.cpp:338-368.
+        # C++ parity: callablebond.cpp:338-371 (v1.44.1).
         """
         p = self.clean_price_oas(oas, engine_ts, day_counter, compounding, frequency)
         ppp = self.clean_price_oas(oas + bump, engine_ts, day_counter, compounding, frequency)
         pmm = self.clean_price_oas(oas - bump, engine_ts, day_counter, compounding, frequency)
-        if p == 0.0:
+        dirty = p + self.accrued_amount()
+        if dirty == 0.0:
             return 0.0
-        return (pmm - ppp) / (2 * p * bump)
+        return (pmm - ppp) / (2 * dirty * bump)
 
     def effective_convexity(
         self,
@@ -346,14 +347,15 @@ class CallableBond(Bond):
     ) -> float:
         """Effective convexity — second differential of dirty price vs a shift.
 
-        # C++ parity: callablebond.cpp:370-401.
+        # C++ parity: callablebond.cpp:373-407 (v1.44.1).
         """
         p = self.clean_price_oas(oas, engine_ts, day_counter, compounding, frequency)
         ppp = self.clean_price_oas(oas + bump, engine_ts, day_counter, compounding, frequency)
         pmm = self.clean_price_oas(oas - bump, engine_ts, day_counter, compounding, frequency)
-        if p == 0.0:
+        dirty = p + self.accrued_amount()
+        if dirty == 0.0:
             return 0.0
-        return (ppp + pmm - 2 * p) / (bump**2 * p)
+        return (ppp + pmm - 2 * p) / (bump**2 * dirty)
 
     # ------------------------------------------------------------------
     # NPVSpreadHelper — re-runs the bond's current engine with a spread

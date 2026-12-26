@@ -1,7 +1,6 @@
 """One-factor Gaussian model swaption engine (numerical integration).
 
-# C++ parity: ql/pricingengines/swaption/gaussian1dswaptionengine.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/pricingengines/swaption/gaussian1dswaptionengine.{hpp,cpp} (v1.44.1).
 
 Backward induction on the model's standardized-state grid. Walking the
 exercise dates in reverse:
@@ -21,6 +20,11 @@ All fixed coupons whose period start is on or after the exercise date
 are part of the exercise-into right (the C++ selection is
 ``upper_bound(schedule.dates(), expiry0 - 1)``, i.e. inclusive of
 ``expiry0`` itself).
+
+An overnight coupon is worth its compounded rate, also with a lookback that has
+an observation shift, and with a payment lag. A lookback without the shift and a
+lockout are only approximated, as if the coupon had none, and averaged fixings
+are priced as if they were compounded.
 
 Cash-settled (ParYieldCurve) swaptions are rejected. Non-constant
 nominals are rejected.
@@ -48,6 +52,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_roll_back import (
     ExerciseProbabilities,
     Probabilities,
     RollBack,
+    floating_rate,
 )
 
 if TYPE_CHECKING:
@@ -59,7 +64,7 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     """Swaption engine under a one-factor Gaussian short-rate model.
 
     # C++ parity: ``class Gaussian1dSwaptionEngine`` in
-    # gaussian1dswaptionengine.hpp:44-96 (v1.43).
+    # gaussian1dswaptionengine.hpp:59-112.
     """
 
     Probabilities = Probabilities
@@ -74,7 +79,7 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         discount_curve: YieldTermStructureProtocol | None = None,
         probabilities: Probabilities = Probabilities.None_,
     ) -> None:
-        # # C++ parity: gaussian1dswaptionengine.hpp:54-86.
+        # # C++ parity: gaussian1dswaptionengine.hpp:69-99.
         super().__init__(SwaptionArguments(), SwaptionResults())
         self._model: Gaussian1dModel = model
         self._integration_points: int = int(integration_points)
@@ -89,7 +94,7 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     # --- engine -------------------------------------------------------
 
     def calculate(self) -> None:
-        """# C++ parity: ``Gaussian1dSwaptionEngine::calculate`` (gaussian1dswaptionengine.cpp:26-345)."""
+        """# C++ parity: ``Gaussian1dSwaptionEngine::calculate`` (gaussian1dswaptionengine.cpp:28-365)."""
         args = self._arguments
         model = self._model
         curve = self._discount_curve
@@ -149,7 +154,7 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     def _swap_npv(self, expiry: Date, y: float) -> float:
         """The floating flows less the fixed ones that are exercised into, at ``expiry`` in the state ``y``.
 
-        # C++ parity: gaussian1dswaptionengine.cpp:261-285.
+        # C++ parity: gaussian1dswaptionengine.cpp:270-299.
         """
         args = self._arguments
         model = self._model
@@ -158,6 +163,7 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         nominal = args.nominal
         assert swap is not None
         assert nominal is not None
+        leg = swap.floating_leg()
 
         floating = 0.0
         for i in range(bisect_right(swap.floating_schedule().dates, expiry - 1), len(args.floating_coupons)):
@@ -166,11 +172,13 @@ class Gaussian1dSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
                 * args.floating_accrual_times[i]
                 * (
                     args.floating_spreads[i]
-                    + model.forward_rate(
+                    + floating_rate(
+                        model,
+                        leg[i],
                         args.floating_fixing_dates[i],  # type: ignore[arg-type]
+                        swap.ibor_index(),  # type: ignore[arg-type]
                         expiry,
                         y,
-                        swap.ibor_index(),  # type: ignore[arg-type]
                     )
                 )
                 * model.zerobond_date(args.floating_pay_dates[i], expiry, y, curve)  # type: ignore[arg-type]

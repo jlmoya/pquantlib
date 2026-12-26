@@ -1,15 +1,20 @@
 """Concrete interest-rate class with compounding/equivalence algebra.
 
-# C++ parity: ql/interestrate.hpp + ql/interestrate.cpp (v1.42.1)
+# C++ parity: ql/interestrate.hpp + ql/interestrate.cpp (v1.44.1)
 
 The C++ class encapsulates:
 
 - a rate ``r``, a ``DayCounter`` ``dc``, a ``Compounding`` ``comp``,
   and (when meaningful) a ``Frequency`` ``freq``.
-- ``compound_factor(t)`` and ``discount_factor(t)`` (inverses).
+- ``compound_factor(t)`` and ``discount_factor(t)`` (inverses), and the first
+  two derivatives of the latter with respect to the rate.
 - ``InterestRate.implied_rate(...)`` factory that recovers a rate from
   a compound factor under a chosen compounding/frequency.
 - ``equivalent_rate(...)`` re-expression in another compounding.
+
+A rate with ``SimpleThenCompounded`` or ``CompoundedThenSimple`` has no factors
+and cannot be implied: which of the two applies depends on the period of a cash
+flow, so only the methods of ``CashFlows`` use such a yield.
 
 The Python port keeps the same public surface; differences from C++:
 
@@ -28,7 +33,7 @@ The Python port keeps the same public surface; differences from C++:
 from __future__ import annotations
 
 import math
-from typing import Final
+from typing import Final, NoReturn
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
@@ -39,6 +44,13 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.utilities.data_formatters import rate as rate_text
 
 _NULL_RATE: Final[float] = float("nan")
+_COMPOSITE: Final[tuple[Compounding, ...]] = (Compounding.SimpleThenCompounded, Compounding.CompoundedThenSimple)
+
+
+def _unsupported(compounding: Compounding) -> NoReturn:
+    if compounding in _COMPOSITE:
+        qassert.fail(f"{compounding.name} is not supported for direct calculations: use the CashFlow methods")
+    qassert.fail("unknown compounding convention")  # pragma: no cover
 
 
 class InterestRate:
@@ -128,19 +140,42 @@ class InterestRate:
             return power(1.0 + r / self._freq, self._freq * t)
         if comp == Compounding.Continuous:
             return exp(r * t)
-        if comp == Compounding.SimpleThenCompounded:
-            if t <= 1.0 / self._freq:
-                return 1.0 + r * t
-            return power(1.0 + r / self._freq, self._freq * t)
-        if comp == Compounding.CompoundedThenSimple:
-            if t > 1.0 / self._freq:
-                return 1.0 + r * t
-            return power(1.0 + r / self._freq, self._freq * t)
-        qassert.fail("unknown compounding convention")  # pragma: no cover
+        _unsupported(comp)
 
     def discount_factor(self, t: float) -> float:
         """Discount factor implied by this rate over time ``t``."""
         return divide(1.0, self.compound_factor(t))
+
+    def discount_factor_first_derivative(self, t: float) -> float:
+        """Derivative of ``discount_factor(t)`` with respect to the rate.
+
+        # C++ parity: InterestRate::discountFactorFirstDerivative (interestrate.cpp:63-81).
+        """
+        discount = self.discount_factor(t)
+        comp = self._compounding
+        if comp == Compounding.Simple:
+            return -t * discount * discount
+        if comp == Compounding.Compounded:
+            return divide(-t * discount, 1.0 + self._rate / self._freq)
+        if comp == Compounding.Continuous:
+            return -t * discount
+        _unsupported(comp)
+
+    def discount_factor_second_derivative(self, t: float) -> float:
+        """Second derivative of ``discount_factor(t)`` with respect to the rate.
+
+        # C++ parity: InterestRate::discountFactorSecondDerivative (interestrate.cpp:83-101).
+        """
+        discount = self.discount_factor(t)
+        comp = self._compounding
+        if comp == Compounding.Simple:
+            return 2.0 * t * t * discount * discount * discount
+        if comp == Compounding.Compounded:
+            compound = 1.0 + self._rate / self._freq
+            return divide(discount * t * (self._freq * t + 1.0), self._freq * compound * compound)
+        if comp == Compounding.Continuous:
+            return t * t * discount
+        _unsupported(comp)
 
     def discount_factor_dates(
         self,
@@ -195,18 +230,8 @@ class InterestRate:
                 r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
             elif compounding == Compounding.Continuous:
                 r = log(compound) / t
-            elif compounding == Compounding.SimpleThenCompounded:
-                if t <= divide(1.0, freq_f):
-                    r = (compound - 1.0) / t
-                else:
-                    r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
-            elif compounding == Compounding.CompoundedThenSimple:
-                if t > divide(1.0, freq_f):
-                    r = (compound - 1.0) / t
-                else:
-                    r = (power(compound, divide(1.0, freq_f * t)) - 1.0) * freq_f
             else:
-                qassert.fail(f"unknown compounding convention ({int(compounding)})")  # pragma: no cover
+                _unsupported(compounding)
         return cls(r, day_counter, compounding, frequency)
 
     @classmethod

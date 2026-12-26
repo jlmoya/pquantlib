@@ -93,12 +93,7 @@ class MakeSwaption:
         """Build against an explicit fixing date instead of an option tenor.
 
         # C++ parity: the second ``MakeSwaption(swapIndex, fixingDate, strike)``
-        # constructor (makeswaption.cpp:44-49). Note that C++ leaves
-        # ``nominal_`` **uninitialised-by-default** there — it is a
-        # default-initialised ``Real`` member with no in-class initialiser and
-        # the ctor's init list omits it. PQuantLib keeps the documented 1.0,
-        # which is what the tenor constructor uses; relying on the C++ value is
-        # undefined behaviour, not a convention worth porting.
+        # constructor (makeswaption.cpp:42-48, v1.44.1).
         """
         obj = cls(swap_index, _ZERO_PERIOD, strike)
         # The option tenor is unused on this path — the fixing date is given.

@@ -1,7 +1,7 @@
 """DiscretizedCallableFixedRateBond - callable bond on a tree lattice.
 
 # C++ parity: ql/experimental/callablebonds/discretizedcallablefixedratebond.{hpp,cpp}
-#             (v1.42.1).
+#             (v1.44.1).
 
 Reflects a ``CallableBond``'s arguments onto a short-rate lattice so the
 ``TreeCallableFixedRateBondEngine`` can roll back the embedded American/
@@ -23,7 +23,8 @@ Exercise-date snapping: if a callability time falls within one week
 *before* a coupon date, it is snapped onto the coupon time and the call
 price is rescaled by the ratio of spread-adjusted discount factors
 between the (true) call date and the coupon date - preserving present
-value across the snap.
+value across the snap. The price of a callability on the day of a coupon that
+another one flipped to ``pre`` includes that coupon.
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
     """Lattice-discretized callable fixed-rate bond.
 
     # C++ parity: ``class DiscretizedCallableFixedRateBond``
-    # (discretizedcallablefixedratebond.{hpp,cpp}, v1.42.1).
+    # (discretizedcallablefixedratebond.{hpp,cpp}, v1.44.1).
     """
 
     def __init__(
@@ -125,17 +126,24 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
             self._adjusted_callability_prices[i] *= args.face_amount / 100.0
             self._callability_times[i] = callability_time
 
+        # A callability on the day of a coupon that another one moved ahead now comes after it.
+        # C++ parity: discretizedcallablefixedratebond.cpp:101-108.
+        for i, callability_date in enumerate(args.callability_dates):
+            for j, coupon_date in enumerate(args.coupon_dates):
+                if self._coupon_adjustments[j] == CouponAdjustment.Pre and callability_date == coupon_date:
+                    self._adjusted_callability_prices[i] += args.coupon_amounts[j]
+
     # ------------------------------------------------------------------
     # DiscretizedAsset interface
     # ------------------------------------------------------------------
 
     def reset(self, size: int) -> None:
-        # C++ parity: discretizedcallablefixedratebond.cpp:103-106.
+        # C++ parity: discretizedcallablefixedratebond.cpp:112-115.
         self._values = np.full(size, self._arguments.redemption, dtype=np.float64)
         self.adjust_values()
 
     def mandatory_times(self) -> list[float]:
-        # C++ parity: discretizedcallablefixedratebond.cpp:109-134.
+        # C++ parity: discretizedcallablefixedratebond.cpp:118-143.
         times: list[float] = []
         if self._redemption_time >= 0.0:
             times.append(self._redemption_time)
@@ -148,13 +156,13 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
         return times
 
     def _pre_adjust_values_impl(self) -> None:
-        # C++ parity: discretizedcallablefixedratebond.cpp:137-146.
+        # C++ parity: discretizedcallablefixedratebond.cpp:146-155.
         for i, t in enumerate(self._coupon_times):
             if self._coupon_adjustments[i] == CouponAdjustment.Pre and t >= 0.0 and self.is_on_time(t):
                 self._add_coupon(i)
 
     def _post_adjust_values_impl(self) -> None:
-        # C++ parity: discretizedcallablefixedratebond.cpp:149-165.
+        # C++ parity: discretizedcallablefixedratebond.cpp:158-174.
         for i, t in enumerate(self._callability_times):
             if t >= 0.0 and self.is_on_time(t):
                 self._apply_callability(i)
@@ -167,7 +175,7 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
     # ------------------------------------------------------------------
 
     def _apply_callability(self, i: int) -> None:
-        # C++ parity: discretizedcallablefixedratebond.cpp:168-184.
+        # C++ parity: discretizedcallablefixedratebond.cpp:177-193.
         price = self._adjusted_callability_prices[i]
         c_type = self._arguments.put_call_schedule[i].type()
         if c_type == CallabilityType.Call:
@@ -178,7 +186,7 @@ class DiscretizedCallableFixedRateBond(DiscretizedAsset):
             qassert.fail("unknown callability type")
 
     def _add_coupon(self, i: int) -> None:
-        # C++ parity: discretizedcallablefixedratebond.cpp:187-189.
+        # C++ parity: discretizedcallablefixedratebond.cpp:196-198.
         self._values = self._values + self._arguments.coupon_amounts[i]
 
 

@@ -1,4 +1,4 @@
-"""Cross-validate ``MakeCapFloor`` against C++ QuantLib v1.43.
+"""Cross-validate ``MakeCapFloor`` against C++ QuantLib v1.44.1.
 
 Probe: ``v143/inst/makeoptions`` (``capfloor_*`` keys).
 
@@ -154,6 +154,30 @@ def test_floor_type(cpp: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # One test per chained setter, each set to a non-default value.
 # ---------------------------------------------------------------------------
+
+
+def test_with_strike(cpp: dict[str, Any]) -> None:
+    mk = MakeCapFloor(CapFloorType.Cap, _5Y, _index()).with_strike(0.035).with_pricing_engine(_black())
+    _check(mk.build(), cpp["capfloor_with_strike"])
+
+
+def test_with_forward_start(cpp: dict[str, Any]) -> None:
+    """It decides on the first caplet as well, like the argument of the constructor."""
+    mk = MakeCapFloor(CapFloorType.Cap, _5Y, _index()).with_strike(_STRIKE).with_pricing_engine(_black())
+    mk.with_forward_start(Period(1, TimeUnit.Years))
+    _check(mk.build(), cpp["capfloor_with_forward_start"])
+    assert cpp["capfloor_with_forward_start"] == cpp["capfloor_forward_start_1y"]
+    mk.with_forward_start(Period(0, TimeUnit.Days))
+    _check(mk.build(), cpp["capfloor_with_forward_start_taken_back"])
+    assert cpp["capfloor_with_forward_start_taken_back"] == cpp["capfloor_default"]
+
+
+def test_a_forward_start_after_the_effective_date(cpp: dict[str, Any]) -> None:
+    """The date stays, and the first caplet is no longer left out."""
+    mk = MakeCapFloor(CapFloorType.Cap, _5Y, _index()).with_strike(_STRIKE).with_pricing_engine(_black())
+    mk.with_effective_date(Date.from_ymd(20, Month.March, 2024), True).with_forward_start(Period(1, TimeUnit.Years))
+    _check(mk.build(), cpp["capfloor_effective_date_then_forward_start"])
+    assert cpp["capfloor_effective_date_then_forward_start"] == cpp["capfloor_effective_date_incl"]
 
 
 def test_with_nominal(cpp: dict[str, Any]) -> None:
@@ -364,6 +388,8 @@ def test_setters_are_chainable() -> None:
     """Every ``with_*`` returns the builder, as the C++ ``MakeCapFloor&`` does."""
     mk = MakeCapFloor(CapFloorType.Cap, _5Y, _index(), _STRIKE)
     assert mk.with_nominal(1.0) is mk
+    assert mk.with_strike(_STRIKE) is mk
+    assert mk.with_forward_start(Period(0, TimeUnit.Days)) is mk
     assert mk.with_effective_date(_TODAY, False) is mk
     assert mk.with_tenor(Period(6, TimeUnit.Months)) is mk
     assert mk.with_calendar(TARGET()) is mk

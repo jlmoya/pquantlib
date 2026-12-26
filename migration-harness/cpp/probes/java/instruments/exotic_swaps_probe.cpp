@@ -3,13 +3,17 @@
 // and what they refuse.
 
 #include <ql/version.hpp>
+#include <ql/cashflows/overnightindexedcoupon.hpp>
 #include <ql/exercise.hpp>
 #include <ql/experimental/coupons/swapspreadindex.hpp>
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
+#include <ql/indexes/ibor/sofr.hpp>
 #include <ql/indexes/swap/euriborswap.hpp>
 #include <ql/instruments/floatfloatswaption.hpp>
+#include <ql/instruments/multipleresetsswap.hpp>
 #include <ql/instruments/nonstandardswaption.hpp>
+#include <ql/instruments/overnightindexedswap.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <ql/instruments/vanillaswap.hpp>
 #include <ql/pricingengines/swap/discountingswapengine.hpp>
@@ -17,6 +21,8 @@
 #include <ql/termstructures/volatility/swaption/swaptionconstantvol.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/target.hpp>
+#include <ql/time/calendars/unitedkingdom.hpp>
+#include <ql/time/calendars/unitedstates.hpp>
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/thirty360.hpp>
@@ -107,6 +113,17 @@ namespace {
                 {"floating_coupons", numbers(a.floatingCoupons)},
                 {"fixed_is_redemption_flow", flags(a.fixedIsRedemptionFlow)},
                 {"floating_is_redemption_flow", flags(a.floatingIsRedemptionFlow)}};
+    }
+
+    json overnightCoupon(const ext::shared_ptr<CashFlow>& flow) {
+        const auto c = ext::dynamic_pointer_cast<OvernightIndexedCoupon>(flow);
+        return {{"fixing days", c->fixingDays()},
+                {"lockout days", c->lockoutDays()},
+                {"observation shift", c->applyObservationShift()},
+                {"averaging", int(c->averagingMethod())},
+                {"value dates", serials(c->valueDates())},
+                {"fixing dates", serials(c->fixingDates())},
+                {"rate", c->rate()}};
     }
 
     json floatFloatInspectors(const FloatFloatSwap& s) {
@@ -329,6 +346,72 @@ int main() {
                 {"gearing", s.gearing()},
                 {"payment convention", int(s.paymentConvention())}};
     });
+
+    // a payment lag, a payment calendar, and overnight coupons
+
+    const auto sofr = ext::make_shared<Sofr>(curve);
+    const auto priced = [&](NonstandardSwap s) -> json {
+        s.setPricingEngine(ext::make_shared<DiscountingSwapEngine>(curve));
+        return {{"arguments", arguments(s)},
+                {"payment convention", int(s.paymentConvention())},
+                {"payment lag", s.paymentLag()},
+                {"payment calendar", s.paymentCalendar().empty() ? "" : s.paymentCalendar().name()},
+                {"values", {s.NPV(), s.legNPV(0), s.legNPV(1), s.legBPS(0), s.legBPS(1)}}};
+    };
+    const std::vector<std::pair<std::string, ext::shared_ptr<IborIndex>>> floats = {{"ibor", euribor6},
+                                                                                    {"overnight", sofr}};
+    const std::vector<std::pair<std::string, Calendar>> calendars = {{"no calendar", Calendar()},
+                                                                     {"UK", UnitedKingdom()}};
+    for (const auto& i : floats)
+        for (const Integer lag : {0, 3})
+            for (const auto& c : calendars) {
+                const std::string name = i.first + "/lag " + std::to_string(lag) + "/" + c.first;
+                given("nonstandard/payments/" + name + "/one spread", [&] {
+                    return priced(NonstandardSwap(Swap::Payer, {100.0, 90.0}, {100.0, 100.0, 90.0, 85.0}, year,
+                                                  {0.02, 0.03}, thirty, half, i.second, 0.9, 0.003, Actual360(), true,
+                                                  true, Preceding, lag, c.second));
+                });
+                given("nonstandard/payments/" + name + "/spreads", [&] {
+                    return priced(NonstandardSwap(Swap::Receiver, {100.0, 90.0}, {100.0, 100.0, 90.0, 85.0}, year,
+                                                  {0.02, 0.03}, thirty, half, i.second, {1.0, 0.0, 0.9, 0.8},
+                                                  {0.0, 0.001, 0.002, 0.003}, Actual365Fixed(), false, false,
+                                                  std::nullopt, lag, c.second));
+                });
+            }
+    const auto converted = [&](const std::string& name, const FixedVsFloatingSwap& s, bool overnight) {
+        given("nonstandard/from " + name, [&] {
+            const NonstandardSwap n(s);
+            json result = priced(n);
+            if (overnight)
+                result["first coupon"] = overnightCoupon(n.floatingLeg().front());
+            return result;
+        });
+    };
+    const Calendar us = sofr->fixingCalendar();
+    converted("a plain OIS", OvernightIndexedSwap(Swap::Payer, 50.0, half, 0.03, Actual360(), sofr, 0.001), true);
+    converted("an averaged OIS",
+              OvernightIndexedSwap(Swap::Receiver, 50.0, half, 0.03, Actual360(), sofr, 0.001, 2, Following, us, false,
+                                   RateAveraging::Simple),
+              true);
+    // the rounding of the rate is not kept
+    converted("an OIS with a lookback",
+              OvernightIndexedSwap(Swap::Payer, 50.0, half, 0.03, Actual360(), sofr, 0.0, 2, ModifiedFollowing, us,
+                                   false, RateAveraging::Compound, 1, 2, true, 3),
+              true);
+    converted("a telescopic OIS",
+              OvernightIndexedSwap(Swap::Payer, 50.0, half, 0.03, Actual360(), sofr, 0.0, 0, Following, Calendar(),
+                                   true),
+              true);
+    given("nonstandard/from an OIS without fixings", [&] {
+        const OvernightIndexedSwap s(Swap::Payer, 50.0, half, 0.03, Actual360(), sofr, 0.0, 0, Following, Calendar(),
+                                     false, RateAveraging::Compound, 5);
+        return arguments(NonstandardSwap(s));
+    });
+    converted("a swap with multiple resets",
+              MultipleResetsSwap(Swap::Payer, 50.0, half, 0.03, thirty,
+                                 schedule(3 * Months, ModifiedFollowing), euribor3, 2, 0.001,
+                                 RateAveraging::Compound, std::nullopt, 3, UnitedKingdom()),
+              false);
 
     // ---- the swaptions
 

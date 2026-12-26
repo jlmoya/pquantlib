@@ -1,6 +1,6 @@
 """MakeCapFloor — chained builder for a standard market cap/floor.
 
-# C++ parity: ql/instruments/makecapfloor.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makecapfloor.{hpp,cpp} (v1.44.1).
 
 The C++ class holds a ``MakeVanillaSwap`` member and forwards almost every
 setter onto its *floating* leg; only the floating leg of that swap is ever
@@ -14,10 +14,10 @@ Two constructor-time details are easy to lose and are pinned by tests:
 
 * the fixed leg tenor is forced to 1Y and its day counter to Act/365F purely so
   that the currency-driven default lookup inside ``make_vanilla_swap`` can never
-  fail (makecapfloor.cpp:37-40) — the fixed leg is discarded;
-* a **zero** ``forward_start`` sets ``first_caplet_excluded`` to ``True``, so
-  the default 5Y semi-annual cap has nine caplets, not ten
-  (makecapfloor.cpp:33).
+  fail (makecapfloor.cpp:29-39) — the fixed leg is discarded;
+* a **zero** ``forward_start``, given or by default, sets
+  ``first_caplet_excluded`` to ``True``, so the default 5Y semi-annual cap has
+  nine caplets, not ten (makecapfloor.cpp:116-120).
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ _ZERO_PERIOD = Period(0, TimeUnit.Days)
 class MakeCapFloor:
     """Chained builder for :class:`~pquantlib.instruments.cap_floor.CapFloor`.
 
-    # C++ parity: ``MakeCapFloor`` (makecapfloor.hpp:38-74). Every C++
+    # C++ parity: ``MakeCapFloor`` (makecapfloor.hpp:37-84). Every C++
     # ``withXxx`` setter is present as ``with_xxx`` and returns ``self``;
     # C++'s ``operator ext::shared_ptr<CapFloor>()`` is :meth:`build`.
     """
@@ -66,7 +66,7 @@ class MakeCapFloor:
         strike: float | None = None,
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
-        # # C++ parity: MakeCapFloor::MakeCapFloor (makecapfloor.cpp:29-40).
+        # # C++ parity: MakeCapFloor::MakeCapFloor (makecapfloor.cpp:29-49).
         self._cap_floor_type: CapFloorType = cap_floor_type
         self._strike: float | None = strike
         self._first_caplet_excluded: bool = forward_start == _ZERO_PERIOD
@@ -95,12 +95,26 @@ class MakeCapFloor:
     # --- chained setters ---------------------------------------------------
 
     def with_nominal(self, n: float) -> MakeCapFloor:
-        """# C++ parity: ``withNominal`` (makecapfloor.cpp:94-97)."""
+        """# C++ parity: ``withNominal`` (makecapfloor.cpp:106-109)."""
         self._nominal = n
         return self
 
+    def with_strike(self, k: float | None) -> MakeCapFloor:
+        """``None`` stands for the at-the-money strike. # C++ parity: ``withStrike`` (makecapfloor.cpp:111-114)."""
+        self._strike = k
+        return self
+
+    def with_forward_start(self, f: Period) -> MakeCapFloor:
+        """Like in the constructor, a start of zero days leaves the first caplet out, and any other keeps it.
+
+        # C++ parity: ``withForwardStart`` (makecapfloor.cpp:116-120).
+        """
+        self._forward_start = f
+        self._first_caplet_excluded = f == _ZERO_PERIOD
+        return self
+
     def with_effective_date(self, effective_date: Date, first_caplet_excluded: bool) -> MakeCapFloor:
-        """# C++ parity: ``withEffectiveDate`` (makecapfloor.cpp:99-104).
+        """# C++ parity: ``withEffectiveDate`` (makecapfloor.cpp:122-127).
 
         Note that ``first_caplet_excluded`` is **not** optional in C++ either:
         setting an explicit effective date always restates it.
@@ -110,57 +124,57 @@ class MakeCapFloor:
         return self
 
     def with_tenor(self, t: Period) -> MakeCapFloor:
-        """# C++ parity: ``withTenor`` → ``withFloatingLegTenor`` (.cpp:106-109)."""
+        """# C++ parity: ``withTenor`` → ``withFloatingLegTenor`` (.cpp:129-132)."""
         self._floating_leg_tenor = t
         return self
 
     def with_calendar(self, cal: Calendar) -> MakeCapFloor:
-        """# C++ parity: ``withCalendar`` → ``withFloatingLegCalendar`` (.cpp:112-115)."""
+        """# C++ parity: ``withCalendar`` → ``withFloatingLegCalendar`` (.cpp:135-138)."""
         self._floating_leg_calendar = cal
         return self
 
     def with_convention(self, bdc: BusinessDayConvention) -> MakeCapFloor:
-        """# C++ parity: ``withConvention`` → ``withFloatingLegConvention`` (.cpp:118-121)."""
+        """# C++ parity: ``withConvention`` → ``withFloatingLegConvention`` (.cpp:141-144)."""
         self._floating_leg_convention = bdc
         return self
 
     def with_termination_date_convention(self, bdc: BusinessDayConvention) -> MakeCapFloor:
-        """# C++ parity: ``withTerminationDateConvention`` (.cpp:124-128)."""
+        """# C++ parity: ``withTerminationDateConvention`` (.cpp:147-151)."""
         self._floating_leg_termination_convention = bdc
         return self
 
     def with_rule(self, r: DateGeneration) -> MakeCapFloor:
-        """# C++ parity: ``withRule`` → ``withFloatingLegRule`` (.cpp:131-134)."""
+        """# C++ parity: ``withRule`` → ``withFloatingLegRule`` (.cpp:154-157)."""
         self._floating_leg_rule = r
         return self
 
     def with_end_of_month(self, flag: bool = True) -> MakeCapFloor:
-        """# C++ parity: ``withEndOfMonth`` → ``withFloatingLegEndOfMonth`` (.cpp:136-139)."""
+        """# C++ parity: ``withEndOfMonth`` → ``withFloatingLegEndOfMonth`` (.cpp:159-162)."""
         self._floating_leg_end_of_month = flag
         return self
 
     def with_first_date(self, d: Date) -> MakeCapFloor:
-        """# C++ parity: ``withFirstDate`` → ``withFloatingLegFirstDate`` (.cpp:142-145)."""
+        """# C++ parity: ``withFirstDate`` → ``withFloatingLegFirstDate`` (.cpp:165-168)."""
         self._floating_leg_first_date = d
         return self
 
     def with_next_to_last_date(self, d: Date) -> MakeCapFloor:
-        """# C++ parity: ``withNextToLastDate`` (.cpp:147-150)."""
+        """# C++ parity: ``withNextToLastDate`` (.cpp:170-173)."""
         self._floating_leg_next_to_last_date = d
         return self
 
     def with_day_count(self, dc: DayCounter) -> MakeCapFloor:
-        """# C++ parity: ``withDayCount`` → ``withFloatingLegDayCount`` (.cpp:152-155)."""
+        """# C++ parity: ``withDayCount`` → ``withFloatingLegDayCount`` (.cpp:175-178)."""
         self._floating_leg_day_count = dc
         return self
 
     def as_optionlet(self, b: bool = True) -> MakeCapFloor:
-        """Keep only the last coupon. # C++ parity: ``asOptionlet`` (.cpp:157-160)."""
+        """Keep only the last coupon. # C++ parity: ``asOptionlet`` (.cpp:180-183)."""
         self._as_optionlet = b
         return self
 
     def with_pricing_engine(self, engine: PricingEngine) -> MakeCapFloor:
-        """# C++ parity: ``withPricingEngine`` (.cpp:162-166)."""
+        """# C++ parity: ``withPricingEngine`` (.cpp:185-189)."""
         self._engine = engine
         return self
 
@@ -170,7 +184,7 @@ class MakeCapFloor:
         """Build the cap/floor.
 
         # C++ parity: ``MakeCapFloor::operator ext::shared_ptr<CapFloor>()``
-        # (makecapfloor.cpp:47-92).
+        # (makecapfloor.cpp:56-104).
         """
         swap = make_vanilla_swap(
             self._tenor,

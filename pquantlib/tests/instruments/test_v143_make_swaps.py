@@ -195,6 +195,9 @@ def _check_swap(swap: FixedVsFloatingSwap, ref: dict[str, Any]) -> None:
     assert swap.start_date().serial_number() == ref["start"]
     assert swap.maturity_date().serial_number() == ref["maturity"]
     assert int(swap.payment_convention()) == ref["payment_convention"]
+    assert swap.payment_lag() == ref["payment_lag"]
+    calendar = swap.payment_calendar()
+    assert ("" if calendar is None else calendar.name()) == ref["payment_calendar"]
     tight(swap.fixed_rate(), ref["fixed_rate"])
     tight(swap.spread(), ref["spread"])
     tight(swap.fair_rate(), ref["fair_rate"])
@@ -734,24 +737,15 @@ MRS_CASES: dict[str, Callable[[], MakeMultipleResetsSwap]] = {
     "mrs_resets_per_coupon_4": lambda: MakeMultipleResetsSwap(
         Period(1, _YEARS), euribor3m(), 4
     ),
+    # two years from the spot date is a Saturday
+    "mrs_end_on_a_holiday": lambda: MakeMultipleResetsSwap(Period(2, _YEARS), euribor3m(), 2),
+    "mrs_end_on_a_holiday_one_reset": lambda: MakeMultipleResetsSwap(Period(2, _YEARS), euribor3m(), 1),
 }
 
 
 @pytest.mark.parametrize("key", sorted(MRS_CASES))
 def test_make_multiple_resets_swap(key: str, cpp: dict[str, Any]) -> None:
     _check_swap(MRS_CASES[key]().build(), cpp[key])
-
-
-def test_make_multiple_resets_swap_raises_adjusted_end_stub(cpp: dict[str, Any]) -> None:
-    """The end date is adjusted before the reset schedule is generated.
-
-    A 2Y tenor from the 17-Jun-2026 spot ends on a Saturday, so the adjusted end
-    seeds the backward generation one roll away from the start and leaves an odd
-    number of reset periods.
-    """
-    assert cpp["mrs_raises_adjusted_end_stub"]["raises"] is True
-    with pytest.raises(LibraryException, match="not a multiple of"):
-        MakeMultipleResetsSwap(Period(2, _YEARS), euribor3m(), 2).build()
 
 
 def test_make_multiple_resets_swap_raises_effective_and_settlement(

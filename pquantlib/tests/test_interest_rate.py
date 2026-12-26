@@ -1,6 +1,6 @@
 """Unit tests for :class:`pquantlib.interest_rate.InterestRate`.
 
-# C++ parity: ql/interestrate.cpp (v1.42.1)
+# C++ parity: ql/interestrate.cpp (v1.44.1)
 
 Compounding/discount formulas are verified analytically (no probe JSON
 needed — closed-form double-precision math is bit-exact under TIGHT
@@ -18,8 +18,10 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math.rounding import ClosestRounding
 from pquantlib.testing import tolerance
 from pquantlib.time.compounding import Compounding
+from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 
 
@@ -117,3 +119,66 @@ def test_implied_rate_compound_lt_1_negative_rate() -> None:
         0.95, Actual365Fixed(), Compounding.Continuous, Frequency.NoFrequency, 1.0
     )
     tolerance.tight(ir.rate(), math.log(0.95))
+
+
+def test_conversions() -> None:
+    """``testConversions`` of test-suite/interestrates.cpp."""
+    simple, compounded, continuous = Compounding.Simple, Compounding.Compounded, Compounding.Continuous
+    annual, semiannual, quarterly = Frequency.Annual, Frequency.Semiannual, Frequency.Quarterly
+    cases = [
+        # "Option Pricing Formulas", Haug, pag.181-182
+        (0.0800, compounded, quarterly, 1.00, continuous, annual, 0.0792),
+        (0.1200, continuous, annual, 1.00, compounded, annual, 0.1275),
+        (0.0800, compounded, quarterly, 1.00, compounded, annual, 0.0824),
+        (0.0700, compounded, quarterly, 1.00, compounded, semiannual, 0.0706),
+        # undocumented, but reasonable
+        (0.0100, compounded, annual, 1.00, simple, annual, 0.0100),
+        (0.0200, simple, annual, 1.00, compounded, annual, 0.0200),
+        (0.0300, compounded, semiannual, 0.50, simple, annual, 0.0300),
+        (0.0400, simple, annual, 0.50, compounded, semiannual, 0.0400),
+        (0.0500, compounded, Frequency.EveryFourthMonth, 1.0 / 3, simple, annual, 0.0500),
+        (0.0600, simple, annual, 1.0 / 3, compounded, Frequency.EveryFourthMonth, 0.0600),
+        (0.0500, compounded, quarterly, 0.25, simple, annual, 0.0500),
+        (0.0600, simple, annual, 0.25, compounded, quarterly, 0.0600),
+        (0.0700, compounded, Frequency.Bimonthly, 1.0 / 6, simple, annual, 0.0700),
+        (0.0800, simple, annual, 1.0 / 6, compounded, Frequency.Bimonthly, 0.0800),
+        (0.0900, compounded, Frequency.Monthly, 1.0 / 12, simple, annual, 0.0900),
+        (0.1000, simple, annual, 1.0 / 12, compounded, Frequency.Monthly, 0.1000),
+    ]
+    dc = Actual360()
+    rounding = ClosestRounding(4)
+    d1 = Date.todays_date()
+    d2 = d1
+    for r, comp, freq, t, comp2, freq2, expected in cases:
+        ir = InterestRate(r, dc, comp, freq)
+        d2 = d1 + math.floor(t * 360 + 0.5)
+
+        # the compound factor is the inverse of the discount factor
+        assert abs(ir.discount_factor_dates(d1, d2) - 1.0 / ir.compound_factor_dates(d1, d2)) <= 1e-15
+
+        # the equivalent rate with the same conventions is the same rate
+        same = ir.equivalent_rate_dates(dc, ir.compounding(), ir.frequency(), d1, d2)
+        assert abs(ir.rate() - same.rate()) <= 1e-15, f"{ir} {same}"
+        assert same.day_counter() == dc
+        assert same.compounding() == ir.compounding()
+        assert same.frequency() == ir.frequency()
+
+        # with others it is the expected one
+        other = ir.equivalent_rate_dates(dc, comp2, freq2, d1, d2)
+        assert abs(rounding(other.rate()) - expected) <= 1.0e-17, f"{ir} {other}"
+        expected_ir = InterestRate(expected, dc, comp2, freq2)
+        assert other.day_counter() == dc
+        assert other.compounding() == comp2
+        assert other.frequency() == expected_ir.frequency()
+
+    for comp in (Compounding.SimpleThenCompounded, Compounding.CompoundedThenSimple):
+        ir = InterestRate(0.03, dc, comp, semiannual)
+        for refused in (
+            ir.discount_factor,
+            ir.discount_factor_first_derivative,
+            ir.discount_factor_second_derivative,
+        ):
+            with pytest.raises(LibraryException, match="not supported"):
+                refused(1.0)
+        with pytest.raises(LibraryException, match="not supported"):
+            ir.equivalent_rate_dates(dc, simple, annual, d1, d2)

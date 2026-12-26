@@ -205,7 +205,19 @@ int main() {
             {"withAveragingMethod", [](MakeOIS& m) { m.withAveragingMethod(RateAveraging::Simple); }},
             {"withLookbackDays", [](MakeOIS& m) { m.withLookbackDays(2); }},
             {"withLockoutDays", [](MakeOIS& m) { m.withLookbackDays(2).withLockoutDays(2); }},
-            {"withObservationShift", [](MakeOIS& m) { m.withLookbackDays(2).withObservationShift(); }}};
+            {"withObservationShift", [](MakeOIS& m) { m.withLookbackDays(2).withObservationShift(); }},
+            {"withFixedRate", [](MakeOIS& m) { m.withFixedRate(0.025); }},
+            {"withForwardStart", [](MakeOIS& m) { m.withForwardStart(121 * Days); }},
+            {"withForwardStart, backward", [](MakeOIS& m) { m.withFixedRate(0.03).withForwardStart(-33 * Days); }},
+            {"withSettlementCalendar",
+             [](MakeOIS& m) { m.withSettlementDays(3).withSettlementCalendar(UnitedKingdom()); }},
+            {"withRoundingPrecision", [](MakeOIS& m) { m.withRoundingPrecision(4); }},
+            {"withRoundingPrecision 0", [](MakeOIS& m) { m.withRoundingPrecision(0); }},
+            {"withRoundingPrecision 16", [](MakeOIS& m) { m.withRoundingPrecision(16); }},
+            {"withRoundingPrecision 17", [](MakeOIS& m) { m.withRoundingPrecision(17); }},
+            {"withRoundingPrecision negative", [](MakeOIS& m) { m.withRoundingPrecision(-1); }},
+            {"withRoundingPrecision taken back",
+             [](MakeOIS& m) { m.withRoundingPrecision(4).withRoundingPrecision(std::nullopt); }}};
         for (const auto& [method, apply] : methods)
             run("Sofr", s.today, 18 * Months, method, apply);
         run("Sofr", s.today, 18 * Months, "fixed rate", nothing, 0.03);
@@ -214,6 +226,20 @@ int main() {
         // starts before the evaluation date, without the fixings to price it
         run("Sofr", s.today, 18 * Months, "backward start", nothing, 0.03, -33 * Days);
     }
+
+    // From the Saturday before the Monday that is a holiday in London and not in New York, and from that Monday: the
+    // calendar of the settlement days gives the spot date, that of the overnight leg adjusts a forward start.
+    for (const Date& today : {Date(3, May, 2025), Date(5, May, 2025)})
+        for (Natural days : {0, 1, 2})
+            for (const Period& forwardStart : {0 * Days, 9 * Days, -2 * Days}) {
+                const std::string name = "withSettlementDays " + std::to_string(days) + ", forward start " +
+                                         std::to_string(forwardStart.length());
+                run("Sofr", today, 12 * Months, name, [=](MakeOIS& m) { m.withSettlementDays(days); }, 0.03,
+                    forwardStart);
+                run("Sofr", today, 12 * Months, name + ", withSettlementCalendar",
+                    [=](MakeOIS& m) { m.withSettlementDays(days).withSettlementCalendar(UnitedKingdom()); }, 0.03,
+                    forwardStart);
+            }
 
     // a coupon paid today: the engines MakeOIS makes leave it out whatever the settings say
     {

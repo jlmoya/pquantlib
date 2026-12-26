@@ -1,6 +1,6 @@
 """MakeOIS — fluent builder for overnight-indexed swaps.
 
-# C++ parity: ql/instruments/makeois.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makeois.{hpp,cpp} (v1.44.1).
 
 The C++ class is a chained builder ending in an ``operator
 OvernightIndexedSwap()`` conversion. PQuantLib ports it as a class with chained
@@ -53,7 +53,7 @@ _DEFAULT_SETTLEMENT_DAYS: int = 2
 def _default_settlement_days(index: OvernightIndex) -> int:
     """Per-index spot-date convention.
 
-    # C++ parity: makeois.cpp:58-70 — ``dynamic_pointer_cast<Sonia>`` → 0,
+    # C++ parity: makeois.cpp:64-76 — ``dynamic_pointer_cast<Sonia>`` → 0,
     ``dynamic_pointer_cast<Corra>`` → 1, otherwise 2. ``OvernightIndex.clone``
     returns a plain ``OvernightIndex``, so a clone of either takes the 2 days.
     """
@@ -67,7 +67,7 @@ def _default_settlement_days(index: OvernightIndex) -> int:
 class MakeOIS:
     """Fluent builder for :class:`~pquantlib.instruments.overnight_indexed_swap.OvernightIndexedSwap`.
 
-    # C++ parity: ``MakeOIS`` (makeois.hpp:39-137).
+    # C++ parity: ``MakeOIS`` (makeois.hpp:41-152).
     """
 
     def __init__(
@@ -77,13 +77,14 @@ class MakeOIS:
         fixed_rate: float | None = None,
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
-        # C++ parity: makeois.cpp:32-40.
+        # C++ parity: makeois.cpp:33-47.
         self._swap_tenor: Period = swap_tenor
         self._overnight_index: OvernightIndex = overnight_index
         self._fixed_rate: float | None = fixed_rate
         self._forward_start: Period = forward_start
 
         self._settlement_days: int | None = None
+        self._settlement_calendar: Calendar | None = None
         self._effective_date: Date | None = None
         self._termination_date: Date | None = None
         self._fixed_calendar: Calendar = overnight_index.fixing_calendar()
@@ -125,6 +126,7 @@ class MakeOIS:
         self._lookback_days: int | None = None
         self._lockout_days: int = 0
         self._apply_observation_shift: bool = False
+        self._rounding_precision: int | None = None
 
         # PQuantLib addition — see the module docstring.
         self._evaluation_date: Date | None = None
@@ -143,8 +145,22 @@ class MakeOIS:
         self._nominal = n
         return self
 
+    def with_fixed_rate(self, k: float | None) -> MakeOIS:
+        """``None`` stands for the fair rate."""
+        self._fixed_rate = k
+        return self
+
+    def with_forward_start(self, f: Period) -> MakeOIS:
+        self._forward_start = f
+        return self
+
     def with_settlement_days(self, settlement_days: int) -> MakeOIS:
         self._settlement_days = settlement_days
+        return self
+
+    def with_settlement_calendar(self, calendar: Calendar) -> MakeOIS:
+        """The calendar of the settlement days; without it, or with an empty one, that of the overnight leg."""
+        self._settlement_calendar = calendar
         return self
 
     def with_effective_date(self, effective_date: Date) -> MakeOIS:
@@ -154,7 +170,7 @@ class MakeOIS:
     def with_termination_date(self, termination_date: Date) -> MakeOIS:
         """Set the end date; a non-null one clears the swap tenor.
 
-        # C++ parity: makeois.cpp:199-205.
+        # C++ parity: makeois.cpp:237-242.
         """
         if termination_date == _NULL_DATE:
             self._termination_date = None
@@ -287,6 +303,11 @@ class MakeOIS:
         self._apply_observation_shift = apply_observation_shift
         return self
 
+    def with_rounding_precision(self, rounding_precision: int | None) -> MakeOIS:
+        """Decimal places of the compounded rate in the amounts; ``None`` stands for no rounding."""
+        self._rounding_precision = rounding_precision
+        return self
+
     def with_pricing_engine(self, engine: PricingEngine) -> MakeOIS:
         self._engine = engine
         return self
@@ -304,9 +325,9 @@ class MakeOIS:
     def _start_date(self) -> Date:
         """Resolve the swap's start date.
 
-        # C++ parity: makeois.cpp:52-83. Note the asymmetry with
-        ``MakeVanillaSwap``: a zero-length forward start is still adjusted
-        ``Following`` here.
+        # C++ parity: makeois.cpp:60-90. The settlement days are counted from the
+        evaluation date itself, also when that is not a business day. Unlike in
+        ``MakeVanillaSwap``, a forward start of length zero is adjusted too.
         """
         if self._effective_date is not None:
             return self._effective_date
@@ -320,8 +341,12 @@ class MakeOIS:
             if self._evaluation_date is not None
             else ObservableSettings().evaluation_date_or_today()
         )
-        ref_date = self._overnight_calendar.adjust(ref_date)
-        spot_date = self._overnight_calendar.advance(ref_date, settlement_days, TimeUnit.Days)
+        settlement_calendar = (
+            self._overnight_calendar
+            if self._settlement_calendar is None or self._settlement_calendar.empty()
+            else self._settlement_calendar
+        )
+        spot_date = settlement_calendar.advance(ref_date, settlement_days, TimeUnit.Days)
         start_date = spot_date + self._forward_start
         if self._forward_start.length < 0:
             return self._overnight_calendar.adjust(start_date, BusinessDayConvention.Preceding)
@@ -330,7 +355,7 @@ class MakeOIS:
     def _end_of_month_flags(self, start_date: Date) -> tuple[bool, bool, bool]:
         """(fixed, overnight, maturity) end-of-month flags.
 
-        # C++ parity: makeois.cpp:85-94. With no end-of-month setter called at
+        # C++ parity: makeois.cpp:92-100. With no end-of-month setter called at
         all, all three follow "is the start date the calendar end of month?".
         """
         if self._is_default_eom:
@@ -344,7 +369,7 @@ class MakeOIS:
         return self._fixed_end_of_month, self._overnight_end_of_month, maturity_end_of_month
 
     def _end_date(self, start_date: Date, maturity_end_of_month: bool) -> Date:
-        """# C++ parity: makeois.cpp:96-102."""
+        """# C++ parity: makeois.cpp:102-108."""
         if self._termination_date is not None:
             return self._termination_date
         end_date = start_date + self._swap_tenor
@@ -362,17 +387,40 @@ class MakeOIS:
     ) -> tuple[Frequency, DateGeneration]:
         """``Once`` and ``Zero`` imply each other.
 
-        # C++ parity: makeois.cpp:104-118 — either one alone forces both.
+        # C++ parity: makeois.cpp:110-125 — either one alone forces both.
         """
         if frequency == Frequency.Once or rule == DateGeneration.Zero:
             return Frequency.Once, DateGeneration.Zero
         return frequency, rule
 
+    def _swap(
+        self, fixed_rate: float, fixed_schedule: Schedule, overnight_schedule: Schedule
+    ) -> OvernightIndexedSwap:
+        return OvernightIndexedSwap(
+            self._type,
+            self._nominal,
+            fixed_schedule,
+            fixed_rate,
+            self._fixed_day_count,
+            self._overnight_index,
+            self._overnight_spread,
+            self._payment_lag,
+            self._payment_adjustment,
+            self._payment_calendar,
+            self._telescopic_value_dates,
+            self._averaging_method,
+            self._lookback_days,
+            self._lockout_days,
+            self._apply_observation_shift,
+            self._rounding_precision,
+            overnight_schedule=overnight_schedule,
+        )
+
     def build(self) -> OvernightIndexedSwap:
         """Construct the swap.
 
         # C++ parity: ``MakeOIS::operator ext::shared_ptr<OvernightIndexedSwap>()``
-        (makeois.cpp:47-183).
+        (makeois.cpp:54-195).
         """
         qassert.require(
             self._effective_date is None or self._settlement_days is None,
@@ -414,23 +462,7 @@ class MakeOIS:
 
         used_fixed_rate = self._fixed_rate
         if used_fixed_rate is None:
-            # As in C++, this swap has none of the averaging method, lookback,
-            # lockout and observation shift, so with one of them set the rate is
-            # not quite the fair rate of the swap returned.
-            temp = OvernightIndexedSwap(
-                self._type,
-                self._nominal,
-                fixed_schedule,
-                0.0,
-                self._fixed_day_count,
-                self._overnight_index,
-                self._overnight_spread,
-                self._payment_lag,
-                self._payment_adjustment,
-                self._payment_calendar,
-                self._telescopic_value_dates,
-                overnight_schedule=overnight_schedule,
-            )
+            temp = self._swap(0.0, fixed_schedule, overnight_schedule)
             if self._engine is None:
                 discount = self._overnight_index.forecast_term_structure()
                 qassert.require(
@@ -445,24 +477,7 @@ class MakeOIS:
                 temp.set_pricing_engine(self._engine)
             used_fixed_rate = temp.fair_rate()
 
-        ois = OvernightIndexedSwap(
-            self._type,
-            self._nominal,
-            fixed_schedule,
-            used_fixed_rate,
-            self._fixed_day_count,
-            self._overnight_index,
-            self._overnight_spread,
-            self._payment_lag,
-            self._payment_adjustment,
-            self._payment_calendar,
-            self._telescopic_value_dates,
-            self._averaging_method,
-            self._lookback_days,
-            self._lockout_days,
-            self._apply_observation_shift,
-            overnight_schedule=overnight_schedule,
-        )
+        ois = self._swap(used_fixed_rate, fixed_schedule, overnight_schedule)
         ois.set_pricing_engine(
             self._engine
             if self._engine is not None
@@ -477,7 +492,7 @@ class MakeOIS:
         return self.build()
 
 
-def make_ois(
+def make_ois(  # noqa: PLR0915 — one keyword per MakeOIS setter
     swap_tenor: Period,
     overnight_index: OvernightIndex,
     fixed_rate: float | None = None,
@@ -486,6 +501,7 @@ def make_ois(
     nominal: float = 1.0,
     swap_type: SwapType = SwapType.Payer,
     settlement_days: int | None = None,
+    settlement_calendar: Calendar | None = None,
     effective_date: Date | None = None,
     termination_date: Date | None = None,
     payment_frequency: Frequency | None = None,
@@ -520,6 +536,7 @@ def make_ois(
     lookback_days: int | None = None,
     lockout_days: int = 0,
     apply_observation_shift: bool = False,
+    rounding_precision: int | None = None,
     evaluation_date: Date | None = None,
 ) -> OvernightIndexedSwap:
     """Keyword-argument façade over :class:`MakeOIS`.
@@ -542,8 +559,11 @@ def make_ois(
     builder.with_averaging_method(averaging_method)
     builder.with_lookback_days(lookback_days).with_lockout_days(lockout_days)
     builder.with_observation_shift(apply_observation_shift)
+    builder.with_rounding_precision(rounding_precision)
     if settlement_days is not None:
         builder.with_settlement_days(settlement_days)
+    if settlement_calendar is not None:
+        builder.with_settlement_calendar(settlement_calendar)
     if effective_date is not None:
         builder.with_effective_date(effective_date)
     if termination_date is not None:

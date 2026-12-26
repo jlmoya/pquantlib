@@ -1,12 +1,13 @@
 """Gaussian1dNonstandardSwaptionEngine — nonstandard swaptions in a one-factor Gaussian model.
 
-# C++ parity: ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.{hpp,cpp}.
+# C++ parity: ql/pricingengines/swaption/gaussian1dnonstandardswaptionengine.{hpp,cpp} (v1.44.1).
 
 The engine goes back through the exercise dates. Between two of them it rolls the value of the option back
 on the grid of the model's states, and at each of them the option is worth at least what exercise gives.
 
 All fixed coupons whose period starts on or after the exercise date, and all floating coupons whose period
-does, are part of what is exercised into. Cash settled swaptions with a par yield curve are refused.
+does, are part of what is exercised into. Overnight coupons are worth their compounded rate. Cash settled
+swaptions with a par yield curve are refused.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_roll_back import (
     ExerciseProbabilities,
     Probabilities,
     RollBack,
+    floating_rate,
 )
 from pquantlib.rebated_exercise import RebatedExercise
 
@@ -82,7 +84,7 @@ class Gaussian1dNonstandardSwaptionEngine(
         observe(self, discount_curve)
 
     def calculate(self) -> None:
-        """# C++ parity: ``calculate`` (gaussian1dnonstandardswaptionengine.cpp:134-504)."""
+        """# C++ parity: ``calculate`` (gaussian1dnonstandardswaptionengine.cpp:149-524)."""
         args = self._arguments
         model = self._onefactormodel
         curve = self._discount_curve
@@ -155,7 +157,7 @@ class Gaussian1dNonstandardSwaptionEngine(
     def _swap_npv(self, expiry: Date, y: float) -> float:
         """The floating flows less the fixed ones, at ``expiry`` in the state ``y``.
 
-        # C++ parity: gaussian1dnonstandardswaptionengine.cpp:52-85, in the same order: the fit of a
+        # C++ parity: gaussian1dnonstandardswaptionengine.cpp:45-99, in the same order: the fit of a
         # calibration basket shows the last digits.
         """
         args = self._arguments
@@ -163,6 +165,7 @@ class Gaussian1dNonstandardSwaptionEngine(
         curve = self._discount_curve
         assert args.swap is not None
         index = args.swap.ibor_index()
+        leg = args.swap.floating_leg()
 
         npv = 0.0
         for i in range(bisect_right(args.fixed_reset_dates, expiry - 1), len(args.fixed_reset_dates)):
@@ -178,8 +181,8 @@ class Gaussian1dNonstandardSwaptionEngine(
                 amount = args.floating_coupons[i]
                 assert amount is not None
             else:
-                rate = args.floating_gearings[i] * model.forward_rate(
-                    args.floating_fixing_dates[i], expiry, y, index
+                rate = args.floating_gearings[i] * floating_rate(
+                    model, leg[i], args.floating_fixing_dates[i], index, expiry, y
                 )
                 amount = (
                     (rate + args.floating_spreads[i])
@@ -194,23 +197,23 @@ class Gaussian1dNonstandardSwaptionEngine(
     # --- BasketGeneratingEngine hooks ---------------------------------
 
     def underlying_npv(self, expiry: Date, y: float) -> float:
-        """# C++ parity: ``underlyingNpv`` (gaussian1dnonstandardswaptionengine.cpp:31-88)."""
+        """# C++ parity: ``underlyingNpv`` (gaussian1dnonstandardswaptionengine.cpp:33-103)."""
         return float(self._arguments.type) * self._swap_npv(expiry, y)
 
     def underlying_type(self) -> SwapType:
-        """# C++ parity: ``underlyingType`` (gaussian1dnonstandardswaptionengine.cpp:90-92)."""
+        """# C++ parity: ``underlyingType`` (gaussian1dnonstandardswaptionengine.cpp:105-107)."""
         swap = self._arguments.swap
         assert swap is not None
         return swap.type()
 
     def underlying_last_date(self) -> Date:
-        """# C++ parity: ``underlyingLastDate`` (gaussian1dnonstandardswaptionengine.cpp:95-97)."""
+        """# C++ parity: ``underlyingLastDate`` (gaussian1dnonstandardswaptionengine.cpp:110-112)."""
         return self._arguments.fixed_pay_dates[-1]
 
     def initial_guess(self, expiry: Date) -> npt.NDArray[np.float64]:
         """The average nominal, the time left and the average rate of the fixed leg.
 
-        # C++ parity: ``initialGuess`` (gaussian1dnonstandardswaptionengine.cpp:100-132).
+        # C++ parity: ``initialGuess`` (gaussian1dnonstandardswaptionengine.cpp:115-147).
         """
         args = self._arguments
         nominal_sum = 0.0

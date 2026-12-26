@@ -536,7 +536,13 @@
     "simple_past_fixings": 96.127987463650442,
     "compound_past_fixings": 96.109413242936697,
     "compound_past_fixings_ca": 95.989413242936706,
-    "is_expired_after": true
+    "is_expired_after": true,
+    "holiday_maturity": [
+      {"value_date_serial": 45460, "eval_serial": 45461, "maturity_date_serial": 45462, "simple_forecast": 96.749829850084367, "compound_forecast": 96.749769087373664, "simple_fixed": 94, "compound_fixed": 93.999624999997607},
+      {"value_date_serial": 45378, "eval_serial": 45379, "maturity_date_serial": 45380, "simple_forecast": 96.749659678107861, "compound_forecast": 96.749769087373664, "simple_fixed": 94, "compound_fixed": 93.999624999997607},
+      {"value_date_serial": 45456, "eval_serial": 45457, "maturity_date_serial": 45458, "simple_forecast": 96.749744766852572, "compound_forecast": 96.749769087369671, "simple_fixed": 94, "compound_fixed": 93.999624999997607},
+      {"value_date_serial": 45456, "eval_serial": 45457, "maturity_date_serial": 45459, "simple_forecast": 96.666326355803434, "compound_forecast": 96.666245336759175, "simple_fixed": 93, "compound_fixed": 92.999500000000694}
+    ]
   },
   "overnight_index_future_raises": {
     "null_index": {"raises": true},

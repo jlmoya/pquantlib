@@ -1,14 +1,15 @@
 """Jamshidian decomposition swaption engine under a Gaussian1d model.
 
-# C++ parity: ql/pricingengines/swaption/gaussian1djamshidianswaptionengine.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/pricingengines/swaption/gaussian1djamshidianswaptionengine.{hpp,cpp} (v1.44.1).
 
 A European swaption on a fixed-vs-floating swap is a portfolio of
 options on the individual fixed-leg zero bonds, provided the short rate
 is a monotone function of the single state variable. The critical state
-``y*`` is the one at which the remaining fixed flows (plus notional) are
-worth exactly the notional as seen from the swap's value date; the
-per-flow strikes follow from ``y*``.
+``y*`` is the one at which the remaining fixed flows, and the notional at the
+end of the last floating period, are worth exactly the notional as seen from the
+swap's value date; the per-flow strikes follow from ``y*``. Floating coupons that
+are paid after the end of their period are worth less: that part of the notional
+is taken from the curve of today.
 
 C++ inverts the option type: a PAYER swaption becomes a PUT on the bond
 portfolio and a RECEIVER a CALL.
@@ -16,6 +17,8 @@ portfolio and a RECEIVER a CALL.
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -47,7 +50,7 @@ class _RStarFinder:
     """Objective whose root is the critical state ``y*``.
 
     # C++ parity: ``Gaussian1dJamshidianSwaptionEngine::rStarFinder`` in
-    # gaussian1djamshidianswaptionengine.cpp:27-58 (v1.43). Note the C++
+    # gaussian1djamshidianswaptionengine.cpp:28-59. Note the C++
     # member is called ``strike_`` but is initialised from the NOMINAL,
     # and ``times_`` holds DATES, not times — both names are historical.
     """
@@ -71,7 +74,7 @@ class _RStarFinder:
         self._start_index = start_index
 
     def __call__(self, y: float) -> float:
-        # # C++ parity: gaussian1djamshidianswaptionengine.cpp:40-49.
+        # # C++ parity: gaussian1djamshidianswaptionengine.cpp:41-50.
         value = self._nominal
         for i in range(self._start_index, len(self._dates)):
             db_value = self._model.zerobond_date(
@@ -87,7 +90,7 @@ class Gaussian1dJamshidianSwaptionEngine(
     """Jamshidian swaption engine for a one-factor Gaussian model.
 
     # C++ parity: ``class Gaussian1dJamshidianSwaptionEngine`` in
-    # gaussian1djamshidianswaptionengine.hpp:37-52 (v1.43).
+    # gaussian1djamshidianswaptionengine.hpp:37-52.
     """
 
     def __init__(self, model: Gaussian1dModel) -> None:
@@ -96,7 +99,7 @@ class Gaussian1dJamshidianSwaptionEngine(
         observe(self, model)
 
     def calculate(self) -> None:
-        # # C++ parity: gaussian1djamshidianswaptionengine.cpp:60-125.
+        # # C++ parity: gaussian1djamshidianswaptionengine.cpp:61-168.
         args = self._arguments
         results = self._results
         results.reset()
@@ -125,24 +128,22 @@ class Gaussian1dJamshidianSwaptionEngine(
         nominal = args.nominal
         assert nominal is not None
 
-        amounts = list(args.fixed_coupons)
-        amounts[-1] += nominal
-
         expiry = exercise.date(0)
         # Only consider coupons whose accrual starts on or after the
         # exercise date; the "- 1" makes the upper_bound inclusive.
         reset_dates: list[Date] = list(args.fixed_reset_dates)  # type: ignore[arg-type]
-        cutoff = expiry - 1
-        start_index = 0
-        while start_index < len(reset_dates) and reset_dates[start_index] <= cutoff:
-            start_index += 1
+        start_index = bisect_right(reset_dates, expiry - 1)
+        value_date = reset_dates[start_index]
+
+        amounts = [*args.fixed_coupons, nominal]
+        pay_dates: list[Date] = [*args.fixed_pay_dates, swap.floating_schedule().dates[-1]]  # type: ignore[list-item]
 
         finder = _RStarFinder(
             self._model,
-            nominal,
+            self._par_nominal(value_date),
             expiry,
-            reset_dates[start_index],
-            args.fixed_pay_dates,  # type: ignore[arg-type]
+            value_date,
+            pay_dates,
             amounts,
             start_index,
         )
@@ -157,17 +158,43 @@ class Gaussian1dJamshidianSwaptionEngine(
         w = OptionType.Put if args.swap_type == SwapType.Payer else OptionType.Call
 
         value = 0.0
-        value_date = reset_dates[start_index]
-        for i in range(start_index, len(args.fixed_coupons)):
-            pay_date: Date = args.fixed_pay_dates[i]  # type: ignore[assignment]
+        for i in range(start_index, len(amounts)):
             strike = self._model.zerobond_date(
-                pay_date, expiry, r_star
+                pay_dates[i], expiry, r_star
             ) / self._model.zerobond_date(value_date, expiry, r_star)
             dbo_value = self._model.zerobond_option(
-                w, expiry, value_date, pay_date, strike
+                w, expiry, value_date, pay_dates[i], strike
             )
             value += amounts[i] * dbo_value
         results.value = value
+
+    def _par_nominal(self, value_date: Date) -> float:
+        """What the floating leg is worth at ``value_date``.
+
+        Without a lag a coupon is worth ``N (dfStart/dfEnd - 1) dfEnd``, and the leg with the nominal at its
+        end is worth the nominal. With a lag it is ``N (dfStart/dfEnd - 1) dfPay``. The options have one
+        payment date each, so the difference is taken as it is today, without a convexity adjustment.
+
+        # C++ parity: gaussian1djamshidianswaptionengine.cpp:98-135.
+        """
+        args = self._arguments
+        assert args.nominal is not None
+        assert args.swap is not None
+        curve = self._model.term_structure
+        discount_to_value_date = curve.discount(value_date)
+        result = args.nominal
+        periods = pairwise(args.swap.floating_schedule().dates)
+        for (start, end), paid in zip(periods, args.floating_pay_dates, strict=False):
+            if start < value_date or paid <= end:  # type: ignore[operator]
+                continue
+            df_start, df_end = curve.discount(start), curve.discount(end)
+            result -= (
+                args.nominal
+                * (df_start - df_end)
+                * (1.0 - curve.discount(paid) / df_end)  # type: ignore[arg-type]
+                / discount_to_value_date
+            )
+        return result
 
 
 __all__ = ["Gaussian1dJamshidianSwaptionEngine"]

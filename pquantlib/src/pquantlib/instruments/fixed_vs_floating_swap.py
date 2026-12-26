@@ -291,9 +291,9 @@ class FixedVsFloatingSwap(Swap):
         # Always recompute from NPV+BPS when the engine didn't supply
         # them directly (matches C++ fallback in fetchResults).
         if self._fair_rate is None:
-            self._fair_rate = self._fair_value(self._fixed_rate, 0)
+            self._fair_rate = self._fair_value_if_sensitive(self._fixed_rate, 0)
         if self._fair_spread is None:
-            self._fair_spread = self._fair_value(self._spread, 1)
+            self._fair_spread = self._fair_value_if_sensitive(self._spread, 1)
 
     # --- inspectors --------------------------------------------------------
 
@@ -342,6 +342,13 @@ class FixedVsFloatingSwap(Swap):
 
     def payment_convention(self) -> BusinessDayConvention:
         return self._payment_convention
+
+    def payment_lag(self) -> int:
+        return self._payment_lag
+
+    def payment_calendar(self) -> Calendar | None:
+        """The calendar given to the constructor, or ``None``."""
+        return self._payment_calendar
 
     def fixed_leg(self):  # type: ignore[no-untyped-def]
         return self._legs[0]

@@ -1,6 +1,6 @@
 """MakeCms — chained builder for a standard market constant-maturity swap.
 
-# C++ parity: ql/instruments/makecms.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makecms.{hpp,cpp} (v1.44.1).
 
 A CMS swap is a CMS leg against a plain IBOR leg. Both legs get an independent
 set of schedule settings (tenor / calendar / conventions / rule / end-of-month /
@@ -11,7 +11,7 @@ routed to the wrong leg produces a plausible-looking swap.
 
 Both C++ constructors are collapsed into one Python signature: passing
 ``ibor_index=None`` takes the index off the swap index, which is exactly what
-the 3-argument C++ constructor does (makecms.cpp:62-78).
+the C++ constructor does with the index left out (makecms.cpp:33-45).
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ _BASIS_POINT = 1.0e-4
 class MakeCms:
     """Chained builder for a CMS-vs-IBOR :class:`~pquantlib.instruments.swap.Swap`.
 
-    # C++ parity: ``MakeCms`` (makecms.hpp:40-113). Every C++ ``withXxx``
+    # C++ parity: ``MakeCms`` (makecms.hpp:40-130). Every C++ ``withXxx``
     # setter is present as ``with_xxx`` and returns ``self``; C++'s
     # ``operator ext::shared_ptr<Swap>()`` is :meth:`build`.
     """
@@ -64,7 +64,7 @@ class MakeCms:
         ibor_spread: float | None = 0.0,
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
-        # # C++ parity: both MakeCms constructors (makecms.cpp:34-78).
+        # # C++ parity: the MakeCms constructors (makecms.cpp:33-66).
         resolved_ibor = ibor_index if ibor_index is not None else swap_index.ibor_index()
         self._swap_tenor: Period = swap_tenor
         self._swap_index: SwapIndex = swap_index
@@ -111,18 +111,28 @@ class MakeCms:
     # --- chained setters ---------------------------------------------------
 
     def receive_cms(self, flag: bool = True) -> MakeCms:
-        """# C++ parity: ``receiveCms`` (makecms.cpp:172-175)."""
+        """# C++ parity: ``receiveCms`` (makecms.cpp:161-164)."""
         self._pay_cms = not flag
         return self
 
     def with_nominal(self, n: float) -> MakeCms:
-        """# C++ parity: ``withNominal`` (makecms.cpp:177-180)."""
+        """# C++ parity: ``withNominal`` (makecms.cpp:166-169)."""
         self._nominal = n
         return self
 
+    def with_ibor_spread(self, s: float | None) -> MakeCms:
+        """# C++ parity: ``withIborSpread`` (makecms.cpp:171-174)."""
+        self._ibor_spread = s
+        return self
+
+    def with_forward_start(self, f: Period) -> MakeCms:
+        """# C++ parity: ``withForwardStart`` (makecms.cpp:176-179)."""
+        self._forward_start = f
+        return self
+
     def with_effective_date(self, effective_date: Date) -> MakeCms:
-        """# C++ parity: ``withEffectiveDate`` (makecms.cpp:182-186)."""
-        self._effective_date = effective_date
+        """# C++ parity: ``withEffectiveDate`` (makecms.cpp:181-185)."""
+        self._effective_date = None if effective_date == _NULL_DATE else effective_date
         return self
 
     # CMS leg ---------------------------------------------------------------
@@ -232,12 +242,12 @@ class MakeCms:
     def with_discounting_term_structure(
         self, discounting_term_structure: YieldTermStructureProtocol
     ) -> MakeCms:
-        """# C++ parity: ``withDiscountingTermStructure`` (makecms.cpp:188-193)."""
+        """# C++ parity: ``withDiscountingTermStructure`` (makecms.cpp:187-191)."""
         self._discount_curve = discounting_term_structure
         return self
 
     def with_cms_coupon_pricer(self, coupon_pricer: CmsCouponPricer) -> MakeCms:
-        """# C++ parity: ``withCmsCouponPricer`` (makecms.cpp:195-199)."""
+        """# C++ parity: ``withCmsCouponPricer`` (makecms.cpp:193-197)."""
         self._coupon_pricer = coupon_pricer
         return self
 
@@ -250,7 +260,7 @@ class MakeCms:
         """Build the CMS swap.
 
         # C++ parity: ``MakeCms::operator ext::shared_ptr<Swap>()``
-        # (makecms.cpp:86-170).
+        # (makecms.cpp:74-159).
         """
         if self._effective_date is not None:
             start_date = self._effective_date
