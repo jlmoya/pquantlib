@@ -14,6 +14,7 @@ from pquantlib.instruments.barrier_option import BarrierOption, BarrierType
 from pquantlib.instruments.lookback_option import ContinuousPartialFixedLookbackOption
 from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math.integrals.fourier_integration import FourierIntegration
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -33,6 +34,7 @@ from pquantlib.pricingengines.lookback.analytic_continuous_partial_fixed_lookbac
 )
 from pquantlib.pricingengines.vanilla.analytic_digital_american_engine import AnalyticDigitalAmericanEngine
 from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
+from pquantlib.pricingengines.vanilla.analytic_heston_engine import AnalyticHestonEngine, ComplexLogFormula
 from pquantlib.pricingengines.vanilla.cos_heston_engine import COSHestonEngine
 from pquantlib.pricingengines.vanilla.jump_diffusion_engine import JumpDiffusionEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
@@ -210,3 +212,44 @@ def test_bachelier_zero_spot(subtests: pytest.Subtests) -> None:
 def test_black_second_derivative_underflow() -> None:
     assert math.isnan(black_formula_std_dev_second_derivative(100.0, 100.0, 1e-200, 1.0, 0.0))
     exact(black_formula_std_dev_second_derivative(100.0, 100.0, 0.0, 1.0, 0.0), 0.0)
+
+
+@pytest.mark.parametrize(
+    ("strike", "sigma", "formula", "evaluations"),
+    [
+        (0.0, 1.0, ComplexLogFormula.OptimalCV, 16),
+        (100.0, 0.0, ComplexLogFormula.Gatheral, 32),
+        (100.0, 1.0, ComplexLogFormula.OptimalCV, 16),
+    ],
+)
+def test_heston_explicit_parameters(
+    strike: float, sigma: float, formula: ComplexLogFormula, evaluations: int
+) -> None:
+    engine = AnalyticHestonEngine(_heston(1.0), 16)
+    value, count = engine.do_calculation(
+        math.exp(-0.03),
+        1.0,
+        100.0,
+        strike,
+        1.0,
+        1.0,
+        0.04,
+        sigma,
+        0.04,
+        -0.5,
+        PlainVanillaPayoff(_CALL, strike),
+        FourierIntegration.gauss_laguerre(16),
+        formula,
+        engine,
+    )
+    assert count == evaluations
+    if strike == 0.0 or sigma == 0.0:
+        assert math.isnan(value)
+    else:
+        tight(value, 7.5499320653840272)
+
+
+def test_analytic_heston_zero_strike() -> None:
+    option = VanillaOption(PlainVanillaPayoff(_CALL, 0.0), EuropeanExercise(_END))
+    option.set_pricing_engine(AnalyticHestonEngine(_heston(1.0), 16))
+    assert math.isnan(option.npv())

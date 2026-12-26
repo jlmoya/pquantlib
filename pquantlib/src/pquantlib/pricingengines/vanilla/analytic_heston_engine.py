@@ -164,7 +164,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._term: float = term
         self._fwd: float = fwd
         self._strike: float = strike
-        self._freq: float = ieee.log(fwd / strike)
+        self._freq: float = ieee.log(divide(fwd, strike))
         self._cpx_log: ComplexLogFormula = cpx_log
         self._engine: AnalyticHestonEngine = engine
         self._ch_f: Callable[[complex], complex] = engine.ch_f_at(term)
@@ -235,6 +235,10 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
             )
         i = 1j
         cpx_log = self._cpx_log
+        # v1.44.1 analytichestonengine.cpp:447-461. At zero strike the phase is
+        # infinite and std::exp(i * phase) has two NaN components.
+        phase = u * self._freq
+        oscillation = cmath.exp(complex(0.0, phase)) if math.isfinite(phase) else complex(math.nan, math.nan)
 
         if cpx_log in (
             ComplexLogFormula.AngledContour,
@@ -258,7 +262,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
             return (
                 ieee.exp(-u * self._tan_phi * self._freq)
                 * (
-                    cmath.exp(complex(0.0, u * self._freq))
+                    oscillation
                     * complex(1, self._tan_phi)
                     * (phi_bs - self._ch_f(h_prime))
                     / (h_u * h_prime)
@@ -279,7 +283,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 * (z_prime * z_prime + complex(-z_prime.imag, z_prime.real))
             )
             return (
-                cmath.exp(complex(0.0, u * self._freq))
+                oscillation
                 * (phi_bs - self._ch_f(z_prime))
                 / (z * z_prime)
             ).real * self._s_alpha
@@ -850,13 +854,15 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                     + add_on
                 )
                 return cmath.exp(arg).imag / phi
-            # C++ parity: .cpp:207-219 — sigma ~ 0, L'Hospital expansion.
+            # v1.44.1 analytichestonengine.cpp:126-137. At zero sigma the
+            # expansion still divides the complex zero g by sigma squared.
             td = phi / (2.0 * t1) * complex(-phi, sgn)
             p = td * sigma2 / (t1 + d)
             g = p * (1.0 - ex)
+            scaled_g = 2.0 * g / sigma2 if sigma2 != 0.0 else complex(math.nan, math.nan)
             arg = (
                 v0 * td * (1.0 - ex) / (1.0 - p * ex)
-                + (kappa * theta) * (td * term - 2.0 * g / sigma2)
+                + (kappa * theta) * (td * term - scaled_g)
                 + complex(0.0, phi * (dd - sx))
                 + add_on
             )
@@ -892,7 +898,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         formula: ComplexLogFormula, add_on_term: Callable[[float, float, int], complex],
     ) -> tuple[float, int]:
         kappa, theta, sigma, v0, rho = model
-        c_inf = min(0.2, max(0.0001, ieee.sqrt(1.0 - rho * rho) / sigma)) * (
+        c_inf = min(0.2, max(0.0001, divide(ieee.sqrt(1.0 - rho * rho), sigma))) * (
             v0 + kappa * theta * maturity
         )
 
@@ -962,7 +968,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * term) / sigma
         fwd = spot_price / ratio
         scale = ieee.sqrt(strike_price * fwd)
-        epsilon = engine._andersen_piterbarg_epsilon * math.pi / (scale * risk_free_discount)
+        epsilon = divide(engine._andersen_piterbarg_epsilon * math.pi, scale * risk_free_discount)
 
         def upper_bound() -> float:
             return Integration.andersen_piterbarg_integration_limit(c_inf, epsilon, v0, term)
@@ -1027,7 +1033,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
 
         # C++ parity: .cpp:803-853 — the control-variate family.
         c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
-        epsilon = self._andersen_piterbarg_epsilon * math.pi / (ieee.sqrt(strike * fwd) * dr)
+        epsilon = divide(self._andersen_piterbarg_epsilon * math.pi, ieee.sqrt(strike * fwd) * dr)
 
         def u_m() -> float:
             return Integration.andersen_piterbarg_integration_limit(
