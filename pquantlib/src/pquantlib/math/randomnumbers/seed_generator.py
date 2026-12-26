@@ -108,4 +108,9 @@ class SeedGenerator:
         return self._rng.next_int32()
 
 
-__all__ = ["SeedGenerator"]
+def seed_or_next(seed: int | None) -> int:
+    """``seed``, or the next one of ``SeedGenerator``: C++'s default ``SeedGenerator::instance().get()``."""
+    return SeedGenerator.instance().get() if seed is None else seed
+
+
+__all__ = ["SeedGenerator", "seed_or_next"]

@@ -33,11 +33,11 @@ from pquantlib.experimental.math.std_random import (
 )
 from pquantlib.math import ieee
 from pquantlib.math.optimization.problem import Problem
-from pquantlib.math.randomnumbers.seed_generator import SeedGenerator
+from pquantlib.math.randomnumbers.seed_generator import seed_or_next
 
 
 def _engine(seed: int | None) -> StdMt19937:
-    return StdMt19937(SeedGenerator.instance().get() if seed is None else seed)
+    return StdMt19937(seed_or_next(seed))
 
 
 def _boltzmann(current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> float:

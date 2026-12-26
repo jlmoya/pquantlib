@@ -252,16 +252,13 @@ class ZigguratRng:
 
     The MT19937 uniform source is bit-identical to C++; combined with
     the verbatim ziggurat tables and the same 24-bit accept/reject
-    layout, the standard-normal stream matches C++ bit-for-bit. A
-    nonzero seed is required (the C++ default-0 ``SeedGenerator`` clock
-    fallback is not ported — see ``MersenneTwisterUniformRng``).
+    layout, the standard-normal stream matches C++ bit-for-bit. Seed 0
+    means one from ``SeedGenerator``, that is from the clock.
     """
 
     __slots__ = ("_mt32",)
 
-    def __init__(self, seed: int) -> None:
-        # C++ default seed is 0 -> SeedGenerator; the ported MT refuses
-        # seed 0 explicitly (clock fallback not ported).
+    def __init__(self, seed: int = 0) -> None:
         self._mt32: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed)
 
     def _next_gaussian(self) -> float:
