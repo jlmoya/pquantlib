@@ -115,3 +115,11 @@ def test_sorted_maturity_guard() -> None:
         NormalCLVModel(
             bs, ou, [_REF + Period(2, TimeUnit.Years), _REF + Period(1, TimeUnit.Years)], 5
         )
+
+
+def test_distribution_without_a_kernel_process(ref: dict[str, Any]) -> None:
+    _, bs = _model()
+    model = NormalCLVModel(bs, None, [], 5)
+    tight(model.cdf(_d1y(), 100.0), ref["nclv_cdf_1y_k100"])
+    with pytest.raises(LibraryException, match="no Ornstein-Uhlenbeck process given"):
+        model.collocation_points_x(_d1y())
