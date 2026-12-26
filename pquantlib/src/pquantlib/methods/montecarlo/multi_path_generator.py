@@ -109,6 +109,13 @@ class MultiPathGenerator:
         n = self._n_factors
         path = self._multi_path
 
+        increments = np.asarray(seq.value, dtype=np.float64)
+        whole = self._process.evolve_path(self._time_grid, -increments if antithetic else increments)
+        if whole is not None:
+            for j in range(m):
+                path[j].values[:] = whole[j]
+            return MultiPathSample(value=path, weight=seq.weight)
+
         # Set initial values across all assets.
         asset: npt.NDArray[np.float64] = self._process.initial_values()
         for j in range(m):
