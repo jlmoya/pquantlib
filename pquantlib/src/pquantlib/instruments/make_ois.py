@@ -304,9 +304,9 @@ class MakeOIS:
     def _start_date(self) -> Date:
         """Resolve the swap's start date.
 
-        # C++ parity: makeois.cpp:52-83. Note the asymmetry with
-        ``MakeVanillaSwap``: a zero-length forward start is still adjusted
-        ``Following`` here.
+        # C++ parity: makeois.cpp:60-90. The settlement days are counted from the
+        evaluation date itself, also when that is not a business day. Unlike in
+        ``MakeVanillaSwap``, a forward start of length zero is adjusted too.
         """
         if self._effective_date is not None:
             return self._effective_date
@@ -320,7 +320,6 @@ class MakeOIS:
             if self._evaluation_date is not None
             else ObservableSettings().evaluation_date_or_today()
         )
-        ref_date = self._overnight_calendar.adjust(ref_date)
         spot_date = self._overnight_calendar.advance(ref_date, settlement_days, TimeUnit.Days)
         start_date = spot_date + self._forward_start
         if self._forward_start.length < 0:

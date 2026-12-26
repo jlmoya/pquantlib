@@ -333,7 +333,8 @@ class MakeVanillaSwap:
     def _start_date(self) -> Date:
         """Resolve the swap's start date.
 
-        # C++ parity: makevanillaswap.cpp:60-91.
+        # C++ parity: makevanillaswap.cpp:69-99. Given settlement days are counted
+        from the evaluation date itself, also when that is not a business day.
         """
         if self._effective_date is not None:
             return self._effective_date
@@ -351,11 +352,7 @@ class MakeVanillaSwap:
                 self._ibor_index.fixing_calendar().adjust(ref_date)
             )
         else:
-            # An explicit settlement-day count is advanced on the float/payment
-            # calendar, so adjust the reference date there.
-            spot_date = self._float_calendar.advance(
-                self._float_calendar.adjust(ref_date), self._settlement_days, TimeUnit.Days
-            )
+            spot_date = self._float_calendar.advance(ref_date, self._settlement_days, TimeUnit.Days)
         start_date = spot_date + self._forward_start
         if self._forward_start.length < 0:
             return self._float_calendar.adjust(start_date, BusinessDayConvention.Preceding)
