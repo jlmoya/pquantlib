@@ -46,12 +46,12 @@ from pquantlib.instruments.basket_option import (
     SpreadBasketPayoff,
 )
 from pquantlib.math import elementwise, ieee
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, dot_product, total
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.matrixutilities.cholesky import (
     cholesky_decomposition,
     cholesky_solve_for,
@@ -66,6 +66,10 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+
+
+def _squared(x: float) -> float:
+    return x * x
 
 
 class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]):
@@ -201,7 +205,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
             s0 = 0.0
             for i in range(m_count):
                 s0 += p[i][0] * p[i][2]
-            f0 = float(np.sum(f_arr))
+            f0 = total(f_arr.tolist())
             dq_s0 = f0 / s0 * dr0
 
             v_s = 0.0
@@ -256,7 +260,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
             fwd = (
                 float(_s[0]) * float(_dq[0])
                 - dr0 * strike
-                - float(np.dot(_s[1:], _dq[1:]))
+                - dot_product(_s[1:], _dq[1:])
             )
             results.value = max(0.0, call_value - fwd)
 
@@ -272,16 +276,16 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         d_row = d_mat[i, :]
         df_row = df_mat[i, :]
 
-        psi = 1.0 / (1.0 + float(np.dot(d_row, d_row)))
+        psi = 1.0 / (1.0 + dot_product(d_row, d_row))
         sqrt_psi = ieee.sqrt(psi)
 
         n_u_sqrt_psi = NormalDistribution()(u * sqrt_psi)
         j_0 = CumulativeNormalDistribution()(u * sqrt_psi)
 
-        v_f_v = float(np.dot(df_row, d_row))
+        v_f_v = dot_product(df_row, d_row)
         j_1 = psi * sqrt_psi * (psi * u * u - 1.0) * v_f_v * n_u_sqrt_psi
 
-        v_ff_v = float(np.dot(df_row, df_row))
+        v_ff_v = dot_product(df_row, df_row)
         j_2 = (
             u
             * psi
@@ -292,7 +296,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                 + v_f_v
                 * v_f_v
                 * (
-                    (psi * u) ** 4
+                    _squared(_squared(psi * u))
                     - 10.0 * psi * psi * psi * u * u
                     + 15 * psi * psi
                 )
@@ -322,7 +326,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         sq_sig11 = pseudo_sqrt(sig11, SalvagingAlgorithm.PRINCIPAL)
         sig11_inv10 = cholesky_solve_for(cholesky_decomposition(sig11), sig10)
 
-        sig_xy = 1.0 - float(np.dot(sig10, sig11_inv10))
+        sig_xy = 1.0 - dot_product(sig10, sig11_inv10)
         qassert.require(sig_xy > 0.0, "approximation loses validity")
         sq_sig_xy = ieee.sqrt(sig_xy)
 
@@ -331,7 +335,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         for i in range(1, n + 1):
             for j in range(i, n + 1):
                 diag = (
-                    ieee.divide(float(nu[j]) ** 2 * ieee.exp(float(mu[j])), float(nu[0]) * (r_sum + k))
+                    ieee.divide(_squared(float(nu[j])) * ieee.exp(float(mu[j])), float(nu[0]) * (r_sum + k))
                     if i == j
                     else 0.0
                 )
@@ -339,13 +343,13 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                     diag
                     - ieee.divide(
                         float(nu[i]) * float(nu[j]) * ieee.exp(float(mu[i]) + float(mu[j])),
-                        float(nu[0]) * (r_sum + k) ** 2,
+                        float(nu[0]) * _squared(r_sum + k),
                     )
                 )
                 e_mat[i - 1, j - 1] = val
                 e_mat[j - 1, i - 1] = val
 
-        f_mat: Matrix = sq_sig11 @ e_mat @ sq_sig11
+        f_mat: Matrix = matrix_product(matrix_product(sq_sig11, e_mat), sq_sig11)
 
         tr_f = 0.0
         tr_f2 = 0.0
@@ -353,8 +357,8 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
             tr_f += float(f_mat[i, i])
             acc = 0.0
             for j in range(i + 1, n):
-                acc += float(f_mat[i, j]) ** 2
-            tr_f2 += float(f_mat[i, i]) ** 2 + 2.0 * acc
+                acc += _squared(float(f_mat[i, j]))
+            tr_f2 += _squared(float(f_mat[i, i])) + 2.0 * acc
 
         c = ieee.divide(-(ieee.log(r_sum + k) - float(mu[0])), float(nu[0]) * sq_sig_xy)
 
@@ -363,17 +367,17 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                 sig11_inv10 - elementwise.exp(mu[1:]) * nu[1:] / np.float64(float(nu[0]) * (r_sum + k))
             ) / sq_sig_xy
 
-        e_sig10: Array = e_mat @ sig10
-        e_sig11: Matrix = e_mat @ sig11
-        sig11d: Array = sig11 @ d_vec
+        e_sig10: Array = matrix_product(e_mat, sig10)
+        e_sig11: Matrix = matrix_product(e_mat, sig11)
+        sig11d: Array = matrix_product(sig11, d_vec)
 
         c_vec: Array = np.zeros(n + 2, dtype=np.float64)
         c_vec[0] = (
             c
             + tr_f
             + float(nu[0]) * sq_sig_xy
-            + float(nu[0]) * float(np.dot(sig10, d_vec))
-            + float(nu[0]) ** 2 * float(np.dot(sig10, e_sig10))
+            + float(nu[0]) * dot_product(sig10, d_vec)
+            + _squared(float(nu[0])) * dot_product(sig10, e_sig10)
         )
         c_vec[n + 1] = c + tr_f
 
@@ -382,23 +386,23 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
                 c
                 + tr_f
                 + float(nu[kk]) * float(sig11d[kk - 1])
-                + float(nu[kk]) ** 2
-                * float(np.dot(sig11[kk - 1, :], e_sig11[:, kk - 1]))
+                + _squared(float(nu[kk]))
+                * dot_product(sig11[kk - 1, :], e_sig11[:, kk - 1])
             )
 
         d_list: list[Array] = [np.zeros(n, dtype=np.float64) for _ in range(n + 2)]
-        d_list[0] = sq_sig11 @ (d_vec + 2 * float(nu[0]) * e_sig10)
-        d_list[n + 1] = sq_sig11 @ d_vec
+        d_list[0] = matrix_product(sq_sig11, d_vec + 2 * float(nu[0]) * e_sig10)
+        d_list[n + 1] = matrix_product(sq_sig11, d_vec)
         for kk in range(1, n + 1):
-            d_list[kk] = sq_sig11 @ (d_vec + 2 * float(nu[kk]) * e_sig11[:, kk - 1])
+            d_list[kk] = matrix_product(sq_sig11, d_vec + 2 * float(nu[kk]) * e_sig11[:, kk - 1])
 
         dm: Matrix = np.zeros((n + 2, n), dtype=np.float64)
         for kk in range(n + 2):
             dm[kk, :] = d_list[kk]
 
-        df_mat: Matrix = dm @ f_mat
+        df_mat: Matrix = matrix_product(dm, f_mat)
 
-        npv = dr * ieee.exp(float(mu[0]) + 0.5 * float(nu[0]) ** 2) * DengLiZhouBasketEngine._i_term(
+        npv = dr * ieee.exp(float(mu[0]) + 0.5 * _squared(float(nu[0]))) * DengLiZhouBasketEngine._i_term(
             float(c_vec[0]), tr_f2, dm, df_mat, 0
         ) - k * dr * DengLiZhouBasketEngine._i_term(
             float(c_vec[n + 1]), tr_f2, dm, df_mat, n + 1
@@ -407,7 +411,7 @@ class DengLiZhouBasketEngine(GenericEngine[OptionArguments, BasketOptionResults]
         for kk in range(1, n + 1):
             npv -= (
                 dr
-                * ieee.exp(float(mu[kk]) + 0.5 * float(nu[kk]) ** 2)
+                * ieee.exp(float(mu[kk]) + 0.5 * _squared(float(nu[kk])))
                 * DengLiZhouBasketEngine._i_term(
                     float(c_vec[kk]), tr_f2, dm, df_mat, kk
                 )

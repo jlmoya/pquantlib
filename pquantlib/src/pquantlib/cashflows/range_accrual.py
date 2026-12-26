@@ -105,7 +105,7 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
         index: IborIndex,
         start_date: Date,
         end_date: Date,
-        fixing_days: int,
+        fixing_days: int | None,
         day_counter: DayCounter,
         gearing: float,
         spread: float,

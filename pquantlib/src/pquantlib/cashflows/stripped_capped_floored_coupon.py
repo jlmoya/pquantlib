@@ -9,8 +9,7 @@ the swaplet rate is stripped out. For a collar the value is
 ``floorletRate - capletRate`` (a long floor + short cap); for a single cap or
 floor it is the long-option value (``floorletRate`` or ``capletRate``).
 
-# C++ parity divergences: LazyObject cache + Observer wiring + Visitability
-# (``accept``) are not ported (consistent with the cashflows port).
+``accept`` is not ported.
 """
 
 from __future__ import annotations
@@ -95,9 +94,16 @@ class StrippedCappedFlooredCoupon(FloatingRateCoupon):
         super().set_pricer(pricer)
         self._underlying.set_pricer(pricer)
 
+    # --- Observer interface --------------------------------------------
+
+    def deep_update(self) -> None:
+        """# C++ parity: strippedcapflooredcoupon.cpp:40-43."""
+        self.update()
+        self._underlying.deep_update()
+
     # --- Coupon interface ----------------------------------------------
 
-    def rate(self) -> float:
+    def _perform_calculations(self) -> None:
         """Stripped cap/floor value.
 
         # C++ parity: ql/experimental/coupons/strippedcapflooredcoupon.cpp:45-63.
@@ -121,8 +127,9 @@ class StrippedCappedFlooredCoupon(FloatingRateCoupon):
             assert eff_cap is not None
             caplet_rate = pricer.caplet_rate(eff_cap)
         if self._underlying.is_floored() and self._underlying.is_capped():
-            return floorlet_rate - caplet_rate
-        return floorlet_rate + caplet_rate
+            self._rate = floorlet_rate - caplet_rate
+        else:
+            self._rate = floorlet_rate + caplet_rate
 
     def convexity_adjustment(self) -> float:
         """# C++ parity: strippedcapflooredcoupon.cpp:70-72."""

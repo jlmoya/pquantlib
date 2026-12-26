@@ -33,6 +33,7 @@ from pquantlib.math.closeness import close_enough
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
 
@@ -572,6 +573,12 @@ class OvernightLeg:
         schedule = self._schedule
         calendar = schedule.calendar
         payment_calendar = self._payment_calendar
+        if calendar.empty():
+            calendar = payment_calendar
+        if calendar.empty():
+            calendar = WeekendsOnly()
+        if payment_calendar.empty():
+            payment_calendar = calendar
         n = len(schedule) - 1
         if self._payment_dates:
             qassert.require(

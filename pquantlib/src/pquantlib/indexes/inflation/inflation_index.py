@@ -363,18 +363,19 @@ class ZeroInflationIndex(InflationIndex):
         del forecast_todays_fixing
         if self.needs_forecast(fixing_date):
             return self._forecast_fixing(fixing_date)
-        return self.past_fixing(fixing_date)
+        stored = self.past_fixing(fixing_date)
+        if stored is None:
+            start, _ = inflation_period(fixing_date, self._frequency)
+            qassert.fail(f"Missing {self.name()} fixing for {start}")
+        return stored
 
-    def past_fixing(self, fixing_date: Date) -> float:
-        """The value stored for the period of ``fixing_date``.
+    def past_fixing(self, fixing_date: Date) -> float | None:
+        """The value stored for the period of ``fixing_date``, or ``None`` if there is none.
 
         # C++ parity: ``ZeroInflationIndex::pastFixing`` (inflationindex.cpp:179-183).
         """
         start, _ = inflation_period(fixing_date, self._frequency)
-        value = self.time_series()[start]
-        qassert.require(value is not None, f"Missing {self.name()} fixing for {start}")
-        assert value is not None
-        return value
+        return self.time_series()[start]
 
     def clone(self, ts: object | None) -> ZeroInflationIndex:
         """The same index, with the same history, on another curve.

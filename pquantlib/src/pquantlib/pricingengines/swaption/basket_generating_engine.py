@@ -43,6 +43,7 @@ from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.math import ieee
+from pquantlib.math.array import dot_product
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
@@ -173,7 +174,7 @@ class MatchHelper(CostFunction):
     def value(self, x: npt.NDArray[np.float64]) -> float:
         """# C++ parity: basketgeneratingengine.hpp:142-149 — RMS of ``values``."""
         vals = self.values(x)
-        return float(ieee.sqrt(float(np.sum(vals * vals)) / vals.size))
+        return float(ieee.sqrt(dot_product(vals, vals) / vals.size))
 
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         # # C++ parity: basketgeneratingengine.hpp:151-223.

@@ -5,10 +5,10 @@
 - ``CashFlow`` derives from :class:`pquantlib.event.Event` exactly as C++
   does (``class CashFlow : public Event, public LazyObject``), so the
   ``date()`` / ``hasOccurred()`` contract lives in one place.
-- ``LazyObject``'s deferred-calculation machinery is replaced by eager
-  Python evaluation (every property recomputed on access). The C++
-  ``performCalculations()`` default body in ``CashFlow`` is empty anyway,
-  so this is a pure simplification.
+- As in C++ it is a :class:`~pquantlib.patterns.lazy_object.LazyObject`. A
+  flow that calls ``calculate`` in ``amount`` or ``rate`` keeps the result, and
+  passes on the first change after that. One that does not, such as a fixed
+  amount, passes on nothing.
 - ``Settings`` is consulted exactly where C++ consults it — see
   :meth:`has_occurred` and :meth:`trading_ex_coupon`. (An earlier revision of
   this module claimed "Settings global mutable state is NOT ported"; that
@@ -25,6 +25,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from pquantlib.event import Event
+from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.time.date import Date
 
@@ -34,7 +35,7 @@ from pquantlib.time.date import Date
 _NULL_DATE: Date = Date()
 
 
-class CashFlow(Event, ABC):
+class CashFlow(Event, LazyObject, ABC):
     """Abstract base for a cash-flow event.
 
     Subclasses must implement ``date()`` and ``amount()``.
@@ -48,12 +49,8 @@ class CashFlow(Event, ABC):
     def amount(self) -> float:
         """Returns the (undiscounted) amount paid at ``date()``."""
 
-    def update(self) -> None:
-        """Pass a change on to the observers.
-
-        # C++ parity: ``LazyObject::update``; nothing is cached here.
-        """
-        self.notify_observers()
+    def _perform_calculations(self) -> None:
+        """Nothing to keep; flows that keep something override this."""
 
     def ex_coupon_date(self) -> Date:
         """Date on which this cash flow trades ex-coupon. Default: null Date.

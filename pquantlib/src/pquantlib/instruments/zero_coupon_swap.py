@@ -117,7 +117,6 @@ class ZeroCouponSwap(Swap):
                 maturity_date,
             )
         self._legs[0] = [fixed_cf]
-        fixed_cf.register_with(self)
 
         # Payer sign: C++ Payer means "pay fixed". For ZeroCouponSwap the
         # ctor docs say "payer/receiver refers to the fixed leg" — so

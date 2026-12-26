@@ -73,7 +73,16 @@ def as_int_list(value: int | Sequence[int] | None) -> list[int]:
     return list(value)
 
 
-def get_or_none(values: Sequence[float], i: int) -> float | None:
+def as_optional_list(value: float | Sequence[float | None] | None) -> list[float | None]:
+    """:func:`as_float_list` for caps and floors, where ``None`` stands for C++'s ``Null<Rate>()``."""
+    if value is None:
+        return []
+    if isinstance(value, int | float):
+        return [float(value)]
+    return [None if x is None else float(x) for x in value]
+
+
+def get_or_none(values: Sequence[float | None], i: int) -> float | None:
     """``detail::get(v, i, Null<Rate>())`` — ``None`` for an empty vector.
 
     C++ spells "absent" as ``Null<Rate>()``; Python spells it ``None``, so
@@ -89,8 +98,8 @@ def get_or_none(values: Sequence[float], i: int) -> float | None:
 
 def effective_fixed_rate(
     spreads: Sequence[float],
-    caps: Sequence[float],
-    floors: Sequence[float],
+    caps: Sequence[float | None],
+    floors: Sequence[float | None],
     i: int,
 ) -> float:
     """Spread clamped by the period's floor and cap.
@@ -110,7 +119,7 @@ def effective_fixed_rate(
     return result
 
 
-def no_option(caps: Sequence[float], floors: Sequence[float], i: int) -> bool:
+def no_option(caps: Sequence[float | None], floors: Sequence[float | None], i: int) -> bool:
     """True when period ``i`` carries neither a cap nor a floor.
 
     # C++ parity: ``detail::noOption`` (cashflowvectors.cpp:48-53).
@@ -223,8 +232,8 @@ def floating_leg(
     )
 
     calendar = schedule.calendar
-    pay_cal = payment_calendar if payment_calendar is not None else calendar
-    ex_cal = ex_coupon_calendar if ex_coupon_calendar is not None else calendar
+    pay_cal = calendar if payment_calendar is None or payment_calendar.empty() else payment_calendar
+    ex_cal = calendar if ex_coupon_calendar is None or ex_coupon_calendar.empty() else ex_coupon_calendar
 
     leg: list[CashFlow] = []
     last_payment_date = pay_cal.advance(

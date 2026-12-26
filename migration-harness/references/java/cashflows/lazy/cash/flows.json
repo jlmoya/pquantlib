@@ -1,0 +1,5593 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "simple cash flow: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "simple cash flow: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "simple cash flow: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed dividend: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed dividend: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 100.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 100.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed dividend: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.4958904109589,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.4958904109589,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.4958904109589,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 1.4958904109589,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.4958904109589,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.4958904109589,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.4958904109589,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.4958904109589,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.4958904109589,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.2142926192440626,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.010983346815931,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.6590920267362863,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.5277777777777777,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.5277777777777777,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.5277777777777777,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.7009194444444455,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.364472222222223,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.780555555555556,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": "pricer not set",
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": "pricer not set",
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": "pricer not set",
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: no pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.7694444444444446,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.7694444444444446,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.6590920267352187,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.7694444444444446,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.7694444444444446,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.7694444444444446,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.7694444444444446,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.7694444444444446,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.7694444444444446,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: pricer of the held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 2.7198481747996324,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.516538902371501,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.659092026947643,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 3.033333333333333,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.033333333333333,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 3.033333333333333,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 4.206475,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.8700277777777776,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 3.286111111111111,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "digital Ibor coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -0.44484817479961797,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -0.2415389023714864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -1.0675343753817098e-12,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -2.771563656326866e-56,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -2.771563656326866e-56,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.771563656326866e-56,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -0.7583333333333333,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -0.7583333333333333,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -0.7583333333333333,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -1.931475000000001,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -1.5950277777777782,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -1.0111111111111113,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": -2.771563656326866e-56,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -2.771563656326866e-56,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.771563656326866e-56,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -2.771563656326866e-56,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -2.771563656326866e-56,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.771563656326866e-56,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -2.771563656326866e-56,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -2.771563656326866e-56,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.771563656326866e-56,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -2.771563656326866e-56,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -2.771563656326866e-56,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.771563656326866e-56,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -1.4102838666279156e-28,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -1.0699244230834215e-33,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -2.627581490699509e-47,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "stripped capped Ibor coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.1010843756109612,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.0004868041812554,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.8261335303185291,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507493023077849,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507493023077849,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507493023077849,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7564607686543212,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7629544602864247,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7610921238153212,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7578599696092869,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507493023077849,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507493023077849,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507493023077849,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507493023077849,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507493023077849,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507493023077849,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507493023077849,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507493023077849,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507493023077849,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507493023077849,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507493023077849,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507493023077849,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "overnight coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.884721030536928,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.8843770625806417,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.8231955660141861,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7564080723796631,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.7628698945964728,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7610181151546968,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7578015079586868,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7500279783747099,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.7503589301095634,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7506628093972383,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped overnight coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     2
+    ],
+    "calculated again": [
+     1,
+     2
+    ],
+    "last value": 0.21636334507403326,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 0.11610974160061364,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 0.0029379643043431322,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 3.411096545476336e-05,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 3.411096545476336e-05,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 3.411096545476336e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     2
+    ],
+    "calculated again": [
+     1,
+     2
+    ],
+    "last value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "never calculated": [
+     0,
+     2
+    ],
+    "next value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "not calculated since": [
+     0,
+     2
+    ],
+    "value": 5.269627466994393e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 8.45656899560166e-05,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 7.400866063000923e-05,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 5.846165060944831e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 3.411096545476336e-05,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 3.411096545476336e-05,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 3.411096545476336e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.411096545476336e-05,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.411096545476336e-05,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 3.411096545476336e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.411096545476336e-05,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.411096545476336e-05,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 3.411096545476336e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.411096545476336e-05,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.411096545476336e-05,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 3.411096545476336e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.0007213427414861641,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.0003903737098982134,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 8.6492912666128e-05,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "naked cap on an overnight coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     4,
+     2
+    ],
+    "calculated again": [
+     4,
+     2
+    ],
+    "last value": 0.884721030536928,
+    "never calculated": [
+     2,
+     1
+    ],
+    "next value": 0.8843770625806417,
+    "not calculated since": [
+     2,
+     1
+    ],
+    "value": 0.8231955660141861,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     2,
+     1
+    ],
+    "calculated again": [
+     2,
+     1
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     2,
+     1
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     2,
+     1
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     4,
+     2
+    ],
+    "calculated again": [
+     4,
+     2
+    ],
+    "last value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "never calculated": [
+     4,
+     2
+    ],
+    "next value": "Missing SOFRON Actual/360 fixing for September 18th, 2015",
+    "not calculated since": [
+     4,
+     2
+    ],
+    "value": 0.7564080723796631,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     2,
+     1
+    ],
+    "calculated again": [
+     2,
+     1
+    ],
+    "last value": 0.7628698945964728,
+    "never calculated": [
+     2,
+     1
+    ],
+    "next value": 0.7610181151546968,
+    "not calculated since": [
+     2,
+     1
+    ],
+    "value": 0.7578015079586868,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     1,
+     1
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     1,
+     1
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: held coupon"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7507151913423599,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 0.7507151913423599,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 0.7507151913423599,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.7500279783747099,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 0.7503589301095634,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 0.7506628093972383,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "forwarding capped overnight coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.2470823342468815,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0386866447830148,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.6789836717433373,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240419295950465,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240419295950465,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240419295950465,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.5,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.5,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.5,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.660250000000001,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.3275000000000006,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.750000000000001,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240419295950465,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240419295950465,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240419295950465,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: mean reversion"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240419295950465,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240419295950465,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240419295950465,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240419295950465,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240419295950465,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240419295950465,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240419295950465,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240419295950465,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240419295950465,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240691966228983,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240603258457133,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240469364496803,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.247056894476944,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0386655649340883,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.6789692098785514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240299552103864,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299552103864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299552103864,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240299552103866,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299552103864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299552103864,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.5,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.5,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.5,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 3.660250000000001,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 3.3275000000000006,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.7500000000000004,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 1.5240299777040924,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299777040924,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299777040924,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: mean reversion"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240299552103864,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299552103864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299552103864,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240299552103864,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299552103864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299552103864,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240299552103864,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5240299552103864,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5240299552103864,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5240434274243475,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.524039052988084,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.524032435184108,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CMS coupon with a linear pricer: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.2142926192440626,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.010983346815931,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.6590920267362863,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0241268282119584,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0241268282119584,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0241268282119584,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.6151013379840826,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.4456147892862434,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.151464580802376,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 1.5071348497647241,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5071348497647241,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5071348497647241,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets coupon: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 49.33820000000002,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 35.76200000000001,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 12.20000000000001,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "year-on-year coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     5,
+     1
+    ],
+    "calculated again": [
+     5,
+     1
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     4,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     4,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     2,
+     1
+    ],
+    "calculated again": [
+     2,
+     1
+    ],
+    "last value": 3.0000000000000027,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 3.0000000000000027,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 3.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     2,
+     1
+    ],
+    "calculated again": [
+     2,
+     1
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     2,
+     1
+    ],
+    "calculated again": [
+     2,
+     1
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon around another: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon on its own: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     4,
+     0
+    ],
+    "calculated again": [
+     4,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     4,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     4,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon on its own: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -34.138200000000005,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": -20.56199999999999,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 3.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon on its own: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon on its own: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.0000000000000018,
+    "never calculated": [
+     1,
+     0
+    ],
+    "next value": 2.0000000000000018,
+    "not calculated since": [
+     1,
+     0
+    ],
+    "value": 2.0000000000000018,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "capped year-on-year coupon on its own: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.04,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.04,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.04,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.04,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.04,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.04,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.9867640000000004,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.71524,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.244,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.04,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.04,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.04,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.04,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.04,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.04,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.04,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.04,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 2.04,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI coupon: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI cash flow: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI cash flow: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 149.33820000000003,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 135.762,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 112.20000000000002,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI cash flow: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "CPI cash flow: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "zero inflation cash flow: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "zero inflation cash flow: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 149.33820000000003,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 135.762,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 112.20000000000002,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "zero inflation cash flow: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 102.0,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.0,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.0,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "zero inflation cash flow: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 2.2758119246612862,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 2.066797220616512,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.7050578954564743,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5488586834651485,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5488586834651485,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5488586834651485,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5488586834651485,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5488586834651485,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5488586834651485,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -30.640763142227247,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -23.704839456449957,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -7.682855742304429,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 48.67768399846142,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 35.16153090769216,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 11.70374455181169,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: spot"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5488586834651485,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5488586834651485,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5488586834651485,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 102.27581192466128,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.06679722061651,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.70505789545648,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.54885868346514,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.54885868346514,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54885868346514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.54885868346514,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.54885868346514,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54885868346514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 69.35923685777276,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 76.29516054355004,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 92.31714425769557,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: fixing"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 1.5488586834651485,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.5488586834651485,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.5488586834651485,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: no pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.54885868346514,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.54885868346514,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54885868346514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: pricer"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.54885868346514,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.54885868346514,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54885868346514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: pricer notifies"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 148.67768399846142,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 135.16153090769217,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 111.7037445518117,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: spot"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.54885868346514,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.54885868346514,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54885868346514,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "equity cash flow with a pricer: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.027832104330828153,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.020036992028019604,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.006545173725694464,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swap: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.0007190436029978486,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.0007190436029978486,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.0007190436029978486,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swap: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.0008344828856960418,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.0008019011042411511,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.0007443539164268057,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swap: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.0007190436029978486,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.0007190436029978486,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.0007190436029978486,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swap: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.0007190436029978486,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.0007190436029978486,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.0007190436029978486,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swap: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     4
+    ],
+    "calculated again": [
+     1,
+     4
+    ],
+    "last value": 0.02795529368425438,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.020422559495169076,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.008772692271205489,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     5
+    ],
+    "calculated again": [
+     1,
+     5
+    ],
+    "last value": 0.004948800642727041,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 0.004948800642727041,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 0.004948800642727041,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     5
+    ],
+    "calculated again": [
+     1,
+     5
+    ],
+    "last value": 0.004948800642727041,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 0.004948800642727041,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 0.004948800642727041,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: deep update of the swap"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     2
+    ],
+    "calculated again": [
+     1,
+     2
+    ],
+    "last value": 0.0049098810168155494,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 0.004921020686391795,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 0.004940396269700665,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     5
+    ],
+    "calculated again": [
+     1,
+     5
+    ],
+    "last value": 0.004923835293183469,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": 0.004930089585911555,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": 0.004942572225395929,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.004948800642727041,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.004948800642727041,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.004948800642727041,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.007058906316156134,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.006454814739277816,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.005404252207640267,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "swaption: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 2.748421508282263,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.9762695289911418,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.7505163440394664,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 0.33352081169904496,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.33352081169904496,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.33352081169904496,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.3286215079839736,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.33001869811257356,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.332458616874859,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 1.3296116587765705,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 1.3301331236381808,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 1.331173099572745,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.33352081169904496,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.33352081169904496,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.33352081169904496,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 0.4948907134869873,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 0.44868804108692306,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 0.3683453967494915,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "cap: volatility"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 104.71971052543256,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 103.92341037479515,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.54517542968401,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "floating-rate bond: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 101.95001855510208,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.95001855510208,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.95001855510208,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "floating-rate bond: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 100.10055240770625,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.62746143143625,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.54860908716981,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "floating-rate bond: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 102.9602567857475,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 102.9602567857475,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 102.9602567857475,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "floating-rate bond: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 101.95001855510208,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.95001855510208,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.95001855510208,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "floating-rate bond: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     0,
+     0
+    ],
+    "calculated again": [
+     0,
+     0
+    ],
+    "last value": 101.98716481196078,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.98716481196078,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.98716481196078,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate bond: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     1
+    ],
+    "calculated again": [
+     1,
+     1
+    ],
+    "last value": 101.98716481196078,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.98716481196078,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.98716481196078,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate bond: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 100.13726796915296,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 100.66429989771876,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.5856620321587,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate bond: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 101.98716481196078,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.98716481196078,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.98716481196078,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate bond: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": 101.98716481196078,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": 101.98716481196078,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": 101.98716481196078,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate bond: update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     4
+    ],
+    "calculated again": [
+     1,
+     4
+    ],
+    "last value": -52.332023158385454,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -51.94166819536956,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -51.266042541116306,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "composite: curve"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     5
+    ],
+    "calculated again": [
+     1,
+     5
+    ],
+    "last value": -50.97429023394804,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": -50.97429023394804,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": -50.97429023394804,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "composite: deep update"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     2
+    ],
+    "calculated again": [
+     1,
+     2
+    ],
+    "last value": -50.04944172096743,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": -50.31292881461388,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": -50.77356018966848,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "composite: discount"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     5
+    ],
+    "calculated again": [
+     1,
+     5
+    ],
+    "last value": -51.47940934927075,
+    "never calculated": [
+     0,
+     1
+    ],
+    "next value": -51.47940934927075,
+    "not calculated since": [
+     0,
+     1
+    ],
+    "value": -51.47940934927075,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "composite: evaluation date"
+  },
+  {
+   "expected": {
+    "calculated": [
+     1,
+     0
+    ],
+    "calculated again": [
+     1,
+     0
+    ],
+    "last value": -50.97429023394804,
+    "never calculated": [
+     0,
+     0
+    ],
+    "next value": -50.97429023394804,
+    "not calculated since": [
+     0,
+     0
+    ],
+    "value": -50.97429023394804,
+    "value seen": [
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "composite: update"
+  },
+  {
+   "expected": {
+    "first value": 1.5071348497647241,
+    "fixing back": [
+     1,
+     0
+    ],
+    "fixing gone": [
+     1,
+     0
+    ],
+    "fixing repeated": [
+     0,
+     0
+    ],
+    "value with fixing": 2.5277777777777777,
+    "value without fixing": "Missing Euribor6M Actual/360 fixing for September 17th, 2015"
+   },
+   "inputs": {},
+   "name": "failed: Ibor coupon"
+  },
+  {
+   "expected": {
+    "first value": 1.5071348497647241,
+    "fixing back": [
+     1,
+     1
+    ],
+    "fixing gone": [
+     1,
+     1
+    ],
+    "fixing repeated": [
+     0,
+     0
+    ],
+    "value with fixing": 1.7694444444444446,
+    "value without fixing": "Missing Euribor6M Actual/360 fixing for September 17th, 2015"
+   },
+   "inputs": {},
+   "name": "failed: capped Ibor coupon"
+  },
+  {
+   "expected": {
+    "first value": 1.5071348497647241,
+    "fixing back": [
+     1,
+     1
+    ],
+    "fixing gone": [
+     1,
+     1
+    ],
+    "fixing repeated": [
+     0,
+     0
+    ],
+    "value with fixing": 3.033333333333333,
+    "value without fixing": "Missing Euribor6M Actual/360 fixing for September 17th, 2015"
+   },
+   "inputs": {},
+   "name": "failed: digital Ibor coupon"
+  },
+  {
+   "expected": {
+    "first value": 0.7507493023077849,
+    "fixing back": [
+     1,
+     0
+    ],
+    "fixing gone": [
+     1,
+     0
+    ],
+    "fixing repeated": [
+     0,
+     0
+    ],
+    "value with fixing": 0.7735912807876222,
+    "value without fixing": "Missing SOFRON Actual/360 fixing for September 17th, 2015"
+   },
+   "inputs": {},
+   "name": "failed: overnight coupon"
+  },
+  {
+   "expected": {
+    "first value": 0.7507151913423599,
+    "fixing back": [
+     1,
+     1
+    ],
+    "fixing gone": [
+     1,
+     1
+    ],
+    "fixing repeated": [
+     0,
+     0
+    ],
+    "value with fixing": 0.773416303046953,
+    "value without fixing": "Missing SOFRON Actual/360 fixing for September 17th, 2015"
+   },
+   "inputs": {},
+   "name": "failed: capped overnight coupon"
+  },
+  {
+   "expected": {
+    "call": 0.002726308763709509,
+    "call after another coupon": 0.004543261406303456,
+    "capped": 0.02975884541452299,
+    "capped after another coupon": 0.02975884541452299,
+    "capped deeply updated": 0.02975884541452299,
+    "capped updated after another coupon": 0.028214656111049216,
+    "digital": 0.05411768645387856,
+    "digital after another coupon": 0.05411768645387856,
+    "digital deeply updated": 0.05411768645387856,
+    "digital updated after another coupon": 0.04894204836569179,
+    "put": 0.021579919123394284,
+    "put after another coupon": 0.01458732839261357,
+    "second": 0.029813915067248627
+   },
+   "inputs": {},
+   "name": "one pricer for two Ibor coupons"
+  },
+  {
+   "expected": {
+    "first": 0.03,
+    "first again": 0.011666666666666686,
+    "first deeply updated": 0.011666666666666686,
+    "first updated": 0.011666666666666686,
+    "second": 0.03,
+    "second again": 0.03
+   },
+   "inputs": {},
+   "name": "one pricer for two capped year-on-year coupons"
+  },
+  {
+   "expected": {
+    "calculated by the caplet volatility": [
+     false,
+     true
+    ],
+    "caplet volatility": 0.1167320591199077,
+    "caplet volatility after another coupon": 0.1167320591199077,
+    "floorlet volatility": 0.1167320591199077
+   },
+   "inputs": {},
+   "name": "volatilities of a capped overnight coupon"
+  },
+  {
+   "expected": {
+    "accrued amount of a fixed-rate coupon": false,
+    "accrued amount of an Ibor coupon": true,
+    "accrued amount of an overnight coupon": false,
+    "adjusted fixing of an Ibor coupon": true,
+    "amount of a fixed-rate coupon": true,
+    "amount of a simple cash flow": false,
+    "amount of an overnight coupon": true,
+    "fixing of an Ibor coupon": false,
+    "rate of a fixed-rate coupon": false
+   },
+   "inputs": {},
+   "name": "calculated"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/lazy_cash_flows"
+}

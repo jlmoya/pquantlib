@@ -44,7 +44,7 @@ from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.simple_cash_flow import AmortizingPayment, Redemption
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
+from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -270,7 +270,8 @@ class Bond(Instrument):
 
         # C++ parity: bond.cpp:356-361.
         """
-        deep_update_flows(self._cashflows)
+        for flow in self._cashflows:
+            flow.deep_update()
         self.update()
 
     # ------------------------------------------------------------------

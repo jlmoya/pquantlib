@@ -19,8 +19,6 @@ Payoffs (``csi`` = +1 long / -1 short):
 If ``naked_option`` is set, the underlying ``rate`` term is dropped.
 
 # C++ parity divergences:
-# - LazyObject deferred-calculation cache + Observer wiring not ported
-#   (``rate()`` recomputes each call); consistent with the cashflows port.
 # - ``accept`` / ``AcyclicVisitor`` Visitability not ported.
 # - ``Position::Type`` → :class:`~pquantlib.position.PositionType`.
 """
@@ -266,16 +264,12 @@ class DigitalCoupon(FloatingRateCoupon):
         return put_option_rate
 
     def _capped(self, cap: float) -> CappedFlooredCoupon:
-        """A CappedFlooredCoupon(underlying, cap) sharing the underlying's pricer."""
-        c = CappedFlooredCoupon(self._underlying, cap, None)
-        c.set_pricer(self._underlying.pricer())
-        return c
+        """The underlying coupon with a cap. It is priced by the pricer of the underlying coupon."""
+        return CappedFlooredCoupon(self._underlying, cap, None)
 
     def _floored(self, floor: float) -> CappedFlooredCoupon:
-        """A CappedFlooredCoupon(underlying, None, floor) sharing the pricer."""
-        c = CappedFlooredCoupon(self._underlying, None, floor)
-        c.set_pricer(self._underlying.pricer())
-        return c
+        """The underlying coupon with a floor."""
+        return CappedFlooredCoupon(self._underlying, None, floor)
 
     # --- payoff (only when index already fixed) ------------------------
 
@@ -327,12 +321,19 @@ class DigitalCoupon(FloatingRateCoupon):
         super().set_pricer(pricer)
         self._underlying.set_pricer(pricer)
 
+    # --- Observer interface --------------------------------------------
+
+    def deep_update(self) -> None:
+        """# C++ parity: ql/cashflows/digitalcoupon.cpp:221-224."""
+        self.update()
+        self._underlying.deep_update()
+
     # --- Coupon interface ----------------------------------------------
 
-    def rate(self) -> float:
+    def _perform_calculations(self) -> None:
         """Digital-coupon rate.
 
-        # C++ parity: ql/cashflows/digitalcoupon.cpp:226-254.
+        # C++ parity: ql/cashflows/digitalcoupon.cpp:226-249.
 
         If the index has already fixed (``fixingDate < today``), the
         deterministic payoff is used; otherwise the replicated option rate.
@@ -343,23 +344,19 @@ class DigitalCoupon(FloatingRateCoupon):
         settings = ObservableSettings()
         today = settings.evaluation_date_or_today()
         underlying_rate = 0.0 if self._naked_option else self._underlying.rate()
-        if fixing_date < today or (fixing_date == today and settings.enforces_todays_historic_fixings):
-            return underlying_rate + self._call_csi * self._call_payoff() + self._put_csi * self._put_payoff()
         if fixing_date == today:
-            # might have been fixed — check the index history
             idx = self._underlying.index()
-            has_fixing_fn = getattr(idx, "has_historical_fixing", None)
-            if has_fixing_fn is not None and has_fixing_fn(fixing_date):
-                return (
-                    underlying_rate
-                    + self._call_csi * self._call_payoff()
-                    + self._put_csi * self._put_payoff()
-                )
-        return (
-            underlying_rate
-            + self._call_csi * self.call_option_rate()
-            + self._put_csi * self.put_option_rate()
-        )
+            has_historical_fixing = getattr(idx, "has_historical_fixing", None)
+            fixed = settings.enforces_todays_historic_fixings or (
+                has_historical_fixing is not None and has_historical_fixing(fixing_date)
+            )
+        else:
+            fixed = fixing_date < today
+        if fixed:
+            call, put = self._call_payoff(), self._put_payoff()
+        else:
+            call, put = self.call_option_rate(), self.put_option_rate()
+        self._rate = underlying_rate + self._call_csi * call + self._put_csi * put
 
     def convexity_adjustment(self) -> float:
         """# C++ parity: ql/cashflows/digitalcoupon.cpp:256-258."""

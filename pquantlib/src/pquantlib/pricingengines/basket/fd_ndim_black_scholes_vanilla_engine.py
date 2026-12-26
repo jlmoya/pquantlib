@@ -39,7 +39,7 @@ from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.matrixutilities.get_covariance import get_covariance
 from pquantlib.math.matrixutilities.symmetric_schur_decomposition import (
     SymmetricSchurDecomposition,
@@ -128,7 +128,7 @@ class FdmPCABasketInnerValue(FdmInnerValueCalculator):
             [self._mesher.location(iterator, i) for i in range(self._n)],
             dtype=np.float64,
         )
-        s = elementwise.exp(self._q @ x - 0.5 * self._v * t + self._log_s0) * self._qf / self._rf
+        s = elementwise.exp(matrix_product(self._q, x) - 0.5 * self._v * t + self._log_s0) * self._qf / self._rf
         return self._payoff.evaluate([float(v) for v in s])
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:

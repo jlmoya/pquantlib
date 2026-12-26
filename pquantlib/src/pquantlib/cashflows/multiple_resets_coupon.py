@@ -87,7 +87,7 @@ class MultipleResetsCoupon(FloatingRateCoupon):
         payment_date: Date,
         nominal: float,
         reset_schedule: Schedule,
-        fixing_days: int,
+        fixing_days: int | None,
         index: IborIndexProtocol,
         gearing: float = 1.0,
         coupon_spread: float = 0.0,
@@ -414,7 +414,9 @@ class MultipleResetsLeg:
             )
             ex_coupon_date: Date | None = None
             if self._ex_coupon_period != Period():
-                ex_cal = self._ex_coupon_calendar if self._ex_coupon_calendar is not None else calendar
+                ex_cal = self._ex_coupon_calendar
+                if ex_cal is None or ex_cal.empty():
+                    ex_cal = calendar
                 ex_coupon_date = ex_cal.advance_period(
                     payment_date,
                     -self._ex_coupon_period,

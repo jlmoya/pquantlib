@@ -1,0 +1,815 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "enforced": 0.011,
+    "fixing": 0.011,
+    "forecast": 0.011,
+    "past": 0.011
+   },
+   "inputs": {},
+   "name": "ibor/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing Euribor6M Actual/360 fixing for September 15th, 2015"
+    },
+    "fixing": {
+     "error": "Missing Euribor6M Actual/360 fixing for September 15th, 2015"
+    },
+    "forecast": {
+     "error": "Missing Euribor6M Actual/360 fixing for September 15th, 2015"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "ibor/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "September 12th, 2015 is not a valid fixing date"
+    }
+   },
+   "inputs": {},
+   "name": "ibor/saturday"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing Euribor6M Actual/360 fixing for September 16th, 2015"
+    },
+    "fixing": 0.029811458566774765,
+    "forecast": 0.029811458566774765,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "ibor/today"
+  },
+  {
+   "expected": {
+    "enforced": 0.029811458566774324,
+    "fixing": 0.029811458566774324,
+    "forecast": 0.029811458566774324,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "ibor/later"
+  },
+  {
+   "expected": {
+    "enforced": 0.07,
+    "fixing": 0.07,
+    "forecast": 0.07,
+    "past": 0.07
+   },
+   "inputs": {},
+   "name": "ibor with its own source/stored"
+  },
+  {
+   "expected": {
+    "enforced": 0.07,
+    "fixing": 0.07,
+    "forecast": 0.07,
+    "past": 0.07
+   },
+   "inputs": {},
+   "name": "ibor with its own source/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": 0.07
+   },
+   "inputs": {},
+   "name": "ibor with its own source/saturday"
+  },
+  {
+   "expected": {
+    "enforced": 0.07,
+    "fixing": 0.07,
+    "forecast": 0.029811458566774765,
+    "past": 0.07
+   },
+   "inputs": {},
+   "name": "ibor with its own source/today"
+  },
+  {
+   "expected": {
+    "enforced": 0.029811458566774324,
+    "fixing": 0.029811458566774324,
+    "forecast": 0.029811458566774324,
+    "past": 0.07
+   },
+   "inputs": {},
+   "name": "ibor with its own source/later"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "ibor with its own source out of order/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "ibor with its own source out of order/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "ibor with its own source out of order/saturday"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": 0.029811458566774765,
+    "forecast": 0.029811458566774765,
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "ibor with its own source out of order/today"
+  },
+  {
+   "expected": {
+    "enforced": 0.029811458566774324,
+    "fixing": 0.029811458566774324,
+    "forecast": 0.029811458566774324,
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "ibor with its own source out of order/later"
+  },
+  {
+   "expected": {
+    "enforced": 0.024,
+    "fixing": 0.024,
+    "forecast": 0.024,
+    "past": 0.024
+   },
+   "inputs": {},
+   "name": "swap spread/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.5000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-0.5000) fixing for September 15th, 2015"
+    },
+    "fixing": {
+     "error": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.5000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-0.5000) fixing for September 15th, 2015"
+    },
+    "forecast": {
+     "error": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.5000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-0.5000) fixing for September 15th, 2015"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "swap spread/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "September 12th, 2015 is not a valid fixing date"
+    }
+   },
+   "inputs": {},
+   "name": "swap spread/saturday"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing EuriborSwapIsdaFixA10Y 30/360 (Bond Basis)(1.5000) + EuriborSwapIsdaFixA2Y 30/360 (Bond Basis)(-0.5000) fixing for September 16th, 2015"
+    },
+    "fixing": 0.030471776966957187,
+    "forecast": 0.030471776966957187,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "swap spread/today"
+  },
+  {
+   "expected": {
+    "enforced": 0.030471778443919635,
+    "fixing": 0.030471778443919635,
+    "forecast": 0.030471778443919635,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "swap spread/later"
+  },
+  {
+   "expected": {
+    "enforced": 100.0,
+    "fixing": 100.0,
+    "forecast": 100.0,
+    "past": 100.0
+   },
+   "inputs": {},
+   "name": "equity/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "fixing": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "forecast": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "September 12th, 2015 is not a valid fixing date"
+    }
+   },
+   "inputs": {},
+   "name": "equity/saturday"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing equity fixing for September 16th, 2015"
+    },
+    "fixing": {
+     "error": "Missing equity fixing for September 16th, 2015"
+    },
+    "forecast": {
+     "error": "Cannot forecast equity index, missing both spot and historical index"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity/today"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Cannot forecast equity index, missing both spot and historical index"
+    },
+    "fixing": {
+     "error": "Cannot forecast equity index, missing both spot and historical index"
+    },
+    "forecast": {
+     "error": "Cannot forecast equity index, missing both spot and historical index"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity/later"
+  },
+  {
+   "expected": {
+    "enforced": 100.0,
+    "fixing": 100.0,
+    "forecast": 100.0,
+    "past": 100.0
+   },
+   "inputs": {},
+   "name": "equity with spot/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "fixing": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "forecast": {
+     "error": "Missing equity fixing for September 15th, 2015"
+    },
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity with spot/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "September 12th, 2015 is not a valid fixing date"
+    }
+   },
+   "inputs": {},
+   "name": "equity with spot/saturday"
+  },
+  {
+   "expected": {
+    "enforced": 105.0,
+    "fixing": 105.0,
+    "forecast": 105.0,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity with spot/today"
+  },
+  {
+   "expected": {
+    "enforced": 105.01726169270299,
+    "fixing": 105.01726169270299,
+    "forecast": 105.01726169270299,
+    "past": "null"
+   },
+   "inputs": {},
+   "name": "equity with spot/later"
+  },
+  {
+   "expected": {
+    "enforced": 50.0,
+    "fixing": 50.0,
+    "forecast": 50.0,
+    "past": 50.0
+   },
+   "inputs": {},
+   "name": "equity with its own source/stored"
+  },
+  {
+   "expected": {
+    "enforced": 50.0,
+    "fixing": 50.0,
+    "forecast": 50.0,
+    "past": 50.0
+   },
+   "inputs": {},
+   "name": "equity with its own source/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": 50.0
+   },
+   "inputs": {},
+   "name": "equity with its own source/saturday"
+  },
+  {
+   "expected": {
+    "enforced": 50.0,
+    "fixing": 50.0,
+    "forecast": 50.0,
+    "past": 50.0
+   },
+   "inputs": {},
+   "name": "equity with its own source/today"
+  },
+  {
+   "expected": {
+    "enforced": 50.00821985366809,
+    "fixing": 50.00821985366809,
+    "forecast": 50.00821985366809,
+    "past": 50.0
+   },
+   "inputs": {},
+   "name": "equity with its own source/later"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "equity with its own source out of order/stored"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "equity with its own source out of order/missing"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "fixing": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "forecast": {
+     "error": "Fixing date September 12th, 2015 is not valid"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "equity with its own source out of order/saturday"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "equity with its own source out of order/today"
+  },
+  {
+   "expected": {
+    "enforced": {
+     "error": "out of order"
+    },
+    "fixing": {
+     "error": "out of order"
+    },
+    "forecast": {
+     "error": "out of order"
+    },
+    "past": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "equity with its own source out of order/later"
+  },
+  {
+   "expected": {
+    "fixing": 258.5,
+    "past": 258.5,
+    "past of the yearly rate": {
+     "error": "Missing UK RPI fixing for May 1st, 2014"
+    }
+   },
+   "inputs": {},
+   "name": "inflation/stored"
+  },
+  {
+   "expected": {
+    "fixing": {
+     "error": "Missing UK RPI fixing for June 1st, 2015"
+    },
+    "past": "null",
+    "past of the yearly rate": {
+     "error": "Missing UK RPI fixing for June 1st, 2015"
+    }
+   },
+   "inputs": {},
+   "name": "inflation/missing"
+  },
+  {
+   "expected": {
+    "fixing": {
+     "error": "empty Handle cannot be dereferenced"
+    },
+    "past": "null",
+    "past of the yearly rate": {
+     "error": "empty Handle cannot be dereferenced"
+    }
+   },
+   "inputs": {},
+   "name": "inflation/later"
+  },
+  {
+   "expected": {
+    "before today": {
+     "error": "Missing Euribor6M Actual/360 fixing for September 15th, 2015"
+    },
+    "today": 0.029811458566774765
+   },
+   "inputs": {},
+   "name": "ibor coupon/missing"
+  },
+  {
+   "expected": {
+    "before today": 0.07,
+    "today": 0.029811458566774765
+   },
+   "inputs": {},
+   "name": "ibor coupon/own source"
+  },
+  {
+   "expected": {
+    "before today": {
+     "error": "out of order"
+    },
+    "today": 0.029811458566774765
+   },
+   "inputs": {},
+   "name": "ibor coupon/own source out of order"
+  },
+  {
+   "expected": {
+    "averaged in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    }
+   },
+   "inputs": {},
+   "name": "overnight coupon/no fixings/stored"
+  },
+  {
+   "expected": {
+    "averaged in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    }
+   },
+   "inputs": {},
+   "name": "overnight coupon/no fixings/own source"
+  },
+  {
+   "expected": {
+    "averaged in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "averaged over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded in the past, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    },
+    "compounded over today, capped each day": {
+     "error": "Missing SOFRON Actual/360 fixing for September 1st, 2015"
+    }
+   },
+   "inputs": {},
+   "name": "overnight coupon/no fixings/own source out of order"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": 0.008,
+    "averaged over today": 0.016233595297634407,
+    "averaged over today, capped each day": 0.008000718585304639,
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": 0.008000380959704805,
+    "compounded over today": 0.016240722427856014,
+    "compounded over today, capped each day": 0.008002181453448512
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings before today/stored"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": -0.05199999999999999,
+    "averaged over today": 0.018070401792305565,
+    "averaged over today, capped each day": -0.032908427597483775,
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": -0.052028195369945456,
+    "compounded over today": 0.016240722427856014,
+    "compounded over today, capped each day": -0.03483184371865011
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings before today/own source"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": {
+     "error": "out of order"
+    },
+    "averaged over today": 0.016233595297634407,
+    "averaged over today, capped each day": {
+     "error": "out of order"
+    },
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": {
+     "error": "out of order"
+    },
+    "compounded over today": 0.016240722427856014,
+    "compounded over today, capped each day": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings before today/own source out of order"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": 0.008,
+    "averaged over today": 0.015434038155942882,
+    "averaged over today, capped each day": 0.008000663311608104,
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": 0.008000380959704805,
+    "compounded over today": 0.015440437514365241,
+    "compounded over today, capped each day": 0.008002126113221566
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings until today/stored"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": -0.05199999999999999,
+    "averaged over today": 0.015434038155942882,
+    "averaged over today, capped each day": -0.035544791233846455,
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": -0.052028195369945456,
+    "compounded over today": 0.015440437514365241,
+    "compounded over today, capped each day": -0.03563212863214089
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings until today/own source"
+  },
+  {
+   "expected": {
+    "averaged in the past": 0.01,
+    "averaged in the past, capped each day": {
+     "error": "out of order"
+    },
+    "averaged over today": 0.015434038155942882,
+    "averaged over today, capped each day": {
+     "error": "out of order"
+    },
+    "compounded in the past": 0.010000595252427198,
+    "compounded in the past, capped each day": {
+     "error": "out of order"
+    },
+    "compounded over today": 0.015440437514365241,
+    "compounded over today, capped each day": {
+     "error": "out of order"
+    }
+   },
+   "inputs": {},
+   "name": "overnight coupon/fixings until today/own source out of order"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "indexes/past_fixings"
+}

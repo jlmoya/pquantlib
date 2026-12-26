@@ -32,10 +32,9 @@ Python divergences from C++:
   branch (equitycashflow.cpp:93-96) is therefore statically unreachable here,
   exactly as it is unreachable in C++ given the constructor signature.
 - ``accept(AcyclicVisitor&)`` is omitted, as everywhere else in this port.
-- C++ ``CashFlow`` is an Observer (through ``LazyObject``) and so can observe
-  its pricer out of the box. PQuantLib's ``CashFlow`` is only an
-  ``Observable``, so :meth:`EquityCashFlow.update` is declared here rather
-  than inherited; being eager, it notifies without a cache to invalidate.
+
+As in C++ only the plain index ratio is kept. An amount that comes from a pricer
+is worked out each time, and the flow then passes on no change to its observers.
 """
 
 from __future__ import annotations
@@ -150,18 +149,6 @@ class EquityCashFlow(IndexedCashFlow):
         if pricer is not None:
             pricer.register_with(self)
         self.update()
-
-    def update(self) -> None:
-        """Observer interface — re-broadcast a pricer/market-data change.
-
-        # C++ parity: ``EquityCashFlow`` observes its pricer
-        # (equitycashflow.cpp:63-70) and inherits ``update`` from
-        # ``LazyObject``, which invalidates the cached amount and notifies.
-        # PQuantLib's ``CashFlow`` is an ``Observable`` but *not* an
-        # ``Observer``, and computes eagerly, so only the notification
-        # remains — and it has to be declared here rather than inherited.
-        """
-        self.notify_observers()
 
     # ---- CashFlow interface --------------------------------------------------
 

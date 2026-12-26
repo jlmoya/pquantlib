@@ -43,16 +43,10 @@ class Index(Observable, ABC):
     def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
         """Value of the fixing on ``fixing_date``."""
 
-    def past_fixing(self, fixing_date: Date) -> float:
-        qassert.require(
-            self.is_valid_fixing_date(fixing_date),
-            f"{fixing_date} is not a valid fixing date",
-        )
-        history = IndexManager().get_history(self.name())
-        value = history[fixing_date]
-        qassert.require(value is not None, f"no past fixing stored for {fixing_date}")
-        assert value is not None
-        return value
+    def past_fixing(self, fixing_date: Date) -> float | None:
+        """The fixing stored for a day, or ``None`` if there is none: whether that is an error is up to the caller."""
+        qassert.require(self.is_valid_fixing_date(fixing_date), f"{fixing_date} is not a valid fixing date")
+        return self.time_series()[fixing_date]
 
     def has_historical_fixing(self, fixing_date: Date) -> bool:
         return IndexManager().has_historical_fixing(self.name(), fixing_date)

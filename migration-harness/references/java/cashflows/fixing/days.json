@@ -1,0 +1,150 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "Ibor coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "Ibor coupon on an index without fixing days"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "capped Ibor coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "CMS coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "capped CMS coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "CMS spread coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42355,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42354,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42359,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "multiple resets coupon"
+  },
+  {
+   "expected": {
+    "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "range accrual coupon"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/fixing_days"
+}

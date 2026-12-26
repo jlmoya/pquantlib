@@ -88,7 +88,7 @@ def _default_fixed_tenor(ccy: Currency, tenor: Period) -> Period:
         return _SIX_MONTHS
     if ccy == HKDCurrency() or (ccy == AUDCurrency() and tenor < _FOUR_YEARS):
         return _THREE_MONTHS
-    qassert.fail(f"unknown fixed leg default tenor for {ccy.code}")
+    qassert.fail(f"unknown fixed leg default tenor for {ccy}")
 
 
 def _default_fixed_day_count(ccy: Currency) -> DayCounter:
@@ -108,7 +108,7 @@ def _default_fixed_day_count(ccy: Currency) -> DayCounter:
         THBCurrency(),
     ):
         return Actual365Fixed()
-    qassert.fail(f"unknown fixed leg day counter for {ccy.code}")
+    qassert.fail(f"unknown fixed leg day counter for {ccy}")
 
 
 class MakeVanillaSwap:

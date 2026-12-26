@@ -31,6 +31,7 @@ from pquantlib.instruments.float_float_swaption import (
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SettlementMethod
 from pquantlib.math import ieee
+from pquantlib.math.array import total
 from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
@@ -147,8 +148,8 @@ class Gaussian1dFloatFloatSwaptionEngine(
         args = self._arguments
         first = bisect_right(args.leg1_reset_dates, expiry - 1)
         nominals = args.nominal1[first:]
-        average = ieee.divide(sum(nominals), len(args.leg1_reset_dates) - first)
-        weighted = sum(t * n for t, n in zip(args.leg1_accrual_times[first:], nominals, strict=True))
+        average = ieee.divide(total(nominals), len(args.leg1_reset_dates) - first)
+        weighted = total(t * n for t, n in zip(args.leg1_accrual_times[first:], nominals, strict=True))
         return np.array([average, ieee.divide(weighted, average), 0.03], dtype=np.float64)
 
     # --- the values of the option and of the underlying ----------------

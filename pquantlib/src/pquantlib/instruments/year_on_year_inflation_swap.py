@@ -13,11 +13,11 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
+from pquantlib.cashflows.yoy_inflation_leg import YoYInflationLeg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
-from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults, SwapType
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments, PricingEngineResults
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -151,16 +151,13 @@ class YearOnYearInflationSwap(Swap):
             frequency=Frequency.Annual,
             payment_adjustment=payment_convention,
         )
-        yoy_leg = yoy_inflation_leg(
-            yoy_schedule,
-            payment_calendar,
-            yoy_index,
-            observation_lag,
-            interpolation,
-            notional=nominal,
-            payment_day_counter=yoy_day_count,
-            payment_adjustment=payment_convention,
-            spread=spread,
+        yoy_leg = (
+            YoYInflationLeg(yoy_schedule, payment_calendar, yoy_index, observation_lag, interpolation)
+            .with_notionals(nominal)
+            .with_payment_day_counter(yoy_day_count)
+            .with_payment_adjustment(payment_convention)
+            .with_spreads(spread)
+            .build()
         )
 
         self._legs = [fixed_leg, yoy_leg]

@@ -191,17 +191,14 @@ def test_swap_spread_index_mismatched_fixing_days() -> None:
         SwapSpreadIndex("CMS", s_a, s_b)
 
 
-def test_swap_spread_index_past_fixing_missing_returns_nan() -> None:
-    """Missing sub-index fixing => NaN spread fixing."""
+def test_swap_spread_index_without_past_fixings() -> None:
     curve = _curve()
     s10 = _swap_index(10, curve)
     s2 = _swap_index(2, curve)
     idx = SwapSpreadIndex("CMS", s10, s2)
-    # no historic fixings stored -> sub-index past_fixing yields NaN
     cal = TARGET()
     fix = cal.adjust(_d(10, Month.January, 2024))
-    result = idx.past_fixing(fix)
-    assert math.isnan(result)
+    assert idx.past_fixing(fix) is None
 
 
 # ---------------------------------------------------------------------------

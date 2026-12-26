@@ -726,14 +726,8 @@ void blockF() {
 // against whichever coupon happened to initialize the pricer LAST. Asking a
 // whole leg for its option rates after asking it for its amounts therefore
 // returns the same number five times over, which is an artefact of the cache,
-// not of the class under test.
-//
-// PQuantLib deliberately does not port the LazyObject cache (documented in
-// floating_rate_coupon.py: "rate() recomputes on every call"), so it cannot
-// reproduce that artefact and should not be asked to. Querying option rates
-// on a leg nothing has priced yet makes both implementations take the same
-// path — each coupon re-initializes the shared pricer against its own
-// underlying — and the reference value is then the meaningful one.
+// not of the class under test. On a leg that nothing has priced yet each coupon
+// initializes the shared pricer for its own underlying.
 // --------------------------------------------------------------------------
 
 void emitLegOptionRates(const std::string& tag, const Leg& freshLeg) {

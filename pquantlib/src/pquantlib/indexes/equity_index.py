@@ -23,14 +23,6 @@ Python divergences from C++:
   ``... | None``; an empty C++ handle is ``None`` here. This is the same
   convention the rest of this port's index hierarchy uses (see
   ``BMAIndex``, ``IborIndex``).
-- C++ ``resolveSpot`` (equityindex.cpp:27-33) evaluates ``pastFixing`` even
-  when the spot handle is non-empty, relying on ``Null<Real>()`` for a
-  missing fixing. PQuantLib's ``Index.past_fixing`` raises instead of
-  returning a null, so the lookup here is done lazily behind
-  ``has_historical_fixing``. The observable behaviour is identical: the
-  date passed to ``past_fixing`` is always a business day (it comes out of
-  ``Calendar.adjust(..., Preceding)``), so the only other C++ throw path is
-  unreachable in both.
 """
 
 from __future__ import annotations
@@ -111,9 +103,9 @@ class EquityIndex(Index):
         if fixing_date > today or (fixing_date == today and forecast_todays_fixing):
             return self.forecast_fixing(fixing_date)
 
-        if self.has_historical_fixing(fixing_date):
-            # if historical fixing is present use it
-            return self.past_fixing(fixing_date)
+        stored = self.past_fixing(fixing_date)
+        if stored is not None:
+            return stored
 
         if fixing_date == today and self._spot is not None:
             # Today's fixing is missing, but spot is provided, so use it as proxy
@@ -154,24 +146,15 @@ class EquityIndex(Index):
         today = ObservableSettings().evaluation_date_or_today()
         last_fixing_date = self._fixing_calendar.adjust(today, BusinessDayConvention.Preceding)
 
-        spot = self._resolve_spot(last_fixing_date)
+        spot = self.past_fixing(last_fixing_date)  # asked for even if the quote replaces it
+        if self._spot is not None:
+            spot = self._spot.value()
+        if spot is None:
+            qassert.fail("Cannot forecast equity index, missing both spot and historical index")
 
         if self._dividend is not None:
             return spot * self._dividend.discount(fixing_date) / self._interest.discount(fixing_date)
         return spot / self._interest.discount(fixing_date)
-
-    def _resolve_spot(self, last_fixing_date: Date) -> float:
-        """Spot quote if present, else the last historical fixing.
-
-        # C++ parity: anonymous ``resolveSpot`` (equityindex.cpp:27-33).
-        """
-        if self._spot is not None:
-            return self._spot.value()
-        qassert.require(
-            self.has_historical_fixing(last_fixing_date),
-            "Cannot forecast equity index, missing both spot and historical index",
-        )
-        return self.past_fixing(last_fixing_date)
 
     # ---- other methods -------------------------------------------------------
 

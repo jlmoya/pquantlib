@@ -1,0 +1,790 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03871467286101349,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "plain"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 40984,
+      "end": 40984,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.04196391103650865,
+      "referenceEnd": 40984,
+      "referenceStart": 40618,
+      "spread": 0.0,
+      "start": 40714,
+      "type": "plain"
+     },
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41774,
+      "end": 41774,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03840245775729567,
+      "referenceEnd": 41715,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "irregular periods"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 2,
+      "nominal": 100.0,
+      "rate": 0.040140881545553286,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 2,
+      "nominal": 100.0,
+      "rate": 0.038591773727715495,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 2,
+      "nominal": 100.0,
+      "rate": 0.03715778875197695,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "linear interpolation"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41348,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41712,
+      "end": 41714,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03871467286101349,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "payment adjustment"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "cap": 0.03,
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 2,
+      "floor": 0.01,
+      "gearing": 0.5,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.01,
+      "start": 40984,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 2,
+      "floor": 0.01,
+      "gearing": 0.5,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.029357336430506746,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.01,
+      "start": 41349,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 2,
+      "floor": 0.01,
+      "gearing": 0.5,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.028635855385761848,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.01,
+      "start": 41714,
+      "type": "capped"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "one of each"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 80.0,
+      "rate": 0.03871467286101349,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 80.0,
+      "rate": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "several notionals"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 1,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.041273862263390915,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.001,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "nominal": 100.0,
+      "rate": 0.002,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "start": 41349,
+      "type": "fixed"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 3,
+      "gearing": 2.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.07654342154304739,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.002,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "several gearings, spreads and fixing days"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "cap": 0.03,
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "floor": null,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "floor": null,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "floor": null,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "capped"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "cap"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "cap": null,
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "floor": 0.035,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "capped"
+     },
+     {
+      "cap": null,
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "floor": 0.035,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03871467286101349,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "capped"
+     },
+     {
+      "cap": null,
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "floor": 0.035,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "capped"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "floor"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "cap": 0.03,
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "floor": null,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "capped"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "cap": null,
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "floor": 0.01,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "capped"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "caps of some coupons"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "cap": 0.03,
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "floor": 0.01,
+      "gearing": -1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.010000000000000002,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.05,
+      "start": 40984,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 0,
+      "floor": 0.01,
+      "gearing": -1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.011285327138986515,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.05,
+      "start": 41349,
+      "type": "capped"
+     },
+     {
+      "cap": 0.03,
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 0,
+      "floor": 0.01,
+      "gearing": -1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": "pricer not set",
+      "rate with a pricer": 0.012728289228476311,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.05,
+      "start": 41714,
+      "type": "capped"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "negative gearing"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 40984,
+      "end": 40984,
+      "nominal": 100.0,
+      "rate": 0.01,
+      "referenceEnd": 40984,
+      "referenceStart": 40618,
+      "start": 40714,
+      "type": "fixed"
+     },
+     {
+      "date": 41351,
+      "end": 41349,
+      "nominal": 100.0,
+      "rate": 0.02,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "start": 40984,
+      "type": "fixed"
+     },
+     {
+      "date": 41774,
+      "end": 41774,
+      "nominal": 100.0,
+      "rate": 0.03,
+      "referenceEnd": 41715,
+      "referenceStart": 41349,
+      "start": 41349,
+      "type": "fixed"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "no gearing"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "nominal": 100.0,
+      "rate": 0.0,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "start": 40984,
+      "type": "fixed"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "nominal": 100.0,
+      "rate": 0.0,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "start": 41349,
+      "type": "fixed"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "nominal": 100.0,
+      "rate": 0.0,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "start": 41714,
+      "type": "fixed"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "no gearing, no spread"
+  },
+  {
+   "expected": {
+    "throws": "no payment daycounter given"
+   },
+   "inputs": {},
+   "name": "no arguments"
+  },
+  {
+   "expected": {
+    "throws": "no payment daycounter given"
+   },
+   "inputs": {},
+   "name": "no day counter"
+  },
+  {
+   "expected": {
+    "throws": "no notional given"
+   },
+   "inputs": {},
+   "name": "no notional"
+  },
+  {
+   "expected": {
+    "throws": "too many nominals (4), only 3 required"
+   },
+   "inputs": {},
+   "name": "too many notionals"
+  },
+  {
+   "expected": {
+    "throws": "too many gearings (4), only 3 required"
+   },
+   "inputs": {},
+   "name": "too many gearings"
+  },
+  {
+   "expected": {
+    "throws": "too many spreads (4), only 3 required"
+   },
+   "inputs": {},
+   "name": "too many spreads"
+  },
+  {
+   "expected": {
+    "throws": "too many caps (4), only 3 required"
+   },
+   "inputs": {},
+   "name": "too many caps"
+  },
+  {
+   "expected": {
+    "throws": "too many floors (4), only 3 required"
+   },
+   "inputs": {},
+   "name": "too many floors"
+  },
+  {
+   "expected": {
+    "coupons": [
+     {
+      "date": 41351,
+      "end": 41349,
+      "fixingDays": 0,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.040273862263390914,
+      "referenceEnd": 41349,
+      "referenceStart": 40984,
+      "spread": 0.0,
+      "start": 40984,
+      "type": "plain"
+     },
+     {
+      "date": 41715,
+      "end": 41714,
+      "fixingDays": 1,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03871467286101349,
+      "referenceEnd": 41714,
+      "referenceStart": 41349,
+      "spread": 0.0,
+      "start": 41349,
+      "type": "plain"
+     },
+     {
+      "date": 42079,
+      "end": 42079,
+      "fixingDays": 2,
+      "gearing": 1.0,
+      "interpolation": 1,
+      "nominal": 100.0,
+      "rate": 0.03727171077152369,
+      "referenceEnd": 42079,
+      "referenceStart": 41714,
+      "spread": 0.0,
+      "start": 41714,
+      "type": "plain"
+     }
+    ]
+   },
+   "inputs": {},
+   "name": "too many fixing days"
+  },
+  {
+   "expected": {
+    "throws": "cap level (0.01) less than floor level (0.0234567)"
+   },
+   "inputs": {},
+   "name": "cap below the floor"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "no payment calendar"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/yoy_inflation_leg"
+}

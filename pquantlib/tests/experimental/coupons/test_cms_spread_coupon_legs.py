@@ -843,13 +843,13 @@ def test_digital_cms_spread_leg_collar(ref: dict[str, Any], market: _Market) -> 
 def test_digital_cms_spread_leg_collar_option_rates(
     ref: dict[str, Any], market: _Market
 ) -> None:
+    # The coupons share a pricer and keep their rates, so the order of the calls matters.
     leg = _digital_collar_leg(market)
-    for cf, expected in zip(leg, ref["G2_collar_call_option_rates"], strict=True):
+    calls, puts = ref["G2_collar_call_option_rates"], ref["G2_collar_put_option_rates"]
+    for cf, call, put in zip(leg, calls, puts, strict=True):
         assert isinstance(cf, DigitalCoupon)
-        loose(cf.call_option_rate(), expected)
-    for cf, expected in zip(leg, ref["G2_collar_put_option_rates"], strict=True):
-        assert isinstance(cf, DigitalCoupon)
-        loose(cf.put_option_rate(), expected)
+        loose(cf.call_option_rate(), call)
+        loose(cf.put_option_rate(), put)
 
 
 def test_digital_cms_spread_leg_naked_in_arrears(ref: dict[str, Any], market: _Market) -> None:

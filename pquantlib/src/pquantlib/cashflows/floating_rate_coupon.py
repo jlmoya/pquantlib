@@ -11,10 +11,8 @@ Python port:
   Concrete OvernightIndexedCoupon narrows this to ``OvernightIndexProtocol``.
   We use a runtime check + a Union of the two Protocols to keep typing
   loose enough to accommodate both.
-- ``rate()`` is implemented to use ``pricer.swaplet_rate()`` (set via
-  ``set_pricer``); the C++ ``performCalculations()`` deferred-execution
-  cache is replaced by recomputing on every call (Python perf is
-  adequate at L2-D scale).
+- ``rate()`` is the ``swaplet_rate()`` of the pricer set via ``set_pricer``. It
+  is kept until the index, the pricer or the evaluation date changes.
 - ``adjusted_fixing``, ``convexity_adjustment`` are concrete here mirroring
   the inline definitions in ql/cashflows/floatingratecoupon.hpp:132-148.
 """
@@ -45,7 +43,8 @@ class FloatingRateCoupon(Coupon):
     """Base class for coupons paying an index-derived rate.
 
     Concrete subclasses (IborCoupon, OvernightIndexedCoupon) override
-    ``index_fixing()`` and may set a different pricer.
+    ``index_fixing()`` and may set a different pricer. ``fixing_days=None``
+    means the fixing days of the index.
     """
 
     def __init__(
@@ -54,7 +53,7 @@ class FloatingRateCoupon(Coupon):
         nominal: float,
         accrual_start_date: Date,
         accrual_end_date: Date,
-        fixing_days: int,
+        fixing_days: int | None,
         index: IborIndexProtocol | OvernightIndexProtocol,
         gearing: float = 1.0,
         spread: float = 0.0,
@@ -79,12 +78,13 @@ class FloatingRateCoupon(Coupon):
         self._day_counter: DayCounter = (
             day_counter if day_counter is not None else index.day_counter()
         )
-        self._fixing_days: int = fixing_days
+        self._fixing_days: int = index.fixing_days() if fixing_days is None else fixing_days
         self._gearing: float = gearing
         self._spread: float = spread
         self._is_in_arrears: bool = is_in_arrears
         self._fixing_convention: BusinessDayConvention = fixing_convention
         self._pricer: FloatingRateCouponPricer | None = None
+        self._rate: float = 0.0
         observe(self, index)
         ObservableSettings().register_with(self)
 
@@ -154,12 +154,16 @@ class FloatingRateCoupon(Coupon):
     def rate(self) -> float:
         """Floating rate as set by the pricer.
 
-        C++ parity: ql/cashflows/floatingratecoupon.cpp:88-91.
+        C++ parity: ql/cashflows/floatingratecoupon.cpp:88-97.
         """
+        self.calculate()
+        return self._rate
+
+    def _perform_calculations(self) -> None:
         qassert.require(self._pricer is not None, "pricer not set")
         assert self._pricer is not None
         self._pricer.initialize(self)
-        return self._pricer.swaplet_rate()
+        self._rate = self._pricer.swaplet_rate()
 
     def amount(self) -> float:
         """amount = nominal * rate * accrual_period.

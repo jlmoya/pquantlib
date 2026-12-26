@@ -45,7 +45,7 @@ class CmsCoupon(FloatingRateCoupon):
         nominal: float,
         start_date: Date,
         end_date: Date,
-        fixing_days: int,
+        fixing_days: int | None,
         swap_index: SwapIndex,
         gearing: float = 1.0,
         spread: float = 0.0,

@@ -13,6 +13,7 @@ import pytest
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
 from pquantlib.cashflows.ibor_leg import ibor_leg
+from pquantlib.cashflows.yoy_inflation_leg import YoYInflationLeg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
@@ -22,7 +23,6 @@ from pquantlib.indexes.inflation.eu_hicp import EUHICP
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.instruments.cap_floor import CapFloor, CapFloorArguments, CapFloorType
 from pquantlib.instruments.cpi_cap_floor import CPICapFloor
-from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloor,
     YoYInflationCapFloorArguments,
@@ -221,17 +221,15 @@ def _yoy_caps() -> dict[str, Callable[[], Any]]:
         Frequency.Monthly,
         Actual365Fixed(),
     )
-    leg = yoy_inflation_leg(
-        _schedule(),
-        TARGET(),
-        YoYInflationIndex.from_underlying(EUHICP(), ts=curve),
-        Period(3, TimeUnit.Months),
-        InterpolationType.Flat,
-        notional=100.0,
-        payment_day_counter=Actual360(),
-        payment_adjustment=_FOLLOWING,
-        gearing=0.5,
-        spread=0.001,
+    index = YoYInflationIndex.from_underlying(EUHICP(), ts=curve)
+    leg = (
+        YoYInflationLeg(_schedule(), TARGET(), index, Period(3, TimeUnit.Months), InterpolationType.Flat)
+        .with_notionals(100.0)
+        .with_payment_day_counter(Actual360())
+        .with_payment_adjustment(_FOLLOWING)
+        .with_gearings(0.5)
+        .with_spreads(0.001)
+        .build()
     )
     cap, floor, both = (
         YoYInflationCapFloorType.Cap,

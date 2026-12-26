@@ -34,6 +34,7 @@ from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
+from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
@@ -97,7 +98,7 @@ class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
         )
         # C++ forces a recalculation because the helper deliberately did not
         # register as an observer of the curve.
-        self._bond.update()
+        self._bond.recalculate()
         if self._price_type == BondPriceType.Clean:
             return self._bond.clean_price()
         if self._price_type == BondPriceType.Dirty:
@@ -117,13 +118,6 @@ class FixedRateBondHelper(BondHelper):
     """Fixed-coupon bond helper for curve bootstrap.
 
     # C++ parity: ``FixedRateBondHelper`` (bondhelpers.cpp:82-106).
-
-    C++ additionally forwards ex-coupon parameters (``exCouponPeriod``,
-    ``exCouponCalendar``, ``exCouponConvention``, ``exCouponEndOfMonth``) to
-    the ``FixedRateBond`` it builds. PQuantLib's ``FixedRateBond`` has no
-    ex-coupon support, so there is nothing to forward them to; that is an
-    ``instruments/bonds`` gap, not a helper one, and inventing dead parameters
-    here would hide it.
     """
 
     def __init__(
@@ -138,6 +132,10 @@ class FixedRateBondHelper(BondHelper):
         redemption: float = 100.0,
         issue_date: Date | None = None,
         payment_calendar: Calendar | None = None,
+        ex_coupon_period: Period | None = None,
+        ex_coupon_calendar: Calendar | None = None,
+        ex_coupon_convention: BusinessDayConvention = BusinessDayConvention.Unadjusted,
+        ex_coupon_end_of_month: bool = False,
         price_type: BondPriceType = BondPriceType.Clean,
     ) -> None:
         # Local import: termstructures/ should not depend on instruments/ at
@@ -158,6 +156,10 @@ class FixedRateBondHelper(BondHelper):
                 redemption,
                 issue_date,
                 payment_calendar,
+                ex_coupon_period,
+                ex_coupon_calendar,
+                ex_coupon_convention,
+                ex_coupon_end_of_month,
             ),
             price_type,
         )

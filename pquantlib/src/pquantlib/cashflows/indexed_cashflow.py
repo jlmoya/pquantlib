@@ -19,9 +19,6 @@ Python divergences from C++:
   ``add_fixing`` / inspect ``time_series``); we don't require
   ``InflationIndexProtocol`` here because ``IndexedCashFlow`` is the
   *generic* cash flow before the CPI/YoY specialisation.
-- The C++ ``LazyObject::performCalculations`` deferred-execution cache
-  is replaced by eager recomputation (consistent with our
-  ``InflationCoupon`` choice).
 - ``Visitor`` accept() is omitted.
 """
 
@@ -62,6 +59,7 @@ class IndexedCashFlow(CashFlow):
         self._fixing_date: Date = fixing_date
         self._payment_date: Date = payment_date
         self._growth_only: bool = growth_only
+        self._amount: float = 0.0
         observe(self, index)
 
     # ---- Event/CashFlow interface ------------------------------------
@@ -108,12 +106,13 @@ class IndexedCashFlow(CashFlow):
     def amount(self) -> float:
         """``notional * (I1/I0)`` or ``notional * (I1/I0 - 1)``.
 
-        # C++ parity: ql/cashflows/indexedcashflow.cpp:43-51 — wrapped in
-        # ``performCalculations`` then exposed via ``amount() ->
-        # calculate(); return amount_;``. We compute eagerly.
+        # C++ parity: ql/cashflows/indexedcashflow.cpp:38-51.
         """
+        self.calculate()
+        return self._amount
+
+    def _perform_calculations(self) -> None:
         i0 = self.base_fixing()
         i1 = self.index_fixing()
-        if self._growth_only:
-            return self._notional * (i1 / i0 - 1.0)
-        return self._notional * (i1 / i0)
+        growth = i1 / i0
+        self._amount = self._notional * (growth - 1.0 if self._growth_only else growth)

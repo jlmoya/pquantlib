@@ -66,6 +66,7 @@ class FixedRateCoupon(Coupon):
             ex_coupon_date,
         )
         self._rate: InterestRate = interest_rate
+        self._amount: float = 0.0
 
     @classmethod
     def from_rate(
@@ -112,7 +113,11 @@ class FixedRateCoupon(Coupon):
 
         C++ parity: ql/cashflows/fixedratecoupon.cpp:62-71.
         """
-        return self._nominal * (
+        self.calculate()
+        return self._amount
+
+    def _perform_calculations(self) -> None:
+        self._amount = self._nominal * (
             self._rate.compound_factor_dates(
                 self._accrual_start_date,
                 self._accrual_end_date,

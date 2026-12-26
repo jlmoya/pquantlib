@@ -120,9 +120,5 @@ def test_history_or_forecast(case: dict[str, Any]) -> None:
     for row in case["rows"]:
         d = Date(row["date"])
         assert linked.needs_forecast(d) == row["needs_forecast"], str(d)
-        if row["past"] is None:  # C++ returns its null value
-            with pytest.raises(LibraryException, match=r"^Missing "):
-                linked.past_fixing(d)
-        else:
-            assert linked.past_fixing(d) == row["past"], str(d)
+        assert linked.past_fixing(d) == row["past"], str(d)
         _same(lambda d=d: linked.fixing(d), row["fixing"], str(d))

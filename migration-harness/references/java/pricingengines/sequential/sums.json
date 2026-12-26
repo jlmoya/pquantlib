@@ -1,0 +1,302 @@
+{
+ "cases": [
+  {
+   "expected": [
+    10.013066134745502,
+    null,
+    0.34709488211060596,
+    null,
+    1.1110594769422579e-06,
+    null
+   ],
+   "inputs": {},
+   "name": "geometric average/1"
+  },
+  {
+   "expected": [
+    10.021016371577273,
+    1.1686979015896526,
+    0.8713376336340697,
+    1.1686979015896526,
+    0.003996288118231515,
+    1.1686979015896526
+   ],
+   "inputs": {},
+   "name": "geometric average/7"
+  },
+  {
+   "expected": [
+    10.039336948459475,
+    1.621835259375466,
+    1.223146194175368,
+    1.621835259375466,
+    0.026945861093655286,
+    1.621835259375466
+   ],
+   "inputs": {},
+   "name": "geometric average/12"
+  },
+  {
+   "expected": [
+    10.533400036721476,
+    3.6841432021032503,
+    2.987803981462396,
+    3.6841432021032503,
+    0.6812433409657056,
+    3.6841432021032503
+   ],
+   "inputs": {},
+   "name": "geometric average/52"
+  },
+  {
+   "expected": [
+    11.299910889062426,
+    5.299914940288446,
+    4.365739859165707,
+    5.299914940288446,
+    1.6454603219853476,
+    5.299914940288446
+   ],
+   "inputs": {},
+   "name": "geometric average/101"
+  },
+  {
+   "expected": [
+    13.21881213053882,
+    8.725116114058281,
+    7.107718087569346,
+    8.725116114058281,
+    4.06356425553163,
+    8.725116114058281
+   ],
+   "inputs": {},
+   "name": "geometric average/250"
+  },
+  {
+   "expected": {
+    "NPV": 1.1990976332944179
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/3/call"
+  },
+  {
+   "expected": {
+    "NPV": 9.844567848885655
+   },
+   "inputs": {},
+   "name": "one factor/3/call"
+  },
+  {
+   "expected": {
+    "NPV": 17.42678138882025
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/3/call"
+  },
+  {
+   "expected": {
+    "NPV": 17.987652060892042
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/10/call"
+  },
+  {
+   "expected": {
+    "NPV": 352.3274183309518
+   },
+   "inputs": {},
+   "name": "one factor/10/call"
+  },
+  {
+   "expected": {
+    "NPV": 495.5166108598406
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/10/call"
+  },
+  {
+   "expected": {
+    "NPV": 3.907955443794545e-06
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/14/call"
+  },
+  {
+   "expected": {
+    "NPV": 849.7286813384181
+   },
+   "inputs": {},
+   "name": "one factor/14/call"
+  },
+  {
+   "expected": {
+    "NPV": 1069.287732317086
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/14/call"
+  },
+  {
+   "expected": {
+    "NPV": 0.016242006143199695,
+    "forwardDelta 0": 0.005159250162646389,
+    "forwardDelta 1": -0.0006805138369968868
+   },
+   "inputs": {},
+   "name": "Choi/2/plain/call"
+  },
+  {
+   "expected": {
+    "NPV": 0.016242006143189505,
+    "forwardDelta 0": 0.005159250162646389,
+    "forwardDelta 1": -0.0006805138369968868
+   },
+   "inputs": {},
+   "name": "Choi/2/control variate/call"
+  },
+  {
+   "expected": {
+    "NPV": 6.654141055956335,
+    "forwardDelta 0": 0.2755764841704268,
+    "forwardDelta 1": 0.33984687657098545,
+    "forwardDelta 2": -0.0665446295309052,
+    "forwardDelta 3": -0.07781803036001905
+   },
+   "inputs": {},
+   "name": "Choi/4/plain/call"
+  },
+  {
+   "expected": {
+    "NPV": 6.654141055952571,
+    "forwardDelta 0": 0.2755764841704268,
+    "forwardDelta 1": 0.33984687657098545,
+    "forwardDelta 2": -0.0665446295309052,
+    "forwardDelta 3": -0.07781803036001905
+   },
+   "inputs": {},
+   "name": "Choi/4/control variate/call"
+  },
+  {
+   "expected": {
+    "NPV": 0.9710354029795116
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/3/put"
+  },
+  {
+   "expected": {
+    "NPV": 1.9638374374048186
+   },
+   "inputs": {},
+   "name": "one factor/3/put"
+  },
+  {
+   "expected": {
+    "NPV": 889.4480614584246
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/3/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.6742108168439209
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/10/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.0015721312025009004
+   },
+   "inputs": {},
+   "name": "one factor/10/put"
+  },
+  {
+   "expected": {
+    "NPV": 411.3582319874042
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/10/put"
+  },
+  {
+   "expected": {
+    "NPV": 85.36367539381274
+   },
+   "inputs": {},
+   "name": "Deng Li Zhou/14/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.00012150013886670614
+   },
+   "inputs": {},
+   "name": "one factor/14/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.0
+   },
+   "inputs": {},
+   "name": "one factor, no volatility/14/put"
+  },
+  {
+   "expected": {
+    "NPV": 7.386055525304205,
+    "forwardDelta 0": -0.29076833013487563,
+    "forwardDelta 1": 0.05945960732024146
+   },
+   "inputs": {},
+   "name": "Choi/2/plain/put"
+  },
+  {
+   "expected": {
+    "NPV": 7.386055525304733,
+    "forwardDelta 0": -0.29076833013487563,
+    "forwardDelta 1": 0.05945960732024146
+   },
+   "inputs": {},
+   "name": "Choi/2/control variate/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.14916529910357917,
+    "forwardDelta 0": -0.020351096127095257,
+    "forwardDelta 1": -0.022903060567912515,
+    "forwardDelta 2": 0.006005357896874383,
+    "forwardDelta 3": 0.007141823338301785
+   },
+   "inputs": {},
+   "name": "Choi/4/plain/put"
+  },
+  {
+   "expected": {
+    "NPV": 0.14916529910384208,
+    "forwardDelta 0": -0.020351096127095257,
+    "forwardDelta 1": -0.022903060567912515,
+    "forwardDelta 2": 0.006005357896874383,
+    "forwardDelta 3": 0.007141823338301785
+   },
+   "inputs": {},
+   "name": "Choi/4/control variate/put"
+  },
+  {
+   "expected": [
+    70.64499999999998,
+    9.12998993402065,
+    0.03,
+    67.90499999999997,
+    8.109037544281636,
+    0.03,
+    65.16499999999999,
+    7.098948822220517,
+    0.03,
+    56.944999999999986,
+    4.058099433176262,
+    0.03
+   ],
+   "inputs": {},
+   "name": "initial guess"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/sequential_sums"
+}

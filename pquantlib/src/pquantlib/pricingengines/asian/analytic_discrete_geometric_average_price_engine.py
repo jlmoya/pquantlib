@@ -24,6 +24,7 @@ from pquantlib.instruments.asian_option import (
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
+from pquantlib.math.array import total
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -112,7 +113,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         past_weight = past_fixings / n_real
         future_weight = 1.0 - past_weight
 
-        time_sum = sum(fixing_times)
+        time_sum = total(fixing_times)
 
         # C++ analytic_discr_geom_av_price.cpp:92-94 calls the two-argument
         # blackVol(date, strike) overload, whose `extrapolate` defaults to

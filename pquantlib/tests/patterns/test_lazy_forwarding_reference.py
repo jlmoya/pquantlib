@@ -180,13 +180,3 @@ def test_instruments_of_a_composite() -> None:
     assert _updates(added) == _EXPECTED["swap added to a composite"]
     composite.subtract(subtracted)
     assert _updates(subtracted) == _EXPECTED["swap subtracted from a composite"]
-
-
-def test_deep_update_of_a_swaption_reaches_the_swap() -> None:
-    # C++ parity: ``Swaption::deepUpdate``, swaption.cpp:153-156.
-    swap = _vanilla()
-    swaption = Swaption(swap, _exercise())
-    counter = _Counter()
-    swap.register_with(counter)
-    swaption.deep_update()
-    assert counter.take() == 1

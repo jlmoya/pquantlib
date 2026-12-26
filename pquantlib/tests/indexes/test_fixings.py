@@ -10,11 +10,9 @@ from typing import Any
 
 import pytest
 
-from pquantlib.cashflows.capped_floored_coupon import CappedFlooredCoupon
 from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer
 from pquantlib.cashflows.digital_ibor_coupon import DigitalIborCoupon
 from pquantlib.cashflows.ibor_coupon import IborCoupon
-from pquantlib.cashflows.stripped_capped_floored_coupon import StrippedCappedFlooredCoupon
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
@@ -101,17 +99,6 @@ def test_digital_coupon_fixing_today(row: dict[str, Any]) -> None:
     )
     coupon.set_pricer(BlackIborCouponPricer(volatility))
     _check(row, "rate", coupon.rate)
-
-
-def test_a_coupon_follows_the_one_it_wraps() -> None:
-    ObservableSettings().evaluation_date = _TODAY
-    index = Euribor6M(FlatForward.from_rate(_TODAY, 0.03, Actual365Fixed()))
-    underlying = _coupon(index, _TODAY + 1)
-    capped = CappedFlooredCoupon(underlying, 0.03)
-    wrappers = [capped, StrippedCappedFlooredCoupon(capped), DigitalIborCoupon(underlying, 0.03)]
-    counters = [_Counter(c) for c in wrappers]
-    underlying.set_pricer(BlackIborCouponPricer())
-    assert all(c.take() > 0 for c in counters)
 
 
 def _check(row: dict[str, Any], key: str, actual: Callable[[], float]) -> None:

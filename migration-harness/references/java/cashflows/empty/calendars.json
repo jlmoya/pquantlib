@@ -1,0 +1,440 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42178,
+     42269,
+     42360,
+     42451
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg: no payment calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg: ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg: no ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg: ex-coupon period of no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg: ex-coupon period of no months"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CMS leg: ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CMS leg: no ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CMS leg: ex-coupon period of no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CMS leg: ex-coupon period of no months"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42178,
+     42269,
+     42360,
+     42451
+    ]
+   },
+   "inputs": {},
+   "name": "overnight leg: no payment calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0
+    ],
+    "paymentDates": [
+     42460,
+     42565
+    ]
+   },
+   "inputs": {},
+   "name": "overnight leg without a calendar in the schedule"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0
+    ],
+    "paymentDates": [
+     42454,
+     42559
+    ]
+   },
+   "inputs": {},
+   "name": "overnight leg without any calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42279
+    ]
+   },
+   "inputs": {},
+   "name": "Ibor leg without a calendar in the schedule"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "Ibor leg without any calendar"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "multiple resets leg: no payment calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42261,
+     42443
+    ],
+    "paymentDates": [
+     42268,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets leg: ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42261,
+     42443
+    ],
+    "paymentDates": [
+     42268,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets leg: no ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0
+    ],
+    "paymentDates": [
+     42268,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets leg: ex-coupon period of no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0
+    ],
+    "paymentDates": [
+     42268,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "multiple resets leg: ex-coupon period of no months"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "fixed-rate leg: no payment calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate leg: ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "fixed-rate leg: no ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate leg: ex-coupon period of no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "fixed-rate leg: ex-coupon period of no months"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "CPI leg: no payment calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     42167,
+     42261,
+     42352,
+     42443,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CPI leg: ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "throws": "no calendar implementation provided"
+   },
+   "inputs": {},
+   "name": "CPI leg: no ex-coupon calendar"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CPI leg: ex-coupon period of no days"
+  },
+  {
+   "expected": {
+    "exCouponDates": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "paymentDates": [
+     42174,
+     42268,
+     42359,
+     42450,
+     42450
+    ]
+   },
+   "inputs": {},
+   "name": "CPI leg: ex-coupon period of no months"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/empty_calendars"
+}
