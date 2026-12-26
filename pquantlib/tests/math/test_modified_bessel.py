@@ -125,12 +125,6 @@ _MOVED: dict[str, list[float]] = {
 }
 
 
-def _is_noise_in_cpp(nu: float, x: complex) -> bool:
-    """The orders just outside 1e-9 of an integer, where C++ divides a cancelled difference by sin(nu*pi)."""
-    distance = abs(abs(nu) - round(abs(nu)))
-    return 1.0e-9 <= distance < 1.0e-5 and abs(x) < 13.0
-
-
 def _check_orders(
     case: dict[str, Any],
     rows: list[list[Any]],
@@ -147,7 +141,7 @@ def _check_orders(
                 with pytest.raises(LibraryException) as caught:
                     function(nu, x)
                 assert str(caught.value) == value.removeprefix("error: "), where
-            elif not (name.startswith("k") and _is_noise_in_cpp(nu, x)):
+            else:
                 e = argument(value)
                 actual = function(nu, x)
                 if cmath.isfinite(e):
