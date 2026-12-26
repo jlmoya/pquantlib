@@ -1,23 +1,12 @@
-"""ReplicationPathPricer — P&L of a discrete Black-Scholes hedging strategy.
+"""The profit or loss of a hedger on one path of the stock.
 
-Port of QuantLib's ``Examples/DiscreteHedging`` ``ReplicationPathPricer``
-(the Java ``util/ReplicationPathPricer.java`` was a "Work in progress" stub
-that threw; this follows the complete C++ original).
-
-For a single simulated stock path, the pricer:
-
-* sells one European option, banking its Black-Scholes premium;
-* delta-hedges by buying ``delta`` shares, funded from the money account;
-* re-hedges at each discrete step (the money account accrues at ``r``);
-* at expiry, delivers the option payoff and unwinds the stock position.
-
-The returned number is the final profit & loss of the strategy on that path.
+# C++ parity: ``class ReplicationPathPricer`` in Examples/DiscreteHedging/DiscreteHedging.cpp (v1.44.1).
 """
 
 from __future__ import annotations
 
-import math
-
+from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -25,77 +14,63 @@ from pquantlib.pricingengines.black_calculator import BlackCalculator
 
 
 class ReplicationPathPricer(PathPricer[Path]):
-    """Compute the discrete-hedging P&L for one stock path.
+    """The hedger sells an option for its Black-Scholes value and hedges it at evenly spaced times.
 
-    # C++ parity: ``ReplicationPathPricer::operator()`` in DiscreteHedging.cpp.
+    At each of these times the stock position becomes the Black-Scholes delta. At expiration the hedger delivers the
+    payoff and sells the stock.
     """
 
-    def __init__(
-        self,
-        option_type: OptionType,
-        strike: float,
-        r: float,
-        maturity: float,
-        sigma: float,
-    ) -> None:
-        if strike <= 0.0:
-            raise ValueError("strike must be positive")
-        if r < 0.0:
-            raise ValueError("risk free rate (r) must be positive or zero")
-        if maturity <= 0.0:
-            raise ValueError("maturity must be positive")
-        if sigma < 0.0:
-            raise ValueError("volatility (sigma) must be positive or zero")
-        self._type = option_type
-        self._strike = strike
-        self._r = r
-        self._maturity = maturity
-        self._sigma = sigma
+    def __init__(self, option_type: OptionType, strike: float, r: float, maturity: float, sigma: float) -> None:
+        qassert.require(strike > 0.0, "strike must be positive")
+        qassert.require(r >= 0.0, "risk free rate (r) must be positive or zero")
+        qassert.require(maturity > 0.0, "maturity must be positive")
+        qassert.require(sigma >= 0.0, "volatility (sigma) must be positive or zero")
+        self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
+        self._r: float = r
+        self._maturity: float = maturity
+        self._sigma: float = sigma
+
+    def _black(self, stock: float, time_to_maturity: float) -> BlackCalculator:
+        # for simplicity, the stock pays no dividends
+        stock_dividend_yield = 0.0
+        r_discount = ieee.exp(-self._r * time_to_maturity)
+        q_discount = ieee.exp(-stock_dividend_yield * time_to_maturity)
+        forward = stock * q_discount / r_discount
+        std_dev = ieee.sqrt(self._sigma * self._sigma * time_to_maturity)
+        return BlackCalculator(self._payoff, forward, std_dev, r_discount)
 
     def __call__(self, path: Path) -> float:
         n = path.length() - 1
-        if n <= 0:
-            raise ValueError("the path cannot be empty")
+        qassert.require(n > 0, "the path cannot be empty")
 
+        # discrete hedging interval
         dt = self._maturity / n
-        stock_dividend_yield = 0.0
         t = 0.0
         stock = path.front()
         money_account = 0.0
 
-        payoff = PlainVanillaPayoff(self._type, self._strike)
-
-        # initial deal: sell the option, delta-hedge.
-        r_discount = math.exp(-self._r * self._maturity)
-        q_discount = math.exp(-stock_dividend_yield * self._maturity)
-        forward = stock * q_discount / r_discount
-        std_dev = math.sqrt(self._sigma * self._sigma * self._maturity)
-        black = BlackCalculator(payoff, forward, std_dev, r_discount)
+        # the initial deal: sell the option at its fair price and buy delta stocks
+        black = self._black(stock, self._maturity)
         money_account += black.value()
-        delta = black.delta(stock)
-        stock_amount = delta
+        stock_amount = black.delta(stock)
         money_account -= stock_amount * stock
 
-        # re-hedge through the option's life.
+        # hedging during the life of the option
         for step in range(n - 1):
             t += dt
-            money_account *= math.exp(self._r * dt)
+            money_account *= ieee.exp(self._r * dt)
             stock = path[step + 1]
-            tau = self._maturity - t
-            r_discount = math.exp(-self._r * tau)
-            q_discount = math.exp(-stock_dividend_yield * tau)
-            forward = stock * q_discount / r_discount
-            std_dev = math.sqrt(self._sigma * self._sigma * tau)
-            black = BlackCalculator(payoff, forward, std_dev, r_discount)
-            delta = black.delta(stock)
+            # delta at the current stock value and time to maturity
+            delta = self._black(stock, self._maturity - t).delta(stock)
             money_account -= (delta - stock_amount) * stock
             stock_amount = delta
 
-        # expiration.
-        money_account *= math.exp(self._r * dt)
+        # expiration: deliver the payoff to the option holder and sell the stock position
+        money_account *= ieee.exp(self._r * dt)
         stock = path[n]
-        option_payoff = PlainVanillaPayoff(self._type, self._strike)(stock)
-        money_account -= option_payoff
+        money_account -= self._payoff(stock)
         money_account += stock_amount * stock
-
         return money_account
+
+
+__all__ = ["ReplicationPathPricer"]
