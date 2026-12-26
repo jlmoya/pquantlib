@@ -1,0 +1,60 @@
+{
+ "cases": [
+  {
+   "expected": "none",
+   "inputs": {
+    "fixed": 2,
+    "floating": 4,
+    "swap": true
+   },
+   "name": "swap, 2 and 4 adjustments"
+  },
+  {
+   "expected": "The fixed coupon adjustments must have the same size as the number of fixed coupons.",
+   "inputs": {
+    "fixed": 1,
+    "floating": 4,
+    "swap": true
+   },
+   "name": "swap, 1 and 4 adjustments"
+  },
+  {
+   "expected": "The fixed coupon adjustments must have the same size as the number of fixed coupons.",
+   "inputs": {
+    "fixed": 3,
+    "floating": 4,
+    "swap": true
+   },
+   "name": "swap, 3 and 4 adjustments"
+  },
+  {
+   "expected": "The floating coupon adjustments must have the same size as the number of floating coupons.",
+   "inputs": {
+    "fixed": 2,
+    "floating": 3,
+    "swap": true
+   },
+   "name": "swap, 2 and 3 adjustments"
+  },
+  {
+   "expected": "The floating coupon adjustments must have the same size as the number of floating coupons.",
+   "inputs": {
+    "fixed": 2,
+    "floating": 5,
+    "swap": true
+   },
+   "name": "swap, 2 and 5 adjustments"
+  },
+  {
+   "expected": "The fixed coupon adjustments must have the same size as the number of fixed coupons.",
+   "inputs": {
+    "fixed": 1,
+    "floating": 3,
+    "swap": true
+   },
+   "name": "swap, 1 and 3 adjustments"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "methods/lattices/lattice_messages"
+}
