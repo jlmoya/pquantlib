@@ -64,6 +64,19 @@ int main() {
         const FlatForward constant(days, TARGET(), 0.025, Actual365Fixed());
         record(constant, flag, "constant");
     }
-    std::cout << "\n  ]\n}\n";
+    const Date today(16, September, 2015);
+    Settings::instance().evaluationDate() = today;
+    const ext::shared_ptr<Observable> dates = Settings::instance().evaluationDate();
+    const auto before = dates.use_count();
+    try {
+        FlatForward rejected(2, Calendar(), 0.03, Actual365Fixed());
+        return 1;
+    } catch (const Error& e) {
+        // Observer::registerWith owns one reference to the evaluation date.
+        std::cout << "\n  ],\n  \"rejected\": {\"error\": \"" << e.what()
+                  << "\", \"subscriptions\": " << dates.use_count() - before;
+        Settings::instance().evaluationDate() = today + 1;
+        std::cout << ", \"after_move\": " << dates.use_count() - before << "}\n}\n";
+    }
     return 0;
 }

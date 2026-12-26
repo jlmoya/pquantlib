@@ -1,7 +1,7 @@
 """FlatForward — constant-rate yield term structure.
 
 # C++ parity: ql/termstructures/yield/flatforward.hpp +
-#             ql/termstructures/yield/flatforward.cpp (v1.43)
+#             ql/termstructures/yield/flatforward.cpp (v1.44.1)
 
 C++ defines four constructors (date+Quote / date+rate / settlement+Quote
 / settlement+rate). ``__init__`` stands for all: it takes a Quote or a
@@ -20,6 +20,7 @@ from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -53,13 +54,20 @@ class FlatForward(YieldTermStructure, LazyObject):
             (reference_date is None) != (settlement_days is None),
             "give exactly one of reference_date or settlement_days",
         )
-        YieldTermStructure.__init__(
-            self,
-            reference_date=reference_date,
-            calendar=calendar,
-            day_counter=day_counter,
-            settlement_days=settlement_days,
-        )
+        try:
+            YieldTermStructure.__init__(
+                self,
+                reference_date=reference_date,
+                calendar=calendar,
+                day_counter=day_counter,
+                settlement_days=settlement_days,
+            )
+        except Exception:
+            # The traceback can keep a failed moving curve alive after its
+            # calendar rejects the first reference date (observable.hpp:232-235).
+            if settlement_days is not None:
+                ObservableSettings().unregister_with(self)
+            raise
         LazyObject.__init__(self)
         self._forward: Quote = forward if isinstance(forward, Quote) else SimpleQuote(forward)
         self._compounding: Compounding = compounding
