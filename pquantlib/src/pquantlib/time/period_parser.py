@@ -28,8 +28,23 @@ _UNITS: Final[dict[str, TimeUnit]] = {
 }
 _UNIT_LETTER: Final[re.Pattern[str]] = re.compile("[DdWwMmYy]")
 _NUMBER_START: Final[re.Pattern[str]] = re.compile("[-+0-9]")
-_NUMBER: Final[re.Pattern[str]] = re.compile("[-+]?[0-9]+")
+_NUMBER: Final[re.Pattern[str]] = re.compile("[ \\t\\n\\v\\f\\r]*([-+]?[0-9]+)")
 _MAX_INTEGER: Final[int] = 2**31 - 1
+
+
+def stoi(text: str) -> int:
+    """The number at the start of a text, which may stand behind blanks and before anything else.
+
+    # C++ parity: ``std::stoi``, which the parsers of periods and dates use. A ``ValueError`` stands for its
+    # ``std::invalid_argument`` and ``std::out_of_range``, which are no errors of the library either.
+    """
+    number = _NUMBER.match(text)
+    if number is None:
+        raise ValueError("stoi: no conversion")
+    n = int(number.group(1))
+    if not -_MAX_INTEGER - 1 <= n <= _MAX_INTEGER:
+        raise ValueError("stoi: out of range")
+    return n
 
 
 def _parse_one_period(token: str) -> Period:
@@ -39,12 +54,10 @@ def _parse_one_period(token: str) -> Period:
     start = _NUMBER_START.search(token)
     if start is None:
         qassert.fail(f"no numbers of {units.name} provided")
-    number = _NUMBER.match(token, start.start())
-    failure = f"unable to parse the number of units of {units.name} in '{token}'. Error:stoi: "
-    if number is None:
-        qassert.fail(f"{failure}no conversion")
-    n = int(number.group())
-    qassert.require(-_MAX_INTEGER - 1 <= n <= _MAX_INTEGER, f"{failure}out of range")
+    try:
+        n = stoi(token[start.start() :])
+    except ValueError as e:
+        qassert.fail(f"unable to parse the number of units of {units.name} in '{token}'. Error:{e}")
     return Period(n, units)
 
 

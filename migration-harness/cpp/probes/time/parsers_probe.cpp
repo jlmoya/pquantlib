@@ -3,12 +3,14 @@
 // to boost::date_time's locale-driven facets, which we deliberately diverge
 // from in the Python port (Python uses strptime-style format codes).
 
+#include <ql/errors.hpp>
 #include <ql/utilities/dataparsers.hpp>
 #include <ql/time/period.hpp>
 #include <ql/time/date.hpp>
 #include <ql/time/timeunit.hpp>
 
 #include <iostream>
+#include <stdexcept>
 
 using namespace QuantLib;
 
@@ -101,6 +103,32 @@ int main() {
                       << ", \"y\": " << d.year()
                       << ", \"m\": " << static_cast<int>(d.month())
                       << ", \"d\": " << d.dayOfMonth() << "}";
+            first = false;
+        }
+        std::cout << "\n  ],\n";
+    }
+
+    // --- DateParser.parseISO: what it refuses, and odd texts that it accepts. A number that cannot be read is
+    //     reported by std::stoi itself, everything else by the library.
+    const std::string odd_dates[] = {
+        "", "2024-1-1", "2024-01-01 ", "2024/01/01", "2024-0101-", "xxxx-xx-xx", "2024-xx-01", "2024-01-xx", "    -01-01",
+        "2024-  -01", "2024---01", "2024-00-15", "2024-13-15", "1900-01-01", "2200-01-01", "1900-13-32", "0024-01-01",
+        "2024-02-30", "2023-02-29", "2024-01-00", "2024-01-32", "-999-01-01", "+999-01-01", "2024-+1-+2", "2024--1-01",
+        "2024-01--1", " 999-01-01", "2024- 1- 2", "2024-1x-2x", "20x4-01-01", "2024-01-1 "};
+    std::cout << "  \"date_parse_iso_odd\": [\n";
+    {
+        bool first = true;
+        for (const auto& s : odd_dates) {
+            if (!first) std::cout << ",\n";
+            std::cout << "    {\"input\": \"" << s << "\", ";
+            try {
+                const Date d = DateParser::parseISO(s);
+                std::cout << "\"serial\": " << d.serialNumber() << "}";
+            } catch (const Error& e) {
+                std::cout << "\"message\": \"" << e.what() << "\"}";
+            } catch (const std::invalid_argument&) {
+                std::cout << "\"invalid_argument\": true}";
+            }
             first = false;
         }
         std::cout << "\n  ]\n";
