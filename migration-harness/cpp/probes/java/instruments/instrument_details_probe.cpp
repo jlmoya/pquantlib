@@ -21,6 +21,7 @@
 #include <ql/instruments/assetswap.hpp>
 #include <ql/instruments/bmaswap.hpp>
 #include <ql/instruments/bondforward.hpp>
+#include <ql/instruments/bonds/amortizingfixedratebond.hpp>
 #include <ql/instruments/bonds/fixedratebond.hpp>
 #include <ql/instruments/bonds/floatingratebond.hpp>
 #include <ql/instruments/bonds/zerocouponbond.hpp>
@@ -37,10 +38,12 @@
 #include <ql/instruments/forwardrateagreement.hpp>
 #include <ql/instruments/inflationcapfloor.hpp>
 #include <ql/instruments/makevanillaswap.hpp>
+#include <ql/instruments/multiassetoption.hpp>
 #include <ql/instruments/multipleresetsswap.hpp>
 #include <ql/instruments/nonstandardswap.hpp>
 #include <ql/instruments/overnightindexedswap.hpp>
 #include <ql/instruments/overnightindexfuture.hpp>
+#include <ql/instruments/payoffs.hpp>
 #include <ql/instruments/stock.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <ql/instruments/vanillaswap.hpp>
@@ -146,6 +149,18 @@ int main() {
     const Instrument& cdsOption = option;
     message("cds option/arguments", [&] { CreditDefaultSwap::arguments a; cdsOption.setupArguments(&a); });
     message("cds option/results", [&] { Instrument::results r; cdsOption.fetchResults(&r); });
+    const MultiAssetOption basket(ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0),
+                                  ext::make_shared<EuropeanExercise>(end));
+    const Instrument& multiAsset = basket;
+    message("multi-asset option/results", [&] { Instrument::results r; r.reset(); multiAsset.fetchResults(&r); });
+    message("multi-asset option/results with greeks", [&] {
+        MultiAssetOption::results r;
+        r.reset();
+        multiAsset.fetchResults(&r);
+    });
+    for (const TimeUnit units : {Hours, Minutes, Seconds})
+        message("sinking notionals/" + std::to_string(Integer(units)),
+                [&] { sinkingNotionals(Period(48, units), Monthly, 0.05, 100.0); });
 
     // an exercise until one date has no order to check, not even if that date is missing
     for (const auto& [name, last] : std::vector<std::pair<std::string, Date>>{{"a date", today}, {"no date", Date()}})

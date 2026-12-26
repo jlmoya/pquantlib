@@ -35,6 +35,7 @@ from pquantlib.indexes.inflation.uk_rpi import UKRPI
 from pquantlib.instruments.asset_swap import AssetSwap
 from pquantlib.instruments.bma_swap import BMASwap
 from pquantlib.instruments.bond_forward import BondForward
+from pquantlib.instruments.bonds.amortizing_fixed_rate_bond import sinking_notionals
 from pquantlib.instruments.bonds.fixed_rate_bond import FixedRateBond
 from pquantlib.instruments.bonds.floating_rate_bond import FloatingRateBond
 from pquantlib.instruments.bonds.zero_coupon_bond import ZeroCouponBond
@@ -63,6 +64,7 @@ from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.instruments.irregular_swap import IrregularSwap
 from pquantlib.instruments.irregular_swaption import IrregularSwaption
 from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
+from pquantlib.instruments.multi_asset_option import MultiAssetOption, MultiAssetOptionResults
 from pquantlib.instruments.multiple_resets_swap import MultipleResetsSwap
 from pquantlib.instruments.nonstandard_swap import NonstandardSwap
 from pquantlib.instruments.overnight_index_future import OvernightIndexFuture
@@ -77,6 +79,7 @@ from pquantlib.instruments.zero_coupon_inflation_swap import ZeroCouponInflation
 from pquantlib.instruments.zero_coupon_swap import ZeroCouponSwap
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.position import PositionType
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -86,6 +89,7 @@ from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
@@ -159,6 +163,20 @@ def test_cds_option_refuses_the_carriers_of_others() -> None:
         == _CASES["message/cds option/arguments"]
     )
     assert _attempt(lambda: option.fetch_results(InstrumentResults())) == _CASES["message/cds option/results"]
+
+
+def test_multi_asset_option_wants_greeks() -> None:
+    option = MultiAssetOption(PlainVanillaPayoff(OptionType.Call, 100.0), EuropeanExercise(_END))
+    expected = _CASES["message/multi-asset option/results"]
+    assert _attempt(lambda: option.fetch_results(InstrumentResults())) == expected
+    assert _CASES["message/multi-asset option/results with greeks"] == "no error"
+    option.fetch_results(MultiAssetOptionResults())
+
+
+@pytest.mark.parametrize("units", [TimeUnit.Hours, TimeUnit.Minutes, TimeUnit.Seconds])
+def test_sinking_notionals_name_a_unit_by_its_number(units: TimeUnit) -> None:
+    actual = _attempt(lambda: sinking_notionals(Period(48, units), Frequency.Monthly, 0.05, 100.0))
+    assert actual == _CASES[f"message/sinking notionals/{int(units)}"]
 
 
 @pytest.mark.parametrize(("name", "last"), [("a date", _TODAY), ("no date", Date())])

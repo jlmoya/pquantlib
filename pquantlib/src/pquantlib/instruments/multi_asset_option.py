@@ -14,16 +14,6 @@ The Python port keeps that shape.  Engines that compute NPV only
 simply leave the Greek fields at ``None``, and the accessors then
 raise ``LibraryException`` — same observable contract as C++'s
 ``Null<Real>`` check.
-
-Deliberate divergence: ``fetch_results`` does *not* hard-require a
-Greeks-carrying results object the way C++'s
-``QL_ENSURE(results != nullptr, "no greeks returned from pricing
-engine")`` does.  Two engines in this port
-(``DynProgVPPIntrinsicValueEngine``, ``FdSimpleKlugeExtOUVPPEngine``)
-are declared over bare ``InstrumentResults`` even though their C++
-counterparts use ``MultiAssetOption::results``; a hard check here would
-break them.  When those two are re-typed, this can become a
-``qassert.require``.
 """
 
 from __future__ import annotations
@@ -135,24 +125,17 @@ class MultiAssetOption(Option):
     def fetch_results(self, results: PricingEngineResults) -> None:
         """Pull value + Greeks out of the engine results.
 
-        # C++ parity: ``MultiAssetOption::fetchResults`` (see the
-        # module docstring for the ``QL_ENSURE`` divergence).
+        # C++ parity: ``MultiAssetOption::fetchResults``.
         """
         Instrument.fetch_results(self, results)
-        if isinstance(results, Greeks):
-            self._delta = results.delta
-            self._gamma = results.gamma
-            self._theta = results.theta
-            self._vega = results.vega
-            self._rho = results.rho
-            self._dividend_rho = results.dividend_rho
-        else:
-            self._delta = None
-            self._gamma = None
-            self._theta = None
-            self._vega = None
-            self._rho = None
-            self._dividend_rho = None
+        qassert.require(isinstance(results, Greeks), "no greeks returned from pricing engine")
+        assert isinstance(results, Greeks)
+        self._delta = results.delta
+        self._gamma = results.gamma
+        self._theta = results.theta
+        self._vega = results.vega
+        self._rho = results.rho
+        self._dividend_rho = results.dividend_rho
 
     def setup_expired(self) -> None:
         """Zero NPV and every Greek.

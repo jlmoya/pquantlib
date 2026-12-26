@@ -55,6 +55,39 @@
    "name": "message/cds option/results"
   },
   {
+   "expected": {
+    "error": "no greeks returned from pricing engine"
+   },
+   "inputs": {},
+   "name": "message/multi-asset option/results"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "message/multi-asset option/results with greeks"
+  },
+  {
+   "expected": {
+    "error": "unknown time unit (4)"
+   },
+   "inputs": {},
+   "name": "message/sinking notionals/4"
+  },
+  {
+   "expected": {
+    "error": "unknown time unit (5)"
+   },
+   "inputs": {},
+   "name": "message/sinking notionals/5"
+  },
+  {
+   "expected": {
+    "error": "unknown time unit (6)"
+   },
+   "inputs": {},
+   "name": "message/sinking notionals/6"
+  },
+  {
    "expected": [
     367,
     42263

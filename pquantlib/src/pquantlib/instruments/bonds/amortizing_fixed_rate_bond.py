@@ -115,7 +115,7 @@ def _days_min_max(p: Period) -> tuple[int, int]:
         return (28 * p.length, 31 * p.length)
     if p.units == TimeUnit.Years:
         return (365 * p.length, 366 * p.length)
-    qassert.fail(f"unknown time unit ({p.units})")
+    qassert.fail(f"unknown time unit ({int(p.units)})")
 
 
 def _is_sub_period(sub: Period, super_: Period) -> tuple[bool, int]:
