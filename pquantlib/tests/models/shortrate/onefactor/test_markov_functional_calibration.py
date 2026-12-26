@@ -1,6 +1,6 @@
 """The calibration of the volatilities of MarkovFunctional to swaptions, against C++.
 
-# C++ parity: testCalibrationTwoInstrumentSets of test-suite/markovfunctional.cpp (v1.43).
+# C++ parity: testCalibrationTwoInstrumentSets, test-suite/markovfunctional.cpp:1400-1638 (v1.44.1).
 """
 
 from __future__ import annotations
@@ -129,19 +129,22 @@ def test_calibration(name: str) -> None:
             tight(helper.model_value(), expected, reason=f"{case['name']} {i}")
 
     expected = _CASES[f"{name}_calibrated"]["expected"]
-    if name == "flat":
-        model.set_params(np.ones(5))
-        model.calibrate(helpers, LevenbergMarquardt(), EndCriteria(1000, 500, 1e-2, 1e-2, 1e-2))
-        for actual, value in zip(model.params(), expected["volatilities"], strict=True):
-            tight(float(actual), value, reason="calibrated volatility")
-    else:
-        # The criteria of 1e-2 stop the optimiser early: in C++ the last bits of the inputs move these
-        # volatilities by 5e-5, so the prices below are taken at the volatilities C++ found.
+    model.set_params(np.ones(5))
+    model.calibrate(helpers, LevenbergMarquardt(), EndCriteria(1000, 500, 1e-2, 1e-2, 1e-2))
+    for i, (actual, value) in enumerate(zip(model.params(), expected["volatilities"], strict=True)):
+        tight(float(actual), value, reason=f"{name} calibrated volatility {i}")
+
+    def check_prices(label: str) -> None:
+        for i in range(1, 5):
+            swaption = MakeSwaption(EuriborSwapIsdaFixA(_years(5 - i), curve), _years(i)).build()
+            swaption.set_pricing_engine(BlackSwaptionEngine(curve, market[i - 1]))
+            tight(swaption.npv(), expected["black"][i - 1], reason=f"{label} Black {i}")
+            tight(swaption.result("vega"), expected["vega"][i - 1], reason=f"{label} vega {i}")
+            swaption.set_pricing_engine(engine)
+            tight(swaption.npv(), expected["model"][i - 1], reason=f"{label} model {i}")
+
+    check_prices(name)
+    if name == "real":
+        # Isolate pricing at the C++ parameters after checking the fit and its prices.
         model.set_params(np.array(expected["volatilities"]))
-    for i in range(1, 5):
-        swaption = MakeSwaption(EuriborSwapIsdaFixA(_years(5 - i), curve), _years(i)).build()
-        swaption.set_pricing_engine(BlackSwaptionEngine(curve, market[i - 1]))
-        tight(swaption.npv(), expected["black"][i - 1], reason=f"{name} Black {i}")
-        tight(swaption.result("vega"), expected["vega"][i - 1], reason=f"{name} vega {i}")
-        swaption.set_pricing_engine(engine)
-        tight(swaption.npv(), expected["model"][i - 1], reason=f"{name} model {i}")
+        check_prices("real at C++ parameters")
