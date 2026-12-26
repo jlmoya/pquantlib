@@ -2,7 +2,9 @@
 
 Python's quotient, logarithm, square root and power of complex numbers differ from those of C++ in the last bits,
 which a difference of large terms or a sum over a grid amplifies. On macOS the functions here give the numbers of
-libc++. On Linux, Python's quotient is the one of GCC, and the other functions are those of Python.
+libc++. On Linux the quotient is the one of libgcc, and the other functions are those of Python.
+
+Both quotients take the products in a sum without rounding, as the C++ libraries do on processors that can.
 
 ``cmath.exp`` and the product need no function: they are the same on both sides.
 """
@@ -23,18 +25,25 @@ _LIBCXX = sys.platform == "darwin"
 
 def divide(z: complex, w: complex) -> complex:
     """``z / w`` for a complex ``w``."""
-    m = max(abs(w.real), abs(w.imag))
-    if not _LIBCXX or m == 0.0 or not math.isfinite(m):
+    a, b, c, d = z.real, z.imag, w.real, w.imag
+    m = max(abs(c), abs(d))
+    if m == 0.0 or not math.isfinite(m):
         return z / w
-    # __divdc3 of compiler-rt, where the first product of each sum is not rounded
-    n = 1 - math.frexp(m)[1]
-    a, b = z.real, z.imag
-    c, d = math.ldexp(w.real, n), math.ldexp(w.imag, n)
+    fma = math.fma
     try:
-        norm = math.fma(c, c, d * d)
-        return complex(
-            math.ldexp(math.fma(a, c, b * d) / norm, n), math.ldexp(math.fma(b, c, -(a * d)) / norm, n)
-        )
+        if _LIBCXX:  # __divdc3 of compiler-rt
+            n = 1 - math.frexp(m)[1]
+            c, d = math.ldexp(c, n), math.ldexp(d, n)
+            norm = fma(c, c, d * d)
+            return complex(math.ldexp(fma(a, c, b * d) / norm, n), math.ldexp(fma(b, c, -(a * d)) / norm, n))
+        # __divdc3 of libgcc
+        if abs(c) < abs(d):
+            ratio = c / d
+            norm = fma(c, ratio, d)
+            return complex(fma(a, ratio, b) / norm, fma(b, ratio, -a) / norm)
+        ratio = d / c
+        norm = fma(d, ratio, c)
+        return complex(fma(b, ratio, a) / norm, fma(-a, ratio, b) / norm)
     except (OverflowError, ValueError):  # an infinite z or a quotient that is too large
         return z / w
 
@@ -56,15 +65,13 @@ def divide_arrays(a: Array, b: Array, c: Array, d: Array) -> tuple[Array, Array]
     if _LIBCXX:
         norm = _fma(c, c, d * d)
         return _fma(a, c, b * d) / norm, _fma(b, c, -(a * d)) / norm
-    # __divdc3 of GCC: the algorithm of R. Smith
     swap = np.abs(c) < np.abs(d)
-    a, b, c, d = (
-        np.where(swap, b, a), np.where(swap, a, b), np.where(swap, d, c), np.where(swap, c, d)
-    )
+    a, b = np.where(swap, b, a), np.where(swap, a, b)
+    c, d = np.where(swap, d, c), np.where(swap, c, d)
     ratio = d / c
-    norm = d * ratio + c
-    im = (b - a * ratio) / norm
-    return (b * ratio + a) / norm, np.where(swap, -im, im)
+    norm = _fma(d, ratio, c)
+    im = _fma(-a, ratio, b) / norm
+    return _fma(b, ratio, a) / norm, np.where(swap, -im, im)
 
 
 def log(z: complex) -> complex:
