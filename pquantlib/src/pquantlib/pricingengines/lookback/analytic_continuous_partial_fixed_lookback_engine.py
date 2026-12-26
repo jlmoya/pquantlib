@@ -121,7 +121,7 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         """Haug p.148 ``A(eta)``.
 
         # C++ parity: ``AnalyticContinuousPartialFixedLookbackEngine::A``
-        # (analyticcontinuouspartialfixedlookback.cpp:105-154), ported
+        # (v1.44.1 analyticcontinuouspartialfixedlookback.cpp:105-154), ported
         # term for term including the branch structure.
         """
         t = self._residual_time()
@@ -179,10 +179,10 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         return eta * (
             spot * div_disc * n1
             - strike * rf_disc * n2
-            + spot * rf_disc / x * (-pow_s * n3 + div_disc / rf_disc * n4)
+            + ieee.divide(spot * rf_disc, x) * (-pow_s * n3 + div_disc / rf_disc * n4)
             - spot * div_disc * n5
             - strike * rf_disc * n6
-            + carry_discount * div_disc * (1 - 0.5 * vol * vol / carry) * spot * n7 * n8
+            + carry_discount * div_disc * (1 - ieee.divide(0.5 * vol * vol, carry)) * spot * n7 * n8
         )
 
     # --- main entry point -------------------------------------------------

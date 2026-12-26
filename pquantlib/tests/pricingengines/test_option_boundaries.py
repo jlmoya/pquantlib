@@ -145,6 +145,16 @@ def test_binary_barrier_below_barrier_strike(
     tight(option.npv(), expected)
 
 
+@pytest.mark.parametrize("side", [_CALL, OptionType.Put])
+@pytest.mark.parametrize("start", [180, 0, 365])
+def test_partial_fixed_lookback_zero_carry(side: OptionType, start: int) -> None:
+    option = ContinuousPartialFixedLookbackOption(
+        _TODAY + start, PlainVanillaPayoff(side, 100.0), EuropeanExercise(_END)
+    )
+    option.set_pricing_engine(AnalyticContinuousPartialFixedLookbackEngine(_black(rate=0.0)))
+    assert math.isnan(option.npv())
+
+
 def test_partial_fixed_lookback_zero_strike_call() -> None:
     option = ContinuousPartialFixedLookbackOption(
         _TODAY + 180, PlainVanillaPayoff(_CALL, 0.0), EuropeanExercise(_END)
