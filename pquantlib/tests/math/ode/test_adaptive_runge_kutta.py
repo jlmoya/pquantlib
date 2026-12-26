@@ -62,9 +62,9 @@ def test_exponential_recovers_the_analytic_solution(v143_tail: dict[str, Any]) -
         tolerance.custom(
             expected,
             math.exp(x2),
-            abs_tol=1e-7,
+            abs_tol=7e-8,
             rel_tol=0.0,
-            reason="integrator eps = 1e-8 per step, accumulated over the interval",
+            reason="integrator eps = 1e-8 per step, accumulated over the interval: up to 6.6e-8 in C++",
         )
 
 

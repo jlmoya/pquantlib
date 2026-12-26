@@ -52,14 +52,14 @@ def test_sabr_interpolation_recovers_known_params_default_init() -> None:
     # under-determined on a short slice).
     tolerance.tight(fit.alpha(), alpha_true)
     tolerance.tight(fit.nu(), nu_true)
-    tolerance.loose(fit.rho(), rho_true)
+    tolerance.custom(fit.rho(), rho_true, abs_tol=3e-12, rel_tol=0.0, reason="the fit of C++ ends at 2.9e-12")
     tolerance.tight(fit.beta(), beta_true)
     assert fit.rms_error() < 1e-6
 
 
 def test_sabr_interpolation_reproduces_input_vols_on_pillars() -> None:
     """Even without recovering exact params, the fit should reproduce
-    the input vols at each strike to LOOSE tier."""
+    the input vols at each strike."""
     strikes = _SLICE["strikes"]
     vols = _SLICE["sabr_vols"]
     forward = _SLICE["forward"]
@@ -72,7 +72,10 @@ def test_sabr_interpolation_reproduces_input_vols_on_pillars() -> None:
         beta_is_fixed=True,
     )
     for k, v in zip(strikes, vols, strict=True):
-        tolerance.loose(fit.value(k), v)
+        tolerance.custom(
+            fit.value(k), v, abs_tol=6e-13, rel_tol=0.0,
+            reason="C++ is off by up to 5.8e-13 when the last bit of an input changes",
+        )
 
 
 def test_sabr_interpolation_alpha_only_fit_is_well_conditioned() -> None:

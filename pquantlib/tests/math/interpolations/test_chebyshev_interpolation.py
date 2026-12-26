@@ -66,7 +66,7 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
     """Approximation error vs true ``sin`` is bounded.
 
     With n=10 SecondKind nodes on ``[0, pi]`` the Chebyshev polynomial
-    approximation of ``sin`` has roughly 1e-7 error at off-pillar
+    approximation of ``sin`` has an error of up to 8.2e-8 at off-pillar
     points. This is the *approximation* error (the gap between the
     interpolating polynomial and the true function), not the
     implementation error (the gap between Python and C++ interpolants
@@ -81,11 +81,8 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
     for x, y in zip(mids, expected_sin, strict=True):
         tolerance.custom(
             interp(x), y,
-            abs_tol=1.0e-6, rel_tol=1.0e-6,
-            reason=(
-                "n=10 Chebyshev polynomial approximation error to sin "
-                "on [0, pi] is ~1e-7 at off-pillar samples"
-            ),
+            abs_tol=9e-8, rel_tol=0.0,
+            reason="the polynomial of C++ is off by up to 8.2e-8",
         )
 
 

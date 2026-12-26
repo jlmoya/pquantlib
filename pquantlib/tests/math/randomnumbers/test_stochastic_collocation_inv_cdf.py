@@ -76,12 +76,12 @@ def test_normal_fit_is_close_to_the_identity(cpp: dict[str, Any]) -> None:
 
     The residual is the collocation error, not a bug: an order-8 fit of an
     exactly-polynomial-representable function is exact up to conditioning, so
-    the departures from ``x`` in the C++ reference are 1e-8-ish at |x| = 3 and
-    are themselves worth pinning as the method's accuracy.
+    the departures from ``x`` in the C++ reference, up to 4.1e-8, are
+    themselves worth pinning as the method's accuracy.
     """
     case = next(c for c in cpp["stochastic_collocation_inv_cdf"] if c["label"] == "normal_order8")
     for x, value in zip(case["xs"], case["values"], strict=True):
-        assert abs(value - x) < 1e-7
+        assert abs(value - x) < 5e-8
 
 
 def test_pmax_changes_sigma(cpp: dict[str, Any]) -> None:
