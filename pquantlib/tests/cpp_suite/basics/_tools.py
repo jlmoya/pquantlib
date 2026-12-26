@@ -37,3 +37,8 @@ def evaluation_date() -> Date:
 
 def set_evaluation_date(d: Date) -> None:
     ObservableSettings().evaluation_date = d
+
+
+def boost_close(a: float, b: float, tolerance: float) -> bool:
+    """``BOOST_TEST(a == b, tolerance(...))``: the difference is small relative to both."""
+    return abs(a - b) <= tolerance * min(abs(a), abs(b))
