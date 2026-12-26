@@ -327,6 +327,8 @@ class MCAmericanBasketEngine(MCLongstaffSchwartzEngine[MultiPath, Array, BasketO
             len(grid) - 1 >= 8
             and type(payoff) is MaxBasketPayoff
             and type(base := payoff.base_payoff()) is PlainVanillaPayoff
+            # Keep infinite scaling on the scalar path (QuantLib v1.44.1, mcamericanbasketengine.cpp:47-74).
+            and base.strike() != 0.0
             and base.option_type() in (OptionType.Call, OptionType.Put)
             and self._polynomial_order == 2
             and self._polynomial_type == PolynomialType.Monomial

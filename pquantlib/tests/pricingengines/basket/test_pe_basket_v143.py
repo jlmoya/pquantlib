@@ -1688,3 +1688,30 @@ def test_american_basket_path_pricer_call_basis_size(strike: float) -> None:
     payoff = MaxBasketPayoff(PlainVanillaPayoff(OptionType.Call, strike))
     pricer = AmericanBasketPathPricer(2, payoff, 2, PolynomialType.Monomial)
     assert len(pricer.basis_system()) == 7
+
+
+@pytest.mark.parametrize("steps", [7, 8])
+def test_american_max_basket_zero_strike_npv(steps: int) -> None:
+    # QuantLib v1.44.1, mcamericanbasketengine.cpp:47-74. Scaling by 1/K
+    # and dividing the maximum by that scale produces infinity / infinity.
+    today = Date.from_ymd(2, Month.January, 2026)
+    ObservableSettings().evaluation_date = today
+    curve = _flat_curve(today, 0.0)
+    leg = BlackScholesMertonProcess(
+        x0=SimpleQuote(100.0), dividend_ts=curve, risk_free_ts=curve,
+        black_vol_ts=_flat_vol(today, 0.2),
+    )
+    processes = StochasticProcessArray([leg, leg], _constant_correlation(2, 0.25))
+    option = BasketOption(
+        MaxBasketPayoff(PlainVanillaPayoff(OptionType.Call, 0.0)),
+        AmericanExercise(today, today + 365),
+    )
+    option.set_pricing_engine(
+        MakeMCAmericanBasketEngine(processes)
+        .with_steps(steps)
+        .with_samples(64)
+        .with_calibration_samples(64)
+        .with_seed(42)
+        .engine()
+    )
+    assert math.isnan(option.npv())
