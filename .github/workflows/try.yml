@@ -1,6 +1,7 @@
 name: try
 
-# A few tests on Linux, without the whole suite: push to a branch try/<name>. The last commit says which ones, in a line
+# A few tests without the whole suite: push to a branch try/<name>, on Linux, or on macOS if the name contains "macos".
+# The last commit says which ones, in a line
 #   try: pquantlib/tests/math/test_ieee.py -k gamma
 
 on:
@@ -12,8 +13,8 @@ permissions:
 
 jobs:
   try:
-    # A standard machine: free for a public repository.
-    runs-on: ubuntu-latest
+    # Standard machines: free for a public repository.
+    runs-on: ${{ contains(github.ref_name, 'macos') && 'xcode-27' || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
