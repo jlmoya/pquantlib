@@ -21,9 +21,9 @@ exactly matching the Java helper's finite-difference approach.
 on the vol or r quote by ±v*1e-4 / ±r*1e-4 respectively), exactly matching the
 Java helper's finite-difference approach.
 
-``implied_volatility(target_price)`` is solved through the already-wired FD
-engine by bumping the internal ``_vol_quote`` directly (Brent 1D solve, bounds
-[1e-7, 4.0]).
+``implied_volatility(target_price)`` inverts the same legacy FD rollback
+used by ``npv()``. The Java helper delegates the solve to ``VanillaOption``
+with the dividend schedule, which can give a different implied volatility.
 
 Default calendar: :class:`~pquantlib.time.calendars.null_calendar.NullCalendar`.
 Default day counter: :class:`~pquantlib.daycounters.actual_360.Actual360`.
@@ -245,16 +245,16 @@ class FDDividendOptionHelper(DividendVanillaOption, ABC):
         min_vol: float = 1.0e-7,
         max_vol: float = 4.0,
     ) -> float:
-        """Implied volatility by Brent-solving the FD engine price.
+        """Solve for volatility with Brent on the legacy FD rollback.
 
-        Java parity: ``FDDividendOptionHelper.impliedVolatility(price)`` —
-        delegates to ``impliedVolatility(price, stochProcess, 1e-4, 100, 1e-7, 4.0)``.
+        Each trial updates the helper's volatility quote. The original
+        quote is restored even if the solve fails.
 
-        # Java parity note: JQuantLib's DividendVanillaOption.impliedVolatility
-        # uses ImpliedVolatilityHelper.clone to wire a FRESH FD engine. This one
-        # solves with the FD engine of the helper by bumping _vol_quote:
-        # VanillaOption.implied_volatility builds engines whose OptionArguments
-        # are incompatible with DividendVanillaOptionArguments.
+        For the Java helper's solve, call ``VanillaOption.implied_volatility``
+        with the same payoff, exercise, process and dividends. With cash
+        dividends, QuantLib v1.44.1 (vanillaoption.cpp:67-80) selects
+        ``AnalyticDividendEuropeanEngine`` for European exercise and
+        ``FdBlackScholesVanillaEngine`` for American exercise.
         """
         saved_vol = self._vol_quote.value()
 

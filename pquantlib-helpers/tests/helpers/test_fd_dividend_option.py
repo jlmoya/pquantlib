@@ -7,18 +7,27 @@ share the first dividend rescaling. As in FDDividendOptionTest, the
 vega and rho bumps are 0.01% of volatility and rate respectively.
 
 The Java emitter (cluster/ws2_java.json) supplies the separate NPV,
-delta and gamma comparisons. Its American implied volatility uses NPV
-as the target, while FDDividendOptionTest uses 110% of NPV.
+delta and gamma comparisons. Both American solvers target the legacy
+FD price here. FDDividendOptionTest uses 110% of that price.
 """
 
 from __future__ import annotations
 
 import pytest
 
+from pquantlib.cashflows.dividend import dividend_vector
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.exercise import AmericanExercise
+from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import OptionType
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
+    BlackConstantVol,
+)
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -158,6 +167,29 @@ class TestFDEuropeanDividendOption:
 
 
 class TestFDAmericanDividendOption:
+    def test_vanilla_implied_volatility_at_fd_npv(self) -> None:
+        target = _make_american().npv()
+        process = BlackScholesMertonProcess(
+            x0=SimpleQuote(_UNDERLYING),
+            dividend_ts=FlatForward.from_rate(_SETTLEMENT, _DIVIDEND_YIELD, _DC),
+            risk_free_ts=FlatForward.from_rate(_SETTLEMENT, _RISK_FREE_RATE, _DC),
+            black_vol_ts=BlackConstantVol(
+                reference_date=_SETTLEMENT, calendar=_CALENDAR, day_counter=_DC, volatility=_VOLATILITY
+            ),
+        )
+        option = VanillaOption(
+            PlainVanillaPayoff(_OPTION_TYPE, _STRIKE), AmericanExercise(_SETTLEMENT, _MATURITY)
+        )
+        dividends = dividend_vector(*_build_dividend_schedule())
+        iv = option.implied_volatility(target, process, dividends=dividends)
+        # QuantLib v1.44.1 vanillaoption.cpp:49-91 uses FdBlackScholesVanillaEngine
+        # with the dividend schedule at the legacy rollback price of 8.459969009854959.
+        cpp_iv = 0.18067450971366267
+        tolerance.tight(iv, cpp_iv)
+        java_iv = float(_JAVA["vanilla_american_implied_volatility_at_fd_npv"])
+        tolerance.tight(java_iv, cpp_iv)
+        tolerance.tight(iv, java_iv)
+
     def test_price_and_greeks_against_cpp(self) -> None:
         option = _make_american()
         tolerance.tight(option.npv(), 8.459969009854959)
