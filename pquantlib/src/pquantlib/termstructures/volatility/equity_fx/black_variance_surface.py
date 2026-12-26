@@ -7,7 +7,7 @@ Inputs: a reference date, calendar, list of dates (length ``M``), list
 of strikes (length ``K``), a (``K`` x ``M``) ``Matrix`` of Black
 volatilities, and a day counter. The (date, vol) pillars are converted
 to (t, variance) where ``variance[i, j+1] = t[j+1] * vol[i, j]^2``.
-Bilinear interpolation is the default.
+Bilinear interpolation is the default; ``set_interpolation`` takes another one.
 
 Note the indexing convention: in C++ the matrix is ``[strike_idx,
 date_idx]`` (rows = strikes, columns = dates), and the
@@ -32,7 +32,8 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
-from pquantlib.math.interpolations.bilinear import BilinearInterpolation
+from pquantlib.math.interpolations.bilinear import Bilinear
+from pquantlib.math.interpolations.interpolation_2d import Interpolation2D, Interpolator2D
 from pquantlib.math.matrix import Matrix
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
@@ -103,17 +104,23 @@ class BlackVarianceSurface(BlackVarianceTermStructure):
         self._lower_extrapolation: Extrapolation = lower_extrapolation
         self._upper_extrapolation: Extrapolation = upper_extrapolation
 
-        # default: bilinear interpolation. BilinearInterpolation indexes
-        # z as ``[y, x]``; with strikes on y-axis and times on x-axis,
-        # variances[strike_idx, time_idx] matches the C++ ``zData_[j][i]``
-        # convention exactly.
-        self._variance_surface: BilinearInterpolation = BilinearInterpolation(
-            self._times, self._strikes, variances
-        )
-        # The surface always queries with allow_extrapolation=True;
-        # see _black_variance_impl below. Setting the flag here keeps
-        # the public interface aligned with C++ blackvariancesurface.cpp.
-        self._variance_surface.enable_extrapolation(True)
+        self._variance_surface: Interpolation2D = self._interpolate(Bilinear())
+
+    def _interpolate(self, interpolator: Interpolator2D) -> Interpolation2D:
+        # The interpolations index z as ``[y, x]``; with strikes on the y-axis and times on the x-axis,
+        # variances[strike_idx, time_idx] is the ``zData_[j][i]`` of C++.
+        surface = interpolator.interpolate(self._times, self._strikes, self._variances)
+        # C++ evaluates it with extrapolation: blackvariancesurface.cpp, ``blackVarianceImpl``.
+        surface.enable_extrapolation(True)
+        return surface
+
+    def set_interpolation(self, interpolator: Interpolator2D | None = None) -> None:
+        """Interpolate the variances with ``interpolator``, e.g. ``Bicubic()``; the default is ``Bilinear()``.
+
+        # C++ parity: ``BlackVarianceSurface::setInterpolation<Interpolator>``.
+        """
+        self._variance_surface = self._interpolate(Bilinear() if interpolator is None else interpolator)
+        self.notify_observers()
 
     def max_date(self) -> Date:
         return self._max_date
