@@ -341,3 +341,27 @@ def test_factory_rejects_both_limits_set() -> None:
     args.n_running_hours = 100
     with pytest.raises(LibraryException):
         FdmVPPStepConditionFactory(args)
+
+
+@pytest.mark.parametrize("starts", [None, 0, 2])
+@pytest.mark.parametrize(("up", "down"), [(1, 1), (6, 2)])
+def test_state_independent_prices_match_scalar_steps(starts: int | None, up: int, down: int) -> None:
+    params = _make_params(t_min_up=up, t_min_down=down)
+    states = FdmVPPStartLimitStepCondition.compute_n_states(up, down, starts)
+    mesher = FdmMesherComposite(Uniform1dMesher(0.0, 1.0, 37), Uniform1dMesher(0.0, 1.0, states))
+
+    def gas(point: FdmLinearOpIterator, t: float) -> float:
+        return t + point.coordinates[0] * 0.31
+
+    def spark(point: FdmLinearOpIterator, t: float) -> float:
+        return 1.5 * point.coordinates[0] - t
+
+    scalar = FdmVPPStartLimitStepCondition(params, starts, FdmVPPStepConditionMesher(1, mesher), gas, spark)
+    mesh = FdmVPPStepConditionMesher(1, mesher, state_independent_prices=True)
+    batch = FdmVPPStartLimitStepCondition(params, starts, mesh, gas, spark)
+    expected = np.arange(mesher.layout().size(), dtype=np.float64) % 89
+    actual = expected.copy()
+    for t in (21.0, 13.2, 10.0, 1.7, 0.1):
+        scalar.apply_to(expected, t)
+        batch.apply_to(actual, t)
+        np.testing.assert_array_equal(actual, expected)

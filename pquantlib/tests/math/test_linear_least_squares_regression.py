@@ -18,6 +18,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+import numpy as np
+
 from pquantlib.math.general_linear_least_squares import GeneralLinearLeastSquares
 from pquantlib.math.linear_least_squares_regression import (
     LinearFct,
@@ -124,3 +126,15 @@ def test_backward_compatible_alias_fits_identically(v143_tail: dict[str, Any]) -
     b = LinearLeastSquaresRegression(block["x"], block["y"], _BASES["quadratic"]).coefficients()
     for x, y in zip(a, b, strict=True):
         tolerance.exact(float(x), float(y))
+
+
+def test_several_responses_match_individual_fits(v143_tail: dict[str, Any]) -> None:
+    block = v143_tail["general_linear_least_squares"]
+    x, y = block["x"], block["y"]
+    responses = np.column_stack((y, y[::-1], np.zeros(len(y))))
+    for basis in _BASES.values():
+        design = np.array([[fn(value) for fn in basis] for value in x])
+        coefficients = GeneralLinearLeastSquares.coefficients_for(design, responses)
+        for j, response in enumerate(responses.T):
+            expected = GeneralLinearLeastSquares(x, response.tolist(), basis).coefficients()
+            np.testing.assert_array_equal(coefficients[:, j], expected)

@@ -90,6 +90,26 @@ class GeneralLinearLeastSquares:
         multiplier = ieee.sqrt(ieee.divide(chi_sq, n - 2))
         self._standard_errors: Array = self._err * multiplier
 
+    @staticmethod
+    def coefficients_for(design: Array, responses: Array) -> Array:
+        """Fit each column of responses to the same basis, decomposing the design once.
+
+        The rows are observations. Accumulate each projection in observation order
+        and each coefficient in singular value order, just as for one response.
+        """
+        n, m = design.shape
+        qassert.require(n == responses.shape[0], "sample set need to be of the same size")
+        qassert.require(n >= m, "sample set is too small")
+        svd = SVD(design)
+        u, v, w = svd.u(), svd.v(), svd.singular_values()
+        threshold = n * QL_EPSILON * float(w[0])
+        a = np.zeros((m, responses.shape[1]))
+        for i in range(m):
+            if float(w[i]) > threshold:
+                projection = np.cumsum(u[:, i, None] * responses, axis=0)[-1] / float(w[i])
+                a += v[:, i, None] * projection
+        return a
+
     def coefficients(self) -> Array:
         # C++ parity: generallinearleastsquares.hpp:59.
         return self._a

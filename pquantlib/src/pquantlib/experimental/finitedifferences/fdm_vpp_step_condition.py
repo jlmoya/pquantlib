@@ -85,6 +85,7 @@ class FdmVPPStepConditionMesher:
 
     state_direction: int
     mesher: FdmMesher
+    state_independent_prices: bool = False
 
 
 class FdmVPPStepCondition(StepCondition):

@@ -25,12 +25,14 @@ The Python port does the same with its
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from typing import final
 
 import numpy as np
-import numpy.typing as npt
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
+    eye,  # pyright: ignore[reportUnknownVariableType]
+    kron,  # pyright: ignore[reportUnknownVariableType]
     lil_matrix,
 )
 
@@ -55,8 +57,6 @@ from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import 
     TripleBandLinearOp,
 )
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-
-_IntArray = npt.NDArray[np.int64]
 
 
 @final
@@ -101,12 +101,7 @@ class FdmExtOUJumpOp(MatrixDecomposition):
         )
 
         # Y-axis mean reversion drift: D_y times -beta * y.
-        layout = mesher.layout()
-        size = layout.size()
-        # Build the per-node y-array for the drift coefficient.
-        y_drift = np.empty(size, dtype=np.float64)
-        for iter_ in layout.iter():
-            y_drift[iter_.index] = -process.beta() * mesher.location(iter_, 1)
+        y_drift = -process.beta() * mesher.locations(1)
         self._dy_map: TripleBandLinearOp = FirstDerivativeOp(1, mesher).mult(y_drift)
 
         # Pre-build the sparse integro part.
@@ -137,43 +132,37 @@ class FdmExtOUJumpOp(MatrixDecomposition):
         n = layout.size()
         dim_y = layout.dim()[1]
 
-        # 1-D locations along the Y axis (for the interpolation
-        # search; only need the dim_y unique values).
-        y_loc = np.empty(dim_y, dtype=np.float64)
-        for iter_ in layout.iter():
-            y_loc[iter_.coordinates[1]] = self._mesher.location(iter_, 1)
-
-        integro = lil_matrix((n, n))
-
-        for iter_ in layout.iter():
-            diag = iter_.index
+        # On a product grid all slices have identical jump weights. Build one
+        # slice in quadrature order, then repeat it with the x index fastest.
+        stride = layout.spacing()[1]
+        locations = self._mesher.locations(1)
+        slices = locations.reshape(-1, dim_y, stride)
+        y_loc = slices[-1, :, -1]
+        separable = bool(np.all(slices == y_loc[None, :, None]))
+        if separable:
+            locations = y_loc
+        integro = lil_matrix((locations.size, locations.size))
+        step = 1 if separable else stride
+        points: list[float] = y_loc.tolist()
+        for diag in range(locations.size):
+            y = float(locations[diag])
             integro[diag, diag] -= lam
-
-            y = self._mesher.location(iter_, 1)
-            y_index = iter_.coordinates[1]
+            y_index = diag // step % dim_y
 
             for k in range(nodes.size):
                 weight = ieee.exp(-float(nodes[k])) * float(weights[k])
 
                 ys = y + float(nodes[k]) / eta
-                if ys > float(y_loc[-1]):
-                    el = dim_y - 2
-                else:
-                    # Match C++ upper_bound logic:
-                    # `l = upper_bound(yLoc.begin(), yLoc.end()-1, ys) - yLoc.begin() - 1`
-                    # std::upper_bound returns the first iterator > ys
-                    # over a search range yLoc[0..dim_y-1) -- so dim_y-1 inclusive (end-1).
-                    el = int(np.searchsorted(y_loc[:-1], ys, side="right")) - 1
-                    el = max(el, 0)
-                    el = min(el, dim_y - 2)
+                el = max(0, bisect_right(points, ys, 0, dim_y - 1) - 1)
+                s = (ys - points[el]) / (points[el + 1] - points[el])
 
-                s = (ys - float(y_loc[el])) / (float(y_loc[el + 1]) - float(y_loc[el]))
-
-                lower_neigh = layout.neighbourhood(iter_, 1, el - y_index)
-                upper_neigh = layout.neighbourhood(iter_, 1, el + 1 - y_index)
+                lower_neigh = diag + step * (el - y_index)
                 integro[diag, lower_neigh] += weight * lam * (1.0 - s)
-                integro[diag, upper_neigh] += weight * lam * s
+                integro[diag, lower_neigh + step] += weight * lam * s
 
+        if separable:
+            block = kron(integro, eye(stride), format="csr")
+            return csr_matrix(kron(eye(n // (stride * dim_y)), block, format="csr"))
         return csr_matrix(integro.tocsr())
 
     # --- composite interface --------------------------------------------

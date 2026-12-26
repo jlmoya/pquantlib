@@ -36,6 +36,7 @@ from typing import final
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -161,6 +162,17 @@ class ExtendedOrnsteinUhlenbeckProcess(StochasticProcess1D):
         # (extendedornsteinuhlenbeckprocess.cpp:84-111).
         """
         base = self._ou_process.expectation_1d(t0, x0, dt)
+        return self._add_moving_mean(base, t0, dt)
+
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        base = 0.0 + x0 * ieee.exp(-self._speed * dt)
+        return self._add_moving_mean(base, t0, dt) + self.std_deviation_1d(t0, 0.0, dt) * dw
+
+    def _add_moving_mean[T: (float, Array)](self, base: T, t0: float, dt: float) -> T:
+        # Trapezodial adds and subtracts the terms in order, even for a batch of paths.
         a = self._speed
         if self._expectation_mode == Discretization.MidPoint:
             return base + self._b(t0 + 0.5 * dt) * (1.0 - ieee.exp(-a * dt))

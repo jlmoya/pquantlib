@@ -30,6 +30,12 @@ from pquantlib.math.distributions.cumulative_normal_distribution import Cumulati
 from pquantlib.math.matrix import Matrix
 from pquantlib.processes.stochastic_process import StochasticProcess
 
+# Since the waiting time decreases with the normal draw, a few points on
+# the curve suffice to exclude most paths on short time steps.
+_WAITING_TIMES = tuple(
+    (z, -ieee.log(CumulativeNormalDistribution()(z))) for z in (3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.0)
+)
+
 
 @final
 class ExtOUWithJumpsProcess(StochasticProcess):
@@ -139,6 +145,25 @@ class ExtOUWithJumpsProcess(StochasticProcess):
         interarrival = ieee.divide(-1.0, self._jump_intensity) * ieee.log(self._uniform(dw[1]))
         if interarrival < dt:
             jumps += ieee.divide(-1.0, self._eta) * ieee.log(self._uniform(dw[2]))
+        return np.array([level, jumps], dtype=np.float64)
+
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        level = self._ou_process.evolve_paths(t0, x0[0], dt, dw[0])
+        jumps = x0[1] * ieee.exp(-self._beta * dt)
+        scale = ieee.divide(-1.0, self._jump_intensity)
+        candidates: range | list[int] = range(jumps.size)
+        if self._jump_intensity > 0.0:
+            for z, wait in _WAITING_TIMES:
+                if -scale * wait >= dt:
+                    candidates = np.flatnonzero(dw[1] > z).tolist()
+                    break
+        # Use the scalar test for every possible jump, including draws near the cutoff.
+        for i in candidates:
+            if scale * ieee.log(self._uniform(dw[1, i])) < dt:
+                jumps[i] += ieee.divide(-1.0, self._eta) * ieee.log(self._uniform(dw[2, i]))
         return np.array([level, jumps], dtype=np.float64)
 
     def _uniform(self, dw: float) -> float:

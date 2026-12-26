@@ -122,6 +122,15 @@ class KlugeExtOUProcess(StochasticProcess):
         dz = float(dw[-1]) * self._sqrt_m_rho + float(dw[0]) * self._rho
         return np.append(self._kluge.evolve(t0, x0, dt, dw), self._ext_ou.evolve_1d(t0, float(x0[-1]), dt, dz))
 
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        dz = dw[-1] * self._sqrt_m_rho + dw[0] * self._rho
+        power = self._kluge.evolve_paths(t0, x0, dt, dw)
+        gas = self._ext_ou.evolve_paths(t0, x0[-1], dt, dz)
+        return np.vstack((power, gas))
+
     def get_ext_ou_process(self) -> ExtendedOrnsteinUhlenbeckProcess:
         # C++ parity: getExtOUProcess().
         return self._ext_ou

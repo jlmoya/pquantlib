@@ -147,7 +147,7 @@ class FdSimpleKlugeExtOUVPPEngine(
 
         # 4. Step conditions
         step_condition = factory.build(
-            FdmVPPStepConditionMesher(3, mesher),
+            FdmVPPStepConditionMesher(3, mesher, state_independent_prices=True),
             self._fuel_cost_addon,
             fuel_price.inner_value,
             spark_spread,
