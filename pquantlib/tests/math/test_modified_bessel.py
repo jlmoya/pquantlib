@@ -116,12 +116,22 @@ def test_complex_argument_whose_exponential_overflows(case: dict[str, Any]) -> N
 
 
 _ORDERS: list[dict[str, Any]] = reference_reader.load("java/math/modified/bessel")["cases"]
+_NATIVE_ORDERS = [r["cases"] for r in reference_reader.load_every_system("java/math/modified/bessel")]
 _I_MOVED: dict[str, list[float]] = {
     case["name"]: [max(moved) for moved in zip(*(c["expected"]["moved"] for c in same_case), strict=True)]
-    for same_case in zip(
-        *(r["cases"] for r in reference_reader.load_every_system("java/math/modified/bessel")), strict=True
-    )
+    for same_case in zip(*_NATIVE_ORDERS, strict=True)
     for case in same_case[:1]
+}
+
+# At 1+i the subtraction before division by sin(pi*nu) magnifies rounding
+# (modifiedbessel.cpp:199-201). Require one complete native pair, without mixing components.
+_CANCELLED = (1.000000002, 1 + 1j)
+_K_PAIRS = {
+    (complex(*row[2]), complex(*row[4]))
+    for cases in _NATIVE_ORDERS
+    for case in cases
+    for row in case["expected"]["complex"]
+    if (case["inputs"]["nu"], complex(*row[0])) == _CANCELLED
 }
 
 # Relative changes in each v1.44.1 result for a one-ULP step in either
@@ -150,6 +160,7 @@ def _check_orders(
     nu = case["inputs"]["nu"]
     for (text, *expected), movement in zip(rows, i_moved or [0.0] * len(rows), strict=True):
         x = argument(text)
+        k_pair: list[complex] = []
         for name, value in zip(("i", "k", "i_weighted", "k_weighted"), expected, strict=True):
             function, where = _FUNCTIONS[name], f"{name} of order {nu} at {x}"
             if isinstance(value, str) and value.startswith("error: "):
@@ -159,12 +170,16 @@ def _check_orders(
             else:
                 e = argument(value)
                 actual = function(nu, x)
-                if cmath.isfinite(e):
+                if (nu, x) == _CANCELLED and name in ("k", "k_weighted"):
+                    k_pair.append(actual)
+                elif cmath.isfinite(e):
                     change = movement if name == "i" else _OTHER_MOVED.get((name, nu, x), 0.0)
                     limit = max(1.0e-12, change)
                     assert abs(actual - e) <= limit * abs(e), f"{where}: {actual}, C++ {e}"
                 else:
                     assert str(actual) == str(e), where
+        if (nu, x) == _CANCELLED:
+            assert tuple(k_pair) in _K_PAIRS
 
 
 @pytest.mark.parametrize("case", _ORDERS, ids=lambda c: c["name"])
