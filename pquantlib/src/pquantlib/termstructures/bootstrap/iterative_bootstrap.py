@@ -167,7 +167,7 @@ class BootstrapTraitsProtocol[TS](Protocol):
     ``guess`` / ``min_value_after`` / ``max_value_after`` take the CURVE,
     not a bare data list — C++ passes ``const C* c`` so the trait can read
     ``c->times()``, ``c->data()``, ``c->dates()`` and call back into the
-    curve's rate accessors (bootstraptraits.hpp:62-102 and friends).
+    curve's rate accessors (bootstraptraits.hpp:64-119, v1.44.1, and friends).
     ``first_alive_helper`` is the index of the first non-expired helper;
     the standard traits ignore it, but it is part of the signature.
     """
@@ -192,12 +192,9 @@ class TransformingBootstrapTraitsProtocol[TS](BootstrapTraitsProtocol[TS], Proto
     """Traits that additionally map to/from an unconstrained variable.
 
     # C++ parity: ``Traits::transformDirect`` / ``transformInverse``.
-    # Required by ``GlobalBootstrap`` (globalbootstrap.hpp:101-103, 371,
-    # 383), which optimises over the unconstrained image of the curve
-    # values. The yield traits (bootstraptraits.hpp) and the inflation
-    # traits (inflationtraits.hpp:105-112) define them; the credit
-    # probability traits (probabilitytraits.hpp) deliberately do not, so
-    # they are split out of the base protocol rather than forced onto it.
+    # ``GlobalBootstrap`` optimises over the unconstrained image of the curve
+    # values if there is one (globalbootstrap.hpp:428-434, 444-446, v1.44.1).
+    # ``Discount`` and ``SimpleZeroYield`` have it.
     """
 
     def transform_direct(self, x: float, i: int, c: TS) -> float: ...

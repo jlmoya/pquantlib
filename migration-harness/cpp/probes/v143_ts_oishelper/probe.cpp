@@ -33,6 +33,7 @@
 #include <ql/time/calendars/target.hpp>
 #include <ql/time/calendars/unitedkingdom.hpp>
 #include <ql/time/daycounters/actual360.hpp>
+#include <ql/time/daycounters/thirty360.hpp>
 
 using namespace QuantLib;
 
@@ -88,6 +89,7 @@ namespace {
         DateGeneration::Rule rule = DateGeneration::Backward;
         Calendar overnightCalendar;
         BusinessDayConvention convention = ModifiedFollowing;
+        DayCounter fixedDayCount;
     };
 
     ext::shared_ptr<FloatingRateCouponPricer> makePricer(const std::string& name) {
@@ -115,12 +117,13 @@ namespace {
                 c.start, c.end, c.rate, index, discount, c.telescopic, c.lag, c.paymentConvention,
                 c.frequency, c.paymentCalendar, c.spread, c.pillar, c.customPillar, averaging,
                 c.endOfMonth, c.fixedFrequency, c.fixedCalendar, c.lookback, c.lockout, c.shift,
-                makePricer(c.pricer), c.rule, c.overnightCalendar, c.convention);
+                makePricer(c.pricer), c.rule, c.overnightCalendar, c.convention, c.fixedDayCount);
         return ext::make_shared<OISRateHelper>(
             c.settlementDays, c.tenor, c.rate, index, discount, c.telescopic, c.lag,
             c.paymentConvention, c.frequency, c.paymentCalendar, c.forwardStart, c.spread, c.pillar,
             c.customPillar, averaging, c.endOfMonth, c.fixedFrequency, c.fixedCalendar, c.lookback,
-            c.lockout, c.shift, makePricer(c.pricer), c.rule, c.overnightCalendar, c.convention);
+            c.lockout, c.shift, makePricer(c.pricer), c.rule, c.overnightCalendar, c.convention,
+            c.fixedDayCount);
     }
 
     void printInputs(const Case& c) {
@@ -146,7 +149,8 @@ namespace {
                   << (c.pricer.empty() ? "null" : "\"" + c.pricer + "\"")
                   << ", \"rule\": " << int(c.rule)
                   << ", \"overnight_calendar\": " << str(c.overnightCalendar)
-                  << ", \"convention\": " << int(c.convention) << "}";
+                  << ", \"convention\": " << int(c.convention) << ", \"fixed_day_count\": "
+                  << (c.fixedDayCount.empty() ? "null" : "\"" + c.fixedDayCount.name() + "\"") << "}";
     }
 
     void printDates(const OISRateHelper& helper) {
@@ -240,6 +244,8 @@ namespace {
         c = with("lookback_shift"), c.lookback = 5, c.shift = true;
         emit(c);
         c = with("lockout"), c.lockout = 3;
+        emit(c);
+        c = with("fixed_day_count"), c.fixedDayCount = Thirty360(Thirty360::BondBasis);
         emit(c);
         c = with("everything");
         c.discount = true;

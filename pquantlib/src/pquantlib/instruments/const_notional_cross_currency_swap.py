@@ -1,298 +1,44 @@
 """ConstNotionalCrossCurrencySwap — generic constant-notional cross-currency swap.
 
-# C++ parity: ql/instruments/constnotionalcrosscurrencyswap.{hpp,cpp} — new in v1.43.
+# C++ parity: ql/instruments/constnotionalcrosscurrencyswap.hpp (v1.44.1).
 
-Each leg carries its own currency; the notionals are constant and exchanged at
-inception and at maturity. The first leg holds the pay-currency cashflows and
-the second the receive-currency cashflows.
-
-On top of ``Swap`` the class adds three per-leg result vectors, all filled by
-:class:`~pquantlib.pricingengines.swap.discounting_const_notional_cross_currency_swap_engine.DiscountingConstNotionalCrossCurrencySwapEngine`:
-
-* ``in_ccy_leg_npv`` / ``in_ccy_leg_bps`` — the leg's NPV / BPS *before* the FX
-  conversion into the NPV currency (``leg_npv`` / ``leg_bps`` carry the
-  converted figures),
-* ``npv_date_discounts`` — the discount factor each leg's own curve assigns to
-  the NPV date. Note it is a *vector* here, unlike ``Swap``'s scalar
-  ``npv_date_discount``, because the two legs discount off different curves.
-
-Python port notes:
-
-- The C++ two-leg and multi-leg constructors become the ``from_legs_and_currencies``
-  / ``from_multi_and_currencies`` classmethods, mirroring how ``Swap`` renders
-  its own overloaded constructors. They cannot reuse ``Swap.from_legs`` /
-  ``Swap.from_multi``: those names are already bound to different signatures.
-- The C++ protected ``explicit ConstNotionalCrossCurrencySwap(Size legs)`` maps
-  onto ``__init__(n_legs)``, matching ``Swap.__init__``; derived classes call it
-  and then assign ``self._legs[j]`` / ``self._payer[j]`` / ``self._currencies[j]``
-  exactly as the C++ derived constructors assign ``legs_[j]`` etc.
-- ``Null<Real>()`` maps to ``None`` throughout, as elsewhere in PQuantLib.
+The notionals are constant and exchanged at inception and at maturity. The first leg holds the pay-currency cash flows
+and the second the receive-currency cash flows. Everything it does is in
+:class:`~pquantlib.instruments.cross_currency_swap.CrossCurrencySwap`.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
-from pquantlib import qassert
-from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
-from pquantlib.currencies.currency import Currency
-from pquantlib.instruments.swap import (
-    Leg,
-    LegInput,
-    Swap,
-    SwapArguments,
-    SwapResults,
+from pquantlib.instruments.cross_currency_swap import (
+    CrossCurrencySwap,
+    CrossCurrencySwapArguments,
+    CrossCurrencySwapResults,
 )
 from pquantlib.pricingengines.generic_engine import GenericEngine
-from pquantlib.pricingengines.pricing_engine import (
-    PricingEngineArguments,
-    PricingEngineResults,
-)
-from pquantlib.time.business_day_convention import BusinessDayConvention
-from pquantlib.time.calendar import Calendar
-from pquantlib.time.date import Date
-from pquantlib.time.time_unit import TimeUnit
 
 
-class ConstNotionalCrossCurrencySwapArguments(SwapArguments):
-    """Arguments carrier — ``Swap::arguments`` plus the per-leg currencies.
-
-    # C++ parity: ``ConstNotionalCrossCurrencySwap::arguments``.
-    """
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.currencies: list[Currency] = []
-
-    def validate(self) -> None:
-        super().validate()
-        qassert.require(
-            len(self.legs) == len(self.currencies),
-            "Number of legs is not equal to number of currencies",
-        )
+class ConstNotionalCrossCurrencySwapArguments(CrossCurrencySwapArguments):
+    """# C++ parity: ``ConstNotionalCrossCurrencySwap::arguments``."""
 
 
-class ConstNotionalCrossCurrencySwapResults(SwapResults):
-    """Results carrier — ``Swap::results`` plus the in-currency figures.
-
-    # C++ parity: ``ConstNotionalCrossCurrencySwap::results``.
-    """
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.in_ccy_leg_npv: list[float] = []
-        self.in_ccy_leg_bps: list[float] = []
-        self.npv_date_discounts: list[float] = []
-
-    def reset(self) -> None:
-        super().reset()
-        self.in_ccy_leg_npv = []
-        self.in_ccy_leg_bps = []
-        self.npv_date_discounts = []
+class ConstNotionalCrossCurrencySwapResults(CrossCurrencySwapResults):
+    """# C++ parity: ``ConstNotionalCrossCurrencySwap::results``."""
 
 
 class ConstNotionalCrossCurrencySwapEngine(
-    GenericEngine[
-        ConstNotionalCrossCurrencySwapArguments, ConstNotionalCrossCurrencySwapResults
-    ]
+    GenericEngine[ConstNotionalCrossCurrencySwapArguments, ConstNotionalCrossCurrencySwapResults]
 ):
-    """Base engine for cross-currency swaps.
+    """Base engine for constant-notional cross-currency swaps.
 
     # C++ parity: ``ConstNotionalCrossCurrencySwap::engine``.
     """
 
     def __init__(self) -> None:
-        super().__init__(
-            ConstNotionalCrossCurrencySwapArguments(),
-            ConstNotionalCrossCurrencySwapResults(),
-        )
+        super().__init__(ConstNotionalCrossCurrencySwapArguments(), ConstNotionalCrossCurrencySwapResults())
 
 
-class ConstNotionalCrossCurrencySwap(Swap):
+class ConstNotionalCrossCurrencySwap(CrossCurrencySwap):
     """Generic constant-notional cross-currency swap."""
-
-    def __init__(self, n_legs: int = 0) -> None:
-        """Leg-count constructor, for derived classes that build their own legs.
-
-        # C++ parity: ``explicit ConstNotionalCrossCurrencySwap(Size legs)``.
-        """
-        super().__init__(n_legs)
-        self._currencies: list[Currency] = [Currency() for _ in range(n_legs)]
-        self._in_ccy_leg_npv: list[float | None] = [0.0] * n_legs
-        self._in_ccy_leg_bps: list[float | None] = [0.0] * n_legs
-        self._npv_date_discounts: list[float | None] = [0.0] * n_legs
-
-    @classmethod
-    def from_legs_and_currencies(
-        cls,
-        first_leg: LegInput,
-        first_leg_currency: Currency,
-        second_leg: LegInput,
-        second_leg_currency: Currency,
-    ) -> ConstNotionalCrossCurrencySwap:
-        """Two-leg shorthand: the first leg is paid, the second received.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap(const Leg&, const Currency&,
-        # const Leg&, const Currency&)``.
-        """
-        s = cls(2)
-        s._legs = [list(first_leg), list(second_leg)]
-        s._payer = [-1.0, 1.0]
-        s._currencies = [first_leg_currency, second_leg_currency]
-        for leg in s._legs:
-            for cf in leg:
-                cf.register_with(s)
-        return s
-
-    @classmethod
-    def from_multi_and_currencies(
-        cls,
-        legs: Sequence[LegInput],
-        payer: Sequence[bool],
-        currencies: Sequence[Currency],
-    ) -> ConstNotionalCrossCurrencySwap:
-        """Multi-leg constructor; ``payer[i]=True`` means leg ``i`` is paid.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap(const std::vector<Leg>&,
-        # const std::vector<bool>&, const std::vector<Currency>&)``.
-        """
-        qassert.require(
-            len(legs) == len(payer),
-            f"size mismatch between payer ({len(payer)}) and legs ({len(legs)})",
-        )
-        qassert.require(
-            len(payer) == len(currencies),
-            f"Size mismatch between payer ({len(payer)}) "
-            f"and currencies ({len(currencies)})",
-        )
-        s = cls(len(legs))
-        s._legs = [list(leg) for leg in legs]
-        s._payer = [-1.0 if p else 1.0 for p in payer]
-        s._currencies = list(currencies)
-        for leg in s._legs:
-            for cf in leg:
-                cf.register_with(s)
-        return s
-
-    # --- Instrument / Swap interface ---------------------------------------
-
-    def setup_arguments(self, args: PricingEngineArguments) -> None:
-        """Copy legs + payer (from ``Swap``) plus the per-leg currencies.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap::setupArguments``.
-        """
-        super().setup_arguments(args)
-        qassert.require(
-            isinstance(args, ConstNotionalCrossCurrencySwapArguments),
-            "The arguments are not of type cross currency swap",
-        )
-        assert isinstance(args, ConstNotionalCrossCurrencySwapArguments)
-        args.currencies = list(self._currencies)
-
-    def fetch_results(self, results: PricingEngineResults) -> None:
-        """Pull the in-currency NPV / BPS and the NPV-date discounts.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap::fetchResults``.
-        """
-        super().fetch_results(results)
-        qassert.require(
-            isinstance(results, ConstNotionalCrossCurrencySwapResults),
-            "The results are not of type cross currency swap",
-        )
-        assert isinstance(results, ConstNotionalCrossCurrencySwapResults)
-        n = len(self._legs)
-
-        if results.in_ccy_leg_npv:
-            qassert.require(
-                len(results.in_ccy_leg_npv) == n,
-                "Wrong number of in currency leg NPVs returned by engine",
-            )
-            self._in_ccy_leg_npv = list(results.in_ccy_leg_npv)
-        else:
-            self._in_ccy_leg_npv = [None] * n
-
-        if results.in_ccy_leg_bps:
-            qassert.require(
-                len(results.in_ccy_leg_bps) == n,
-                "Wrong number of in currency leg BPSs returned by engine",
-            )
-            self._in_ccy_leg_bps = list(results.in_ccy_leg_bps)
-        else:
-            self._in_ccy_leg_bps = [None] * n
-
-        if results.npv_date_discounts:
-            qassert.require(
-                len(results.npv_date_discounts) == n,
-                "Wrong number of npv date discounts returned by engine",
-            )
-            self._npv_date_discounts = list(results.npv_date_discounts)
-        else:
-            self._npv_date_discounts = [None] * n
-
-    def setup_expired(self) -> None:
-        """Zero the in-currency caches on top of ``Swap``'s expired setup.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap::setupExpired``.
-        """
-        super().setup_expired()
-        n = len(self._legs)
-        self._in_ccy_leg_bps = [0.0] * n
-        self._in_ccy_leg_npv = [0.0] * n
-        self._npv_date_discounts = [0.0] * n
-
-    # --- inspectors --------------------------------------------------------
-    # None is what the engine did not give; the getters of Swap refuse it, these do not.
-
-    def leg_currency(self, j: int) -> Currency:
-        """Currency leg ``j``'s cashflows are denominated in."""
-        qassert.require(j < len(self._legs), f"leg# {j} doesn't exist!")
-        return self._currencies[j]
-
-    def in_ccy_leg_bps(self, j: int) -> float | None:
-        """BPS of leg ``j`` in that leg's own currency (before FX conversion)."""
-        qassert.require(j < len(self._legs), f"leg# {j} doesn't exist!")
-        self.calculate()
-        return self._in_ccy_leg_bps[j]
-
-    def in_ccy_leg_npv(self, j: int) -> float | None:
-        """NPV of leg ``j`` in that leg's own currency (before FX conversion)."""
-        qassert.require(j < len(self._legs), f"leg #{j} doesn't exist!")
-        self.calculate()
-        return self._in_ccy_leg_npv[j]
-
-    def npv_date_discounts(self, j: int) -> float | None:
-        """Discount factor leg ``j``'s own curve assigns to the NPV date."""
-        qassert.require(j < len(self._legs), f"leg #{j} doesn't exist!")
-        self.calculate()
-        return self._npv_date_discounts[j]
-
-    # --- leg construction helper -------------------------------------------
-
-    @staticmethod
-    def add_notional_exchanges_to_leg(
-        leg: Leg,
-        calendar: Calendar,
-        earliest_date: Date,
-        maturity_date: Date,
-        payment_lag: int,
-        leg_bdc: BusinessDayConvention,
-        nominal: float,
-    ) -> None:
-        """Prepend the initial and append the final notional exchange, in place.
-
-        Mutates ``leg`` so that a cross-currency leg exchanges principal at both
-        ends: ``-nominal`` on the earliest date and ``+nominal`` at maturity,
-        both rolled by ``payment_lag`` business days under ``leg_bdc``.
-
-        # C++ parity: ``ConstNotionalCrossCurrencySwap::addNotionalExchangesToLeg``.
-        """
-        initial_date = calendar.advance(
-            earliest_date, payment_lag, TimeUnit.Days, leg_bdc
-        )
-        leg.insert(0, SimpleCashFlow(-nominal, initial_date))
-
-        final_date = calendar.advance(maturity_date, payment_lag, TimeUnit.Days, leg_bdc)
-        leg.append(SimpleCashFlow(nominal, final_date))
 
 
 __all__ = [

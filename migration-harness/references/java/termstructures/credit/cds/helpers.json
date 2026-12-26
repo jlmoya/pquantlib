@@ -87,6 +87,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -228,6 +229,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -369,6 +371,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -441,6 +444,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -582,6 +586,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -723,6 +728,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -864,6 +870,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1005,6 +1012,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1146,6 +1154,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1287,6 +1296,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1428,6 +1438,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1569,6 +1580,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1710,6 +1722,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1851,6 +1864,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -1923,6 +1937,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2064,6 +2079,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2205,6 +2221,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2346,6 +2363,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2487,6 +2505,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2628,6 +2647,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2769,6 +2789,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2910,6 +2931,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -2982,6 +3004,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3123,6 +3146,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3264,6 +3288,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3336,6 +3361,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3477,6 +3503,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3618,6 +3645,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3759,6 +3787,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -3900,6 +3929,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4041,6 +4071,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4182,6 +4213,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4323,6 +4355,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4395,6 +4428,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4536,6 +4570,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4677,6 +4712,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4818,6 +4854,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -4959,6 +4996,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5100,6 +5138,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5241,6 +5280,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5382,6 +5422,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5523,6 +5564,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5664,6 +5706,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5805,6 +5848,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -5877,6 +5921,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6018,6 +6063,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6159,6 +6205,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6300,6 +6347,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6441,6 +6489,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6582,6 +6631,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6723,6 +6773,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -6864,6 +6915,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7005,6 +7057,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7146,6 +7199,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7287,6 +7341,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7359,6 +7414,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7500,6 +7556,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7641,6 +7698,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7782,6 +7840,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -7923,6 +7982,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8064,6 +8124,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8205,6 +8266,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8346,6 +8408,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8487,6 +8550,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8628,6 +8692,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8769,6 +8834,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8841,6 +8907,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -8982,6 +9049,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9123,6 +9191,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9264,6 +9333,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9405,6 +9475,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9546,6 +9617,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9687,6 +9759,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9828,6 +9901,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -9969,6 +10043,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10110,6 +10185,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10251,6 +10327,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10323,6 +10400,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 0,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10464,6 +10542,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10605,6 +10684,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10746,6 +10826,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 7,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -10887,6 +10968,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11028,6 +11110,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 1,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11169,6 +11252,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11310,6 +11394,7 @@
      "target": false,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11451,6 +11536,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11592,6 +11678,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 3,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11733,6 +11820,7 @@
      "target": true,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     }
@@ -11798,6 +11886,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -11864,6 +11953,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -11930,6 +12020,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -11996,6 +12087,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12062,6 +12154,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12128,6 +12221,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12194,6 +12288,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12260,6 +12355,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12326,6 +12422,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12392,6 +12489,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12458,6 +12556,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12524,6 +12623,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12590,6 +12690,7 @@
      "target": true,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12656,6 +12757,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12722,6 +12824,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12788,6 +12891,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -12854,6 +12958,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -12920,6 +13025,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -12986,6 +13092,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -13052,6 +13159,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -13118,12 +13226,817 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
     "today": 46065
    },
    "name": "quotes/spread/midpoint/late_discount_curve"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014851083653170435,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.004851083653170435,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.01484156037342898,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.00484156037342898,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.01486063088058115,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.004860630880581149,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.01485110083232806,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.0048511008323280595,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015034443801507943,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.005034443801507943,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015024790383319426,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.005024790383319426,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014841594481130432,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004841594481130432,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.01483202309992912,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.00483202309992912,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014851135637795488,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004851135637795488,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.01484155744333454,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.004841557443334539,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015024838043834601,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.005024838043834601,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015015135661668275,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.005015135661668274,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/CDS2015/1d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.014849749200120659,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.004849749200120658,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.01484978077960052,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004849780779600519,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.014858931339548034,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.004858931339548034,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.01484978077960052,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004849780779600519,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.015025938852332433,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.005025938852332433,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.015016686079768051,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.005016686079768051,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014849780779600521,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004849780779600521,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.014868113967043376,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.004868113967043376,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014849780779600521,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004849780779600521,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.014868113967043376,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.004868113967043376,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.015016697640532154,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.005016697640532154,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.01500737299247449,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.005007372992474489,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/midpoint/trade_date/OldCDS/1d/46083"
   },
   {
    "expected": [
@@ -13184,6 +14097,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13250,6 +14164,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13316,6 +14231,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13382,6 +14298,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13448,6 +14365,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13514,6 +14432,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13580,6 +14499,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13646,6 +14566,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13712,6 +14633,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13778,6 +14700,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13844,6 +14767,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13910,6 +14834,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -13976,6 +14901,7 @@
      "target": true,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -14042,6 +14968,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -14106,6 +15033,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -14170,6 +15098,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -14236,6 +15165,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -14302,6 +15232,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -14368,6 +15299,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -14434,6 +15366,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 0
     },
@@ -14498,12 +15431,817 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
     "today": 46065
    },
    "name": "quotes/spread/isda/late_discount_curve"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014849160114920094,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.004849160114920094,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014839613767574552,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004839613767574552,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014858705016343335,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.004858705016343334,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014849151879807324,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004849151879807324,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015032475346603225,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.005032475346603225,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015022798462381415,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.005022798462381415,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014849160114920094,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004849160114920094,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014839613767574552,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.004839613767574552,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014858705016343335,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.004858705016343334,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.014849151879807324,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.004849151879807324,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015032475346603225,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.005032475346603225,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.015022798462381415,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.005022798462381415,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/CDS2015/1d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.014847850677082008,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.0048478506770820076,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014847857881073078,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004847857881073078,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.014857030601875392,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.004857030601875392,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014847857881073078,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004847857881073078,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.015023997609809495,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.005023997609809495,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.015014722324797154,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.005014722324797154,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014857007260700005,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004857007260700005,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.014875376036810018,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.0048753760368100175,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46064,
+     "upfront_date": 46069
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.014857007260700005,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.004857007260700005,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.014875376036810018,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.0048753760368100175,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.015023986085639408,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.005023986085639408,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.015014687127381732,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.005014687127381732,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46083,
+     "upfront_date": 46086
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/spread/isda/trade_date/OldCDS/1d/46083"
   },
   {
    "expected": [
@@ -14564,6 +16302,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14630,6 +16369,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14696,6 +16436,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14762,6 +16503,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14828,6 +16570,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14894,6 +16637,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -14960,6 +16704,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15026,6 +16771,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15092,6 +16838,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15158,6 +16905,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15224,6 +16972,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15290,6 +17039,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15356,6 +17106,7 @@
      "target": true,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15422,6 +17173,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15488,6 +17240,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15554,6 +17307,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -15620,6 +17374,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -15686,6 +17441,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -15752,6 +17508,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -15818,6 +17575,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -15883,12 +17641,817 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
     "today": 46065
    },
    "name": "quotes/upfront/midpoint/late_discount_curve"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020884955607201557,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.010884955607201556,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02084696149090588,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010846961490905879,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020912733384979513,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.010912733384979513,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020874739268683835,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010874739268683835,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.021412733384979458,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.011412733384979458,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02137473926868378,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.01137473926868378,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020844038044218857,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010844038044218856,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020805861812692453,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.010805861812692453,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020871815821996813,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010871815821996813,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02083363959047041,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.01083363959047041,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.021371815821996758,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.011371815821996758,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.021333639590470355,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47837,
+     "latest_relevant": 47837,
+     "maturity": 47837,
+     "pillar": 47837,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.011333639590470354,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/CDS2015/1d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.021800199709105995,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.011800199709105995,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.021790171815934543,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011790171815934542,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.021827977486883733,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.011827977486883733,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.021790171815934543,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011790171815934542,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.02232797748688368,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.012327977486883681,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.022290171815934488,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.012290171815934487,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.021786888612757783,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011786888612757783,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.02183209380612248,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.011832093806122481,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.021786888612757783,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011786888612757783,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.02183209380612248,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.011832093806122481,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.022286888612757728,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.012286888612757728,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.022248760472789213,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47927,
+     "latest_relevant": 47927,
+     "maturity": 47927,
+     "pillar": 47927,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.012248760472789213,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/midpoint/trade_date/OldCDS/1d/46083"
   },
   {
    "expected": [
@@ -15949,6 +18512,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16015,6 +18579,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16081,6 +18646,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16147,6 +18713,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16213,6 +18780,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16279,6 +18847,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16345,6 +18914,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16411,6 +18981,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16477,6 +19048,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16543,6 +19115,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16609,6 +19182,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16675,6 +19249,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16741,6 +19316,7 @@
      "target": true,
      "tenor_in_months": true,
      "tenor_length": 6,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16807,6 +19383,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16871,6 +19448,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -16935,6 +19513,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -17001,6 +19580,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -17067,6 +19647,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -17133,6 +19714,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -17199,6 +19781,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 0
     },
@@ -17263,12 +19846,817 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
     "today": 46065
    },
    "name": "quotes/upfront/isda/late_discount_curve"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02087905557178777,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.01087905557178777,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02084097120486513,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010840971204865131,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020906833349565727,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.010906833349565727,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020868748982643088,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010868748982643088,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02140683334956567,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46065,
+     "quote_error": -0.011406833349565671,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.021368748982643033,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.011368748982643033,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02087905557178777,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.01087905557178777,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02084097120486513,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.010840971204865131,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020906833349565727,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.010906833349565727,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.020868748982643088,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.010868748982643088,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.02140683334956567,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46066,
+     "quote_error": -0.011406833349565671,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 20,
+     "earliest": 46013,
+     "first_payment": 46101,
+     "implied": 0.021368748982643033,
+     "include_todays_cash_flows": null,
+     "last_payment": 47837,
+     "latest": 47838,
+     "latest_relevant": 47838,
+     "maturity": 47838,
+     "pillar": 47838,
+     "protection_end": 47837,
+     "protection_start": 46067,
+     "quote_error": -0.011368748982643033,
+     "total_coupons": 5.066666666666619,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/CDS2015/1d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.02179413456952,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.01179413456952,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.02178401625582366,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.01178401625582366,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/0d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.021821912347297738,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.011821912347297738,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.02178401625582366,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.01178401625582366,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/0d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46065,
+     "first_payment": 46101,
+     "implied": 0.022321912347297683,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46065,
+     "quote_error": -0.012321912347297683,
+     "total_coupons": 5.172222222222156,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.022284016255823606,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.012284016255823605,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/0d/46083"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.02182184176214585,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011821841762145851,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46064,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.021867142746001326,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.011867142746001326,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46064,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46064,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/1d/46064"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.02182184176214585,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.011821841762145851,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46065,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.021867142746001326,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.011867142746001326,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46065,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/1d/46065"
+  },
+  {
+   "expected": [
+    {
+     "coupons": 21,
+     "earliest": 46066,
+     "first_payment": 46101,
+     "implied": 0.0223218417621458,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46066,
+     "quote_error": -0.0123218417621458,
+     "total_coupons": 5.169444444444382,
+     "trade_date": 46083,
+     "upfront_date": 46070
+    },
+    {
+     "coupons": 21,
+     "earliest": 46069,
+     "first_payment": 46101,
+     "implied": 0.022283809412668058,
+     "include_todays_cash_flows": null,
+     "last_payment": 47927,
+     "latest": 47928,
+     "latest_relevant": 47928,
+     "maturity": 47928,
+     "pillar": 47928,
+     "protection_end": 47927,
+     "protection_start": 46067,
+     "quote_error": -0.012283809412668057,
+     "total_coupons": 5.161111111111061,
+     "trade_date": 46083,
+     "upfront_date": 46071
+    }
+   ],
+   "inputs": {
+    "discount_start": null,
+    "include_todays_cash_flows": null,
+    "next": 46066,
+    "quote": 0.01,
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "OldCDS",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46083,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "quotes/upfront/isda/trade_date/OldCDS/1d/46083"
   },
   {
    "expected": [
@@ -17349,6 +20737,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17442,6 +20831,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17535,6 +20925,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17628,6 +21019,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17641,6 +21033,100 @@
     ]
    },
    "name": "curves/spread/midpoint/TwentiethIMM/survival"
+  },
+  {
+   "expected": [
+    {
+     "data": [
+      0.010130650345634989,
+      0.010130650345634989,
+      0.016222546903173925,
+      0.025292205053527004,
+      0.02841392347270044,
+      0.027813881027314365
+     ],
+     "dates": [
+      46065,
+      46377,
+      47107,
+      47837,
+      48568,
+      49663
+     ],
+     "survival": [
+      1.0,
+      0.9913777621467179,
+      0.95972862362059,
+      0.9123887412847277,
+      0.8619182748002344,
+      0.7929172092822676
+     ]
+    },
+    {
+     "data": [
+      0.010164060508108183,
+      0.010164060508108183,
+      0.016222528907346455,
+      0.025292238530630794,
+      0.028413946363416112,
+      0.027813893006816956
+     ],
+     "dates": [
+      46066,
+      46377,
+      47107,
+      47837,
+      48568,
+      49663
+     ],
+     "survival": [
+      1.0,
+      0.991377056204021,
+      0.9597279747568864,
+      0.9123880633388617,
+      0.8619175948423181,
+      0.7929165552623003
+     ]
+    }
+   ],
+   "inputs": {
+    "next": 46066,
+    "quotes": [
+     0.006,
+     0.0085,
+     0.011,
+     0.0125,
+     0.0135
+    ],
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": true,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065,
+    "years": [
+     1,
+     3,
+     5,
+     7,
+     10
+    ]
+   },
+   "name": "curves/spread/midpoint/trade_date/hazard_rate"
   },
   {
    "expected": [
@@ -17721,6 +21207,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17814,6 +21301,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -17907,6 +21395,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -18000,6 +21489,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": false,
      "upfront_settlement_days": 3
     },
@@ -18013,6 +21503,100 @@
     ]
    },
    "name": "curves/spread/isda/TwentiethIMM/survival"
+  },
+  {
+   "expected": [
+    {
+     "data": [
+      0.01009815848167234,
+      0.01009815848167234,
+      0.016233017431675642,
+      0.02530776532619504,
+      0.028422430233442115,
+      0.027816990538928017
+     ],
+     "dates": [
+      46065,
+      46378,
+      47108,
+      47838,
+      48569,
+      49664
+     ],
+     "survival": [
+      1.0,
+      0.9913778688979407,
+      0.9597086294402974,
+      0.9123413403419494,
+      0.8618588124629061,
+      0.7928551110049912
+     ]
+    },
+    {
+     "data": [
+      0.010131292849611898,
+      0.010131292849611898,
+      0.016232949535401876,
+      0.025307795346343212,
+      0.028422450652253992,
+      0.027817001222628167
+     ],
+     "dates": [
+      46066,
+      46378,
+      47108,
+      47838,
+      48569,
+      49664
+     ],
+     "survival": [
+      1.0,
+      0.991377217673398,
+      0.9597081293401113,
+      0.9123408101474468,
+      0.861858276361165,
+      0.7928545924137362
+     ]
+    }
+   ],
+   "inputs": {
+    "next": 46066,
+    "quotes": [
+     0.006,
+     0.0085,
+     0.011,
+     0.0125,
+     0.0135
+    ],
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": true,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065,
+    "years": [
+     1,
+     3,
+     5,
+     7,
+     10
+    ]
+   },
+   "name": "curves/spread/isda/trade_date/hazard_rate"
   },
   {
    "expected": [
@@ -18093,6 +21677,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18186,6 +21771,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18279,6 +21865,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18372,6 +21959,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18385,6 +21973,100 @@
     ]
    },
    "name": "curves/upfront/midpoint/TwentiethIMM/survival"
+  },
+  {
+   "expected": [
+    {
+     "data": [
+      0.010896331191723794,
+      0.010896331191723794,
+      0.017745098636757745,
+      0.024848818784074706,
+      0.02690294192224489,
+      0.026291722879022563
+     ],
+     "dates": [
+      46065,
+      46377,
+      47107,
+      47837,
+      48568,
+      49663
+     ],
+     "survival": [
+      1.0,
+      0.9907291178997891,
+      0.9561845683185715,
+      0.9098259522402826,
+      0.8621021174867098,
+      0.7967162244712357
+     ]
+    },
+    {
+     "data": [
+      0.010933111007683082,
+      0.010933111007683082,
+      0.017744972399390907,
+      0.024848164679781595,
+      0.026902105180474218,
+      0.026290917769253193
+     ],
+     "dates": [
+      46066,
+      46377,
+      47107,
+      47837,
+      48568,
+      49663
+     ],
+     "survival": [
+      1.0,
+      0.9907276462160123,
+      0.9561833893612937,
+      0.9098260206837251,
+      0.8621036270313771,
+      0.7967195438626522
+     ]
+    }
+   ],
+   "inputs": {
+    "next": 46066,
+    "quotes": [
+     -0.003,
+     -0.002,
+     0.006,
+     0.015,
+     0.026
+    ],
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": true,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065,
+    "years": [
+     1,
+     3,
+     5,
+     7,
+     10
+    ]
+   },
+   "name": "curves/upfront/midpoint/trade_date/hazard_rate"
   },
   {
    "expected": [
@@ -18465,6 +22147,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18558,6 +22241,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18651,6 +22335,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18744,6 +22429,7 @@
      "target": false,
      "tenor_in_months": false,
      "tenor_length": 5,
+     "trade": null,
      "upfront": true,
      "upfront_settlement_days": 3
     },
@@ -18757,6 +22443,127 @@
     ]
    },
    "name": "curves/upfront/isda/TwentiethIMM/survival"
+  },
+  {
+   "expected": [
+    {
+     "data": [
+      0.010861821654154575,
+      0.010861821654154575,
+      0.01775693738586036,
+      0.024860644437029303,
+      0.026908308498583156,
+      0.026293262336715424
+     ],
+     "dates": [
+      46065,
+      46378,
+      47108,
+      47838,
+      48569,
+      49664
+     ],
+     "survival": [
+      1.0,
+      0.9907288604570086,
+      0.9561616800677663,
+      0.9097826558762518,
+      0.8620518269234265,
+      0.7966660688719813
+     ]
+    },
+    {
+     "data": [
+      0.010898292999333236,
+      0.010898292999333236,
+      0.017756759148177457,
+      0.024859988230662527,
+      0.026907469656749644,
+      0.02629245549117017
+     ],
+     "dates": [
+      46066,
+      46378,
+      47108,
+      47838,
+      48569,
+      49664
+     ],
+     "survival": [
+      1.0,
+      0.9907274565055224,
+      0.9561606659487316,
+      0.9097828849573467,
+      0.862053492219029,
+      0.7966695362220639
+     ]
+    }
+   ],
+   "inputs": {
+    "next": 46066,
+    "quotes": [
+     -0.003,
+     -0.002,
+     0.006,
+     0.015,
+     0.026
+    ],
+    "running": 0.01,
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": true,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 1,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46065,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065,
+    "years": [
+     1,
+     3,
+     5,
+     7,
+     10
+    ]
+   },
+   "name": "curves/upfront/isda/trade_date/hazard_rate"
+  },
+  {
+   "expected": {
+    "message": "The cash settlement date must not be before the protection start date."
+   },
+   "inputs": {
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": 46059,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    },
+    "today": 46065
+   },
+   "name": "refused/trade_date"
   }
  ],
  "cpp_version": "1.44.1",

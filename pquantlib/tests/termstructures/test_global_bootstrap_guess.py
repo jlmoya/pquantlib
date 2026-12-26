@@ -16,6 +16,7 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.math.array import Array
+from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
@@ -84,6 +85,20 @@ class _Variables(AdditionalBootstrapVariables):
 
     def update(self, x: Array) -> None:
         self._variables.update(x)
+
+
+class _Guess:
+    """A guess of the caller, that keeps what it is told about the curve."""
+
+    def __init__(self, discounts: bool) -> None:
+        self._discounts = discounts
+        self.given: list[tuple[list[float], list[float]]] = []
+
+    def __call__(self, times: list[float], data: list[float]) -> Array:
+        self.given.append((times, data))
+        if self._discounts:
+            return np.array([exp(-0.03 * t) for t in times[1:]])
+        return np.array([0.03 + 0.001 * i for i in range(len(times) - 1)])
 
 
 class _Market:
@@ -163,6 +178,7 @@ def test_single_curve(case: dict[str, Any]) -> None:
     market, recorder = _Market(0.0), _Recorder()
     settlement = TARGET().advance(_TODAY, 2, TimeUnit.Days)
     variables: _Variables | None = None
+    guess = _Guess(kind == "discount") if case["inputs"]["guess"] else None
     if case["inputs"]["variables"]:
         quotes = [SimpleQuote(0.5), SimpleQuote(0.5)]
         variables = _Variables(quotes)
@@ -175,7 +191,7 @@ def test_single_curve(case: dict[str, Any]) -> None:
         )
     else:
         traits = SpreadTraits if kind == "spread" else _TRAITS[kind][0]
-        bootstrap = GlobalBootstrap(traits, _ACCURACY, recorder)
+        bootstrap = GlobalBootstrap(traits, _ACCURACY, recorder, initial_guess_fn=guess)
     if kind == "spread":
         base = FlatForward.from_rate(settlement, 0.025, Actual365Fixed())
         curve: PiecewiseYieldCurve = PiecewiseSpreadYieldCurve(base, market.helpers, bootstrap=bootstrap)
@@ -201,6 +217,11 @@ def test_single_curve(case: dict[str, Any]) -> None:
         _same(recorder.guesses[-1], step["guess"], step["step"])
         if variables is not None:
             assert variables.valid[-1] is step["valid"]
+        if guess is not None:
+            assert len(guess.given) == n
+            times, data = guess.given[-1]
+            _same(times, step["given"]["times"], step["step"])
+            _same(data, step["given"]["data"], step["step"])
 
 
 def test_two_curves_at_once() -> None:
@@ -237,5 +258,5 @@ def test_two_curves_at_once() -> None:
 
 
 def test_the_reference_is_complete() -> None:
-    assert len(_CASES) == len(_single_cases()) + 1 == 11
-    assert [len(c["expected"]) for c in _CASES] == [5, 5, 5, 5, 3, 3, 3, 3, 5, 3, 4]
+    assert len(_CASES) == len(_single_cases()) + 1 == 13
+    assert [len(c["expected"]) for c in _CASES] == [5, 5, 5, 5, 3, 3, 3, 3, 5, 5, 5, 3, 4]

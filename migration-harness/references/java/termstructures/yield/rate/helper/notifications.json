@@ -54,6 +54,38 @@
     "curve": false,
     "curve_moves": false,
     "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "funding"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "funding_dates"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
     "evaluation_date": false,
     "fixing": false,
     "forwarding": false,
@@ -110,6 +142,22 @@
    },
    "inputs": {},
    "name": "ibor_ibor_other"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "ibor_ibor_stub"
   },
   {
    "expected": {
@@ -190,6 +238,22 @@
    },
    "inputs": {},
    "name": "overnight_ibor"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": true,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": false,
+    "other_forwarding": true,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "overnight_overnight"
   },
   {
    "expected": {

@@ -1,6 +1,6 @@
 """PiecewiseDefaultCurve — bootstrap default-probability curve.
 
-# C++ parity: ql/termstructures/credit/piecewisedefaultcurve.hpp (v1.43).
+# C++ parity: ql/termstructures/credit/piecewisedefaultcurve.hpp (v1.44.1).
 
 C++ ``PiecewiseDefaultCurve<Traits, Interpolator, Bootstrap>`` is the
 core piecewise bootstrap default-probability curve. It chains
@@ -15,10 +15,7 @@ InterpolatedHazardRate; DefaultDensity → InterpolatedDefaultDensity), and the
 bootstrap solves for the state variable directly (S(t) / h(t) / p(t)) at each
 pillar.
 
-# C++ parity divergence: the C++ class supports arbitrary
-   ``Bootstrap`` template parameters (``IterativeBootstrap`` vs
-   ``LocalBootstrap``). The Python port hard-codes
-   ``IterativeBootstrap``.
+The C++ ``Bootstrap`` template parameter is the ``bootstrap`` argument.
 """
 
 from __future__ import annotations
@@ -61,6 +58,7 @@ from pquantlib.termstructures.credit.probability_traits import (
     HazardRate,
     SurvivalProbability,
 )
+from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
@@ -97,8 +95,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     - ``jumps`` / ``jump_dates``: as for every default-probability curve.
     - ``settlement_days``: with ``calendar``, instead of ``reference_date``:
       the curve then moves with the evaluation date.
-    - ``bootstrap``: makes the bootstrapper, for example
-      ``functools.partial(IterativeBootstrap, max_attempts=5)``.
+    - ``bootstrap``: a :class:`GlobalBootstrap`, or what makes the bootstrapper,
+      for example ``functools.partial(IterativeBootstrap, max_attempts=5)``.
 
     The bootstrap is lazy: it runs at the first question, and again after a
     helper, its quote or the evaluation date has changed.
@@ -117,7 +115,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         jump_dates: list[Date] | None = None,
         *,
         settlement_days: int | None = None,
-        bootstrap: BootstrapFactory | None = None,
+        bootstrap: GlobalBootstrap | BootstrapFactory | None = None,
     ) -> None:
         qassert.require(
             (reference_date is None) != (settlement_days is None),
@@ -151,7 +149,12 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             | None
         ) = None
         self._accuracy: float = accuracy
-        self._bootstrap: Bootstrapper = (bootstrap or IterativeBootstrap)(self, self._instruments, self._traits)
+        self._bootstrap: Bootstrapper
+        if isinstance(bootstrap, GlobalBootstrap):
+            self._bootstrap = bootstrap
+            bootstrap.setup(self)
+        else:
+            self._bootstrap = (bootstrap or IterativeBootstrap)(self, self._instruments, self._traits)
         for helper in self._instruments:
             helper.register_with(self)
 

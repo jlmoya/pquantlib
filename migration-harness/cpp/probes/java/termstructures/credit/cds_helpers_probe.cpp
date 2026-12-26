@@ -41,6 +41,7 @@ namespace {
         bool lastDayIncluded = false;
         bool isda = false;
         Natural upfrontSettlementDays = 3;
+        Date trade = Date();
     };
 
     std::string ruleName(DateGeneration::Rule rule) {
@@ -94,7 +95,8 @@ namespace {
                     {"rebates_accrual", t.rebatesAccrual},
                     {"last_day_included", t.lastDayIncluded},
                     {"isda", t.isda},
-                    {"upfront_settlement_days", t.upfrontSettlementDays}};
+                    {"upfront_settlement_days", t.upfrontSettlementDays},
+                    {"trade", t.trade == Date() ? json(nullptr) : json(t.trade.serialNumber())}};
     }
 
     ext::shared_ptr<CdsHelper>
@@ -107,10 +109,10 @@ namespace {
             return ext::make_shared<UpfrontCdsHelper>(quote, running, t.tenor, t.settlementDays, calendar, t.frequency,
                                                       t.convention, t.rule, dayCounter, 0.4, discount,
                                                       t.upfrontSettlementDays, t.settlesAccrual, t.paysAtDefaultTime,
-                                                      t.start, lastPeriod, t.rebatesAccrual, model);
+                                                      t.start, lastPeriod, t.rebatesAccrual, model, t.trade);
         return ext::make_shared<SpreadCdsHelper>(quote, t.tenor, t.settlementDays, calendar, t.frequency, t.convention,
                                                  t.rule, dayCounter, 0.4, discount, t.settlesAccrual,
-                                                 t.paysAtDefaultTime, t.start, lastPeriod, t.rebatesAccrual, model);
+                                                 t.paysAtDefaultTime, t.start, lastPeriod, t.rebatesAccrual, model, t.trade);
     }
 
     json serials(const std::vector<Date>& dates) {
@@ -224,8 +226,9 @@ namespace {
 
     // a curve bootstrapped on five helpers, then another one on the same helpers after the evaluation date moved
     template <class Traits, class Interpolator>
-    void addCurve(ReferenceWriter& out, const std::string& name, const Terms& t, const std::vector<Real>& quotes) {
-        const Date today(12, February, 2026), next(23, March, 2026);
+    void addCurve(ReferenceWriter& out, const std::string& name, const Terms& t, const std::vector<Real>& quotes,
+                  const Date& next = Date(23, March, 2026)) {
+        const Date today(12, February, 2026);
         const std::vector<Integer> years = {1, 3, 5, 7, 10};
         Settings::instance().evaluationDate() = today;
         const Handle<YieldTermStructure> discount(
@@ -351,6 +354,21 @@ int main() {
             Market late;
             late.discountStart = Date(17, February, 2026);
             addQuotes(out, model + "late_discount_curve", t, late);
+
+            // the trade date is given: it stays when the evaluation date moves
+            Market soon;
+            soon.next = Date(13, February, 2026);
+            for (const auto rule : {DateGeneration::CDS2015, DateGeneration::OldCDS}) {
+                t.rule = rule;
+                for (const Integer settlementDays : {0, 1}) {
+                    t.settlementDays = settlementDays;
+                    for (const Date& trade : {Date(11, February, 2026), Date(12, February, 2026), Date(2, March, 2026)}) {
+                        t.trade = trade;
+                        addQuotes(out, model + "trade_date/" + ruleName(rule) + "/" + std::to_string(settlementDays) +
+                                           "d/" + std::to_string(trade.serialNumber()), t, soon);
+                    }
+                }
+            }
         }
     }
 
@@ -370,7 +388,30 @@ int main() {
                 addCurve<HazardRate, BackwardFlat>(out, name + "/hazard_rate", t, upfront ? upfronts : spreads);
                 addCurve<SurvivalProbability, LogLinear>(out, name + "/survival", t, upfront ? upfronts : spreads);
             }
+            t.rule = DateGeneration::CDS2015;
+            t.trade = Date(12, February, 2026);
+            addCurve<HazardRate, BackwardFlat>(out,
+                                               std::string(upfront ? "upfront/" : "spread/") +
+                                                   (isda ? "isda/" : "midpoint/") + "trade_date/hazard_rate",
+                                               t, upfront ? upfronts : spreads, Date(13, February, 2026));
         }
+    }
+
+    {
+        // the swap would be settled before the protection starts
+        Settings::instance().evaluationDate() = Date(12, February, 2026);
+        FlatHazardRate hazard(0, NullCalendar(), 0.025, Actual365Fixed());
+        Terms t;
+        t.trade = Date(6, February, 2026);
+        std::string message = "none";
+        try {
+            makeHelper(t, 0.01, 0.01, Handle<YieldTermStructure>(ext::make_shared<FlatForward>(
+                                          0, NullCalendar(), 0.03, Actual365Fixed())))
+                ->setTermStructure(&hazard);
+        } catch (const Error& e) {
+            message = e.what();
+        }
+        out.addCase("refused/trade_date", json{{"terms", describe(t)}, {"today", 46065}}, json{{"message", message}});
     }
 
     out.write();

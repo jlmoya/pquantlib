@@ -138,13 +138,14 @@ class FraRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     # --- dates ----------------------------------------------------------------
 
     def _initialize_dates(self) -> None:
-        """# C++ parity: ``FraRateHelper::initializeDates`` (ratehelpers.cpp:392-461)."""
+        """# C++ parity: ``FraRateHelper::initializeDates`` (ratehelpers.cpp:392-451)."""
         index = self._ibor_index
         cal = index.fixing_calendar()
         if self._start_date is not None and self._end_date is not None:
             earliest, maturity = self._start_date, self._end_date
         else:
-            spot = cal.advance(cal.adjust(self._today()), index.fixing_days(), TimeUnit.Days)
+            # from the evaluation date itself, also when it is not a business day
+            spot = cal.advance(self._today(), index.fixing_days(), TimeUnit.Days)
             if self._period_to_start is not None:
                 end_period = self._period_to_start + index.tenor()
                 # the maturity counts from the spot date too

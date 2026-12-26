@@ -1,4 +1,4 @@
-"""BMASwapRateHelper dates + implied quote, cross-validated against C++ v1.43.
+"""BMASwapRateHelper dates + implied quote, cross-validated against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/ts/ratehelpers.json``
 Probe:     ``migration-harness/cpp/probes/v143_ts_ratehelpers/probe.cpp``
@@ -9,18 +9,13 @@ Probe:     ``migration-harness/cpp/probes/v143_ts_ratehelpers/probe.cpp``
 
 The two hard bits, and the cases that catch them:
 
-* ``earliest_date`` rolls the evaluation date on the JOINT calendar of the
-  helper calendar and the ibor index's fixing calendar (ratehelpers.cpp:678-680),
-  then advances ``settlement_days`` on the helper calendar ALONE
-  (ratehelpers.cpp:681-682). ``bma_uk_cal_5y_us_holiday`` separates the two: on
-  4 July 2024 the US is shut and the UK is not, so a joint calendar built from
-  two UK calendars leaves the reference date on the 4th while the
-  US-containing joint calendar rolls it to the 5th — one business day of
-  difference that propagates into every date and into the implied quote.
+* ``earliest_date`` counts from the evaluation date itself, also when that is
+  not a business day (ratehelpers.cpp:677-678): the ``*_saturday``, ``*_sunday``
+  and ``*_holiday`` cases.
 * ``latest_date`` is the value date of the Wednesday AFTER the adjusted swap
-  maturity (ratehelpers.cpp:716-722), not the maturity itself. Because the
+  maturity (ratehelpers.cpp:712-718), not the maturity itself. Because the
   branch is ``w >= 4``, a maturity that already falls on a Wednesday rolls a
-  further full week: ``bma_5y_saturday`` (maturity Wed 24 Jan 2029, latest
+  further full week: ``bma_5y_settle5`` (maturity Wed 24 Jan 2029, latest
   1 Feb) is that case. ``bma_target_cal_5y_target_holiday_maturity`` versus
   ``bma_joint_cal_5y_target_holiday_maturity`` is the sharpest pair — same
   quote, same tenor, different helper calendar, and ``latest_date`` comes out
@@ -52,6 +47,7 @@ from pquantlib.indexes.ibor.usd_libor import USDLibor
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.bma_swap_rate_helper import BMASwapRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -302,7 +298,7 @@ def test_underlying_swap_schedules(key: str, cpp: dict[str, Any]) -> None:
     """The swap the dates were read off: both legs, first and last flow. EXACT tier.
 
     The two legs are rolled on the two INDEXES' calendars and conventions
-    (ratehelpers.cpp:689-702), not on the helper's, so their sizes and boundary
+    (ratehelpers.cpp:685-699), not on the helper's, so their sizes and boundary
     dates localise a schedule bug that ``latest_date`` alone would only show as
     an off-by-a-few-days.
     """
@@ -314,7 +310,7 @@ def test_underlying_swap_schedules(key: str, cpp: dict[str, Any]) -> None:
     _assert_date(swap.start_date(), ref, "swap_start")
     _assert_date(swap.maturity_date(), ref, "swap_maturity")
 
-    # ratehelpers.cpp:716-717 — the adjusted maturity and its weekday select
+    # ratehelpers.cpp:712-713 — the adjusted maturity and its weekday select
     # the branch of the next-Wednesday roll.
     adjusted = case.calendar.adjust(swap.maturity_date(), _FOLLOWING)
     _assert_date(adjusted, ref, "adjusted_swap_maturity")
@@ -359,13 +355,13 @@ def test_next_wednesday_roll_depends_on_helper_calendar(cpp: dict[str, Any]) -> 
 def test_wednesday_maturity_rolls_a_full_week(cpp: dict[str, Any]) -> None:
     """A maturity already on a Wednesday jumps seven days, not zero.
 
-    ``bma_5y_saturday`` matures on Wednesday 24 January 2029; the BMA index
+    ``bma_5y_settle5`` matures on Wednesday 24 January 2029; the BMA index
     value date of the *next* Wednesday is 1 February 2029, eight days later.
     """
-    ref = cpp["bma_5y_saturday"]
+    ref = cpp["bma_5y_settle5"]
     assert ref["adjusted_swap_maturity_weekday"] == 4
     assert ref["latest_serial"] - ref["swap_maturity_serial"] == 8
-    helper = _build(CASES["bma_5y_saturday"])
+    helper = _build(CASES["bma_5y_settle5"])
     assert helper.latest_date() - helper.swap().maturity_date() == 8
 
 
@@ -389,24 +385,21 @@ def test_dates_re_initialize_when_the_evaluation_date_moves(cpp: dict[str, Any])
     _assert_date(helper.pillar_date(), ref_saturday, "pillar")
 
 
-def test_joint_calendar_roll_is_not_the_helper_calendar(cpp: dict[str, Any]) -> None:
-    """The reference-date roll uses the JOINT calendar, the advance does not.
-
-    On 4 July 2024 the US is closed and the UK is open. With the helper
-    calendar set to the UK one the joint calendar is UK-only, so the reference
-    date stays on the 4th and settlement lands on the 8th; with the US in the
-    joint calendar it rolls to the 5th and settlement lands on the 9th. A port
-    that used one calendar for both steps produces the same answer twice.
-    """
-    uk_only = cpp["bma_uk_cal_5y_us_holiday"]
-    with_us = cpp["bma_5y_us_holiday"]
-    assert with_us["earliest_serial"] - uk_only["earliest_serial"] == 1
-
-    assert (
-        _build(CASES["bma_5y_us_holiday"]).earliest_date()
-        - _build(CASES["bma_uk_cal_5y_us_holiday"]).earliest_date()
-        == 1
+def test_bma_helper_swap() -> None:
+    """C++ parity: ``testBmaHelperSwap`` (test-suite/piecewiseyieldcurve.cpp:2473)."""
+    today = Date.from_ymd(15, Month.January, 2024)
+    ObservableSettings().evaluation_date = today
+    calendar = _joint()
+    helper = BMASwapRateHelper(
+        SimpleQuote(0.75), Period(5, _YEARS), 2, calendar, _Q, _FOLLOWING, Actual360(), BMAIndex(), USDLibor(_Q)
     )
+    swap = helper.swap()
+    assert swap.start_date() == helper.earliest_date()
+    assert len(swap.bma_leg()) == 20
+
+    ObservableSettings().evaluation_date = calendar.advance(today, 1, _MONTHS)
+    assert helper.swap() is not swap
+    assert helper.swap().start_date() == helper.earliest_date()
 
 
 # ---------------------------------------------------------------------------
@@ -420,7 +413,7 @@ def test_implied_quote(key: str, cpp: dict[str, Any]) -> None:
 
     The BMA leg forecasts off the curve passed to ``set_term_structure`` while
     the Libor leg and the discounting use the ibor index's own curve
-    (ratehelpers.cpp:713-714); the two flat rates differ (2% vs 3.5%) so a port
+    (ratehelpers.cpp:709-710); the two flat rates differ (2% vs 3.5%) so a port
     that wired either leg to the wrong curve fails here rather than agreeing by
     coincidence.
     """
@@ -445,7 +438,7 @@ def test_quote_error_is_quote_minus_implied(cpp: dict[str, Any]) -> None:
 
 
 def test_implied_quote_requires_a_term_structure() -> None:
-    """C++ ``QL_REQUIRE(termStructure_ != nullptr, ...)`` (ratehelpers.cpp:737)."""
+    """C++ ``QL_REQUIRE(termStructure_ != nullptr, ...)`` (ratehelpers.cpp:733)."""
     case = CASES["bma_5y"]
     ObservableSettings().evaluation_date = case.eval_date
     IndexManager().clear_histories()

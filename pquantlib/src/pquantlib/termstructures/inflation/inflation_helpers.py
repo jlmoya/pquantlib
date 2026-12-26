@@ -1,6 +1,6 @@
 """Inflation bootstrap helpers — ZCIIS / YYIIS rate-helper wrappers.
 
-# C++ parity: ql/termstructures/inflation/inflationhelpers.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/inflation/inflationhelpers.{hpp,cpp} (v1.44.1).
 
 - :class:`ZeroCouponInflationSwapHelper` anchors a
   :class:`PiecewiseZeroInflationCurve` to the fair rate of a zero-coupon
@@ -146,8 +146,7 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
 
     # C++ parity: ``ZeroCouponInflationSwapHelper`` (inflationhelpers.{hpp,cpp}).
     # The C++ overload with a start and an end date is ``start_date`` and
-    # ``maturity`` here. ``nominal_yts`` is deprecated, as there: any curve
-    # gives the same fair rate, since both legs pay on the same date.
+    # ``maturity`` here.
     """
 
     def __init__(
@@ -164,7 +163,6 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
         custom_pillar_date: Date | None = None,
         *,
         start_date: Date | None = None,
-        nominal_yts: YieldTermStructureProtocol | None = None,
     ) -> None:
         super().__init__(
             quote,
@@ -181,20 +179,14 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
         self._day_counter: DayCounter = day_counter
         self._index: ZeroInflationIndex = index
         self._observation_interpolation: InterpolationType = observation_interpolation
-        self._nominal_yts: YieldTermStructureProtocol = (
-            nominal_yts
-            if nominal_yts is not None
-            else FlatForward.from_rate(None, 0.0, day_counter, settlement_days=0, calendar=NullCalendar())
-        )
         self._forecast_index: ZeroInflationIndex = index.clone(None)
 
         self._forecast_index.register_with(self)
-        _register(self._nominal_yts, self)
         self._swap: ZeroCouponInflationSwap | None = self._make_swap()
         self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
     def _make_swap(self) -> ZeroCouponInflationSwap:
-        """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:186-196)."""
+        """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:146-164)."""
         swap = ZeroCouponInflationSwap(
             type_=SwapType.Payer,
             nominal=1.0,
@@ -208,8 +200,10 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
             observation_lag=self._observation_lag,
             observation_interpolation=self._observation_interpolation,
         )
+        # Any nominal curve gives the same fair rate, since both legs pay on the same date.
+        nominal = FlatForward.from_rate(None, 0.0, self._day_counter, settlement_days=0, calendar=NullCalendar())
         # The inflation-related work is done by the coupons.
-        swap.set_pricing_engine(DiscountingSwapEngine(self._nominal_yts))
+        swap.set_pricing_engine(DiscountingSwapEngine(nominal))
         return swap
 
     # ---- BootstrapHelper hooks ---------------------------------------
@@ -289,7 +283,7 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
     def _make_swap(self) -> YearOnYearInflationSwap:
-        """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:310-335)."""
+        """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:283-304)."""
         schedule = (
             MakeSchedule()
             .from_date(self._swap_start())

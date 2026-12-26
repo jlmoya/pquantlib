@@ -1,6 +1,6 @@
 """DefaultProbabilityTermStructure — abstract default-probability TS.
 
-# C++ parity: ql/termstructures/defaulttermstructure.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/termstructures/defaulttermstructure.{hpp,cpp} (v1.44.1)
 
 The C++ abstract class extends ``TermStructure`` with three quantities tied
 together by integration / differentiation:
@@ -17,9 +17,10 @@ PiecewiseDefaultCurve) override one of ``survival_probability_impl``,
 computation defaults via the intermediate adapters
 (SurvivalProbabilityStructure / HazardRateStructure / DefaultDensityStructure).
 
-Jump support mirrors C++ ``YieldTermStructure``: ``survival_probability(t)``
+Jumps work as in ``YieldTermStructure``: ``survival_probability(t)``
 multiplies the base ``survival_probability_impl(t)`` by every jump quote
-whose ``jump_times[i] < t`` (jumps must be positive and ≤ 1).
+between the reference date and ``t``, both excluded, whatever their order
+(jumps must be positive and ≤ 1).
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from pquantlib.utilities.data_formatters import ordinal
 
 
 class DefaultProbabilityTermStructure(TermStructure):
@@ -134,7 +136,7 @@ class DefaultProbabilityTermStructure(TermStructure):
     def survival_probability(self, t: float | Date, extrapolate: bool = False) -> float:
         """Survival probability at a time or date.
 
-        # C++ parity: ``DefaultProbabilityTermStructure::survivalProbability``.
+        # C++ parity: ``DefaultProbabilityTermStructure::survivalProbability``, defaulttermstructure.cpp:81-103.
         """
         if isinstance(t, Date):
             return self.survival_probability(self.time_from_reference(t), extrapolate)
@@ -143,16 +145,14 @@ class DefaultProbabilityTermStructure(TermStructure):
             return self._survival_probability_impl(t)
         jump_effect = 1.0
         for i in range(self._n_jumps):
-            jt = self._jump_times[i]
-            if jt >= t:
-                break
-            qassert.require(self._jumps[i].is_valid(), f"invalid {i + 1}-th jump quote")
-            this_jump = self._jumps[i].value()
-            qassert.require(
-                this_jump > 0.0 and this_jump <= 1.0,
-                f"invalid {i + 1}-th jump value: {this_jump:g}",
-            )
-            jump_effect *= this_jump
+            if 0.0 < self._jump_times[i] < t:
+                qassert.require(self._jumps[i].is_valid(), f"invalid {ordinal(i + 1)} jump quote")
+                this_jump = self._jumps[i].value()
+                qassert.require(
+                    this_jump > 0.0 and this_jump <= 1.0,
+                    f"invalid {ordinal(i + 1)} jump value: {this_jump:g}",
+                )
+                jump_effect *= this_jump
         return jump_effect * self._survival_probability_impl(t)
 
     # ---- default_probability overloads -----------------------------------
@@ -187,6 +187,7 @@ class DefaultProbabilityTermStructure(TermStructure):
                     t1 <= t2_val,
                     f"initial date ({t1}) later than final date ({t2_val})",
                 )
+                # A protection may start before the reference date, for example on the Saturday before a Monday.
                 p1 = 0.0 if t1 < self.reference_date() else self.default_probability(
                     t1, extrapolate=extrapolate,
                 )
@@ -227,10 +228,7 @@ class DefaultProbabilityTermStructure(TermStructure):
 
     def update(self) -> None:
         super().update()
-        try:
-            new_reference = self.reference_date()
-        except Exception:
-            return
+        new_reference = self.reference_date()
         if new_reference != self._latest_reference:
             self._set_jumps(new_reference)
 

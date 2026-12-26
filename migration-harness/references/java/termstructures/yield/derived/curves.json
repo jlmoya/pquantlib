@@ -1,0 +1,6070 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9557696468757654
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "implied",
+    "extrapolates": false
+   },
+   "name": "implied/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9557696468757654
+    },
+    {
+     "beyond": 0.7130868553584284,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9557696468757654
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "implied",
+    "extrapolates": true
+   },
+   "name": "implied/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "implied",
+    "extrapolates": false
+   },
+   "name": "implied/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818330998
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.4638888888889,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "implied",
+    "extrapolates": true
+   },
+   "name": "implied/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331001
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "implied",
+    "extrapolates": false
+   },
+   "name": "implied/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.50685)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818331001
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.506849315068493,
+     "reference": 42447,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331001
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "implied",
+    "extrapolates": true
+   },
+   "name": "implied/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.9726)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.972602739726027,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9578055520794907
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "implied_moving",
+    "extrapolates": false
+   },
+   "name": "implied_moving/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7174989267232876,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9579050008423524
+    },
+    {
+     "beyond": 0.7173047514852847,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.972602739726027,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9578055520794907
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "implied_moving",
+    "extrapolates": true
+   },
+   "name": "implied_moving/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.9361111111111,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "implied_moving",
+    "extrapolates": false
+   },
+   "name": "implied_moving/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95555555555555,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.9361111111111,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "implied_moving",
+    "extrapolates": true
+   },
+   "name": "implied_moving/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.9726)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.972602739726027,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9559974818330998
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "implied_moving",
+    "extrapolates": false
+   },
+   "name": "implied_moving/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (4.99178)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 5,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029744,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.991780821917808,
+     "reference": 42270,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 5,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.7576755646029745,
+     "calendar": "TARGET",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 4.972602739726027,
+     "reference": 42277,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 5,
+     "step": "next_week",
+     "within": 0.9559974818330998
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "implied_moving",
+    "extrapolates": true
+   },
+   "name": "implied_moving/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": 0.7110310722280967,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": 0.7077501465081879,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9558237691223772
+    },
+    {
+     "beyond": 0.7077501465081879,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9558237691223772
+    },
+    {
+     "beyond": 0.7077501465081879,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9558237691223772
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "forward_spreaded/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7110310722280967,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": 0.7110310722280967,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": 0.7110310722280967,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.956540905841873
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9558237691223772
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9558237691223772
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9558237691223772
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "forward_spreaded/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9538489055537203
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "forward_spreaded/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9538489055537203
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "forward_spreaded/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": 0.747235412191961,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9538489055537203
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "forward_spreaded/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": 0.7506993802247234,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9545645605699703
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9538489055537203
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9538489055537203
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "forward_spreaded/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": 0.7112659014479819,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": 0.7081030764436074,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9558859731174315
+    },
+    {
+     "beyond": 0.7081030764436074,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9558859731174315
+    },
+    {
+     "beyond": 0.7081030764436074,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9558859731174315
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "zero_spreaded/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7112659014479819,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": 0.7112659014479819,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": 0.7112659014479819,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9565820676222409
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9558859731174315
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9558859731174315
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9558859731174315
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "zero_spreaded/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9539138507930061
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "zero_spreaded/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9539138507930061
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "zero_spreaded/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": 0.7475492115453514,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9539138507930061
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "zero_spreaded/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": 0.7509079021647889,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9546075528029174
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9539138507930061
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9539138507930061
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "zero_spreaded/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.957976793847411
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "ultimate_forward",
+    "extrapolates": false
+   },
+   "name": "ultimate_forward/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9314104149912203,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.957976793847411
+    },
+    {
+     "beyond": 0.9290125974628586,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.957976793847411
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "ultimate_forward",
+    "extrapolates": true
+   },
+   "name": "ultimate_forward/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "ultimate_forward",
+    "extrapolates": false
+   },
+   "name": "ultimate_forward/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9292942145458309,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 186.96944444444443,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9269080989370361,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 186.95,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "ultimate_forward",
+    "extrapolates": true
+   },
+   "name": "ultimate_forward/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "ultimate_forward",
+    "extrapolates": false
+   },
+   "name": "ultimate_forward/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9300108421196279,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9559974818331
+    },
+    {
+     "beyond": 0.9276166276434865,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 109574,
+     "max_time": 184.4082191780822,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9559974818331
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "ultimate_forward",
+    "extrapolates": true
+   },
+   "name": "ultimate_forward/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9551110951598011
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9551110951598011
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9551110951598011
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_zero_spreaded/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": 0.7044843600332433,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9556494781118753
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9551110951598011
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9551110951598011
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9551110951598011
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_zero_spreaded/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9531670820584348
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9531670820584348
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.09722)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9531396625778633
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_zero_spreaded/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9537117179748675
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9531670820584348
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9531670820584348
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9531396625778633
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_zero_spreaded/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9531377040737194
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9531377040737194
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9531377040737194
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_zero_spreaded/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": 0.7437874280201796,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9536749746524541
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9531377040737194
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9531377040737194
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9531377040737194
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_zero_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_zero_spreaded/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": 0.7029034593120431,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": 0.7025520954306774,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.957144171790388
+    },
+    {
+     "beyond": 0.7025520954306774,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.957144171790388
+    },
+    {
+     "beyond": 0.7025520954306774,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.957144171790388
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_forward_spreaded/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7029034593120431,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": 0.7029034593120431,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": 0.7029034593120431,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9573525854998817
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.957144171790388
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.957144171790388
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.957144171790388
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_forward_spreaded/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": 0.7420951735666952,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": 0.741719067881605,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9551945848569742
+    },
+    {
+     "beyond": 0.741719067881605,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9551945848569742
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.09722)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9551576935411003
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_forward_spreaded/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7420951735666952,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": 0.7420951735666952,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": 0.7420951735666952,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9553979342780347
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9551945848569742
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9551945848569742
+    },
+    {
+     "beyond": 0.741690223812048,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9551576935411003
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_forward_spreaded/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": 0.7421183291045965,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": 0.7417473626893765,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9551665800879379
+    },
+    {
+     "beyond": 0.7417473626893765,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9551665800879379
+    },
+    {
+     "beyond": 0.7417473626893765,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9551665800879379
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": false
+   },
+   "name": "piecewise_forward_spreaded/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7421183291045965,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": 0.7421183291045965,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": 0.7421183291045965,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9553745631859993
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9551665800879379
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9551665800879379
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9551665800879379
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_forward_spreaded",
+    "extrapolates": true
+   },
+   "name": "piecewise_forward_spreaded/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": 0.6767779144557626,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9456235781841654
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "spread_discount",
+    "extrapolates": false
+   },
+   "name": "spread_discount/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.6767779144557626,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": 0.6767779144557626,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9456235781841654
+    },
+    {
+     "beyond": 0.6767779144557626,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9456235781841654
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "spread_discount",
+    "extrapolates": true
+   },
+   "name": "spread_discount/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.09722)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": "the first date should be the same as in the original curve",
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9437839976229339
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "spread_discount",
+    "extrapolates": false
+   },
+   "name": "spread_discount/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (8.11667)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.116666666666667,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9437839976229339
+    },
+    {
+     "beyond": 0.7150686853753259,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 45187,
+     "max_time": 8.097222222222221,
+     "reference": 42272,
+     "refused": "the first date should be the same as in the original curve",
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9437839976229339
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "spread_discount",
+    "extrapolates": true
+   },
+   "name": "spread_discount/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": 0.7145352443454661,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9436697896150305
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "spread_discount",
+    "extrapolates": false
+   },
+   "name": "spread_discount/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.7145352443454661,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": 0.7145352443454661,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9436697896150305
+    },
+    {
+     "beyond": 0.7145352443454661,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 44092,
+     "max_time": 5.005479452054795,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9436697896150305
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "spread_discount",
+    "extrapolates": true
+   },
+   "name": "spread_discount/longer/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9955243587528457
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9955243587528457
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.02192)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 43003,
+     "max_time": 2.021917808219178,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9956141505458367
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_spread",
+    "extrapolates": false
+   },
+   "name": "piecewise_spread/zero/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9108484676703943,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9956084205132796
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (5.00548)",
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9955243587528457
+    },
+    {
+     "beyond": 0.9119578196885905,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9955243587528457
+    },
+    {
+     "beyond": 0.9123345434039393,
+     "calendar": "UK settlement",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9956139547436924
+    }
+   ],
+   "inputs": {
+    "base": "zero",
+    "curve": "piecewise_spread",
+    "extrapolates": true
+   },
+   "name": "piecewise_spread/zero/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9951301578029678
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9951301578029678
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.03056)",
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": false,
+     "max_date": 43003,
+     "max_time": 2.0305555555555554,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9951404184471371
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_spread",
+    "extrapolates": false
+   },
+   "name": "piecewise_spread/flat/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.962506166942313,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "built",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": 0.962506166942313,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": 0.962506166942313,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "base_moves",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": 0.962506166942313,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "curve_told",
+     "within": 0.9952176208344249
+    },
+    {
+     "beyond": 0.9636579261710384,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "spread_moves",
+     "within": 0.9951301578029678
+    },
+    {
+     "beyond": 0.9636579261710384,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0305555555555554,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": 2,
+     "step": "base_told_again",
+     "within": 0.9951301578029678
+    },
+    {
+     "beyond": 0.9635227320370601,
+     "calendar": "TARGET",
+     "day_counter": "Actual/360",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.011111111111111,
+     "reference": 42272,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": 2,
+     "step": "next_week",
+     "within": 0.9951404184472302
+    }
+   ],
+   "inputs": {
+    "base": "flat",
+    "curve": "piecewise_spread",
+    "extrapolates": true
+   },
+   "name": "piecewise_spread/flat/extrapolates"
+  },
+  {
+   "expected": [
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9950441920154761
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.00274)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9950441920154761
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (2.02192)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": false,
+     "max_date": 43003,
+     "max_time": 2.021917808219178,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      false
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9951056471474847
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_spread",
+    "extrapolates": false
+   },
+   "name": "piecewise_spread/longer/ends"
+  },
+  {
+   "expected": [
+    {
+     "beyond": 0.9619730658130641,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "built",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_moves",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "curve_told",
+     "within": 0.9951282132307832
+    },
+    {
+     "beyond": "time (9.25) is past max curve time (7)",
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "spread_moves",
+     "within": 0.9950441920154761
+    },
+    {
+     "beyond": 0.9631446841446398,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "base_told_again",
+     "within": 0.9950441920154761
+    },
+    {
+     "beyond": 0.9630551228996063,
+     "calendar": "no calendar implementation provided",
+     "day_counter": "Actual/365 (Fixed)",
+     "extrapolates": true,
+     "max_date": 42996,
+     "max_time": 2.0027397260273974,
+     "reference": 42265,
+     "refused": null,
+     "seen": [
+      true
+     ],
+     "settlement_days": "settlement days not provided for this instance",
+     "step": "next_week",
+     "within": 0.9951093199560241
+    }
+   ],
+   "inputs": {
+    "base": "longer",
+    "curve": "piecewise_spread",
+    "extrapolates": true
+   },
+   "name": "piecewise_spread/longer/extrapolates"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/yield/derived_curves"
+}

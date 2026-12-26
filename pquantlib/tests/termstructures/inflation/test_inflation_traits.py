@@ -1,6 +1,6 @@
 """Tests for ZeroInflationTraits + YoYInflationTraits.
 
-# C++ parity: ql/termstructures/inflation/inflationtraits.hpp (v1.43).
+# C++ parity: ql/termstructures/inflation/inflationtraits.hpp (v1.44.1).
 
 Constants and trait-algebra behaviour are compared against C++ probe
 values from `migration-harness/references/cluster/l7b.json` (`traits`
@@ -16,7 +16,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from pquantlib.daycounters.actual_360 import Actual360
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.termstructures.inflation.interpolated_yoy_inflation_curve import (
     InterpolatedYoYInflationCurve,
 )
@@ -30,6 +33,7 @@ from pquantlib.termstructures.inflation.zero_inflation_traits import (
     MAX_ITERATIONS,
     ZeroInflationTraits,
 )
+from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -219,3 +223,32 @@ def test_yoy_guess_and_bounds_same_shape_as_zero() -> None:
     exact(t.guess(2, c, False, 0), AVG_INFLATION)
     tight(t.min_value_after(1, c, True, 0), 0.01)
     tight(t.max_value_after(1, c, True, 0), 0.06)
+
+
+# ---- the guess for the whole curve ----------------------------------
+
+
+@pytest.mark.parametrize("valid", [True, False])
+@pytest.mark.parametrize("name", ["zeroinflation", "yoyinflation"])
+def test_global_guess(name: str, valid: bool) -> None:
+    """Reference: ``migration-harness/cpp/probes/v143_ts_traits/probe.cpp``."""
+    ref = load("v143/ts/traits")
+    curve_type, traits = {
+        "zeroinflation": (InterpolatedZeroInflationCurve, ZeroInflationTraits()),
+        "yoyinflation": (InterpolatedYoYInflationCurve, YoYInflationTraits()),
+    }[name]
+    dates = [Date(n) for n in ref[f"{name}_dates"]]
+    curve = curve_type(
+        reference_date=dates[0],
+        dates=dates,
+        rates=ref[f"{name}_data"],
+        frequency=Frequency.Monthly,
+        day_counter=Actual365Fixed(),
+    )
+    guess, needs_transform = traits.global_guess(curve, valid)
+    key = f"{name}_global_guess_{'valid' if valid else 'invalid'}"
+    assert needs_transform is ref[f"{key}_needs_transform"]
+    for got, want in zip(guess, ref[key], strict=True):
+        exact(float(got), want)
+    assert not hasattr(traits, "transform_direct")
+    assert not hasattr(traits, "transform_inverse")

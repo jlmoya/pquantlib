@@ -1,7 +1,7 @@
 """YieldTermStructure — abstract base for interest-rate curves.
 
 # C++ parity: ql/termstructures/yieldtermstructure.hpp +
-#             ql/termstructures/yieldtermstructure.cpp (v1.42.1)
+#             ql/termstructures/yieldtermstructure.cpp (v1.44.1)
 
 The C++ abstract class extends ``TermStructure`` with three pieces of
 core functionality:
@@ -11,7 +11,7 @@ core functionality:
    comp, freq)`` returning ``InterestRate`` objects.
 3. Jump-date / jump-quote support: between ``setJumps`` updates the
    ``discount`` accessor multiplies the bare ``discountImpl(t)``
-   result by every active jump quote whose ``jumpTimes_[i] < t``.
+   result by every jump quote with ``0 < jumpTimes_[i] < t``.
 
 Subclasses implement ``_discount_impl(t)``. Three modes (delegated /
 fixed / moving) are inherited from ``TermStructure``.
@@ -35,6 +35,7 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.interest_rate import InterestRate
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.term_structure import TermStructure
@@ -43,6 +44,7 @@ from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
+from pquantlib.utilities.data_formatters import ordinal
 
 # C++ parity: yieldtermstructure.cpp anonymous namespace: ``const Time dt = 0.0001;``.
 _DT: Final[float] = 0.0001
@@ -128,11 +130,10 @@ class YieldTermStructure(TermStructure):
             return self._discount_impl(t)
         jump_effect = 1.0
         for i in range(self._n_jumps):
-            jt = self._jump_times[i]
-            if jt > 0 and jt < t:
-                qassert.require(self._jumps[i].is_valid(), f"invalid {i + 1}-th jump quote")
+            if 0.0 < self._jump_times[i] < t:
+                qassert.require(self._jumps[i].is_valid(), f"invalid {ordinal(i + 1)} jump quote")
                 this_jump = self._jumps[i].value()
-                qassert.require(this_jump > 0.0, f"invalid {i + 1}-th jump value: {this_jump:g}")
+                qassert.require(this_jump > 0.0, f"invalid {ordinal(i + 1)} jump value: {this_jump:g}")
                 jump_effect *= this_jump
         return jump_effect * self._discount_impl(t)
 
@@ -246,15 +247,11 @@ class YieldTermStructure(TermStructure):
 
     def update(self) -> None:
         super().update()
-        new_reference: Date | None = None
         try:
             new_reference = self.reference_date()
-            if new_reference != self._latest_reference:
-                self._set_jumps(new_reference)
-        except Exception:
-            if new_reference is None:
-                # Couldn't calculate reference date — usually because an
-                # underlying handle isn't set yet. Absorb and continue;
-                # jumps will be set when a valid underlying appears.
-                return
-            raise
+        except LibraryException:
+            # The reference date cannot be worked out, usually because an
+            # underlying curve is not there yet. The jumps are set when it is.
+            return
+        if new_reference != self._latest_reference:
+            self._set_jumps(new_reference)

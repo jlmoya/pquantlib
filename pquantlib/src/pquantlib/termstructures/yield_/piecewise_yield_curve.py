@@ -273,7 +273,7 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
 
     def _underlying_class(self) -> type:
         # C++ parity: ``Traits::template curve<Interpolator>::type``
-        # (bootstraptraits.hpp:46-49, 130-133, 223-226, 316-319).
+        # (bootstraptraits.hpp:48-51, 147-150, 238-241, 328-331, v1.44.1).
         if self._traits_class is Discount:
             return InterpolatedDiscountCurve
         if self._traits_class is ZeroYield:

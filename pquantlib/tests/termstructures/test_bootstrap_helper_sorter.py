@@ -1,4 +1,4 @@
-"""``detail::BootstrapHelperSorter``'s effect, against C++ v1.43.
+"""``detail::BootstrapHelperSorter``'s effect, against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/ts/helpersort.json``
 (probe ``migration-harness/cpp/probes/v143_ts_helpersort/probe.cpp``).
@@ -11,11 +11,11 @@ comparator whose entire body is::
 and whose only use is::
 
     std::sort(ts_->instruments_.begin(), ts_->instruments_.end(),
-              detail::BootstrapHelperSorter());     # iterativebootstrap.hpp:163
+              detail::BootstrapHelperSorter());     # iterativebootstrap.hpp:158
 
 PQuantLib expresses the same thing as ``self._instruments.sort(key=lambda h:
-h.pillar_date())`` — ``iterative_bootstrap.py:162`` and
-``local_bootstrap.py:169``. There is no standalone Python class, so this
+h.pillar_date())`` — ``iterative_bootstrap.py:293`` and
+``local_bootstrap.py:171``. There is no standalone Python class, so this
 module pins the comparator's OBSERVABLE effect instead: the curve built from
 helpers supplied in a scrambled order must be identical, node for node, to the
 curve C++ builds — and to the one built from the same helpers in pillar order.
@@ -92,8 +92,8 @@ def _curve(order: str) -> PiecewiseYieldCurve:
     return curve
 
 
-def test_reference_is_v143() -> None:
-    assert CPP["quantlib_version"] == "1.43"
+def test_reference_is_v1_44_1() -> None:
+    assert CPP["quantlib_version"] == "1.44.1"
     assert _TODAY.serial_number() == CPP["eval_date_serial"]
 
 

@@ -1,6 +1,6 @@
 """InterpolatedPiecewiseZeroSpreadedTermStructure — dated zero-rate spreads.
 
-# C++ parity: ql/termstructures/yield/piecewisezerospreadedtermstructure.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/piecewisezerospreadedtermstructure.hpp (v1.44.1)
 
 A base curve plus a term structure of zero-rate spreads given at dates and
 interpolated in between. Outside the quoted range the spread is held flat at
@@ -21,15 +21,14 @@ from collections.abc import Callable, Sequence
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.yield_.derived_term_structure import RelativeDerivedYieldTermStructure
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -37,7 +36,7 @@ from pquantlib.time.frequency import Frequency
 InterpolationFactory = Callable[[Array, Array], Interpolation]
 
 
-class InterpolatedPiecewiseZeroSpreadedTermStructure(ZeroYieldStructure):
+class InterpolatedPiecewiseZeroSpreadedTermStructure(RelativeDerivedYieldTermStructure, ZeroYieldStructure):
     """Base curve with an interpolated term structure of zero-rate spreads."""
 
     def __init__(
@@ -49,12 +48,11 @@ class InterpolatedPiecewiseZeroSpreadedTermStructure(ZeroYieldStructure):
         frequency: Frequency = Frequency.NoFrequency,
         interpolator: InterpolationFactory = LinearInterpolation,
     ) -> None:
-        ZeroYieldStructure.__init__(self)
+        super().__init__(original_curve)
         qassert.require(len(spreads) > 0, "no spreads given")
         qassert.require(
             len(spreads) == len(dates), "spread and date vector have different sizes"
         )
-        self._original: YieldTermStructure = original_curve
         self._spreads: list[Quote] = list(spreads)
         self._dates: list[Date] = list(dates)
         self._comp: Compounding = compounding
@@ -63,24 +61,9 @@ class InterpolatedPiecewiseZeroSpreadedTermStructure(ZeroYieldStructure):
         self._times: list[float] = [0.0] * len(self._dates)
         self._spread_values: list[float] = [0.0] * len(self._dates)
         self._interpolation: Interpolation | None = None
-        original_curve.register_with(self)
         for spread in self._spreads:
             spread.register_with(self)
         self._update_interpolation()
-
-    # ---- TermStructure overrides forwarded to the original curve -----------
-
-    def day_counter(self) -> DayCounter:
-        return self._original.day_counter()
-
-    def calendar(self) -> Calendar:
-        return self._original.calendar()
-
-    def settlement_days(self) -> int:
-        return self._original.settlement_days()
-
-    def reference_date(self) -> Date:
-        return self._original.reference_date()
 
     def max_date(self) -> Date:
         return min(self._original.max_date(), self._dates[-1])

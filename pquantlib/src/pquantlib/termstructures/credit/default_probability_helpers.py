@@ -1,6 +1,6 @@
 """Bootstrap helpers for default-probability term structures.
 
-# C++ parity: ql/termstructures/credit/defaultprobabilityhelpers.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/credit/defaultprobabilityhelpers.{hpp,cpp} (v1.44.1).
 
 - ``CdsHelper`` — base class. Builds the schedule from the evaluation date and
   a credit-default swap on it, priced with the midpoint or the ISDA engine.
@@ -49,12 +49,14 @@ from pquantlib.time.time_unit import TimeUnit
 class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
     """Base class for CDS bootstrap helpers.
 
-    # C++ parity: defaultprobabilityhelpers.hpp:48-128.
+    # C++ parity: defaultprobabilityhelpers.hpp:48-130.
 
     ``settlement_days`` is the number of calendar days from the evaluation date
     to the start of protection: 1 before the 2009 Big Bang, 0 since then.
     ``start_date`` fixes the start of the schedule and the date from which the
-    maturity is counted, for example for an off-the-run index.
+    maturity is counted, for example for an off-the-run index. ``trade_date`` is
+    that of the swap, which works it out from the start of protection if it is
+    not given.
     """
 
     def __init__(
@@ -75,6 +77,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         last_period_day_counter: DayCounter | None = None,
         rebates_accrual: bool = True,
         model: PricingModel = PricingModel.Midpoint,
+        trade_date: Date | None = None,
     ) -> None:
         super().__init__(quote)
         self._tenor: Period = tenor
@@ -92,6 +95,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         self._rebates_accrual: bool = rebates_accrual
         self._model: PricingModel = model
         self._explicit_start_date: Date | None = start_date
+        self._trade_date: Date | None = trade_date
 
         self._swap: CreditDefaultSwap | None = None
         self._swap_is_stale: bool = False
@@ -100,9 +104,8 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         discount_curve.register_with(self)
 
     def _initialize_dates(self) -> None:
-        """C++ parity: defaultprobabilityhelpers.cpp:75-108."""
-        self._trade_date: Date = self._today()
-        self._protection_start: Date = self._trade_date + self._settlement_days
+        """C++ parity: defaultprobabilityhelpers.cpp:77-110."""
+        self._protection_start: Date = self._today() + self._settlement_days
 
         explicit_start = self._explicit_start_date
         has_start = explicit_start is not None and explicit_start != Date()
@@ -116,7 +119,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         if self._rule in (DateGeneration.CDS2015, DateGeneration.CDS, DateGeneration.OldCDS):
             ref_date = (
                 explicit_start if has_start and explicit_start is not None
-                else self._trade_date
+                else self._today()
             )
             end_date = cds_maturity(ref_date, self._tenor, self._rule)
         else:
@@ -145,12 +148,12 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
             self._latest_date = self._latest_date + 1
 
     def set_term_structure(self, ts: DefaultProbabilityTermStructure) -> None:
-        """C++ parity: defaultprobabilityhelpers.cpp:60-68."""
+        """C++ parity: defaultprobabilityhelpers.cpp:61-69."""
         super().set_term_structure(ts)
         self._reset_engine()
 
     def update(self) -> None:
-        """C++ parity: defaultprobabilityhelpers.cpp:70-73.
+        """C++ parity: defaultprobabilityhelpers.cpp:71-74.
 
         C++ builds a new swap here. A discount curve that bootstraps notifies at
         every step in this port, so the swap is only marked, and built on demand.
@@ -165,7 +168,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
     def _reset_engine(self) -> None:
         """Build the swap and its engine.
 
-        # C++ parity: resetEngine (defaultprobabilityhelpers.cpp:137-157, 195-217).
+        # C++ parity: resetEngine (defaultprobabilityhelpers.cpp:139-159, 198-219).
         """
         swap = self._make_swap()
         # Before set_term_structure there is no curve to price with. C++ sets an
@@ -205,7 +208,7 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
 class SpreadCdsHelper(CdsHelper):
     """Spread-quoted CDS bootstrap helper.
 
-    # C++ parity: defaultprobabilityhelpers.cpp:110-157.
+    # C++ parity: defaultprobabilityhelpers.cpp:111-159.
     """
 
     def implied_quote(self) -> float:
@@ -223,7 +226,7 @@ class SpreadCdsHelper(CdsHelper):
 class UpfrontCdsHelper(CdsHelper):
     """Upfront-quoted CDS bootstrap helper; the upfront is a fraction of the notional.
 
-    # C++ parity: defaultprobabilityhelpers.cpp:159-225.
+    # C++ parity: defaultprobabilityhelpers.cpp:161-227.
     """
 
     def __init__(
@@ -246,6 +249,7 @@ class UpfrontCdsHelper(CdsHelper):
         last_period_day_counter: DayCounter | None = None,
         rebates_accrual: bool = True,
         model: PricingModel = PricingModel.Midpoint,
+        trade_date: Date | None = None,
     ) -> None:
         # The base constructor calls _initialize_dates, which needs these.
         self._upfront_settlement_days: int = upfront_settlement_days
@@ -254,13 +258,13 @@ class UpfrontCdsHelper(CdsHelper):
             upfront, tenor, settlement_days, calendar, frequency,
             payment_convention, rule, day_counter, recovery_rate,
             discount_curve, settles_accrual, pays_at_default_time,
-            start_date, last_period_day_counter, rebates_accrual, model,
+            start_date, last_period_day_counter, rebates_accrual, model, trade_date,
         )
 
     def _initialize_dates(self) -> None:
         super()._initialize_dates()
         self._upfront_date: Date = self._calendar.advance(
-            self._trade_date, self._upfront_settlement_days, TimeUnit.Days,
+            self._today(), self._upfront_settlement_days, TimeUnit.Days,
             self._payment_convention,
         )
 

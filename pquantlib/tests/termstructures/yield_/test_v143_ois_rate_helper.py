@@ -18,6 +18,8 @@ from pquantlib.cashflows.overnight_indexed_coupon_pricer import (
 )
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.actual_360 import Actual360
+from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.ibor.sonia import Sonia
@@ -91,6 +93,14 @@ def _pricer(name: str | None) -> FloatingRateCouponPricer | None:
             return None
 
 
+def _fixed_day_count(name: str | None) -> DayCounter | None:
+    if name is None:
+        return None
+    day_counter = Thirty360(Convention.BondBasis)
+    assert day_counter.name() == name
+    return day_counter
+
+
 def _helper(inputs: dict[str, Any], spread: Quote | None = None) -> OISRateHelper:
     """Pass the arguments in the order of the C++ constructors."""
     index: OvernightIndex = Sonia() if inputs["index"] == "Sonia" else Sofr()
@@ -120,6 +130,7 @@ def _helper(inputs: dict[str, Any], spread: Quote | None = None) -> OISRateHelpe
         DateGeneration(inputs["rule"]),
         _calendar(inputs["overnight_calendar"]),
         BusinessDayConvention(inputs["convention"]),
+        _fixed_day_count(inputs["fixed_day_count"]),
     )
     if inputs["start"] is not None:
         return OISRateHelper.from_dates(Date(inputs["start"]), Date(inputs["end"]), *first, *last)

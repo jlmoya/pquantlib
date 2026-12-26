@@ -22,6 +22,7 @@
 #include <ql/time/daycounters/actual360.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/thirty360.hpp>
+#include <cmath>
 #include <string>
 #include <vector>
 #include "../../common.hpp"
@@ -99,6 +100,21 @@ namespace {
         }
     };
 
+    // a guess of the caller, that keeps what it is told about the curve
+    struct Guess {
+        std::vector<std::vector<Time>> times;
+        std::vector<std::vector<Real>> data;
+
+        Array operator()(const std::vector<Time>& t, const std::vector<Real>& d, bool discounts) {
+            times.push_back(t);
+            data.push_back(d);
+            Array result(t.size() - 1);
+            for (Size i = 0; i < result.size(); ++i)
+                result[i] = discounts ? std::exp(-0.03 * t[i + 1]) : 0.03 + 0.001 * Real(i);
+            return result;
+        }
+    };
+
     json array(const Array& a) {
         return std::vector<Real>(a.begin(), a.end());
     }
@@ -118,8 +134,9 @@ namespace {
              const Market& market,
              const ext::shared_ptr<Recorder>& recorder,
              bool moving,
-             bool variables,
-             const ext::shared_ptr<Variables>& additional = {}) {
+             const std::string& extra,
+             const ext::shared_ptr<Variables>& additional = {},
+             const ext::shared_ptr<Guess>& given = {}) {
         curve->enableExtrapolation();
         json steps = json::array();
         const auto record = [&](const std::string& step) {
@@ -130,6 +147,10 @@ namespace {
             s["guess"] = array(recorder->guesses.back());
             if (additional)
                 s["valid"] = bool(additional->valid.back());
+            if (given) {
+                QL_REQUIRE(given->times.size() == recorder->guesses.size(), "one guess expected at " << step);
+                s["given"] = json{{"times", given->times.back()}, {"data", given->data.back()}};
+            }
             steps.push_back(s);
         };
 
@@ -145,8 +166,12 @@ namespace {
             market.move(-0.005);
             record("quotes_moved_again");
         }
-        out.addCase(traits + (moving ? "/moving" : "/fixed") + (variables ? "/variables" : ""),
-                    json{{"traits", traits}, {"moving", moving}, {"variables", variables}, {"multi", false}},
+        out.addCase(traits + (moving ? "/moving" : "/fixed") + (extra.empty() ? "" : "/" + extra),
+                    json{{"traits", traits},
+                         {"moving", moving},
+                         {"variables", extra == "variables"},
+                         {"guess", extra == "guess"},
+                         {"multi", false}},
                     steps);
     }
 
@@ -160,7 +185,7 @@ namespace {
             moving ? ext::make_shared<Curve>(2, TARGET(), market.helpers, Actual365Fixed(), bootstrap) :
                      ext::make_shared<Curve>(TARGET().advance(today, 2 * Days), market.helpers, Actual365Fixed(),
                                              bootstrap);
-        add(out, traits, curve, market, recorder, moving, false);
+        add(out, traits, curve, market, recorder, moving, "");
     }
 
     void withVariables(ReferenceWriter& out) {
@@ -176,7 +201,22 @@ namespace {
         const DiscountFit::bootstrap_type bootstrap({}, nullptr, penalties, accuracy, recorder, nullptr, variables);
         const auto curve =
             ext::make_shared<DiscountFit>(2, TARGET(), market.helpers, Actual365Fixed(), bootstrap);
-        add(out, "discount", curve, market, recorder, true, true, variables);
+        add(out, "discount", curve, market, recorder, true, "variables", variables);
+    }
+
+    template <class Curve>
+    void withGuess(ReferenceWriter& out, const std::string& traits) {
+        Settings::instance().evaluationDate() = today;
+        const Market market(0.0);
+        const auto recorder = ext::make_shared<Recorder>();
+        const auto given = ext::make_shared<Guess>();
+        const typename Curve::bootstrap_type bootstrap(
+            accuracy, recorder, nullptr, {},
+            [given, discounts = traits == "discount"](const std::vector<Time>& times, const std::vector<Real>& data) {
+                return (*given)(times, data, discounts);
+            });
+        const auto curve = ext::make_shared<Curve>(2, TARGET(), market.helpers, Actual365Fixed(), bootstrap);
+        add(out, traits, curve, market, recorder, true, "guess", {}, given);
     }
 
     void spread(ReferenceWriter& out) {
@@ -187,7 +227,7 @@ namespace {
                                                                             Actual365Fixed()));
         const SpreadFit::bootstrap_type bootstrap(accuracy, recorder);
         const auto curve = ext::make_shared<SpreadFit>(base, market.helpers, LogLinear(), bootstrap);
-        add(out, "spread", curve, market, recorder, false, false);
+        add(out, "spread", curve, market, recorder, false, "");
     }
 
     void multi(ReferenceWriter& out) {
@@ -224,7 +264,7 @@ namespace {
         Settings::instance().evaluationDate() = Date(1, July, 2026);
         record("future_expired");
         out.addCase("discount_and_zero/multi",
-                    json{{"traits", "discount_and_zero"}, {"moving", true}, {"variables", false}, {"multi", true}},
+                    json{{"traits", "discount_and_zero"}, {"moving", true}, {"variables", false}, {"guess", false}, {"multi", true}},
                     steps);
     }
 }
@@ -239,6 +279,8 @@ int main() {
         single<SimpleZeroFit>(out, "simple_zero", moving);
     }
     withVariables(out);
+    withGuess<DiscountFit>(out, "discount");
+    withGuess<ZeroFit>(out, "zero");
     spread(out);
     multi(out);
     out.write();

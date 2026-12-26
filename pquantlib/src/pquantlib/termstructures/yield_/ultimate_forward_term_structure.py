@@ -1,6 +1,6 @@
 """UltimateForwardTermStructure — Dutch (DNB) UFR extrapolation of a base curve.
 
-# C++ parity: ql/termstructures/yield/ultimateforwardtermstructure.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/ultimateforwardtermstructure.hpp (v1.44.1)
 
 Regulatory term structure for Dutch pension funds. Up to the first smoothing
 point the curve reproduces the original curve's continuously-compounded zero
@@ -20,21 +20,20 @@ compounding, rounded, and converted back.
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.ieee import exp
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.yield_.derived_term_structure import RelativeDerivedYieldTermStructure
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
 
 
-class UltimateForwardTermStructure(ZeroYieldStructure):
+class UltimateForwardTermStructure(RelativeDerivedYieldTermStructure, ZeroYieldStructure):
     """Base curve extended past a smoothing point towards an ultimate forward."""
 
     def __init__(
@@ -48,12 +47,11 @@ class UltimateForwardTermStructure(ZeroYieldStructure):
         compounding: Compounding = Compounding.Compounded,
         frequency: Frequency = Frequency.Annual,
     ) -> None:
-        ZeroYieldStructure.__init__(self)
+        super().__init__(original_curve)
         qassert.require(
             first_smoothing_point.length > 0,
             "first smoothing point must be a period with positive length",
         )
-        self._original: YieldTermStructure = original_curve
         self._llfr: Quote = last_liquid_forward_rate
         self._ufr: Quote = ultimate_forward_rate
         self._fsp: Period = first_smoothing_point
@@ -61,35 +59,13 @@ class UltimateForwardTermStructure(ZeroYieldStructure):
         self._rounding_digits: int | None = rounding_digits
         self._compounding: Compounding = compounding
         self._frequency: Frequency = frequency
-        self.enable_extrapolation(original_curve.allows_extrapolation())
-        original_curve.register_with(self)
         last_liquid_forward_rate.register_with(self)
         ultimate_forward_rate.register_with(self)
-
-    # ---- TermStructure overrides forwarded to the original curve -----------
-
-    def day_counter(self) -> DayCounter:
-        return self._original.day_counter()
-
-    def calendar(self) -> Calendar:
-        return self._original.calendar()
-
-    def settlement_days(self) -> int:
-        return self._original.settlement_days()
-
-    def reference_date(self) -> Date:
-        return self._original.reference_date()
 
     def max_date(self) -> Date:
         # C++ parity: Date::maxDate() — the whole point is unbounded
         # extrapolation past the base curve.
         return Date.max_date()
-
-    # ---- Observer -----------------------------------------------------------
-
-    def update(self) -> None:
-        super().update()
-        self.enable_extrapolation(self._original.allows_extrapolation())
 
     # ---- inspectors ---------------------------------------------------------
 

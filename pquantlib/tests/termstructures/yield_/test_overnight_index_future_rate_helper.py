@@ -1,4 +1,4 @@
-"""OvernightIndexFuture + its rate helpers, cross-validated against C++ v1.43.
+"""OvernightIndexFuture + its rate helpers, cross-validated against C++ v1.44.1.
 
 Reference: migration-harness/references/v143/ts/onfuture.json
 Probe:     migration-harness/cpp/probes/v143_ts_onfuture/probe.cpp
@@ -19,6 +19,7 @@ from typing import cast
 import pytest
 
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.index_manager import IndexManager
@@ -32,6 +33,8 @@ from pquantlib.termstructures.yield_.overnight_index_future_rate_helper import (
     OvernightIndexFutureRateHelper,
     SofrFutureRateHelper,
 )
+from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
+from pquantlib.termstructures.yield_.yield_traits import Discount
 from pquantlib.testing import tolerance
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -250,3 +253,34 @@ def test_sofr_reference_period_conventions(refs: dict[str, dict[str, float]]) ->
 def test_sofr_rejects_unsupported_frequency() -> None:
     with pytest.raises(Exception, match="only monthly and quarterly"):
         SofrFutureRateHelper(94.75, Month.March, 2024, Frequency.Annual)
+
+
+def test_overnight_index_future_rate_helper_notification() -> None:
+    """C++ parity: ``testOvernightIndexFutureRateHelperNotification`` (test-suite/sofrfutures.cpp:253)."""
+    today = Date.from_ymd(26, Month.October, 2018)
+    ObservableSettings().evaluation_date = today
+    helper = OvernightIndexFutureRateHelper(
+        SimpleQuote(97.52), Date.from_ymd(20, Month.March, 2019), Date.from_ymd(19, Month.June, 2019), Sofr()
+    )
+    curve = PiecewiseYieldCurve(Discount, today, [helper], Actual360())
+    notified: list[bool] = []
+
+    class _Flag:
+        def update(self) -> None:
+            notified.append(True)
+
+    flag = _Flag()
+    helper.register_with(flag)
+    curve.nodes()  # force evaluation
+    assert not notified
+
+
+def test_helper_future() -> None:
+    """C++ parity: ``testHelperFuture`` (test-suite/sofrfutures.cpp:269)."""
+    ObservableSettings().evaluation_date = Date.from_ymd(26, Month.October, 2018)
+    helper = SofrFutureRateHelper(97.8175, Month.October, 2018, Frequency.Monthly)
+    future = helper.future()
+    assert future.value_date() == Date.from_ymd(1, Month.October, 2018)
+    assert future.maturity_date() == Date.from_ymd(1, Month.November, 2018)
+    assert future.value_date() == helper.earliest_date()
+    assert future.overnight_index().name() == Sofr().name()
