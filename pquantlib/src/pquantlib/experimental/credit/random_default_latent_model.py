@@ -76,23 +76,32 @@ class Root:
     # A 1-D solver run on it converges to somewhere inside the step containing
     # the root, which is exactly what the caller then truncates to a day count.
     # Reproduced verbatim, truncation included.
+
+    ``known`` keeps the probabilities of the curve by the number of days. All the
+    inversions of one simulation can share it: they ask for the same few thousand days.
     """
 
-    __slots__ = ("_curve_ref", "_dts", "_pd")
+    __slots__ = ("_curve_ref", "_dts", "_known", "_pd")
 
-    def __init__(self, dts: DefaultProbabilityTermStructure, pd: float) -> None:
+    def __init__(
+        self, dts: DefaultProbabilityTermStructure, pd: float, known: dict[int, float] | None = None
+    ) -> None:
         self._dts = dts
         self._pd = pd
         self._curve_ref: Date = dts.reference_date()
+        self._known: dict[int, float] = {} if known is None else known
 
     def __call__(self, t: float) -> float:
-        qassert.require(t >= 0.0, "t < 0")
-        return (
-            self._dts.default_probability(
-                self._curve_ref + Period(int(t), TimeUnit.Days), True
+        if not t >= 0.0:
+            qassert.fail("t < 0")
+        days = int(t)
+        probability = self._known.get(days)
+        if probability is None:
+            probability = self._dts.default_probability(
+                self._curve_ref + Period(days, TimeUnit.Days), True
             )
-            - self._pd
-        )
+            self._known[days] = probability
+        return probability - self._pd
 
 
 class _FactorSampler:
@@ -186,6 +195,7 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         copula: CopulaPolicy,
         n_sims: int,
         seed: int,
+        accuracy: float,
     ) -> None:
         super().__init__()
         self._num_factors = num_factors
@@ -193,7 +203,11 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         self._copula = copula
         self._n_sims = n_sims
         self._seed = seed
+        self._accuracy = accuracy
         self._sims_buffer: list[list[EventT]] = []
+        self._horizon_default_ps: list[float] = []
+        self._default_curves: list[DefaultProbabilityTermStructure] = []
+        self._known_probabilities: list[dict[int, float]] = []
         ObservableSettings().register_with(self)
 
     # ---- lazy-object plumbing ----
@@ -208,8 +222,14 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         super().update()
 
     def _perform_calculations(self) -> None:
-        """# C++ parity: randomdefaultlatentmodel.hpp:116-132."""
+        """# C++ parity: randomdefaultlatentmodel.hpp:116-132.
+
+        Another basket does not drop the simulations. C++ then adds new ones behind them, but the
+        statistics go on reading the first ``n_sims``; so they are not made here.
+        """
         self._init_dates()
+        if len(self._sims_buffer) >= self._n_sims:
+            return
         sampler = _FactorSampler(self._copula, self._seed)
         for _ in range(self._n_sims):
             self._next_sample(sampler.next_sequence())
@@ -236,47 +256,61 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         """Turn one factor draw into zero or more simulation events."""
 
     @abstractmethod
-    def _init_dates(self) -> None:
-        """Pre-compute the maximum-horizon default probabilities."""
-
-    @abstractmethod
     def get_event_recovery(self, evt: EventT) -> float:
         """Recovery attached to a simulated event.
 
         # C++ parity: randomdefaultlatentmodel.hpp:145-150.
         """
 
+    # ---- the time of a default ----
+
+    def _init_dates(self) -> None:
+        """Read the default curves of the names and their probabilities at the horizon.
+
+        # C++ parity: ``initDates`` of both derived classes, which are the same.
+        """
+        basket = self.basket()
+        horizon = self._today() + Period(self.MAX_HORIZON, TimeUnit.Days)
+        pool = basket.pool()
+        keys = basket.default_keys()
+        self._default_curves = [
+            pool.get(name).default_probability(keys[i])
+            for i, name in enumerate(pool.names()[: basket.size()])
+        ]
+        self._horizon_default_ps = [curve.default_probability(horizon, True) for curve in self._default_curves]
+        by_curve: dict[int, dict[int, float]] = {}
+        self._known_probabilities = [by_curve.setdefault(id(curve), {}) for curve in self._default_curves]
+
+    def _days_to_default(self, i_name: int, probability: float) -> int:
+        """The number of days until name ``i_name`` has defaulted with ``probability``."""
+        root = Root(self._default_curves[i_name], probability, self._known_probabilities[i_name])
+        return int(Brent().solve(root, self._accuracy, 0.0, 1.0))
+
     # ---- helpers shared by the statistics ----
 
     def _today(self) -> Date:
         return ObservableSettings().evaluation_date_or_today()
-
-    def _portfolio_loss(self, events: Sequence[EventT], val: int) -> float:
-        """Untranched portfolio loss of one simulation up to ``val`` days."""
-        basket = self.basket()
-        today = self._today()
-        total = 0.0
-        for evt in events:
-            if val > evt.day_from_ref:
-                total += basket.exposure(
-                    basket.names()[evt.name_idx],
-                    Date(evt.day_from_ref + today.serial_number()),
-                ) * (1.0 - self.get_event_recovery(evt))
-        return total
 
     @staticmethod
     def _tranche(loss: float, attach: float, detach: float) -> float:
         return min(max(loss - attach, 0.0), detach - attach)
 
     def _tranched_losses(self, d: Date) -> list[float]:
+        """Loss of the tranche in each simulation up to ``d``."""
         basket = self.basket()
         attach = basket.attachment_amount()
         detach = basket.detachment_amount()
         val = d.serial_number() - self._today().serial_number()
-        return [
-            self._tranche(self._portfolio_loss(self.get_sim(i), val), attach, detach)
-            for i in range(self._n_sims)
-        ]
+        # The exposure to a name does not depend on the date.
+        exposures = [basket.exposure(name) for name in basket.names()]
+        result: list[float] = []
+        for events in self._sims_buffer[: self._n_sims]:
+            loss = 0.0
+            for evt in events:
+                if val > evt.day_from_ref:
+                    loss += exposures[evt.name_idx] * (1.0 - self.get_event_recovery(evt))
+            result.append(self._tranche(loss, attach, detach))
+        return result
 
     # ---- statistics (DefaultLossModel interface) ----
 
@@ -592,7 +626,7 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         seed: int = 2863311530,
     ) -> None:
         super().__init__(
-            model.num_factors(), model.size(), model.copula(), n_sims, seed
+            model.num_factors(), model.size(), model.copula(), n_sims, seed, accuracy
         )
         if recoveries is None:
             # C++ parity: the second constructor overload
@@ -612,8 +646,6 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         self._recoveries: list[float] = (
             list(recoveries) if len(recoveries) > 0 else [0.0] * model.size()
         )
-        self._accuracy = accuracy
-        self._horizon_default_ps: list[float] = []
         model.register_with(self)
 
     def model(self) -> DefaultLatentModel:
@@ -625,19 +657,6 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         return self._recoveries
 
     # ---- RandomLM hooks ----
-
-    def _init_dates(self) -> None:
-        """# C++ parity: randomdefaultlatentmodel.hpp:863-876."""
-        basket = self.basket()
-        today = self._today()
-        max_horizon_date = today + Period(self.MAX_HORIZON, TimeUnit.Days)
-        pool = basket.pool()
-        self._horizon_default_ps = [
-            pool.get(pool.names()[i])
-            .default_probability(basket.default_keys()[i])
-            .default_probability(max_horizon_date, True)
-            for i in range(basket.size())
-        ]
 
     def get_event_recovery(self, evt: DefaultSimEvent) -> float:
         """# C++ parity: randomdefaultlatentmodel.hpp:877-879."""
@@ -675,22 +694,15 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
 
     def _next_sample(self, values: Sequence[float]) -> None:
         """# C++ parity: randomdefaultlatentmodel.hpp:919-963."""
-        basket = self.basket()
-        pool = basket.pool()
-        self._sims_buffer.append([])
+        events: list[DefaultSimEvent] = []
         for i_name in range(self._model.size()):
             latent_var_sample = self._model.latent_var_value(values, i_name)
             sim_default_prob = self._model.cumulative_y(latent_var_sample, i_name)
             if self._horizon_default_ps[i_name] >= sim_default_prob:
-                dfts = pool.get(pool.names()[i_name]).default_probability(
-                    basket.default_keys()[i_name]
+                events.append(
+                    DefaultSimEvent.make(i_name, self._days_to_default(i_name, sim_default_prob))
                 )
-                date_stride = int(
-                    Brent().solve(Root(dfts, sim_default_prob), self._accuracy, 0.0, 1.0)
-                )
-                self._sims_buffer[-1].append(
-                    DefaultSimEvent.make(i_name, date_stride)
-                )
+        self._sims_buffer.append(events)
 
 
 # ---------------------------------------------------------------------------
