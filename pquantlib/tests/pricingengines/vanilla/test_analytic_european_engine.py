@@ -18,6 +18,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.vanilla.analytic_european_engine import (
     AnalyticEuropeanEngine,
@@ -273,3 +274,35 @@ def test_separate_discount_curve(reference_data: dict[str, Any]) -> None:
     opt = EuropeanOption(payoff, exercise)
     opt.set_pricing_engine(AnalyticEuropeanEngine(process, discount_curve=discount))
     tight(opt.npv(), float(reference_data["analytic_european"]["call_npv"]))
+
+
+def _flat_process(today: Date) -> GeneralizedBlackScholesProcess:
+    dc = Actual365Fixed()
+    curve = FlatForward(today, 0.0, dc)
+    return GeneralizedBlackScholesProcess(
+        x0=SimpleQuote(100.0),
+        dividend_ts=curve,
+        risk_free_ts=curve,
+        black_vol_ts=BlackConstantVol(
+            reference_date=today, calendar=NullCalendar(), volatility=0.2, day_counter=dc
+        ),
+    )
+
+
+# QuantLib v1.44.1, analyticeuropeanengine.cpp:81-86.
+@pytest.mark.parametrize(
+    ("shift", "price", "rho"),
+    [
+        (-30, 7.7111121971414303, 44.547223994066066),
+        (0, 7.7301493592779176, 44.657201997786444),
+        (30, 7.7492335202821359, 44.767451514750917),
+    ],
+)
+def test_rho_uses_process_reference_date(shift: int, price: float, rho: float) -> None:
+    today = Date.from_ymd(2, Month.January, 2026)
+    ObservableSettings().evaluation_date = today
+    discount = FlatForward(today + shift, 0.03, Actual365Fixed())
+    option = VanillaOption(PlainVanillaPayoff(OptionType.Call, 100.0), EuropeanExercise(today + 365))
+    option.set_pricing_engine(AnalyticEuropeanEngine(_flat_process(today), discount))
+    tight(option.npv(), price)
+    tight(option.rho(), rho)
