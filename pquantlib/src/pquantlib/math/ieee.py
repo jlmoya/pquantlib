@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ctypes
 import math
+import sys
 
 
 def divide(a: float, b: float) -> float:
@@ -118,6 +120,33 @@ def sin(x: float) -> float:
 def cos(x: float) -> float:
     """``std::cos``."""
     return math.cos(x) if math.isfinite(x) else math.nan
+
+
+if sys.platform == "darwin":
+
+    class _SineAndCosine(ctypes.Structure):
+        _fields_ = (("sine", ctypes.c_double), ("cosine", ctypes.c_double))
+
+    _sincos = ctypes.CDLL(None)["__sincos_stret"]
+    _sincos.restype = _SineAndCosine
+    _sincos.argtypes = (ctypes.c_double,)
+
+    def sincos(x: float) -> tuple[float, float]:
+        """``std::sin(x)`` and ``std::cos(x)`` where C++ has both in one function.
+
+        Compilers make one call of the two. The one of macOS rounds two of a thousand sines differently from ``std::sin``.
+        """
+        both = _sincos(x)
+        return both.sine, both.cosine
+
+else:
+
+    def sincos(x: float) -> tuple[float, float]:
+        """``std::sin(x)`` and ``std::cos(x)`` where C++ has both in one function.
+
+        Compilers make one call of the two; it gives the same values as two calls.
+        """
+        return sin(x), cos(x)
 
 
 def tan(x: float) -> float:

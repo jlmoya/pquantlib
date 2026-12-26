@@ -167,11 +167,11 @@ class FloatingRateCoupon(Coupon):
         self._rate = self._pricer.swaplet_rate()
 
     def amount(self) -> float:
-        """amount = nominal * rate * accrual_period.
+        """amount = rate * accrual_period * nominal.
 
         C++ parity: ql/cashflows/floatingratecoupon.hpp:69 (inline).
         """
-        return self._nominal * self.rate() * self.accrual_period()
+        return self.rate() * self.accrual_period() * self._nominal
 
     def accrued_amount(self, d: Date) -> float:
         """nominal * rate * accrued_period(d), zeroed outside the accrual window.

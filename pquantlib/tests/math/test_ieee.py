@@ -63,6 +63,19 @@ def test_gamma_functions() -> None:
     assert ieee.lgamma(5.0) == math.lgamma(5.0)
 
 
+@pytest.mark.parametrize("x", [0.0, 0.3, -2.5, 1.0e6])
+def test_sincos(x: float) -> None:
+    """One unit in the last place is what the two ways may differ by."""
+    sine, cosine = ieee.sincos(x)
+    assert abs(sine - math.sin(x)) <= math.ulp(sine)
+    assert abs(cosine - math.cos(x)) <= math.ulp(cosine)
+
+
+@pytest.mark.parametrize("x", [math.inf, -math.inf, math.nan])
+def test_sincos_of_no_angle(x: float) -> None:
+    assert all(math.isnan(value) for value in ieee.sincos(x))
+
+
 # Functions of ``math`` that raise where C++ gives an infinity or a NaN.
 _RAISING = {
     *("exp", "expm1", "cosh", "sinh", "log", "log1p", "log10", "log2", "sqrt", "asin", "acos", "atanh", "acosh"),
