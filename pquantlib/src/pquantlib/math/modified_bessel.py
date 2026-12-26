@@ -14,7 +14,7 @@ import cmath
 import math
 from collections.abc import Iterator
 from functools import lru_cache
-from itertools import islice
+from itertools import islice, takewhile
 from typing import Final, overload
 
 from pquantlib import qassert
@@ -65,21 +65,24 @@ def _large_x_terms(nu: float) -> tuple[tuple[float, float], ...]:
     return tuple(terms)
 
 
+@lru_cache(maxsize=256)
+def _series_divisors(nu: float) -> tuple[float, ...]:
+    """``k (k + nu)`` for k from 1 on; the series ends at a zero, which belongs to a negative integer order."""
+    return tuple(takewhile(bool, (k * (k + nu) for k in range(1, 999))))
+
+
 def _series[T: (float, complex)](nu: float, x: T, alpha: T) -> T:
     y = 0.25 * x * x
-    k = 1
     total = b_k = alpha
-    while True:
-        divisor = k * (k + nu)
-        if divisor == 0.0:
-            # a negative integer order: alpha is zero, and its product with infinity is NaN
-            return total
+    divisors = _series_divisors(nu)
+    for divisor in divisors:
         b_k *= y / divisor
         if not abs(b_k) > abs(total) * _EPSILON:
             return total
         total += b_k
-        k += 1
-        qassert.require(k < 1000, "max iterations exceeded")
+    # at a zero alpha is zero, and its product with infinity is NaN
+    qassert.require(len(divisors) < 998, "max iterations exceeded")
+    return total
 
 
 def _i_real(nu: float, x: float, weighted: bool) -> float:

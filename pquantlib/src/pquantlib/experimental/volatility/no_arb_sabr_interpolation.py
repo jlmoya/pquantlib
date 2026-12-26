@@ -178,19 +178,17 @@ class NoArbSabrSpecs:
         # it is reproduced verbatim rather than normalised.
         """
         del param_is_fixed, params
-        x = np.zeros(4, dtype=np.float64)
-        y0, y1, y2, y3 = (float(y[i]) for i in range(4))
+        y0, y1, y2, y3 = y.tolist()
         half_pi = math.pi / 2.0
-        x[1] = ieee.tan((y1 - BETA_MIN) / (BETA_MAX - BETA_MIN) * math.pi + half_pi)
-        x[0] = ieee.tan(
-            (y0 * ieee.power(forward, y1 - 1.0) - SIGMA_I_MIN)
-            / (SIGMA_I_MAX - SIGMA_I_MIN)
-            * math.pi
-            - half_pi
+        sigma_i = y0 * ieee.power(forward, y1 - 1.0)
+        return np.array(
+            [
+                ieee.tan((sigma_i - SIGMA_I_MIN) / (SIGMA_I_MAX - SIGMA_I_MIN) * math.pi - half_pi),
+                ieee.tan((y1 - BETA_MIN) / (BETA_MAX - BETA_MIN) * math.pi + half_pi),
+                ieee.tan((y2 - NU_MIN) / (NU_MAX - NU_MIN) * math.pi + half_pi),
+                ieee.tan((y3 - RHO_MIN) / (RHO_MAX - RHO_MIN) * math.pi + half_pi),
+            ]
         )
-        x[2] = ieee.tan((y2 - NU_MIN) / (NU_MAX - NU_MIN) * math.pi + half_pi)
-        x[3] = ieee.tan((y3 - RHO_MIN) / (RHO_MAX - RHO_MIN) * math.pi + half_pi)
-        return x
 
     def direct(
         self,
@@ -214,36 +212,27 @@ class NoArbSabrSpecs:
         """
         eps = self.eps()
         half_pi = math.pi / 2.0
-        y = np.zeros(4, dtype=np.float64)
-        x0, x1, x2, x3 = (float(x[i]) for i in range(4))
+        x0, x1, x2, x3 = x.tolist()
+        beta = BETA_MIN + (BETA_MAX - BETA_MIN) * (math.atan(x1) + half_pi) / math.pi
         if param_is_fixed[1]:
-            y[1] = params[1]
-        else:
-            y[1] = BETA_MIN + (BETA_MAX - BETA_MIN) * (math.atan(x1) + half_pi) / math.pi
+            beta = params[1]
         # alpha is carried through sigmaI; if alpha is pinned we have to
         # check beta is admissible and adjust if need be.
         if param_is_fixed[0]:
-            y[0] = params[0]
-            sigma_i = float(y[0]) * ieee.power(forward, float(y[1]) - 1.0)
+            alpha = params[0]
+            sigma_i = alpha * ieee.power(forward, beta - 1.0)
             if sigma_i < SIGMA_I_MIN:
-                y[1] = 1.0 + ieee.log(SIGMA_I_MIN * (1.0 + eps) / float(y[0])) / ieee.log(forward)
+                beta = 1.0 + ieee.log(SIGMA_I_MIN * (1.0 + eps) / alpha) / ieee.log(forward)
             if sigma_i > SIGMA_I_MAX:
-                y[1] = 1.0 + ieee.log(SIGMA_I_MAX * (1.0 - eps) / float(y[0])) / ieee.log(forward)
+                beta = 1.0 + ieee.log(SIGMA_I_MAX * (1.0 - eps) / alpha) / ieee.log(forward)
         else:
-            sigma_i = (
-                SIGMA_I_MIN
-                + (SIGMA_I_MAX - SIGMA_I_MIN) * (math.atan(x0) + half_pi) / math.pi
-            )
-            y[0] = sigma_i / ieee.power(forward, float(y[1]) - 1.0)
-        if param_is_fixed[2]:
-            y[2] = params[2]
-        else:
-            y[2] = NU_MIN + (NU_MAX - NU_MIN) * (math.atan(x2) + half_pi) / math.pi
-        if param_is_fixed[3]:
-            y[3] = params[3]
-        else:
-            y[3] = RHO_MIN + (RHO_MAX - RHO_MIN) * (math.atan(x3) + half_pi) / math.pi
-        return y
+            sigma_i = SIGMA_I_MIN + (SIGMA_I_MAX - SIGMA_I_MIN) * (math.atan(x0) + half_pi) / math.pi
+            alpha = sigma_i / ieee.power(forward, beta - 1.0)
+        nu = NU_MIN + (NU_MAX - NU_MIN) * (math.atan(x2) + half_pi) / math.pi
+        rho = RHO_MIN + (RHO_MAX - RHO_MIN) * (math.atan(x3) + half_pi) / math.pi
+        return np.array(
+            [alpha, beta, params[2] if param_is_fixed[2] else nu, params[3] if param_is_fixed[3] else rho]
+        )
 
     def weight(
         self,

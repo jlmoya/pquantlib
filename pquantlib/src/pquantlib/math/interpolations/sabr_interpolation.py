@@ -249,17 +249,16 @@ class SABRSpecs:
         """
         del param_is_fixed, params, forward
         eps1 = self.eps1()
-        x = np.zeros(4, dtype=np.float64)
-        y0 = float(y[0])
-        x[0] = sqrt(y0 - eps1) if y0 < 25.0 + eps1 else (y0 - eps1 + 25.0) / 10.0
-        # C++ keeps the commented-out arctan alternative for beta; the live
-        # branch is the sqrt(-log(.)) one.
-        x[1] = sqrt(-log(float(y[1])))
-        y2 = float(y[2])
-        x[2] = sqrt(y2 - eps1) if y2 < 25.0 + eps1 else (y2 - eps1 + 25.0) / 10.0
-        y3 = float(y[3]) / self.eps2()
-        x[3] = ieee.asin(y3) if abs(y3) <= 1.0 else math.nan
-        return x
+        y0, y1, y2, y3 = y.tolist()
+        rho = y3 / self.eps2()
+        return np.array(
+            [
+                sqrt(y0 - eps1) if y0 < 25.0 + eps1 else (y0 - eps1 + 25.0) / 10.0,
+                sqrt(-log(y1)),
+                sqrt(y2 - eps1) if y2 < 25.0 + eps1 else (y2 - eps1 + 25.0) / 10.0,
+                ieee.asin(rho),
+            ]
+        )
 
     def direct(
         self,

@@ -47,6 +47,7 @@ import gzip
 import io
 import math
 from bisect import bisect_right
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
@@ -348,6 +349,8 @@ class NoArbSabrModel:
         self._forward = forward
         self._numerical_forward = forward
         self._numerical_integral_over_p = 1.0
+        self._density_forward = forward
+        self._density_function = self._density_with(forward)
 
         # Determine a region sufficient for integration in the normal case.
         fmin = forward
@@ -399,56 +402,57 @@ class NoArbSabrModel:
     # --- density --------------------------------------------------------
 
     def _p(self, f: float) -> float:
-        """Terminal density ``p(f)`` (unnormalised).
-
-        # C++ parity: ``NoArbSabrModel::p`` (noarbsabr.cpp:143-182).
-        """
-        beta = self._beta
-        nu = self._nu
-        rho = self._rho
-        alpha = self._alpha
+        """Terminal density ``p(f)`` (unnormalised), C++ ``NoArbSabrModel::p``."""
         if f < _DENSITY_LOWER_BOUND or self._forward < _DENSITY_LOWER_BOUND:
             return 0.0
+        if self._density_forward != self._forward:
+            self._density_forward = self._forward
+            self._density_function = self._density_with(self._forward)
+        return self._density_function(f)
 
-        f_omb = f ** (1.0 - beta)
-        big_f_omb = self._forward ** (1.0 - beta)
+    def _density_with(self, forward: float) -> Callable[[float], float]:
+        """The density for one ``forward``.
 
-        zf = f_omb / (alpha * (1.0 - beta))
-        big_zf = big_f_omb / (alpha * (1.0 - beta))
-        z = big_zf - zf
-
-        jmzf = ieee.sqrt(1.0 + 2.0 * rho * nu * zf + nu * nu * zf * zf)
-        jz = ieee.sqrt(1.0 - 2.0 * rho * nu * z + nu * nu * z * z)
-
-        xz = ieee.log((jz - rho + nu * z) / (1.0 - rho)) / nu
-        bp_b = beta / big_f_omb
-        kappa1 = (
-            0.125 * nu * nu * (2.0 - 3.0 * rho * rho)
-            - 0.25 * rho * nu * alpha * bp_b
-        )
-        gamma = 1.0 / (2.0 * (1.0 - beta))
+        # C++ parity: noarbsabr.cpp:149-181. An integral has thousands of points with the same forward, so what does
+        # not depend on ``f`` is calculated once.
+        """
+        alpha, beta, nu, rho, expiry = self._alpha, self._beta, self._nu, self._rho, self._expiry_time
+        one_minus_beta = 1.0 - beta
+        alpha_omb = alpha * one_minus_beta
+        big_f_omb = forward**one_minus_beta
+        big_zf = big_f_omb / alpha_omb
+        kappa1 = 0.125 * nu * nu * (2.0 - 3.0 * rho * rho) - 0.25 * rho * nu * alpha * (beta / big_f_omb)
+        gamma = 1.0 / (2.0 * one_minus_beta)
+        one_minus_gamma = 1.0 - gamma
         sqrt_omr = ieee.sqrt(1.0 - rho * rho)
-        h = (
-            0.5 * beta * rho / ((1.0 - beta) * jmzf * jmzf)
-            * (
-                nu * zf * ieee.log(zf * jz / big_zf)
-                + (1.0 + rho * nu * zf) / sqrt_omr
-                * (
-                    math.atan((nu * z - rho) / sqrt_omr)
-                    + math.atan(rho / sqrt_omr)
-                )
-            )
-        )
+        atan_rho = math.atan(rho / sqrt_omr)
+        big_zf_gamma = big_zf**gamma
+        half_beta_rho = 0.5 * beta * rho
+        two_rho_nu, rho_nu, nu_nu = 2.0 * rho * nu, rho * nu, nu * nu
+        one_minus_rho, two_expiry, drift = 1.0 - rho, 2.0 * expiry, kappa1 * expiry
+        exp, log, sqrt, atan = ieee.exp, ieee.log, ieee.sqrt, math.atan
+        bessel = modified_bessel_i_exponentially_weighted
 
-        res = (
-            jz ** (-1.5)
-            / (alpha * f ** beta * self._expiry_time)
-            * zf ** (1.0 - gamma)
-            * big_zf ** gamma
-            * ieee.exp(-(xz * xz) / (2.0 * self._expiry_time) + (h + kappa1 * self._expiry_time))
-            * modified_bessel_i_exponentially_weighted(gamma, big_zf * zf / self._expiry_time)
-        )
-        return res
+        def density(f: float) -> float:
+            zf = f**one_minus_beta / alpha_omb
+            z = big_zf - zf
+            jmzf = sqrt(1.0 + two_rho_nu * zf + nu_nu * zf * zf)
+            jz = sqrt(1.0 - two_rho_nu * z + nu_nu * z * z)
+            xz = log((jz - rho + nu * z) / one_minus_rho) / nu
+            h = half_beta_rho / (one_minus_beta * jmzf * jmzf) * (
+                nu * zf * log(zf * jz / big_zf)
+                + (1.0 + rho_nu * zf) / sqrt_omr * (atan((nu * z - rho) / sqrt_omr) + atan_rho)
+            )
+            return (
+                jz ** (-1.5)
+                / (alpha * f**beta * expiry)
+                * zf**one_minus_gamma
+                * big_zf_gamma
+                * exp(-(xz * xz) / two_expiry + (h + drift))
+                * bessel(gamma, big_zf * zf / expiry)
+            )
+
+        return density
 
     def density(self, strike: float) -> float:
         """Normalised risk-neutral density at ``strike``.
