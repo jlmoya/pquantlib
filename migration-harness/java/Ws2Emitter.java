@@ -3,8 +3,8 @@
  * The legacy helper APIs have no direct equivalent in the current C++ library.
  *
  * Run with the compiled JQuantLib core and helpers and slf4j-api on the class path.
- * Each engine starts on the valuation date below. The American implied volatility
- * uses the default solver accuracy so the Python tests can check the same stopping point.
+ * Both American solves target the legacy FD price at the default solver accuracy.
+ * Only the legacy rollback is a round trip. VanillaOption uses a different FD engine.
  *
  * Scenario (identical to the JQuantLib helper test suite):
  *   type=Put, S=36, K=40, r=0.06, q=0.00, vol=0.20,
@@ -23,7 +23,14 @@ import org.jquantlib.helpers.CRRAmericanDividendOptionHelper;
 import org.jquantlib.helpers.CRREuropeanDividendOptionHelper;
 import org.jquantlib.helpers.FDAmericanDividendOptionHelper;
 import org.jquantlib.helpers.FDEuropeanDividendOptionHelper;
+import org.jquantlib.instruments.ImpliedVolatilityHelper;
 import org.jquantlib.instruments.Option;
+import org.jquantlib.pricingengines.vanilla.finitedifferences.FDDividendAmericanEngine;
+import org.jquantlib.processes.GeneralizedBlackScholesProcess;
+import org.jquantlib.quotes.Handle;
+import org.jquantlib.quotes.SimpleQuote;
+import org.jquantlib.termstructures.volatilities.BlackConstantVol;
+import org.jquantlib.termstructures.yieldcurves.FlatForward;
 import org.jquantlib.time.Calendar;
 import org.jquantlib.time.Date;
 import org.jquantlib.time.Month;
@@ -121,8 +128,23 @@ public class Ws2Emitter {
             final FDAmericanDividendOptionHelper opt = new FDAmericanDividendOptionHelper(
                     type, underlying, strike, riskFreeRate, dividendYield, volatility,
                     settlementDate, maturityDate, divDates, divAmounts, calendar, dc);
-            emit(sb, "fd_american", opt.NPV(), opt.delta(), opt.gamma(), opt.theta(), true);
-            sb.append("  \"fd_american_implied_volatility\": ").append(opt.impliedVolatility(opt.NPV())).append("\n");
+            final double target = opt.NPV();
+            emit(sb, "fd_american", target, opt.delta(), opt.gamma(), opt.theta(), true);
+
+            // Reproduce the legacy solve with its own volatility quote and default 100 x 100 engine.
+            final SimpleQuote vol = new SimpleQuote();
+            final GeneralizedBlackScholesProcess process = new GeneralizedBlackScholesProcess(
+                    new Handle<>(new SimpleQuote(underlying)),
+                    new Handle<>(new FlatForward(settlementDate, dividendYield, dc)),
+                    new Handle<>(new FlatForward(settlementDate, riskFreeRate, dc)),
+                    new Handle<>(new BlackConstantVol(settlementDate, calendar, new Handle<>(vol), dc)));
+            final double legacy = ImpliedVolatilityHelper.calculate(opt, new FDDividendAmericanEngine(process),
+                    vol, target, 1.0e-4, 100, 1.0e-7, 4.0);
+            sb.append("  \"fd_american_implied_volatility\": ").append(legacy).append(",\n");
+
+            // DividendVanillaOption delegates to VanillaOption with the dividend schedule.
+            sb.append("  \"vanilla_american_implied_volatility_at_fd_npv\": ")
+                    .append(opt.impliedVolatility(target)).append("\n");
         }
 
         sb.append("}\n");

@@ -55,5 +55,6 @@
     "theta": 0.0,
     "theta_bits": 0
   },
-  "fd_american_implied_volatility": 0.19999483046053604
+  "fd_american_implied_volatility": 0.19999483046053604,
+  "vanilla_american_implied_volatility_at_fd_npv": 0.18067450971367285
 }
