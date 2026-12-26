@@ -29,6 +29,7 @@ from pquantlib.time.month import Month
 _REF = Date.from_ymd(15, Month.June, 2026)
 _DC = Actual365Fixed()
 _AT_30 = {"backward": -0.38, "forward": -0.36, "2d": -0.74}
+_AT_35 = {"backward": -0.51, "forward": -0.49, "2d": -1.00}
 _OPERATORS = pytest.mark.parametrize("kind", list(_AT_30))
 
 
@@ -62,3 +63,28 @@ def test_invalid_constant_quote(kind: str) -> None:
     quote.set_value(0.30)
     for overwrite in (-1.0, 0.30):
         tight(_centre(kind, surface, overwrite), _AT_30[kind], reason="valid quote")
+
+
+class _OverrideConstant(LocalConstantVol):
+    def _local_vol_impl(self, t: float, underlying_level: float) -> float:
+        return 0.35
+
+
+class _FailingConstant(LocalConstantVol):
+    def _local_vol_impl(self, t: float, underlying_level: float) -> float:
+        raise RuntimeError("vol")
+
+
+@_OPERATORS
+@pytest.mark.parametrize("overwrite", [-1.0, 0.30])
+def test_constant_scalar_override(kind: str, overwrite: float) -> None:
+    surface = _OverrideConstant(reference_date=_REF, volatility=0.20, day_counter=_DC)
+    tight(_centre(kind, surface, overwrite), _AT_35[kind], reason="virtual localVolImpl")
+
+
+@_OPERATORS
+@pytest.mark.parametrize("overwrite", [-1.0, 0.30])
+def test_non_library_error_propagates(kind: str, overwrite: float) -> None:
+    surface = _FailingConstant(reference_date=_REF, volatility=0.20, day_counter=_DC)
+    with pytest.raises(RuntimeError, match=r"^vol$"):
+        _centre(kind, surface, overwrite)
