@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import Sample
@@ -104,3 +105,39 @@ def test_explicit_inverse_is_copied() -> None:
     sample = generator.next_sequence()
     tolerance.exact(sample.value[0], 0.37454011442605406)
     tolerance.exact(sample.weight, 1.0)
+
+
+class _UniformQuantile(InverseCumulativeNormal):
+    def __call__(self, x: float) -> float:
+        return 2.0 * x
+
+
+@pytest.mark.parametrize(
+    ("dimension", "count", "weight"),
+    [(20, 1, 9.5367431640625e-7), (21, 1, 4.76837158203125e-7), (3, 7, 0.125)],
+)
+def test_overridden_quantile(dimension: int, count: int, weight: float) -> None:
+    # QuantLib v1.44.1 inversecumulativersg.hpp:85-92, seven scalar draws of dimension three.
+    rows = [
+        [0.7490802288521081, 1.5930859686341137, 1.9014286233577877],
+        [0.36686957557685673, 1.4639878768939525, 1.5593819951172918],
+        [1.1973169727716595, 1.1937003231141716, 0.3120372772682458],
+        [0.8916655152570456, 0.3119890477973968, 0.19994984124787152],
+        [0.11616722238250077, 0.9184977759141475, 1.732352297520265],
+        [0.6674172228667885, 1.2022300229873508, 0.28573362878523767],
+        [1.4161451568361372, 1.3017769467551261, 0.04116899776272476],
+    ]
+    uniforms = RandomSequenceGenerator.from_seed(dimension, 42, _HalfWeight)
+    generator = InverseCumulativeRsg(uniforms, _UniformQuantile())
+    if count == 1:
+        samples = [generator.next_sequence()]
+        expected = [[x for row in rows for x in row][:dimension]]
+    else:
+        samples = generator.next_sequences(count)
+        expected = rows
+    for sample, values in zip(samples, expected, strict=True):
+        tolerance.exact(sample.weight, weight)
+        assert sample.value.tolist() == values
+    last = generator.last_sequence()
+    tolerance.exact(last.weight, weight)
+    assert last.value.tolist() == expected[-1]
