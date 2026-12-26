@@ -73,8 +73,12 @@ def test_matches_cpp(case: dict[str, Any]) -> None:
             option.npv()
         assert str(refused.value) == expected
         return
-    for actual, cpp in zip((option.npv(), option.delta(), option.gamma(), option.theta()), expected, strict=True):
-        if cpp is None:
-            assert not math.isfinite(actual)
+    for result, cpp in zip((option.npv, option.delta, option.gamma, option.theta), expected, strict=True):
+        if isinstance(cpp, str):
+            with pytest.raises(LibraryException) as absent:
+                result()
+            assert str(absent.value) == cpp
+        elif cpp is None:
+            assert not math.isfinite(result())
         else:
-            tolerance.tight(actual, cpp)
+            tolerance.tight(result(), cpp)
