@@ -195,7 +195,7 @@ class LossDist(ABC):
         """Produce a bucketed loss distribution."""
 
     @abstractmethod
-    def n_buckets(self) -> int: ...
+    def buckets(self) -> int: ...
 
     @abstractmethod
     def maximum(self) -> float: ...
@@ -227,7 +227,7 @@ class LossDistBinomial(LossDist):
         self._probability: list[float] = []
         self._excess_probability: list[float] = []
 
-    def n_buckets(self) -> int:
+    def buckets(self) -> int:
         return self._n_buckets
 
     def maximum(self) -> float:
@@ -329,7 +329,7 @@ class LossDistHomogeneous(LossDist):
         self._probability: list[float] = []
         self._excess_probability: list[float] = []
 
-    def n_buckets(self) -> int:
+    def buckets(self) -> int:
         return self._n_buckets
 
     def maximum(self) -> float:
@@ -408,7 +408,7 @@ class LossDistBucketing(LossDist):
         self._maximum = maximum
         self._epsilon = epsilon
 
-    def n_buckets(self) -> int:
+    def buckets(self) -> int:
         return self._n_buckets
 
     def maximum(self) -> float:
@@ -492,7 +492,7 @@ class LossDistMonteCarlo(LossDist):
         self._seed = seed
         self._epsilon = epsilon
 
-    def n_buckets(self) -> int:
+    def buckets(self) -> int:
         return self._n_buckets
 
     def maximum(self) -> float:

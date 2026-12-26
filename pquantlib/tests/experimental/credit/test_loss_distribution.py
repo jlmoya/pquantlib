@@ -375,6 +375,6 @@ def test_v143_loss_dist_montecarlo_matches_cpp(
 
 def test_v143_loss_dist_shape_accessors(v143_ref: dict[str, Any]) -> None:
     ldbk = LossDistBucketing(_B_BUCKETS, _B_MAXIMUM)
-    assert ldbk.n_buckets() == v143_ref["lossdist_buckets"]
+    assert ldbk.buckets() == v143_ref["lossdist_buckets"]
     tolerance.tight(ldbk.maximum(), v143_ref["lossdist_maximum"])
     assert isinstance(ldbk, LossDist)
