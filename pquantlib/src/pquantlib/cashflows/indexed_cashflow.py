@@ -26,6 +26,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
@@ -114,7 +115,7 @@ class IndexedCashFlow(CashFlow):
     def _perform_calculations(self) -> None:
         i0 = self.base_fixing()
         i1 = self.index_fixing()
-        growth = i1 / i0
+        growth = ieee.divide(i1, i0)
         self._amount = self._notional * (growth - 1.0 if self._growth_only else growth)
 
     def accept(self, visitor: AcyclicVisitor) -> None:

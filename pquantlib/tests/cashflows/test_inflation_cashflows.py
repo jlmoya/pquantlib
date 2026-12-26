@@ -17,6 +17,7 @@ Covers:
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator
 from typing import Any
 
@@ -39,6 +40,7 @@ from pquantlib.cashflows.yoy_inflation_coupon_pricer import (
 from pquantlib.cashflows.zero_inflation_cashflow import ZeroInflationCashFlow
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.inflation.cpi import (
     InterpolationType,
     lagged_fixing,
@@ -216,6 +218,17 @@ def test_lagged_yoy_rate_invalid_interpolation_raises(
 
 
 # ---- IndexedCashFlow -------------------------------------------------------
+
+
+@pytest.mark.parametrize(("growth_only", "finite"), [(False, 200.0), (True, 100.0)])
+def test_indexed_cashflow_zero_base_fixing(growth_only: bool, finite: float) -> None:
+    today = Date.from_ymd(19, Month.March, 2014)
+    ObservableSettings().evaluation_date = today
+    base = Date.from_ymd(3, Month.March, 2014)
+    index = Euribor6M()
+    index.add_fixings([base, base + 1, base + 2], [0.0, 0.01, 0.02])
+    assert IndexedCashFlow(100.0, index, base, base + 1, today, growth_only).amount() == math.inf
+    assert IndexedCashFlow(100.0, index, base + 1, base + 2, today, growth_only).amount() == finite
 
 
 def test_indexed_cashflow_amount(
