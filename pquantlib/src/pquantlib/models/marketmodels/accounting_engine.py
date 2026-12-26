@@ -89,13 +89,16 @@ class AccountingEngine:
             done = product.next_time_step(state, self._number_cash_flows_this_step, self._cash_flows_generated)
             numeraire = evolver.numeraires()[this_step]
 
+            # The bonds that a cash flow of one unit buys, by the index of its time.
+            bonds_of_unit: dict[int, float] = {}
             for i, number in enumerate(self._number_cash_flows_this_step):
                 if number == 0:
                     continue
                 for cash_flow in self._cash_flows_generated[i][:number]:
-                    discounter = self._discounters[cash_flow.time_index]
-                    bonds = cash_flow.amount * discounter.numeraire_bonds(state, numeraire)
-                    held[i] += bonds / principal_in_numeraire_portfolio
+                    index = cash_flow.time_index
+                    if index not in bonds_of_unit:
+                        bonds_of_unit[index] = self._discounters[index].numeraire_bonds(state, numeraire)
+                    held[i] += cash_flow.amount * bonds_of_unit[index] / principal_in_numeraire_portfolio
 
             if not done:
                 next_numeraire = evolver.numeraires()[this_step + 1]

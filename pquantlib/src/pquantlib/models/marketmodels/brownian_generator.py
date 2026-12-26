@@ -39,6 +39,10 @@ class BrownianGenerator(ABC):
     def number_of_steps(self) -> int:
         """Number of evolution steps per path."""
 
+    def paths_in_advance(self) -> int:
+        """How many paths an evolver may take from the generator before it needs them. C++ takes each when it needs it."""
+        return 1
+
 
 class BrownianGeneratorFactory(ABC):
     """Abstract base for Brownian-generator factories.

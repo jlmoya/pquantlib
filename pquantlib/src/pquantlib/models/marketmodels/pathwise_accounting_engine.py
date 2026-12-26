@@ -36,7 +36,8 @@ Divergences from C++:
 - The Vegas engines' ``multiplePathValues(std::vector<Real>& means,
   std::vector<Real>& errors, Size)`` out-parameters -> the same two lists,
   resized and filled in place (mirroring the C++ out-parameter contract).
-- C++ ``Matrix`` workspace -> numpy float64 2-D arrays.
+- What the three engines have in common is in a base class; in C++ each repeats it. The backwards computation treats
+  all products, rates and factors of a step together, with the additions in the order of C++.
 - ``Clone<MarketModelPathwiseMultiProduct>`` -> ``product.clone()``.
 - ``std::sqrt`` of a negative variance yields NaN in C++; ``math.sqrt``
   raises, so the standard-error loop maps a negative argument to ``nan``
@@ -50,6 +51,7 @@ import math
 from typing import TYPE_CHECKING
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -63,6 +65,7 @@ from pquantlib.models.marketmodels.pathwisegreeks.rate_pseudo_root_jacobian impo
 )
 
 if TYPE_CHECKING:
+    from pquantlib.math.array import Array
     from pquantlib.math.matrix import Matrix
     from pquantlib.models.marketmodels.accounting_engine import SequenceStatsLike
     from pquantlib.models.marketmodels.evolver import MarketModelEvolver
@@ -76,11 +79,11 @@ if TYPE_CHECKING:
     )
 
 
-class PathwiseAccountingEngine:
-    """Engine collecting cash flows for pathwise Delta computation.
+type Indices = npt.NDArray[np.intp]
 
-    # C++ parity: pathwiseaccountingengine.hpp PathwiseAccountingEngine.
-    """
+
+class _PathwiseEngine:
+    """The simulation of a path and the backwards computation of the derivatives of the deflated cash flows."""
 
     def __init__(
         self,
@@ -100,203 +103,168 @@ class PathwiseAccountingEngine:
         self._number_steps = pseudo_root_structure.number_of_steps()
         n_rates = self._number_rates
         n_steps = self._number_steps
+        evolution = pseudo_root_structure.evolution()
+        self._pseudo_roots = [
+            np.array(pseudo_root_structure.pseudo_root(i), dtype=np.float64) for i in range(n_steps)
+        ]
+        self._taus = np.array(evolution.rate_taus(), dtype=np.float64)
+        self._initial_rates = list(pseudo_root_structure.initial_rates())
 
-        # workspace
-        self._numeraires_held = [0.0] * self._number_products
+        cash_flow_times = self._product.possible_cash_flow_times()
         self._number_cash_flows_this_step = [0] * self._number_products
         self._deflator_and_derivatives = [0.0] * (n_rates + 1)
 
-        # Discounts_: (steps+1, rates+1); column 0 == 1.0 (P(t_0,t_0))
+        # The state after each step, from the second row on. The first discount is that of the first rate time, 1.
         self._discounts = np.zeros((n_steps + 1, n_rates + 1), dtype=np.float64)
         self._discounts[:, 0] = 1.0
-
-        cash_flow_times = self._product.possible_cash_flow_times()
-        self._number_cash_flow_times = len(cash_flow_times)
-
-        # V_: one (steps+1, rates) matrix per product
-        self._v = [
-            np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
-        # numberCashFlowsThisIndex_[product][cashFlowTimeIndex]
-        self._number_cash_flows_this_index = [
-            [0] * self._number_cash_flow_times for _ in range(self._number_products)
-        ]
-        # totalCashFlowsThisIndex_[product] = (cashFlowTimes, rates+1)
-        self._total_cash_flows_this_index = [
-            np.zeros((self._number_cash_flow_times, n_rates + 1), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
-
         self._libor_ratios = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
         self._steps_discounts_squared = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
         self._libor_rates = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
 
-        max_flows = self._product.max_number_of_cash_flows_per_product_per_step()
+        # By product: the value, and by step (from the second row on) the derivatives with respect to the rates.
+        self._numeraires_held = np.zeros(self._number_products, dtype=np.float64)
+        self._v = np.zeros((n_steps + 1, self._number_products, n_rates), dtype=np.float64)
+        # By cash flow time and product.
+        self._number_cash_flows_this_index = np.zeros((len(cash_flow_times), self._number_products), dtype=np.int64)
+        self._total_cash_flows_this_index = np.zeros(
+            (len(cash_flow_times), self._number_products, n_rates + 1), dtype=np.float64
+        )
+
         self._cash_flows_generated: list[list[PathwiseCashFlow]] = []
         for _ in range(self._number_products):
             row: list[PathwiseCashFlow] = []
-            for _ in range(max_flows):
-                cf = self._product.CashFlow()
-                cf.amount = [0.0] * (n_rates + 1)
-                row.append(cf)
+            for _ in range(self._product.max_number_of_cash_flows_per_product_per_step()):
+                cash_flow = self._product.CashFlow()
+                cash_flow.amount = [0.0] * (n_rates + 1)
+                row.append(cash_flow)
             self._cash_flows_generated.append(row)
 
         rate_times = self._product.evolution().rate_times()
         evolution_times = self._product.evolution().evolution_times()
-        self._discounters = [
-            MarketModelPathwiseDiscounter(t, rate_times) for t in cash_flow_times
-        ]
+        self._discounters = [MarketModelPathwiseDiscounter(t, rate_times) for t in cash_flow_times]
 
-        # cashFlowIndicesThisStep_[step] = list of cash-flow-time indices whose
-        # flow happens after the last-completed step.
-        self._cash_flow_indices_this_step: list[list[int]] = [
-            [] for _ in range(n_steps)
-        ]
-        for i in range(self._number_cash_flow_times):
-            # C++ parity: it = upper_bound(evolutionTimes, cashFlowTimes[i]);
-            # if (it != begin) --it; index = it - begin.
-            ub = bisect.bisect_right(evolution_times, cash_flow_times[i])
-            index = ub - 1 if ub != 0 else 0
+        # By step the indices of the cash flow times after it and not after the next one.
+        self._cash_flow_indices_this_step: list[list[int]] = [[] for _ in range(n_steps)]
+        for i, time in enumerate(cash_flow_times):
+            index = max(bisect.bisect_right(evolution_times, time) - 1, 0)
             self._cash_flow_indices_this_step[index].append(i)
 
-        self._partials = np.zeros(
-            (pseudo_root_structure.number_of_factors(), n_rates), dtype=np.float64
-        )
+    def _after_step(
+        self, step: int, last_forwards: list[float], discount_ratios: list[float], forwards: list[float]
+    ) -> None:
+        """What an engine does in the simulation after a step; the first of ``discount_ratios`` is 1."""
 
-    def _single_path_values(self, values: list[float]) -> float:  # noqa: PLR0915
-        # C++ parity: pathwiseaccountingengine.cpp
-        # PathwiseAccountingEngine::singlePathValues.
+    def _after_cash_flow(self, step_index: int, products: Indices, derivatives: Array) -> None:
+        """What an engine does with the derivatives of a cash flow of some products."""
+
+    def _after_backward_step(self, step_index: int) -> None:
+        """What an engine does when the derivatives at the start of a step are known."""
+
+    def _simulate_path(self) -> int:
+        """Evolves a path, collects its cash flows, and returns its last step."""
         n_rates = self._number_rates
-        n_steps = self._number_steps
-        initial_forwards = list(self._pseudo_root_structure.initial_rates())
-        current_forwards = list(initial_forwards)
-
-        # clear accumulation variables
-        for i in range(self._number_products):
-            self._numeraires_held[i] = 0.0
-            self._number_cash_flows_this_index[i] = [0] * self._number_cash_flow_times
-            self._total_cash_flows_this_index[i].fill(0.0)
-            self._v[i].fill(0.0)
+        self._number_cash_flows_this_index.fill(0)
+        self._total_cash_flows_this_index.fill(0.0)
 
         weight = self._evolver.start_new_path()
         self._product.reset()
 
-        this_step = 0
+        forwards = self._initial_rates
+        first_step = self._evolver.current_step()
+        this_step = first_step
+        rates = [forwards]
+        discounts: list[list[float]] = []
+        one_step_discounts: list[list[float]] = []
         done = False
         while not done:
             this_step = self._evolver.current_step()
-            store_step = this_step + 1
             weight *= self._evolver.advance_step()
-
-            done = self._product.next_time_step(
-                self._evolver.current_state(),
-                self._number_cash_flows_this_step,
-                self._cash_flows_generated,
-            )
-
-            last_forwards = current_forwards
-            current_forwards = list(self._evolver.current_state().forward_rates())
-
             state = self._evolver.current_state()
-            for i in range(n_rates):
-                x = state.discount_ratio(i + 1, i)
-                self._steps_discounts_squared[store_step, i] = x * x
-                self._libor_ratios[store_step, i] = current_forwards[i] / last_forwards[i]
-                self._libor_rates[store_step, i] = current_forwards[i]
-                self._discounts[store_step, i + 1] = state.discount_ratio(i + 1, 0)
+            done = self._product.next_time_step(state, self._number_cash_flows_this_step, self._cash_flows_generated)
 
-            for i in range(self._number_products):
-                for j in range(self._number_cash_flows_this_step[i]):
-                    k = self._cash_flows_generated[i][j].time_index
-                    self._number_cash_flows_this_index[i][k] += 1
-                    amount = self._cash_flows_generated[i][j].amount
-                    total_row = self._total_cash_flows_this_index[i]
-                    for ell in range(n_rates + 1):
-                        total_row[k, ell] += amount[ell] * weight
+            last_forwards = forwards
+            forwards = list(state.forward_rates())
+            ratios = [state.discount_ratio(i + 1, i) for i in range(n_rates)]
+            rates.append(forwards)
+            one_step_discounts.append(ratios)
+            discounts.append([state.discount_ratio(i + 1, 0) for i in range(n_rates)])
+            self._after_step(this_step, last_forwards, [1.0, *ratios], forwards)
 
-        # backwards computation
-        factors = self._pseudo_root_structure.number_of_factors()
-        taus = self._pseudo_root_structure.evolution().rate_taus()
+            for i, number in enumerate(self._number_cash_flows_this_step):
+                for cash_flow in self._cash_flows_generated[i][:number]:
+                    k = cash_flow.time_index
+                    self._number_cash_flows_this_index[k, i] += 1
+                    self._total_cash_flows_this_index[k, i] += np.array(cash_flow.amount) * weight
+
+        steps = slice(first_step + 1, this_step + 2)
+        all_rates = np.array(rates, dtype=np.float64)
+        all_ratios = np.array(one_step_discounts, dtype=np.float64)
+        self._libor_rates[steps] = all_rates[1:]
+        self._libor_ratios[steps] = all_rates[1:] / all_rates[:-1]
+        self._steps_discounts_squared[steps] = all_ratios * all_ratios
+        self._discounts[steps, 1:] = discounts
+        return this_step
+
+    def _compute_path(self) -> None:
+        """The values of a path and their derivatives.
+
+        # C++ parity: pathwiseaccountingengine.cpp, ``singlePathValues`` of the
+        # three engines.
+
+        The weight of the path is in the cash flows, which has a lower variance.
+        """
+        final_step_done = self._simulate_path()
+        self._numeraires_held.fill(0.0)
+        self._v.fill(0.0)
         flows_found = False
-        final_step_done = this_step
 
-        for current_step in range(n_steps - 1, -1, -1):
+        for current_step in range(self._number_steps - 1, -1, -1):
             step_to_use = min(current_step, final_step_done) + 1
+            for index in self._cash_flow_indices_this_step[current_step]:
+                products = np.flatnonzero(self._number_cash_flows_this_index[index])
+                if products.size > 0:
+                    flows_found = True
+                    self._add_cash_flow(index, step_to_use, products)
 
-            for cash_flow_index in self._cash_flow_indices_this_step[current_step]:
-                no_flows = True
-                for ell in range(self._number_products):
-                    if self._number_cash_flows_this_index[ell][cash_flow_index] != 0:
-                        no_flows = False
-                        break
-                flows_found = flows_found or (not no_flows)
+            next_step_index = min(current_step - 1, final_step_done) + 1
+            if flows_found and next_step_index != step_to_use:
+                self._step_back(self._pseudo_roots[current_step], step_to_use, next_step_index)
+                self._after_backward_step(next_step_index)
 
-                if not no_flows:
-                    if self._do_deflation:
-                        self._discounters[cash_flow_index].get_factors(
-                            self._libor_rates,
-                            self._discounts,
-                            step_to_use,
-                            self._deflator_and_derivatives,
-                        )
-                    for j in range(self._number_products):
-                        if self._number_cash_flows_this_index[j][cash_flow_index] > 0:
-                            total_row = self._total_cash_flows_this_index[j]
-                            deflated_cash_flow = float(total_row[cash_flow_index, 0])
-                            if self._do_deflation:
-                                deflated_cash_flow *= self._deflator_and_derivatives[0]
-                            self._numeraires_held[j] += deflated_cash_flow
+    def _add_cash_flow(self, index: int, step_index: int, products: Indices) -> None:
+        amounts = self._total_cash_flows_this_index[index, products]
+        values, derivatives = amounts[:, 0], amounts[:, 1:]
+        if self._do_deflation:
+            self._discounters[index].get_factors(
+                self._libor_rates, self._discounts, step_index, self._deflator_and_derivatives
+            )
+            deflator = self._deflator_and_derivatives[0]
+            derivatives = derivatives * deflator + np.multiply.outer(values, self._deflator_and_derivatives[1:])
+            values = values * deflator
+        self._numeraires_held[products] += values
+        self._v[step_index, products] += derivatives
+        self._after_cash_flow(step_index, products, derivatives)
 
-                            for i in range(1, n_rates + 1):
-                                this_derivative = float(total_row[cash_flow_index, i])
-                                if self._do_deflation:
-                                    this_derivative *= self._deflator_and_derivatives[0]
-                                    this_derivative += (
-                                        float(total_row[cash_flow_index, 0])
-                                        * self._deflator_and_derivatives[i]
-                                    )
-                                self._v[j][step_to_use, i - 1] += this_derivative
+    def _step_back(self, pseudo_root: Matrix, step_index: int, next_step_index: int) -> None:
+        v = self._v[step_index]
+        terms = (self._libor_rates[step_index] * v)[:, :, np.newaxis] * pseudo_root
+        # For each rate the sum over it and the later ones, starting with the last.
+        partials = np.add.accumulate(terms[:, ::-1], axis=1)[:, ::-1]
+        summands = _sum_in_order(pseudo_root * partials)
+        summands *= self._taus * self._steps_discounts_squared[step_index]
+        self._v[next_step_index] = v * self._libor_ratios[step_index] + summands
 
-            if flows_found:
-                next_step_to_use = min(current_step - 1, final_step_done)
-                next_step_index = next_step_to_use + 1
-                if next_step_index != step_to_use:
-                    this_pseudo_root = self._pseudo_root_structure.pseudo_root(current_step)
-                    for i in range(self._number_products):
-                        v_i = self._v[i]
-                        # compute partials
-                        for f in range(factors):
-                            libor = self._libor_rates[step_to_use, n_rates - 1]
-                            v_last = v_i[step_to_use, n_rates - 1]
-                            pseudo = this_pseudo_root[n_rates - 1, f]
-                            self._partials[f, n_rates - 1] = libor * v_last * pseudo
-                            for r in range(n_rates - 2, -1, -1):
-                                term = (
-                                    self._libor_rates[step_to_use, r]
-                                    * v_i[step_to_use, r]
-                                    * this_pseudo_root[r, f]
-                                )
-                                self._partials[f, r] = self._partials[f, r + 1] + term
-                        for j in range(n_rates):
-                            next_v = v_i[step_to_use, j] * self._libor_ratios[step_to_use, j]
-                            v_i[next_step_index, j] = next_v
-                            summand = 0.0
-                            for f in range(factors):
-                                summand += this_pseudo_root[j, f] * self._partials[f, j]
-                            summand *= taus[j] * self._steps_discounts_squared[step_to_use, j]
-                            v_i[next_step_index, j] += summand
 
-        # write answer into values
-        for i in range(self._number_products):
-            values[i] = self._numeraires_held[i] * self._initial_numeraire_value
-            for j in range(n_rates):
-                values[(i + 1) * self._number_products + j] = (
-                    float(self._v[i][0, j]) * self._initial_numeraire_value
-                )
+def _sum_in_order(terms: Array) -> Array:
+    """The sums over the last axis from the first term to the last; ``numpy.sum`` adds in pairs."""
+    return np.add.accumulate(terms, axis=-1)[..., -1]
 
-        # weight already folded in (lower-variance form); return 1.0
-        return 1.0
+
+class PathwiseAccountingEngine(_PathwiseEngine):
+    """Engine collecting cash flows for pathwise Delta computation.
+
+    # C++ parity: pathwiseaccountingengine.hpp PathwiseAccountingEngine.
+    """
 
     def multiple_path_values(
         self, stats: SequenceStatsLike, number_of_paths: int
@@ -306,10 +274,16 @@ class PathwiseAccountingEngine:
         # C++ parity: pathwiseaccountingengine.cpp
         # PathwiseAccountingEngine::multiplePathValues.
         """
-        values = [0.0] * (self._product.number_of_products() * (self._number_rates + 1))
+        n = self._number_products
         for _ in range(number_of_paths):
-            weight = self._single_path_values(values)
-            stats.add(values, weight)
+            self._compute_path()
+            values = [0.0] * (n * (self._number_rates + 1))
+            values[:n] = (self._numeraires_held * self._initial_numeraire_value).tolist()
+            # C++ parity: the derivatives of the product i start at (i + 1) * numberProducts.
+            for i, deltas in enumerate((self._v[0] * self._initial_numeraire_value).tolist()):
+                start = (i + 1) * n
+                values[start : start + self._number_rates] = deltas
+            stats.add(values, 1.0)
 
 
 def _std_error(variance: float, number_of_paths: int) -> float:
@@ -324,11 +298,8 @@ def _std_error(variance: float, number_of_paths: int) -> float:
     return ieee.sqrt(arg) if arg >= 0.0 else math.nan
 
 
-class PathwiseVegasAccountingEngine:
-    """Pathwise Deltas + Vegas, contracting the vega bumps as early as possible.
-
-    # C++ parity: pathwiseaccountingengine.hpp/.cpp
-    # PathwiseVegasAccountingEngine.
+class _PathwiseVegasEngine(_PathwiseEngine):
+    """What the two engines with vegas have in common.
 
     Only works with a displaced LMM evolved by log-normal Euler, and requires
     a discretely-compounding money-market account (the engine derives the
@@ -336,7 +307,7 @@ class PathwiseVegasAccountingEngine:
     ``[step][bump]``, each entry a ``(rates, factors)`` pseudo-root bump.
     """
 
-    def __init__(  # noqa: PLR0915
+    def __init__(
         self,
         evolver: LogNormalFwdRateEuler,
         product: MarketModelPathwiseMultiProduct,
@@ -344,293 +315,110 @@ class PathwiseVegasAccountingEngine:
         vega_bumps: list[list[Matrix]],
         initial_numeraire_value: float,
     ) -> None:
-        # C++ parity: PathwiseVegasAccountingEngine ctor.
-        self._evolver = evolver
-        self._product = product.clone()
-        self._pseudo_root_structure = pseudo_root_structure
-        self._initial_numeraire_value = initial_numeraire_value
-        self._number_products = self._product.number_of_products()
-        self._do_deflation = not self._product.already_deflated()
-
-        self._number_rates = pseudo_root_structure.number_of_rates()
-        self._number_steps = pseudo_root_structure.number_of_steps()
-        n_rates = self._number_rates
-        n_steps = self._number_steps
-
-        self._numeraires_held = [0.0] * self._number_products
-        self._number_cash_flows_this_step = [0] * self._number_products
-        self._deflator_and_derivatives = [0.0] * (n_rates + 1)
-        self._full_derivatives = [0.0] * n_rates
-        # C++ parity: stepsDiscounts_(numberOfRates()+1) with [0] pinned to 1.0.
-        self._steps_discounts = [0.0] * (n_rates + 1)
-        self._steps_discounts[0] = 1.0
-
-        evolution = pseudo_root_structure.evolution()
-        self._numeraires = money_market_measure(evolution)
-
+        super().__init__(evolver, product, pseudo_root_structure, initial_numeraire_value)
+        self._euler_evolver = evolver
+        self._numeraires = money_market_measure(pseudo_root_structure.evolution())
         qassert.require(
-            len(vega_bumps) == n_steps,
-            "we need one vector of vega bumps for each step.",
+            len(vega_bumps) == self._number_steps,
+            "we need precisely one vector of vega bumps for each step.",
         )
         self._number_bumps = len(vega_bumps[0])
 
+    def _vegas(self) -> Array:
+        """By product the vegas of the path that was computed."""
+        raise NotImplementedError
+
+    def _means_and_errors(self, means: list[float], errors: list[float], number_of_paths: int) -> None:
+        """By product the value, the deltas and the vegas."""
+        sums: Array | None = None
+        sums_of_squares: Array | None = None
+        for _ in range(number_of_paths):
+            self._compute_path()
+            values = np.concatenate((self._numeraires_held[:, np.newaxis], self._v[0], self._vegas()), axis=1)
+            values *= self._initial_numeraire_value
+            if sums is None or sums_of_squares is None:
+                sums = np.zeros_like(values)
+                sums_of_squares = np.zeros_like(values)
+            sums += values
+            sums_of_squares += values * values
+        if sums is None or sums_of_squares is None:
+            qassert.fail("no paths")
+
+        means[:] = (sums / number_of_paths).ravel().tolist()
+        mean_squares = (sums_of_squares / number_of_paths).ravel().tolist()
+        errors[:] = [
+            _std_error(square - mean * mean, number_of_paths) for mean, square in zip(means, mean_squares, strict=True)
+        ]
+
+
+class PathwiseVegasAccountingEngine(_PathwiseVegasEngine):
+    """Pathwise Deltas + Vegas, contracting the vega bumps as early as possible.
+
+    # C++ parity: pathwiseaccountingengine.hpp/.cpp
+    # PathwiseVegasAccountingEngine.
+    """
+
+    def __init__(
+        self,
+        evolver: LogNormalFwdRateEuler,
+        product: MarketModelPathwiseMultiProduct,
+        pseudo_root_structure: MarketModel,
+        vega_bumps: list[list[Matrix]],
+        initial_numeraire_value: float,
+    ) -> None:
+        super().__init__(evolver, product, pseudo_root_structure, vega_bumps, initial_numeraire_value)
+        evolution = pseudo_root_structure.evolution()
         self._jacobian_computers: list[RatePseudoRootJacobian] = []
-        self._jacobians_this_paths: list[Matrix] = []
-        for i in range(n_steps):
+        for i, bumps in enumerate(vega_bumps):
             qassert.require(
-                len(vega_bumps[i]) == self._number_bumps,
+                len(bumps) == self._number_bumps,
                 "We must have precisely the same number of bumps for each step.",
             )
             self._jacobian_computers.append(
                 RatePseudoRootJacobian(
-                    pseudo_root_structure.pseudo_root(i),
+                    self._pseudo_roots[i],
                     evolution.first_alive_rate()[i],
                     self._numeraires[i],
                     evolution.rate_taus(),
-                    vega_bumps[i],
+                    bumps,
                     pseudo_root_structure.displacements(),
                 )
             )
-            self._jacobians_this_paths.append(
-                np.zeros((self._number_bumps, n_rates), dtype=np.float64)
-            )
+        # By step a row for each bump.
+        self._jacobians_this_path = np.zeros(
+            (self._number_steps, self._number_bumps, self._number_rates), dtype=np.float64
+        )
+        self._vegas_this_path = np.zeros((self._number_products, self._number_bumps), dtype=np.float64)
 
-        # vegasThisPath_: dimensions are product and which vega.
-        self._vegas_this_path = np.zeros(
-            (self._number_products, self._number_bumps), dtype=np.float64
+    def _after_step(
+        self, step: int, last_forwards: list[float], discount_ratios: list[float], forwards: list[float]
+    ) -> None:
+        # As in C++, the discount ratios are those of the new rates (the test suite of C++ takes those of the old ones).
+        self._jacobian_computers[step].get_bumps(
+            last_forwards,
+            discount_ratios,
+            forwards,
+            self._euler_evolver.browniansThisStep(),
+            self._jacobians_this_path[step],
         )
 
-        # Discounts_: (steps+1, rates+1); column 0 == 1.0 (P(t_0,t_0)).
-        self._discounts = np.zeros((n_steps + 1, n_rates + 1), dtype=np.float64)
-        self._discounts[:, 0] = 1.0
+    def _compute_path(self) -> None:
+        self._vegas_this_path.fill(0.0)
+        super()._compute_path()
 
-        cash_flow_times = self._product.possible_cash_flow_times()
-        self._number_cash_flow_times = len(cash_flow_times)
+    def _contracted(self, derivatives: Array, step: int) -> Array:
+        return _sum_in_order(derivatives[:, np.newaxis, :] * self._jacobians_this_path[step])
 
-        self._v = [
-            np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
-        self._number_cash_flows_this_index = [
-            [0] * self._number_cash_flow_times for _ in range(self._number_products)
-        ]
-        self._total_cash_flows_this_index = [
-            np.zeros((self._number_cash_flow_times, n_rates + 1), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
+    def _after_cash_flow(self, step_index: int, products: Indices, derivatives: Array) -> None:
+        # The direct dependence of the cash flow on the pseudo-root; the backward steps add the indirect one.
+        self._vegas_this_path[products] += self._contracted(derivatives, step_index - 1)
 
-        self._libor_ratios = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-        self._steps_discounts_squared = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-        self._libor_rates = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
+    def _after_backward_step(self, step_index: int) -> None:
+        if step_index > 0:
+            self._vegas_this_path += self._contracted(self._v[step_index], step_index - 1)
 
-        max_flows = self._product.max_number_of_cash_flows_per_product_per_step()
-        self._cash_flows_generated: list[list[PathwiseCashFlow]] = []
-        for _ in range(self._number_products):
-            row: list[PathwiseCashFlow] = []
-            for _ in range(max_flows):
-                cf = self._product.CashFlow()
-                cf.amount = [0.0] * (n_rates + 1)
-                row.append(cf)
-            self._cash_flows_generated.append(row)
-
-        rate_times = self._product.evolution().rate_times()
-        evolution_times = self._product.evolution().evolution_times()
-        self._discounters = [
-            MarketModelPathwiseDiscounter(t, rate_times) for t in cash_flow_times
-        ]
-
-        self._cash_flow_indices_this_step: list[list[int]] = [[] for _ in range(n_steps)]
-        for i in range(self._number_cash_flow_times):
-            # C++ parity: it = upper_bound(evolutionTimes, cashFlowTimes[i]);
-            # if (it != begin) --it; index = it - begin.
-            ub = bisect.bisect_right(evolution_times, cash_flow_times[i])
-            index = ub - 1 if ub != 0 else 0
-            self._cash_flow_indices_this_step[index].append(i)
-
-        self._partials = np.zeros(
-            (pseudo_root_structure.number_of_factors(), n_rates), dtype=np.float64
-        )
-
-    def _single_path_values(self, values: list[float]) -> float:  # noqa: PLR0915
-        # C++ parity: pathwiseaccountingengine.cpp
-        # PathwiseVegasAccountingEngine::singlePathValues.
-        n_rates = self._number_rates
-        n_steps = self._number_steps
-        n_bumps = self._number_bumps
-        current_forwards = list(self._pseudo_root_structure.initial_rates())
-
-        # clear accumulation variables
-        for i in range(self._number_products):
-            self._numeraires_held[i] = 0.0
-            self._number_cash_flows_this_index[i] = [0] * self._number_cash_flow_times
-            self._total_cash_flows_this_index[i].fill(0.0)
-            self._v[i].fill(0.0)
-            self._vegas_this_path[i, :] = 0.0
-
-        weight = self._evolver.start_new_path()
-        self._product.reset()
-
-        this_step = 0
-        done = False
-        while not done:
-            this_step = self._evolver.current_step()
-            store_step = this_step + 1
-            weight *= self._evolver.advance_step()
-
-            done = self._product.next_time_step(
-                self._evolver.current_state(),
-                self._number_cash_flows_this_step,
-                self._cash_flows_generated,
-            )
-
-            last_forwards = current_forwards
-            current_forwards = list(self._evolver.current_state().forward_rates())
-
-            state = self._evolver.current_state()
-            for i in range(n_rates):
-                x = state.discount_ratio(i + 1, i)
-                self._steps_discounts[i + 1] = x
-                self._steps_discounts_squared[store_step, i] = x * x
-                self._libor_ratios[store_step, i] = current_forwards[i] / last_forwards[i]
-                self._libor_rates[store_step, i] = current_forwards[i]
-                self._discounts[store_step, i + 1] = state.discount_ratio(i + 1, 0)
-
-            # C++ parity: stepsDiscounts_ is filled from the *evolved* state
-            # while getBumps' `ratios_` pairs it with `lastForwards_`. That
-            # off-by-one-step pairing is what pathwiseaccountingengine.cpp does
-            # (unlike the test-suite driver, which builds oneStepDFs from the
-            # old rates); it is reproduced verbatim.
-            self._jacobian_computers[this_step].get_bumps(
-                last_forwards,
-                self._steps_discounts,
-                current_forwards,
-                self._evolver.browniansThisStep(),
-                self._jacobians_this_paths[this_step],
-            )
-
-            for i in range(self._number_products):
-                for j in range(self._number_cash_flows_this_step[i]):
-                    k = self._cash_flows_generated[i][j].time_index
-                    self._number_cash_flows_this_index[i][k] += 1
-                    amount = self._cash_flows_generated[i][j].amount
-                    total_row = self._total_cash_flows_this_index[i]
-                    for ell in range(n_rates + 1):
-                        total_row[k, ell] += amount[ell] * weight
-
-        # backwards computation
-        factors = self._pseudo_root_structure.number_of_factors()
-        taus = self._pseudo_root_structure.evolution().rate_taus()
-        flows_found = False
-        final_step_done = this_step
-
-        for current_step in range(n_steps - 1, -1, -1):
-            step_to_use = min(current_step, final_step_done) + 1
-
-            for cash_flow_index in self._cash_flow_indices_this_step[current_step]:
-                no_flows = True
-                for ell in range(self._number_products):
-                    if self._number_cash_flows_this_index[ell][cash_flow_index] != 0:
-                        no_flows = False
-                        break
-                flows_found = flows_found or (not no_flows)
-
-                if no_flows:
-                    continue
-
-                if self._do_deflation:
-                    self._discounters[cash_flow_index].get_factors(
-                        self._libor_rates,
-                        self._discounts,
-                        step_to_use,
-                        self._deflator_and_derivatives,
-                    )
-                for j in range(self._number_products):
-                    if self._number_cash_flows_this_index[j][cash_flow_index] <= 0:
-                        continue
-                    total_row = self._total_cash_flows_this_index[j]
-                    deflated_cash_flow = float(total_row[cash_flow_index, 0])
-                    if self._do_deflation:
-                        deflated_cash_flow *= self._deflator_and_derivatives[0]
-                    self._numeraires_held[j] += deflated_cash_flow
-
-                    for i in range(1, n_rates + 1):
-                        this_derivative = float(total_row[cash_flow_index, i])
-                        if self._do_deflation:
-                            this_derivative *= self._deflator_and_derivatives[0]
-                            this_derivative += (
-                                float(total_row[cash_flow_index, 0])
-                                * self._deflator_and_derivatives[i]
-                            )
-                        self._full_derivatives[i - 1] = this_derivative
-                        self._v[j][step_to_use, i - 1] += this_derivative
-
-                    # the direct \partial F_n / \partial theta term; the
-                    # indirect ones are added by the backward update below.
-                    jac = self._jacobians_this_paths[step_to_use - 1]
-                    for k in range(n_bumps):
-                        acc = 0.0
-                        for i in range(n_rates):
-                            acc += self._full_derivatives[i] * float(jac[k, i])
-                        self._vegas_this_path[j, k] += acc
-
-            if not flows_found:
-                continue
-
-            next_step_to_use = min(current_step - 1, final_step_done)
-            next_step_index = next_step_to_use + 1
-            if next_step_index == step_to_use:
-                continue
-
-            this_pseudo_root = self._pseudo_root_structure.pseudo_root(current_step)
-            for i in range(self._number_products):
-                v_i = self._v[i]
-                # compute partials
-                for f in range(factors):
-                    libor = self._libor_rates[step_to_use, n_rates - 1]
-                    v_last = v_i[step_to_use, n_rates - 1]
-                    pseudo = this_pseudo_root[n_rates - 1, f]
-                    self._partials[f, n_rates - 1] = libor * v_last * pseudo
-                    for r in range(n_rates - 2, -1, -1):
-                        term = (
-                            self._libor_rates[step_to_use, r]
-                            * v_i[step_to_use, r]
-                            * this_pseudo_root[r, f]
-                        )
-                        self._partials[f, r] = self._partials[f, r + 1] + term
-                for j in range(n_rates):
-                    next_v = v_i[step_to_use, j] * self._libor_ratios[step_to_use, j]
-                    v_i[next_step_index, j] = next_v
-                    summand = 0.0
-                    for f in range(factors):
-                        summand += this_pseudo_root[j, f] * self._partials[f, j]
-                    summand *= taus[j] * self._steps_discounts_squared[step_to_use, j]
-                    v_i[next_step_index, j] += summand
-
-                # we've done the Vs, now the vegas
-                if next_step_index > 0:
-                    jac = self._jacobians_this_paths[next_step_index - 1]
-                    for ell in range(n_bumps):
-                        acc = 0.0
-                        for j in range(n_rates):
-                            acc += float(v_i[next_step_index, j]) * float(jac[ell, j])
-                        self._vegas_this_path[i, ell] += acc
-
-        # write answer into values
-        entries_per_product = 1 + n_rates + n_bumps
-        for i in range(self._number_products):
-            base = i * entries_per_product
-            values[base] = self._numeraires_held[i] * self._initial_numeraire_value
-            for j in range(n_rates):
-                values[base + 1 + j] = (
-                    float(self._v[i][0, j]) * self._initial_numeraire_value
-                )
-            for k in range(n_bumps):
-                values[base + n_rates + k + 1] = (
-                    float(self._vegas_this_path[i, k]) * self._initial_numeraire_value
-                )
-
-        # weight already folded in (lower-variance form); return 1.0
-        return 1.0
+    def _vegas(self) -> Array:
+        return self._vegas_this_path
 
     def multiple_path_values(
         self, means: list[float], errors: list[float], number_of_paths: int
@@ -642,29 +430,10 @@ class PathwiseVegasAccountingEngine:
 
         Layout per product: ``[price, delta_0..delta_{n-1}, vega_0..vega_{b-1}]``.
         """
-        size = self._product.number_of_products() * (
-            1 + self._number_rates + self._number_bumps
-        )
-        values = [0.0] * size
-        means[:] = [0.0] * size
-        errors[:] = [0.0] * size
-        sums = [0.0] * size
-        sumsqs = [0.0] * size
-
-        for _ in range(number_of_paths):
-            self._single_path_values(values)
-            for j in range(size):
-                sums[j] += values[j]
-                sumsqs[j] += values[j] * values[j]
-
-        for j in range(size):
-            means[j] = sums[j] / number_of_paths
-            mean_sq = sumsqs[j] / number_of_paths
-            variance = mean_sq - means[j] * means[j]
-            errors[j] = _std_error(variance, number_of_paths)
+        self._means_and_errors(means, errors, number_of_paths)
 
 
-class PathwiseVegasOuterAccountingEngine:
+class PathwiseVegasOuterAccountingEngine(_PathwiseVegasEngine):
     """Pathwise Deltas + Vegas, contracting the vega bumps as late as possible.
 
     # C++ parity: pathwiseaccountingengine.hpp/.cpp
@@ -677,7 +446,7 @@ class PathwiseVegasOuterAccountingEngine:
     means, in :meth:`multiple_path_values`.
     """
 
-    def __init__(  # noqa: PLR0915
+    def __init__(
         self,
         evolver: LogNormalFwdRateEuler,
         product: MarketModelPathwiseMultiProduct,
@@ -685,293 +454,44 @@ class PathwiseVegasOuterAccountingEngine:
         vega_bumps: list[list[Matrix]],
         initial_numeraire_value: float,
     ) -> None:
-        # C++ parity: PathwiseVegasOuterAccountingEngine ctor.
-        self._evolver = evolver
-        self._product = product.clone()
-        self._pseudo_root_structure = pseudo_root_structure
-        self._vega_bumps = [
-            [np.asarray(b, dtype=np.float64) for b in step_bumps]
-            for step_bumps in vega_bumps
-        ]
-        self._initial_numeraire_value = initial_numeraire_value
-        self._number_products = self._product.number_of_products()
-        self._do_deflation = not self._product.already_deflated()
-
-        self._number_rates = pseudo_root_structure.number_of_rates()
-        self._number_steps = pseudo_root_structure.number_of_steps()
+        super().__init__(evolver, product, pseudo_root_structure, vega_bumps, initial_numeraire_value)
+        self._vega_bumps = [[np.array(b, dtype=np.float64) for b in step_bumps] for step_bumps in vega_bumps]
         self._factors = pseudo_root_structure.number_of_factors()
-        n_rates = self._number_rates
-        n_steps = self._number_steps
-        factors = self._factors
-
-        self._numeraires_held = [0.0] * self._number_products
-        self._number_cash_flows_this_step = [0] * self._number_products
-        self._deflator_and_derivatives = [0.0] * (n_rates + 1)
-        self._full_derivatives = [0.0] * n_rates
-        self._steps_discounts = [0.0] * (n_rates + 1)
-        self._steps_discounts[0] = 1.0
-
+        self._number_elementary_vegas = self._number_steps * self._number_rates * self._factors
         evolution = pseudo_root_structure.evolution()
-        self._numeraires = money_market_measure(evolution)
-
-        qassert.require(
-            len(vega_bumps) == n_steps,
-            "we need precisely one vector of vega bumps for each step.",
+        self._jacobian_computers = [
+            RatePseudoRootJacobianAllElements(
+                self._pseudo_roots[i],
+                evolution.first_alive_rate()[i],
+                self._numeraires[i],
+                evolution.rate_taus(),
+                pseudo_root_structure.displacements(),
+            )
+            for i in range(self._number_steps)
+        ]
+        # By step and rate the derivatives with respect to the elements of the pseudo-root.
+        self._jacobians_this_path = np.zeros(
+            (self._number_steps, self._number_rates, self._number_rates, self._factors), dtype=np.float64
         )
-        self._number_bumps = len(vega_bumps[0])
 
-        self._jacobian_computers: list[RatePseudoRootJacobianAllElements] = []
-        self._jacobians_this_paths: list[list[Matrix]] = []
-        for i in range(n_steps):
-            self._jacobian_computers.append(
-                RatePseudoRootJacobianAllElements(
-                    pseudo_root_structure.pseudo_root(i),
-                    evolution.first_alive_rate()[i],
-                    self._numeraires[i],
-                    evolution.rate_taus(),
-                    pseudo_root_structure.displacements(),
-                )
-            )
-            # one (rates, factors) Matrix per rate, per step
-            self._jacobians_this_paths.append(
-                [np.zeros((n_rates, factors), dtype=np.float64) for _ in range(n_rates)]
-            )
+    def _after_step(
+        self, step: int, last_forwards: list[float], discount_ratios: list[float], forwards: list[float]
+    ) -> None:
+        self._jacobian_computers[step].get_bumps(
+            last_forwards,
+            discount_ratios,
+            forwards,
+            self._euler_evolver.browniansThisStep(),
+            self._jacobians_this_path[step],
+        )
 
-        self._discounts = np.zeros((n_steps + 1, n_rates + 1), dtype=np.float64)
-        self._discounts[:, 0] = 1.0
-
-        cash_flow_times = self._product.possible_cash_flow_times()
-        self._number_cash_flow_times = len(cash_flow_times)
-
-        self._v = [
-            np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
-        self._number_cash_flows_this_index = [
-            [0] * self._number_cash_flow_times for _ in range(self._number_products)
-        ]
-        self._total_cash_flows_this_index = [
-            np.zeros((self._number_cash_flow_times, n_rates + 1), dtype=np.float64)
-            for _ in range(self._number_products)
-        ]
-
-        self._libor_ratios = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-        self._steps_discounts_squared = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-        self._libor_rates = np.zeros((n_steps + 1, n_rates), dtype=np.float64)
-
-        max_flows = self._product.max_number_of_cash_flows_per_product_per_step()
-        self._cash_flows_generated: list[list[PathwiseCashFlow]] = []
-        for _ in range(self._number_products):
-            row: list[PathwiseCashFlow] = []
-            for _ in range(max_flows):
-                cf = self._product.CashFlow()
-                cf.amount = [0.0] * (n_rates + 1)
-                row.append(cf)
-            self._cash_flows_generated.append(row)
-
-        rate_times = self._product.evolution().rate_times()
-        evolution_times = self._product.evolution().evolution_times()
-        self._discounters = [
-            MarketModelPathwiseDiscounter(t, rate_times) for t in cash_flow_times
-        ]
-
-        self._cash_flow_indices_this_step: list[list[int]] = [[] for _ in range(n_steps)]
-        for i in range(self._number_cash_flow_times):
-            ub = bisect.bisect_right(evolution_times, cash_flow_times[i])
-            index = ub - 1 if ub != 0 else 0
-            self._cash_flow_indices_this_step[index].append(i)
-
-        self._partials = np.zeros((factors, n_rates), dtype=np.float64)
-
-        # elementary_vegas_ThisPath_: dimensions are product, step, rate, factor
-        self._elementary_vegas_this_path: list[list[Matrix]] = [
-            [np.zeros((n_rates, factors), dtype=np.float64) for _ in range(n_steps)]
-            for _ in range(self._number_products)
-        ]
-        self._number_elementary_vegas = n_steps * n_rates * factors
-
-    def _single_path_values(self, values: list[float]) -> float:  # noqa: PLR0915
-        # C++ parity: pathwiseaccountingengine.cpp
-        # PathwiseVegasOuterAccountingEngine::singlePathValues.
-        n_rates = self._number_rates
-        n_steps = self._number_steps
-        n_factors = self._factors
-        current_forwards = list(self._pseudo_root_structure.initial_rates())
-
-        # clear accumulation variables (C++ does NOT clear
-        # elementary_vegas_ThisPath_ — it is fully overwritten below)
-        for i in range(self._number_products):
-            self._numeraires_held[i] = 0.0
-            self._number_cash_flows_this_index[i] = [0] * self._number_cash_flow_times
-            self._total_cash_flows_this_index[i].fill(0.0)
-            self._v[i].fill(0.0)
-
-        weight = self._evolver.start_new_path()
-        self._product.reset()
-
-        this_step = 0
-        done = False
-        while not done:
-            this_step = self._evolver.current_step()
-            store_step = this_step + 1
-            weight *= self._evolver.advance_step()
-
-            done = self._product.next_time_step(
-                self._evolver.current_state(),
-                self._number_cash_flows_this_step,
-                self._cash_flows_generated,
-            )
-
-            last_forwards = current_forwards
-            current_forwards = list(self._evolver.current_state().forward_rates())
-
-            state = self._evolver.current_state()
-            for i in range(n_rates):
-                x = state.discount_ratio(i + 1, i)
-                self._steps_discounts[i + 1] = x
-                self._steps_discounts_squared[store_step, i] = x * x
-                self._libor_ratios[store_step, i] = current_forwards[i] / last_forwards[i]
-                self._libor_rates[store_step, i] = current_forwards[i]
-                self._discounts[store_step, i + 1] = state.discount_ratio(i + 1, 0)
-
-            self._jacobian_computers[this_step].get_bumps(
-                last_forwards,
-                self._steps_discounts,
-                current_forwards,
-                self._evolver.browniansThisStep(),
-                self._jacobians_this_paths[this_step],
-            )
-
-            for i in range(self._number_products):
-                for j in range(self._number_cash_flows_this_step[i]):
-                    k = self._cash_flows_generated[i][j].time_index
-                    self._number_cash_flows_this_index[i][k] += 1
-                    amount = self._cash_flows_generated[i][j].amount
-                    total_row = self._total_cash_flows_this_index[i]
-                    for ell in range(n_rates + 1):
-                        total_row[k, ell] += amount[ell] * weight
-
-        # backwards computation
-        factors = self._pseudo_root_structure.number_of_factors()
-        taus = self._pseudo_root_structure.evolution().rate_taus()
-        flows_found = False
-        final_step_done = this_step
-
-        for current_step in range(n_steps - 1, -1, -1):
-            step_to_use = min(current_step, final_step_done) + 1
-
-            for cash_flow_index in self._cash_flow_indices_this_step[current_step]:
-                no_flows = True
-                for ell in range(self._number_products):
-                    if self._number_cash_flows_this_index[ell][cash_flow_index] != 0:
-                        no_flows = False
-                        break
-                flows_found = flows_found or (not no_flows)
-
-                if no_flows:
-                    continue
-
-                if self._do_deflation:
-                    self._discounters[cash_flow_index].get_factors(
-                        self._libor_rates,
-                        self._discounts,
-                        step_to_use,
-                        self._deflator_and_derivatives,
-                    )
-                for j in range(self._number_products):
-                    if self._number_cash_flows_this_index[j][cash_flow_index] <= 0:
-                        continue
-                    total_row = self._total_cash_flows_this_index[j]
-                    deflated_cash_flow = float(total_row[cash_flow_index, 0])
-                    if self._do_deflation:
-                        deflated_cash_flow *= self._deflator_and_derivatives[0]
-                    self._numeraires_held[j] += deflated_cash_flow
-
-                    for i in range(1, n_rates + 1):
-                        this_derivative = float(total_row[cash_flow_index, i])
-                        if self._do_deflation:
-                            this_derivative *= self._deflator_and_derivatives[0]
-                            this_derivative += (
-                                float(total_row[cash_flow_index, 0])
-                                * self._deflator_and_derivatives[i]
-                            )
-                        self._full_derivatives[i - 1] = this_derivative
-                        self._v[j][step_to_use, i - 1] += this_derivative
-
-            if not flows_found:
-                continue
-
-            next_step_to_use = min(current_step - 1, final_step_done)
-            next_step_index = next_step_to_use + 1
-            if next_step_index == step_to_use:
-                continue
-
-            this_pseudo_root = self._pseudo_root_structure.pseudo_root(current_step)
-            for i in range(self._number_products):
-                v_i = self._v[i]
-                for f in range(factors):
-                    libor = self._libor_rates[step_to_use, n_rates - 1]
-                    v_last = v_i[step_to_use, n_rates - 1]
-                    pseudo = this_pseudo_root[n_rates - 1, f]
-                    self._partials[f, n_rates - 1] = libor * v_last * pseudo
-                    for r in range(n_rates - 2, -1, -1):
-                        term = (
-                            self._libor_rates[step_to_use, r]
-                            * v_i[step_to_use, r]
-                            * this_pseudo_root[r, f]
-                        )
-                        self._partials[f, r] = self._partials[f, r + 1] + term
-                for j in range(n_rates):
-                    next_v = v_i[step_to_use, j] * self._libor_ratios[step_to_use, j]
-                    v_i[next_step_index, j] = next_v
-                    summand = 0.0
-                    for f in range(factors):
-                        summand += this_pseudo_root[j, f] * self._partials[f, j]
-                    summand *= taus[j] * self._steps_discounts_squared[step_to_use, j]
-                    v_i[next_step_index, j] += summand
-
-        # all V matrices computed; now the elementary vegas for this path.
-        # The elementary vega affects the evolution on precisely one step,
-        # which is the simplification exploited here.
-        for i in range(self._number_products):
-            v_i = self._v[i]
-            for j in range(n_steps):
-                next_index = j + 1
-                jac_step = self._jacobians_this_paths[j]
-                target = self._elementary_vegas_this_path[i][j]
-                for k in range(n_rates):
-                    for f in range(n_factors):
-                        sensitivity = 0.0
-                        for r in range(n_rates):
-                            sensitivity += float(v_i[next_index, r]) * float(
-                                jac_step[r][k, f]
-                            )
-                        target[k, f] = sensitivity
-
-        # write answer into values
-        entries_per_product = 1 + n_rates + self._number_elementary_vegas
-        for i in range(self._number_products):
-            base = i * entries_per_product
-            values[base] = self._numeraires_held[i] * self._initial_numeraire_value
-            for j in range(n_rates):
-                values[base + 1 + j] = (
-                    float(self._v[i][0, j]) * self._initial_numeraire_value
-                )
-            for k in range(n_steps):
-                mat = self._elementary_vegas_this_path[i][k]
-                for ell in range(n_rates):
-                    for m in range(n_factors):
-                        idx = (
-                            base
-                            + n_rates
-                            + 1
-                            + m
-                            + ell * n_factors
-                            + k * n_rates * n_factors
-                        )
-                        values[idx] = float(mat[ell, m]) * self._initial_numeraire_value
-
-        return 1.0
+    def _vegas(self) -> Array:
+        # An element of a pseudo-root affects the evolution of precisely one step.
+        derivatives = self._v[1:].transpose(1, 0, 2)
+        result = np.zeros((self._number_products, self._number_steps, self._number_rates, self._factors))
+        for r in range(self._number_rates):
+            result += derivatives[:, :, r, np.newaxis, np.newaxis] * self._jacobians_this_path[:, r]
+        return result.reshape(self._number_products, self._number_elementary_vegas)
 
     def multiple_path_values_elementary(
         self, means: list[float], errors: list[float], number_of_paths: int
@@ -985,27 +505,7 @@ class PathwiseVegasOuterAccountingEngine:
         the elementary vega index is ``m + l*factors + k*rates*factors`` for
         step ``k``, rate ``l``, factor ``m``.
         """
-        number_of_elementary_vegas = self._number_rates * self._number_steps * self._factors
-        size = self._product.number_of_products() * (
-            1 + self._number_rates + number_of_elementary_vegas
-        )
-        values = [0.0] * size
-        means[:] = [0.0] * size
-        errors[:] = [0.0] * size
-        sums = [0.0] * size
-        sumsqs = [0.0] * size
-
-        for _ in range(number_of_paths):
-            self._single_path_values(values)
-            for j in range(size):
-                sums[j] += values[j]
-                sumsqs[j] += values[j] * values[j]
-
-        for j in range(size):
-            means[j] = sums[j] / number_of_paths
-            mean_sq = sumsqs[j] / number_of_paths
-            variance = mean_sq - means[j] * means[j]
-            errors[j] = _std_error(variance, number_of_paths)
+        self._means_and_errors(means, errors, number_of_paths)
 
     def multiple_path_values(
         self, means: list[float], errors: list[float], number_of_paths: int

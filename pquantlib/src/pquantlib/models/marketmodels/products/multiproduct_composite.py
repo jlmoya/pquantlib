@@ -57,13 +57,19 @@ class MultiProductComposite(MarketModelComposite):
                 this_done = sub.product.next_time_step(
                     current_state, sub.number_of_cashflows, sub.cashflows
                 )
-                for j in range(n_products):
-                    number_cash_flows_this_step[j + offset] = sub.number_of_cashflows[j]
-                    for k in range(sub.number_of_cashflows[j]):
-                        src = sub.cashflows[j][k]
-                        dst = cash_flows_generated[j + offset][k]
-                        dst.time_index = sub.time_indices[src.time_index]
-                        dst.amount = src.amount * sub.multiplier
+                counts = sub.number_of_cashflows
+                number_cash_flows_this_step[offset : offset + n_products] = counts
+                time_indices = sub.time_indices
+                multiplier = sub.multiplier
+                for j, count in enumerate(counts):
+                    if count == 0:
+                        continue
+                    sources = sub.cashflows[j]
+                    targets = cash_flows_generated[j + offset]
+                    for k in range(count):
+                        src, dst = sources[k], targets[k]
+                        dst.time_index = time_indices[src.time_index]
+                        dst.amount = src.amount * multiplier
                 done = done and this_done
             else:
                 for j in range(n_products):

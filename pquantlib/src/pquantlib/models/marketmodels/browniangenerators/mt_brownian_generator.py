@@ -78,6 +78,9 @@ class MTBrownianGenerator(BrownianGenerator):
     def number_of_steps(self) -> int:
         return self._steps
 
+    def paths_in_advance(self) -> int:
+        return _PATHS_AT_ONCE
+
 
 class MTBrownianGeneratorFactory(BrownianGeneratorFactory):
     """Factory building ``MTBrownianGenerator`` instances with a fixed seed.

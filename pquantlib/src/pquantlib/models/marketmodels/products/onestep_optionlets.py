@@ -12,6 +12,7 @@ the-money products generate no cash flow).
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -36,7 +37,7 @@ class OneStepOptionlets(MultiProductOneStep):
         rate_times: list[float],
         accruals: list[float],
         payment_times: list[float],
-        payoffs: list[Payoff],
+        payoffs: Sequence[Payoff],
     ) -> None:
         super().__init__(rate_times)
         self._accruals = list(accruals)

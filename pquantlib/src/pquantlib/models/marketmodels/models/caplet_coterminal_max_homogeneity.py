@@ -21,7 +21,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
-from pquantlib.math.matrix import inverse
+from pquantlib.math.matrix import inverse, matrix_product
 from pquantlib.math.matrixutilities.basis_incomplete_ordered import (
     BasisIncompleteOrdered,
 )
@@ -178,9 +178,9 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
         for ll in range(caplet_number + 1):
             orth_transformation[k][ll] = orth_transformation_restricted[k][ll]
 
-    moved_centre = orth_transformation_restricted @ cylinder_centre
+    moved_centre = matrix_product(orth_transformation_restricted, cylinder_centre)
     alpha = moved_centre[0]
-    moved_target = orth_transformation @ target_array
+    moved_target = matrix_product(orth_transformation, target_array)
 
     z1 = 0.0
     z2 = 0.0
@@ -220,7 +220,7 @@ def _single_rate_closest_point_finder(  # noqa: PLR0915
     rotated_solution[1] = z2
     rotated_solution[caplet_number + 1] = z3
 
-    array_solution = orth_transformation.T @ rotated_solution
+    array_solution = matrix_product(orth_transformation.T, rotated_solution)
     i = 0
     while i < array_solution.shape[0]:
         solution[i] = array_solution[i]

@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
 from pquantlib.models.marketmodels.forward_forward_mappings import ForwardForwardMappings
@@ -120,7 +120,7 @@ class FwdPeriodAdapter(MarketModel):
         alive = self._evolution.first_alive_rate()
         self._pseudo_roots: list[Matrix] = []
         for k in range(self._number_of_steps):
-            pr = y_matrix @ large_model.pseudo_root(k)
+            pr = matrix_product(y_matrix, large_model.pseudo_root(k))
             for i in range(alive[k]):
                 pr[i, :] = 0.0
             self._pseudo_roots.append(np.asarray(pr, dtype=np.float64))

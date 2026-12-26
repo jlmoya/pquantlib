@@ -68,8 +68,7 @@ class ExerciseAdapter(MultiProductMultiStep):
         number_cash_flows_this_step: list[int],
         cash_flows_generated: list[list[CashFlow]],
     ) -> bool:
-        for i in range(len(number_cash_flows_this_step)):
-            number_cash_flows_this_step[i] = 0
+        number_cash_flows_this_step[:] = [0] * len(number_cash_flows_this_step)
         done = False
 
         self._exercise.next_step(current_state)

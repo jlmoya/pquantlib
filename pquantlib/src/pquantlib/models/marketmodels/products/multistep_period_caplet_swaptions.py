@@ -16,6 +16,7 @@ current state; only strictly-positive values generate a cash flow.
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 
 from pquantlib import qassert
 from pquantlib.models.marketmodels.curve_state import CurveState
@@ -42,8 +43,8 @@ class MultiStepPeriodCapletSwaptions(MultiProductMultiStep):
         rate_times: list[float],
         forward_option_payment_times: list[float],
         swaption_payment_times: list[float],
-        forward_payoffs: list[StrikedTypePayoff],
-        swap_payoffs: list[StrikedTypePayoff],
+        forward_payoffs: Sequence[StrikedTypePayoff],
+        swap_payoffs: Sequence[StrikedTypePayoff],
         period: int,
         offset: int,
     ) -> None:
