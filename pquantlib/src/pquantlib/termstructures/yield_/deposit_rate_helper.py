@@ -23,6 +23,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 
 class DepositRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
@@ -92,10 +93,12 @@ class DepositRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
     # --- dates ----------------------------------------------------------------
 
     def _initialize_dates(self) -> None:
-        """# C++ parity: ``DepositRateHelper::initializeDates`` (ratehelpers.cpp:224-240)."""
+        """# C++ parity: ``DepositRateHelper::initializeDates`` (ratehelpers.cpp:228-242)."""
         index = self._ibor_index
         if self._given_fixing_date is None:
-            earliest = index.value_date(index.fixing_calendar().adjust(self._today()))
+            # From the evaluation date itself, also when it is not a business day, and on
+            # the fixing calendar alone, also when the index has another one for value dates.
+            earliest = index.fixing_calendar().advance(self._today(), index.fixing_days(), TimeUnit.Days)
             self._fixing_date = index.fixing_date(earliest)
         else:
             earliest = index.value_date(self._given_fixing_date)
