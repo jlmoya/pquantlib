@@ -46,8 +46,6 @@ from pquantlib.methods.finitedifferences.utilities.gbsm_rnd_calculator import (
 from pquantlib.patterns.lazy_object import LazyObject
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from pquantlib.processes.generalized_black_scholes_process import (
         GeneralizedBlackScholesProcess,
     )
@@ -110,7 +108,7 @@ class NormalCLVModel(LazyObject):
         bs_process.register_with(self)
         if ou_process is not None:
             ou_process.register_with(self)
-        self._g: Callable[[float, float], float] | None = None
+        self._g: MappingFunction | None = None
 
     def _kernel(self) -> OrnsteinUhlenbeckProcess:
         if self._ou_process is None:
@@ -147,7 +145,7 @@ class NormalCLVModel(LazyObject):
 
     # --- mapping function -----------------------------------------------
 
-    def g(self) -> Callable[[float, float], float]:
+    def g(self) -> MappingFunction:
         # C++ parity: normalclvmodel.cpp:95-98.
         self.calculate()
         assert self._g is not None
@@ -255,14 +253,22 @@ class MappingFunction:
 
     def __call__(self, t: float, x: float) -> float:
         # C++ parity: normalclvmodel.cpp:119-132.
-        data = self._data
-        for i in range(self._y.shape[0]):
-            self._y[i] = data.interpl[i](t, allow_extrapolation=True)
-        x0 = self._ou_process.x0()
-        expectation = self._ou_process.expectation_1d(0.0, x0, t)
-        std_dev = self._ou_process.std_deviation_1d(0.0, x0, t)
+        expectation, std_dev = self._prepare(t)
         r = self._sigma * (x - expectation) / std_dev
-        return data.lagrange_interpl.value_with(self._y, r)
+        return self._data.lagrange_interpl.updated_value(self._y, r)
+
+    def at_points(self, t: float, x: Array) -> Array:
+        """``g(t, x)`` for every ``x``: the same numbers as one call for each, but faster."""
+        expectation, std_dev = self._prepare(t)
+        r = self._sigma * (x - expectation) / std_dev
+        return self._data.lagrange_interpl.updated_values(self._y, r)
+
+    def _prepare(self, t: float) -> tuple[float, float]:
+        """Set the underlying at the nodes for ``t``; the result is mean and standard deviation of the kernel."""
+        for i in range(self._y.shape[0]):
+            self._y[i] = self._data.interpl[i](t, allow_extrapolation=True)
+        x0 = self._ou_process.x0()
+        return self._ou_process.expectation_1d(0.0, x0, t), self._ou_process.std_deviation_1d(0.0, x0, t)
 
 
 __all__ = ["MappingFunction", "NormalCLVModel"]

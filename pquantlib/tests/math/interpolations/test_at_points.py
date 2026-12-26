@@ -15,6 +15,7 @@ from pquantlib.math.interpolations.cubic_interpolation import (
     DerivativeApprox,
 )
 from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.interpolations.lagrange_interpolation import LagrangeInterpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_interpolation import LogLinearInterpolation
 
@@ -24,7 +25,13 @@ _Y: Array = np.array([0.3, 0.1, 0.7, 0.7, 0.2, 1.1])
 
 @pytest.mark.parametrize(
     "interpolation",
-    [LinearInterpolation(_X, _Y), BackwardFlatInterpolation(_X, _Y), CubicNaturalSpline(_X, _Y), LogLinearInterpolation(_X, _Y)],
+    [
+        LinearInterpolation(_X, _Y),
+        BackwardFlatInterpolation(_X, _Y),
+        CubicNaturalSpline(_X, _Y),
+        LogLinearInterpolation(_X, _Y),
+        LagrangeInterpolation(_X, _Y),
+    ],
     ids=lambda i: type(i).__name__,
 )
 def test_at_points_is_one_call_for_each_point(interpolation: Interpolation) -> None:
