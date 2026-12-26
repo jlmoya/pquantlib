@@ -1,7 +1,7 @@
 """Tests for FdOrnsteinUhlenbeckVanillaEngine.
 
 # C++ parity: ql/experimental/finitedifferences/fdornsteinuhlenbeckvanillaengine.{hpp,cpp}
-# @ v1.42.1.
+# @ v1.44.1.
 
 Cross-validates against ``fd_ornstein_uhlenbeck_vanilla_engine_npv``
 section of ``migration-harness/references/cluster/w5c.json``.
@@ -9,7 +9,6 @@ section of ``migration-harness/references/cluster/w5c.json``.
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import pytest
@@ -24,26 +23,10 @@ from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date, Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
-
-
-def _fd_noise_close(actual: float, expected: float) -> None:
-    """Per-test FD-noise tolerance: 5e-6 abs/rel.
-
-    The C++ OU engine and the Python port use the same FD mesh,
-    operator, and Crank-Nicolson scheme. The remaining ~1e-6
-    drift comes from floating-point accumulation in the
-    backward-rollback inner loop (the order of summation of the
-    diffusion + drift bands differs slightly between the C++
-    in-place axpyb and the numpy out-of-place arithmetic). This
-    is a deterministic but ~6-ULP-scale divergence; LOOSE (1e-8)
-    can't be reached without C++-identical floating-point semantics.
-    """
-    if not math.isclose(actual, expected, abs_tol=5e-6, rel_tol=5e-6):
-        msg = f"FD-noise tier mismatch: actual={actual!r} expected={expected!r}"
-        raise AssertionError(msg)
 
 
 @pytest.fixture
@@ -70,13 +53,7 @@ def _build_setup(
 
 
 def test_ou_engine_npv_call_atm_matches_cpp(reference_data: dict[str, Any]) -> None:
-    """ATM call NPV matches the C++ probe (FD-noise-tier 5e-6).
-
-    The FD mesh + operator + scheme are bit-identical to C++ at the
-    stencil level — but the backward-rollback inner loop accumulates
-    summation differently than C++'s in-place axpyb. The resulting
-    ~1e-6 divergence is deterministic and stable.
-    """
+    """ATM call NPV matches the C++ probe."""
     process, rTS, _today, expiry = _build_setup(reference_data)  # noqa: N806
     payoff = PlainVanillaPayoff(OptionType.Call, reference_data["strike"])
     option = VanillaOption(payoff, EuropeanExercise(expiry))
@@ -88,7 +65,7 @@ def test_ou_engine_npv_call_atm_matches_cpp(reference_data: dict[str, Any]) -> N
     )
     option.set_pricing_engine(engine)
     npv = option.npv()
-    _fd_noise_close(npv, reference_data["npv_call_atm"])
+    tight(npv, reference_data["npv_call_atm"])
 
 
 def test_ou_engine_npv_put_atm_matches_cpp(reference_data: dict[str, Any]) -> None:
@@ -104,7 +81,7 @@ def test_ou_engine_npv_put_atm_matches_cpp(reference_data: dict[str, Any]) -> No
     )
     option.set_pricing_engine(engine)
     npv = option.npv()
-    _fd_noise_close(npv, reference_data["npv_put_atm"])
+    tight(npv, reference_data["npv_put_atm"])
 
 
 def test_ou_engine_npv_otm_call_matches_cpp(reference_data: dict[str, Any]) -> None:
@@ -120,7 +97,7 @@ def test_ou_engine_npv_otm_call_matches_cpp(reference_data: dict[str, Any]) -> N
     )
     option.set_pricing_engine(engine)
     npv = option.npv()
-    _fd_noise_close(npv, reference_data["npv_call_otm_0_08"])
+    tight(npv, reference_data["npv_call_otm_0_08"])
 
 
 def test_ou_engine_put_call_parity(reference_data: dict[str, Any]) -> None:
@@ -144,4 +121,4 @@ def test_ou_engine_put_call_parity(reference_data: dict[str, Any]) -> None:
     )
     call.set_pricing_engine(engine)
     put.set_pricing_engine(engine)
-    _fd_noise_close(call.npv(), put.npv())
+    tight(call.npv(), put.npv())
