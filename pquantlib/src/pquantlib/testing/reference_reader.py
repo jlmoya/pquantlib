@@ -7,9 +7,9 @@ Probe outputs live at::
     <repo>/migration-harness/references/<topic>/<class>.json
 
 They are made on macOS. ``references-linux`` holds the ones that C++ gives
-differently on Linux, because the math library of the system rounds ``exp``,
-``log`` and ``pow`` differently in the last bit and the calculation amplifies
-that. Python calls the same library, so on Linux the loader prefers that folder.
+differently on Linux. The system math library can round functions such as
+``exp`` differently. The native integer width can also change the serials
+reported for special dates. On Linux the loader prefers that folder.
 
 Resolution: search upward from the caller's location to find the
 ``migration-harness/references/`` directory. This makes the loader

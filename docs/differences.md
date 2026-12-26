@@ -35,6 +35,11 @@ C++ reaches quotes and curves through `Handle` and `RelinkableHandle`. Here obje
 - Dates are whole days. C++ can be built with intraday dates (`QL_HIGH_RESOLUTION_DATE`); that is off by default, and absent here.
 
 - `parse_formatted` follows Boost Gregorian input rules. A Python-only directive selects `datetime.strptime` for the entire format.
+- For failed extractions and Boost special dates, QuantLib adds a sentinel duration to serial 367. The date serial
+  type is a 32-bit integer on macOS and a 64-bit integer on the tested glibc Linux system. On macOS,
+  `-infinity` gives 1 January 1901. On Linux it raises a range error. For a failed extraction or `+infinity`
+  the C++ addition can overflow a signed integer on Linux. Python reproduces the observed two’s-complement result
+  of the pinned build. Other C++ toolchains need not produce the same error. This distinction does not affect ordinary dates.
 - Python rejects a Boolean passed as a coupon timing adjustment or a nominal curve passed as inflation interpolation with `TypeError`. C++ checks those enum types at compile time.
 
 ## Numbers
