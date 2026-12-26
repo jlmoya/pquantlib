@@ -173,7 +173,7 @@ class GeneralStatistics:
         m = self.mean()
         x_moment = self.expectation_value(lambda x: (x - m) * (x - m) * (x - m))[0]
         sigma = self.standard_deviation()
-        return (x_moment / (sigma * sigma * sigma)) * (n / (n - 1.0)) * (n / (n - 2.0))
+        return ieee.divide(x_moment, sigma * sigma * sigma) * (n / (n - 1.0)) * (n / (n - 2.0))
 
     def kurtosis(self) -> float:
         """Unbiased weighted excess kurtosis.
@@ -193,7 +193,7 @@ class GeneralStatistics:
         sigma2 = self.variance()
         c1 = (n / (n - 1.0)) * (n / (n - 2.0)) * ((n + 1.0) / (n - 3.0))
         c2 = 3.0 * ((n - 1.0) / (n - 2.0)) * ((n - 1.0) / (n - 3.0))
-        return c1 * (x_moment / (sigma2 * sigma2)) - c2
+        return c1 * ieee.divide(x_moment, sigma2 * sigma2) - c2
 
     def min(self) -> float:
         """Smallest sample value.
