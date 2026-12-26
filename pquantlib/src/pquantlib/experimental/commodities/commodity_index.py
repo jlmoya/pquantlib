@@ -88,15 +88,12 @@ class CommodityIndex(Index):
     def is_valid_fixing_date(self, fixing_date: Date) -> bool:
         return self.fixing_calendar().is_business_day(fixing_date)
 
-    def fixing(self, fixing_date: Date, forecast_todays_fixing: bool = False) -> float:
-        # C++ parity: ignores forecast_todays_fixing; returns past fixing.
+    def fixing(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self, fixing_date: Date, forecast_todays_fixing: bool = False
+    ) -> float | None:
+        """The stored fixing of a day, or ``None`` where that of C++ is a null number: this index has no forecast."""
         del forecast_todays_fixing
         return self.past_fixing(fixing_date)
-
-    def stored_fixing(self, date: Date) -> float | None:
-        """Fixing of a day, or ``None`` where C++'s ``fixing`` returns a null number."""
-        qassert.require(self.is_valid_fixing_date(date), f"{date} is not a valid fixing date")
-        return self.time_series()[date]
 
     # ---- inspectors ----
 

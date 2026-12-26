@@ -185,10 +185,10 @@ def test_index_fixing_from_history(cpp_ref: dict[str, Any]) -> None:
     index.add_fixing(Date.from_ymd(13, Month.March, 2020), 29.5)
     index.add_fixing(Date.from_ymd(15, Month.March, 2020), 31.0)
     # History fixings must match to TIGHT (no interpolation, stored verbatim).
-    tolerance.tight(
-        index.fixing(Date.from_ymd(15, Month.March, 2020)),
-        cpp_ref["index_fixing_hist"],
-    )
+    fixing = index.fixing(Date.from_ymd(15, Month.March, 2020))
+    assert fixing is not None
+    tolerance.tight(fixing, cpp_ref["index_fixing_hist"])
+    assert index.fixing(Date.from_ymd(14, Month.March, 2020)) is None
     assert index.empty() == bool(cpp_ref["index_empty_after"])
     assert index.last_quote_date().serial_number() == int(
         cpp_ref["index_last_quote_serial"]

@@ -190,7 +190,7 @@ class EnergyVanillaSwap(EnergySwap):
             while step_date <= pricing_period.end_date:
                 unrealized = step_date > evaluation_date
                 if step_date <= last_quote_date:
-                    quote_value = self._index.stored_fixing(step_date)
+                    quote_value = self._index.fixing(step_date)
                 else:
                     quote_value = self._index.forward_price(step_date)
 

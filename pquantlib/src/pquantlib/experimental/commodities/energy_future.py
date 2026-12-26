@@ -99,7 +99,7 @@ class EnergyFuture(EnergyCommodity):
 
         last_quote_date = self._index.last_quote_date()
         if last_quote_date >= evaluation_date - 1:
-            quote_value = self._index.stored_fixing(evaluation_date)
+            quote_value = self._index.fixing(evaluation_date)
         else:
             quote_value = self._index.forward_price(evaluation_date)
             self.add_pricing_error(

@@ -193,8 +193,8 @@ class EnergyBasisSwap(EnergySwap):
             while step_date <= pricing_period.end_date:
                 unrealized = step_date > evaluation_date
                 if step_date <= last_quote_date:
-                    pay_quote_value = self._pay_index.stored_fixing(step_date)
-                    receive_quote_value = self._receive_index.stored_fixing(step_date)
+                    pay_quote_value = self._pay_index.fixing(step_date)
+                    receive_quote_value = self._receive_index.fixing(step_date)
                 else:
                     pay_quote_value = self._pay_index.forward_price(step_date)
                     receive_quote_value = self._receive_index.forward_price(step_date)
