@@ -130,7 +130,8 @@ class InterestRate:
 
         # C++ parity: InterestRate::compoundFactor(Time t).
         """
-        qassert.require(t >= 0.0, f"negative time ({t:g}) not allowed")
+        if not t >= 0.0:
+            qassert.fail(f"negative time ({t:g}) not allowed")
         qassert.require(not self.is_null(), "null interest rate")
         r = self._rate
         comp = self._compounding

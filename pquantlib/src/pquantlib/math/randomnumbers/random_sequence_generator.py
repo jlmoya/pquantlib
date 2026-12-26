@@ -84,6 +84,8 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
 
         # C++ parity: ``nextSequence`` (randomsequencegenerator.hpp:70-79).
         """
+        if isinstance(self._rng, MersenneTwisterUniformRng):
+            return self.next_sequences(1)[0]
         weight = 1.0
         seq = self._sequence
         for i in range(self._dim):
@@ -92,6 +94,15 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
             weight *= sample.weight
         self._weight = weight
         return SequenceSample(value=seq.copy(), weight=weight)
+
+    def next_sequences(self, count: int) -> list[SequenceSample]:
+        """What ``count`` calls of ``next_sequence`` return."""
+        if not isinstance(self._rng, MersenneTwisterUniformRng):
+            return [self.next_sequence() for _ in range(count)]
+        draws = self._rng.next_reals(count * self._dim).reshape(count, self._dim)
+        self._sequence = draws[-1].copy()
+        self._weight = 1.0
+        return [SequenceSample(value=x, weight=1.0) for x in draws]
 
     def next_int32_sequence(self) -> list[int]:
         """Next vector of raw 32-bit integers from the underlying generator.

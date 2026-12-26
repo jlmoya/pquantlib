@@ -29,8 +29,10 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
+from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpIterator,
+    FdmLinearOpLayout,
 )
 
 
@@ -49,4 +51,13 @@ class FdmInnerValueCalculatorLike(Protocol):
         ...
 
 
-__all__ = ["FdmInnerValueCalculatorLike"]
+@runtime_checkable
+class FdmInnerValuesCalculatorLike(Protocol):
+    """A calculator that gives the values of all grid nodes at once; not in C++."""
+
+    def inner_values(self, layout: FdmLinearOpLayout, t: float, /) -> Array:
+        """``inner_value`` of every node of ``layout`` at time ``t``, by index."""
+        ...
+
+
+__all__ = ["FdmInnerValueCalculatorLike", "FdmInnerValuesCalculatorLike"]

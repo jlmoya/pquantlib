@@ -56,15 +56,13 @@ _SQRT_2PI: Final[float] = ieee.sqrt(2.0 * math.pi)
 
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
-    qassert.require(displacement >= 0.0, f"displacement ({displacement:g}) must be non-negative")
-    qassert.require(
-        strike + displacement >= 0.0,
-        f"strike + displacement ({strike:g} + {displacement:g}) must be non-negative",
-    )
-    qassert.require(
-        forward + displacement > 0.0,
-        f"forward + displacement ({forward:g} + {displacement:g}) must be positive",
-    )
+    # the messages take longer than the checks, and this is called for each point of a grid
+    if not displacement >= 0.0:
+        qassert.fail(f"displacement ({displacement:g}) must be non-negative")
+    if not strike + displacement >= 0.0:
+        qassert.fail(f"strike + displacement ({strike:g} + {displacement:g}) must be non-negative")
+    if not forward + displacement > 0.0:
+        qassert.fail(f"forward + displacement ({forward:g} + {displacement:g}) must be positive")
 
 
 # --- Black 1976 lognormal -----------------------------------------------
@@ -86,8 +84,10 @@ def black_formula(
     ``volatility * sqrt(time_to_maturity)``.
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
 
@@ -106,11 +106,11 @@ def black_formula(
     nd1 = _PHI(sign * d1)
     nd2 = _PHI(sign * d2)
     result = discount * sign * (forward * nd1 - strike * nd2)
-    qassert.require(
-        result >= 0.0,
-        f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
-        f"{strike:g} strike , {forward:g} forward",
-    )
+    if not result >= 0.0:
+        qassert.fail(
+            f"negative value ({result:g}) for {std_dev:g} stdDev, {option_type} option, "
+            f"{strike:g} strike , {forward:g} forward"
+        )
     return result
 
 
@@ -214,8 +214,10 @@ def black_formula_forward_derivative(
     # (blackformula.cpp:109-136, v1.43).
     """
     _check_parameters(strike, forward, displacement)
-    qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
-    qassert.require(discount > 0.0, f"discount ({discount:g}) must be positive")
+    if not std_dev >= 0.0:
+        qassert.fail(f"stdDev ({std_dev:g}) must be non-negative")
+    if not discount > 0.0:
+        qassert.fail(f"discount ({discount:g}) must be positive")
 
     sign = int(option_type)
 

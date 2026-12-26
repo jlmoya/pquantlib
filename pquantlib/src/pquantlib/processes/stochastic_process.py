@@ -209,6 +209,24 @@ class StochasticProcess(Observable, ABC):
         """
         return None
 
+    def evolves_many_paths(self) -> bool:
+        """Whether ``evolve_paths`` is faster than ``evolve`` path by path. C++ has no such method."""
+        return False
+
+    def evolve_paths(
+        self,
+        t0: float,
+        x0: npt.NDArray[np.float64],
+        dt: float,
+        dw: npt.NDArray[np.float64],
+    ) -> npt.NDArray[np.float64]:
+        """``evolve`` for many paths.
+
+        ``x0`` and the result have a row for each asset, ``dw`` one for each factor; each column is a path.
+        """
+        paths = [self.evolve(t0, x, dt, w) for x, w in zip(x0.T, dw.T, strict=True)]
+        return np.array(paths, dtype=np.float64).T
+
     def apply(
         self,
         x0: npt.NDArray[np.float64],
