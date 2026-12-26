@@ -1,4 +1,4 @@
-"""Gaussian1dSwaptionEngine + Gaussian1dJamshidianSwaptionEngine vs C++ v1.43.
+"""Gaussian1dSwaptionEngine + Gaussian1dJamshidianSwaptionEngine vs C++.
 
 Reference: ``migration-harness/references/v143/pe/swaption.json``, produced by
 ``migration-harness/cpp/probes/v143_pe_swaption/probe.cpp``.
@@ -46,24 +46,17 @@ _PROBABILITIES = {
     "Digital": Probabilities.Digital,
 }
 
-# Integration-vs-C++ tolerance for the Gaussian1d engines.
-#
-# Derivation: the engine builds a cubic interpolant on a (2n+1)-point grid,
-# evaluates it at a second interpolated grid, then integrates each of the 2n
-# segments in closed form against the normal density. Every segment
-# contributes a difference of erf() and exp() terms of order 1, and the
-# results are summed, so the accumulated rounding is ~2n * eps in the sum
-# plus the conditioning of the tridiagonal spline solve (n = 64 here, and
-# the C++ tridiagonal elimination is transcribed step for step, so only the
-# order of the floating-point sums differs). 2 * 64 * 2^-52 ~ 3e-14 absolute
-# on a value of order 3e-2 is ~1e-12 relative; the largest observed
-# deviation across the 25 pinned cases is 3.0e-11 relative, which is the
-# same quantity amplified by the max() in the backward induction picking a
-# different branch within rounding on a handful of grid nodes. LOOSE (1e-8)
-# covers that with four orders of margin and would NOT hide a real
-# algorithmic difference: swapping the C++ interpolant for a natural cubic
-# spline moves these numbers by ~2e-7 relative, which LOOSE rejects.
-_INTEGRATION_TOL = tolerance.loose
+
+def _check(actual: float, expected: float) -> None:
+    """Equal in every digit with the mathematical library of the references.
+
+    With another one the values move by up to 6e-11: that is the largest change when erf, exp, log and pow are
+    off by one in the last digit for one argument in three, in eight runs. The rolled back values and the state
+    where the swap is worth nothing amplify it.
+    """
+    tolerance.custom(
+        actual, expected, abs_tol=1e-14, rel_tol=1e-10, reason="erf, exp, log and pow of another library"
+    )
 
 
 @pytest.fixture(scope="module")
@@ -146,14 +139,14 @@ def test_gaussian1d_swaption_engine(cpp: dict[str, Any], name: str) -> None:
             swaption.npv()
         return
 
-    _INTEGRATION_TOL(swaption.npv(), expected["npv"])
+    _check(swaption.npv(), expected["npv"])
     extras = swaption.additional_results()
     assert len(extras) == expected["additional_results_count"]
     if "probabilities" in expected:
         probs = extras["probabilities"]
         assert len(probs) == len(expected["probabilities"])
         for got, want in zip(probs, expected["probabilities"], strict=True):
-            _INTEGRATION_TOL(got, want)
+            _check(got, want)
 
 
 def test_expired_swaption_returns_zero(cpp: dict[str, Any]) -> None:
@@ -195,7 +188,7 @@ def test_gaussian1d_jamshidian_swaption_engine(cpp: dict[str, Any], name: str) -
         with pytest.raises(LibraryException):
             swaption.npv()
         return
-    _INTEGRATION_TOL(swaption.npv(), expected["npv"])
+    _check(swaption.npv(), expected["npv"])
 
 
 @pytest.mark.parametrize("name", _CROSS_CASES)
@@ -234,8 +227,8 @@ def test_integration_and_jamshidian_agree(cpp: dict[str, Any], name: str) -> Non
         Gaussian1dJamshidianSwaptionEngine(mkt.make_gsr(mkt.forwarding_curve()))
     )
 
-    _INTEGRATION_TOL(integ.npv(), expected["integration_npv"])
-    _INTEGRATION_TOL(jam.npv(), expected["jamshidian_npv"])
+    _check(integ.npv(), expected["integration_npv"])
+    _check(jam.npv(), expected["jamshidian_npv"])
     # The two engines must agree at least as well as C++'s own pair does.
     # C++'s |difference| is between 4e-7 and 2.6e-6 on these markets; allow
     # a 10% slack on that bound rather than a fresh magic number.
