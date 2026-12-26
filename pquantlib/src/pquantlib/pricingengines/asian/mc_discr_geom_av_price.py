@@ -90,8 +90,9 @@ class GeometricAPOPathPricer(PathPricer[Path]):
 
         # care must be taken not to overflow product
         average_price = 1.0
+        values = path.values
         for i in range(1, n + 1):
-            price = path[i]
+            price = float(values[i])
             # Keep ordinary fixings on the fast path and preserve the sign of zero.
             try:
                 limit = _QL_MAX_REAL / price
