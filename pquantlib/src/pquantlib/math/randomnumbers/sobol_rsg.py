@@ -370,6 +370,8 @@ class SobolRsg:
 
     def next_sequences(self, count: int) -> Array:
         """What ``count`` calls of ``next_sequence`` return, one draw in each row."""
+        if count == 0:
+            return np.empty((0, self._dim), dtype=np.float64)
         if not self._use_gray_code:
             return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
         if self._first_draw:

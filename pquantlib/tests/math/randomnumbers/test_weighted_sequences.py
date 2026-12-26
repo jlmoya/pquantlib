@@ -7,7 +7,7 @@ import pytest
 from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
-from pquantlib.math.randomnumbers.random_number_generator import Sample
+from pquantlib.math.randomnumbers.random_number_generator import Sample, SequenceSample
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
@@ -86,6 +86,45 @@ def test_weighted_batch() -> None:
         tolerance.exact(sample.weight, 0.125)
     tolerance.exact(generator.last_sequence().weight, 0.125)
     assert generator.last_sequence().value.tolist() == case["sequences"][-1]["value"]
+
+
+class _WeightedSource(RandomSequenceGenerator):
+    def next_sequence(self) -> SequenceSample:
+        return SequenceSample(super().next_sequence().value, 0.125)
+
+
+@pytest.mark.parametrize("dimension", [3, 20, 21])
+def test_overridden_source_batch(dimension: int) -> None:
+    source = _WeightedSource(dimension, MersenneTwisterUniformRng(42))
+    samples = source.next_sequences(7)
+    assert [s.weight for s in samples] == [0.125] * 7
+    tolerance.exact(samples[0].value[0], 0.37454011442605406)
+    assert source.last_sequence().value.tolist() == samples[-1].value.tolist()
+
+
+def test_inverse_batch_preserves_source_weights() -> None:
+    # QuantLib v1.44.1 inversecumulativersg.hpp:85-92 copies each source weight.
+    source = _WeightedSource(3, MersenneTwisterUniformRng(42))
+    generator = InverseCumulativeRsg(source, InverseCumulativeNormal(1.25, 2.0))
+    samples = generator.next_sequences(7)
+    assert [s.weight for s in samples] == [0.125] * 7
+    last = generator.last_sequence()
+    tolerance.exact(last.weight, 0.125)
+    assert last.value.tolist() == samples[-1].value.tolist() == [
+        2.3455254310230731, 2.0254405409095151, -2.8336478951202668
+    ]
+
+
+class _WeightedInverse(InverseCumulativeRsg[RandomSequenceGenerator]):
+    def next_sequence(self) -> SequenceSample:
+        return SequenceSample(super().next_sequence().value, 0.125)
+
+
+def test_overridden_inverse_batch() -> None:
+    generator = _WeightedInverse(RandomSequenceGenerator.from_seed(3, 42))
+    samples = generator.next_sequences(7)
+    assert [s.weight for s in samples] == [0.125] * 7
+    tolerance.exact(samples[0].value[0], -0.31985239197154675)
 
 
 class _Quantile:

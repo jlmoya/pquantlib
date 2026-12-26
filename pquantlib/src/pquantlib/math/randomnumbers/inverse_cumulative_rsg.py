@@ -78,8 +78,13 @@ class InverseCumulativeRsg[
 
     def next_sequences(self, count: int) -> list[SequenceSample]:
         """What ``count`` calls of ``next_sequence`` return."""
+        if count == 0:
+            return []
+        if type(self) is not InverseCumulativeRsg:
+            return [self.next_sequence() for _ in range(count)]
         usg = self._usg
-        if isinstance(usg, SobolRsg):
+        # QuantLib v1.44.1 inversecumulativersg.hpp:85-90 takes the weight from each scalar draw.
+        if type(usg) is SobolRsg:
             uniforms = usg.next_sequences(count)
             weights = [1.0] * count
         elif isinstance(usg, RandomSequenceGenerator):

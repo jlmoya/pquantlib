@@ -9,6 +9,10 @@ from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumula
 from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
+from pquantlib.math.randomnumbers.sobol_brownian_bridge_rsg import (
+    Burley2020SobolBrownianBridgeRsg,
+    SobolBrownianBridgeRsg,
+)
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 from pquantlib.methods.montecarlo.brownian_bridge import BrownianBridge
 
@@ -32,6 +36,57 @@ def test_sobol(gray_code: bool) -> None:
     assert np.array_equal(found, expected)
     assert np.array_equal(together.last_sequence(), one_by_one.last_sequence())
     assert np.array_equal(together.next_sequence(), one_by_one.next_sequence())
+
+
+@pytest.mark.parametrize("gray_code", [True, False])
+def test_empty_sobol_batch(gray_code: bool) -> None:
+    # QuantLib v1.44.1 sobolrsg.cpp:78810-78825 repeats the first point without Gray code.
+    generator = SobolRsg(3, 42, use_gray_code=gray_code)
+    first = [0.5, 0.5, 0.5]
+    second = [0.75, 0.25, 0.75] if gray_code else first
+    for expected in (first, second, [0.25, 0.75, 0.25]):
+        last = generator.last_sequence()
+        empty = generator.next_sequences(0)
+        assert empty.shape == (0, 3)
+        assert empty.dtype == np.float64
+        assert np.array_equal(generator.last_sequence(), last)
+        assert generator.next_sequence().tolist() == expected
+
+
+@pytest.mark.parametrize("bridge", [SobolBrownianBridgeRsg, Burley2020SobolBrownianBridgeRsg])
+def test_empty_sobol_bridge_batch(
+    bridge: type[SobolBrownianBridgeRsg | Burley2020SobolBrownianBridgeRsg],
+) -> None:
+    generator = bridge(2, 4, seed=42)
+    empty = generator.next_sequences(0)
+    assert empty.shape == (0, 8)
+    assert empty.dtype == np.float64
+    assert np.array_equal(generator.last_sequence(), np.zeros(8))
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("mt", [0.37454011442605406, 0.18343478778842837, 0.59865848638582975]),
+        ("inverse-mt", [-0.31985239197154675, -0.90235263066587656, 0.24987627978810856]),
+        ("inverse-gray", [0.0, 0.6744897502234225, -0.6744897502234225]),
+        ("inverse-plain", [0.0, 0.0, -0.6744897502234225]),
+    ],
+)
+def test_empty_sample_batch(source: str, expected: list[float]) -> None:
+    mt = RandomSequenceGenerator.from_seed(3, 42)
+    if source == "mt":
+        generator = mt
+    elif source == "inverse-mt":
+        generator = InverseCumulativeRsg(mt)
+    else:
+        generator = InverseCumulativeRsg(SobolRsg(3, 42, use_gray_code=source == "inverse-gray"))
+    for first_coordinate in expected:
+        last = generator.last_sequence()
+        assert generator.next_sequences(0) == []
+        assert np.array_equal(generator.last_sequence().value, last.value)
+        assert generator.last_sequence().weight == last.weight
+        assert generator.next_sequence().value[0] == first_coordinate
 
 
 def test_inverse_cumulative_normal() -> None:
