@@ -85,7 +85,7 @@ class VannaVolgaInterpolation:
 
         # atmVol is the second (middle) pillar.
         self._atm_vol: float = self._vols[1]
-        self._fwd: float = spot * f_discount / d_discount
+        self._fwd: float = ieee.divide(spot * f_discount, d_discount)
 
         self._premia_bs: list[float] = []
         self._premia_mkt: list[float] = []
@@ -112,23 +112,16 @@ class VannaVolgaInterpolation:
         k0, k1, k2 = self._strikes
         sqrt_t = ieee.sqrt(self._t)
 
-        x1 = (
-            self._vega(k)
-            / self._vegas[0]
-            * (ieee.log(k1 / k) * ieee.log(k2 / k))
-            / (ieee.log(k1 / k0) * ieee.log(k2 / k0))
-        )
-        x2 = (
-            self._vega(k)
-            / self._vegas[1]
-            * (ieee.log(k / k0) * ieee.log(k2 / k))
-            / (ieee.log(k1 / k0) * ieee.log(k2 / k1))
-        )
-        x3 = (
-            self._vega(k)
-            / self._vegas[2]
-            * (ieee.log(k / k0) * ieee.log(k / k1))
-            / (ieee.log(k2 / k0) * ieee.log(k2 / k1))
+        def log_ratio(a: float, b: float) -> float:
+            return ieee.log(ieee.divide(a, b))
+
+        x1, x2, x3 = (
+            ieee.divide(ieee.divide(self._vega(k), vega) * numerator, denominator)
+            for vega, numerator, denominator in (
+                (self._vegas[0], log_ratio(k1, k) * log_ratio(k2, k), log_ratio(k1, k0) * log_ratio(k2, k0)),
+                (self._vegas[1], log_ratio(k, k0) * log_ratio(k2, k), log_ratio(k1, k0) * log_ratio(k2, k1)),
+                (self._vegas[2], log_ratio(k, k0) * log_ratio(k, k1), log_ratio(k2, k0) * log_ratio(k2, k1)),
+            )
         )
 
         c_bs = black_formula(OptionType.Call, k, self._fwd, self._atm_vol * sqrt_t, self._d_discount)
@@ -139,11 +132,12 @@ class VannaVolgaInterpolation:
             + x3 * (self._premia_mkt[2] - self._premia_bs[2])
         )
         std = black_formula_implied_std_dev(OptionType.Call, k, self._fwd, c, self._d_discount)
-        return std / sqrt_t
+        return ieee.divide(std, sqrt_t)
 
     def _vega(self, k: float) -> float:
-        d1 = (ieee.log(self._fwd / k) + 0.5 * self._atm_vol**2 * self._t) / (
-            self._atm_vol * ieee.sqrt(self._t)
+        d1 = ieee.divide(
+            ieee.log(ieee.divide(self._fwd, k)) + 0.5 * self._atm_vol**2 * self._t,
+            self._atm_vol * ieee.sqrt(self._t),
         )
         norm = NormalDistribution()
         return self._spot * self._d_discount * ieee.sqrt(self._t) * norm(d1)

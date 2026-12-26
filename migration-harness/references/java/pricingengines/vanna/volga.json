@@ -1,0 +1,724 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.0021945156732780663,
+      "BarrierOutPrice": 0.08899098432672195,
+      "VanillaPrice": 0.06430015717865276,
+      "lambda": 0.9300443151803197,
+      "value": 0.0021945156732780663
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.09118550000000002
+     },
+     "down out": {
+      "BarrierInPrice": 0.0021945156732780663,
+      "BarrierOutPrice": 0.08899098432672195,
+      "VanillaPrice": 0.06430015717865276,
+      "lambda": 0.9300443151803197,
+      "value": 0.08899098432672195
+     },
+     "up in": {
+      "BarrierInPrice": 0.0232094464384157,
+      "BarrierOutPrice": 0.06797605356158432,
+      "VanillaPrice": 0.06430015717865276,
+      "lambda": 0.8845859639439605,
+      "value": 0.0232094464384157
+     },
+     "up out": {
+      "BarrierInPrice": 0.0232094464384157,
+      "BarrierOutPrice": 0.06797605356158432,
+      "VanillaPrice": 0.06430015717865276,
+      "lambda": 0.8845859639439605,
+      "value": 0.06797605356158432
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.01040306317652892,
+      "BarrierOutPrice": 0.0807824368234711,
+      "VanillaPrice": 0.06429651841492376,
+      "lambda": 0.9470683763848402,
+      "value": 0.01040306317652892
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.09118550000000002
+     },
+     "out": {
+      "BarrierInPrice": 0.01040306317652892,
+      "BarrierOutPrice": 0.0807824368234711,
+      "VanillaPrice": 0.06429651841492376,
+      "lambda": 0.9470683763848402,
+      "value": 0.0807824368234711
+     }
+    }
+   },
+   "inputs": {
+    "adapt": true,
+    "days": 365,
+    "domestic": 0.0033871,
+    "foreign": 0.0003541,
+    "spot": 1.30265,
+    "vols": [
+     0.10087,
+     0.08925,
+     0.08463
+    ],
+    "with smile": 0.09118550000000002
+   },
+   "name": "one year, call"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.028671843932591312,
+      "BarrierOutPrice": 0.0625136560674087,
+      "VanillaPrice": 0.03439169677162165,
+      "lambda": 0.9300443151803197,
+      "value": 0.028671843932591312
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.09118550000000002
+     },
+     "down out": {
+      "BarrierInPrice": 0.028671843932591312,
+      "BarrierOutPrice": 0.0625136560674087,
+      "VanillaPrice": 0.03439169677162165,
+      "lambda": 0.9300443151803197,
+      "value": 0.0625136560674087
+     },
+     "up in": {
+      "BarrierInPrice": 0.006849706853444132,
+      "BarrierOutPrice": 0.08433579314655588,
+      "VanillaPrice": 0.03439169677162165,
+      "lambda": 0.8845859639439605,
+      "value": 0.006849706853444132
+     },
+     "up out": {
+      "BarrierInPrice": 0.006849706853444132,
+      "BarrierOutPrice": 0.08433579314655588,
+      "VanillaPrice": 0.03439169677162165,
+      "lambda": 0.8845859639439605,
+      "value": 0.08433579314655588
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.01832371731745834,
+      "BarrierOutPrice": 0.07286178268254168,
+      "VanillaPrice": 0.03438805800789265,
+      "lambda": 0.9470683763848402,
+      "value": 0.01832371731745834
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.09118550000000002,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.09118550000000002,
+      "value": 0.09118550000000002
+     },
+     "out": {
+      "BarrierInPrice": 0.01832371731745834,
+      "BarrierOutPrice": 0.07286178268254168,
+      "VanillaPrice": 0.03438805800789265,
+      "lambda": 0.9470683763848402,
+      "value": 0.07286178268254168
+     }
+    }
+   },
+   "inputs": {
+    "adapt": true,
+    "days": 365,
+    "domestic": 0.0033871,
+    "foreign": 0.0003541,
+    "spot": 1.30265,
+    "vols": [
+     0.10087,
+     0.08925,
+     0.08463
+    ],
+    "with smile": 0.09118550000000002
+   },
+   "name": "one year, put"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 0.0578342969692042,
+      "VanillaPrice": 0.0578342969692042,
+      "lambda": 0.9523939529182519,
+      "value": 0.0
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.0578342969692042,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.0578342969692042,
+      "value": 0.0578342969692042
+     },
+     "down out": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 0.0578342969692042,
+      "VanillaPrice": 0.0578342969692042,
+      "lambda": 0.9523939529182519,
+      "value": 0.0578342969692042
+     },
+     "up in": {
+      "BarrierInPrice": 0.033091620736627,
+      "BarrierOutPrice": 0.024742676232577206,
+      "VanillaPrice": 0.0578342969692042,
+      "lambda": 0.8880420106420902,
+      "value": 0.033091620736627
+     },
+     "up out": {
+      "BarrierInPrice": 0.033091620736627,
+      "BarrierOutPrice": 0.024742676232577206,
+      "VanillaPrice": 0.0578342969692042,
+      "lambda": 0.8880420106420902,
+      "value": 0.024742676232577206
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.0578342969692042,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.0578342969692042,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.026882551339810472,
+      "BarrierOutPrice": 0.030939437049317346,
+      "VanillaPrice": 0.05782198838912782,
+      "lambda": 0.9562079432448204,
+      "value": 0.026882551339810472
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.05782198838912782,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.05782198838912782,
+      "value": 0.05782198838912782
+     },
+     "out": {
+      "BarrierInPrice": 0.026882551339810472,
+      "BarrierOutPrice": 0.030939437049317346,
+      "VanillaPrice": 0.05782198838912782,
+      "lambda": 0.9562079432448204,
+      "value": 0.030939437049317346
+     }
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 182,
+    "domestic": 0.03,
+    "foreign": 0.01,
+    "spot": 1.2,
+    "vols": [
+     0.11,
+     0.12,
+     0.14
+    ],
+    "with smile": 0.084
+   },
+   "name": "half a year, call"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.0027042547563855546,
+      "BarrierOutPrice": 0.01963796189705523,
+      "VanillaPrice": 0.022342216653440786,
+      "lambda": 0.9523939529182519,
+      "value": 0.0027042547563855546
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.022342216653440786,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.022342216653440786,
+      "value": 0.022342216653440786
+     },
+     "down out": {
+      "BarrierInPrice": 0.0027042547563855546,
+      "BarrierOutPrice": 0.01963796189705523,
+      "VanillaPrice": 0.022342216653440786,
+      "lambda": 0.9523939529182519,
+      "value": 0.01963796189705523
+     },
+     "up in": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 0.022342216653440786,
+      "VanillaPrice": 0.022342216653440786,
+      "lambda": 0.8880420106420902,
+      "value": 0.0
+     },
+     "up out": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 0.022342216653440786,
+      "VanillaPrice": 0.022342216653440786,
+      "lambda": 0.8880420106420902,
+      "value": 0.022342216653440786
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.022342216653440786,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.022342216653440786,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.0006680309400203775,
+      "BarrierOutPrice": 0.021661877133344127,
+      "VanillaPrice": 0.022329908073364504,
+      "lambda": 0.9562079432448204,
+      "value": 0.0006680309400203775
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.022329908073364504,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.022329908073364504,
+      "value": 0.022329908073364504
+     },
+     "out": {
+      "BarrierInPrice": 0.0006680309400203775,
+      "BarrierOutPrice": 0.021661877133344127,
+      "VanillaPrice": 0.022329908073364504,
+      "lambda": 0.9562079432448204,
+      "value": 0.021661877133344127
+     }
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 182,
+    "domestic": 0.03,
+    "foreign": 0.01,
+    "spot": 1.2,
+    "vols": [
+     0.11,
+     0.12,
+     0.14
+    ],
+    "with smile": 0.084
+   },
+   "name": "half a year, put"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.7961763372770214,
+      "BarrierOutPrice": 6.2038236627229795,
+      "VanillaPrice": 8.822706530090887,
+      "lambda": 0.3222484346200576,
+      "value": 0.7961763372770214
+     },
+     "down in, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 7.000000000000001
+     },
+     "down out": {
+      "BarrierInPrice": 0.7961763372770214,
+      "BarrierOutPrice": 6.2038236627229795,
+      "VanillaPrice": 8.822706530090887,
+      "lambda": 0.3222484346200576,
+      "value": 6.2038236627229795
+     },
+     "up in": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 8.822706530090887,
+      "lambda": 0.48855471111404336,
+      "value": 7.000000000000001
+     },
+     "up out": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 8.822706530090887,
+      "lambda": 0.48855471111404336,
+      "value": 0.0
+     },
+     "up out, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 6.749626305859812,
+      "BarrierOutPrice": 0.25037369414018873,
+      "VanillaPrice": 8.82269714722351,
+      "lambda": 0.11044180465786395,
+      "value": 6.749626305859812
+     },
+     "in, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 7.000000000000001
+     },
+     "out": {
+      "BarrierInPrice": 6.749626305859812,
+      "BarrierOutPrice": 0.25037369414018873,
+      "VanillaPrice": 8.82269714722351,
+      "lambda": 0.11044180465786395,
+      "value": 0.25037369414018873
+     }
+    }
+   },
+   "inputs": {
+    "adapt": true,
+    "days": 730,
+    "domestic": 0.01,
+    "foreign": 0.04,
+    "spot": 100.0,
+    "vols": [
+     0.22,
+     0.2,
+     0.21
+    ],
+    "with smile": 7.000000000000001
+   },
+   "name": "two years, call"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 12.570541875489335,
+      "lambda": 0.3222484346200576,
+      "value": 7.000000000000001
+     },
+     "down in, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 7.000000000000001
+     },
+     "down out": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 12.570541875489335,
+      "lambda": 0.3222484346200576,
+      "value": 0.0
+     },
+     "up in": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 7.000000000000001,
+      "VanillaPrice": 12.570541875489335,
+      "lambda": 0.48855471111404336,
+      "value": 0.0
+     },
+     "up out": {
+      "BarrierInPrice": 0.0,
+      "BarrierOutPrice": 7.000000000000001,
+      "VanillaPrice": 12.570541875489335,
+      "lambda": 0.48855471111404336,
+      "value": 7.000000000000001
+     },
+     "up out, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 12.570532492621949,
+      "lambda": 0.11044180465786395,
+      "value": 7.000000000000001
+     },
+     "in, passed": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 7.000000000000001,
+      "value": 7.000000000000001
+     },
+     "out": {
+      "BarrierInPrice": 7.000000000000001,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 12.570532492621949,
+      "lambda": 0.11044180465786395,
+      "value": 0.0
+     }
+    }
+   },
+   "inputs": {
+    "adapt": true,
+    "days": 730,
+    "domestic": 0.01,
+    "foreign": 0.04,
+    "spot": 100.0,
+    "vols": [
+     0.22,
+     0.2,
+     0.21
+    ],
+    "with smile": 7.000000000000001
+   },
+   "name": "two years, put"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 4.1745090725547884e-05,
+      "BarrierOutPrice": 0.07195212805693656,
+      "VanillaPrice": 0.0719938731476621,
+      "lambda": 0.9040860294726897,
+      "value": 4.1745090725547884e-05
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.0719938731476621,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.0719938731476621,
+      "value": 0.0719938731476621
+     },
+     "down out": {
+      "BarrierInPrice": 4.1745090725547884e-05,
+      "BarrierOutPrice": 0.07195212805693656,
+      "VanillaPrice": 0.0719938731476621,
+      "lambda": 0.9040860294726897,
+      "value": 0.07195212805693656
+     },
+     "up in": {
+      "BarrierInPrice": 0.03863296075906222,
+      "BarrierOutPrice": 0.03336091238859989,
+      "VanillaPrice": 0.0719938731476621,
+      "lambda": 0.8261685683947455,
+      "value": 0.03863296075906222
+     },
+     "up out": {
+      "BarrierInPrice": 0.03863296075906222,
+      "BarrierOutPrice": 0.03336091238859989,
+      "VanillaPrice": 0.0719938731476621,
+      "lambda": 0.8261685683947455,
+      "value": 0.03336091238859989
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.0719938731476621,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.0719938731476621,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.021270516257269376,
+      "BarrierOutPrice": 0.050723755036849116,
+      "VanillaPrice": 0.07199427129411849,
+      "lambda": 0.9023585013198129,
+      "value": 0.021270516257269376
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.07199427129411849,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.07199427129411849,
+      "value": 0.07199427129411849
+     },
+     "out": {
+      "BarrierInPrice": 0.021270516257269376,
+      "BarrierOutPrice": 0.050723755036849116,
+      "VanillaPrice": 0.07199427129411849,
+      "lambda": 0.9023585013198129,
+      "value": 0.050723755036849116
+     }
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 365,
+    "domestic": 0.02,
+    "foreign": 0.01,
+    "spot": 1.3,
+    "vols": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "with smile": 0.09100000000000001
+   },
+   "name": "no smile, call"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": {
+      "BarrierInPrice": 0.015600698901394941,
+      "BarrierOutPrice": 0.018101500165155007,
+      "VanillaPrice": 0.03370219906654995,
+      "lambda": 0.9040860294726897,
+      "value": 0.015600698901394941
+     },
+     "down in, passed": {
+      "BarrierInPrice": 0.03370219906654995,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.03370219906654995,
+      "value": 0.03370219906654995
+     },
+     "down out": {
+      "BarrierInPrice": 0.015600698901394941,
+      "BarrierOutPrice": 0.018101500165155007,
+      "VanillaPrice": 0.03370219906654995,
+      "lambda": 0.9040860294726897,
+      "value": 0.018101500165155007
+     },
+     "up in": {
+      "BarrierInPrice": 4.50338939656722e-05,
+      "BarrierOutPrice": 0.033657165172584276,
+      "VanillaPrice": 0.03370219906654995,
+      "lambda": 0.8261685683947455,
+      "value": 4.50338939656722e-05
+     },
+     "up out": {
+      "BarrierInPrice": 4.50338939656722e-05,
+      "BarrierOutPrice": 0.033657165172584276,
+      "VanillaPrice": 0.03370219906654995,
+      "lambda": 0.8261685683947455,
+      "value": 0.033657165172584276
+     },
+     "up out, passed": {
+      "BarrierInPrice": 0.03370219906654995,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.03370219906654995,
+      "value": 0.0
+     }
+    },
+    "two barriers": {
+     "in": {
+      "BarrierInPrice": 0.0052074786091207415,
+      "BarrierOutPrice": 0.028495118603885483,
+      "VanillaPrice": 0.033702597213006225,
+      "lambda": 0.9023585013198129,
+      "value": 0.0052074786091207415
+     },
+     "in, passed": {
+      "BarrierInPrice": 0.033702597213006225,
+      "BarrierOutPrice": 0.0,
+      "VanillaPrice": 0.033702597213006225,
+      "value": 0.033702597213006225
+     },
+     "out": {
+      "BarrierInPrice": 0.0052074786091207415,
+      "BarrierOutPrice": 0.028495118603885483,
+      "VanillaPrice": 0.033702597213006225,
+      "lambda": 0.9023585013198129,
+      "value": 0.028495118603885483
+     }
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 365,
+    "domestic": 0.02,
+    "foreign": 0.01,
+    "spot": 1.3,
+    "vols": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "with smile": 0.09100000000000001
+   },
+   "name": "no smile, put"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": "option price (nan) must be non-negative",
+     "down in, passed": "option price (nan) must be non-negative",
+     "down out": "option price (nan) must be non-negative",
+     "up in": "option price (nan) must be non-negative",
+     "up out": "option price (nan) must be non-negative",
+     "up out, passed": "option price (nan) must be non-negative"
+    },
+    "two barriers": {
+     "in": "option price (nan) must be non-negative",
+     "in, passed": "option price (nan) must be non-negative",
+     "out": "option price (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 365,
+    "domestic": 0.02,
+    "foreign": 0.01,
+    "spot": 1.3,
+    "vols": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "with smile": 0.09100000000000001
+   },
+   "name": "no volatility, call"
+  },
+  {
+   "expected": {
+    "one barrier": {
+     "down in": "option price (nan) must be non-negative",
+     "down in, passed": "option price (nan) must be non-negative",
+     "down out": "option price (nan) must be non-negative",
+     "up in": "option price (nan) must be non-negative",
+     "up out": "option price (nan) must be non-negative",
+     "up out, passed": "option price (nan) must be non-negative"
+    },
+    "two barriers": {
+     "in": "option price (nan) must be non-negative",
+     "in, passed": "option price (nan) must be non-negative",
+     "out": "option price (nan) must be non-negative"
+    }
+   },
+   "inputs": {
+    "adapt": false,
+    "days": 365,
+    "domestic": 0.02,
+    "foreign": 0.01,
+    "spot": 1.3,
+    "vols": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "with smile": 0.09100000000000001
+   },
+   "name": "no volatility, put"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "pricingengines/vanna_volga"
+}
