@@ -259,7 +259,8 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
                 shift=displacement,
             )
         observe(self, discount_curve)
-        observe(self, self._vol)
+        if not isinstance(vol, float | int):
+            observe(self, self._vol)
 
     # --- inspectors ---------------------------------------------------
 
@@ -461,7 +462,10 @@ class BachelierSwaptionEngine(BlackStyleSwaptionEngine):
     """Normal (Bachelier) swaption engine.
 
     # C++ parity: ``class BachelierSwaptionEngine`` in
-    # blackswaptionengine.hpp:161-175 + blackswaptionengine.cpp:58-77 (v1.43).
+    # blackswaptionengine.hpp:161-175 + blackswaptionengine.cpp:58-77 (v1.44.1).
+
+    # With a number or a quote as volatility ``model`` has no effect on the price: C++ passes it on in the place of
+    # the displacement, and the annuity stays that of ``CashAnnuityModel.DiscountCurve``.
     """
 
     def __init__(
@@ -471,14 +475,10 @@ class BachelierSwaptionEngine(BlackStyleSwaptionEngine):
         day_counter: DayCounter | None = None,
         model: CashAnnuityModel = CashAnnuityModel.DiscountCurve,
     ) -> None:
-        super().__init__(
-            BachelierSpec(),
-            discount_curve,
-            vol,
-            day_counter=day_counter,
-            displacement=0.0,
-            model=model,
-        )
+        if isinstance(vol, SwaptionVolatilityStructure):
+            super().__init__(BachelierSpec(), discount_curve, vol, day_counter=day_counter, model=model)
+        else:
+            super().__init__(BachelierSpec(), discount_curve, vol, day_counter, float(model))
         # # C++ parity: blackswaptionengine.cpp:75-76.
         if isinstance(vol, SwaptionVolatilityStructure):
             qassert.require(
