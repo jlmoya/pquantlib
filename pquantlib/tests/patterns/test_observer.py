@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gc
 import traceback
+import weakref
 from collections.abc import Iterator
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable, Observer
+from pquantlib.quotes.derived_quote import DerivedQuote
 from pquantlib.quotes.simple_quote import SimpleQuote
 
 
@@ -240,3 +242,40 @@ def test_an_observer_unregistered_by_an_earlier_one_is_not_updated(deferred: boo
     subject.notify_observers()
     settings.enable_updates()
     assert sum(observer.count for observer in observers) == 1
+
+
+def test_an_observer_keeps_alive_what_it_watches() -> None:
+    """C++ parity: ql/patterns/observable.hpp:121 (v1.44.1), ``Observer`` holds shared pointers to its observables.
+
+    So the middle of a chain stays, although only its observer knows it: quote -> derived quote -> observer.
+    """
+    quote = SimpleQuote(1.0)
+    counter = _Counter()
+    middle = DerivedQuote(quote, lambda x: 2.0 * x)
+    middle.register_with(counter)
+    del middle
+    gc.collect()
+    quote.set_value(2.0)
+    assert counter.count == 1
+
+
+def test_an_observer_lets_go_of_what_it_no_longer_watches() -> None:
+    """C++ parity: ql/patterns/observable.hpp (v1.44.1), ``Observer::unregisterWith`` drops its shared pointer."""
+    quote = SimpleQuote(1.0)
+    counter = _Counter()
+    quote.register_with(counter)
+    alive = weakref.ref(quote)
+    quote.unregister_with(counter)
+    del quote
+    gc.collect()
+    assert alive() is None
+
+
+def test_an_observer_and_what_it_watches_are_freed_together() -> None:
+    quote = SimpleQuote(1.0)
+    counter = _Counter()
+    quote.register_with(counter)
+    alive = weakref.ref(quote), weakref.ref(counter)
+    del quote, counter
+    gc.collect()
+    assert [a() for a in alive] == [None, None]

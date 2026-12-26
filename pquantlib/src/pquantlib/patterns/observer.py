@@ -1,10 +1,9 @@
 """Observer / Observable pattern.
 
-# C++ parity: ql/patterns/observable.hpp (v1.42.1) — boost::signals2-backed.
+# C++ parity: ql/patterns/observable.hpp (v1.44.1).
 
-Python uses ``weakref.WeakSet`` for observer storage so that an
-Observable does not keep its observers alive (mirrors the C++
-weak-binding that prevents cycles in long-lived term-structure graphs).
+As in C++, an observable does not keep its observers alive, but an observer keeps alive what it watches: C++'s
+``Observable`` holds plain pointers and its ``Observer`` shared ones.
 """
 
 from __future__ import annotations
@@ -74,6 +73,14 @@ def _update_all(observers: weakref.WeakSet[Observer]) -> None:
             raise LibraryException(f"could not notify one or more observers: {errors[-1]}") from errors[-1]
 
 
+def _watched_by(observer: Observer) -> dict[int, Observable]:
+    """What the observer keeps alive, by identity: observables may compare equal without being the same.
+
+    # C++ parity: ``Observer::observables_`` (ql/patterns/observable.hpp:158).
+    """
+    return vars(observer).setdefault("_watched_observables", {})
+
+
 class Observable:
     """Subject that notifies registered observers on demand."""
 
@@ -82,9 +89,11 @@ class Observable:
 
     def register_with(self, observer: Observer) -> None:
         self._observers.add(observer)
+        _watched_by(observer)[id(self)] = self
 
     def unregister_with(self, observer: Observer) -> None:
         self._observers.discard(observer)
+        _watched_by(observer).pop(id(self), None)
         Updates.waiting.discard(observer)
 
     def notify_observers(self) -> None:
