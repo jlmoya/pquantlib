@@ -15,6 +15,9 @@ from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
 from pquantlib.processes.heston_process import Discretization, HestonProcess
+from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
+from pquantlib.processes.hybrid_heston_hull_white_process import Discretization as HybridDiscretization
+from pquantlib.processes.hybrid_heston_hull_white_process import HybridHestonHullWhiteProcess
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -213,3 +216,23 @@ def test_ornstein_uhlenbeck_paths_with_a_sobol_bridge_are_the_same_as_step_by_st
             for i in range(len(_GRID) - 1):
                 values.append(process.evolve_1d(_GRID[i], values[-1], _GRID.dt(i), sign * float(dw[i])))
             assert sample().value.values.tolist() == values
+
+
+@pytest.mark.parametrize("scheme", HybridDiscretization)
+def test_hybrid_paths_with_a_sobol_bridge_are_the_same_as_step_by_step(scheme: HybridDiscretization) -> None:
+    hull_white = HullWhiteForwardProcess(_zero_curve(), 0.05, 0.02)
+    hull_white.set_forward_measure_time(2.0)
+    heston = _heston(SimpleQuote(100.0), Discretization.QuadraticExponentialMartingale, 1.5)
+    process = HybridHestonHullWhiteProcess(heston, hull_white, -0.4, scheme)
+    numbers = SobolBrownianBridgeRsg(3, len(_GRID) - 1)
+    generator = MultiPathGenerator(process, _GRID, numbers)
+    for _ in range(3):
+        dw = numbers.next_sequence().reshape(-1, 3)
+        for sign, sample in ((1.0, generator.next), (-1.0, generator.antithetic)):
+            x = process.initial_values()
+            states = [x]
+            for i in range(len(_GRID) - 1):
+                x = process.evolve(_GRID[i], x, _GRID.dt(i), sign * dw[i])
+                states.append(x)
+            multi_path = sample().value
+            assert [multi_path[j].values.tolist() for j in range(3)] == np.array(states).T.tolist()

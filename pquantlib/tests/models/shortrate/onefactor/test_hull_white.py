@@ -154,3 +154,14 @@ def test_hull_white_generate_arguments_after_set_params() -> None:
     curve = hw.term_structure
     tight(hw.discount(1.0), curve.discount(1.0))
     tight(hw.discount(5.0), curve.discount(5.0))
+
+
+def test_discount_bond_follows_the_curve_and_the_parameters() -> None:
+    rate = SimpleQuote(0.05)
+    curve = FlatForward(Date.from_ymd(15, Month.May, 2026), rate, Actual365Fixed())
+    model = HullWhite(curve, a=0.1, sigma=0.01)
+    for change in (lambda: rate.set_value(0.03), lambda: model.set_params(np.array([0.2, 0.02]))):
+        model.discount_bond_scalar(1.0, 3.0, 0.04)
+        change()
+        fresh = HullWhite(curve, a=model.a(), sigma=model.sigma())
+        assert model.discount_bond_scalar(1.0, 3.0, 0.04) == fresh.discount_bond_scalar(1.0, 3.0, 0.04)

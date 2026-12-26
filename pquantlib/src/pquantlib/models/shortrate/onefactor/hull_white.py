@@ -40,7 +40,7 @@ MRO and Observable is the common Observer/Observable root.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import numpy as np
 import numpy.typing as npt
@@ -71,6 +71,9 @@ from pquantlib.time.frequency import Frequency
 if TYPE_CHECKING:
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.time_grid import TimeGrid
+
+
+_BOND_TERMS_KEPT: Final[int] = 4096
 
 
 class _HullWhiteFittingImpl(ParameterImpl):
@@ -159,7 +162,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     and rebuilds the fitting parameter on every ``set_params`` call.
     """
 
-    __slots__ = ("_phi",)
+    __slots__ = ("_bond_terms", "_phi")
 
     def __init__(
         self,
@@ -200,6 +203,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         # C++ parity: hullwhite.cpp:38 — the ctor calls generateArguments(),
         # which populates both phi(t) and r0 from the curve.
         self._phi: Parameter
+        self._bond_terms: dict[tuple[float, float], tuple[float, float]] = {}
         self.generate_arguments()
 
         # C++ parity: hullwhite.cpp:40 — registerWith(termStructure).
@@ -227,6 +231,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         self._phi = _HullWhiteFittingParameter(
             self.term_structure, self.a(), self.sigma()
         )
+        self._bond_terms.clear()
 
     # --- ShortRateModel surface -----------------------------------------
 
@@ -311,6 +316,17 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
         temp = self.sigma() * bt
         value = bt * forward - 0.25 * temp * temp * self._b(0.0, 2.0 * t)
         return ieee.exp(value) * d2 / d1
+
+    def discount_bond_scalar(self, now: float, maturity: float, rate: float) -> float:
+        """``A`` and ``B`` are kept until the curve or a parameter changes: simulations ask for the same times."""
+        terms = self._bond_terms.get((now, maturity))
+        if terms is None:
+            if len(self._bond_terms) >= _BOND_TERMS_KEPT:
+                self._bond_terms.clear()
+            terms = self._a(now, maturity), self._b(now, maturity)
+            self._bond_terms[now, maturity] = terms
+        a, b = terms
+        return a * ieee.exp(-b * rate)
 
     # --- option pricing -------------------------------------------------
 
