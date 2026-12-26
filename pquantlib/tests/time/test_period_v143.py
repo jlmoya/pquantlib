@@ -98,3 +98,33 @@ def test_periods_that_cannot_be_ordered_live_in_one_set() -> None:
 def test_comparison_with_another_type_is_not_an_error() -> None:
     assert Period(1, TimeUnit.Days) != 1
     assert Period(1, TimeUnit.Days) != None  # noqa: E711 — the operator is what is tested
+
+
+def test_negative_period_comparison() -> None:
+    """``testNegativePeriodComparison`` of test-suite/period.cpp.
+
+    Negating both periods must reverse their ordering, and must keep undecidable
+    comparisons undecidable.
+    """
+
+    def less(p1: Period, p2: Period) -> bool | None:
+        try:
+            return p1 < p2
+        except LibraryException:
+            return None
+
+    days = (1, 27, 28, 30, 31, 32, 365, 366, 367)
+    weeks = (1, 4, 5, 52, 53)
+    periods = [
+        *(Period(n, TimeUnit.Days) for n in days),
+        *(Period(n, TimeUnit.Weeks) for n in weeks),
+        *(Period(n, TimeUnit.Months) for n in (1, 2, 12)),
+        *(Period(n, TimeUnit.Years) for n in (1, 2)),
+    ]
+    wrong = [
+        (str(p1), str(p2), positive, negative)
+        for p1 in periods
+        for p2 in periods
+        if (positive := less(p1, p2)) != (negative := less(-p2, -p1))
+    ]
+    assert wrong == []
