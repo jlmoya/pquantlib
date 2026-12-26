@@ -214,6 +214,9 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         # Local import: termstructures/ should not depend on instruments/ at
         # module-load time.
         from pquantlib.instruments.make_ois import MakeOIS  # noqa: PLC0415
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         curve = self._term_structure
         # The spread is left out: it may be a quote, and change.
@@ -257,6 +260,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         swap = builder.build()
         if self._pricer is not None:
             set_coupon_pricer(swap.overnight_leg(), self._pricer)
+        simplify_notification_graph(swap, unregister_coupons=True)
         return swap
 
     def _initialize_dates(self) -> None:

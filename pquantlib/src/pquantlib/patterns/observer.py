@@ -87,9 +87,13 @@ class Observable:
 
     def register_with(self, observer: Observer) -> None:
         self._observers[id(observer)] = observer
+        if isinstance(observer, KeepsObservables):
+            observer.observed[id(self)] = self
 
     def unregister_with(self, observer: Observer) -> None:
         self._observers.pop(id(observer), None)
+        if isinstance(observer, KeepsObservables):
+            observer.observed.pop(id(self), None)
         Updates.waiting.pop(id(observer), None)
 
     def notify_observers(self) -> None:
@@ -97,6 +101,27 @@ class Observable:
             _update_all(self._observers)
         elif Updates.deferred:
             Updates.waiting.update(self._observers)
+
+
+class KeepsObservables:
+    """An observer that knows what it observes.
+
+    # C++ parity: ``Observer::observables_`` (ql/patterns/observable.hpp:121, 158), which every observer of C++ has. In the
+    # port only those have it that are asked for it, which are the cash flows.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.observed: dict[int, Observable] = {}
+
+    def observables(self) -> list[Observable]:
+        return list(self.observed.values())
+
+    def unregister_with_all(self) -> None:
+        """Observe nothing any more; what was calculated stays until ``update`` is called."""
+        assert isinstance(self, Observer)
+        for observable in self.observables():
+            observable.unregister_with(self)
 
 
 def observe(observer: Observer, subject: object) -> None:

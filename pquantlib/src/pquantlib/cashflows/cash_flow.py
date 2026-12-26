@@ -27,6 +27,7 @@ from abc import ABC, abstractmethod
 from pquantlib.event import Event
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import KeepsObservables
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
@@ -36,7 +37,7 @@ from pquantlib.time.date import Date
 _NULL_DATE: Date = Date()
 
 
-class CashFlow(Event, LazyObject, ABC):
+class CashFlow(Event, KeepsObservables, LazyObject, ABC):
     """Abstract base for a cash-flow event.
 
     Subclasses must implement ``date()`` and ``amount()``.

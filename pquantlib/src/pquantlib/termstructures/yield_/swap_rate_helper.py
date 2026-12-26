@@ -138,6 +138,9 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         """
         # Local import: termstructures/ should not depend on instruments/.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         # C++: withFixedLegTenor(fixedFrequency_ == Once ? tenor_ : Period(fixedFrequency_)).
         fixed_tenor = (
@@ -171,6 +174,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         )
         if self._coupon_pricer is not None:
             set_coupon_pricer(swap.floating_leg(), self._coupon_pricer)
+        simplify_notification_graph(swap, unregister_coupons=True)
         return swap
 
     def _initialize_dates(self) -> None:

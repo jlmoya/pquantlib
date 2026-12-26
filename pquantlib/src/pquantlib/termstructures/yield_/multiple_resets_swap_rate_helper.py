@@ -94,6 +94,9 @@ class MultipleResetsSwapRateHelper(
         from pquantlib.instruments.make_multiple_resets_swap import (  # noqa: PLC0415
             MakeMultipleResetsSwap,
         )
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         curve = self._term_structure
         builder = (
@@ -109,7 +112,9 @@ class MultipleResetsSwapRateHelper(
         discount = self._discount_curve if self._discount_curve is not None else curve
         if discount is not None:
             builder.with_discounting_term_structure(discount)
-        return builder.build()
+        swap = builder.build()
+        simplify_notification_graph(swap, unregister_coupons=True)
+        return swap
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (multipleresetsswaphelper.cpp:58-86)."""
