@@ -24,6 +24,7 @@ from typing import Final, NoReturn
 
 from pquantlib import qassert
 from pquantlib.patterns.observable_settings import date_or_evaluation_date
+from pquantlib.time._date_set_view import DateSetView
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -252,9 +253,9 @@ _KNOWN_DATE_SERIALS: Final[tuple[int, ...]] = (
 _known_dates: set[Date] = {Date(s) for s in _KNOWN_DATE_SERIALS}
 
 
-def known_dates() -> frozenset[Date]:
-    """Snapshot of the current ECB known-date set (mutable via add_date / remove_date)."""
-    return frozenset(_known_dates)
+def known_dates() -> DateSetView:
+    """Read-only view of the ECB dates. Use .copy() for a frozen snapshot."""
+    return DateSetView(_known_dates)
 
 
 def add_date(d: Date) -> None:

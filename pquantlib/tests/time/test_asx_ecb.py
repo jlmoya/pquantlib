@@ -130,3 +130,23 @@ def test_ecb_date_via_month_year_overload() -> None:
 def test_ecb_next_code_december_overflow_into_next_decade() -> None:
     # DEC29 → JAN30 (the year overflow case).
     assert ecb.next_code("DEC29") == "JAN30"
+
+
+def test_retained_ecb_dates_follow_add_and_remove() -> None:
+    dates = ecb.ECB.known_dates()
+    before = dates.copy()
+    extra = Date(45660)
+    assert extra not in dates
+    assert not hasattr(dates, "add")
+    try:
+        ecb.add_date(extra)
+        assert extra in dates
+        assert len(dates) == len(before) + 1
+        assert dates == before | {extra}
+        assert dates - before == {extra}
+        assert dates.difference(before) == {extra}
+        assert before.issubset(dates)
+    finally:
+        ecb.remove_date(extra)
+    assert extra not in dates
+    assert dates == before
