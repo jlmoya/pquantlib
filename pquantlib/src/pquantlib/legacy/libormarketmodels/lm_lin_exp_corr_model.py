@@ -17,7 +17,7 @@ import numpy as np
 from pquantlib.legacy.libormarketmodels.lm_corr_model import LmCorrelationModel
 from pquantlib.math import ieee
 from pquantlib.math.array import Array
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
@@ -52,6 +52,9 @@ class LmLinearExponentialCorrelationModel(LmCorrelationModel):
         self._arguments[0] = ConstantParameter(rho, BoundaryConstraint(-1.0, 1.0))
         self._arguments[1] = ConstantParameter(beta, PositiveConstraint())
         self._generate_arguments()
+
+    def depends_on_rates(self) -> bool:
+        return False
 
     def correlation(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lmlinexpcorrmodel.cpp:35-38."""
@@ -96,7 +99,7 @@ class LmLinearExponentialCorrelationModel(LmCorrelationModel):
         self._pseudo_sqrt = rank_reduced_sqrt(
             self._corr_matrix, self._factors, 1.0, SalvagingAlgorithm.NONE
         )
-        self._corr_matrix = self._pseudo_sqrt @ self._pseudo_sqrt.T
+        self._corr_matrix = matrix_product(self._pseudo_sqrt, self._pseudo_sqrt.T)
 
 
 __all__ = ["LmLinearExponentialCorrelationModel"]

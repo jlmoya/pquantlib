@@ -23,6 +23,8 @@ term structure directly (``IborIndex.forecast_term_structure()``).
 
 from __future__ import annotations
 
+from bisect import bisect_right
+
 import numpy as np
 import numpy.typing as npt
 
@@ -33,8 +35,8 @@ from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.legacy.libormarketmodels.lfm_covar_param import (
     LfmCovarianceParameterization,
 )
-from pquantlib.math import ieee
-from pquantlib.math.array import Array
+from pquantlib.math import elementwise, ieee
+from pquantlib.math.array import Array, inner_product
 from pquantlib.math.matrix import Matrix
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process import StochasticProcess
@@ -103,10 +105,6 @@ class LiborForwardModelProcess(StochasticProcess):
                 settlement, coupon.accrual_end_date()
             )
 
-        # C++ keeps ``m1`` / ``m2`` as mutable scratch Arrays on the process.
-        self._m1: Array = np.zeros(size, dtype=np.float64)
-        self._m2: Array = np.zeros(size, dtype=np.float64)
-
     # --- StochasticProcess interface --------------------------------------
 
     def size(self) -> int:
@@ -129,20 +127,16 @@ class LiborForwardModelProcess(StochasticProcess):
         # C++ parity: lfmprocess.cpp:68-83. Forwards that have already fixed
         (index below ``next_index_reset(t)``) keep a zero drift.
         """
-        param = self._covar_param_or_fail()
-        f = np.zeros(self._size, dtype=np.float64)
-        covariance = param.covariance(t, x)
-
         m = self.next_index_reset(t)
-
+        columns = self._covar_param_or_fail().covariance(t, x).T.tolist()
+        rates = x.tolist()
+        f = [0.0] * self._size
+        m1: list[float] = []
         for k in range(m, self._size):
-            self._m1[k] = self._accrual_period[k] * x[k] / (1 + self._accrual_period[k] * x[k])
-            f[k] = (
-                float(np.dot(self._m1[m : k + 1], covariance[m : k + 1, k]))
-                - 0.5 * covariance[k, k]
-            )
-
-        return f
+            y = self._accrual_period[k] * rates[k]
+            m1.append(y / (1 + y))
+            f[k] = inner_product(m1, columns[k][m : k + 1]) - 0.5 * columns[k][k]
+        return np.array(f, dtype=np.float64)
 
     def diffusion(self, t: float, x: npt.NDArray[np.float64]) -> Matrix:
         """# C++ parity: lfmprocess.cpp:85-87."""
@@ -184,35 +178,55 @@ class LiborForwardModelProcess(StochasticProcess):
         m = self.next_index_reset(t0)
         sdt = ieee.sqrt(dt)
 
-        f = np.array(x0, dtype=np.float64, copy=True)
-        diff = param.diffusion(t0, x0)
-        covariance = param.covariance(t0, x0)
+        f = x0.tolist()
+        diff = param.diffusion(t0, x0).tolist()
+        columns = param.covariance(t0, x0).T.tolist()
+        increments = dw.tolist()
+        m1: list[float] = []
+        m2: list[float] = []
 
         for k in range(m, self._size):
-            y = self._accrual_period[k] * x0[k]
-            self._m1[k] = y / (1 + y)
-            d = (
-                float(np.dot(self._m1[m : k + 1], covariance[m : k + 1, k]))
-                - 0.5 * covariance[k, k]
-            ) * dt
-
-            r = float(np.dot(diff[k], dw)) * sdt
+            column = columns[k][m : k + 1]
+            half_variance = 0.5 * column[-1]
+            y = self._accrual_period[k] * f[k]
+            m1.append(y / (1 + y))
+            d = (inner_product(m1, column) - half_variance) * dt
+            r = inner_product(diff[k], increments) * sdt
 
             x = y * ieee.exp(d + r)
-            self._m2[k] = x / (1 + x)
-            f[k] = x0[k] * ieee.exp(
-                0.5
-                * (
-                    d
-                    + (
-                        float(np.dot(self._m2[m : k + 1], covariance[m : k + 1, k]))
-                        - 0.5 * covariance[k, k]
-                    )
-                    * dt
-                )
-                + r
-            )
+            m2.append(x / (1 + x))
+            f[k] *= ieee.exp(0.5 * (d + (inner_product(m2, column) - half_variance) * dt) + r)
 
+        return np.array(f, dtype=np.float64)
+
+    def evolves_many_paths(self) -> bool:
+        return not self._covar_param_or_fail().depends_on_rates()
+
+    def evolve_paths(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        """``evolve`` for many paths, with the same order of the additions."""
+        if not self.evolves_many_paths():
+            return super().evolve_paths(t0, x0, dt, dw)
+        f = np.array(x0, dtype=np.float64)
+        m = self.next_index_reset(t0)
+        if m == self._size:
+            return f
+        param = self._covar_param_or_fail()
+        covariance = param.covariance(t0)[m:, m:]
+        half_variances = 0.5 * covariance.diagonal()[:, np.newaxis]
+        diagonal = np.arange(self._size - m)
+
+        def drifts(y: Array) -> Array:
+            """Of each rate the sum up to itself."""
+            products = (y / (1 + y))[:, np.newaxis] * covariance[:, :, np.newaxis]
+            sums = np.add.accumulate(products, axis=0)[diagonal, diagonal]
+            return (sums - half_variances) * dt
+
+        products = param.diffusion(t0)[m:, :, np.newaxis] * dw
+        r = np.add.accumulate(products, axis=1)[:, -1] * ieee.sqrt(dt)
+        y = np.array(self._accrual_period[m:])[:, np.newaxis] * f[m:]
+        d = drifts(y)
+        x = y * elementwise.exp(d + r)
+        f[m:] *= elementwise.exp(0.5 * (d + drifts(x)) + r)
         return f
 
     # --- covariance parameterization --------------------------------------
@@ -277,14 +291,7 @@ class LiborForwardModelProcess(StochasticProcess):
         # Strict: at ``t`` exactly on a fixing time the answer is the NEXT
         # index, which is what the C++ test-suite testInitialisation asserts.
         """
-        lo, hi = 0, len(self._fixing_times)
-        while lo < hi:
-            mid = (lo + hi) // 2
-            if t < self._fixing_times[mid]:
-                hi = mid
-            else:
-                lo = mid + 1
-        return lo
+        return bisect_right(self._fixing_times, t)
 
     def fixing_times(self) -> list[float]:
         """# C++ parity: lfmprocess.cpp:191-193."""

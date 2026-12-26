@@ -69,6 +69,10 @@ class LmVolatilityModel(ABC):
         self._arguments = list(arguments)
         self._generate_arguments()
 
+    def depends_on_rates(self) -> bool:
+        """Whether the volatilities depend on the rates ``x``. If not, many paths share them. C++ has no such method."""
+        return True
+
     # --- volatility -------------------------------------------------------
 
     @abstractmethod

@@ -36,6 +36,9 @@ class LmExponentialCorrelationModel(LmCorrelationModel):
         self._arguments[0] = ConstantParameter(rho, PositiveConstraint())
         self._generate_arguments()
 
+    def depends_on_rates(self) -> bool:
+        return False
+
     def correlation(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lmexpcorrmodel.cpp:34-38 — returns a copy of the cache."""
         return self._corr_matrix.copy()

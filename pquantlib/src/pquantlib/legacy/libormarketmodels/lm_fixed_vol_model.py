@@ -81,6 +81,9 @@ class LmFixedVolatilityModel(LmVolatilityModel):
         )
         return bisect.bisect_right(self._start_times, t, hi=len(self._start_times) - 1) - 1
 
+    def depends_on_rates(self) -> bool:
+        return False
+
     def volatility(self, t: float, x: Array | None = None) -> Array:
         """# C++ parity: lmfixedvolmodel.cpp:40-55."""
         ti = self._bucket(t)

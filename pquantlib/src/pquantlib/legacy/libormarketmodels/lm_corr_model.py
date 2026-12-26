@@ -71,6 +71,10 @@ class LmCorrelationModel(ABC):
         """
         return False
 
+    def depends_on_rates(self) -> bool:
+        """Whether the correlations depend on the rates ``x``. If not, many paths share them. C++ has no such method."""
+        return True
+
     # --- correlation ------------------------------------------------------
 
     @abstractmethod
