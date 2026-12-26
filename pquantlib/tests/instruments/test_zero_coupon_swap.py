@@ -71,37 +71,37 @@ def _build_5y_zcs() -> tuple[ZeroCouponSwap, YieldTermStructureProtocol]:
 def test_zcs_fixed_payment(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.fixed_payment(), expected["fixed_payment"])
+    tolerance.tight(zcs.fixed_payment(), expected["fixed_payment"])
 
 
 def test_zcs_fixed_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.fixed_leg_npv(), expected["fixed_leg_npv"])
+    tolerance.tight(zcs.fixed_leg_npv(), expected["fixed_leg_npv"])
 
 
 def test_zcs_floating_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.floating_leg_npv(), expected["floating_leg_npv"])
+    tolerance.tight(zcs.floating_leg_npv(), expected["floating_leg_npv"])
 
 
 def test_zcs_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.npv(), expected["npv"])
+    tolerance.tight(zcs.npv(), expected["npv"])
 
 
 def test_zcs_fair_fixed_payment(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.fair_fixed_payment(), expected["fair_fixed_payment"])
+    tolerance.tight(zcs.fair_fixed_payment(), expected["fair_fixed_payment"])
 
 
 def test_zcs_fair_fixed_rate(cluster_refs: dict[str, dict[str, float]]) -> None:
     zcs, _ = _build_5y_zcs()
     expected = cluster_refs["zero_coupon_swap_5y"]
-    tolerance.loose(zcs.fair_fixed_rate(Actual360()), expected["fair_fixed_rate"])
+    tolerance.tight(zcs.fair_fixed_rate(Actual360()), expected["fair_fixed_rate"])
 
 
 def test_zcs_inspectors() -> None:

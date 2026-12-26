@@ -50,7 +50,6 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     ObservableSettings().evaluation_date = None
 
 
-
 _REF_PATH = (
     Path(__file__).resolve().parents[3] / "migration-harness/references/cluster/l4e.json"
 )
@@ -94,7 +93,7 @@ def test_cap_helper_market_value_matches_probe(
     curve = _curve()
     vol_quote = SimpleQuote(expected["vol"])
     helper = _make_helper(vol_quote, curve)
-    tolerance.loose(helper.market_value(), expected["market_value"])
+    tolerance.tight(helper.market_value(), expected["market_value"])
 
 
 def test_cap_helper_round_trip_zero_calibration_error(
@@ -106,8 +105,8 @@ def test_cap_helper_round_trip_zero_calibration_error(
     vol_quote = SimpleQuote(expected["vol"])
     helper = _make_helper(vol_quote, curve)
     helper.set_pricing_engine(BlackCapFloorEngine(curve, vol_quote))
-    tolerance.loose(helper.model_value(), helper.market_value())
-    tolerance.loose(helper.calibration_error(), 0.0)
+    tolerance.tight(helper.model_value(), helper.market_value())
+    tolerance.tight(helper.calibration_error(), 0.0)
 
 
 def test_cap_helper_underlying_cap_lazy_built() -> None:

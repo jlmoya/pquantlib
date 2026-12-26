@@ -51,7 +51,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import exact, loose, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -83,9 +83,7 @@ def test_stock(cpp: dict[str, Any]) -> None:
     ref = cpp["stock"]
     quote = SimpleQuote(ref["quote"])
     stock = Stock(quote)
-    # EXACT would also hold (NPV is the quote verbatim), but TIGHT keeps the
-    # tier vocabulary uniform across the file.
-    tight(stock.npv(), ref["npv"])
+    exact(stock.npv(), ref["npv"])
     assert stock.is_expired() is ref["is_expired"]
 
     # The quote is observed: bumping it must invalidate the cached NPV.
@@ -163,11 +161,9 @@ def test_composite_components_price_as_cpp(
     """The parts, before the whole — so a cancelling pair cannot hide."""
     ref = cpp["composite"]
     call90, call110, put100, expired = composite_fixture
-    # LOOSE: closed-form Black-Scholes, i.e. a cumulative-normal evaluation,
-    # whose last bits differ between libm implementations.
-    loose(call90.npv(), ref["call90_npv"])
-    loose(call110.npv(), ref["call110_npv"])
-    loose(put100.npv(), ref["put100_npv"])
+    tight(call90.npv(), ref["call90_npv"])
+    tight(call110.npv(), ref["call110_npv"])
+    tight(put100.npv(), ref["put100_npv"])
     tight(expired.npv(), ref["expired_component_npv"])
 
 
@@ -184,7 +180,7 @@ def test_composite_signed_multipliers(
 
     # The multipliers reached the slots they configure.
     assert [m for _, m in composite.components()] == [2.5, -1.75, 0.5]
-    loose(composite.npv(), ref["npv"])
+    tight(composite.npv(), ref["npv"])
     assert composite.is_expired() is ref["is_expired"]
 
 
@@ -198,7 +194,7 @@ def test_composite_default_multiplier_is_one(
     composite.add(call90)
     composite.subtract(call110)
     assert [m for _, m in composite.components()] == [1.0, -1.0]
-    loose(composite.npv(), ref["npv_default_multipliers"])
+    tight(composite.npv(), ref["npv_default_multipliers"])
 
 
 def test_composite_empty_is_expired_and_worthless(cpp: dict[str, Any]) -> None:
@@ -220,7 +216,7 @@ def test_composite_is_expired_is_an_and(
     mixed.add(expired, 1.0)
     mixed.add(call90, 1.0)
     assert mixed.is_expired() is ref["mixed_is_expired"]
-    loose(mixed.npv(), ref["mixed_npv"])
+    tight(mixed.npv(), ref["mixed_npv"])
 
     all_expired = CompositeInstrument()
     all_expired.add(expired, 1.0)
@@ -326,16 +322,15 @@ def test_implied_volatility_helper(cpp: dict[str, Any]) -> None:
         process = _process(case["spot"], case["dividend_yield"], case["risk_free"], case["true_vol"])
         option = _option(OptionType(int(case["option_type"])), case["strike"], expiry)
         option.set_pricing_engine(AnalyticEuropeanEngine(process))
-        # LOOSE: closed-form Black-Scholes through a cumulative normal.
-        loose(option.npv(), case["target_value"])
+        tight(option.npv(), case["target_value"])
 
         vol_quote = SimpleQuote(0.0)
         cloned = ImpliedVolatilityHelper.clone(process, vol_quote)
 
         # The clone carried spot / dividend / risk-free across untouched.
         tight(cloned.state_variable().value(), case["cloned_spot"])
-        loose(cloned.dividend_yield().discount(expiry), case["cloned_dividend_discount"])
-        loose(cloned.risk_free_rate().discount(expiry), case["cloned_riskfree_discount"])
+        tight(cloned.dividend_yield().discount(expiry), case["cloned_dividend_discount"])
+        tight(cloned.risk_free_rate().discount(expiry), case["cloned_riskfree_discount"])
 
         recovered = ImpliedVolatilityHelper.calculate(
             option,
@@ -347,11 +342,10 @@ def test_implied_volatility_helper(cpp: dict[str, Any]) -> None:
             1.0e-7,
             4.0,
         )
-        # LOOSE: the output of a Brent solve stopped at accuracy 1e-8 in vol.
-        loose(recovered, case["implied_vol"])
+        tight(recovered, case["implied_vol"])
         # ... and the quote the helper drove now holds it, which is what
         # makes the cloned vol surface report it.
-        loose(cloned.black_volatility().black_vol(expiry, case["strike"]), case["cloned_vol_at_recovered"])
+        tight(cloned.black_volatility().black_vol(expiry, case["strike"]), case["cloned_vol_at_recovered"])
 
 
 def test_implied_volatility_helper_recovers_the_true_vol(cpp: dict[str, Any]) -> None:
@@ -377,4 +371,4 @@ def test_vanilla_option_implied_volatility_uses_the_helper(cpp: dict[str, Any]) 
     option = _option(OptionType(int(case["option_type"])), case["strike"], expiry)
     option.set_pricing_engine(AnalyticEuropeanEngine(process))
     recovered = option.implied_volatility(case["target_value"], process, accuracy=1.0e-8, max_evaluations=200)
-    loose(recovered, case["implied_vol"])
+    tight(recovered, case["implied_vol"])

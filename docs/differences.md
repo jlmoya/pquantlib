@@ -15,8 +15,8 @@ name here, each with its reason, is `ALLOWLIST` in `migration-harness/check_cove
 
 ## No handles
 
-C++ reaches quotes and curves through `Handle` and `RelinkableHandle`. Here objects are passed directly. Whoever used `linkTo` changes the quote
-(`SimpleQuote.set_value`) or gives the object a new curve; everything that depends on it is notified as in C++.
+C++ reaches quotes and curves through `Handle` and `RelinkableHandle`. Here objects are passed directly. Where C++ code calls `linkTo` later, change the quote
+(`SimpleQuote.set_value`), or pass a `RelinkableYieldTermStructure` in place of the curve and call its `link_to`. Everything that depends on it is notified as in C++.
 
 ## Types
 

@@ -8,12 +8,6 @@ complete leg listings against C++. Where a setter needs a particular date to
 bite (a calendar disagreement, a month-end roll, a non-business termination, a
 schedule stub), the probe emits a matching baseline case built from the same
 effective date so the delta isolates that one setter.
-
-NPV tolerance: the swap NPV is a difference of two legs of order 0.14 that
-lands near -2.5e-4, so ~1e-15 relative agreement per coupon shows up as ~1e-10
-relative on the total. LOOSE (abs 1e-8) covers that cancellation comfortably;
-the per-coupon rates and amounts, which are what actually pin the port, are
-compared at TIGHT.
 """
 
 from __future__ import annotations
@@ -47,7 +41,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
@@ -69,11 +63,6 @@ _31MAY = Date.from_ymd(31, Month.May, 2024)
 _3JUN = Date.from_ymd(3, Month.June, 2024)
 _29FEB = Date.from_ymd(29, Month.February, 2024)
 _17JAN = Date.from_ymd(17, Month.January, 2024)
-_NPV_REASON = (
-    "CMS swap NPV is a ~1e-4 residual of two ~0.14 legs; per-coupon agreement "
-    "of ~1e-15 relative is amplified by the cancellation to ~1e-10 relative "
-    "(absolute difference stays below 1e-16)."
-)
 
 
 @pytest.fixture(scope="module")
@@ -156,7 +145,7 @@ def _check(swap: Swap, ref: dict[str, Any]) -> None:
         with pytest.raises(LibraryException):
             swap.npv()
     else:
-        loose(swap.npv(), ref["npv"], reason=_NPV_REASON)
+        tight(swap.npv(), ref["npv"])
     _assert_leg(swap.leg(0), ref["leg0"])
     _assert_leg(swap.leg(1), ref["leg1"])
 

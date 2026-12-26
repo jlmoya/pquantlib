@@ -450,9 +450,7 @@ def test_log_entry_densities_match_cpp(
             (float(np.min(e.prob)), cpp_ref["log_prob_min"][i]),
             (float(np.max(e.prob)), cpp_ref["log_prob_max"][i]),
         ):
-            tolerance.custom(
-                got, want, abs_tol=_ABS_TOL, rel_tol=_REL_TOL, reason=_REASON
-            )
+            tolerance.tight(got, want)
 
 
 def test_last_log_entry_full_density_matches_cpp(
@@ -463,9 +461,7 @@ def test_last_log_entry_full_density_matches_cpp(
     expected = cpp_ref["log_last_prob"]
     assert last.prob.shape[0] == len(expected)
     for a, b in zip(last.prob, expected, strict=True):
-        tolerance.custom(
-            float(a), b, abs_tol=_ABS_TOL, rel_tol=_REL_TOL, reason=_REASON
-        )
+        tolerance.tight(float(a), b)
 
 
 def test_log_entry_is_a_snapshot_not_a_view(

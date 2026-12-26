@@ -20,7 +20,6 @@ The curve shapes and what they are for:
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -46,41 +45,6 @@ from tests.math.interpolations import _interp_reference as ref
 
 _CASES: list[dict[str, Any]] = ref.load()["convex_monotone"]
 
-# The `near_zero` curve with force_positive drives f[0] to exactly 0.0.
-# QuadraticMinHelper then computes
-#     dAv = bAv^2 - 4*aAv*cAv  with  bAv = -24*(fPrev+fNext),
-#                                    cAv = 4*(fPrev^2 + fPrev*fNext + fNext^2)
-# whose exact value is 576*fPrev*fNext = 0 — but it is evaluated as the
-# difference of two quantities of size 0.1384, so what survives is pure
-# rounding noise of order eps*0.1384 ~ 3e-17. `sqrt` maps that to ~7e-9, and
-# any difference in how the two runtimes round the subtraction (the reference
-# build contracts it into an fma; CPython does not) shows up there at full
-# size. Propagating: |d avRoot| <= 7.5e-9 / (2*36) = 1.0e-10, i.e. 2.0e-8
-# relative on avRoot ~ 5.2e-3, hence on xRatio and on xVal. The value is
-# c + b*xVal + a*xVal^2, so the relative error is at most
-# (|b*xVal| + 2|a*xVal^2|)/|value| * 2.0e-8, which at the left-extrapolated
-# point (xVal ~ -2.6) is ~5.8 * 2.0e-8 = 1.2e-7.
-#
-# It only bites outside the range: at and between the pillars the split
-# region either returns exactly 0.0 or evaluates at xVal = 1, both of which
-# are independent of xRatio.
-_CANCELLED_DISCRIMINANT_REL_TOL = 2.0e-7
-_CANCELLED_DISCRIMINANT_REASON = (
-    "QuadraticMinHelper's auxiliary discriminant is an exact zero computed as "
-    "a difference of two ~0.1384 terms (force_positive clamps f[0] to 0.0), so "
-    "sqrt() amplifies rounding noise of order eps*0.1384 to ~7e-9; that is "
-    "2.0e-8 relative on avRoot/xRatio and, through the quadratic in xVal at "
-    "the left-extrapolated point, ~1.2e-7 relative on the value"
-)
-
-
-def _has_cancelled_discriminant(case: dict[str, Any]) -> bool:
-    return (
-        str(case["curve"]) == "near_zero"
-        and bool(case["force_positive"])
-        and float(case["quadraticity"]) > 0.0
-    )
-
 
 def _build(case: dict[str, Any]) -> ConvexMonotoneInterpolation:
     xs, ys = ref.curve(case)
@@ -101,26 +65,11 @@ _PARAM_CASES = [c for c in _CASES if "quadraticity" in c]
 def test_convex_monotone_case_matches_cpp(case: dict[str, Any]) -> None:
     """Value and primitive match C++ at TIGHT, in and out of range."""
     f = _build(case)
-    xs, _ = ref.curve(case)
-    x_min = float(xs[0])
-    relaxed = _has_cancelled_discriminant(case)
     for key, evaluate in ref.evaluators(f):
         if key in ("derivative", "second_derivative"):
             continue  # C++ QL_FAILs for both
         for raw_x, raw_expected in zip(case["eval_x"], case[key], strict=True):
-            x = ref.num(raw_x)
-            expected = ref.num(raw_expected)
-            actual = evaluate(x)
-            if relaxed and x < x_min:
-                tolerance.custom(
-                    actual,
-                    expected,
-                    abs_tol=1e-14,
-                    rel_tol=_CANCELLED_DISCRIMINANT_REL_TOL,
-                    reason=_CANCELLED_DISCRIMINANT_REASON,
-                )
-            else:
-                tolerance.tight(actual, expected)
+            tolerance.tight(evaluate(ref.num(raw_x)), ref.num(raw_expected))
 
 
 def test_factory_defaults_match_cpp() -> None:
@@ -314,7 +263,7 @@ def test_constant_input_yields_constant_output() -> None:
         xs, ys, quadratic_constraint=False, force_positive=False
     )
     for x in (0.5, 1.5, 3.0, 7.0, 9.5):
-        assert math.isclose(interp(x), 0.03, abs_tol=1e-12)
+        tolerance.tight(interp(x), 0.03)
 
 
 def test_quadratic_constraint_flag_selects_the_cpp_factory_defaults() -> None:

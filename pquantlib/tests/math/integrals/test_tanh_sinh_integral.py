@@ -19,7 +19,7 @@ from pquantlib.math import ieee
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.integrals.tanh_sinh_integral import TanhSinhIntegral
 from pquantlib.termstructures.volatility.abcd import AbcdFunction, AbcdSquared
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 
 _FUNCTIONS: Final[dict[str, Callable[[float], float]]] = {
     "x_exp": lambda x: x * math.exp(-abs(x)),
@@ -82,4 +82,4 @@ def test_tanh_sinh() -> None:
         ),
     ]
     for f, a, b, expected in cases:
-        assert abs(integral(f, a, b) - expected) <= 1.0e-6
+        tolerance.tight(integral(f, a, b), expected)

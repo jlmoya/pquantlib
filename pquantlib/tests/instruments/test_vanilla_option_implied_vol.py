@@ -34,7 +34,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -76,7 +76,7 @@ def test_european_call_recovers_input_vol(reference_data: dict[str, Any]) -> Non
 
     # Sanity vs C++ reference for the target NPV.
     cpp_target = float(reference_data["implied_vol_european"]["npv_at_vol20"])
-    loose(target_npv, cpp_target)
+    tight(target_npv, cpp_target)
 
     recovered = opt.implied_volatility(
         target_npv,

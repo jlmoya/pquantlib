@@ -1,6 +1,6 @@
 """The C++ tests of the basis-swap rate helpers.
 
-# C++ parity: test-suite/basisswapratehelpers.cpp (v1.44.1), with its inputs and tolerances.
+# C++ parity: test-suite/basisswapratehelpers.cpp (v1.44.1), with its inputs.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableY
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount, ZeroYield
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.new_zealand import NewZealand
 from pquantlib.time.calendars.united_states import UnitedStates
@@ -435,7 +436,7 @@ def test_overnight_ibor_stub_index_bootstrap() -> None:
     )
     curve.discount(1.0)
     for h in helpers:
-        assert abs(h.implied_quote() - h.quote().value()) < 1e-10
+        tolerance.tight(h.implied_quote(), h.quote().value())
 
     # The selection is refused when the ibor forecast curve is the one being bootstrapped.
     with_curve = OvernightIndex("Nzionia", 0, NZDCurrency(), calendar, Actual365Fixed(), short_forecast_curve)

@@ -20,7 +20,7 @@ from pquantlib.processes.gsr_process import GsrProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -70,10 +70,7 @@ def test_gsr_inspectors(reference_data: dict[str, Any]) -> None:
 
 
 def test_gsr_zerobond_at_t0_matches_curve(reference_data: dict[str, Any]) -> None:
-    """``zerobond(T, 0, 0) = curve.discount(T)`` by construction.
-
-    TIGHT — at t=0, the model just delegates to the curve.
-    """
+    """``zerobond(T, 0, 0) = curve.discount(T)``: at t=0 the model delegates to the curve."""
     ref = reference_data["gsr_model_const"]
     gsr = _build_gsr()
     tight(gsr.zerobond(5.0, 0.0, 0.0), ref["zerobond_5_0_0"])
@@ -83,38 +80,30 @@ def test_gsr_zerobond_at_t0_matches_curve(reference_data: dict[str, Any]) -> Non
 
 
 def test_gsr_zerobond_at_t_gt_0(reference_data: dict[str, Any]) -> None:
-    """``zerobond(T, t, y)`` at t > 0 — exercises the affine-form formula.
-
-    LOOSE: the closed-form involves piecewise integrals plus
-    floating-point cancellation in the std-deviation / expectation
-    inverter; ~1e-12 agreement (better than LOOSE) is typical.
-    """
+    """``zerobond(T, t, y)`` at t > 0 — exercises the affine-form formula."""
     ref = reference_data["gsr_model_const"]
     gsr = _build_gsr()
-    loose(gsr.zerobond(5.0, 1.0, 0.0), ref["zerobond_5_1_0"])
-    loose(gsr.zerobond(5.0, 1.0, 0.5), ref["zerobond_5_1_0p5"])
-    loose(gsr.zerobond(5.0, 1.0, -0.5), ref["zerobond_5_1_m0p5"])
-    loose(gsr.zerobond(10.0, 2.0, 0.5), ref["zerobond_10_2_0p5"])
+    tight(gsr.zerobond(5.0, 1.0, 0.0), ref["zerobond_5_1_0"])
+    tight(gsr.zerobond(5.0, 1.0, 0.5), ref["zerobond_5_1_0p5"])
+    tight(gsr.zerobond(5.0, 1.0, -0.5), ref["zerobond_5_1_m0p5"])
+    tight(gsr.zerobond(10.0, 2.0, 0.5), ref["zerobond_10_2_0p5"])
 
 
 def test_gsr_numeraire(reference_data: dict[str, Any]) -> None:
-    """``numeraire(t, y)`` — at t=0 equals curve discount to T_fwd.
-
-    LOOSE for t > 0 (delegates through ``zerobond``).
-    """
+    """``numeraire(t, y)`` — at t=0 equals curve discount to T_fwd."""
     ref = reference_data["gsr_model_const"]
     gsr = _build_gsr()
     # At t=0, exact curve-discount delegation.
     tight(gsr.numeraire(0.0, 0.0), ref["numeraire_0_0"])
-    loose(gsr.numeraire(1.0, 0.0), ref["numeraire_1_0"])
-    loose(gsr.numeraire(1.0, 0.5), ref["numeraire_1_0p5"])
-    loose(gsr.numeraire(5.0, 0.0), ref["numeraire_5_0"])
+    tight(gsr.numeraire(1.0, 0.0), ref["numeraire_1_0"])
+    tight(gsr.numeraire(1.0, 0.5), ref["numeraire_1_0p5"])
+    tight(gsr.numeraire(5.0, 0.0), ref["numeraire_5_0"])
 
 
 def test_gsr_y_grid_matches_probe(reference_data: dict[str, Any]) -> None:
-    """``y_grid(stdDevs=4, gridPoints=8, T=1, t=0, y=0)`` matches C++ exactly.
+    """``y_grid(stdDevs=4, gridPoints=8, T=1, t=0, y=0)`` matches C++.
 
-    TIGHT — the grid is a deterministic ratio of (e_t_T + std_t_T * j *
+    The grid is a ratio of (e_t_T + std_t_T * j *
     h - e_0_T) / std_0_T. Because the single-piece GsrProcess
     expectation correction includes the tf term, the e's don't fully
     cancel in t=0 — but at t=0 the formula collapses to ``j * h``

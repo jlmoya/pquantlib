@@ -1,7 +1,7 @@
 """The C++ tests of the cross-currency rate helpers.
 
 # C++ parity: test-suite/crosscurrencyratehelpers.cpp, and testRepricesToParOffHelperBootstrappedCurve of
-# test-suite/mtmcrosscurrencybasisswap.cpp (v1.44.1), with their inputs and tolerances.
+# test-suite/mtmcrosscurrencybasisswap.cpp (v1.44.1), with their inputs.
 """
 
 from __future__ import annotations
@@ -54,6 +54,7 @@ from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar
@@ -379,7 +380,7 @@ def test_mtm_helper_matches_standalone_with_asymmetric_fx_holidays() -> None:
     assert coupons[0].fx_reset_value_date() == start
     assert abs(helper_swap.npv() - lagged.npv()) <= 1.0e-12
     assert abs(helper_swap.fair_fx_quote_spread() - lagged.fair_fx_quote_spread()) <= 1.0e-12
-    assert abs(helper_swap.fair_fx_quote_spread() - basis) <= 1.0e-10
+    tolerance.tight(helper_swap.fair_fx_quote_spread(), basis)
 
     # without the two days the first reset is in the future, so today's fixing is not used
     zero_lag = standalone(0, None)
@@ -606,7 +607,7 @@ class _NewZealand:
         curve = _bootstrap(self.today, helpers)
         curve.discount(1.0)
         for helper in helpers:
-            assert abs(helper.implied_quote() - helper.quote().value()) <= 1e-10
+            tolerance.tight(helper.implied_quote(), helper.quote().value())
         return curve
 
     def check_base_stub(

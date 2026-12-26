@@ -27,7 +27,7 @@ from pquantlib.methods.finitedifferences.operators.fdm_ornstein_uhlenbeck_op imp
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date, Month
 
 
@@ -38,11 +38,6 @@ def reference_data() -> dict[str, Any]:
 
 def test_ou_op_apply_matches_cpp(reference_data: dict[str, Any]) -> None:
     """OU operator ``L @ u`` matches the C++ probe.
-
-    TIGHT-tier: the FD coefficient build is pure floating-point
-    arithmetic; the only divergence sources would be the
-    ``forward_rate`` computation (same closed form in both libs) and
-    the OU drift evaluation (same closed form).
     """
     n = reference_data["n"]
     layout = FdmLinearOpLayout((n,))
@@ -143,4 +138,4 @@ def test_ou_op_solve_splitting_inverts_implicit_step(reference_data: dict[str, A
     forward = r + dt * op.apply(r)
     inverse = op.solve_splitting(0, forward, dt)
     for actual_v, expected_v in zip(inverse, r, strict=True):
-        loose(float(actual_v), float(expected_v))
+        tight(float(actual_v), float(expected_v))

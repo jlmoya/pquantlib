@@ -165,7 +165,7 @@ def test_triangulated_lookup_litre_to_gallon() -> None:
     in_gallons = conv.convert(one_litre)
     # 1 litre -> barrels -> gallons: (1/158.987) * 42 gallons.
     expected = (1.0 / 158.987) * 42.0
-    tolerance.loose(in_gallons.amount, expected)
+    tolerance.tight(in_gallons.amount, expected)
 
 
 def test_direct_lookup_missing_raises() -> None:

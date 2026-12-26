@@ -20,7 +20,7 @@ from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -49,32 +49,12 @@ def test_hull_white_updates_r0_when_term_structure_relinks() -> None:
             0.0, 0.0, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
 
-    # C++ compares ``r0`` (built by generateArguments from ``zeroRate(0.0, ...)``)
-    # against ``forwardRate(0.0, 0.0, ...)`` at abs tolerance 1e-12 — the two are
-    # different curve queries, and both take the ``t == 0 -> t = 1e-4`` shortcut,
-    # so an exp/log round trip over dt = 1e-4 amplifies a 1-ulp discount-factor
-    # error (~2.2e-16) to ~2.2e-12 in the rate. That is why the upstream test
-    # uses an absolute rather than a relative bound; we reuse its number.
-    r0_tolerance = 1.0e-12
-
     model = HullWhite(term_structure)
-    custom(
-        model.r0(),
-        curve_short_rate(),
-        abs_tol=r0_tolerance,
-        rel_tol=0.0,
-        reason="C++ testHullWhiteUpdatesR0WhenTermStructureRelinks tolerance",
-    )
+    tight(model.r0(), curve_short_rate())
 
     forward.set_value(0.05)
 
-    custom(
-        model.r0(),
-        curve_short_rate(),
-        abs_tol=r0_tolerance,
-        rel_tol=0.0,
-        reason="C++ testHullWhiteUpdatesR0WhenTermStructureRelinks tolerance",
-    )
+    tight(model.r0(), curve_short_rate())
     # And it really moved — the pre-move value would have been ~0.02.
     assert model.r0() > 0.04
 

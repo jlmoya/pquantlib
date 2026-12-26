@@ -48,12 +48,7 @@ def test_cholesky_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_factor_matches_v143_probe(cpp143: dict[str, Any]) -> None:
-    """Every case's ``L`` matches C++ entry by entry, both ``flexible`` arms.
-
-    Both sides run the same Cholesky-Banachiewicz loop in the same order, so
-    the divergence is FMA contraction inside the compiled C++ — an ``O(eps)``
-    relative perturbation on a backward-stable factorisation.
-    """
+    """Every case's ``L`` matches C++ entry by entry, both ``flexible`` arms."""
     for case in cpp143["cholesky"]:
         factor = cholesky_decomposition(
             np.asarray(case["matrix"], dtype=np.float64), bool(case["flexible"])

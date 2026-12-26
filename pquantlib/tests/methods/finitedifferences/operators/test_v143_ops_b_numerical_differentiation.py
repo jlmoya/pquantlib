@@ -9,12 +9,10 @@ the pinned QuantLib v1.43 submodule.
 
 Tolerance policy
 ----------------
-* **Fornberg weights + offsets: EXACT.** The port reproduces the C++
-  recurrence bit-for-bit, including the compiler's fused multiply-add
-  contraction of the two ``a*b - c`` sub-expressions (see the module
-  docstring of ``numerical_differentiation``). Anything weaker would
-  hide a genuine algorithmic substitution — e.g. solving the Vandermonde
-  system with ``numpy.linalg.solve``, which agrees only to a few ULP.
+* **Fornberg weights + offsets: EXACT.** The port has the recurrence of C++.
+  Anything weaker would hide a genuine algorithmic substitution — e.g. solving
+  the Vandermonde system with ``numpy.linalg.solve``, which agrees only to a
+  few ULP.
 * **``operator()`` results and operator applications: TIGHT.** These add
   ``sum(w_i * f(x + x_i))`` over stencils whose weights scale like
   ``h^-M``, so catastrophic cancellation costs a handful of digits; the

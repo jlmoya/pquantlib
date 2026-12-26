@@ -40,7 +40,7 @@ from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProc
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_grid import TimeGrid
@@ -185,41 +185,6 @@ _CURVE_DATES = [
 ]
 _CURVE_ZEROS = [0.0180, 0.0215, 0.0245, 0.0290, 0.0335, 0.0360, 0.0372, 0.0368]
 
-# Derived tolerances for the curve-backed cases. Nothing here is a round number
-# picked to pass: each is the arithmetic's own amplification bound.
-#
-# ``phi(t)`` reads the instantaneous forward, which both C++ and this port
-# compute as a centred difference of width dt = 1e-4:
-# ``log(discount(t - dt/2) / discount(t + dt/2)) / dt``. Each discount factor
-# carries at least one ulp of relative error (~1.1e-16 near 0.9), the ratio
-# ~2.2e-16, ``log`` maps that to the same absolute error, and dividing by
-# dt = 1e-4 amplifies it to ~2.2e-12 absolute in the rate. Add as much again
-# for the interpolated zero curve's own last-bit disagreement between the two
-# implementations, and 5e-12 is the bound. (Worst observed: 9.6e-14.)
-_PHI_ABS_TOL = 5.0e-12
-
-# ``drift`` differentiates phi again — ``(phi(t + h) - phi(t)) / h`` with
-# h = 1e-4 — so a phi error of 1e-13 becomes 1e-9 in the drift. That is not a
-# defect of either implementation: the reference curve is linear in the zero
-# rate with a node at t = 1, where phi'(t) is genuinely discontinuous, and the
-# probe deliberately samples it there (the drift is -7.24 at that point).
-# (Worst observed: 3.3e-10.)
-_DRIFT_ABS_TOL = 1.0e-9
-
-# ``expectation`` uses phi linearly (``phi(t0+dt) - phi(t0)*exp(-a*dt)``), so
-# phi's own bound carries over unamplified. (Worst observed: 9.3e-14.)
-_EXPECTATION_ABS_TOL = 5.0e-12
-
-_PHI_REASON = (
-    "phi reads the instantaneous forward, a dt=1e-4 centred difference that "
-    "amplifies a 1-ulp discount error to ~2e-12 in the rate"
-)
-_DRIFT_REASON = (
-    "drift differentiates phi again over h=1e-4, amplifying phi's ~1e-13 to "
-    "~1e-9; the probe samples t=1 where the linear zero curve has a node and "
-    "phi'(t) is genuinely discontinuous"
-)
-
 
 def _zero_curve() -> InterpolatedZeroCurve:
     return InterpolatedZeroCurve(
@@ -260,17 +225,10 @@ def test_g2_scalars_match_cpp(cpp: dict[str, Any], case: str, forward: bool) -> 
     process = _g2(block["inputs"], forward=forward)
     expected = block["expected"]
 
-    curve_backed = bool(block["inputs"]["hasTermStructure"])
     for value, want in zip(
         process.initial_values().tolist(), expected["initialValues"], strict=True
     ):
-        if curve_backed:
-            custom(
-                float(value), float(want),
-                abs_tol=_PHI_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-            )
-        else:
-            tight(float(value), float(want))
+        tight(float(value), float(want))
 
     if expected["phi"] is None:
         # Empty-curve case: phi is undefined and must say so rather than
@@ -279,10 +237,7 @@ def test_g2_scalars_match_cpp(cpp: dict[str, Any], case: str, forward: bool) -> 
             process.phi(1.0)
     else:
         for t, want in zip(expected["phiTimes"], expected["phi"], strict=True):
-            custom(
-                process.phi(float(t)), float(want),
-                abs_tol=_PHI_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-            )
+            tight(process.phi(float(t)), float(want))
 
     for entry in expected["shortRate"]:
         tight(
@@ -305,18 +260,11 @@ def test_g2_scalars_match_cpp(cpp: dict[str, Any], case: str, forward: bool) -> 
 def test_g2_drift_matches_cpp(cpp: dict[str, Any], case: str, forward: bool) -> None:
     block = cpp[case]
     process = _g2(block["inputs"], forward=forward)
-    curve_backed = bool(block["inputs"]["hasTermStructure"])
     for entry in block["expected"]:
         z = np.array([float(v) for v in entry["z"]], dtype=np.float64)
         drift = process.drift(float(entry["t"]), z)
         for got, want in zip(drift.tolist(), entry["drift"], strict=True):
-            if curve_backed:
-                custom(
-                    float(got), float(want),
-                    abs_tol=_DRIFT_ABS_TOL, rel_tol=0.0, reason=_DRIFT_REASON,
-                )
-            else:
-                tight(float(got), float(want))
+            tight(float(got), float(want))
 
 
 @pytest.mark.parametrize(
@@ -331,7 +279,6 @@ def test_g2_drift_matches_cpp(cpp: dict[str, Any], case: str, forward: bool) -> 
 def test_g2_evolution_matches_cpp(cpp: dict[str, Any], case: str, forward: bool) -> None:
     block = cpp[case]
     process = _g2(block["inputs"], forward=forward)
-    curve_backed = bool(block["inputs"]["hasTermStructure"])
     for entry in block["expected"]:
         t0 = float(entry["t0"])
         dt = float(entry["dt"])
@@ -340,13 +287,7 @@ def test_g2_evolution_matches_cpp(cpp: dict[str, Any], case: str, forward: bool)
         for got, want in zip(
             process.expectation(t0, z0, dt).tolist(), entry["expectation"], strict=True
         ):
-            if curve_backed:
-                custom(
-                    float(got), float(want),
-                    abs_tol=_EXPECTATION_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-                )
-            else:
-                tight(float(got), float(want))
+            tight(float(got), float(want))
         for got_row, want_row in zip(
             process.std_deviation(t0, z0, dt).tolist(), entry["stdDeviation"], strict=True
         ):
@@ -378,10 +319,7 @@ def test_g2_state_sums_to_the_short_rate(cpp: dict[str, Any]) -> None:
     for value, want in zip(
         process.initial_values().tolist(), expected["initialValues"], strict=True
     ):
-        custom(
-            float(value), float(want),
-            abs_tol=_PHI_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-        )
+        tight(float(value), float(want))
 
     z0 = process.initial_values()
     for t, row, want_sum in zip(
@@ -389,16 +327,7 @@ def test_g2_state_sums_to_the_short_rate(cpp: dict[str, Any]) -> None:
     ):
         got = process.expectation(0.0, z0, float(t))
         for g, w in zip(got.tolist(), row, strict=True):
-            custom(
-                float(g), float(w),
-                abs_tol=_EXPECTATION_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-            )
+            tight(float(g), float(w))
         # E[state] summed is the short rate the curve implies at t.
-        custom(
-            float(got[0]) + float(got[1]), float(want_sum),
-            abs_tol=_EXPECTATION_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-        )
-        custom(
-            process.short_rate(float(t), float(got[0]), float(got[1])), float(want_sum),
-            abs_tol=_EXPECTATION_ABS_TOL, rel_tol=0.0, reason=_PHI_REASON,
-        )
+        tight(float(got[0]) + float(got[1]), float(want_sum))
+        tight(process.short_rate(float(t), float(got[0]), float(got[1])), float(want_sum))

@@ -8,11 +8,6 @@ the kind of argument that gets accepted and dropped.
 
 The amortisation is swept the same three ways as
 :mod:`test_amortizing_cms_rate_bond`.
-
-Tolerance: TIGHT. Unlike the CMS bonds, an IBOR leg's rate is a short chain of
-arithmetic over discount factors (the par-coupon forecast) or a historic
-fixing, with no solver or quadrature in the path. The capped/floored cases add
-one Black formula evaluation, which is still closed form.
 """
 
 from __future__ import annotations
@@ -28,7 +23,6 @@ from pquantlib.instruments.bonds.amortizing_floating_rate_bond import (
     AmortizingFloatingRateBond,
 )
 from pquantlib.termstructures.protocols import IborIndexProtocol
-from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.target import TARGET
@@ -104,7 +98,7 @@ def test_constant_notional(
     """A single-entry notional vector is a bullet: one redemption, flat nominal."""
     ref = cpp["amfrn_constant"]
     bond = _bond(market)
-    compare_bond(bond, ref, tight)
+    compare_bond(bond, ref)
     assert len(bond.redemptions()) == 1
     assert {c["nominal"] for c in ref["cashflows"] if c["is_coupon"]} == {100.0}
 
@@ -114,7 +108,7 @@ def test_sinking_notionals(
 ) -> None:
     """French (sinking-fund) amortisation over the semiannual leg."""
     ref = cpp["amfrn_sinking"]
-    compare_bond(_bond(market, notionals=sinking_vector()), ref, tight)
+    compare_bond(_bond(market, notionals=sinking_vector()), ref)
     nominals = [c["nominal"] for c in ref["cashflows"] if c["is_coupon"]]
     assert len(nominals) == 10
     assert all(a > b for a, b in pairwise(nominals))
@@ -126,7 +120,7 @@ def test_custom_notionals(
     """A hand-written per-period notional vector."""
     ref = cpp["amfrn_custom"]
     bond = _bond(market, notionals=CUSTOM_NOTIONALS_FRN)
-    compare_bond(bond, ref, tight)
+    compare_bond(bond, ref)
     assert [
         c["nominal"] for c in ref["cashflows"] if c["is_coupon"]
     ] == CUSTOM_NOTIONALS_FRN
@@ -143,7 +137,6 @@ def test_redemptions_vector(
             market, notionals=CUSTOM_NOTIONALS_FRN, redemptions=[100.0, 101.0, 102.0]
         ),
         ref,
-        tight,
     )
     assert ref["npv"] != cpp["amfrn_custom"]["npv"]
 
@@ -163,7 +156,6 @@ def test_payment_convention(
             payment_convention=BusinessDayConvention.Preceding,
         ),
         ref,
-        tight,
     )
     base_dates = [c["date_serial"] for c in cpp["amfrn_custom"]["cashflows"]]
     assert [c["date_serial"] for c in ref["cashflows"]] != base_dates
@@ -173,7 +165,7 @@ def test_fixing_days(pinned_today: None, market: CmsMarket, cpp: dict[str, Any])
     """``fixing_days=10`` (default: the index's own 2)."""
     ref = cpp["amfrn_fixing_days"]
     compare_bond(
-        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, fixing_days=10), ref, tight
+        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, fixing_days=10), ref
     )
     base_fixings = [c.get("fixing_serial") for c in cpp["amfrn_custom"]["cashflows"]]
     assert [c.get("fixing_serial") for c in ref["cashflows"]] != base_fixings
@@ -184,7 +176,6 @@ def test_gearings(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) ->
     compare_bond(
         _bond(market, notionals=CUSTOM_NOTIONALS_FRN, gearings=[0.8]),
         cpp["amfrn_gearings"],
-        tight,
     )
 
 
@@ -193,7 +184,6 @@ def test_spreads(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) -> 
     compare_bond(
         _bond(market, notionals=CUSTOM_NOTIONALS_FRN, spreads=[0.002]),
         cpp["amfrn_spreads"],
-        tight,
     )
 
 
@@ -202,7 +192,6 @@ def test_caps(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) -> Non
     compare_bond(
         _bond(market, _VOL_20, notionals=CUSTOM_NOTIONALS_FRN, caps=[0.026]),
         cpp["amfrn_caps"],
-        tight,
     )
 
 
@@ -211,7 +200,6 @@ def test_floors(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) -> N
     compare_bond(
         _bond(market, _VOL_20, notionals=CUSTOM_NOTIONALS_FRN, floors=[0.032]),
         cpp["amfrn_floors"],
-        tight,
     )
 
 
@@ -227,7 +215,6 @@ def test_in_arrears(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) 
     compare_bond(
         _bond(market, _VOL_0, notionals=CUSTOM_NOTIONALS_FRN, in_arrears=True),
         ref,
-        tight,
     )
     base_fixings = [c.get("fixing_serial") for c in cpp["amfrn_custom"]["cashflows"]]
     assert [c.get("fixing_serial") for c in ref["cashflows"]] != base_fixings
@@ -237,7 +224,7 @@ def test_issue_date(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) 
     """``issue_date`` (default: null) clamps settlement dates before issue."""
     ref = cpp["amfrn_issue_date"]
     bond = _bond(market, notionals=CUSTOM_NOTIONALS_FRN, issue_date=CMS_START)
-    compare_bond(bond, ref, tight)
+    compare_bond(bond, ref)
     assert bond.issue_date() == CMS_START
     assert (
         ref["settlement_before_issue_serial"]
@@ -251,7 +238,7 @@ def test_settlement_days(
     """``settlement_days=5`` (default 2)."""
     ref = cpp["amfrn_settlement_days"]
     compare_bond(
-        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, settlement_days=5), ref, tight
+        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, settlement_days=5), ref
     )
     assert ref["settlement_serial"] != cpp["amfrn_custom"]["settlement_serial"]
 
@@ -264,7 +251,7 @@ def test_payment_lag(pinned_today: None, market: CmsMarket, cpp: dict[str, Any])
     """
     ref = cpp["amfrn_payment_lag"]
     compare_bond(
-        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, payment_lag=3), ref, tight
+        _bond(market, notionals=CUSTOM_NOTIONALS_FRN, payment_lag=3), ref
     )
     base_dates = [c["date_serial"] for c in cpp["amfrn_custom"]["cashflows"]]
     lagged = [c["date_serial"] for c in ref["cashflows"]]
@@ -284,7 +271,6 @@ def test_ex_coupon(pinned_today: None, market: CmsMarket, cpp: dict[str, Any]) -
             ex_coupon_convention=BusinessDayConvention.Preceding,
         ),
         ref,
-        tight,
     )
     assert all(c["ex_coupon_serial"] == 0 for c in cpp["amfrn_custom"]["cashflows"])
     assert any(c["ex_coupon_serial"] != 0 for c in ref["cashflows"])
@@ -309,7 +295,6 @@ def test_ex_coupon_end_of_month(
             ex_coupon_end_of_month=True,
         ),
         ref,
-        tight,
     )
     five_day = [c["ex_coupon_serial"] for c in cpp["amfrn_ex_coupon"]["cashflows"]]
     assert [c["ex_coupon_serial"] for c in ref["cashflows"]] != five_day
@@ -330,7 +315,6 @@ def test_zero_gearing_degenerates_to_fixed(
             floors=[0.045],
         ),
         ref,
-        tight,
     )
     for entry in ref["cashflows"]:
         if entry["is_coupon"]:

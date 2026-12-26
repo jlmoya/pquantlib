@@ -43,11 +43,6 @@ def _make(block: dict[str, Any]) -> BackwardflatLinearInterpolation:
 
 def test_values_match_cpp_tight(cpp: dict[str, Any]) -> None:
     """Every (x, y) in the branch sweep matches C++ to TIGHT.
-
-    The arithmetic is a single linear blend of two grid entries, so the two
-    sides agree bit-for-bit in practice; TIGHT rather than EXACT only because
-    ``u`` is a quotient and the compiler is free to contract the blend into
-    an FMA.
     """
     block = cpp["backwardflat_linear"]
     interp = _make(block)

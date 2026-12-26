@@ -30,7 +30,7 @@ fixing date and rate). An NPV alone can match while two errors cancel.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Generator, Sequence
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from typing import Any, cast
 
@@ -61,7 +61,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -70,9 +70,6 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
-
-#: A tolerance-tier assertion — ``tolerance.tight`` or ``tolerance.loose``.
-Check = Callable[[float, float], None]
 
 TODAY: Date = Date.from_ymd(15, Month.January, 2024)
 CMS_START: Date = Date.from_ymd(22, Month.August, 2020)
@@ -224,16 +221,14 @@ def _fixing_serial(cf: object) -> int:
     return 0
 
 
-def compare_cashflows(
-    bond: Bond, ref: dict[str, Any], check: Check
-) -> None:
+def compare_cashflows(bond: Bond, ref: dict[str, Any]) -> None:
     """Assert the full cashflow listing against the probe entry."""
     flows = bond.cashflows()
     expected = ref["cashflows"]
     assert len(flows) == len(expected)
     for i, (cf, rc) in enumerate(zip(flows, expected, strict=True)):
         assert cf.date().serial_number() == rc["date_serial"], f"cf[{i}] payment date"
-        check(cf.amount(), rc["amount"])
+        tolerance.tight(cf.amount(), rc["amount"])
         ex = cf.ex_coupon_date()
         ex_serial = 0 if ex == Date() else ex.serial_number()
         assert ex_serial == rc["ex_coupon_serial"], f"cf[{i}] ex-coupon date"
@@ -241,18 +236,17 @@ def compare_cashflows(
         if not rc["is_coupon"]:
             continue
         coupon = cast(Coupon, cf)
-        check(coupon.nominal(), rc["nominal"])
+        tolerance.tight(coupon.nominal(), rc["nominal"])
         assert coupon.accrual_start_date().serial_number() == rc["accrual_start_serial"]
         assert coupon.accrual_end_date().serial_number() == rc["accrual_end_serial"]
-        check(coupon.accrual_period(), rc["accrual_period"])
+        tolerance.tight(coupon.accrual_period(), rc["accrual_period"])
         assert _fixing_serial(cf) == rc["fixing_serial"], f"cf[{i}] fixing date"
-        check(coupon.rate(), rc["rate"])
+        tolerance.tight(coupon.rate(), rc["rate"])
 
 
 def compare_bond(
     bond: Bond,
     ref: dict[str, Any],
-    check: Check,
     samples: Sequence[Date] = tuple(NOTIONAL_SAMPLES),
 ) -> None:
     """Assert every pinned property of ``bond`` against one probe entry."""
@@ -269,18 +263,18 @@ def compare_bond(
     assert len(bond.redemptions()) == ref["n_redemptions"]
     assert bond.is_tradable() is ref["is_tradable"]
 
-    check(bond.npv(), ref["npv"])
-    check(bond.clean_price(), ref["clean_price"])
-    check(bond.dirty_price(), ref["dirty_price"])
-    check(bond.accrued_amount(), ref["accrued"])
-    check(bond.settlement_value(), ref["settlement_value"])
+    tolerance.tight(bond.npv(), ref["npv"])
+    tolerance.tight(bond.clean_price(), ref["clean_price"])
+    tolerance.tight(bond.dirty_price(), ref["dirty_price"])
+    tolerance.tight(bond.accrued_amount(), ref["accrued"])
+    tolerance.tight(bond.settlement_value(), ref["settlement_value"])
 
     notionals = bond.notionals()
     assert len(notionals) == len(ref["notionals"])
     for actual, expected in zip(notionals, ref["notionals"], strict=True):
-        check(actual, expected)
+        tolerance.tight(actual, expected)
     for date, entry in zip(samples, ref["notional_at"], strict=True):
         assert date.serial_number() == entry["date_serial"]
-        check(bond.notional(date), entry["value"])
+        tolerance.tight(bond.notional(date), entry["value"])
 
-    compare_cashflows(bond, ref, check)
+    compare_cashflows(bond, ref)

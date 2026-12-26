@@ -55,7 +55,7 @@ def test_smile_section_volatility_matches_cpp(na: dict[str, Any]) -> None:
         exercise_time=na["tau"],
     )
     for k, cpp_vol in zip(na["strikes"], na["noarb_volatility"], strict=True):
-        tolerance.loose(sec.volatility(float(k)), float(cpp_vol))
+        tolerance.tight(sec.volatility(float(k)), float(cpp_vol))
 
 
 def test_smile_section_prices_match_model(na: dict[str, Any]) -> None:
@@ -224,7 +224,7 @@ def test_swaption_cube_fits_and_returns_noarb_smile() -> None:
     # beta + rho pinned.
     tolerance.exact(params[1], _BETA)
     tolerance.exact(params[3], _RHO)
-    # alpha + nu recovered near the generating values (LOOSE — cube fit).
+    # alpha + nu recovered near the generating values.
     assert abs(params[0] - _ALPHA) < 1e-2
     assert abs(params[2] - _NU) < 1e-1
     section = cube.smile_section_impl(1.0, 5.0)

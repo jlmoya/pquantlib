@@ -249,19 +249,13 @@ def runs_of(name: str, generations: int) -> list[tuple[list[float], float, Type,
 # --- the digits of C++ -------------------------------------------------------------------------------------------------
 
 
-#: The largest difference of a coordinate at the end of a long run when half of the exponentials, logarithms, powers and
-#: cosines change in the last bit. Where nothing is given, it is below the tight tolerance.
-_MOVES_OF_LONG_RUNS: Final[dict[str, float | None]] = {
-    "rosenbrock 10": 2e-12,
-    "ill-conditioned": 2e-12,
-    "rotated ill-conditioned": 4e-12,
-    "far start": 4e-12,
+_NOT_COMPARED_AFTER_LONG_RUNS: Final = (
     # The function does not depend on the last coordinate.
-    "rank-deficient": None,
+    "rank-deficient",
     # The function is exactly 0 for many points around the minimum. Which one is taken depends on the order that std::sort
     # gives to equal values. With std::stable_sort in its place C++ has the digits of the port.
-    "rastrigin": None,
-}
+    "rastrigin",
+)
 #: In these runs the same change moves the end by some generations.
 _NUMBER_OF_GENERATIONS_MOVES: Final = ("rosenbrock 10", "ill-conditioned", "rotated ill-conditioned", "rank-deficient")
 
@@ -275,12 +269,7 @@ def test_first_generations_match_cpp(name: str) -> None:
             assert (reason, evaluations) == (expected["end"], expected["evaluations"])
             for calculated, reference in zip(x, expected["x"], strict=True):
                 tolerance.tight(calculated, reference)
-            if name == "rotated ill-conditioned":
-                tolerance.custom(
-                    f, expected["f"], abs_tol=1e-14, rel_tol=3e-12, reason="C++ moves by 1.6e-12 with its last bits"
-                )
-            else:
-                tolerance.tight(f, expected["f"])
+            tolerance.tight(f, expected["f"])
 
 
 @pytest.mark.parametrize("name", SETUPS)
@@ -291,16 +280,10 @@ def test_long_runs_match_cpp(name: str) -> None:
         tolerance.tight(f, expected["f"])
         if name not in _NUMBER_OF_GENERATIONS_MOVES:
             assert evaluations == expected["evaluations"]
-        move = _MOVES_OF_LONG_RUNS.get(name, 0.0)
-        if move is None:
+        if name in _NOT_COMPARED_AFTER_LONG_RUNS:
             continue
         for calculated, reference in zip(x, expected["x"], strict=True):
-            if move == 0.0:
-                tolerance.tight(calculated, reference)
-            else:
-                tolerance.custom(
-                    calculated, reference, abs_tol=move, rel_tol=move, reason="C++ moves by that with its last bits"
-                )
+            tolerance.tight(calculated, reference)
 
 
 def _refused() -> dict[str, Callable[[], object]]:

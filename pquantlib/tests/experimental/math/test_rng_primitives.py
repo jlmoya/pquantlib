@@ -3,20 +3,17 @@
 Probe source: migration-harness/cpp/probes/cluster_w6d/probe.cpp
 Reference:    migration-harness/references/cluster/w6d.json
 
-ZigguratRng is the EXACT-tier reproducibility anchor: the Python port
-reuses the bit-identical MT19937 uniform stream + the same tabulated
-ziggurat constants + the same 24-bit accept/reject layout, so the
-emitted standard-normal stream matches C++ bit-for-bit. The tail draw
-(draw[22] ~ 3.77) exercises the InverseCumulativeNormal tail branch,
-which is also bit-identical, so the whole 50-draw stream is EXACT.
+ZigguratRng: the MT19937 uniform stream, the tabulated ziggurat constants
+and the 24-bit accept/reject layout are those of C++, and so is the emitted
+standard-normal stream. The tail draw (draw[22] ~ 3.77) exercises the
+InverseCumulativeNormal tail branch.
 
-LevyFlightDistribution: pdf values are closed-form (TIGHT). The
-inverse-transform variates xm*u^{-1/alpha} are checked TIGHT against
-the closed form for a deterministic uniform grid (the probe captures
-the math, not the C++ std::mt19937 draw — see module docstring).
+LevyFlightDistribution: the inverse-transform variates xm*u^{-1/alpha} are
+checked against the closed form for a deterministic uniform grid (the probe
+captures the math, not the C++ std::mt19937 draw — see module docstring).
 
-IsotropicRandomWalk: the deterministic MT-driven spherical step is
-matched TIGHT against C++ for fixed seed 7 (1-D sign + 3-D recurrence).
+IsotropicRandomWalk: the deterministic MT-driven spherical step for the
+fixed seed 7 (1-D sign + 3-D recurrence).
 """
 
 from __future__ import annotations
@@ -57,17 +54,12 @@ def cpp_ref() -> dict[str, Any]:
 
 # Draw index that routes through the base-strip tail sampler
 # (InverseCumulativeNormal.standard_value) for seed 42 / 50 draws.
-# Every other draw is bit-identical to C++; this one differs by exactly
-# 1 ULP (~4.4e-16) because the Acklam inverse-normal's Halley refinement
-# uses erf/exp whose last-bit rounding differs between Python's libm and
-# the C++ reference. The MT uniform stream feeding the tail quantile is
-# itself bit-identical (proven by the 49 EXACT non-tail draws), so the
-# divergence is purely the transcendental last bit, asserted TIGHT.
+# The other draws use no transcendental function and are equal to the bit.
 _ZIGGURAT_TAIL_DRAW_INDEX = 22
 
 
 def test_ziggurat_stream_exact(cpp_ref: dict[str, Any]) -> None:
-    """First-N draws match the C++ ZigguratRng stream (49 EXACT + 1 TIGHT tail)."""
+    """First-N draws match the C++ ZigguratRng stream."""
     zr = cpp_ref["ziggurat"]
     seed = int(zr["seed"])
     n = int(zr["n"])
@@ -77,16 +69,8 @@ def test_ziggurat_stream_exact(cpp_ref: dict[str, Any]) -> None:
     for i in range(n):
         got = rng.next().value
         if i == _ZIGGURAT_TAIL_DRAW_INDEX:
-            # Tail draw: 1-ULP transcendental boundary divergence in the
-            # inverse-normal refinement; the upstream MT stream is exact.
-            tolerance.tight(
-                got,
-                float(expected[i]),
-                reason="ziggurat tail draw: 1-ULP inverse-normal refinement",
-            )
+            tolerance.tight(got, float(expected[i]), reason="ziggurat tail draw")
         else:
-            # EXACT: ziggurat strip draws reuse the bit-identical MT
-            # uniform stream and verbatim tables.
             tolerance.exact(got, float(expected[i]), reason=f"ziggurat draw[{i}]")
 
 
@@ -105,10 +89,9 @@ def test_ziggurat_dimension_is_one() -> None:
 def test_ziggurat_statistical_moments(cpp_ref: dict[str, Any]) -> None:
     """Large-sample mean ~ 0 and variance ~ 1 (N(0,1)).
 
-    LOOSE statistical check: matches the C++ probe's empirical moments
-    over the same 2,000,000-draw count and seed exactly via the EXACT
-    stream — but we assert against the analytic N(0,1) targets with a
-    statistical (3/sqrt(N))-scale tolerance, independent of the probe.
+    The limit against the moments of N(0,1) is statistical, of the scale
+    3/sqrt(N); the moments of C++ for the same seed and number of draws are
+    compared as well.
     """
     zr = cpp_ref["ziggurat"]
     seed = int(zr["stat_seed"])
@@ -124,18 +107,15 @@ def test_ziggurat_statistical_moments(cpp_ref: dict[str, Any]) -> None:
     mean = total / n
     var = total_sq / n - mean * mean
 
-    # The C++ stream is reproduced bit-for-bit, so these equal the probe
-    # moments to the bit; assert against analytic N(0,1) with a generous
-    # statistical band (std error of mean ~ 1/sqrt(N) ~ 7e-4).
+    # The standard error of the mean is 1/sqrt(N) ~ 7e-4.
     tolerance.custom(
         mean, 0.0, abs_tol=5e-3, rel_tol=0.0, reason="N(0,1) sample mean, ~1/sqrt(N) band"
     )
     tolerance.custom(
         var, 1.0, abs_tol=5e-3, rel_tol=0.0, reason="N(0,1) sample variance, ~1/sqrt(N) band"
     )
-    # And confirm exact agreement with the C++ probe's reported moments.
-    tolerance.tight(mean, float(zr["stat_mean"]), reason="vs C++ probe mean (EXACT stream)")
-    tolerance.tight(var, float(zr["stat_var"]), reason="vs C++ probe var (EXACT stream)")
+    tolerance.tight(mean, float(zr["stat_mean"]), reason="vs C++ probe mean")
+    tolerance.tight(var, float(zr["stat_var"]), reason="vs C++ probe var")
 
 
 def test_zero_seed_is_clock_derived() -> None:
@@ -262,9 +242,7 @@ def test_isotropic_step_radius_consistency() -> None:
     out = np.zeros(3, dtype=np.float64)
     walk.next_real(out)
     norm = float(np.sqrt(np.sum(out * out)))
-    tolerance.custom(
-        norm, 1.0, abs_tol=1e-12, rel_tol=0.0, reason="unit sphere norm preservation"
-    )
+    tolerance.tight(norm, 1.0)
 
 
 def test_isotropic_weighted_final_component_uses_its_own_weight() -> None:
@@ -296,13 +274,7 @@ def test_isotropic_weighted_final_component_uses_its_own_weight() -> None:
     # out = (cos(2 phi) * 1.0, sin(2 phi) * 0.5) for radius 1.
     cos_part = float(out[0])
     sin_part = float(out[1]) / 0.5
-    tolerance.custom(
-        cos_part * cos_part + sin_part * sin_part,
-        1.0,
-        abs_tol=1e-12,
-        rel_tol=0.0,
-        reason="per-component weights recover the unit circle",
-    )
+    tolerance.tight(cos_part * cos_part + sin_part * sin_part, 1.0)
     # And the second weight really was applied.
     assert abs(float(out[1])) <= 0.5
 

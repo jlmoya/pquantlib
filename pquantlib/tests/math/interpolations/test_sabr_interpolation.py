@@ -49,12 +49,11 @@ def test_sabr_interpolation_recovers_known_params_default_init() -> None:
         beta_is_fixed=True,
     )
     # Beta is pinned to the true value (a standard practice — beta is
-    # under-determined on a short slice). The other three should recover
-    # to LOOSE tier (1e-8) and the fit RMS error to ~ 0.
-    tolerance.loose(fit.alpha(), alpha_true)
-    tolerance.loose(fit.nu(), nu_true)
+    # under-determined on a short slice).
+    tolerance.tight(fit.alpha(), alpha_true)
+    tolerance.tight(fit.nu(), nu_true)
     tolerance.loose(fit.rho(), rho_true)
-    tolerance.loose(fit.beta(), beta_true)
+    tolerance.tight(fit.beta(), beta_true)
     assert fit.rms_error() < 1e-6
 
 
@@ -92,7 +91,7 @@ def test_sabr_interpolation_alpha_only_fit_is_well_conditioned() -> None:
         alpha=0.05, beta=beta_true, nu=nu_true, rho=rho_true,
         beta_is_fixed=True, nu_is_fixed=True, rho_is_fixed=True,
     )
-    tolerance.loose(fit.alpha(), alpha_true)
+    tolerance.tight(fit.alpha(), alpha_true)
     # Fixed parameters come back through the map between the admissible region and R^4, as in C++.
     tolerance.tight(fit.beta(), beta_true)
     tolerance.tight(fit.nu(), nu_true)

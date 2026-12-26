@@ -17,7 +17,6 @@ two parameters, so both sides see identical numbers.
 from __future__ import annotations
 
 import math
-from functools import partial
 from typing import Any
 
 import pytest
@@ -35,10 +34,9 @@ from pquantlib.methods.finitedifferences.operators.fdm_hull_white_op import FdmH
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from tests.methods.finitedifferences.operators.test_v143_ops_a_fixtures import (
     REFERENCE_KEY,
-    ToleranceFn,
     all_vectors,
     assert_array,
     assert_surface,
@@ -56,33 +54,6 @@ _T2 = 0.4
 _HW_A = 0.05
 _HW_SIGMA = 0.012
 _CORR = 0.4
-
-# ``apply`` on a vector that is linear in log-spot and constant along the
-# other two axes is the one badly-conditioned case in this block. There the
-# equity map contributes -0.0300 and the Hull-White map +0.0450, so the
-# result (~0.0150) is a 3x cancellation of terms that each carry the frozen
-# level phi = 0.5*(r(t1,0) + r(t2,0)) multiplied by log-spot (~4.4).
-#
-# phi itself is a finite difference: HullWhite's fitting parameter calls
-# YieldTermStructure::forwardRate(t, t, ...), which C++ evaluates as
-# log(D(t-dt/2)/D(t+dt/2))/dt with dt = 1e-4 — a 1e4 amplification of the
-# last bits of discount(). C++ and Python therefore agree on phi only to
-# ~4.4e-15 absolute (1.1e-13 relative, still inside TIGHT — asserted
-# directly in test_frozen_short_rate_level below); times log-spot 4.4 and
-# divided by the 0.0150 result that becomes ~1e-12 relative here.
-# 1e-13 absolute is ~3 ulps of the largest cancelling band product (3.06).
-_CANCELLATION_TOL: ToleranceFn = partial(
-    custom,
-    abs_tol=1e-13,
-    rel_tol=1e-11,
-    reason=(
-        "phi = 0.5*(r(t1,0)+r(t2,0)) is a 1e-4-step finite difference of "
-        "discount factors, so C++/Python agree on it only to ~4.4e-15 "
-        "absolute; multiplied by log-spot (~4.4) and divided by the "
-        "-0.0300 + 0.0450 = 0.0150 cancellation, that is ~1e-12 relative "
-        "in this one apply()"
-    ),
-)
 
 
 @pytest.fixture(scope="module")
@@ -156,8 +127,7 @@ def test_size(ref: dict[str, Any]) -> None:
 def test_operator_surface(ref: dict[str, Any], tag: str) -> None:
     op, mesher = _build()
     vectors = dict(all_vectors(mesher, with_direction2=True))
-    compare: ToleranceFn = _CANCELLATION_TOL if tag == "lin0" else tight
-    assert_surface(ref, "hhw", op, vectors[tag], tag, 3, _DT, compare=compare)
+    assert_surface(ref, "hhw", op, vectors[tag], tag, 3, _DT)
 
 
 def test_to_matrix_decomp(ref: dict[str, Any]) -> None:

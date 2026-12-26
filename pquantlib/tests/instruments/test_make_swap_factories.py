@@ -1,7 +1,7 @@
 """Tests for make_vanilla_swap and make_ois free-function factories.
 
-Cross-validate that the factories produce swaps numerically identical
-(within LOOSE) to the direct-constructor swaps tested in
+Cross-validate that the factories produce the same swaps as the direct
+constructors tested in
 test_vanilla_swap.py / test_overnight_indexed_swap.py.
 """
 
@@ -50,7 +50,6 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     ObservableSettings().evaluation_date = None
 
 
-
 _REF_PATH = Path(__file__).resolve().parents[3] / "migration-harness/references/cluster/l3c.json"
 
 
@@ -87,7 +86,7 @@ def test_make_vanilla_swap_default_fixed_rate_solves_fair(
         evaluation_date=eval_date,
     )
     expected_fair = cluster_refs["vanilla_swap_5y"]["fair_rate"]
-    tolerance.loose(swap.fixed_rate(), expected_fair)
+    tolerance.tight(swap.fixed_rate(), expected_fair)
 
 
 def test_make_vanilla_swap_explicit_rate_npv(
@@ -113,7 +112,7 @@ def test_make_vanilla_swap_explicit_rate_npv(
         evaluation_date=eval_date,
     )
     expected_npv = cluster_refs["vanilla_swap_5y"]["npv"]
-    tolerance.loose(swap.npv(), expected_npv)
+    tolerance.tight(swap.npv(), expected_npv)
 
 
 def test_make_ois_default_fixed_rate_solves_fair(
@@ -137,7 +136,7 @@ def test_make_ois_default_fixed_rate_solves_fair(
         payment_frequency=Frequency.Annual,
     )
     expected_fair = cluster_refs["ois_2y"]["fair_rate"]
-    tolerance.loose(ois.fixed_rate(), expected_fair)
+    tolerance.tight(ois.fixed_rate(), expected_fair)
 
 
 def test_make_ois_explicit_rate_npv(
@@ -161,7 +160,7 @@ def test_make_ois_explicit_rate_npv(
         payment_frequency=Frequency.Annual,
     )
     expected_npv = cluster_refs["ois_2y"]["npv"]
-    tolerance.loose(ois.npv(), expected_npv)
+    tolerance.tight(ois.npv(), expected_npv)
 
 
 def test_make_vanilla_swap_rejects_double_dates() -> None:

@@ -34,7 +34,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -60,8 +60,6 @@ def _build_op_and_mesher() -> tuple[FdmBlackScholesOp, FdmMesherComposite, float
 def test_apply_to_constant_is_minus_r_times_constant() -> None:
     """At interior nodes, L applied to f(x)=1 gives -r * 1 (since
     D_x[1] = 0 and D_xx[1] = 0).
-
-    TIGHT-tier: pure interior — no boundary upwinding interferes.
     """
     op, mesher, _ = _build_op_and_mesher()
     op.set_time(0.0, 1.0)
@@ -76,8 +74,7 @@ def test_apply_to_constant_is_minus_r_times_constant() -> None:
 
 def test_solve_splitting_is_inverse_of_implicit_step() -> None:
     """For any r, ``solve_splitting(0, r, -dt)`` returns x such that
-    ``(I - dt*L) x = r``. Round-trip: y = (I - dt L) x must equal r
-    (within LOOSE — depends on the operator condition number).
+    ``(I - dt*L) x = r``. Round-trip: y = (I - dt L) x must equal r.
     """
     op, mesher, _ = _build_op_and_mesher()
     op.set_time(0.0, 1.0)
@@ -90,7 +87,7 @@ def test_solve_splitting_is_inverse_of_implicit_step() -> None:
     # Apply (I - dt*L) to x and verify ≈ rhs.
     y = x - dt * op.apply(x)
     for a, b in zip(y, rhs, strict=True):
-        loose(float(a), float(b))
+        tight(float(a), float(b))
 
 
 def test_size_is_one() -> None:

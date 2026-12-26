@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -21,7 +20,7 @@ from pquantlib.models.shortrate.two_factor_model import ShortRateDynamics, TwoFa
 from pquantlib.models.shortrate.twofactor.g2 import G2
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_grid import TimeGrid
@@ -59,7 +58,7 @@ def test_short_rate_dynamics_exposes_processes_and_correlation() -> None:
     assert dyn.x_process is x_proc
     assert dyn.y_process is y_proc
     assert dyn.correlation == -0.5
-    assert math.isclose(dyn.short_rate(0.0, 0.01, 0.02), 0.03, abs_tol=1e-14)
+    tolerance.tight(dyn.short_rate(0.0, 0.01, 0.02), 0.03)
 
 
 def _g2(rho: float) -> G2:

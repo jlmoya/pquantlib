@@ -98,25 +98,25 @@ def test_ois_leg_sizes(cluster_refs: dict[str, dict[str, float]]) -> None:
 def test_ois_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _ = _build_2y_ois(0.04)
     expected = cluster_refs["ois_2y"]
-    tolerance.loose(swap.npv(), expected["npv"])
+    tolerance.tight(swap.npv(), expected["npv"])
 
 
 def test_ois_fair_rate(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _ = _build_2y_ois(0.04)
     expected = cluster_refs["ois_2y"]
-    tolerance.loose(swap.fair_rate(), expected["fair_rate"])
+    tolerance.tight(swap.fair_rate(), expected["fair_rate"])
 
 
 def test_ois_fixed_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _ = _build_2y_ois(0.04)
     expected = cluster_refs["ois_2y"]
-    tolerance.loose(swap.fixed_leg_npv(), expected["fixed_leg_npv"])
+    tolerance.tight(swap.fixed_leg_npv(), expected["fixed_leg_npv"])
 
 
 def test_ois_overnight_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _ = _build_2y_ois(0.04)
     expected = cluster_refs["ois_2y"]
-    tolerance.loose(swap.overnight_leg_npv(), expected["overnight_leg_npv"])
+    tolerance.tight(swap.overnight_leg_npv(), expected["overnight_leg_npv"])
 
 
 def test_ois_inspectors() -> None:

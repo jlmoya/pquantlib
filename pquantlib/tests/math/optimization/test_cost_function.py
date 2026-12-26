@@ -126,13 +126,6 @@ def test_default_jacobian_matches_cpp() -> None:
     """Central-difference Jacobian, ``jac[j][i] = d values_j / d x_i``.
 
     # C++ parity: costfunction.hpp:72-85.
-
-    LOOSE tier, derived: a central difference with ``h = 1e-8`` divides a
-    difference of two values by ``2h``, so a one-ulp difference in ``values``
-    (relative 2^-53) shows up as an absolute error of ``|f| * 1.1e-16 / 2e-8
-    = |f| * 5.5e-9``. The C++ probe is compiled with FP contraction, which
-    changes ``x[0]*x[1] - 0.5`` by exactly one such ulp — visible in the
-    ``scf_jacobian`` entry below at 1.7e-9 relative.
     """
 
     cpp = _cpp_optimization()
@@ -141,7 +134,7 @@ def test_default_jacobian_matches_cpp() -> None:
     jac = np.zeros((2, 2), dtype=np.float64)
     f.jacobian(jac, x)
     for got, expected in zip(jac.reshape(-1), cpp["cf_jacobian"], strict=True):
-        tolerance.loose(float(got), float(expected))
+        tolerance.tight(float(got), float(expected))
 
 
 def test_values_and_jacobian_matches_cpp() -> None:
@@ -155,7 +148,7 @@ def test_values_and_jacobian_matches_cpp() -> None:
     for got, expected in zip(values, cpp["cf_values_and_jacobian_values"], strict=True):
         tolerance.exact(float(got), float(expected))
     for got, expected in zip(jac.reshape(-1), cpp["cf_values_and_jacobian_jac"], strict=True):
-        tolerance.loose(float(got), float(expected))
+        tolerance.tight(float(got), float(expected))
 
 
 def test_default_value_and_gradient_match_cpp() -> None:
@@ -168,7 +161,7 @@ def test_default_value_and_gradient_match_cpp() -> None:
     grad = np.zeros(2, dtype=np.float64)
     f.gradient(grad, x)
     for got, expected in zip(grad, cpp["cf_gradient"], strict=True):
-        tolerance.loose(float(got), float(expected))
+        tolerance.tight(float(got), float(expected))
     tolerance.exact(f.finite_difference_epsilon(), float(cpp["cf_finite_difference_epsilon"]))
 
 
@@ -183,11 +176,11 @@ def test_simple_cost_function_wraps_a_callable() -> None:
     grad = np.zeros(2, dtype=np.float64)
     scf.gradient(grad, x)
     for got, expected in zip(grad, cpp["scf_gradient"], strict=True):
-        tolerance.loose(float(got), float(expected))
+        tolerance.tight(float(got), float(expected))
     jac = np.zeros((3, 2), dtype=np.float64)
     scf.jacobian(jac, x)
     for got, expected in zip(jac.reshape(-1), cpp["scf_jacobian"], strict=True):
-        tolerance.loose(float(got), float(expected))
+        tolerance.tight(float(got), float(expected))
 
 
 def test_parameters_transformation_is_abstract() -> None:

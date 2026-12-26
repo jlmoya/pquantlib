@@ -55,6 +55,7 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.target import TARGET
@@ -407,7 +408,7 @@ def test_overnight_index_underlying_with_ibor_coupons() -> None:
         swaption = Swaption(swap, EuropeanExercise(expiry))
         swaption.set_pricing_engine(engine)
         values.append(swaption.npv())
-    assert abs(values[0] - values[1]) < 1.0e-10
+    tolerance.tight(values[0], values[1])
 
 
 def test_sofr_swaption_payment_lag() -> None:

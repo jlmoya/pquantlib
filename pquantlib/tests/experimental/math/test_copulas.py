@@ -70,11 +70,7 @@ def test_t_copula_policy(cpp_ref: dict[str, Any]) -> None:
     assert tcp.num_factors() == int(cpp_ref["t_copula_numFactors"])
     cy = tcp.cumulative_y(0.7, 0)
     tolerance.tight(cy, cpp_ref["t_copula_cumY_0_7"])
-    tolerance.loose(
-        tcp.inverse_cumulative_y(cy, 0),
-        cpp_ref["t_copula_invY_of_cumY"],
-        reason="inverse is a 1e-6-accuracy Brent root solve.",
-    )
+    tolerance.tight(tcp.inverse_cumulative_y(cy, 0), cpp_ref["t_copula_invY_of_cumY"])
     tolerance.tight(tcp.cumulative_z(0.3), cpp_ref["t_copula_cumZ_0_3"])
     tolerance.tight(tcp.variance_factors()[0], cpp_ref["t_copula_varfac_0"])
 

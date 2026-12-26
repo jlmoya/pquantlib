@@ -122,28 +122,12 @@ def test_factorial_get_matches_cpp(cpp: dict[str, Any]) -> None:
             # Tabulated values must be bit-identical.
             tolerance.exact(Factorial.get(n), float(case["value"]))
         else:
-            # Non-tabulated: Python math.lgamma vs C++ GammaFunction.logValue
-            # diverge by a few ULPs (~1e-9 relative for n=28..170). Documented
-            # divergence; full GammaFunction port is deferred to a distributions
-            # cluster.
-            tolerance.loose(
-                Factorial.get(n),
-                float(case["value"]),
-                reason="C++ GammaFunction vs Python math.lgamma — ~1e-9 relative",
-            )
+            tolerance.tight(Factorial.get(n), float(case["value"]))
 
 
 def test_factorial_ln_matches_cpp(cpp: dict[str, Any]) -> None:
     for case in cpp["factorial"]["ln"]:
-        n = int(case["n"])
-        if n <= 27:
-            tolerance.tight(Factorial.ln(n), float(case["value"]))
-        else:
-            tolerance.loose(
-                Factorial.ln(n),
-                float(case["value"]),
-                reason="C++ GammaFunction.logValue vs Python math.lgamma",
-            )
+        tolerance.tight(Factorial.ln(int(case["n"])), float(case["value"]))
 
 
 def test_factorial_zero_and_one() -> None:
@@ -185,15 +169,7 @@ def test_incomplete_beta_matches_cpp(cpp: dict[str, Any]) -> None:
         a = float(case["a"])
         b = float(case["b"])
         x = float(case["x"])
-        # LOOSE tier for the iterative continued-fraction expansion; both
-        # the C++ and Python paths converge to ~1e-15 typically, but the
-        # `math.lgamma` vs C++ `GammaFunction.logValue` divergence can push
-        # residuals to ~1e-12 at extreme (a, b, x).
-        tolerance.loose(
-            incomplete_beta_function(a, b, x),
-            float(case["value"]),
-            reason="C++ GammaFunction.logValue vs Python math.lgamma — agreement to ~1e-12",
-        )
+        tolerance.tight(incomplete_beta_function(a, b, x), float(case["value"]))
 
 
 def test_incomplete_beta_endpoints() -> None:

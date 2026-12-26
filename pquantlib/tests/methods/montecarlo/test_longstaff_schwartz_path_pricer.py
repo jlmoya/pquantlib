@@ -30,7 +30,7 @@ from pquantlib.methods.montecarlo.longstaff_schwartz_path_pricer import (
 )
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_grid import TimeGrid
@@ -229,7 +229,7 @@ def test_exercise_probability_increments_during_pricing() -> None:
         vals = [10.0, 8.0, 7.0, 6.0]
         pricer(_make_path(vals, grid))
     # All 50 priced paths exercised somewhere → exercise probability == 1.
-    loose(pricer.exercise_probability(), 1.0)
+    tight(pricer.exercise_probability(), 1.0)
 
 
 def test_constructor_rejects_too_short_grid() -> None:

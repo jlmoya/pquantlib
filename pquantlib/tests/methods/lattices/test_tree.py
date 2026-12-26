@@ -78,9 +78,7 @@ def test_descendant_branches_map_correctly() -> None:
 def test_probability_sums_to_one() -> None:
     t = _ToyTrinomialTree(n_columns=3)
     total = sum(t.probability(0, 0, b) for b in range(3))
-    # 1/3 + 1/3 + 1/3 is exactly representable up to the same
-    # rounding regardless of order; LOOSE matches a ULP of slack.
-    tolerance.loose(total, 1.0)
+    tolerance.tight(total, 1.0)
 
 
 def test_branches_class_attribute() -> None:

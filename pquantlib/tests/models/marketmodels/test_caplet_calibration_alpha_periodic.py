@@ -155,7 +155,7 @@ def test_periodic_calibration(ref: dict[str, Any]) -> None:
 
     assert result.failures == int(ref["pc_failures"])
     assert result.iterations_done == int(ref["pc_iterations_done"])
-    loose(result.total_swaption_error, ref["pc_total_swaption_error"])
+    tight(result.total_swaption_error, ref["pc_total_swaption_error"])
     for i in range(number_big_rates):
         loose(result.final_scales[i], ref[f"pc_final_scale_{i}"])
 
@@ -171,7 +171,7 @@ def test_periodic_calibration(ref: dict[str, Any]) -> None:
         loose(v, ref[f"pc_caplet_vol_{i}"])
         assert math.fabs(v - f["caplet_vols"][i]) < 1e-4
 
-    # periodic swaption fit (LOOSE)
+    # periodic swaption fit
     adapted_displacements = [f["displacement"]] * number_big_rates
     adapted_flmm = FwdPeriodAdapter(flmm, period, offset, adapted_displacements)
     adapted_smm = FwdToCotSwapAdapter(adapted_flmm)

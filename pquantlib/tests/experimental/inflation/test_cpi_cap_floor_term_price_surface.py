@@ -241,48 +241,30 @@ def test_surface_reproduces_floor_quotes() -> None:
     surf = _build_surface()
     for i, qk in enumerate(_F_STRIKE):
         for j, m in enumerate(_CF_MAT):
-            tolerance.loose(
-                surf.floor_price(Period(m, TimeUnit.Years), qk),
-                _F_PRICE[j][i] / 10000.0,
-                reason="surface must reproduce input floor quotes (parity).",
-            )
+            tolerance.tight(surf.floor_price(Period(m, TimeUnit.Years), qk), _F_PRICE[j][i] / 10000.0)
 
 
 def test_surface_reproduces_cap_quotes() -> None:
     surf = _build_surface()
     for i, qk in enumerate(_C_STRIKE):
         for j, m in enumerate(_CF_MAT):
-            tolerance.loose(
-                surf.cap_price(Period(m, TimeUnit.Years), qk),
-                _C_PRICE[j][i] / 10000.0,
-                reason="surface must reproduce input cap quotes (parity).",
-            )
+            tolerance.tight(surf.cap_price(Period(m, TimeUnit.Years), qk), _C_PRICE[j][i] / 10000.0)
 
 
 def test_surface_points_match_cpp(cpp: dict[str, Any]) -> None:
     surf = _build_surface()
     yr = TimeUnit.Years
-    tolerance.loose(
-        surf.floor_price(Period(3, yr), -0.01), cpp["cpi_surf_floor_3y_fstrike-0.01"]
-    )
-    tolerance.loose(
-        surf.floor_price(Period(7, yr), 0.01), cpp["cpi_surf_floor_7y_fstrike0.01"]
-    )
-    tolerance.loose(
-        surf.cap_price(Period(3, yr), 0.03), cpp["cpi_surf_cap_3y_cstrike0.03"]
-    )
-    tolerance.loose(
-        surf.cap_price(Period(10, yr), 0.05), cpp["cpi_surf_cap_10y_cstrike0.05"]
-    )
-    tolerance.loose(
-        surf.cap_price(Period(4, yr), 0.035), cpp["cpi_surf_cap_4y_cstrike0.035"]
-    )
+    tolerance.tight(surf.floor_price(Period(3, yr), -0.01), cpp["cpi_surf_floor_3y_fstrike-0.01"])
+    tolerance.tight(surf.floor_price(Period(7, yr), 0.01), cpp["cpi_surf_floor_7y_fstrike0.01"])
+    tolerance.tight(surf.cap_price(Period(3, yr), 0.03), cpp["cpi_surf_cap_3y_cstrike0.03"])
+    tolerance.tight(surf.cap_price(Period(10, yr), 0.05), cpp["cpi_surf_cap_10y_cstrike0.05"])
+    tolerance.tight(surf.cap_price(Period(4, yr), 0.035), cpp["cpi_surf_cap_4y_cstrike0.035"])
 
 
 def test_surface_atm_rate_matches_cpp(cpp: dict[str, Any]) -> None:
     surf = _build_surface()
     d = surf.cpi_option_date_from_tenor(Period(3, TimeUnit.Years))
-    tolerance.loose(surf.atm_rate(d), cpp["cpi_surf_atm_rate_3y"])
+    tolerance.tight(surf.atm_rate(d), cpp["cpi_surf_atm_rate_3y"])
 
 
 def test_interpolating_engine_reprices_cached(cpp: dict[str, Any]) -> None:
@@ -309,6 +291,6 @@ def test_interpolating_engine_reprices_cached(cpp: dict[str, Any]) -> None:
         observation_interpolation=InterpolationType.AsIndex,
     )
     cap.set_pricing_engine(InterpolatingCPICapFloorEngine(surf))
-    tolerance.loose(cap.npv(), cpp["cpi_engine_cap_3y_0.03_npv"])
+    tolerance.tight(cap.npv(), cpp["cpi_engine_cap_3y_0.03_npv"])
     # And the engine reproduces the cached cap price directly.
-    tolerance.loose(cap.npv(), _C_PRICE[0][0] / 10000.0)
+    tolerance.tight(cap.npv(), _C_PRICE[0][0] / 10000.0)

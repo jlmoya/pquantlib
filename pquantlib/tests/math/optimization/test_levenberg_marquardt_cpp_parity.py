@@ -135,11 +135,9 @@ def test_fits(name: str) -> None:
     problem = Problem(make_cost(), make_constraint(), _arr(x0))
     lm = LevenbergMarquardt(1e-8, 1e-8, 1e-8, own_jacobian)
     ec_type = lm.minimize(problem, EndCriteria(*ec_args))
-    # LOOSE: this reference comes from a build with fused multiply-add, and the
-    # finite differences amplify the last digit it changes (1.6e-10 in one case)
     for got, expected in zip(problem.current_value, _CPP[f"{name}_x"], strict=True):
-        tolerance.loose(float(got), float(expected))
-    tolerance.loose(problem.function_value, float(_CPP[f"{name}_f"]))
+        tolerance.tight(float(got), float(expected))
+    tolerance.tight(problem.function_value, float(_CPP[f"{name}_f"]))
     assert int(ec_type) == _CPP[f"{name}_ec"]
     assert problem.function_evaluation == _CPP[f"{name}_nfev"]
     # Levenberg-Marquardt never computes a gradient

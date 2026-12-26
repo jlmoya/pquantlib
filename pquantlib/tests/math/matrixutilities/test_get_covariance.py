@@ -87,7 +87,7 @@ def test_round_trip(cpp: dict[str, Any]) -> None:
         )
         for i in range(cov.shape[0]):
             for j in range(cov.shape[1]):
-                tolerance.loose(float(rebuilt[i, j]), float(cov[i, j]), reason=case["name"])
+                tolerance.tight(float(rebuilt[i, j]), float(cov[i, j]))
 
 
 def test_nearly_symmetric_correlation_is_averaged(cpp: dict[str, Any]) -> None:

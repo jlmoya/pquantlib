@@ -80,23 +80,17 @@ def _build_pool_and_model(seed: int = 42) -> tuple[
 
 
 def test_random_default_model_seq0_matches_cpp(cpp_ref: dict[str, Any]) -> None:
-    """First sequence matches C++ Mersenne-Twister + Acklam-inverse +
-    Brent inversion to TIGHT tolerance for the survival sentinel
-    (51 == tmax + 1, exact) and LOOSE for the realized default time
-    (Brent root precision is parameter-controlled).
+    """First sequence matches C++: Mersenne-Twister, Acklam's inverse, and Brent for the default time.
+
+    A name that survives has the time tmax + 1 = 51.
     """
     pool, rdm, _keys = _build_pool_and_model()
     rdm.next_sequence(50.0)
 
     ref = cpp_ref["rdm_seq0"]
-    # tmax + 1 sentinel — bit-exact identity.
     tolerance.tight(pool.get_time("Name0"), ref["t0"])
     tolerance.tight(pool.get_time("Name1"), ref["t1"])
-    # Realized default time: LOOSE — depends on Brent accuracy.
-    tolerance.loose(
-        pool.get_time("Name2"), ref["t2"],
-        reason="Brent root convergence at 1e-6 accuracy",
-    )
+    tolerance.tight(pool.get_time("Name2"), ref["t2"])
 
 
 def test_random_default_model_reset_reproduces_seq0(

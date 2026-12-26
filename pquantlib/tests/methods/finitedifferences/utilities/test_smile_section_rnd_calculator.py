@@ -11,39 +11,11 @@ Two properties the class is easy to get wrong are asserted directly rather than
 inferred from agreement: ``pdf``/``cdf`` must be independent of ``n_strikes`` /
 ``n_std`` because they never build the grid, and ``invcdf`` beyond the surviving
 range of the grid must clamp onto its endpoints rather than extrapolate.
-
-Tolerances
-----------
-``pdf`` and ``cdf`` are finite differences of Black prices, so how closely two
-implementations can agree is bounded by cancellation, not by how faithful the
-port is. Two cancellations stack:
-
-1. Each Black price is itself a difference of terms of order ``max(F, K)``, so
-   its absolute error is about ``eps * max(F, K)`` — for a 2.8 option struck off
-   a 100 forward that is ~35x worse than ``eps * |C|``.
-2. ``cdf`` divides a first difference by a gap of 2e-6 of the strike; ``density``
-   divides a *second* difference by ``gap**2``, where the gap is 1e-4 or 1e-6 of
-   the strike, whichever is larger, and ``pdf`` then scales by ``S``.
-
-which gives the floors implemented in :func:`_cdf_bound` and :func:`_pdf_bound`.
-At ``S = 116``, ``F = 100`` the pdf floor is ~1.2e-3 on a pdf of ~1.39, and the
-disagreement actually observed against C++ is ~1e-6 — both sides evaluate the
-same expression and merely lose the same digits differently. Neither is a
-blanket tier: the bound is recomputed from each case's own forward and strike,
-and a real porting error (wrong gap, wrong sign, wrong smile) moves these by
-percent, so nothing is given up.
-
-``invcdf`` propagates the ``cdf`` floor through the ends of the grid and the
-quantile spline. The reference has how far C++ itself moves there when the
-forward or a parameter of the smile changes in its last digits, and that is the
-tolerance. Everything that is not a finite difference (ATM levels, exercise
-times) is asserted TIGHT.
 """
 
 from __future__ import annotations
 
 import math
-import sys
 from collections.abc import Callable
 from typing import Any
 
@@ -66,35 +38,9 @@ from pquantlib.time.month import Month
 TODAY = Date.from_ymd(1, Month.March, 2025)
 MATURITY = Date.from_ymd(1, Month.March, 2026)
 
-# TIGHT tier, for everything that is not a finite difference.
-_REL_TOL = 1.0e-12
-_ABS_TOL = 1.0e-14
 
-_EPS = sys.float_info.epsilon
-
-
-def _cdf_bound(forward: float, s: float) -> float:
-    """Absolute floor on ``cdf`` at strike ``s`` for a smile with ``forward``."""
-    return 2.0 * _EPS * max(forward, s) / (2.0e-6 * s)
-
-
-def _pdf_bound(forward: float, s: float) -> float:
-    """Absolute floor on ``pdf`` at strike ``s`` for a smile with ``forward``."""
-    return 4.0 * _EPS * max(forward, s) * s / max(1.0e-4, 1.0e-6 * s) ** 2
-
-
-def _at_tier(actual: float, expected: float, *, what: str) -> None:
-    tolerance.tight(actual, expected, reason=what)
-
-
-def _within(actual: float, expected: float, bound: float, *, what: str) -> None:
-    tolerance.custom(
-        actual,
-        expected,
-        abs_tol=max(_ABS_TOL, bound),
-        rel_tol=0.0,
-        reason=f"{what}: cancellation in a finite difference, or how far C++ moves in the last digits",
-    )
+def _check(actual: float, expected: float, *, what: str) -> None:
+    tolerance.exact(actual, expected, reason=what)
 
 
 @pytest.fixture(autouse=True)
@@ -171,16 +117,11 @@ def test_pdf_and_cdf(cpp: dict[str, Any]) -> None:
         rnd = _calculator_for(inputs)
         x = float(inputs["x"])
         t = float(inputs["t"])
-        fwd = float(inputs["forward"])
-        s = math.exp(x)
 
-        _within(rnd.pdf(x, t), float(expected["pdf"]), _pdf_bound(fwd, s), what=f"{name}: pdf")
-        _within(rnd.cdf(x, t), float(expected["cdf"]), _cdf_bound(fwd, s), what=f"{name}: cdf")
-        # The smile itself is closed-form, so it pins the setup at TIGHT — a
-        # pdf/cdf failure can then be read as "the finite difference" rather
-        # than "the wrong smile".
-        _at_tier(
-            _smile_for(str(inputs["smile"])).volatility(s),
+        _check(rnd.pdf(x, t), float(expected["pdf"]), what=f"{name}: pdf")
+        _check(rnd.cdf(x, t), float(expected["cdf"]), what=f"{name}: cdf")
+        _check(
+            _smile_for(str(inputs["smile"])).volatility(math.exp(x)),
             float(expected["smile_volatility"]),
             what=f"{name}: smile volatility",
         )
@@ -204,16 +145,8 @@ def test_invcdf(cpp: dict[str, Any]) -> None:
         inputs, expected = case["inputs"], case["expected"]
         rnd = _calculator_for(inputs)
         q = rnd.invcdf(float(inputs["p"]), float(inputs["t"]))
-        bound = float(expected["change"])
-
-        _within(q, float(expected["invcdf"]), bound, what=f"{name}: invcdf")
-        # The strike is exp(invcdf), so its floor scales with the strike.
-        _within(
-            math.exp(q),
-            float(expected["strike"]),
-            math.exp(q) * max(bound, 1.0e-14),
-            what=f"{name}: strike",
-        )
+        _check(q, float(expected["invcdf"]), what=f"{name}: invcdf")
+        _check(math.exp(q), float(expected["strike"]), what=f"{name}: strike")
         checked += 1
     assert checked >= 40, f"expected invcdf cases in the reference, got {checked}"
 
@@ -235,24 +168,22 @@ def test_grid_endpoints(cpp: dict[str, Any]) -> None:
         smile = _smile_for(str(inputs["smile"]))
         rnd = _calculator_for(inputs)
 
-        _at_tier(smile.atm_level(), float(expected["atm_level"]), what=f"{name}: atm")
-        _at_tier(
+        _check(smile.atm_level(), float(expected["atm_level"]), what=f"{name}: atm")
+        _check(
             smile.exercise_time(),
             float(expected["exercise_time"]),
             what=f"{name}: exercise time",
         )
-        _at_tier(
+        _check(
             smile.volatility(smile.atm_level()),
             float(expected["sigma_atm"]),
             what=f"{name}: sigma atm",
         )
 
         for p, end in ((1.0e-12, "min"), (1.0 - 1.0e-12, "max")):
-            bound = max(float(expected[f"change_at_p_{end}"]), 1.0e-14)
             x = rnd.invcdf(p)
-            strike = math.exp(x)
-            _within(x, float(expected[f"invcdf_at_p_{end}"]), bound, what=f"{name}: p {end}")
-            _within(strike, float(expected[f"strike_at_p_{end}"]), strike * bound, what=f"{name}: strike at p {end}")
+            _check(x, float(expected[f"invcdf_at_p_{end}"]), what=f"{name}: p {end}")
+            _check(math.exp(x), float(expected[f"strike_at_p_{end}"]), what=f"{name}: strike at p {end}")
         checked += 1
     assert checked >= 4, f"expected grid-endpoint cases in the reference, got {checked}"
 
@@ -278,19 +209,13 @@ def test_pdf_and_cdf_are_grid_independent(cpp: dict[str, Any]) -> None:
         b = SmileSectionRNDCalculator(
             _smile_for(smile_name), int(grid_b["n_strikes"]), float(grid_b["n_std"])
         )
-        fwd = float(inputs["forward"])
-        s = math.exp(x)
-        pdf_bound = _pdf_bound(fwd, s)
-        cdf_bound = _cdf_bound(fwd, s)
-
-        _within(a.pdf(x, t), float(expected["pdf_grid_a"]), pdf_bound, what=f"{name}: pdf a")
-        _within(b.pdf(x, t), float(expected["pdf_grid_b"]), pdf_bound, what=f"{name}: pdf b")
-        _within(a.cdf(x, t), float(expected["cdf_grid_a"]), cdf_bound, what=f"{name}: cdf a")
-        _within(b.cdf(x, t), float(expected["cdf_grid_b"]), cdf_bound, what=f"{name}: cdf b")
+        _check(a.pdf(x, t), float(expected["pdf_grid_a"]), what=f"{name}: pdf a")
+        _check(b.pdf(x, t), float(expected["pdf_grid_b"]), what=f"{name}: pdf b")
+        _check(a.cdf(x, t), float(expected["cdf_grid_a"]), what=f"{name}: cdf a")
+        _check(b.cdf(x, t), float(expected["cdf_grid_b"]), what=f"{name}: cdf b")
 
         # The claim of this case: the grid parameters must not touch pdf/cdf
-        # at all. Asserted EXACT between two wildly different grids — this is
-        # a property of the port, independent of agreement with C++.
+        # at all.
         tolerance.exact(a.pdf(x, t), b.pdf(x, t))
         tolerance.exact(a.cdf(x, t), b.cdf(x, t))
         checked += 1
@@ -311,25 +236,15 @@ def test_overloads_agree(cpp: dict[str, Any]) -> None:
         x = float(inputs["x"])
         p = float(inputs["p"])
         t = float(inputs["t"])
-        fwd = float(inputs["forward"])
-        s = math.exp(x)
-        pdf_bound = _pdf_bound(fwd, s)
-        cdf_bound = _cdf_bound(fwd, s)
 
-        _within(rnd.pdf(x), float(expected["pdf_1arg"]), pdf_bound, what=f"{name}: pdf 1-arg")
-        _within(rnd.pdf(x, t), float(expected["pdf_2arg"]), pdf_bound, what=f"{name}: pdf 2-arg")
-        _within(rnd.cdf(x), float(expected["cdf_1arg"]), cdf_bound, what=f"{name}: cdf 1-arg")
-        _within(rnd.cdf(x, t), float(expected["cdf_2arg"]), cdf_bound, what=f"{name}: cdf 2-arg")
-        inv_bound = float(expected["invcdf_change"])
-        _within(
-            rnd.invcdf(p), float(expected["invcdf_1arg"]), inv_bound, what=f"{name}: inv 1-arg"
-        )
-        _within(
-            rnd.invcdf(p, t), float(expected["invcdf_2arg"]), inv_bound, what=f"{name}: inv 2-arg"
-        )
+        _check(rnd.pdf(x), float(expected["pdf_1arg"]), what=f"{name}: pdf 1-arg")
+        _check(rnd.pdf(x, t), float(expected["pdf_2arg"]), what=f"{name}: pdf 2-arg")
+        _check(rnd.cdf(x), float(expected["cdf_1arg"]), what=f"{name}: cdf 1-arg")
+        _check(rnd.cdf(x, t), float(expected["cdf_2arg"]), what=f"{name}: cdf 2-arg")
+        _check(rnd.invcdf(p), float(expected["invcdf_1arg"]), what=f"{name}: inv 1-arg")
+        _check(rnd.invcdf(p, t), float(expected["invcdf_2arg"]), what=f"{name}: inv 2-arg")
 
-        # The two forms must agree bit for bit — that is the actual claim of
-        # this case, and it is unaffected by how well either matches C++.
+        # The claim of this case: the two forms agree bit for bit.
         tolerance.exact(rnd.pdf(x), rnd.pdf(x, t))
         tolerance.exact(rnd.cdf(x), rnd.cdf(x, t))
         tolerance.exact(rnd.invcdf(p), rnd.invcdf(p, t))
@@ -360,27 +275,23 @@ def test_atm_smile_section_wrapping_matches_direct(cpp: dict[str, Any]) -> None:
     direct = SmileSectionRNDCalculator(_flat_smile(fwd), n_strikes, n_std)
 
     # The wrapper must expose the base's exercise time and the supplied ATM.
-    _at_tier(
+    _check(
         wrapper.exercise_time(),
         float(expected["wrapped_exercise_time"]),
         what="wrapped exercise time",
     )
-    _at_tier(
+    _check(
         wrapper.atm_level(), float(expected["wrapped_atm_level"]), what="wrapped atm level"
     )
 
-    pdf_bound = _pdf_bound(fwd, math.exp(x))
-    cdf_bound = _cdf_bound(fwd, math.exp(x))
-    _within(wrapped.pdf(x), float(expected["pdf_wrapped"]), pdf_bound, what="pdf wrapped")
-    _within(direct.pdf(x), float(expected["pdf_direct"]), pdf_bound, what="pdf direct")
-    _within(wrapped.cdf(x), float(expected["cdf_wrapped"]), cdf_bound, what="cdf wrapped")
-    _within(direct.cdf(x), float(expected["cdf_direct"]), cdf_bound, what="cdf direct")
-    inv_bound = float(expected["invcdf_change"])
-    _within(wrapped.invcdf(p), float(expected["invcdf_wrapped"]), inv_bound, what="inv wrapped")
-    _within(direct.invcdf(p), float(expected["invcdf_direct"]), inv_bound, what="inv direct")
+    _check(wrapped.pdf(x), float(expected["pdf_wrapped"]), what="pdf wrapped")
+    _check(direct.pdf(x), float(expected["pdf_direct"]), what="pdf direct")
+    _check(wrapped.cdf(x), float(expected["cdf_wrapped"]), what="cdf wrapped")
+    _check(direct.cdf(x), float(expected["cdf_direct"]), what="cdf direct")
+    _check(wrapped.invcdf(p), float(expected["invcdf_wrapped"]), what="inv wrapped")
+    _check(direct.invcdf(p), float(expected["invcdf_direct"]), what="inv direct")
 
-    # Whatever the agreement with C++, wrapping must reproduce the direct
-    # construction exactly — that is the claim this case actually makes.
+    # The claim of this case: wrapping reproduces the direct construction.
     tolerance.exact(wrapped.pdf(x), direct.pdf(x))
     tolerance.exact(wrapped.cdf(x), direct.cdf(x))
     tolerance.exact(wrapped.invcdf(p), direct.invcdf(p))

@@ -6,24 +6,7 @@ sections ``sobol_brownian_bridge_rsg``,
 
 The dimension ordering is the answer here, so it is pinned twice: directly, as
 the ``factors x steps`` index matrix out of ``SobolBrownianGenerator``, and
-indirectly through the bridged paths. The matrix is integers, hence EXACT; the
-paths have been through ``InverseCumulativeNormal`` and a Brownian bridge, so
-they get a derived tolerance.
-
-.. rubric:: Tolerance derivation
-
-The uniform Sobol stream underneath is bit-exact (see ``test_sobol_rsg``).
-``InverseCumulativeNormal`` differs from C++ only by FMA contraction in the
-Release build; measured over these cases the discrepancy is at most ~5e-15
-relative, and the deviates here have magnitude < 4, so bound the per-variate
-absolute error by 1e-13. The bridge forms, for each output coordinate, a
-weighted combination of the ``steps`` variates of one factor with weights in
-[0, 1] and a unit standard deviation, so absolute errors add at worst
-linearly: ``steps * 1e-13``. Relative error is then unbounded near a
-coordinate that happens to land close to zero — which is exactly what
-happens in the 3x5 Steps case, where one coordinate is 0.0074 and the
-relative discrepancy reaches 6e-12. Hence the assertion is on the *absolute*
-bound ``steps * 1e-13``, with TIGHT's 1e-12 relative kept alongside it.
+indirectly through the bridged paths.
 """
 
 from __future__ import annotations
@@ -49,25 +32,15 @@ _ORDERINGS = {
     "Diagonal": Ordering.DIAGONAL,
 }
 
-_REASON = (
-    "bridged Gaussian: the uniform Sobol stream is bit-exact, but each variate "
-    "carries <=1e-13 absolute FMA-contraction error from InverseCumulativeNormal "
-    "and the bridge sums `steps` of them with weights in [0,1], so the absolute "
-    "error bound is steps*1e-13; relative error is meaningless where a bridged "
-    "coordinate lands near zero (one is 0.0074)"
-)
-
 
 @pytest.fixture(scope="module")
 def cpp() -> dict[str, Any]:
     return reference_reader.load("v143/math/randomnumbers")
 
 
-def _assert_path(actual: Any, expected: list[float], steps: int) -> None:
+def _assert_path(actual: Any, expected: list[float]) -> None:
     for a, e in zip(actual, expected, strict=True):
-        tolerance.custom(
-            float(a), float(e), abs_tol=steps * 1e-13, rel_tol=1e-12, reason=_REASON
-        )
+        tolerance.tight(float(a), float(e))
 
 
 def test_ordered_indices_exact(cpp: dict[str, Any]) -> None:
@@ -111,10 +84,10 @@ def test_sobol_bridge_paths(cpp: dict[str, Any]) -> None:
         )
         assert g.dimension() == case["dimension"] == case["factors"] * case["steps"]
         for expected in case["sequences"]:
-            _assert_path(g.next_sequence(), expected, case["steps"])
+            _assert_path(g.next_sequence(), expected)
         for _ in range(1000):
             g.next_sequence()
-        _assert_path(g.next_sequence(), case["after_1000"], case["steps"])
+        _assert_path(g.next_sequence(), case["after_1000"])
 
 
 def test_first_path_is_all_zeros(cpp: dict[str, Any]) -> None:
@@ -122,8 +95,7 @@ def test_first_path_is_all_zeros(cpp: dict[str, Any]) -> None:
 
     Every coordinate of Sobol draw 1 is exactly 0.5, the inverse normal of
     which is 0, and a bridge of zeros is zeros. This is a sharp check that the
-    generator has *not* silently skipped its first point (as a scipy-backed
-    Sobol does, since scipy emits the origin first).
+    generator has *not* silently skipped its first point.
     """
     for case in cpp["sobol_brownian_bridge_rsg"]:
         assert all(v == 0.0 for v in case["sequences"][0])
@@ -150,10 +122,10 @@ def test_burley_bridge_paths(cpp: dict[str, Any]) -> None:
         )
         assert g.dimension() == case["dimension"]
         for expected in case["sequences"]:
-            _assert_path(g.next_sequence(), expected, case["steps"])
+            _assert_path(g.next_sequence(), expected)
         for _ in range(1000):
             g.next_sequence()
-        _assert_path(g.next_sequence(), case["after_1000"], case["steps"])
+        _assert_path(g.next_sequence(), case["after_1000"])
 
 
 def test_burley_first_path_is_not_flat(cpp: dict[str, Any]) -> None:

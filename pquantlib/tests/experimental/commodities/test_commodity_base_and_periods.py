@@ -310,7 +310,7 @@ def test_helper_calculate_unit_cost_cross_uom() -> None:
     result = CommodityPricingHelper.calculate_unit_cost(
         nct, cost, usd, BarrelUnitOfMeasure(), Date.from_ymd(1, Month.January, 2020)
     )
-    tolerance.loose(result, 158.987)
+    tolerance.tight(result, 158.987)
 
 
 def test_helper_calculate_unit_cost_zero_amount() -> None:

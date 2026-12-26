@@ -46,7 +46,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -124,9 +124,6 @@ def test_crank_nicolson_step_combines_explicit_and_implicit() -> None:
     function); the operator L acts as a scalar -r, so the explicit
     half multiplies by (1 - r*dt*(1-theta)) = 1 - 0.025 r dt and the
     implicit half divides by (1 + r*dt*theta) = 1 + 0.025 r dt.
-
-    TIGHT: closed-form scalar arithmetic agrees to the bit-precision
-    of the implementation.
     """
     op, mesher = _build_op_and_mesher()
     n = mesher.layout().size()
@@ -140,6 +137,4 @@ def test_crank_nicolson_step_combines_explicit_and_implicit() -> None:
     expected = (1.0 + 0.5 * 0.01 * -0.05) / (1.0 - 0.5 * 0.01 * -0.05)
     # Interior nodes only (skip the upwinding leakage near boundaries).
     for i in range(5, n - 5):
-        loose(float(new[i]), expected)
-        # may produce slightly different roundoff
-        # in the boundary-adjacent rows
+        tight(float(new[i]), expected)

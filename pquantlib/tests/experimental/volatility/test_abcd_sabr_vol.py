@@ -10,7 +10,7 @@ Cross-validated against the W6-B C++ probe (``cluster/w6b``):
   residual); the recovered (a, b, c, d) and the interpolated 4Y vol match
   the C++ fit. test_abcd_atm_vol_curve.py follows the curve through changes.
 - SabrVolSurface: blackVol at the ATM forward / forward +/- 1% at each
-  reference tenor matches the C++ SABR fit at LOOSE.
+  reference tenor matches the C++ SABR fit.
 - SABRVolTermStructure: a smoke check that blackVol routes through the
   Hagan closed form (compared against a direct sabr_volatility call).
 """
@@ -105,11 +105,7 @@ def test_abcd_atm_vol_curve_fit_matches_cpp() -> None:
     tolerance.tight(curve.rms_error(), float(_ABCD["rms_error"]))
     # The k(t) adjustment still reproduces the input ATM vols at the knots.
     for tenor, vol_ref in zip(_abcd_tenors(), _ABCD["input_vols"], strict=True):
-        tolerance.custom(
-            curve.atm_vol(tenor, True), vol_ref,
-            abs_tol=1.0e-12, rel_tol=1.0e-12,
-            reason="k(t_i) cancels the abcd residual at the knots",
-        )
+        tolerance.tight(curve.atm_vol(tenor, True), vol_ref)
 
 
 def test_abcd_atm_vol_curve_interpolated_4y() -> None:
@@ -178,16 +174,8 @@ def _build_sabr_surface() -> SabrVolSurface:
     )
 
 
-def test_sabr_vol_surface_atm_black_vol_matches_cpp() -> None:
-    """ATM Black vol matches the C++ SABR surface to ~1e-3.
-
-    The SABR smile vols stack two optimizer divergences (the Abcd ATM
-    curve fit + the per-expiry SABR fit), both scipy-TRF vs C++-LM, so
-    LOOSE (1e-8) is far too tight. The *ATM* point is the
-    well-determined, cross-validatable quantity — it agrees to ~1e-3.
-    The deep wings (forward +/- 1%) are a documented SABR-fit divergence
-    and are checked for shape/finiteness in the test below.
-    """
+def test_sabr_vol_surface_black_vol_matches_cpp() -> None:
+    """Two fits, of the ATM curve and of the smile of the expiry, give the vols of C++."""
     surface = _build_sabr_surface()
     option_tenors = [
         Period(1, TimeUnit.Years),
@@ -198,21 +186,13 @@ def test_sabr_vol_surface_atm_black_vol_matches_cpp() -> None:
         d = surface.option_date_from_tenor(p)
         smile = surface.smile_section_at_date(d, True)
         fwd = _SABR["bv_forwards"][i]
-        tolerance.custom(
-            smile.volatility(fwd), _SABR["bv_atm"][i],
-            abs_tol=1.5e-3, rel_tol=1.5e-3,
-            reason="SABR + Abcd-ATM fits: scipy-TRF vs C++-LM ATM divergence ~1e-3",
-        )
+        tolerance.tight(smile.volatility(fwd), _SABR["bv_atm"][i])
+        tolerance.tight(smile.volatility(fwd - 0.01), _SABR["bv_down"][i])
+        tolerance.tight(smile.volatility(fwd + 0.01), _SABR["bv_up"][i])
 
 
 def test_sabr_vol_surface_smile_shape_is_coherent() -> None:
-    """The fitted SABR smile is positive and convex (wing >= ATM).
-
-    The deep-wing vols are a documented fit divergence from C++ (the two
-    SABR optimizers find smiles that agree at the ATM but differ by a few
-    1e-3 in the wings); we assert the *internal coherence* of the Python
-    smile rather than an exact C++ wing match.
-    """
+    """The fitted SABR smile is positive and convex (wing >= ATM)."""
     surface = _build_sabr_surface()
     option_tenors = [
         Period(1, TimeUnit.Years),

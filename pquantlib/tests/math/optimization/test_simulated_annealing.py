@@ -9,12 +9,6 @@ from QuantLib's own ``MersenneTwisterUniformRng``. If the port consumed a
 different NUMBER of draws, or consumed them in a different ORDER, the streams
 would desynchronise and nothing downstream would line up — so the exactly
 matching function-evaluation count is the strongest single assertion here.
-
-``EndCriteria.Type`` and the evaluation count are asserted exactly; the
-converged point and objective at TIGHT, because the probe's ``value``
-routines are compiled with FP contraction (``a - b*c`` -> fma, one rounding
-instead of two) which leaves a last-bit difference that the annealing
-iteration carries forward.
 """
 
 from __future__ import annotations

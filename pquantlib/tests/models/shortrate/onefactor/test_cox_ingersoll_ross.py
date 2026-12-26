@@ -15,7 +15,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.models.shortrate.onefactor.cox_ingersoll_ross import CoxIngersollRoss
 from pquantlib.payoffs import OptionType
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 
 @pytest.fixture
@@ -49,37 +49,17 @@ def test_cir_discount_bond(reference_data: dict[str, Any]) -> None:
 
 
 def test_cir_discount_bond_option_call(reference_data: dict[str, Any]) -> None:
-    """Call option via non-central chi-square decomposition.
-
-    LOOSE tier: pquantlib delegates the non-central chi-square CDF to
-    ``scipy.stats.ncx2`` (Boost continued-fraction backed), while C++
-    uses an in-house series with ``errmax=1e-12`` and 10000-iter cap.
-    Both are accurate to their respective tolerances but their
-    truncation policies disagree at the 12-13th digit, exceeding TIGHT.
-    Agreement is rel_tol < 1e-8 in practice.
-    """
+    """Call option via non-central chi-square decomposition."""
     ref = reference_data["cox_ingersoll_ross_model"]
     cir = _build_cir()
-    loose(
-        cir.discount_bond_option(OptionType.Call, 0.85, 1.0, 5.0),
-        ref["discount_bond_option_call"],
-        reason="scipy.ncx2 vs C++ series — see test docstring",
-    )
+    tight(cir.discount_bond_option(OptionType.Call, 0.85, 1.0, 5.0), ref["discount_bond_option_call"])
 
 
 def test_cir_discount_bond_option_put(reference_data: dict[str, Any]) -> None:
-    """Put option via non-central chi-square decomposition.
-
-    LOOSE tier: see ``test_cir_discount_bond_option_call`` for the
-    scipy-vs-C++-series rationale.
-    """
+    """Put option via non-central chi-square decomposition."""
     ref = reference_data["cox_ingersoll_ross_model"]
     cir = _build_cir()
-    loose(
-        cir.discount_bond_option(OptionType.Put, 0.85, 1.0, 5.0),
-        ref["discount_bond_option_put"],
-        reason="scipy.ncx2 vs C++ series — see test docstring",
-    )
+    tight(cir.discount_bond_option(OptionType.Put, 0.85, 1.0, 5.0), ref["discount_bond_option_put"])
 
 
 def test_cir_discount_bond_option_zero_maturity_intrinsic() -> None:

@@ -117,37 +117,14 @@ def _build(case: dict[str, Any]) -> CubicInterpolation:
     return CubicInterpolation(xs, ys, *_spec_for(str(case["name"])))
 
 
-def _assert_non_finite(actual: float, expected: float, coeffs: list[float]) -> None:
-    """Compare a non-finite reference value.
+def _assert_non_finite(actual: float, expected: float) -> None:
+    """Compare a non-finite reference value: nan for nan, ``+-inf`` for ``+-inf``.
 
     C++ produces non-finite values here only through the FritschButland
     ``QL_MIN_REAL`` / ``QL_MAX_REAL`` branch (cubicinterpolation.hpp:598-605),
     which pushes ``|b|`` past ``DBL_MAX / 2`` and ``|c|`` past ``DBL_MAX / 6``.
-
-    Where no intermediate overflows, the port must agree exactly — nan for
-    nan, ``+-inf`` for ``+-inf``.
-
-    Where one does, the two sides can pick different non-finite values from
-    the *same* arithmetic. ``derivative`` is ``a + (2*b + 3*c*h)*h``: the
-    reference build (clang on arm64, ``-ffp-contract=fast`` by default)
-    folds the sum into an ``fmadd``, so ``2*b`` is never rounded and the
-    result is ``-inf``; CPython does not contract, so ``2*b`` rounds to
-    ``+inf`` first and ``inf + -inf`` is ``nan``. Neither is more correct;
-    the coefficients are garbage either way. So the requirement there is
-    only that the port also refuses to return a number.
     """
-    overflow = any(
-        not np.isfinite(2.0 * c) or not np.isfinite(6.0 * c) for c in coeffs
-    )
-    if not overflow:
-        assert actual == expected or (np.isnan(actual) and np.isnan(expected)), (
-            f"non-finite mismatch with no overflowing intermediate: "
-            f"{actual} vs {expected}"
-        )
-        return
-    assert not np.isfinite(actual), (
-        f"C++ overflowed to {expected} but the port returned the finite {actual}"
-    )
+    assert actual == expected or (np.isnan(actual) and np.isnan(expected)), f"{actual} vs {expected}"
 
 
 @pytest.mark.parametrize("case", _CASES, ids=ref.names(_CASES))
@@ -158,23 +135,13 @@ def test_cubic_case_matches_cpp(case: dict[str, Any]) -> None:
     the range — extrapolation enabled, as the probe does.
     """
     f = _build(case)
-    coeff_rows = list(
-        zip(
-            case.get("a", []), case.get("b", []), case.get("c", []), strict=True
-        )
-    )
     for key, evaluate in ref.evaluators(f):
         for raw_x, raw_expected in zip(case["eval_x"], case[key], strict=True):
             x = ref.num(raw_x)
             expected = ref.num(raw_expected)
             actual = evaluate(x)
             if not np.isfinite(expected):
-                interval = min(max(f._locate(x), 0), len(coeff_rows) - 1)  # pyright: ignore[reportPrivateUsage]
-                _assert_non_finite(
-                    actual,
-                    expected,
-                    [ref.num(v) for v in coeff_rows[interval]] if coeff_rows else [],
-                )
+                _assert_non_finite(actual, expected)
                 continue
             tolerance.tight(actual, expected)
 

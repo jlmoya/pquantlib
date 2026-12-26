@@ -29,7 +29,8 @@ from pquantlib.termstructures.credit.probability_traits import HazardRate
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
 from pquantlib.termstructures.inflation.inflation_helpers import ZeroCouponInflationSwapHelper
 from pquantlib.termstructures.inflation.piecewise_zero_inflation_curve import PiecewiseZeroInflationCurve
-from pquantlib.termstructures.multi_curve import InternalCurveLink, MultiCurve
+from pquantlib.termstructures.multi_curve import MultiCurve
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
@@ -199,7 +200,7 @@ def test_zero_inflation_curve() -> None:
 
 def test_multi_curve() -> None:
     _set_date(_TODAY)
-    to_forwarding, to_discount = InternalCurveLink(), InternalCurveLink()
+    to_forwarding, to_discount = RelinkableYieldTermStructure(), RelinkableYieldTermStructure()
     index = Euribor(Period(6, TimeUnit.Months), to_forwarding)
     first, second, spread = SimpleQuote(0.02), SimpleQuote(0.025), SimpleQuote(-0.01)
     helpers = [

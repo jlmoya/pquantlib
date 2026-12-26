@@ -155,7 +155,7 @@ def test_vector_integrator_dim1_order25_damped(cpp: dict[str, Any]) -> None:
 
     Component 0 is ``1.0000000003070459``: the ``3.07e-10`` excess *is* the
     unweighted leading term, ``(1 - w[24]) * density(x[24])``. A port that
-    "fixed" the defect would return 1.0000000000 and fail here at TIGHT.
+    "fixed" the defect would return 1.0000000000 and fail here.
     """
     got = GaussianQuadMultidimIntegrator(1, 25).integrate_v(_fvd)
     for a, b in zip(got, cpp["B_vecintd_dim1_order25"], strict=True):
@@ -472,16 +472,8 @@ def test_gaussian_integrated_expected_value(
 
 def test_gaussian_integrated_expected_value_matches_analytics(cpp: dict[str, Any]) -> None:
     """The pinned numbers are also the right numbers, to quadrature accuracy."""
-    tolerance.loose(
-        float(cpp["G_gauss_quad_gauss"]),
-        float(cpp["G_analytic_gauss"]),
-        reason="25-point Gauss-Hermite of exp(-x^2/4) against sqrt(2/3).",
-    )
-    tolerance.loose(
-        float(cpp["G_gauss_trap_cos"]),
-        float(cpp["G_analytic_cos"]),
-        reason="trapezoid over [-35,35] of cos(x) phi(x) against exp(-1/2).",
-    )
+    tolerance.tight(float(cpp["G_gauss_quad_gauss"]), float(cpp["G_analytic_gauss"]))
+    tolerance.tight(float(cpp["G_gauss_trap_cos"]), float(cpp["G_analytic_cos"]))
 
 
 def test_gaussian_integrated_expected_value_vector(cpp: dict[str, Any]) -> None:
@@ -519,7 +511,7 @@ def _t_model(integration_type: LatentModelIntegrationType) -> LatentModel:
 
 
 def test_t_copula_density_and_variance_factors(cpp: dict[str, Any]) -> None:
-    """The scipy Student-t delegation, checked against C++ boost::math."""
+    """The Student-t distribution, checked against C++ boost::math."""
     policy = TCopulaPolicy(_WT, _T_ORDERS)
     for a, b in zip(policy.variance_factors(), cpp["G_t_varianceFactors"], strict=True):
         tolerance.tight(a, float(b))

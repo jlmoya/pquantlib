@@ -110,7 +110,7 @@ def test_abcd_function_at_infinity_long_horizon() -> None:
     """At t -> infinity the function -> d."""
     a, b, c, d = -0.06, 0.17, 0.54, 0.17
     # t = 100 — exp(-c*t) is essentially zero.
-    tolerance.loose(AbcdFunction(a, b, c, d)(100.0), d)
+    tolerance.tight(AbcdFunction(a, b, c, d)(100.0), d)
 
 
 def test_abcd_function_negative_t_returns_zero() -> None:

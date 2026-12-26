@@ -21,7 +21,7 @@ from pquantlib.experimental.math.gaussian_noncentral_chisquared_polynomial impor
     GaussNonCentralChiSquaredPolynomial,
 )
 from pquantlib.math.integrals.gaussian_quadrature import GaussianQuadrature
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 
 
 def test_integrates_moments_exactly() -> None:
@@ -33,13 +33,13 @@ def test_integrates_moments_exactly() -> None:
     # Convert the QL Lebesgue weights back to probability weights.
     pw = quad.weights() * ncx2.pdf(x, df, ncp)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
     # mass -> 1
-    loose(float(pw.sum()), 1.0)
+    tight(float(pw.sum()), 1.0)
     # 1st raw moment of ncx2(df, ncp) is df + ncp
-    loose(float((pw * x).sum()), df + ncp)
+    tight(float((pw * x).sum()), df + ncp)
     # 2nd raw moment: var + mean^2; var = 2(df + 2 ncp), mean = df + ncp
     mean = df + ncp
     var = 2.0 * (df + 2.0 * ncp)
-    loose(float((pw * x * x).sum()), var + mean * mean)
+    tight(float((pw * x * x).sum()), var + mean * mean)
 
 
 def test_lebesgue_weight_convention() -> None:
@@ -48,10 +48,10 @@ def test_lebesgue_weight_convention() -> None:
     poly = GaussNonCentralChiSquaredPolynomial(df, ncp)
     quad = GaussianQuadrature(5, poly)
     x = quad.x()
-    loose(float((quad.weights() * ncx2.pdf(x, df, ncp)).sum()), 1.0)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+    tight(float((quad.weights() * ncx2.pdf(x, df, ncp)).sum()), 1.0)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
     # And quad(f) over the raw weights approximates int f(x) dx; for f=pdf
     # that integral is 1 too.
-    loose(quad(lambda xx: float(ncx2.pdf(xx, df, ncp))), 1.0)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+    tight(quad(lambda xx: float(ncx2.pdf(xx, df, ncp))), 1.0)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
 
 
 def test_order_and_node_count() -> None:

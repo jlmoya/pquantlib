@@ -78,14 +78,7 @@ def test_two_asset_barrier_upout_call_npv(
     today: Date,
     exercise: EuropeanExercise,
 ) -> None:
-    """UpOut call NPV matches Heynen-Kat closed form.
-
-    Tolerance: 1e-4 absolute, 1e-5 relative — scipy's bivariate CDF
-    (Genz-Bretz) and the C++ Drezner 1978 quadrature both target
-    6-decimal-place precision; their final-bit disagreement
-    accumulates through the Heynen-Kat formula's two ``M(.,.)``
-    calls per branch + power-law drifts.
-    """
+    """UpOut call NPV matches Heynen-Kat closed form."""
     ref = cpp_ref["two_asset_barrier"]
     p1 = make_bsm_for_two_asset(today, 100.0, 0.05, 0.02, 0.20)
     p2 = make_bsm_for_two_asset(today, 110.0, 0.05, 0.02, 0.25)
@@ -98,18 +91,7 @@ def test_two_asset_barrier_upout_call_npv(
         AnalyticTwoAssetBarrierEngine(p1, p2, rho_quote)
     )
     py_npv = opt.npv()
-    tolerance.custom(
-        py_npv,
-        ref["npv_upout_call"],
-        abs_tol=1e-4,
-        rel_tol=1e-5,
-        reason=(
-            "scipy.multivariate_normal.cdf (Genz-Bretz) vs C++ "
-            "BivariateCumulativeNormalDistributionDr78 (Drezner 1978 6dp) — "
-            "both at 6dp design precision; final-bit disagreement accumulates "
-            "through Heynen-Kat's two bivariate-CDF calls per branch."
-        ),
-    )
+    tolerance.tight(py_npv, ref["npv_upout_call"])
 
 
 def test_two_asset_barrier_downout_put_npv(
@@ -117,7 +99,7 @@ def test_two_asset_barrier_downout_put_npv(
     today: Date,
     exercise: EuropeanExercise,
 ) -> None:
-    """DownOut put NPV matches Heynen-Kat closed form (~1e-5 abs)."""
+    """DownOut put NPV matches Heynen-Kat closed form."""
     ref = cpp_ref["two_asset_barrier"]
     p1 = make_bsm_for_two_asset(today, 100.0, 0.05, 0.02, 0.20)
     p2 = make_bsm_for_two_asset(today, 110.0, 0.05, 0.02, 0.25)
@@ -128,16 +110,7 @@ def test_two_asset_barrier_downout_put_npv(
         AnalyticTwoAssetBarrierEngine(p1, p2, rho_quote)
     )
     py_npv = opt.npv()
-    tolerance.custom(
-        py_npv,
-        ref["npv_downout_put"],
-        abs_tol=1e-4,
-        rel_tol=1e-5,
-        reason=(
-            "scipy Genz-Bretz vs C++ Drezner 1978 6dp bivariate CDF (see "
-            "test_two_asset_barrier_upout_call_npv for justification)."
-        ),
-    )
+    tolerance.tight(py_npv, ref["npv_downout_put"])
 
 
 def test_two_asset_barrier_triggered_raises(

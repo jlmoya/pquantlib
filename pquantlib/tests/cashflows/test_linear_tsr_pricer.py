@@ -69,7 +69,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure 
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -349,8 +349,7 @@ def _price(case: _Case, spec: _CouponSpec, market: _Market) -> dict[str, float]:
     }
 
 
-# Structural + market fields: short chains of arithmetic over identical inputs.
-_TIGHT_FIELDS = (
+_INPUT_FIELDS = (
     "accrual_period",
     "nominal",
     "gearing",
@@ -364,11 +363,7 @@ _TIGHT_FIELDS = (
     "test_cap",
     "test_floor",
 )
-# Model output: numerical quadrature (GaussKronrodNonAdaptive / SegmentIntegral)
-# plus, for the VegaRatio strategy, a Brent root solve. LOOSE (1e-8) is the
-# tier the project reserves for exactly that; the observed worst deviation
-# across the whole sweep is ~8e-14, so the tier is not being leaned on.
-_LOOSE_FIELDS = (
+_MODEL_FIELDS = (
     "swaplet_rate",
     "swaplet_price",
     "convexity_adjustment",
@@ -396,10 +391,8 @@ def test_case(case_key: str, spec_key: str, market: _Market, cpp: dict[str, Any]
 
     for field in _SERIAL_FIELDS:
         assert got[field] == ref[field], f"{case_key}/{spec_key}/{field}"
-    for field in _TIGHT_FIELDS:
+    for field in _INPUT_FIELDS + _MODEL_FIELDS:
         tight(got[field], ref[field], reason=f"{case_key}/{spec_key}/{field}")
-    for field in _LOOSE_FIELDS:
-        loose(got[field], ref[field], reason=f"{case_key}/{spec_key}/{field}")
 
 
 def test_setup_matches_probe(market: _Market, cpp: dict[str, Any]) -> None:
@@ -423,7 +416,7 @@ def _signature(case_key: str, market: _Market) -> list[float]:
     out: list[float] = []
     for spec in _SPECS:
         priced = _price(_CASE_BY_KEY[case_key], spec, market)
-        out.extend(priced[f] for f in _LOOSE_FIELDS)
+        out.extend(priced[f] for f in _MODEL_FIELDS)
     return out
 
 
@@ -669,12 +662,12 @@ def test_set_mean_reversion_relinks_and_reprices(market: _Market, cpp: dict[str,
 
     pricer.initialize(base)
     tight(pricer.mean_reversion(), ref["mean_reversion_before"])
-    loose(pricer.swaplet_rate(), ref["swaplet_rate_before"])
+    tight(pricer.swaplet_rate(), ref["swaplet_rate_before"])
 
     pricer.set_mean_reversion(SimpleQuote(0.08))
     pricer.initialize(base)
     tight(pricer.mean_reversion(), ref["mean_reversion_after"])
-    loose(pricer.swaplet_rate(), ref["swaplet_rate_after"])
+    tight(pricer.swaplet_rate(), ref["swaplet_rate_after"])
 
     assert ref["swaplet_rate_before"] != ref["swaplet_rate_after"]
 
@@ -745,8 +738,7 @@ def test_past_fixing(market: _Market, cpp: dict[str, Any]) -> None:
         tight(coupon.gearing(), ref["gearing"])
         tight(coupon.spread(), ref["spread"])
         tight(market.discounting.discount(coupon.date()), ref["discount_payment"])
-        # Determined fixing: no quadrature, no solver — a short chain of
-        # arithmetic over the recorded fixing, so TIGHT applies here.
+        # Determined fixing: no quadrature, no solver.
         tight(pricer.swaplet_rate(), ref["swaplet_rate"])
         tight(pricer.swaplet_price(), ref["swaplet_price"])
         tight(pricer.caplet_rate(ref["test_cap"]), ref["caplet_rate"])
@@ -788,13 +780,10 @@ def test_gauss_kronrod_non_adaptive(key: str, cpp: dict[str, Any]) -> None:
     ref = cpp["gauss_kronrod_non_adaptive"][key]
     f, a, b = _integrands()[key]
     gk = GaussKronrodNonAdaptive(1.0e-10, 5000, 1.0e-10)
-    # LOOSE: quadrature. The `poly`/`gauss` cases are effectively exact; the
-    # `runge`/`sqrt`/`kink` cases are the rule's own truncation error, which is
-    # deterministic and identical in both languages.
-    loose(gk(f, a, b), ref["value"])
+    tight(gk(f, a, b), ref["value"])
     assert gk.number_of_evaluations() == ref["evaluations"]
-    loose(gk.absolute_error(), ref["absolute_error"])
-    loose(gk(f, b, a), ref["reversed"])
+    tight(gk.absolute_error(), ref["absolute_error"])
+    tight(gk(f, b, a), ref["reversed"])
 
 
 def test_gauss_kronrod_non_adaptive_accessors(cpp: dict[str, Any]) -> None:
@@ -810,7 +799,7 @@ def test_gauss_kronrod_non_adaptive_accessors(cpp: dict[str, Any]) -> None:
     kink, ka, kb = _integrands()["kink"]
     # A slacker relative accuracy stops the cascade earlier — a different
     # answer from FEWER evaluations, which is the setter's observable effect.
-    loose(gk(kink, ka, kb), ref["kink_loose_rel"])
+    tight(gk(kink, ka, kb), ref["kink_loose_rel"])
     assert gk.number_of_evaluations() == ref["kink_loose_rel_evaluations"]
     assert ref["kink_loose_rel_evaluations"] < cpp["gauss_kronrod_non_adaptive"]["kink"]["evaluations"]
 

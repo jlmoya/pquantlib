@@ -21,7 +21,7 @@ from pquantlib.models.shortrate.onefactor.one_factor_model import (
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -89,8 +89,7 @@ def test_black_karasinski_tree_reprices_curve_discount(
 ) -> None:
     """Cross-validate against the C++ probe: BK tree fits the input
     curve numerically, so a DiscretizedDiscountBond rolled back to 0
-    must equal curve.discount(end) to high precision (the fitter
-    drives the residual to Brent's 1e-7 tolerance).
+    must equal curve.discount(end).
     """
     expected: dict[str, Any] = cluster_refs["bk_zero_bond"]
     curve = _curve()
@@ -105,20 +104,8 @@ def test_black_karasinski_tree_reprices_curve_discount(
     bond.rollback(0.0)
     pv = bond.present_value()
 
-    # C++ probe: pv_at_zero ≈ 0.9048374180359845; curve_discount_2y ≈
-    # 0.9048374180359595. The C++ tree picks up ~3e-14 additional
-    # rounding from accumulated state-price arithmetic — same order as
-    # our port. We compare directly against the curve.
-    # The C++ and Python results both agree with the curve to ~5e-14;
-    # we accept a custom 1e-10 tolerance (well inside the Brent
-    # tolerance the fitter uses internally — 1e-7).
-    custom(
-        pv,
-        curve.discount(end),
-        abs_tol=1e-10,
-        rel_tol=1e-10,
-        reason="BK tree fitter — curve reproduction within Brent tolerance",
-    )
+    tight(pv, float(expected["pv_at_zero"]))
+    tight(pv, curve.discount(end))
 
 
 def test_black_karasinski_short_rate_is_positive() -> None:

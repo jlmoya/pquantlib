@@ -145,7 +145,7 @@ def test_zabr_interpolation_multi_start_does_not_worsen_rms() -> None:
 
 
 def test_zabr_interpolation_vega_weighted_recovers_known_params() -> None:
-    """Vega-weighted fit also round-trips a synthetic ZABR slice at LOOSE."""
+    """Vega-weighted fit also round-trips a synthetic ZABR slice."""
     strikes = [0.03, 0.04, 0.05, 0.06, 0.07]
     forward = 0.05
     expiry = 3.0
@@ -160,10 +160,10 @@ def test_zabr_interpolation_vega_weighted_recovers_known_params() -> None:
         beta_is_fixed=True,
         vega_weighted=True,
     )
-    tolerance.loose(fit.alpha(), 0.04)
-    tolerance.loose(fit.nu(), 0.4)
-    tolerance.loose(fit.rho(), -0.1)
-    tolerance.loose(fit.gamma(), 0.8)
+    tolerance.tight(fit.alpha(), 0.04)
+    tolerance.tight(fit.nu(), 0.4)
+    tolerance.tight(fit.rho(), -0.1)
+    tolerance.tight(fit.gamma(), 0.8)
 
 
 # --- fixed-parameter modes -------------------------------------------------

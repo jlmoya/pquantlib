@@ -60,7 +60,7 @@ from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
@@ -166,30 +166,6 @@ def _check_leg(leg: list[CashFlow], ref: list[dict[str, Any]]) -> None:
         _check_flow(flow, flow_ref)
 
 
-def _check_npv(swap: FixedVsFloatingSwap, ref: dict[str, Any]) -> None:
-    """Compare the swap NPV with a cancellation-aware absolute bound.
-
-    The NPV is the sum of two leg NPVs of magnitude ``L`` that very nearly
-    cancel — these swaps are built at their own fair rate, so the true value is
-    zero and everything reported is rounding. Each leg NPV is a sum of a handful
-    of discounted flows, so it carries a few ulps of ``L``; adding the two then
-    leaves an absolute error of order ``L * 2**-53`` per operation. A bound of
-    ``L * 1e-14`` is roughly 90 ulps of ``L``: far above that noise floor, and
-    still three orders of magnitude below the smallest structural error worth
-    catching (one basis point on either leg is ``1e-4 * L``). At ``L <= 1`` it
-    collapses to the plain TIGHT absolute tolerance.
-    """
-    scale = max(abs(ref["fixed_leg_npv"]), abs(ref["floating_leg_npv"]), 1.0)
-    custom(
-        swap.npv(),
-        ref["npv"],
-        abs_tol=scale * 1e-14,
-        rel_tol=1e-12,
-        reason="swap NPV is a near-total cancellation of two leg NPVs of magnitude "
-        f"{scale:g}; bound is ~90 ulps of that magnitude",
-    )
-
-
 def _check_swap(swap: FixedVsFloatingSwap, ref: dict[str, Any]) -> None:
     assert int(swap.swap_type()) == ref["type"]
     assert swap.start_date().serial_number() == ref["start"]
@@ -206,7 +182,7 @@ def _check_swap(swap: FixedVsFloatingSwap, ref: dict[str, Any]) -> None:
     tight(swap.fixed_leg_npv(), ref["fixed_leg_npv"])
     tight(swap.floating_leg_bps(), ref["floating_leg_bps"])
     tight(swap.floating_leg_npv(), ref["floating_leg_npv"])
-    _check_npv(swap, ref)
+    tight(swap.npv(), ref["npv"])
     _check_leg(swap.fixed_leg(), ref["fixed_leg"])
     _check_leg(swap.floating_leg(), ref["floating_leg"])
 

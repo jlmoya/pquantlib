@@ -8,9 +8,6 @@ time from a common base case (both quantities, both dividend yields, both
 volatilities, the correlation, both spots and the maturity), so an
 argument that is accepted and then dropped changes no output and fails
 here.
-
-Tolerance: TIGHT everywhere except one deep-out-of-the-money American
-case — see ``_AMERICAN_CANCELLATION_*`` below for the derivation.
 """
 
 from __future__ import annotations
@@ -47,22 +44,6 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
-
-# The Bjerksund-Stensland value is the algebraic sum of five terms of order
-# max(spot, strike). For "quantity2_3" (spot 100, strike 3*105 = 315) the
-# terms are +1.3e-10, +98.01, -98.01, -305.67, +305.66 -- sum of absolute
-# values 807.4 against a result of 1.23e-4, i.e. a cancellation ratio of
-# 6.57e6. One ulp of disagreement per term between libm and CPython's math
-# module therefore surfaces at DBL_EPSILON * 6.57e6 = 1.5e-9 relative; the
-# measured gap is 6.5e-10. The bound below carries a small multiple of the
-# single-rounding estimate to cover the several exp/log/pow calls inside
-# each term. Every other case in the grid holds at TIGHT.
-_AMERICAN_CANCELLATION_CASES = frozenset({"quantity2_3"})
-_AMERICAN_CANCELLATION_REL = 5e-9
-_AMERICAN_CANCELLATION_REASON = (
-    "deep-OTM Bjerksund-Stensland value: five O(315) terms cancel to 1.23e-4 "
-    "(ratio 6.6e6), so DBL_EPSILON-level libm differences show at ~1e-9 relative"
-)
 
 # The engines fill only part of the Greek surface; the rest must raise.
 _EUROPEAN_FILLED = ("value", "delta1", "delta2", "gamma1", "gamma2", "theta", "rho")
@@ -200,7 +181,7 @@ def test_margrabe_results_reset_clears_every_field() -> None:
 
 
 def test_margrabe_european_matches_cpp(cpp_ref: dict[str, Any], today: Date, day_counter: DayCounter) -> None:
-    """Every filled European result matches C++ at TIGHT, over the whole grid."""
+    """Every filled European result matches C++ over the whole grid."""
     for name in _case_names(cpp_ref):
         case = cpp_ref["margrabe"][name]
         inputs = case["inputs"]
@@ -231,16 +212,7 @@ def test_margrabe_american_matches_cpp(cpp_ref: dict[str, Any], today: Date, day
         opt.set_pricing_engine(AnalyticAmericanMargrabeEngine(p1, p2, inputs["rho"]))
         expected = case["american"]["value"]
         assert not isinstance(expected, dict)
-        if name in _AMERICAN_CANCELLATION_CASES:
-            tolerance.custom(
-                opt.npv(),
-                expected,
-                abs_tol=1e-14,
-                rel_tol=_AMERICAN_CANCELLATION_REL,
-                reason=f"{name}: {_AMERICAN_CANCELLATION_REASON}",
-            )
-        else:
-            tolerance.tight(opt.npv(), expected, reason=f"{name}/american/value")
+        tolerance.tight(opt.npv(), expected, reason=f"{name}/american/value")
 
 
 def test_margrabe_european_and_american_differ(

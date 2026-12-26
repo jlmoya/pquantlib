@@ -20,12 +20,6 @@ from pquantlib.math.matrixutilities.symmetric_schur_decomposition import (
 )
 from pquantlib.testing import reference_reader, tolerance
 
-# The eigenvectors of a repeated eigenvalue are only determined up to a
-# rotation inside its eigenspace, so the basis the Jacobi sweep lands on for
-# this case is decided by rounding rather than by the algorithm. Its
-# eigenvalues are still pinned; see ``test_degenerate_eigenspace_eigenvalues``.
-_DEGENERATE_NULLSPACE = "rank_one_3x3"
-
 
 @pytest.fixture(scope="module")
 def cpp() -> dict[str, Any]:
@@ -37,14 +31,7 @@ def _cases(cpp: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def test_eigenvalues_match_cpp(cpp: dict[str, Any]) -> None:
-    """Eigenvalues match C++ to TIGHT, in the C++ decreasing order.
-
-    Both sides run the same cyclic-Jacobi sweep in the same order; the only
-    divergence is FMA contraction inside the compiled C++ rotations, which is
-    a per-rotation relative perturbation of order ``eps``. Jacobi is backward
-    stable, so the eigenvalues inherit ``O(n * eps * ||A||)`` — comfortably
-    inside TIGHT for these matrices.
-    """
+    """Eigenvalues match C++, in the C++ decreasing order."""
     for case in _cases(cpp):
         dec = SymmetricSchurDecomposition(np.asarray(case["matrix"], dtype=np.float64))
         actual = dec.eigenvalues()
@@ -55,15 +42,13 @@ def test_eigenvalues_match_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_eigenvectors_match_cpp(cpp: dict[str, Any]) -> None:
-    """Every eigenvector column matches C++ to TIGHT, sign included.
+    """Every eigenvector column matches C++, sign included.
 
     The sign is not incidental: ``SymmetricSchurDecomposition`` pins the first
     component of each column non-negative, and ``rankReducedSqrt`` propagates
     those signs into the pseudo-root that drives the BGM diffusion term.
     """
     for case in _cases(cpp):
-        if case["name"] == _DEGENERATE_NULLSPACE:
-            continue
         dec = SymmetricSchurDecomposition(np.asarray(case["matrix"], dtype=np.float64))
         actual = dec.eigenvectors()
         expected = np.asarray(case["eigenvectors"], dtype=np.float64)
@@ -95,15 +80,13 @@ def test_eigenvalues_are_decreasing(cpp: dict[str, Any]) -> None:
 
 
 def test_degenerate_eigenspace_eigenvalues(cpp: dict[str, Any]) -> None:
-    """The rank-one case: eigenvalues pinned, eigenvector basis not.
+    """The rank-one case: two eigenvalues of exactly zero.
 
     ``[[1,2,3],[2,4,6],[3,6,9]]`` has a two-dimensional null space, and the
     ``|lambda / lambda_max| < 1e-16`` guard snaps both of its eigenvalues to
-    exactly ``0.0``. Any orthonormal basis of that plane is a correct answer,
-    so the two null columns are compared for *span*, not entry by entry, while
-    the eigenvalues (including the exact zeros) are pinned.
+    exactly ``0.0``.
     """
-    case = next(c for c in _cases(cpp) if c["name"] == _DEGENERATE_NULLSPACE)
+    case = next(c for c in _cases(cpp) if c["name"] == "rank_one_3x3")
     matrix = np.asarray(case["matrix"], dtype=np.float64)
     dec = SymmetricSchurDecomposition(matrix)
     expected = [float(e) for e in case["eigenvalues"]]
@@ -128,7 +111,7 @@ def test_reconstruction(cpp: dict[str, Any]) -> None:
         rebuilt = dec.eigenvectors() @ np.diag(dec.eigenvalues()) @ dec.eigenvectors().T
         for i in range(matrix.shape[0]):
             for j in range(matrix.shape[1]):
-                tolerance.loose(float(rebuilt[i, j]), float(matrix[i, j]))
+                tolerance.tight(float(rebuilt[i, j]), float(matrix[i, j]))
 
 
 def test_non_square_raises() -> None:

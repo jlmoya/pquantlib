@@ -47,7 +47,7 @@ from pquantlib.models.marketmodels.models.piecewise_constant_abcd_variance impor
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
 from pquantlib.termstructures.volatility.abcd import AbcdFunction
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 
 
 @pytest.fixture
@@ -298,10 +298,10 @@ def test_fwd_to_cot_swap_adapter(ref: dict[str, Any]) -> None:
     fwd_model = make_flat_vol(5)
     cot = FwdToCotSwapAdapter(fwd_model)
     exact(float(cot.number_of_rates()), ref["f2c_n_rates"])
-    # initial coterminal swap rates (LOOSE — derived via discount-ratio algebra)
+    # initial coterminal swap rates
     tight(cot.initial_rates()[0], ref["f2c_init0"])
     tight(cot.initial_rates()[4], ref["f2c_init4"])
-    # SwapCovariance via the adapter at step 0 — TIGHT linear algebra
+    # SwapCovariance via the adapter at step 0
     swap_cov0 = cot.covariance(0)
     tight(float(swap_cov0[0, 0]), ref["f2c_swapcov0_0_0"])
     tight(float(swap_cov0[4, 4]), ref["f2c_swapcov0_4_4"])
@@ -309,7 +309,7 @@ def test_fwd_to_cot_swap_adapter(ref: dict[str, Any]) -> None:
 
 
 def test_cot_swap_to_fwd_adapter_round_trip(ref: dict[str, Any]) -> None:
-    # fwd -> cotswap -> fwd recovers the initial forward rates (LOOSE).
+    # fwd -> cotswap -> fwd recovers the initial forward rates.
     fwd_model = make_flat_vol(5)
     cot = FwdToCotSwapAdapter(fwd_model)
     back = CotSwapToFwdAdapter(cot)
@@ -319,7 +319,7 @@ def test_cot_swap_to_fwd_adapter_round_trip(ref: dict[str, Any]) -> None:
     tight(back.initial_rates()[4], ref["c2f_init4"])
     # and they recover the ORIGINAL forward rates (the round-trip identity)
     for i, original in enumerate(fwds5()):
-        loose(back.initial_rates()[i], original)
+        tight(back.initial_rates()[i], original)
 
 
 def test_cot_swap_to_fwd_adapter_pseudo_root_round_trip() -> None:

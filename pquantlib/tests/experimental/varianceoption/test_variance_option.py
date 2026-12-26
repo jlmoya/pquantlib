@@ -35,7 +35,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -82,7 +82,7 @@ def test_variance_option_heston_call_strike004(
     vopt.set_pricing_engine(
         IntegralHestonVarianceOptionEngine(heston_process)
     )
-    loose(opt_npv := vopt.npv(), reference_data["variance_option_heston_call_npv"])
+    tight(opt_npv := vopt.npv(), reference_data["variance_option_heston_call_npv"])
     # Sanity: oscillatory integral can produce small negative values
     # near at-the-money strikes (this is documented engine behaviour).
     assert opt_npv < 0  # confirms parity sign with C++ probe output
@@ -103,7 +103,4 @@ def test_variance_option_heston_call_strike005(
     vopt.set_pricing_engine(
         IntegralHestonVarianceOptionEngine(heston_process)
     )
-    loose(
-        vopt.npv(),
-        reference_data["variance_option_heston_call_npv_strike005"],
-    )
+    tight(vopt.npv(), reference_data["variance_option_heston_call_npv_strike005"])

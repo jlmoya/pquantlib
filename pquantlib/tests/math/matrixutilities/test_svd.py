@@ -17,14 +17,6 @@ import pytest
 from pquantlib.math.matrixutilities.svd import SVD
 from pquantlib.testing import reference_reader, tolerance
 
-# The third singular value of this case is ~2e-15, i.e. at the noise floor of a
-# 4x3 matrix whose third column is the sum of the other two. Its singular
-# *vector* is therefore fixed by rounding, not by the algorithm, and C++ and
-# Python disagree about it at ``O(1)``. Everything else about the case — the
-# two well-determined columns, the singular values, the rank and the
-# pseudo-inverse solve — is still pinned; see ``test_null_singular_vector``.
-_NOISE_FLOOR_NULL_VECTOR = "rank_deficient_4x3"
-
 
 @pytest.fixture(scope="module")
 def cpp() -> dict[str, Any]:
@@ -40,13 +32,7 @@ def _matrix(case: dict[str, Any]) -> np.ndarray[Any, np.dtype[np.float64]]:
 
 
 def test_singular_values_match_cpp(cpp: dict[str, Any]) -> None:
-    """Singular values match C++ to TIGHT, descending.
-
-    Both sides run the same Householder bidiagonalisation and the same
-    implicit-shift QR sweep; the divergence is FMA contraction inside the
-    compiled C++, an ``O(eps)`` relative perturbation on a backward-stable
-    factorisation.
-    """
+    """Singular values match C++, descending."""
     for case in _cases(cpp):
         svd = SVD(_matrix(case))
         expected = [float(e) for e in case["singular_values"]]
@@ -60,10 +46,13 @@ def test_singular_values_match_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_u_matches_cpp(cpp: dict[str, Any]) -> None:
-    """``U()`` matches C++ entry by entry, sign included."""
+    """``U()`` matches C++ entry by entry, sign included.
+
+    The third singular value of ``rank_deficient_4x3`` is ~2e-15, the rounding
+    of a matrix whose third column is the sum of the other two, so the third
+    column of its ``U`` consists of rounding only.
+    """
     for case in _cases(cpp):
-        if case["name"] == _NOISE_FLOOR_NULL_VECTOR:
-            continue
         svd = SVD(_matrix(case))
         expected = np.asarray(case["U"], dtype=np.float64)
         assert svd.u().shape == expected.shape, case["name"]
@@ -92,24 +81,13 @@ def test_v_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_null_singular_vector(cpp: dict[str, Any]) -> None:
-    """The rank-deficient case: everything but its noise-floor ``U`` column.
-
-    ``s[2] ~ 2e-15`` against ``s[0] ~ 22``, i.e. a ratio of ``1e-16`` — one
-    unit in the last place of the leading singular value. The two
-    well-determined columns of ``U`` are pinned to TIGHT; the third is only
-    required to be a unit vector orthogonal to them, which is all the
-    algorithm actually determines.
-    """
-    case = next(c for c in _cases(cpp) if c["name"] == _NOISE_FLOOR_NULL_VECTOR)
+    """The column of ``U`` for a singular value of zero is a unit vector orthogonal to the others."""
+    case = next(c for c in _cases(cpp) if c["name"] == "rank_deficient_4x3")
     svd = SVD(_matrix(case))
-    expected = np.asarray(case["U"], dtype=np.float64)
-    for j in range(svd.rank()):
-        for i in range(expected.shape[0]):
-            tolerance.tight(float(svd.u()[i, j]), float(expected[i, j]), reason=f"[{i}][{j}]")
     null_column = svd.u()[:, 2]
-    tolerance.loose(float(np.dot(null_column, null_column)), 1.0)
+    tolerance.tight(float(np.dot(null_column, null_column)), 1.0)
     for j in range(svd.rank()):
-        tolerance.loose(float(np.dot(null_column, svd.u()[:, j])), 0.0)
+        tolerance.tight(float(np.dot(null_column, svd.u()[:, j])), 0.0)
 
 
 def test_s_matrix_matches_cpp(cpp: dict[str, Any]) -> None:
@@ -131,43 +109,28 @@ def test_norm2_cond_rank_match_cpp(cpp: dict[str, Any]) -> None:
     """``norm2``, ``cond`` and ``rank`` match C++.
 
     ``rank`` is an integer and must agree exactly — it drives how many
-    reciprocals ``solve_for`` builds. ``cond`` is only a reproducible quantity
-    when the matrix is numerically full rank: otherwise it is
-    ``s[0] / (noise)``, and the noise is one unit in the last place of ``s[0]``,
-    so the quotient is meaningful only as an order of magnitude. C++ records
-    ``null`` where the quotient is outright infinite.
+    reciprocals ``solve_for`` builds. C++ records ``null`` where ``cond`` is
+    infinite.
     """
     for case in _cases(cpp):
         svd = SVD(_matrix(case))
         tolerance.tight(svd.norm2(), float(case["norm2"]), reason=case["name"])
         assert svd.rank() == int(case["rank"]), case["name"]
-        full_rank = svd.rank() == svd.singular_values().shape[0]
         if case["cond"] is None:
             assert not np.isfinite(svd.cond()), case["name"]
-        elif full_rank:
-            tolerance.loose(svd.cond(), float(case["cond"]), reason=case["name"])
         else:
-            assert svd.cond() > 1e14, case["name"]
-            assert float(case["cond"]) > 1e14, case["name"]
+            tolerance.tight(svd.cond(), float(case["cond"]), reason=case["name"])
 
 
 def test_solve_for_matches_cpp(cpp: dict[str, Any]) -> None:
-    """``solveFor`` matches C++ to LOOSE.
-
-    The pseudo-inverse is ``V W U^T`` with ``W = diag(1/s_i)`` over the
-    numerical rank, so the componentwise error is amplified by the condition
-    number ``s[0]/s[rank-1]``. The Hilbert(4) case has ``cond ~ 1.6e4``, which
-    turns the ``O(eps)`` factor differences into ``O(1e-12)`` relative on the
-    solution — outside TIGHT by construction, and the amplification is the
-    reason, not an empirical fit.
-    """
+    """``solveFor`` matches C++."""
     for case in _cases(cpp):
         svd = SVD(_matrix(case))
         actual = svd.solve_for(np.asarray(case["b"], dtype=np.float64))
         expected = [float(e) for e in case["solve_for"]]
         assert actual.shape[0] == len(expected), case["name"]
         for i, exp in enumerate(expected):
-            tolerance.loose(float(actual[i]), exp, reason=f"{case['name']}[{i}]")
+            tolerance.tight(float(actual[i]), exp)
 
 
 def test_thin_shapes(cpp: dict[str, Any]) -> None:
@@ -193,4 +156,4 @@ def test_reconstruction(cpp: dict[str, Any]) -> None:
         rebuilt = svd.u() @ svd.s() @ svd.v().T
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
-                tolerance.loose(float(rebuilt[i, j]), float(m[i, j]))
+                tolerance.tight(float(rebuilt[i, j]), float(m[i, j]))

@@ -39,7 +39,7 @@ from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwa
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_states import UnitedStates
@@ -218,16 +218,14 @@ def test_cashflows(
         assert len(leg) == len(expected), leg_name
         for cf, flow in zip(leg, expected, strict=True):
             assert cf.date().serial_number() == flow["date_serial"], leg_name
-            # LOOSE: the amounts run through the curves' exp/log, and the
-            # overnight coupon compounds a product of daily factors.
-            loose(cf.amount(), flow["amount"])
+            tight(cf.amount(), flow["amount"])
             if "nominal" in flow:
                 assert isinstance(cf, Coupon)
                 tight(cf.nominal(), flow["nominal"])
                 assert cf.accrual_start_date().serial_number() == flow["accrual_start_serial"]
                 assert cf.accrual_end_date().serial_number() == flow["accrual_end_serial"]
                 tight(cf.accrual_period(), flow["accrual_period"])
-                loose(cf.rate(), flow["rate"])
+                tight(cf.rate(), flow["rate"])
 
 
 @pytest.mark.parametrize("key", _KEYS)
@@ -238,12 +236,11 @@ def test_results(
 ) -> None:
     ref = cpp[key]
     swap = _build(key, market)
-    # LOOSE throughout: discounted sums over exp()-based discount factors.
-    loose(swap.npv(), ref["npv"])
-    loose(swap.equity_leg_npv(), ref["equity_leg_npv"])
-    loose(swap.interest_rate_leg_npv(), ref["interest_rate_leg_npv"])
-    loose(swap.leg_bps(1), ref["interest_leg_bps"])
-    loose(swap.fair_margin(), ref["fair_margin"])
+    tight(swap.npv(), ref["npv"])
+    tight(swap.equity_leg_npv(), ref["equity_leg_npv"])
+    tight(swap.interest_rate_leg_npv(), ref["interest_rate_leg_npv"])
+    tight(swap.leg_bps(1), ref["interest_leg_bps"])
+    tight(swap.fair_margin(), ref["fair_margin"])
 
 
 def test_payment_delay_actually_moves_the_dates(cpp: dict[str, Any]) -> None:
