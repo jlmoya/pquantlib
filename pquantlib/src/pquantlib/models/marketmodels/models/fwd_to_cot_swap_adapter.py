@@ -1,7 +1,7 @@
 """FwdToCotSwapAdapter — forward-rate -> coterminal-swap-rate MarketModel.
 
 # C++ parity: ql/models/marketmodels/models/fwdtocotswapadapter.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Adapts a forward-rate ``MarketModel`` into the dynamics of the coterminal swap
 rates: the pseudo-roots are re-expressed in swap-rate coordinates via the
@@ -115,7 +115,13 @@ class FwdToCotSwapAdapterFactory(MarketModelFactory):
     """
 
     def __init__(self, forward_factory: MarketModelFactory) -> None:
+        super().__init__()
         self._forward_factory = forward_factory
+        forward_factory.register_with(self)
+
+    def update(self) -> None:
+        """Pass the notification of the wrapped factory on."""
+        self.notify_observers()
 
     def create(
         self, evolution: EvolutionDescription, number_of_factors: int

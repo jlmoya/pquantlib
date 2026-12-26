@@ -457,8 +457,7 @@ def test_flat_vol_factory_is_a_market_model_factory(ref: dict[str, Any]) -> None
 
 
 def test_flat_vol_factory_rebroadcasts_curve_updates(ref: dict[str, Any]) -> None:
-    # C++ FlatVolFactory::update() -> notifyObservers(). The pquantlib factory
-    # keeps that wiring even though MarketModelFactory itself is a plain ABC.
+    # C++ FlatVolFactory::update() -> notifyObservers().
     factory = _flat_vol_factory(ref)
     seen: list[int] = []
 
