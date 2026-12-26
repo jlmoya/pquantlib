@@ -423,8 +423,11 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
         strike_price = payoff.strike()
         term = process.time(args.exercise.last_date())
-        # T — number of days; round to nearest int.
-        big_t = round(process.days_per_year * term)
+        # T — number of days, rounded like ``std::lround``: a half goes away from zero, not to the even number.
+        days = process.days_per_year * term
+        big_t = int(days)
+        if days - big_t >= 0.5:
+            big_t += 1
         # r — per-day risk-neutral drift.
         r = -ieee.log(risk_free_discount / dividend_discount) / (
             process.days_per_year * term

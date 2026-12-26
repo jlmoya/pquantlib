@@ -34,11 +34,13 @@ and no case needs LOOSE.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Iterator
 from typing import Any
 
 import pytest
 
+from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.vanilla_option import VanillaOption
@@ -50,7 +52,10 @@ from pquantlib.pricingengines.vanilla.analytic_gjr_garch_engine import (
 )
 from pquantlib.processes.gjr_garch_process import GJRGARCHProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
+from pquantlib.time.date import Date
+from pquantlib.time.month import Month
 
 from ._hybrid_v143 import REFERENCE_KEY, TODAY, flat_curve, maturity_date, option_type
 
@@ -248,3 +253,35 @@ def test_engine_takes_no_integration_knob() -> None:
     assert engine.model() is model
     with pytest.raises(TypeError):
         AnalyticGJRGARCHEngine(model, 144)  # pyright: ignore[reportCallIssue]
+
+
+def test_half_a_day_counts_as_a_day() -> None:
+    """Half a year of 365 days are 182.5 days, for which ``std::lround`` gives 183.
+
+    Reference: migration-harness/references/java/processes/gjr/garch/process.json
+    """
+    cases = reference_reader.load("java/processes/gjr/garch/process")["cases"]
+    case = next(c for c in cases if c["name"] == "half_a_day")
+    today = Date.from_ymd(15, Month.January, 2026)
+    ObservableSettings().evaluation_date = today
+    day_counter = Thirty360(Convention.BondBasis)
+    process = GJRGARCHProcess(
+        risk_free_rate=FlatForward.from_rate(today, 0.05, day_counter),
+        dividend_yield=FlatForward.from_rate(today, 0.02, day_counter),
+        s0=SimpleQuote(100.0),
+        v0=0.00016,
+        omega=2.0e-6,
+        alpha=0.024,
+        beta=0.93,
+        gamma=0.059,
+        lambda_=0.2,
+        days_per_year=365.0,
+    )
+    engine = AnalyticGJRGARCHEngine(GJRGARCHModel(process))
+    options = itertools.product(case["inputs"]["types"], case["inputs"]["strikes"])
+    for (name, strike), expected in zip(options, case["expected"], strict=True):
+        option = VanillaOption(
+            PlainVanillaPayoff(OptionType[name], strike), EuropeanExercise(Date.from_ymd(15, Month.July, 2026))
+        )
+        option.set_pricing_engine(engine)
+        tolerance.tight(option.npv(), expected)
