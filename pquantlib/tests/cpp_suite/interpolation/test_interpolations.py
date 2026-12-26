@@ -876,7 +876,7 @@ def test_transformations() -> None:
 
     failures: list[str] = []
     for _ in range(1000000):
-        x = np.array([2.0 * size * s - size for s in halton.next_sequence().value])
+        x = np.array([2.0 * size * s - size for s in halton.next_sequence().value.tolist()])
 
         y = sabr.direct(x, fixed, params, forward)
         parameters = y.tolist()

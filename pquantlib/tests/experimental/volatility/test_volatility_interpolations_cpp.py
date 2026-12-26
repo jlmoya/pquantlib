@@ -497,7 +497,7 @@ def _cube_traits_values() -> _Values:
 def _guess_stream_values() -> _Values:
     def draws(dimension: int) -> list[Sequence[float]]:
         halton = HaltonRsg(dimension, 42)
-        return [halton.next_sequence().value for _ in range(4)]
+        return [halton.next_sequence().value.tolist() for _ in range(4)]
 
     def stream(specs: _Specs, forward: float, t: float) -> list[float]:
         n = specs.dimension()

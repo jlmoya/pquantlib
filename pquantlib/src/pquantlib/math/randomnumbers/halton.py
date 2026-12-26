@@ -9,7 +9,6 @@ fits (SABR, ZABR, SVI, no-arbitrage SABR) take their restart points from it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Final
 
 import numpy as np
@@ -18,24 +17,13 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.prime_numbers import PrimeNumbers
+from pquantlib.math.randomnumbers.random_number_generator import SequenceSample
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
 
 type _Integers = npt.NDArray[np.int64]
 
 # from here on arrays are faster than a loop over the dimensions
 _MANY_DIMENSIONS: Final[int] = 100
-
-
-@dataclass(frozen=True, slots=True)
-class HaltonSample:
-    """A Halton sample: ``value`` vector + uniform-weight 1.0.
-
-    # C++ parity: ``HaltonRsg::sample_type``, which is
-    # ``Sample<std::vector<Real>>``.
-    """
-
-    value: tuple[float, ...]
-    weight: float = 1.0
 
 
 class HaltonRsg:
@@ -55,7 +43,7 @@ class HaltonRsg:
 
         rsg = HaltonRsg(dimensionality=4, seed=42)
         sample = rsg.next_sequence()
-        # sample.value is a 4-tuple of floats in [0, 1).
+        # sample.value is an array of 4 numbers in [0, 1).
 
     # C++ parity: ql/math/randomnumbers/haltonrsg.hpp ``class HaltonRsg``.
     """
@@ -87,22 +75,22 @@ class HaltonRsg:
                 np.array(self._random_shift),
             )
         # Cache the last-emitted vector for ``last_sequence``.
-        self._last: tuple[float, ...] = (0.0,) * dimensionality
+        self._last: Array = np.zeros(dimensionality)
 
     # --- public API ----------------------------------------------------
 
     def dimension(self) -> int:
         return self._dim
 
-    def next_sequence(self) -> HaltonSample:
+    def next_sequence(self) -> SequenceSample:
         """Return the next Halton sample.
 
         # C++ parity: ``HaltonRsg::nextSequence`` (haltonrsg.cpp:56-72).
         """
         self._counter += 1
         if self._arrays is not None:
-            self._last = tuple(self._values_at_once(*self._arrays).tolist())
-            return HaltonSample(value=self._last)
+            self._last = self._values_at_once(*self._arrays)
+            return self.last_sequence()
         result: list[float] = []
         for b, start, shift in zip(self._bases, self._random_start, self._random_shift, strict=True):
             k = self._counter + start
@@ -114,8 +102,8 @@ class HaltonRsg:
                 h += digit * f
             v = h + shift
             result.append(v - int(v))
-        self._last = tuple(result)
-        return HaltonSample(value=self._last)
+        self._last = np.array(result)
+        return self.last_sequence()
 
     def _values_at_once(self, bases: _Integers, starts: _Integers, shifts: Array) -> Array:
         """The same operations as in :meth:`next_sequence` for all dimensions together."""
@@ -129,12 +117,12 @@ class HaltonRsg:
         v = h + shifts
         return v - np.trunc(v)
 
-    def last_sequence(self) -> HaltonSample:
+    def last_sequence(self) -> SequenceSample:
         """Return the most recently emitted sample.
 
         # C++ parity: ``HaltonRsg::lastSequence``.
         """
-        return HaltonSample(value=self._last)
+        return SequenceSample(value=self._last.copy())
 
 
-__all__ = ["HaltonRsg", "HaltonSample"]
+__all__ = ["HaltonRsg"]
