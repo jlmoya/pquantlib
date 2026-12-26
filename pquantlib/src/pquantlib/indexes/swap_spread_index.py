@@ -34,32 +34,8 @@ class SwapSpreadIndex(InterestRateIndex):
         gearing1: float = 1.0,
         gearing2: float = -1.0,
     ) -> None:
-        # C++ passes swapIndex1's tenor as the (meaningless) index tenor —
-        # "does not make sense, but we have to provide one" (swapspreadindex.cpp).
-        super().__init__(
-            family_name,
-            swap_index1.tenor(),
-            swap_index1.fixing_days(),
-            swap_index1.currency(),
-            swap_index1.fixing_calendar(),
-            swap_index1.day_counter(),
-        )
-        self._swap_index1: SwapIndex = swap_index1
-        self._swap_index2: SwapIndex = swap_index2
-        self._gearing1: float = gearing1
-        self._gearing2: float = gearing2
-
-        observe(self, swap_index1)
-        observe(self, swap_index2)
-
-        # C++ builds a composite name with 4-decimal fixed gearings:
-        #   "<idx1>(g1) + <idx2>(g2)"  (swapspreadindex.cpp lines 42-46).
-        self._name = (
-            f"{swap_index1.name()}({gearing1:.4f}) + "
-            f"{swap_index2.name()}({gearing2:.4f})"
-        )
-
-        # The six compatibility requirements (swapspreadindex.cpp lines 48-83).
+        # Validate before subscribing so a retained traceback cannot keep a rejected
+        # spread registered (v1.44.1 swapspreadindex.cpp:48-83, observable.hpp:232-235).
         qassert.require(
             swap_index1.fixing_days() == swap_index2.fixing_days(),
             f"index1 fixing days ({swap_index1.fixing_days()})must be equal "
@@ -90,6 +66,31 @@ class SwapSpreadIndex(InterestRateIndex):
             f"index1 fixedLegConvention ({swap_index1.fixed_leg_convention()})"
             f"must be equal to index2 fixedLegConvention "
             f"({swap_index2.fixed_leg_convention()}",
+        )
+
+        # C++ passes swapIndex1's tenor as the (meaningless) index tenor —
+        # "does not make sense, but we have to provide one" (swapspreadindex.cpp).
+        super().__init__(
+            family_name,
+            swap_index1.tenor(),
+            swap_index1.fixing_days(),
+            swap_index1.currency(),
+            swap_index1.fixing_calendar(),
+            swap_index1.day_counter(),
+        )
+        self._swap_index1: SwapIndex = swap_index1
+        self._swap_index2: SwapIndex = swap_index2
+        self._gearing1: float = gearing1
+        self._gearing2: float = gearing2
+
+        observe(self, swap_index1)
+        observe(self, swap_index2)
+
+        # C++ builds a composite name with 4-decimal fixed gearings:
+        #   "<idx1>(g1) + <idx2>(g2)"  (swapspreadindex.cpp lines 42-46).
+        self._name = (
+            f"{swap_index1.name()}({gearing1:.4f}) + "
+            f"{swap_index2.name()}({gearing2:.4f})"
         )
 
     # --- InterestRateIndex interface ------------------------------------------

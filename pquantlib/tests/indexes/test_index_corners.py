@@ -22,6 +22,8 @@ from pquantlib.indexes.ibor.cdi import Cdi
 from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.inflation.eu_hicp import EUHICP
+from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.indexes.swap.gbp_libor_swap_isda_fix import GbpLiborSwapIsdaFix
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -151,3 +153,16 @@ def test_corner(name: str) -> None:
         tolerance.tight(actual, expected)
     else:
         assert actual == expected
+
+
+def test_rejected_spread_has_no_subscriptions_with_traceback_alive() -> None:
+    tenor = Period(5, TimeUnit.Years)
+    eur = EuriborSwapIsdaFixA(tenor)
+    gbp = GbpLiborSwapIsdaFix(tenor)
+    notifier = IndexManager().notifier(f"spread5Y {eur.day_counter().name()}")
+    subjects = (eur, gbp, ObservableSettings(), notifier)
+    before = [subject.observers() for subject in subjects]
+    with pytest.raises(LibraryException) as error:
+        SwapSpreadIndex("spread", eur, gbp)
+    assert str(error.value) == "index1 fixing days (2)must be equal to index2 fixing days (0)"
+    assert [subject.observers() for subject in subjects] == before

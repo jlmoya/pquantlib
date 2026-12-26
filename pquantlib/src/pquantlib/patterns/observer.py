@@ -120,7 +120,9 @@ class Observable:
         """Notify the observer no more. Returns the number of registrations that this ended: 0 or 1."""
         was_registered = self._observers.pop(id(observer), None) is not None
         _watched_by(observer).pop(id(self), None)
-        Updates.waiting.pop(id(observer), None)
+        # v1.44.1 observable.hpp:208-213 cancels only during deferral or delivery.
+        if Updates.deferred or Updates.running:
+            Updates.waiting.pop(id(observer), None)
         return int(was_registered)
 
     def notify_observers(self) -> None:

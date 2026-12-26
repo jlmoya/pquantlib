@@ -12,6 +12,7 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.experimental.commodities.commodity_curve import CommodityCurve
 from pquantlib.experimental.commodities.commodity_type import CommodityType
 from pquantlib.experimental.commodities.petroleum_units_of_measure import BarrelUnitOfMeasure
+from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -219,3 +220,42 @@ def test_quotes_that_are_lazy_objects() -> None:
     assert _changes(futures, change, futures.value) == _EXPECTED[f"{name} of futures"]
     assert _changes(swap, widen, swap.value) == _EXPECTED["forward swap"]
     assert _changes(swap, widen, swap.start_date) == _EXPECTED["forward swap, asked for a date"]
+
+
+def test_queued_update_survives_unregister_after_deferral_ends() -> None:
+    settings, counter = ObservableSettings(), _Counter()
+    settings.register_with(counter)
+    settings.disable_updates(deferred=True)
+    settings.notify_observers()
+    settings.disable_updates(deferred=False)
+    settings.unregister_with(counter)
+    settings.enable_updates()
+    assert counter.count == 1
+    settings.enable_updates()
+    assert counter.count == 1
+
+
+def test_directly_queued_lazy_fixing_is_invalidated_after_mode_change() -> None:
+    index = Euribor6M()
+    day = Date.from_ymd(3, Month.January, 2025)
+
+    class CachedFixing(LazyObject):
+        rate: float | None = None
+
+        def _perform_calculations(self) -> None:
+            self.rate = index.past_fixing(day)
+
+    cache = CachedFixing()
+    index.register_with(cache)
+    index.add_fixing(day, 0.03)
+    cache.calculate()
+    assert cache.rate == 0.03
+    settings = ObservableSettings()
+    settings.disable_updates(deferred=True)
+    index.add_fixing(day, 0.04, force_overwrite=True)
+    index.notify_observers()
+    settings.disable_updates(deferred=False)
+    index.unregister_with(cache)
+    settings.enable_updates()
+    cache.calculate()
+    assert cache.rate == 0.04
