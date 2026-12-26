@@ -577,17 +577,16 @@ ALLOWLIST: dict[str, str] = {
         "(ql/patterns/curiouslyrecurring.hpp:39) — a CRTP static-dispatch helper whose "
         "entire body is `static_cast<Impl&>(*this)`; Python resolves self.method() on the "
         "runtime class, so the idiom has no expression",
-    "AcyclicVisitor":
-        "`class AcyclicVisitor` (ql/patterns/visitor.hpp:33) is a DEGENERATE empty base — "
-        "its only member is a virtual destructor — existing so C++ can dynamic_cast a "
-        "visitor to Visitor<T>*; pquantlib.patterns.visitor.Visitor is a runtime_checkable "
-        "Protocol and Event.accept isinstance-checks it (pquantlib/event.py), which is the "
-        "same check without the tag base",
+    "Visitor":
+        "`template <class T> class Visitor` (ql/patterns/visitor.hpp:41) — one pure virtual "
+        "`visit(T&)` that a visitor inherits for each class it visits and that `accept` finds "
+        "with a dynamic_cast; in pquantlib.patterns.visitor it is the type alias `Visitor[T]` "
+        "of a function, which `AcyclicVisitor.visitor_of(T)` returns",
     "Proxy":
         "private nested `Observer::Proxy` (ql/patterns/observable.hpp:330) holding a mutex "
         "plus an `active_` flag so a dying Observer can be detached mid-notification; "
-        "pquantlib.patterns.observer.Observable stores observers in a weakref.WeakSet "
-        "(observer.py:27), which gives the same lifetime guarantee without the proxy",
+        "pquantlib.patterns.observer.Observable has weak references to its observers, "
+        "which gives the same lifetime guarantee without the proxy",
     "Null":
         "`template <class Type> class Null` (ql/utilities/null.hpp:59) — a type-parameterised "
         "sentinel that implicitly converts to numeric_limits<float>::max(); this port spells "
