@@ -10,6 +10,9 @@ from typing import Any
 import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.discount_spreaded_term_structure import (
     DiscountSpreadedTermStructure,
     SpreadDiscountCurve,
@@ -67,3 +70,20 @@ def test_discount_spreaded_term_structure_alias() -> None:
     # Cluster-scope alias; SpreadDiscountCurve is the C++ canonical typedef.
     assert DiscountSpreadedTermStructure is InterpolatedSpreadDiscountCurve
     assert SpreadDiscountCurve is InterpolatedSpreadDiscountCurve
+
+
+def test_spread_times_before_first_link_and_after_reset() -> None:
+    today = Date.from_ymd(29, Month.January, 2025)
+    base = RelinkableYieldTermStructure()
+    dates = [today, today + 365]
+    spread = InterpolatedSpreadDiscountCurve(base, dates, [1.0, 0.97])
+    assert spread.times() == [0.0, 0.0]
+    assert spread.nodes() == [(today, 1.0), (today + 365, 0.97)]
+    with pytest.raises(LibraryException, match=r"^empty Handle cannot be dereferenced$"):
+        spread.discount(today + 180)
+    for rate, discount in [(0.03, 0.97062459767377429), (0.07, 0.95166563751716582)]:
+        base.link_to(FlatForward(today, rate, Actual365Fixed()))
+        assert spread.times() == [0.0, 1.0]
+        tolerance.tight(spread.discount(today + 180), discount)
+        base.reset()
+        assert spread.times() == [0.0, 1.0]
