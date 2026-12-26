@@ -37,7 +37,7 @@ def cpp_ref() -> dict[str, Any]:
 def test_north_america_corp_default_key_matches_cpp(cpp_ref: dict[str, Any]) -> None:
     usd = USDCurrency()
     key = make_north_america_corp_default_key(
-        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR  # type: ignore[attr-defined]
+        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR
     )
     # TIGHT (structural): currency code + seniority idx + size of event_types.
     assert key.currency.code == cpp_ref["default_prob_key"]["currency_code"]
@@ -113,7 +113,7 @@ def test_default_prob_key_rejects_duplicate_atomic_types() -> None:
 def test_make_north_america_corp_default_key_contents() -> None:
     usd = USDCurrency()
     key = make_north_america_corp_default_key(
-        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR  # type: ignore[attr-defined]
+        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR
     )
     # First entry is FailureToPay with the configured grace/amount.
     ftp = key.event_types[0]

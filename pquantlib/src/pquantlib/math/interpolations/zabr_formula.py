@@ -59,12 +59,8 @@ from enum import IntEnum
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.math import ieee
-from pquantlib.math.interpolations.sabr_formula import (
-    sabr_volatility,
-    validate_sabr_parameters,
-)
+from pquantlib.math.interpolations.sabr_formula import validate_sabr_parameters
 from pquantlib.math.ode.adaptive_runge_kutta import AdaptiveRungeKutta
-from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 
 class ZabrEvaluation(IntEnum):
@@ -251,8 +247,8 @@ def zabr_volatility(
         formula (lognormal: ``sigma = log(F/K) / x(K)`` with closed-form
         ``x(K)``; ATM: ``sigma = alpha * F^(beta-1)``). It is NOT the
         full Hagan-2002 closed-form (which includes the correction
-        ``d`` factor); for the full Hagan formula use
-        :func:`sabr_volatility` directly.
+        ``d`` factor); that one is
+        :func:`~pquantlib.math.interpolations.sabr_formula.sabr_volatility`.
     """
     _validate_zabr_parameters(alpha, beta, nu, rho, gamma, forward, expiry_time)
     if mode in (ZabrEvaluation.LocalVolatility, ZabrEvaluation.FullFd):
@@ -278,8 +274,6 @@ def zabr_volatility(
     # ``gamma == 1`` this still uses the closed-form branch of
     # ``_zabr_x_general``; for ``gamma != 1`` it integrates the
     # Andreasen-Huge ODE via RK45.
-    _ = sabr_volatility  # keep import — used by tests for documented divergence
-    _ = VolatilityType
     x = _zabr_x_general(strike, forward, alpha, beta, nu, rho, gamma)
     if mode == ZabrEvaluation.ShortMaturityNormal:
         return _zabr_normal_helper(strike, forward, alpha, beta, x)

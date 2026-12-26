@@ -24,10 +24,6 @@ Plus the static helpers exposed at module scope (mirrors C++
   - ``binomial_probability_of_n_events(n, p)`` — Binomial(p[0], len(p)).
   - ``binomial_probability_of_at_least_n_events(n, p)`` — Binomial>=.
 
-# C++ parity divergence: the C++ MersenneTwisterUniformRng is replaced by
-# pquantlib.math.randomnumbers.mt19937_uniform_rng to match the EXACT-tier
-# RNG porting policy in MEMORY.md.
-
 Two C++ defects are reproduced verbatim; see
 ``binomial_probability_of_at_least_n_events`` and ``LossDistBinomial.__call__``.
 """

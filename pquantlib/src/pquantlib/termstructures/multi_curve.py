@@ -25,11 +25,8 @@ Divergence from C++: no ``Handle``
 ----------------------------------
 
 The C++ class is, mechanically, about handle relinking and about breaking
-``shared_ptr`` ownership cycles. pquantlib has NEITHER ``Handle`` nor
-``RelinkableHandle`` — they are allowlisted in
-``migration-harness/check_coverage.py`` with the documented approach
-"thread the pointed-to object directly and re-register observers
-explicitly". So this class is re-derived rather than transliterated:
+``shared_ptr`` ownership cycles. pquantlib has neither handles nor such
+pointers, so this class is re-derived rather than transliterated:
 
 - **``RelinkableHandle<YieldTermStructure>`` →**
   :class:`~pquantlib.termstructures.relinkable_yield_term_structure.RelinkableYieldTermStructure`,

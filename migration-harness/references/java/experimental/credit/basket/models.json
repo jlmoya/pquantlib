@@ -1,0 +1,180 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.884,
+     0.6,
+     0.304,
+     0.108
+    ],
+    "correlation": 0.03848768323954499,
+    "expected tranche loss": [
+     11.1,
+     26.52
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "defaults, Gaussian, Sobol"
+  },
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.868,
+     0.586,
+     0.282,
+     0.114
+    ],
+    "correlation": -0.0011252924376154924,
+    "expected tranche loss": [
+     11.1,
+     26.04
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "defaults, Gaussian, Box-Muller"
+  },
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.866,
+     0.594,
+     0.304,
+     0.108
+    ],
+    "correlation": 0.06553196053667622,
+    "expected tranche loss": [
+     10.86,
+     25.98
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "defaults, Student, Sobol"
+  },
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.934,
+     0.766,
+     0.55,
+     0.3
+    ],
+    "correlation": 0.10564353776322642,
+    "expected tranche loss": [
+     20.16,
+     28.02
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "defaults, Student, polar"
+  },
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.89,
+     0.576,
+     0.26,
+     0.112
+    ],
+    "correlation": -0.03641819932284421,
+    "expected tranche loss": [
+     9.3425,
+     24.740625
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "losses, Gaussian, Box-Muller"
+  },
+  {
+   "expected": {
+    "at least n": [
+     1.0,
+     0.932,
+     0.78,
+     0.544,
+     0.332
+    ],
+    "correlation": 0.10613853115267201,
+    "expected tranche loss": [
+     15.9921875,
+     25.61734375
+    ],
+    "percentile": 30.0
+   },
+   "inputs": {
+    "simulations": 500
+   },
+   "name": "losses, Student, polar"
+  },
+  {
+   "expected": [
+    3.149746232368308,
+    20.608752646280998,
+    25.00564404928457,
+    24.289701772577537
+   ],
+   "inputs": {
+    "base correlation": true
+   },
+   "name": "Gaussian large homogeneous pool"
+  },
+  {
+   "expected": [
+    10.233023501240277,
+    19.6888128287341,
+    23.573959681194474,
+    23.084622238316086
+   ],
+   "inputs": {
+    "base correlation": true
+   },
+   "name": "Gaussian binomial"
+  },
+  {
+   "expected": [
+    10.207445203276372,
+    19.67040646863663,
+    23.433202059457987,
+    23.03549324789601
+   ],
+   "inputs": {
+    "base correlation": true
+   },
+   "name": "Student binomial"
+  },
+  {
+   "expected": [
+    10.295940669472863,
+    19.86216780097767,
+    23.680036488580168,
+    23.211061023844774
+   ],
+   "inputs": {
+    "base correlation": true
+   },
+   "name": "Gaussian inhomogeneous pool"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/experimental/credit/basket/models"
+}

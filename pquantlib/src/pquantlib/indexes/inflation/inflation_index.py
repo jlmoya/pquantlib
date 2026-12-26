@@ -29,8 +29,6 @@ Python divergences from C++:
   This is not on the C++ class but is the natural ``Index.maturityDate``
   semantics for inflation indexes (the period during which the fixing is
   available).
-- ``past_fixing`` raises when nothing is stored, as for the other indexes;
-  C++ returns its null value there.
 """
 
 from __future__ import annotations

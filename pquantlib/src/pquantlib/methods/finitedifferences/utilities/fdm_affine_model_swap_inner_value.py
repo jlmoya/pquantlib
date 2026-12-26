@@ -20,19 +20,9 @@ that link in C++.
 
 **Handles.** C++ keeps two ``RelinkableHandle<YieldTermStructure>`` members
 so the swap's cloned index keeps pointing at whatever curve the calculator
-installs. PQuantLib does not port the ``Handle`` indirection, so this module
-defines a private :class:`_RelinkableYieldTermStructure` that plays the same
+installs. Here a private :class:`_RelinkableYieldTermStructure` plays the same
 role — a stable object the cloned index binds to once, whose inner link is
 swapped per exercise date.
-
-**Divergence — OIS.** The C++ overnight branch rebuilds the swap with
-``paymentLag``, ``paymentCalendar``, ``telescopicValueDates``,
-``averagingMethod``, ``lookbackDays``, ``lockoutDays`` and
-``applyObservationShift``. PQuantLib's ``OvernightIndexedSwap`` exposes no
-public accessor for the first three and does not model the last four, so the
-rebuilt OIS uses the constructor defaults for them. Anything else about the
-OIS (type, nominals, both schedules, fixed rate/day-count, spread, payment
-convention, index) is carried over faithfully.
 """
 
 from __future__ import annotations

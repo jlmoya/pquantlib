@@ -43,11 +43,7 @@ from pquantlib.time.period import Period
 
 
 class Seniority(IntEnum):
-    """ISDA bond seniorities.
-
-    Markit synonyms (SeniorSec, SeniorUnSec, SubTier1, SubUpperTier2,
-    SubLoweTier2) are exposed as class-attribute aliases below.
-    """
+    """ISDA bond seniorities."""
 
     SecDom = 0
     SnrFor = 1
@@ -56,24 +52,16 @@ class Seniority(IntEnum):
     PrefT1 = 4
     # Unassigned value, allows for default RR quote
     NoSeniority = 5
-
-
-# Markit-parlance aliases. Python IntEnum disallows duplicate-name
-# aliases as members; expose them as plain class-attribute pointers.
-Seniority.SeniorSec = Seniority.SecDom  # type: ignore[attr-defined]
-Seniority.SeniorUnSec = Seniority.SnrFor  # type: ignore[attr-defined]
-Seniority.SubTier1 = Seniority.PrefT1  # type: ignore[attr-defined]
-Seniority.SubUpperTier2 = Seniority.JrSubT2  # type: ignore[attr-defined]
-Seniority.SubLoweTier2 = Seniority.SubLT2  # type: ignore[attr-defined]
+    # the names of Markit for them
+    SeniorSec = SecDom
+    SeniorUnSec = SnrFor
+    SubTier1 = PrefT1
+    SubUpperTier2 = JrSubT2
+    SubLoweTier2 = SubLT2
 
 
 class AtomicDefault(IntEnum):
-    """Atomic (single-event) default types per ISDA.
-
-    Aliases ``ObligationAcceleration``/``ObligationDefault``/
-    ``CrossDefault`` collapse onto the same value as C++
-    ``AtomicDefault::Type``.
-    """
+    """Atomic (single-event) default types per ISDA."""
 
     # Includes one of the restructuring cases
     Restructuring = 0
@@ -86,12 +74,10 @@ class AtomicDefault(IntEnum):
     Downgrade = 6
     MergerEvent = 7
 
-
-# Synonym aliases — exposed as class attributes (not enum members) to
-# avoid IntEnum's duplicate-value-with-different-name restriction.
-AtomicDefault.ObligationAcceleration = AtomicDefault.Acceleration  # type: ignore[attr-defined]
-AtomicDefault.ObligationDefault = AtomicDefault.Default  # type: ignore[attr-defined]
-AtomicDefault.CrossDefault = AtomicDefault.Default  # type: ignore[attr-defined]
+    # synonyms
+    ObligationAcceleration = Acceleration
+    ObligationDefault = Default
+    CrossDefault = Default
 
 
 class Restructuring(IntEnum):
@@ -103,12 +89,11 @@ class Restructuring(IntEnum):
     FullRestructuring = 3
     AnyRestructuring = 4
 
-
-# Markit notation aliases.
-Restructuring.XR = Restructuring.NoRestructuring  # type: ignore[attr-defined]
-Restructuring.MR = Restructuring.ModifiedRestructuring  # type: ignore[attr-defined]
-Restructuring.MM = Restructuring.ModifiedModifiedRestructuring  # type: ignore[attr-defined]
-Restructuring.CR = Restructuring.FullRestructuring  # type: ignore[attr-defined]
+    # the notation of Markit
+    XR = NoRestructuring
+    MR = ModifiedRestructuring
+    MM = ModifiedModifiedRestructuring
+    CR = FullRestructuring
 
 
 @dataclass(frozen=True, slots=True, eq=False)
