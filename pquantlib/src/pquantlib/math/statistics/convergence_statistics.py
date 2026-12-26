@@ -1,6 +1,6 @@
 """Convergence-table decorator for a statistics class.
 
-# C++ parity: ql/math/statistics/convergencestatistics.hpp (v1.43).
+# C++ parity: ql/math/statistics/convergencestatistics.hpp (v1.44.1).
 
 C++::
 
@@ -18,19 +18,21 @@ argument: pass ``sampling_rule=`` any object with ``initial_samples()`` and
 ``next_samples(current)``. It defaults to
 :class:`DoublingConvergenceSteps`, exactly as in C++.
 
-The C++ ``ConvergenceStatistics(const T& stats, const U& rule)`` overload —
-build a decorated accumulator from an already-populated one — is not
-ported: it relies on T's copy constructor, and PQuantLib's statistics
-classes expose no copy protocol. The default-construct-then-add path is
-the one every caller uses.
+Passing an accumulator and an optional rule copies both. As in
+``convergencestatistics.hpp:90-99``, the copy is reset before use, so
+the table starts empty and the caller retains all previous samples.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any, Protocol
+from copy import deepcopy
+from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
+
+type _Fields = dict[str, object]
 
 
+@runtime_checkable
 class ConvergenceSteps(Protocol):
     """Sampling policy: at which sample counts the mean is recorded.
 
@@ -82,23 +84,35 @@ class ConvergenceStatistics:
         def mean(self) -> float: ...
 
     def __init__(
-        self, *args: Any, sampling_rule: ConvergenceSteps | None = None, **kwargs: Any
+        self, *args: Any, stats: object | None = None, sampling_rule: ConvergenceSteps | None = None, **kwargs: Any
     ) -> None:
-        """Forward ``*args``/``**kwargs`` to the underlying statistics class.
+        """Copy a supplied accumulator or forward construction to the mixed-in class."""
+        bases = type(self).__mro__
+        underlying = bases[bases.index(ConvergenceStatistics) + 1]
+        if args and isinstance(args[0], underlying):
+            if stats is not None:
+                raise TypeError("multiple values for stats")
+            stats, args = args[0], args[1:]
+        if args and isinstance(args[0], ConvergenceSteps):
+            if sampling_rule is not None:
+                raise TypeError("multiple values for sampling_rule")
+            sampling_rule, args = args[0], args[1:]
 
-        # C++ parity: convergencestatistics.hpp:96-100.
-        """
-        # The decorator's own state is set up *before* the underlying class is
-        # constructed: some statistics classes call ``self.reset()`` from their
-        # own ``__init__``, which Python dispatches to the override below.
-        # (C++ has no such hazard — ``T::reset()`` inside ``T``'s constructor
-        # never reaches the derived override.)
-        self._sampling_rule = (
-            DoublingConvergenceSteps() if sampling_rule is None else sampling_rule
-        )
+        if stats is not None:
+            if not isinstance(stats, underlying) or args or kwargs:
+                raise TypeError(f"expected a {underlying.__name__} and an optional sampling rule")
+            # object.__getstate__ separates ordinary attributes from inherited
+            # slots. Copy both so reset() can retain the accumulator's configuration.
+            state = cast("_Fields | tuple[_Fields | None, _Fields] | None", deepcopy(object.__getstate__(stats)))
+            attributes, slots = state if isinstance(state, tuple) else (state, {})
+            for name, value in {**(attributes or {}), **slots}.items():
+                setattr(self, name, value)
+
+        self._sampling_rule = DoublingConvergenceSteps() if sampling_rule is None else deepcopy(sampling_rule)
         self._table = []
-        self._next_sample_size = self._sampling_rule.initial_samples()
-        super().__init__(*args, **kwargs)
+        # IncrementalStatistics calls self.reset() during construction.
+        if stats is None:
+            super().__init__(*args, **kwargs)
         self.reset()
 
     def add(self, value: float, weight: float = 1.0) -> None:

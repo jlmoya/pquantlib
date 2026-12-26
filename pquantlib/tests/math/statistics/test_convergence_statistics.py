@@ -130,3 +130,61 @@ def test_decorated_statistics_keeps_the_underlying_surface() -> None:
     assert stats.samples() == 4
     tolerance.exact(stats.mean(), 2.5)
     tolerance.exact(stats.percentile(0.5), 2.0)
+
+
+@pytest.mark.parametrize(
+    ("base", "decorated"),
+    [(Statistics, ConvergingStatistics), (IncrementalStatistics, ConvergingIncrementalStatistics)],
+)
+def test_copy_constructor_resets_only_the_copy(
+    base: type[Statistics] | type[IncrementalStatistics],
+    decorated: type[ConvergingStatistics] | type[ConvergingIncrementalStatistics],
+) -> None:
+    source = base()
+    source.add(42.0)
+    stats = decorated(source)
+    assert stats.samples() == 0
+    assert stats.convergence_table() == []
+    stats.add_sequence([2.0, 4.0, 6.0])
+    assert stats.convergence_table() == [(1, 2.0), (3, 4.0)]
+    assert source.samples() == 1
+    tolerance.exact(source.mean(), 42.0)
+
+
+def test_copy_constructor_copies_sampling_rule() -> None:
+    class Steps:
+        def __init__(self) -> None:
+            self.step = 2
+
+        def initial_samples(self) -> int:
+            return 1
+
+        def next_samples(self, current: int) -> int:
+            return current + self.step
+
+    rule = Steps()
+    stats = ConvergingStatistics(Statistics(), rule)
+    rule.step = 1
+    stats.add_sequence([2.0, 4.0, 6.0])
+    assert stats.convergence_table() == [(1, 2.0), (3, 4.0)]
+
+
+def test_copy_preserves_configuration_without_sharing_it() -> None:
+    class Scaled(Statistics):
+        def __init__(self, factors: list[float]) -> None:
+            super().__init__()
+            self.factors = factors
+
+        def mean(self) -> float:
+            return self.factors[0] * super().mean()
+
+    class ConvergingScaled(ConvergenceStatistics, Scaled):
+        pass
+
+    source = Scaled([2.0])
+    source.add(42.0)
+    stats = ConvergingScaled(stats=source)
+    source.factors[0] = 3.0
+    stats.add(1.0)
+    assert stats.convergence_table() == [(1, 2.0)]
+    assert source.samples() == 1

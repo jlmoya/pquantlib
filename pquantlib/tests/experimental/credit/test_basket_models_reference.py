@@ -25,7 +25,6 @@ from pquantlib.experimental.credit.base_correlation_loss_model import (
 from pquantlib.experimental.credit.base_correlation_structure import BaseCorrelationTermStructure
 from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
-from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.default_probability_key import NorthAmericaCorpDefaultKey
 from pquantlib.experimental.credit.default_type import Seniority
 from pquantlib.experimental.credit.issuer import Issuer
@@ -68,13 +67,13 @@ def _today() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     settings.evaluation_date = before
 
 
-def _basket() -> Basket:
+def _basket(scale: float = 1.0) -> Basket:
     pool = Pool()
     key = NorthAmericaCorpDefaultKey(EURCurrency(), Seniority.SeniorSec, Period(), 1.0)
     names = [f"Acme{i}" for i in range(_NAMES)]
     for i, name in enumerate(names):
         curve = FlatHazardRate.with_settlement_days(
-            0, TARGET(), 0.001 if i == 0 else 0.01 * i, Actual365Fixed()
+            0, TARGET(), scale * (0.001 if i == 0 else 0.01 * i), Actual365Fixed()
         )
         curve.enable_extrapolation()
         pool.add(name, Issuer([(key, curve)]), key)
@@ -95,7 +94,7 @@ def _student() -> ConstantLossLatentmodel:
     )
 
 
-def _random(name: str, simulations: int) -> DefaultLossModel:
+def _random(name: str, simulations: int) -> RandomDefaultLM | RandomLossLM:
     if name == "defaults, Gaussian, Sobol":
         return RandomDefaultLM(_gaussian(), _RECOVERIES, simulations, 1e-6, _SEED)
     if name == "defaults, Gaussian, Box-Muller":
@@ -127,6 +126,51 @@ def test_generators_of_the_random_models(name: str) -> None:
         tight(basket.expected_tranche_loss(_after(years)), loss)
     tight(basket.percentile(d, 0.9), expected["percentile"])
     tight(basket.default_correlation(d, 8, 9), expected["correlation"])
+
+
+@pytest.mark.parametrize(
+    ("name", "generator"),
+    [("reset defaults", "defaults, Gaussian, Sobol"), ("reset losses", "losses, Gaussian, Box-Muller")],
+)
+def test_horizon_after_basket_change(name: str, generator: str) -> None:
+    case = _CASES[name]
+    inputs, expected = case["inputs"], case["expected"]
+    initial, changed = _basket(), _basket(inputs["hazard scale"])
+    model = _random(generator, inputs["simulations"])
+
+    def check(basket: Basket, state: str) -> None:
+        ref = expected[state]
+        tight(basket.expected_tranche_loss(_after(5)), ref["loss"])
+        paths = model.sims_buffer()
+        assert len(paths) == ref["paths"]
+        assert sum(map(len, paths)) == ref["events"]
+        assert sum(event.day_from_ref for path in paths for event in path) == ref["days"]
+
+    initial.set_loss_model(model)
+    check(initial, "initial")
+    changed.set_loss_model(model)
+    check(changed, "reset")
+    model.update()
+    check(changed, "updated")
+    model = _random(generator, inputs["simulations"])
+    changed.set_loss_model(model)
+    check(changed, "fresh")
+
+
+def test_basket_reset_with_the_same_pool_repeats_the_seeded_paths() -> None:
+    basket = _basket()
+    model = _random("defaults, Gaussian, Sobol", 32)
+    basket.set_loss_model(model)
+    loss = basket.expected_tranche_loss(_after(5))
+    first = list(model.sims_buffer())
+    basket.set_loss_model(model)
+    assert basket.expected_tranche_loss(_after(5)) == loss
+    assert model.sims_buffer() == first
+    other = Basket(_TODAY, basket.names(), [100.0] * _NAMES, basket.pool(), 0.03, 0.06)
+    other.set_loss_model(model)
+    assert other.expected_tranche_loss(_after(5)) == loss
+    assert model.sims_buffer() == first + first
+    assert model.get_sim(0) is not model.get_sim(32)
 
 
 _BASES: Final[dict[str, Callable[[], BaseModel]]] = {

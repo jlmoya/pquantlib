@@ -50,6 +50,7 @@ from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.math.statistics.histogram import Histogram
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -236,14 +237,14 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         super().update()
 
     def _perform_calculations(self) -> None:
-        """# C++ parity: randomdefaultlatentmodel.hpp:116-132.
+        """Append a block on basket reset. Only update() clears the old paths.
 
-        Another basket does not drop the simulations. C++ then adds new ones behind them, but the
-        statistics go on reading the first ``n_sims``; so they are not made here.
+        Statistics read the first n_sims paths (v1.44.1 randomdefaultlatentmodel.hpp:108-141).
         """
         self._init_dates()
-        if len(self._sims_buffer) >= self._n_sims:
-            return
+        self._perform_simulations()
+
+    def _perform_simulations(self) -> None:
         sampler = self._factor_sampler(self._copula, self._seed)
         for _ in range(self._n_sims):
             self._next_sample(sampler.next_sequence().value.tolist())
@@ -291,7 +292,12 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
             pool.get(name).default_probability(keys[i])
             for i, name in enumerate(pool.names()[: basket.size()])
         ]
-        self._horizon_default_ps = [curve.default_probability(horizon, True) for curve in self._default_curves]
+        # v1.44.1 appends on every calculation but indexes from zero
+        # (randomdefaultlatentmodel.hpp:873,933 and randomlosslatentmodel.hpp:117,178).
+        # Keep only the first block. Event dates still use the current curves.
+        probabilities = [curve.default_probability(horizon, True) for curve in self._default_curves]
+        if not self._horizon_default_ps:
+            self._horizon_default_ps = probabilities
         by_curve: dict[int, dict[int, float]] = {}
         self._known_probabilities = [by_curve.setdefault(id(curve), {}) for curve in self._default_curves]
 
@@ -663,6 +669,26 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
             list(recoveries) if len(recoveries) > 0 else [0.0] * model.size()
         )
         model.register_with(self)
+        self._last_flat_curves: list[tuple[FlatHazardRate, Date, float]] = []
+
+    def _perform_simulations(self) -> None:
+        # Tranches of the same pool reuse the same seeded Sobol sequence. With
+        # unchanged flat curves, the new block contains identical immutable events.
+        curves = [
+            (curve, curve.reference_date(), curve.hazard_rate(0.0))
+            for curve in self._default_curves
+            if type(curve) is FlatHazardRate and not curve.jump_dates()
+        ]
+        if (
+            self._sims_buffer
+            and self._factor_sampler is SobolFactorSampler
+            and len(curves) == len(self._default_curves)
+            and curves == self._last_flat_curves
+        ):
+            self._sims_buffer.extend(path.copy() for path in self._sims_buffer[-self._n_sims :])
+            return
+        super()._perform_simulations()
+        self._last_flat_curves = curves
 
     def model(self) -> DefaultLatentModel:
         """The underlying default latent model."""
