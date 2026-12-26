@@ -18,6 +18,7 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.relinkable_yield_term_structure import linked
@@ -77,7 +78,7 @@ class IborIndex(InterestRateIndex):
         return self._forecast_fixing_from_dates(d1, d2, t)
 
     def _forecast_fixing_from_dates(self, d1: Date, d2: Date, t: float) -> float:
-        """C++ parity: ``IborIndex::forecastFixing(d1, d2, t)`` inline (iborindex.hpp).
+        """C++ parity: ``IborIndex::forecastFixing(d1, d2, t)`` (v1.44.1 iborindex.hpp:112-120).
 
         Friend-class access (IborCoupon) in C++; in Python we keep it
         underscore-prefixed.
@@ -89,7 +90,7 @@ class IborIndex(InterestRateIndex):
         assert self._term_structure is not None
         disc1 = self._term_structure.discount(d1)
         disc2 = self._term_structure.discount(d2)
-        return (disc1 / disc2 - 1.0) / t
+        return (ieee.divide(disc1, disc2) - 1.0) / t
 
     # --- inspectors ------------------------------------------------------------
 

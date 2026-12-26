@@ -415,7 +415,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
     def average_rate(self, date: Date) -> float:
         """Arithmetic-average rate up to ``date``.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:231-322.
+        # C++ parity: overnightindexedcouponpricer.cpp:231-322 (v1.44.1).
         """
         coupon = self._coupon_required()
         index = coupon.overnight_index()
@@ -442,7 +442,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
                 curve_day_counter.year_fraction(curve.reference_date(), d) for d in value_dates[: n + 1]
             ]
             if self._by_approx:
-                ratio = curve.discount(value_dates[first]) / curve.discount(value_dates[n])
+                ratio = ieee.divide(curve.discount(value_dates[first]), curve.discount(value_dates[n]))
                 accumulated += (
                     ieee.log(ratio)
                     - self._conv_adj1(times[first], times[n])
