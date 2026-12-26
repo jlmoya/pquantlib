@@ -108,12 +108,12 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         return self._level + (x0 - self._level) * ieee.exp(-self._speed * dt)
 
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
-        # C++ parity: coxingersollrossprocess.cpp variance() —
+        # C++ parity: v1.44.1 coxingersollrossprocess.cpp:32-38 —
         # uses *constructor-time* x0_ and level_, not the current x0
         # argument. This idiosyncrasy is preserved for parity.
         exponent1 = ieee.exp(-self._speed * dt)
         exponent2 = ieee.exp(-2.0 * self._speed * dt)
-        fraction = (self._volatility * self._volatility) / self._speed
+        fraction = ieee.divide(self._volatility * self._volatility, self._speed)
         return (
             self._x0 * fraction * (exponent1 - exponent2)
             + self._level * fraction * (1.0 - exponent1) * (1.0 - exponent1)
@@ -126,7 +126,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
     def evolve_1d(self, t0: float, x0: float, dt: float, dw: float) -> float:
         """Andersen Quadratic-Exponential evolution step.
 
-        # C++ parity: coxingersollrossprocess.hpp evolve() inline.
+        # C++ parity: v1.44.1 coxingersollrossprocess.hpp:114-137.
 
         Reference: Leif Andersen, "Efficient Simulation of the Heston
         Stochastic Volatility Model".
@@ -140,7 +140,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         psi = s2 / (m * m)
 
         if psi <= 1.5:
-            two_over_psi = 2.0 / psi
+            two_over_psi = ieee.divide(2.0, psi)
             b2 = two_over_psi - 1.0 + ieee.sqrt(two_over_psi * (two_over_psi - 1.0))
             b = ieee.sqrt(b2)
             a = m / (1.0 + b2)
@@ -151,4 +151,4 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         u = CumulativeNormalDistribution()(dw)
         if u <= p:
             return 0.0
-        return ieee.log((1.0 - p) / (1.0 - u)) / beta
+        return ieee.log(ieee.divide(1.0 - p, 1.0 - u)) / beta

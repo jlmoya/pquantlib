@@ -7,6 +7,7 @@ C++ parity: ql/processes/coxingersollrossprocess.{hpp,cpp} @ v1.42.1.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -80,3 +81,18 @@ def test_cir_evolve_returns_finite_nonnegative() -> None:
         result = p.evolve_1d(0.0, 0.05, 0.1, dw)
         assert result >= 0.0
         assert result < 1.0  # sanity: tiny dt won't blow up
+
+
+def test_cir_zero_volatility_step() -> None:
+    process = CoxIngersollRossProcess(1.0, 0.0, 0.04, 0.04)
+    assert math.isnan(process.evolve_1d(0.0, 0.04, 1.0, 0.0))
+
+
+def test_cir_zero_speed_variance() -> None:
+    process = CoxIngersollRossProcess(0.0, 0.1, 0.04, 0.04)
+    assert math.isnan(process.variance_1d(0.0, 0.04, 1.0))
+
+
+def test_cir_exponential_tail() -> None:
+    process = CoxIngersollRossProcess(1.0, 1.0, 0.01, 0.01)
+    assert process.evolve_1d(0.0, 0.01, 1.0, 9.0) == math.inf
