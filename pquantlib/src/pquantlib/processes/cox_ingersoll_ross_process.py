@@ -140,9 +140,13 @@ class CoxIngersollRossProcess(StochasticProcess1D):
             return math.nan
         ex = ieee.exp(-speed * dt)
         m = level + (x0 - level) * ex
+        m2 = m * m
+        if m2 == 0.0:
+            # Nonfinite psi leaves either p or sqrt(b2) NaN, even if only m² underflows.
+            return math.nan
         decay = 1.0 - ex
         s2 = x0 * vol * vol * ex / speed * decay + level * vol * vol / (2.0 * speed) * decay * decay
-        psi = s2 / (m * m)
+        psi = s2 / m2
 
         if psi <= 1.5:
             two_over_psi = 2.0 / psi if psi else ieee.divide(2.0, psi)
