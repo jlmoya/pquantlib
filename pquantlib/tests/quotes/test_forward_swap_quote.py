@@ -19,6 +19,7 @@ from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -186,3 +187,16 @@ def test_the_quote_notifies_its_own_observers_when_the_spread_moves(
     spread.set_value(2 * SPREAD)
     spread.set_value(3 * SPREAD)
     assert counts[0] == 1, "only the first change after a calculation"
+
+
+def test_rejected_forward_swap_does_not_retry_on_a_date_change(swap_index: SwapIndex) -> None:
+    assert _REF["fsq_out_of_range_refused"]
+    spread = SimpleQuote(SPREAD)
+    # Keep the traceback alive while the evaluation date changes.
+    with pytest.raises(LibraryException) as refused:
+        ForwardSwapQuote(swap_index, spread, Period(300, TimeUnit.Years))
+    settings = ObservableSettings()
+    settings.evaluation_date = LATER
+    assert settings.evaluation_date_or_today().serial_number() == _REF["fsq_after_refusal_serial"]
+    assert refused.value is not None
+    assert not spread.observers()
