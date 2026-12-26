@@ -1,6 +1,6 @@
 """Product of a sparse matrix and an array.
 
-# C++ parity: ``prod`` in ql/math/matrixutilities/sparsematrix.hpp.
+# C++ parity: ``prod`` in ql/math/matrixutilities/sparsematrix.hpp:51-69 (v1.44.1).
 """
 
 from __future__ import annotations
@@ -34,9 +34,7 @@ def prod(a: csr_matrix, x: Array) -> Array:
     row_lengths: npt.NDArray[np.int64] = row_starts[1:] - row_starts[:-1]
     row_of_term = np.repeat(np.arange(int(rows_of_a), dtype=np.int64), row_lengths)
     # ``bincount`` adds the terms one after the other. C++ gives the result the size of ``x``.
-    result = np.bincount(
-        row_of_term, weights=values * x[columns], minlength=int(max(rows_of_a, columns_of_a))
-    )
+    result = np.bincount(row_of_term, weights=values * x[columns], minlength=x.size)
     return result.astype(np.float64)
 
 

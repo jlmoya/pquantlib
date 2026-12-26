@@ -1,6 +1,6 @@
 """Tests for ``MonteCarloModel``.
 
-# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp (v1.42.1).
+# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp:62-130 (v1.44.1).
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ import math
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
+from pquantlib.math.statistics.statistics import Statistics
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
     make_pseudo_random_rsg,
 )
@@ -19,6 +20,7 @@ from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
@@ -54,6 +56,27 @@ def _make_bsm() -> GeneralizedBlackScholesProcess:
     )
 
 
+def test_models_copy_initial_statistics_and_accumulate_independently() -> None:
+    class ConstantPricer(PathPricer[Path]):
+        def __call__(self, path: Path) -> float:
+            return 2.0
+
+    generator = PathGenerator(
+        OrnsteinUhlenbeckProcess(speed=0.1, vol=0.2), 10.0, 12, make_pseudo_random_rsg(12, 42)
+    )
+    initial = Statistics()
+    initial.add(10.0)
+    active = MonteCarloModel[Path](generator, ConstantPricer(), initial, True)
+    idle = MonteCarloModel[Path](generator, ConstantPricer(), initial, True)
+    active.add_samples(2)
+
+    accumulators = (initial, active.sample_accumulator(), idle.sample_accumulator())
+    assert tuple(s.samples() for s in accumulators) == (1, 3, 1)
+    for stats, mean in zip(accumulators, (10.0, 4.666666666666667, 10.0), strict=True):
+        assert isinstance(stats, Statistics)
+        tolerance.exact(stats.mean(), mean)
+
+
 def test_mc_model_converges_to_analytic_european_call() -> None:
     """Run 10000 MC samples for a textbook BSM call and check vs analytic.
 
@@ -65,14 +88,15 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     discount = math.exp(-0.05 * 1.0)
     pricer = _TerminalCallPricer(strike=100.0, discount=discount)
 
-    stats = GeneralStatistics()
     model = MonteCarloModel[Path](
         path_generator=pg,
         path_pricer=pricer,
-        sample_accumulator=stats,
+        sample_accumulator=GeneralStatistics(),
         antithetic_variate=False,
     )
     model.add_samples(10000)
+    stats = model.sample_accumulator()
+    assert stats.samples() == 10000
     npv = stats.mean()
     err = stats.error_estimate()
     # From C++ with the same seed.
@@ -89,24 +113,28 @@ def test_antithetic_reduces_error_vs_baseline() -> None:
     # Baseline: no antithetic, 10000 samples.
     gsg1 = make_pseudo_random_rsg(1, 42)
     pg1 = PathGenerator(process, length=1.0, time_steps=1, generator=gsg1)
-    stats1 = GeneralStatistics()
-    MonteCarloModel[Path](
+    baseline = MonteCarloModel[Path](
         path_generator=pg1,
         path_pricer=_TerminalCallPricer(100.0, discount),
-        sample_accumulator=stats1,
+        sample_accumulator=GeneralStatistics(),
         antithetic_variate=False,
-    ).add_samples(10000)
+    )
+    baseline.add_samples(10000)
+    stats1 = baseline.sample_accumulator()
+    assert stats1.samples() == 10000
 
     # With antithetic, 5000 sample pairs (= 10000 effective draws).
     gsg2 = make_pseudo_random_rsg(1, 42)
     pg2 = PathGenerator(process, length=1.0, time_steps=1, generator=gsg2)
-    stats2 = GeneralStatistics()
-    MonteCarloModel[Path](
+    antithetic = MonteCarloModel[Path](
         path_generator=pg2,
         path_pricer=_TerminalCallPricer(100.0, discount),
-        sample_accumulator=stats2,
+        sample_accumulator=GeneralStatistics(),
         antithetic_variate=True,
-    ).add_samples(5000)
+    )
+    antithetic.add_samples(5000)
+    stats2 = antithetic.sample_accumulator()
+    assert stats2.samples() == 5000
 
     err_baseline = stats1.error_estimate()
     err_antithetic = stats2.error_estimate()
@@ -128,15 +156,17 @@ def test_control_variate_reduces_error() -> None:
     # Use a textbook 10.45 mean as the offset.
     gsg = make_pseudo_random_rsg(1, 42)
     pg = PathGenerator(process, length=1.0, time_steps=1, generator=gsg)
-    stats = GeneralStatistics()
-    MonteCarloModel[Path](
+    model = MonteCarloModel[Path](
         path_generator=pg,
         path_pricer=main_pricer,
-        sample_accumulator=stats,
+        sample_accumulator=GeneralStatistics(),
         antithetic_variate=False,
         cv_path_pricer=cv_pricer,
         cv_option_value=10.4506,
-    ).add_samples(1000)
+    )
+    model.add_samples(1000)
+    stats = model.sample_accumulator()
+    assert stats.samples() == 1000
     # With cv = pricer itself, every per-sample contribution is exactly
     # cv_option_value = 10.4506 — N i.i.d. constant contributions whose
     # mean equals cv_option_value (modulo accumulator rounding).

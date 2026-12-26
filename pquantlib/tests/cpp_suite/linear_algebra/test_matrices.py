@@ -339,8 +339,7 @@ def test_sparse_matrix_memory() -> None:
     assert coordinates() == [(1, 2, 6.0), (3, 1, 42.0)]
 
     y = prod(m, np.array([1.0, 2.0, 3.0, 4.0]))
-    # C++ gives the result the size of ``x`` and its comparison looks at these alone.
-    assert y[:4].tolist() == [0.0, 18.0, 0.0, 84.0]
+    assert y.tolist() == [0.0, 18.0, 0.0, 84.0]
 
     m[3, 2] = 43
     assert coordinates() == [(1, 2, 6.0), (3, 1, 42.0), (3, 2, 43.0)]
@@ -348,6 +347,12 @@ def test_sparse_matrix_memory() -> None:
     m[7, 3] = 44
     assert coordinates() == [(1, 2, 6.0), (3, 1, 42.0), (3, 2, 43.0), (7, 3, 44.0)]
     assert m.nnz == 4
+
+
+def test_wide_sparse_product_keeps_input_length() -> None:
+    m = csr_matrix(([42.0, 6.0], ([3, 1], [1, 2])), shape=(4, 8))
+    y = prod(m, np.arange(1.0, 9.0))
+    assert y.tolist() == [0.0, 18.0, 0.0, 84.0, 0.0, 0.0, 0.0, 0.0]
 
 
 def test_operators() -> None:

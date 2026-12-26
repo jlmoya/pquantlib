@@ -1,12 +1,12 @@
 """MonteCarloModel — sample-collection driver.
 
-# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp —
+# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp:51-130 (v1.44.1) —
 # ``template <template <class> class MC, class RNG, class S>
 #  class MonteCarloModel``.
 
 C++ parameterizes on the MC trait (Single- vs Multi-variate), the
 RNG family (PseudoRandom / LowDiscrepancy), and the statistics
-accumulator (default ``Statistics`` = GeneralStatistics).  Python
+accumulator (default ``Statistics``).  Python
 collapses these into runtime polymorphism: ``MonteCarloModel``
 takes a path generator, a path pricer, a statistics accumulator,
 plus optional antithetic / control-variate inputs.
@@ -24,6 +24,7 @@ iterations, each one:
 
 from __future__ import annotations
 
+import copy
 from typing import Protocol
 
 from pquantlib import qassert
@@ -85,7 +86,7 @@ class MonteCarloModel[PathT]:
         cv_option_value: float = 0.0,
         cv_path_generator: PathGeneratorTypeProtocol[PathT] | None = None,
     ) -> None:
-        """Wire the generator + pricer + accumulator.
+        """Share the generator and pricer, and take the accumulator by value.
 
         # C++ parity: ``MonteCarloModel(pathGenerator, pathPricer,
         # stats, antithetic, cvPathPricer=nullptr, cvValue=0,
@@ -93,7 +94,7 @@ class MonteCarloModel[PathT]:
         """
         self._path_generator: PathGeneratorTypeProtocol[PathT] = path_generator
         self._path_pricer: PathPricer[PathT] = path_pricer
-        self._sample_accumulator: GeneralStatistics = sample_accumulator
+        self._sample_accumulator: GeneralStatistics = copy.deepcopy(sample_accumulator)
         self._is_antithetic: bool = antithetic_variate
         self._cv_path_pricer: PathPricer[PathT] | None = cv_path_pricer
         self._cv_option_value: float = cv_option_value
