@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.volatility.svi_smile_section import SviSmileSection
 from pquantlib.math import ieee
@@ -26,11 +27,14 @@ from pquantlib.math.integrals.gaussian_quadrature import GaussHermiteIntegration
 from pquantlib.methods.finitedifferences.utilities.smile_section_rnd_calculator import (
     SmileSectionRNDCalculator,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 
 _CASES: dict[str, dict[str, Any]] = {
     c["name"]: c for c in load("java/methods/finitedifferences/utilities/smile/section/rnd")["cases"]
@@ -60,8 +64,13 @@ def _svi(*parameters: float, forward: float = 50.0, expiry: float = 1.0) -> SviS
     return SviSmileSection(forward=forward, svi_params=(a, b, sigma, rho, m), exercise_time=expiry)
 
 
-def _scaled(c: float) -> SviSmileSection:
-    return _svi(c * c * 0.1125, c * c * 0.10, 0.10, 0.525, 0.0)
+def _scaled(c: float, expiry: float = 1.0) -> SviSmileSection:
+    return _svi(c * c * 0.1125, c * c * 0.10, 0.10, 0.525, 0.0, expiry=expiry)
+
+
+def _one_year() -> float:
+    today = ObservableSettings().evaluation_date_or_today()
+    return Actual365Fixed().year_fraction(today, today + Period(1, TimeUnit.Years))
 
 
 def _section(given: dict[str, Any]) -> SmileSection:
@@ -104,6 +113,7 @@ def test_matches_cpp(name: str) -> None:
 
 
 def test_smile_section_rnd_quantile_range() -> None:
+    # C++ parity: test-suite/riskneutraldensitycalculator.cpp, testSmileSectionRNDQuantileRange.
     volatility, n_std = 0.20, 1.0
     rnd = SmileSectionRNDCalculator(_flat(volatility), 200, n_std)
     log_mean = math.log(100.0) - 0.5 * volatility * volatility
@@ -112,6 +122,7 @@ def test_smile_section_rnd_quantile_range() -> None:
 
 
 def test_smile_section_rnd_low_vol_fat_wings() -> None:
+    # C++ parity: test-suite/riskneutraldensitycalculator.cpp, testSmileSectionRNDLowVolFatWings.
     n_std = 8.0
     smile = _svi(-0.7124561725, 0.2210528950, 3.2365013812, -0.0171352352, -0.0547257886)
     rnd = SmileSectionRNDCalculator(smile, 200, n_std)
@@ -121,37 +132,49 @@ def test_smile_section_rnd_low_vol_fat_wings() -> None:
     assert abs(rnd.invcdf(_PHI(-n_std - 1.0)) - edge) <= 1.0e-3
 
 
-def test_smile_section_rnd_martingale() -> None:
+def _mean_of(smile: SviSmileSection) -> float:
+    """The forward again, from the quantiles at the points of a Gauss-Hermite integral."""
     gh = GaussHermiteIntegration(64)
-    nodes = [(float(x), float(w)) for x, w in zip(gh.x(), gh.weights(), strict=True)]
+    rnd = SmileSectionRNDCalculator(smile)
+    mean = 0.0
+    for x, w in zip(gh.x().tolist(), gh.weights().tolist(), strict=True):
+        u = min(max(_PHI(math.sqrt(2.0) * x), _EPSILON), 1.0 - _EPSILON)
+        mean += w * ieee.exp(-x * x) * ieee.exp(rnd.invcdf(u))
+    return mean / math.sqrt(math.pi)
+
+
+def test_smile_section_rnd_martingale() -> None:
+    # C++ parity: test-suite/riskneutraldensitycalculator.cpp, testSmileSectionRNDMartingale.
+    for c in (0.7, 1.0, 1.5, 2.0, 2.5):
+        assert abs(_mean_of(_scaled(c, _one_year())) - 50.0) / 50.0 <= 5.0e-3
+
+
+def test_means_match_cpp() -> None:
     for c, expected, change in _CASES["means"]["expected"]:
-        rnd = SmileSectionRNDCalculator(_scaled(c))
-        mean = 0.0
-        for x, w in nodes:
-            u = min(max(_PHI(math.sqrt(2.0) * x), _EPSILON), 1.0 - _EPSILON)
-            mean += w * ieee.exp(-x * x) * ieee.exp(rnd.invcdf(u))
-        mean /= math.sqrt(math.pi)
-        assert abs(mean - 50.0) / 50.0 <= 5.0e-3
-        tolerance.custom(mean, expected, abs_tol=change, rel_tol=1.0e-12, reason="how far C++ moves in the last digits")
+        tolerance.custom(
+            _mean_of(_scaled(c)), expected, abs_tol=change, rel_tol=1.0e-12, reason="how far C++ moves in the last digits"
+        )
 
 
 def test_smile_section_rnd_left_tail_cdf() -> None:
-    volatility, forward = 0.20, 50.0
-    flat = SmileSectionRNDCalculator(_flat(volatility, forward))
+    # C++ parity: test-suite/riskneutraldensitycalculator.cpp, testSmileSectionRNDLeftTailCdf.
+    volatility, forward, t = 0.20, 50.0, _one_year()
+    std_dev = volatility * math.sqrt(t)
+    flat = SmileSectionRNDCalculator(_flat(volatility, forward, t))
     for deviations in (2.0, 3.0, 4.0, 5.0, 6.0):
-        x = math.log(forward) - deviations * volatility
-        expected = _PHI(-((math.log(forward) - x) / volatility - 0.5 * volatility))
+        x = math.log(forward) - deviations * std_dev
+        expected = _PHI(-((math.log(forward) - x) / std_dev - 0.5 * std_dev))
         assert expected > 0.0
-        assert abs(flat.cdf(x, 1.0) - expected) / expected <= 1.0e-4
+        assert abs(flat.cdf(x, t) - expected) / expected <= 1.0e-4
 
-    smile = _scaled(1.0)
+    smile = _scaled(1.0, t)
     rnd = SmileSectionRNDCalculator(smile)
     for offset in (-2.0, -3.0, -4.0, -5.0, -6.0):
         x = math.log(forward) + offset
         strike = math.exp(x)
         expected = smile.digital_option_price(strike, -1, 1.0, abs(strike) * 2.0e-6)
         assert expected > 0.0
-        assert abs(rnd.cdf(x, 1.0) - expected) / expected <= 1.0e-6
+        assert abs(rnd.cdf(x, t) - expected) / expected <= 1.0e-6
 
 
 class _Tabulated(SmileSection):
