@@ -20,10 +20,13 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.heston_slv_process import HestonSLVProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import LocalConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import exact, tight
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -195,3 +198,16 @@ def test_qe_quadratic_tail() -> None:
     process = _qe_process(0.3)
     state = process.evolve(0.0, process.initial_values(), 1.0, np.array([0.0, 9.0]))
     tight(float(state[1]), 1.2710737309031412)
+
+
+@pytest.mark.parametrize(("kappa", "mix"), [(1.0, 0.0), (0.0, 1.0)])
+def test_slv_singular_step(kappa: float, mix: float) -> None:
+    leverage = LocalConstantVol(
+        reference_date=Date.from_ymd(2, Month.January, 2025),
+        calendar=NullCalendar(),
+        volatility=1.0,
+        day_counter=Actual365Fixed(),
+    )
+    process = HestonSLVProcess(_qe_process(0.3, kappa), leverage, mix)
+    state = process.evolve(0.0, np.array([100.0, 0.04]), 1.0, np.zeros(2))
+    assert np.isnan(state[0])

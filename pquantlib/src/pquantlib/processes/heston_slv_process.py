@@ -231,7 +231,7 @@ class HestonSLVProcess(StochasticProcess):
     ) -> npt.NDArray[np.float64]:
         """Quadratic-Exponential step for the variance, log-normal for the spot.
 
-        # C++ parity: hestonslvprocess.cpp:76-117.
+        # C++ parity: v1.44.1 hestonslvprocess.cpp:76-117.
         """
         with np.errstate(all="ignore"):
             return self.evolve_paths(t0, np.reshape(x0, (2, 1)), dt, np.reshape(dw, (2, 1)))[:, 0]
@@ -253,7 +253,7 @@ class HestonSLVProcess(StochasticProcess):
 
         m = self._theta + (v - self._theta) * ex
         s2 = v * mixed_sigma * mixed_sigma * ex / self._kappa * (1.0 - ex) + (
-            self._theta * mixed_sigma * mixed_sigma / (2.0 * self._kappa) * (1.0 - ex) * (1.0 - ex)
+            ieee.divide(self._theta * mixed_sigma * mixed_sigma, 2.0 * self._kappa) * (1.0 - ex) * (1.0 - ex)
         )
         psi = s2 / (m * m)
 
@@ -284,8 +284,7 @@ class HestonSLVProcess(StochasticProcess):
         new_s = s * elementwise.exp(
             mu * dt
             - 0.5 * v_0 * dt
-            + self._rho
-            / mixed_sigma
+            + ieee.divide(self._rho, mixed_sigma)
             * l_0
             * (new_v - self._kappa * self._theta * dt + 0.5 * (v + new_v) * self._kappa * dt - v)
             + rho1 * np.sqrt(v_0 * dt) * dw0
