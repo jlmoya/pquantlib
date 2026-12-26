@@ -95,6 +95,9 @@ class NonCentralCumulativeChiSquareDistribution:
             t = ieee.exp(f2 * ieee.log(x2) - x2 - GammaFunction().log_value(f2 + 1))
 
         ans = v * t
+        if t == 0.0:
+            # It stays zero, and so do the sum and the bound of the rest, for thousands of terms if ``df`` is large.
+            return ans
 
         n = 1
         f_2n = df + 2.0

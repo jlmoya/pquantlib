@@ -1,20 +1,21 @@
 """Tests for the NonCentralCumulativeChiSquareDistribution.
 
-C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} @ v1.42.1.
+C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} (v1.44.1).
 
-The pquantlib implementation delegates to ``scipy.stats.ncx2.cdf``.
-The tests here are sanity tests — agreement with the C++ series is
-validated transitively via the L4-B CIR/ECIR discount-bond-option tests.
+Reference: migration-harness/references/java/math/distributions/noncentral/chisquare/limits.json
 """
 
 from __future__ import annotations
 
 import math
+from functools import partial
 
 from pquantlib.math.distributions.non_central_chi_square_distribution import (
     NonCentralCumulativeChiSquareDistribution,
 )
+from pquantlib.testing.reference_reader import load
 from pquantlib.testing.tolerance import tight
+from tests.outcomes import check, outcome
 
 
 def test_ncx2_returns_zero_below_origin() -> None:
@@ -46,3 +47,11 @@ def test_ncx2_monotone_increasing() -> None:
     # CDF approaches 1 in the deep tail (x large enough).
     tail_threshold = 0.999
     assert cdf(100.0) > tail_threshold
+
+
+def test_ncx2_limits_match_cpp() -> None:
+    """Terms that underflow, terms by the thousand, and the last step, after which the sum counts or does not."""
+    for case in load("java/math/distributions/noncentral/chisquare/limits")["cases"]:
+        inputs = case["inputs"]
+        cdf = NonCentralCumulativeChiSquareDistribution(inputs["df"], inputs["ncp"])
+        check(outcome(partial(cdf, inputs["x"])), case["expected"], case["name"])
