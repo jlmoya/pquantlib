@@ -54,6 +54,38 @@
     "curve": false,
     "curve_moves": false,
     "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "funding"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
+    "evaluation_date": true,
+    "fixing": true,
+    "forwarding": true,
+    "other_forwarding": false,
+    "quote": true,
+    "second_quote": false
+   },
+   "inputs": {},
+   "name": "funding_dates"
+  },
+  {
+   "expected": {
+    "another_curve": false,
+    "curve": false,
+    "curve_moves": false,
+    "discount": false,
     "evaluation_date": false,
     "fixing": false,
     "forwarding": false,

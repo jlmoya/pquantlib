@@ -24,6 +24,9 @@ from pquantlib.experimental.termstructures.cross_currency_rate_helpers import (
     ConstNotionalCrossCurrencySwapRateHelper,
     MtMCrossCurrencyBasisSwapRateHelper,
 )
+from pquantlib.experimental.termstructures.overnight_indexed_funding_rate_helper import (
+    OvernightIndexedFundingRateHelper,
+)
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.indexes.ibor.eonia import Eonia
 from pquantlib.indexes.ibor.estr import Estr
@@ -131,6 +134,12 @@ class _Market:
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Eonia(self.other_forwarding.curve), estr, discount
             ),
             "ibor_ibor_stub": self._ibor_ibor_stub,
+            "funding": lambda: OvernightIndexedFundingRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, _THREE_MONTHS, Actual365Fixed()
+            ),
+            "funding_dates": lambda: OvernightIndexedFundingRateHelper.from_dates(
+                quote, _START, _END, target, _FOLLOWING, False, estr, _THREE_MONTHS, Actual365Fixed()
+            ),
             "xccy_basis": lambda: ConstNotionalCrossCurrencyBasisSwapRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, libor, discount, True, True
             ),
@@ -159,7 +168,7 @@ def _index(name: str) -> Index:
     """The index that gets a new fixing."""
     if name in ("futures", "multiple_resets", "overnight_ibor", "xccy_basis", "xccy_mtm_basis"):
         return Euribor(_THREE_MONTHS)
-    if name in ("ois", "ois_dates", "overnight_future", "overnight_overnight"):
+    if name in ("ois", "ois_dates", "overnight_future", "overnight_overnight", "funding", "funding_dates"):
         return Estr()
     if name == "ibor_ibor_stub":
         return Euribor(_ONE_MONTH)

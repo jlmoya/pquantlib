@@ -6,6 +6,7 @@
 #include <ql/currencies/europe.hpp>
 #include <ql/experimental/termstructures/basisswapratehelpers.hpp>
 #include <ql/experimental/termstructures/crosscurrencyratehelpers.hpp>
+#include <ql/experimental/termstructures/overnightindexedfundingratehelper.hpp>
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/ibor/eonia.hpp>
 #include <ql/indexes/ibor/estr.hpp>
@@ -162,6 +163,15 @@ int main() {
                                                              true, true, DateGeneration::Backward, 0,
                                                              StubIndexSelection(), stubs);
     }, e1);
+    const auto funding = [&](const Market& m, bool dated) {
+        const DayCounter dc = Actual365Fixed();
+        return dated ? ext::make_shared<OvernightIndexedFundingRateHelper>(m.quote, start, end, target, Following,
+                                                                           false, estr(m), 3 * Months, dc) :
+                       ext::make_shared<OvernightIndexedFundingRateHelper>(m.quote, 5 * Years, 2, target, Following,
+                                                                           false, estr(m), 3 * Months, dc);
+    };
+    add("funding", [&](const Market& m) { return funding(m, false); }, es);
+    add("funding_dates", [&](const Market& m) { return funding(m, true); }, es);
     add("xccy_basis", [&](const Market& m) {
         return ext::make_shared<ConstNotionalCrossCurrencyBasisSwapRateHelper>(
             m.quote, 5 * Years, 2, target, Following, false, euribor3(m), libor(m), m.discount.handle, true, true);
