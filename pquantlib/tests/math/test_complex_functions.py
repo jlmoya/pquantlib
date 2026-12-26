@@ -7,6 +7,7 @@ import math
 import sys
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.math import complex_functions
@@ -30,6 +31,14 @@ def test_every_bit_is_that_of_cpp(case: dict[str, Any]) -> None:
     for name, value in calculated.items():
         exact(value.real, case[name][0])
         exact(value.imag, case[name][1])
+
+
+def test_quotients_of_arrays_are_those_of_numbers() -> None:
+    parts = np.random.default_rng(1).normal(size=(4, 10000)) * 2.0 ** np.arange(-20, 20).repeat(250)
+    for a, b, c, d, re, im in np.vstack([parts, *complex_functions.divide_arrays(*parts)]).T.tolist():
+        expected = complex_functions.divide(complex(a, b), complex(c, d))
+        exact(re, expected.real)
+        exact(im, expected.imag)
 
 
 def test_the_ends_of_the_range() -> None:

@@ -595,5 +595,8 @@ def test_calibration(route: Approximation) -> None:
 
     assert model.function_evaluation == reference["evaluations"]
     assert model.end_criteria == reference["end"]
+    # The derivatives are differences over 1e-8. When an input changes in the last bit, C++ moves by 1.7e-9, 3.9e-10
+    # and 2.6e-10. The last two are also up to 1.0e-10 and 2.0e-10 apart between Linux and macOS.
+    limit = {Approximation.AdamsPredictorCorrector: 2e-9, Approximation.Pade: 5e-10, Approximation.Lifted: 3e-10}[route]
     for calculated, expected in zip(model.params().tolist(), reference["params"], strict=True):
-        tolerance.loose(calculated, expected, reason="the derivatives are differences over 1e-8")
+        tolerance.custom(calculated, expected, abs_tol=0.0, rel_tol=limit, reason="C++ moves as much")

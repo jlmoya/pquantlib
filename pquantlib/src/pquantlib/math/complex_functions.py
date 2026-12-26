@@ -13,7 +13,10 @@ import cmath
 import math
 import sys
 
+import numpy as np
+
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 
 _LIBCXX = sys.platform == "darwin"
 
@@ -34,6 +37,34 @@ def divide(z: complex, w: complex) -> complex:
         )
     except (OverflowError, ValueError):  # an infinite z or a quotient that is too large
         return z / w
+
+
+def _fma(a: Array, b: Array, c: Array) -> Array:
+    """``a * b + c`` with one rounding. The error of the product and the one of the sum are added at the end."""
+    product = a * b
+    x, y = 134217729.0 * a, 134217729.0 * b
+    a1, b1 = x - (x - a), y - (y - b)
+    a2, b2 = a - a1, b - b1
+    error = ((a1 * b1 - product) + a1 * b2 + a2 * b1) + a2 * b2
+    total = product + c
+    z = total - product
+    return total + (((product - (total - z)) + (c - z)) + error)
+
+
+def divide_arrays(a: Array, b: Array, c: Array, d: Array) -> tuple[Array, Array]:
+    """The real and the imaginary parts of ``(a + bi) / (c + di)``, as :func:`divide` gives them."""
+    if _LIBCXX:
+        norm = _fma(c, c, d * d)
+        return _fma(a, c, b * d) / norm, _fma(b, c, -(a * d)) / norm
+    # __divdc3 of GCC: the algorithm of R. Smith
+    swap = np.abs(c) < np.abs(d)
+    a, b, c, d = (
+        np.where(swap, b, a), np.where(swap, a, b), np.where(swap, d, c), np.where(swap, c, d)
+    )
+    ratio = d / c
+    norm = d * ratio + c
+    im = (b - a * ratio) / norm
+    return (b * ratio + a) / norm, np.where(swap, -im, im)
 
 
 def log(z: complex) -> complex:
