@@ -1,6 +1,6 @@
 """Calendar abstract base class + Western/Orthodox shared bases.
 
-# C++ parity: ql/time/calendar.hpp + ql/time/calendar.cpp (v1.42.1).
+# C++ parity: ql/time/calendar.hpp + ql/time/calendar.cpp (v1.44.1).
 
 The C++ design uses a pImpl Bridge pattern (``Calendar`` holds a
 ``shared_ptr<Impl>`` whose ``isBusinessDay`` / ``isWeekend`` / ``name`` are
@@ -12,15 +12,18 @@ virtual). The Python port collapses this into direct ``abc.ABC`` inheritance:
   weekend and exposes ``easter_monday(year)`` (day-of-year offset).
 - ``OrthodoxCalendar`` is the same but uses the Orthodox Easter table.
 
-Per-instance ``added_holidays`` and ``removed_holidays`` are stored
-directly on the Python instance. C++ shares them via the Impl pointer;
-Python's per-instance model is simpler and matches typical usage.
+A holiday that is added to a calendar or removed from it changes all instances of
+that calendar and market, as in C++, where they share one implementation. The
+calendars that are made by their user (``BespokeCalendar``, ``JointCalendar``) and
+``NullCalendar`` are independent of each other.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Final
+from dataclasses import dataclass, field
+from functools import cached_property
+from typing import ClassVar, Final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
@@ -32,18 +35,36 @@ from pquantlib.time.time_unit import TimeUnit
 from pquantlib.time.weekday import Weekday
 
 
+@dataclass(slots=True)
+class _Changes:
+    """The dates that were added to the holidays of a calendar and removed from them."""
+
+    added: set[Date] = field(default_factory=set[Date])
+    removed: set[Date] = field(default_factory=set[Date])
+
+
+_shared_changes: Final[dict[tuple[type[Calendar], str], _Changes]] = {}
+
+
 class Calendar(ABC):
     """Abstract base class for market calendars.
 
     Concretes implement ``name()``, ``_is_business_day(date)``, and
-    ``_is_weekend(weekday)``. Public ``is_business_day`` consults
-    per-instance added / removed holiday sets before delegating, mirroring
+    ``_is_weekend(weekday)``. Public ``is_business_day`` consults the
+    added and the removed holidays before delegating, mirroring
     C++ ``Calendar::isBusinessDay``.
+
+    The instances of a class that have the same name share their added and
+    removed holidays, unless the class sets ``_shares_holidays`` to ``False``.
     """
 
-    def __init__(self) -> None:
-        self._added_holidays: set[Date] = set()
-        self._removed_holidays: set[Date] = set()
+    _shares_holidays: ClassVar[bool] = True
+
+    @cached_property
+    def _changes(self) -> _Changes:
+        if not self._shares_holidays:
+            return _Changes()
+        return _shared_changes.setdefault((type(self), self.name()), _Changes())
 
     # --- subclass-implemented hooks ----------------------------------------
 
@@ -63,9 +84,10 @@ class Calendar(ABC):
         return False
 
     def is_business_day(self, d: Date) -> bool:
-        if d in self._added_holidays:
+        changes = self._changes
+        if changes.added and d in changes.added:
             return False
-        if d in self._removed_holidays:
+        if changes.removed and d in changes.removed:
             return True
         return self._is_business_day(d)
 
@@ -77,25 +99,25 @@ class Calendar(ABC):
 
     @property
     def added_holidays(self) -> frozenset[Date]:
-        return frozenset(self._added_holidays)
+        return frozenset(self._changes.added)
 
     @property
     def removed_holidays(self) -> frozenset[Date]:
-        return frozenset(self._removed_holidays)
+        return frozenset(self._changes.removed)
 
     def add_holiday(self, d: Date) -> None:
-        self._removed_holidays.discard(d)
+        self._changes.removed.discard(d)
         if self._is_business_day(d):
-            self._added_holidays.add(d)
+            self._changes.added.add(d)
 
     def remove_holiday(self, d: Date) -> None:
-        self._added_holidays.discard(d)
+        self._changes.added.discard(d)
         if not self._is_business_day(d):
-            self._removed_holidays.add(d)
+            self._changes.removed.add(d)
 
     def reset_added_and_removed_holidays(self) -> None:
-        self._added_holidays.clear()
-        self._removed_holidays.clear()
+        self._changes.added.clear()
+        self._changes.removed.clear()
 
     # --- start_of_month / end_of_month -------------------------------------
 

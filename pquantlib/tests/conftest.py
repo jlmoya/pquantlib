@@ -4,6 +4,9 @@ The C++ test suite does this with ``TopLevelFixture`` (test-suite/toplevelfixtur
 after every test it clears index fixings and exchange rates and restores the settings.
 Without it a test can pass or fail depending on which tests ran before it.
 
+The holidays that a test adds to a calendar or removes from it are forgotten too: all instances
+of a calendar share them.
+
 Some fixtures here set up fixings or an evaluation date once per module, so each test
 gets back the state it started with, and everything is cleared when the module ends.
 
@@ -28,6 +31,7 @@ from pquantlib.currencies.exchange_rate_manager import ExchangeRateManager
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.time.calendar import _shared_changes
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_series import TimeSeries
@@ -106,6 +110,9 @@ def _restore_state() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
         IborCoupon.Settings().create_indexed_coupons()
     IndexManager()._data = histories
     ExchangeRateManager()._data = rates
+    for changes in _shared_changes.values():
+        changes.added.clear()
+        changes.removed.clear()
     settings.include_reference_date_events = reference_date_events
     settings.include_todays_cash_flows = todays_cash_flows
     settings.enforces_todays_historic_fixings = todays_historic_fixings

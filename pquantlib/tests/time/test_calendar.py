@@ -12,18 +12,25 @@ from typing import Any
 
 import pytest
 
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.bespoke_calendar import BespokeCalendar
+from pquantlib.time.calendars.germany import Germany
+from pquantlib.time.calendars.japan import Japan
 from pquantlib.time.calendars.joint_calendar import (
     JointCalendar,
     JointCalendarRule,
 )
 from pquantlib.time.calendars.null_calendar import NullCalendar
+from pquantlib.time.calendars.target import TARGET
+from pquantlib.time.calendars.united_kingdom import UnitedKingdom
+from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from pquantlib.time.weekday import Weekday
 
@@ -222,3 +229,121 @@ def test_start_of_month_and_end_of_month_with_weekend_adjust() -> None:
     assert weo.start_of_month(d) == Date.from_ymd(1, Month.March, 2024)
     # End-of-month: March 31 (Sun) adjusted backwards via Preceding = Fri 29.
     assert weo.end_of_month(d) == Date.from_ymd(29, Month.March, 2024)
+
+
+# --- the cases of test-suite/calendars.cpp (v1.44.1) that are about no single calendar ---
+#
+# testIntradayAddHolidays is only compiled with QL_HIGH_RESOLUTION_DATE: dates have no time here.
+
+
+def test_modified_calendars() -> None:
+    c1: Calendar = TARGET()
+    c2 = UnitedStates(UnitedStates.Market.NYSE)
+    d1 = Date.from_ymd(1, Month.May, 2004)  # holiday for both calendars
+    d2 = Date.from_ymd(26, Month.April, 2004)  # business day
+    for calendar in (c1, c2):
+        assert calendar.is_holiday(d1)
+        assert calendar.is_business_day(d2)
+
+    c1.remove_holiday(d1)
+    c1.add_holiday(d2)
+    assert d1 not in c1.added_holidays
+    assert d2 in c1.added_holidays
+    assert d1 in c1.removed_holidays
+    assert d2 not in c1.removed_holidays
+    assert c1.is_business_day(d1)
+    assert c1.is_holiday(d2)
+
+    # any instance of TARGET is modified, but not other calendars
+    c3 = TARGET()
+    assert c3.is_business_day(d1)
+    assert c3.is_holiday(d2)
+    assert c2.is_holiday(d1)
+    assert c2.is_business_day(d2)
+
+    # the other way around
+    c3.add_holiday(d1)
+    c3.remove_holiday(d2)
+    assert c1.is_holiday(d1)
+    assert c1.is_business_day(d2)
+
+
+def test_joint_calendars() -> None:
+    parts: list[Calendar] = [
+        TARGET(), UnitedKingdom(), UnitedStates(UnitedStates.Market.NYSE), Japan(), Germany(),
+    ]
+    holidays, business_days = JointCalendarRule.JoinHolidays, JointCalendarRule.JoinBusinessDays
+    joined = [(n, JointCalendar(parts[:n], holidays), JointCalendar(parts[:n], business_days)) for n in (2, 3, 4, 5)]
+    first = ObservableSettings().evaluation_date_or_today()
+    for i in range(first + Period(1, TimeUnit.Years) - first):
+        d = first + i
+        open_days = [c.is_business_day(d) for c in parts]
+        for n, by_holidays, by_business_days in joined:
+            assert by_holidays.is_business_day(d) == all(open_days[:n]), (d, n)
+            assert by_business_days.is_business_day(d) == any(open_days[:n]), (d, n)
+
+
+def test_start_of_month() -> None:
+    c = TARGET()
+    counter = Date.min_date() + Period(2, TimeUnit.Months)
+    while counter < Date.max_date():
+        som = c.start_of_month(counter)
+        assert c.is_start_of_month(som)
+        assert som.month() == counter.month()
+        assert c.advance(som, -1, TimeUnit.Days, BusinessDayConvention.Unadjusted).month() != som.month()
+        counter = counter + 1
+
+
+def test_end_of_month() -> None:
+    c = TARGET()
+    counter, last = Date.min_date(), Date.max_date() - Period(2, TimeUnit.Months)
+    while counter <= last:
+        eom = c.end_of_month(counter)
+        assert c.is_end_of_month(eom)
+        assert eom.month() == counter.month()
+        assert c.advance(eom, 1, TimeUnit.Days, BusinessDayConvention.Unadjusted).month() != eom.month()
+        counter = counter + 1
+
+
+def test_bespoke_calendars() -> None:
+    a1, b1 = BespokeCalendar(), BespokeCalendar()
+    # from Saturday to Tuesday
+    days = [Date.from_ymd(day, Month.October, 2008) for day in (4, 5, 6, 7)]
+
+    def business_days(calendar: Calendar) -> list[bool]:
+        return [calendar.is_business_day(d) for d in days]
+
+    assert business_days(a1) == [True, True, True, True]
+    assert business_days(b1) == [True, True, True, True]
+
+    a1.add_weekend(Weekday.Sunday)
+    assert business_days(a1) == [True, False, True, True]
+    assert business_days(b1) == [True, True, True, True]
+
+    a1.add_holiday(days[2])
+    assert business_days(a1) == [True, False, False, True]
+    assert business_days(b1) == [True, True, True, True]
+
+    a2 = a1
+    a2.add_weekend(Weekday.Saturday)
+    assert business_days(a1) == [False, False, False, True]
+    assert business_days(a2) == [False, False, False, True]
+
+    a2.add_holiday(days[3])
+    assert business_days(a1) == [False, False, False, False]
+    assert business_days(a2) == [False, False, False, False]
+
+
+def test_day_lists() -> None:
+    germany = Germany()
+    first = ObservableSettings().evaluation_date_or_today()
+    end = first + Period(1, TimeUnit.Years)
+
+    # a crossed range is empty, and both ends of a range are part of it
+    assert germany.holiday_list(end, first, True) == ()
+    assert germany.business_day_list(end, first) == ()
+    assert len(germany.holiday_list(first, first, True)) == int(germany.is_holiday(first))
+    assert len(germany.business_day_list(first, first)) == int(germany.is_business_day(first))
+
+    holidays, business_days = germany.holiday_list(first, end, True), germany.business_day_list(first, end)
+    assert sorted([*holidays, *business_days]) == [first + i for i in range(end - first + 1)]
