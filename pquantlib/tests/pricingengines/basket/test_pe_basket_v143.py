@@ -1681,3 +1681,11 @@ def test_mc_american_rejects_european_exercise(cpp: dict[str, Any]) -> None:
     )
     with pytest.raises(LibraryException, match=str(inputs["why"])):
         option.npv()
+
+
+@pytest.mark.parametrize("strike", [0.0, 100.0])
+def test_american_basket_path_pricer_call_basis_size(strike: float) -> None:
+    # QuantLib v1.44.1, mcamericanbasketengine.cpp:41-52.
+    payoff = MaxBasketPayoff(PlainVanillaPayoff(OptionType.Call, strike))
+    pricer = AmericanBasketPathPricer(2, payoff, 2, PolynomialType.Monomial)
+    assert len(pricer.basis_system()) == 7

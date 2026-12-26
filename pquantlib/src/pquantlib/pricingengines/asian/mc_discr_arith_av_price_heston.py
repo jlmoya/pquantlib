@@ -74,7 +74,7 @@ class ArithmeticAPOHestonPathPricer(PathPricer[MultiPath]):
         qassert.require(strike >= 0.0, "strike less than zero not allowed")
         self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
         self._discount: float = discount
-        self._fixing_indices: list[int] = fixing_index_list
+        self._fixing_indices = tuple(fixing_index_list)
         self._running_sum: float = running_sum
         self._past_fixings: int = past_fixings
 

@@ -58,7 +58,7 @@ class Exercise:
         return self._type
 
     def dates(self) -> list[Date]:
-        return self._dates
+        return self._dates.copy()
 
     def date(self, index: int) -> Date:
         """C++ ``Exercise::date(Size index)`` — unchecked index access."""

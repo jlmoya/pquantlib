@@ -36,6 +36,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exercise import EarlyExercise
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff, MaxBasketPayoff
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.general_linear_least_squares import GeneralLinearLeastSquares
 from pquantlib.math.matrix import matrix_product
@@ -106,7 +107,7 @@ class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
         self._scaling_value: float = 1.0
         strike_payoff = payoff.base_payoff()
         if isinstance(strike_payoff, StrikedTypePayoff):
-            self._scaling_value /= strike_payoff.strike()
+            self._scaling_value = ieee.divide(1.0, strike_payoff.strike())
 
         basis: list[Callable[[Array], float]] = list(
             LsmBasisSystem.multi_path_basis_system(

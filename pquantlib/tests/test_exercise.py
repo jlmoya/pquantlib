@@ -152,3 +152,11 @@ def test_last_date_raises_when_no_dates() -> None:
     e._dates = []  # pyright: ignore[reportPrivateUsage]
     with pytest.raises(LibraryException, match="no exercise date"):
         e.last_date()
+
+
+def test_bermudan_dates_are_independent() -> None:
+    # QuantLib v1.44.1, exercise.hpp:45-51 and exercise.cpp:52-59.
+    today = _d(2, Month.January, 2026)
+    exercise = BermudanExercise([today + 180, today + 365])
+    exercise.dates().pop()
+    assert exercise.last_date() == today + 365

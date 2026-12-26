@@ -70,8 +70,8 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
 
     __slots__ = (
         "_discount",
+        "_exponent",
         "_fixing_indices",
-        "_past_fixings",
         "_payoff",
         "_running_product",
     )
@@ -89,9 +89,9 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
         qassert.require(strike >= 0.0, "strike less than zero not allowed")
         self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
         self._discount: float = discount
-        self._fixing_indices: list[int] = fixing_index_list
+        self._fixing_indices = tuple(fixing_index_list)
         self._running_product: float = running_product
-        self._past_fixings: int = past_fixings
+        self._exponent = ieee.divide(1.0, past_fixings + len(self._fixing_indices))
 
     def __call__(self, path: MultiPath) -> float:
         """# C++ parity: ``GeometricAPOHestonPathPricer::operator()``
@@ -103,23 +103,27 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
         ``mandatoryTimes()[0] == 0`` special case here, because the fixing
         indices already encode it.
         """
-        spot = path[0]
+        spot = path[0].values
         qassert.require(path.path_size() > 0, "the path cannot be empty")
 
         average_price = 1.0
         product = self._running_product
-        fixings = self._past_fixings + len(self._fixing_indices)
 
         # care must be taken not to overflow product
         for index in self._fixing_indices:
-            price = spot[index]
-            if product < _QL_MAX_REAL / price:
+            price = float(spot[index])
+            # Keep ordinary fixings on the fast path and preserve the sign of zero.
+            try:
+                limit = _QL_MAX_REAL / price
+            except ZeroDivisionError:
+                limit = ieee.divide(_QL_MAX_REAL, price)
+            if product < limit:
                 product *= price
             else:
-                average_price *= ieee.power(product, 1.0 / fixings)
+                average_price *= ieee.power(product, self._exponent)
                 product = price
 
-        average_price *= ieee.power(product, 1.0 / fixings)
+        average_price *= ieee.power(product, self._exponent)
         return self._discount * self._payoff(average_price)
 
 

@@ -198,7 +198,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
             process.risk_free_rate().reference_date(), args.exercise.last_date()
         )
         results.rho = (
-            black.rho(t_rho) * time_sum / (n_real * t_rho)
+            ieee.divide(black.rho(t_rho) * time_sum, n_real * t_rho)
             - (t_rho - time_sum / n_real) * results.value
         )
 
@@ -206,9 +206,7 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
             process.dividend_yield().reference_date(),
             args.exercise.last_date(),
         )
-        results.dividend_rho = (
-            black.dividend_rho(t_div) * time_sum / (n_real * t_div)
-        )
+        results.dividend_rho = ieee.divide(black.dividend_rho(t_div) * time_sum, n_real * t_div)
 
         results.strike_sensitivity = black.strike_sensitivity()
 

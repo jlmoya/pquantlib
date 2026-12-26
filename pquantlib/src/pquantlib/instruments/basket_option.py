@@ -31,6 +31,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.multi_asset_option import MultiAssetOption
+from pquantlib.math.array import Array
 from pquantlib.option import Greeks
 from pquantlib.payoffs import Payoff
 
@@ -118,13 +119,13 @@ class AverageBasketPayoff(BasketPayoff):
     def __init__(
         self,
         base_payoff: Payoff,
-        weights: Sequence[float] | None = None,
+        weights: Sequence[float] | Array | None = None,
         *,
         n: int | None = None,
     ) -> None:
         super().__init__(base_payoff)
         if weights is not None:
-            self._weights: np.ndarray = np.asarray(weights, dtype=np.float64)
+            self._weights: Array = np.array(weights, dtype=np.float64, copy=True)
         else:
             qassert.require(
                 n is not None and n > 0,
@@ -141,8 +142,8 @@ class AverageBasketPayoff(BasketPayoff):
             total += weight * price
         return float(total)
 
-    def weights(self) -> np.ndarray:
-        return self._weights
+    def weights(self) -> Array:
+        return self._weights.copy()
 
 
 @final

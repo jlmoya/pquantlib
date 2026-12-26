@@ -96,14 +96,12 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
         black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), df)
 
-        # Maturity used by the BlackCalculator Greeks is computed
-        # against the engine's *own* day-counter on each curve — C++
-        # uses ``rfdc.yearFraction(refDate, last_date)`` for rho /
-        # vega / theta etc. (each curve has its own daycounter).
+        # QuantLib v1.44.1, analyticeuropeanengine.cpp:81-86 uses the discount
+        # day counter but starts rho at the process risk-free reference date.
         rfdc = discount_ts.day_counter()
         divdc = process.dividend_yield().day_counter()
         voldc = process.black_volatility().day_counter()
-        t_rho = rfdc.year_fraction(discount_ts.reference_date(), last_date)
+        t_rho = rfdc.year_fraction(process.risk_free_rate().reference_date(), last_date)
         t_dividend_rho = divdc.year_fraction(
             process.dividend_yield().reference_date(), last_date
         )
@@ -136,7 +134,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             "riskFreeDiscount": risk_free_discount_for_fwd,
             "forward": forward_price,
             "strike": payoff.strike(),
-            "volatility": ieee.sqrt(variance / tte) if tte > 0.0 else 0.0,
+            "volatility": ieee.sqrt(ieee.divide(variance, tte)),
             "timeToExpiry": tte,
         }
 
