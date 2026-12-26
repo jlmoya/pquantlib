@@ -1,6 +1,6 @@
 """Modified Bessel functions of the first and second kind.
 
-# C++ parity: ql/math/modifiedbessel.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/modifiedbessel.{hpp,cpp} (v1.44.1).
 
 ``scipy.special.iv`` and ``ive`` are not a replacement. From ``abs(x) = 13`` on
 C++ sums thirty terms of the expansion for large arguments, whatever the order
@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import cmath
 import math
+from collections.abc import Iterator
 from functools import lru_cache
+from itertools import islice
 from typing import Final, overload
 
 from pquantlib import qassert
@@ -21,6 +23,7 @@ from pquantlib.math.distributions.gamma_function import GammaFunction
 
 _EPSILON: Final[float] = 2.220446049250313e-16
 _LARGE_X: Final[float] = 13.0
+_EULER_GAMMA: Final[float] = 0.57721566490153286060651209008240243
 
 
 def _complex_exp(x: complex) -> complex:
@@ -29,6 +32,20 @@ def _complex_exp(x: complex) -> complex:
     except OverflowError:
         # a product of infinity and zero is NaN, so a zero imaginary part stays as it is
         return complex(math.inf * ieee.cos(x.imag), math.inf * ieee.sin(x.imag) if x.imag else x.imag)
+
+
+def _complex_divide(a: float, z: complex) -> complex:
+    """``a / z`` in the order of the operations of C++; the expansions for large x magnify the last digit."""
+    scale = math.ldexp(1.0, -math.frexp(max(abs(z.real), abs(z.imag)))[1])
+    re, im = z.real * scale, z.imag * scale
+    denominator = re * re + im * im
+    return complex(a * re / denominator * scale, -a * im / denominator * scale)
+
+
+def _power(x: complex, exponent: float) -> complex:
+    if isinstance(x, complex):
+        return _complex_exp(exponent * cmath.log(x))
+    return ieee.power(x, exponent)
 
 
 @lru_cache(maxsize=256)
@@ -53,7 +70,11 @@ def _series[T: (float, complex)](nu: float, x: T, alpha: T) -> T:
     k = 1
     total = b_k = alpha
     while True:
-        b_k *= y / (k * (k + nu))
+        divisor = k * (k + nu)
+        if divisor == 0.0:
+            # a negative integer order: alpha is zero, and its product with infinity is NaN
+            return total
+        b_k *= y / divisor
         if not abs(b_k) > abs(total) * _EPSILON:
             return total
         total += b_k
@@ -63,9 +84,7 @@ def _series[T: (float, complex)](nu: float, x: T, alpha: T) -> T:
 
 def _i_real(nu: float, x: float, weighted: bool) -> float:
     if abs(x) < _LARGE_X:
-        if x == 0.0 and nu < 0.0:
-            return math.copysign(math.inf, _gamma(nu))
-        total = _series(nu, x, (0.5 * x) ** nu / _gamma(nu))
+        total = _series(nu, x, ieee.power(0.5 * x, nu) / _gamma(nu))
         return total * ieee.exp(-x) if weighted else total
     da_k = s1 = 1.0
     for eight_k, na_k in _large_x_terms(nu):
@@ -76,14 +95,14 @@ def _i_real(nu: float, x: float, weighted: bool) -> float:
 
 def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
     if abs(x) < _LARGE_X:
-        total = _series(nu, x, (0.5 * x) ** nu / _gamma(nu))
+        total = _series(nu, x, complex(_power(0.5 * x, nu)) / _gamma(nu))
         return total * _complex_exp(-x) if weighted else total
     da_k = s1 = s2 = 1.0 + 0.0j
     sign = 1.0
     for eight_k, na_k in _large_x_terms(nu):
         sign = -sign
         da_k *= eight_k * x
-        a_k = na_k / da_k
+        a_k = _complex_divide(na_k, da_k)
         s1 += a_k
         s2 += sign * a_k
     weight1 = 1.0 if weighted else _complex_exp(x)
@@ -94,12 +113,102 @@ def _i_complex(nu: float, x: complex, weighted: bool) -> complex:
     )
 
 
+def _log(x: complex) -> complex:
+    return cmath.log(x) if isinstance(x, complex) else ieee.log(x)
+
+
+def _digamma_integers() -> Iterator[float]:
+    """The digamma function at 1, 2, 3 and so on."""
+    value, j = -_EULER_GAMMA, 0
+    while True:
+        yield value
+        j += 1
+        value += 1.0 / j
+
+
+def _k_integer(n: int, x: complex, i_n: complex) -> complex:
+    """K of the integer order n, given I of the same order.
+
+    # C++ parity: ``modifiedBesselFunction_k_integer_impl``, modifiedbessel.cpp:102-155
+    # (Abramowitz and Stegun 9.6.11).
+    """
+    half = 0.5 * x
+    y = half * half
+    n_factorial = 1.0
+    for j in range(1, n + 1):
+        n_factorial *= j
+
+    sum1: complex = 0.0
+    if n > 0:
+        coefficient = 1.0
+        for j in range(1, n):
+            coefficient *= j
+        minus_y: complex = 1.0
+        k_factorial = 1.0
+        for k in range(n):
+            if k > 0:
+                k_factorial *= k
+                coefficient /= n - k
+                minus_y *= -y
+            sum1 += (coefficient / k_factorial) * minus_y
+        sum1 *= 0.5 * _power(half, -float(n))
+
+    sign = -1.0 if n % 2 == 0 else 1.0
+    sum2 = sign * _log(half) * i_n
+
+    sum3: complex = 0.0
+    y_power: complex = 1.0
+    k_factorial, nk_factorial = 1.0, n_factorial
+    for k, psi_k, psi_nk in zip(range(1000), _digamma_integers(), islice(_digamma_integers(), n, None), strict=False):
+        if k > 0:
+            k_factorial *= k
+            nk_factorial *= n + k
+            y_power *= y
+        term = (psi_k + psi_nk) * y_power / (k_factorial * nk_factorial)
+        sum3 += term
+        if k > 2 and abs(term) <= abs(sum3) * _EPSILON:
+            break
+    sum3 *= -sign * 0.5 * _power(half, float(n))
+    return sum1 + sum2 + sum3
+
+
+def _k_large_x(nu: float, x: complex) -> complex:
+    """The sum of the expansion of K for large arguments, modifiedbessel.cpp:171-181."""
+    da_k: complex = 1.0
+    s: complex = 1.0
+    sign = 1.0
+    for eight_k, na_k in _large_x_terms(nu):
+        sign = -sign
+        da_k *= eight_k * x
+        s += _complex_divide(sign * na_k, da_k) if isinstance(da_k, complex) else sign * na_k / da_k
+    return s
+
+
+def _nearest_integer_order(nu: float) -> int | None:
+    nearest = math.floor(abs(nu) + 0.5)
+    return nearest if abs(abs(nu) - nearest) < 1e-9 else None
+
+
 def _k_real(nu: float, x: float, weighted: bool) -> float:
+    if abs(x) >= _LARGE_X:
+        weight = ieee.exp(-2.0 * x if weighted else -x)
+        return (ieee.sqrt(ieee.divide(math.pi, 2.0 * x)) * weight * _k_large_x(nu, x)).real
+    n = _nearest_integer_order(nu)
+    if n is not None:
+        total = _k_integer(n, x, _i_real(float(n), x, False)).real
+        return total * ieee.exp(-x) if weighted else total
     difference = _i_real(-nu, x, weighted) - _i_real(nu, x, weighted)
     return math.pi / 2 * difference / ieee.sin(math.pi * nu)
 
 
 def _k_complex(nu: float, x: complex, weighted: bool) -> complex:
+    if abs(x) >= _LARGE_X:
+        weight = _complex_exp(-2.0 * x if weighted else -x)
+        return cmath.sqrt(math.pi / (2.0 * x)) * weight * _k_large_x(nu, x)
+    n = _nearest_integer_order(nu)
+    if n is not None:
+        total = _k_integer(n, x, _i_complex(float(n), x, False))
+        return total * _complex_exp(-x) if weighted else total
     difference = _i_complex(-nu, x, weighted) - _i_complex(nu, x, weighted)
     return math.pi / 2 * difference / ieee.sin(math.pi * nu)
 

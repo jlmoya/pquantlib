@@ -1,6 +1,6 @@
 """Gamma function (Lanczos approximation).
 
-# C++ parity: ql/math/distributions/gammadistribution.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/math/distributions/gammadistribution.{hpp,cpp} (v1.44.1)
 #             ``class GammaFunction``.
 
 The C++ implementation uses a fixed-order Lanczos approximation (the
@@ -76,7 +76,7 @@ class GammaFunction:
 
     @staticmethod
     def value(x: float) -> float:
-        """Gamma(x) for any real ``x`` except non-positive integers.
+        """Gamma(x), infinite at zero and the negative integers down to -19.
 
         # C++ parity: ``GammaFunction::value`` — gammadistribution.cpp:84-98.
         """
@@ -85,8 +85,6 @@ class GammaFunction:
         # x < 1.0
         if x > -20.0:
             # Gamma(x) = Gamma(x+1) / x. Recurse — at most ~21 levels.
-            return GammaFunction.value(x + 1.0) / x
+            return ieee.divide(GammaFunction.value(x + 1.0), x)
         # Reflection formula: Gamma(-x) = -pi / (Gamma(x) sin(pi x) x).
-        # NB: This is the only branch that cannot be evaluated when
-        # ``x`` is a negative integer (sin(pi*x) == 0 -> 1/0).
-        return -math.pi / (GammaFunction.value(-x) * x * ieee.sin(math.pi * x))
+        return ieee.divide(-math.pi, GammaFunction.value(-x) * x * ieee.sin(math.pi * x))
