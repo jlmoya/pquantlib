@@ -13,7 +13,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.credit.default_event import DefaultEvent
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.pool import Pool
@@ -106,7 +105,6 @@ class Basket(LazyObject):
 
         # C++ parity: ``Basket::computeBasket`` (basket.hpp:79-98).
         """
-        self._failure: str | None = None
         today = ObservableSettings().evaluation_date_or_today()
         self._live_keys = self.remaining_default_keys(today)
         self._settled_loss = self.settled_loss(today)
@@ -120,18 +118,8 @@ class Basket(LazyObject):
     # ---- LazyObject --------------------------------------------------------
 
     def update(self) -> None:
-        # In C++ a failure stops the notification. Here a basket may still wait for the
-        # garbage collector, so the message is kept for those who ask this basket. The
-        # exception itself would keep the variables of all callers alive.
-        try:
-            self._compute_basket()
-        except LibraryException as e:
-            self._failure = str(e)
+        self._compute_basket()
         super().update()
-
-    def _require_stock(self) -> None:
-        if self._failure is not None:
-            raise LibraryException(self._failure)
 
     def _perform_calculations(self) -> None:
         self._compute_basket()
@@ -230,7 +218,6 @@ class Basket(LazyObject):
         # C++ parity: basket.cpp:146-171.
         """
         if d is None:
-            self._require_stock()
             return self._settled_loss
         self._require_after_inception(d)
         loss = 0.0
@@ -255,21 +242,18 @@ class Basket(LazyObject):
     def live_list(self, d: Date | None = None) -> list[int]:
         """Positions of the names that have not defaulted."""
         if d is None:
-            self._require_stock()
             return list(self._live_list)
         return [i for i in range(self.size()) if self._default_of(i, d) is None]
 
     def remaining_size(self, d: Date | None = None) -> int:
         """Number of names that have not defaulted."""
         if d is None:
-            self._require_stock()
             return len(self._live_list)
         return len(self.remaining_default_keys(d))
 
     def remaining_notional(self, d: Date | None = None) -> float:
         """Notional of the names that have not defaulted."""
         if d is None:
-            self._require_stock()
             return self._remaining_notional
         total = 0.0
         for i in self.live_list(d):
@@ -283,7 +267,6 @@ class Basket(LazyObject):
         # but those of the first names, whichever have defaulted.
         """
         if d is None:
-            self._require_stock()
             return list(self._live_notionals)
         self._require_after_inception(d)
         names = self._pool.names()
@@ -292,7 +275,6 @@ class Basket(LazyObject):
     def remaining_names(self, d: Date | None = None) -> list[str]:
         """The names that have not defaulted."""
         if d is None:
-            self._require_stock()
             return list(self._live_names)
         self._require_after_inception(d)
         names = self._pool.names()
@@ -301,7 +283,6 @@ class Basket(LazyObject):
     def remaining_default_keys(self, d: Date | None = None) -> list[DefaultProbKey]:
         """Default keys of the names that have not defaulted."""
         if d is None:
-            self._require_stock()
             return list(self._live_keys)
         self._require_after_inception(d)
         keys = self._pool.default_keys()
@@ -314,7 +295,6 @@ class Basket(LazyObject):
         # these are the probabilities of the first names.
         """
         self._require_after_inception(d)
-        self._require_stock()
         names = self._pool.names()
         keys = self._pool.default_keys()
         return [
@@ -328,7 +308,6 @@ class Basket(LazyObject):
         # C++ parity: basket.cpp:290-298.
         """
         if d is None:
-            self._require_stock()
             return self._remaining_attachment
         self._require_after_inception(d)
         return min(
@@ -339,7 +318,6 @@ class Basket(LazyObject):
     def remaining_detachment_amount(self, d: Date | None = None) -> float:
         """The detachment amount; defaults do not change it."""
         if d is None:
-            self._require_stock()
             return self._remaining_detachment
         self._require_after_inception(d)
         return self._detachment_amount
