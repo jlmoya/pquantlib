@@ -36,7 +36,7 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
 )
 
 from pquantlib import qassert
-from pquantlib.math import ieee
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
@@ -62,6 +62,29 @@ from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure impo
 )
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
+
+
+def leverage_fct_slice(mesher: FdmMesher, leverage_fct: LocalVolTermStructure | None, t1: float, t2: float) -> Array:
+    """Evaluate the leverage function once per spot, defaulting to one.
+
+    # C++ parity: ``getLeverageFctSlice`` of ``FdmHestonEquityPart`` (fdmhestonop.cpp:72-96) and of ``FdmHestonFwdOp``.
+
+    Direction zero varies fastest, so each variance row has the same spot coordinates.
+    """
+    layout = mesher.layout()
+    if leverage_fct is None:
+        return np.ones(layout.size(), dtype=np.float64)
+    time = min(leverage_fct.max_time(), 0.5 * (t1 + t2))
+    nx, nv = layout.dim()[:2]
+    spots = elementwise.exp(mesher.locations(0)[:nx])
+    lower, upper = leverage_fct.min_strike(), leverage_fct.max_strike()
+    spots = np.where(spots > lower, spots, lower)
+    spots = np.where(spots < upper, spots, upper)
+    vols = leverage_fct.local_vols_at_time(time, spots, True)
+    result = np.tile(np.where(vols > 0.01, vols, 0.01), layout.size() // nx)
+    # At variance index zero C++ writes v[nx] in the first plane, leaving later planes' first rows at one.
+    result.reshape(-1, nv, nx)[1:, 0, :] = 1.0
+    return result
 
 
 class FdmHestonEquityPart:
@@ -109,7 +132,7 @@ class FdmHestonEquityPart:
         r = self._rTS.forward_rate(t1, t2, Compounding.Continuous).rate()
         q = self._qTS.forward_rate(t1, t2, Compounding.Continuous).rate()
 
-        self._leverage = self._get_leverage_fct_slice(t1, t2)
+        self._leverage = leverage_fct_slice(self._mesher, self._leverage_fct, t1, t2)
         l_square = self._leverage * self._leverage
 
         bias = np.array([-0.5 * r], dtype=np.float64)
@@ -125,35 +148,6 @@ class FdmHestonEquityPart:
         else:
             drift = r - q - self._variance_values * l_square
         self._map_t.axpyb(drift, self._dx_map, self._dxx_map.mult(l_square), bias)
-
-    def _get_leverage_fct_slice(self, t1: float, t2: float) -> Array:
-        """# C++ parity: fdmhestonop.cpp:72-96.
-
-        The C++ writes ``v[nx]`` (the *coordinate* along direction 0) while
-        walking the ``coordinates()[1] == 0`` row; because ``spacing[0] == 1``
-        the flat index of that row equals ``nx``, so the later
-        ``v[iter.index()] = v[nx]`` copy always reads an already-populated
-        slot. Ported verbatim.
-        """
-        layout = self._mesher.layout()
-        v: Array = np.ones(layout.size(), dtype=np.float64)
-        if self._leverage_fct is None:
-            return v
-
-        t = 0.5 * (t1 + t2)
-        time = min(self._leverage_fct.max_time(), t)
-        min_strike = self._leverage_fct.min_strike()
-        max_strike = self._leverage_fct.max_strike()
-
-        for iter_ in layout.iter():
-            nx = iter_.coordinates[0]
-            if iter_.coordinates[1] == 0:
-                x = ieee.exp(self._mesher.location(iter_, 0))
-                spot = min(max_strike, max(min_strike, x))
-                v[nx] = max(0.01, self._leverage_fct.local_vol_at_time(time, spot, True))
-            else:
-                v[iter_.index] = v[nx]
-        return v
 
     def get_map(self) -> TripleBandLinearOp:
         """# C++ parity: ``FdmHestonEquityPart::getMap``."""
