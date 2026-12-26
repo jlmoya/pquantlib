@@ -1,0 +1,126 @@
+{
+ "cases": [
+  {
+   "expected": "unknown discretization scheme",
+   "inputs": {},
+   "name": "process/extended Black-Scholes"
+  },
+  {
+   "expected": "unknown discretization scheme",
+   "inputs": {},
+   "name": "process/extended Ornstein-Uhlenbeck"
+  },
+  {
+   "expected": "unknown option type",
+   "inputs": {},
+   "name": "option type/continuous asian option"
+  },
+  {
+   "expected": "unknown option type",
+   "inputs": {},
+   "name": "option type/discrete asian option"
+  },
+  {
+   "expected": "unknown option type",
+   "inputs": {},
+   "name": "option type/forward option"
+  },
+  {
+   "expected": "Invalid option type",
+   "inputs": {},
+   "name": "option type/variance gamma"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/plain vanilla"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/floating"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/percentage strike"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/cash or nothing"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/asset or nothing"
+  },
+  {
+   "expected": "unknown/illegal option type",
+   "inputs": {},
+   "name": "payoff/gap"
+  },
+  {
+   "expected": "unknown option type",
+   "inputs": {},
+   "name": "payoff/description"
+  },
+  {
+   "expected": "Black-Scholes process required",
+   "inputs": {},
+   "name": "Black-Scholes process/everest"
+  },
+  {
+   "expected": "Black-Scholes process required",
+   "inputs": {},
+   "name": "Black-Scholes process/himalaya"
+  },
+  {
+   "expected": "Black-Scholes process required",
+   "inputs": {},
+   "name": "Black-Scholes process/pagoda"
+  },
+  {
+   "expected": "Black-Scholes process required",
+   "inputs": {},
+   "name": "Black-Scholes process/path basket"
+  },
+  {
+   "expected": "generalized Black-Scholes process required",
+   "inputs": {},
+   "name": "Black-Scholes process/american path"
+  },
+  {
+   "expected": "Underlying CDS should start after option maturity",
+   "inputs": {},
+   "name": "credit/option after the first coupon"
+  },
+  {
+   "expected": "Unknown latent model integration type.",
+   "inputs": {},
+   "name": "credit/integration of a latent model"
+  },
+  {
+   "expected": "unknown interpolation type",
+   "inputs": {},
+   "name": "local volatility/interpolation"
+  },
+  {
+   "expected": "unknown calibration type",
+   "inputs": {},
+   "name": "local volatility/calibration"
+  },
+  {
+   "expected": "This price type isn't implemented.",
+   "inputs": {},
+   "name": "yield/price of a bond helper"
+  },
+  {
+   "expected": "unknown regression type",
+   "inputs": {},
+   "name": "regression/polynomials"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/errors/unknown/choices"
+}
