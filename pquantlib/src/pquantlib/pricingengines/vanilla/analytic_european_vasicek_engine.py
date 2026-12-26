@@ -177,7 +177,7 @@ class AnalyticBlackVasicekEngine(GenericEngine[OptionArguments, OneAssetOptionRe
             t_end,
         )
         sqrt_upsilon = ieee.sqrt(upsilon)
-        log_moneyness = ieee.log((s_t / k) / zcb)
+        log_moneyness = ieee.log(ieee.divide(s_t, k) / zcb)
         d_positive = (log_moneyness + upsilon / 2.0) / sqrt_upsilon
         d_negative = (log_moneyness - upsilon / 2.0) / sqrt_upsilon
         n_d1 = f(epsilon * d_positive)
