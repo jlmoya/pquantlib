@@ -45,24 +45,10 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
-
-# C++ engine uses BivariateCumulativeNormalDistributionDr78 (Drezner-1978,
-# ~6 decimal places). Our port uses scipy's We04/Genz-Bretz which is
-# at least as accurate but produces tiny (~1e-5) absolute differences
-# in the multi-term sum. NPV-tier differences propagate to ~5e-5
-# absolute on order-10 prices. Custom tolerance applied per-test.
-_BVN_ABS: float = 5e-5
-_BVN_REL: float = 5e-6
-_BVN_REASON: str = (
-    "C++ uses BivariateCumulativeNormalDistributionDr78 (Drezner-1978, "
-    "~6dp) but our port uses scipy We04/Genz-Bretz; the nested M(a, b, "
-    "rho) chain in the Heynen-Kat closed form propagates ~1e-5 absolute "
-    "differences to the NPV"
-)
 
 
 @pytest.fixture
@@ -144,10 +130,6 @@ def _build(
 
 # ---------------------------------------------------------------------------
 # DownOut Call across three ranges (K=90 < B=100 so EndB2 is admissible).
-# Tolerance: LOOSE because the bivariate-normal CDF uses scipy's We04
-# vs C++ Drezner-1978 — agreement is well below 1e-8 in practice
-# but the analytical formula's chain of nested ``M(a, b, rho)`` calls
-# can amplify tiny differences.
 # ---------------------------------------------------------------------------
 def test_partial_time_downout_call_start(
     today: Date, reference_data: dict[str, Any]
@@ -163,7 +145,7 @@ def test_partial_time_downout_call_start(
         strike=90.0,
         option_type=OptionType.Call,
     )
-    loose(opt.npv(), reference_data["partial_time_downout_call_start"])
+    tight(opt.npv(), reference_data["partial_time_downout_call_start"])
 
 
 def test_partial_time_downout_call_endb1(
@@ -177,13 +159,7 @@ def test_partial_time_downout_call_endb1(
         strike=90.0,
         option_type=OptionType.Call,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_downout_call_endb1"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_downout_call_endb1"])
 
 
 def test_partial_time_downout_call_endb2(
@@ -197,13 +173,7 @@ def test_partial_time_downout_call_endb2(
         strike=90.0,
         option_type=OptionType.Call,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_downout_call_endb2"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_downout_call_endb2"])
 
 
 def test_partial_time_upout_call_start(
@@ -217,13 +187,7 @@ def test_partial_time_upout_call_start(
         strike=110.0,
         option_type=OptionType.Call,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_upout_call_start"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_upout_call_start"])
 
 
 def test_partial_time_downin_call_start(
@@ -238,13 +202,7 @@ def test_partial_time_downin_call_start(
         strike=90.0,
         option_type=OptionType.Call,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_downin_call_start"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_downin_call_start"])
 
 
 def test_partial_time_upin_call_start(
@@ -258,13 +216,7 @@ def test_partial_time_upin_call_start(
         strike=110.0,
         option_type=OptionType.Call,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_upin_call_start"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_upin_call_start"])
 
 
 def test_partial_time_upout_put_start(
@@ -279,13 +231,7 @@ def test_partial_time_upout_put_start(
         strike=110.0,
         option_type=OptionType.Put,
     )
-    custom(
-        opt.npv(),
-        reference_data["partial_time_upout_put_start"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tight(opt.npv(), reference_data["partial_time_upout_put_start"])
 
 
 # ---------------------------------------------------------------------------

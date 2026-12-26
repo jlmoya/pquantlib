@@ -10,28 +10,12 @@ Covers :class:`FdHestonVanillaEngine` / :class:`MakeFdHestonVanillaEngine`,
 FD swaption engines from the same probe live in
 ``tests/pricingengines/swaption/test_pe_fdswaption_v143.py``.
 
-Why the assertions are exact
-----------------------------
-A backward finite-difference rollback is deterministic: given the same mesher
-locations, the same operator coefficients and the same ADI splitting it is a
-fixed sequence of tridiagonal solves, with no RNG, no clock and no
-iterate-to-tolerance step anywhere. A correct port therefore reproduces the C++
-value bit-for-bit up to accumulated rounding, so the tier is **TIGHT**
-(1e-14 abs / 1e-12 rel) rather than a band. Measured worst case across the
-sweep is 3.9e-13 relative, on the variance-mesher-driven grid locations.
-
-``theta`` is the one field that cannot be asserted at TIGHT, and the reason is
-cancellation, not sloppiness: it is a *difference quotient*, so its absolute
-bound is derived from the case's own magnitudes by :func:`_theta_abs_tol`.
-Value, delta and gamma stay at TIGHT everywhere.
-
 Each case carries its whole market description in ``inputs``, so the tests
 rebuild the setup rather than restating constants.
 """
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from typing import Any
 
@@ -85,7 +69,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -96,46 +80,6 @@ TODAY = Date.from_ymd(15, Month.May, 2025)
 
 #: probe.cpp ``makeExercise("bermudan")`` — kToday + 120 / +240 / +365.
 _BERMUDAN_OFFSETS = (120, 240, 365)
-
-#: The time at which every ``Fdm*DimSolver`` takes its theta snapshot —
-#: ``snapshot_time`` in
-#: ``methods/finitedifferences/solvers/fdm_1dim_solver.py``, i.e. ``0.99/365``.
-_THETA_SNAPSHOT_TIME = 0.99 / 365.0
-
-#: Relative rounding carried by one rolled-back grid value, in units of the
-#: value itself. A handful of ulps; the values in this file are asserted at
-#: TIGHT and are observed to agree to <= 4e-13 relative, so 4e-15 is the
-#: conservative *per-end-point* figure that feeds the theta bound below.
-_VALUE_ROUNDING = 4e-15
-
-
-def _theta_abs_tol(value_scale: float) -> float:
-    """Absolute bound on an FD ``theta``, derived from the arithmetic.
-
-    ``theta = (V(t0) - V(0)) / t0`` with ``t0 = 0.99/365 = 2.712e-3``. The
-    subtraction cancels ``|V|`` down to ``|theta| * t0``, so a relative
-    rounding ``u`` on each end value becomes ``2 * u * |V| / t0`` **absolute**
-    on theta — independent of how small theta itself is. With
-    ``u = _VALUE_ROUNDING`` that is the number returned here.
-
-    ``value_scale`` is the magnitude the difference is formed from: the case's
-    own NPV for a single solve, or the sum of the leg magnitudes where the
-    engine combines several (see :data:`_IN_BARRIER_THETA_SCALE`).
-
-    This is not a looser *tier* — ``rel_tol`` stays at the TIGHT 1e-12 in every
-    call. It replaces TIGHT's fixed 1e-14 absolute floor, which is simply the
-    wrong floor for a difference quotient.
-    """
-    return 2.0 * _VALUE_ROUNDING * abs(value_scale) / _THETA_SNAPSHOT_TIME
-
-
-#: ``FdHestonBarrierEngine``'s in-barrier branch reports
-#: ``vanilla + rebate - knockout``. On this cluster's grid those three legs
-#: are worth ~9.5 (``heston_vanilla_call_atm``), ~2.9 (``rebate_downout``, the
-#: coarse 25/20/10 grid the engine derives) and ~10.0
-#: (``barrier_downout_call_rebate``), so the theta difference is formed from a
-#: magnitude of ~22.4, not from the ~2.4 answer. 25 rounds that up.
-_IN_BARRIER_THETA_SCALE = 25.0
 
 _SCHEMES = {
     "hundsdorfer": FdmSchemeDesc.hundsdorfer,
@@ -225,32 +169,11 @@ def _payoff(inp: dict[str, Any]) -> PlainVanillaPayoff:
     return PlainVanillaPayoff(option_type, float(inp["strike"]))
 
 
-def _check_theta(actual: float, expected: float, value_scale: float) -> None:
-    custom(
-        actual,
-        expected,
-        abs_tol=_theta_abs_tol(value_scale),
-        rel_tol=1e-12,
-        reason=(
-            f"theta is (V({_THETA_SNAPSHOT_TIME:.6f}) - V(0)) / {_THETA_SNAPSHOT_TIME:.6f}; "
-            f"the subtraction cancels a magnitude of {abs(value_scale):.4g} down to "
-            f"{abs(expected):.4g}, so a {_VALUE_ROUNDING:.0e} relative rounding on each end "
-            "value is an absolute, not a relative, error on theta"
-        ),
-    )
-
-
-def _check_greeks(
-    opt: OneAssetOption, expected: dict[str, Any], theta_scale: float | None = None
-) -> None:
+def _check_greeks(opt: OneAssetOption, expected: dict[str, Any]) -> None:
     tight(opt.npv(), float(expected["npv"]))
     tight(opt.delta(), float(expected["delta"]))
     tight(opt.gamma(), float(expected["gamma"]))
-    _check_theta(
-        opt.theta(),
-        float(expected["theta"]),
-        float(expected["npv"]) if theta_scale is None else theta_scale,
-    )
+    tight(opt.theta(), float(expected["theta"]))
 
 
 # --- diagnostics ----------------------------------------------------------
@@ -371,7 +294,7 @@ def test_multiple_strikes_cache(cpp: dict[str, Any]) -> None:
         tight(opt.npv(), float(exp[f"npv_{tag}"]))
         tight(opt.delta(), float(exp[f"delta_{tag}"]))
         tight(opt.gamma(), float(exp[f"gamma_{tag}"]))
-        _check_theta(opt.theta(), float(exp[f"theta_{tag}"]), float(exp[f"npv_{tag}"]))
+        tight(opt.theta(), float(exp[f"theta_{tag}"]))
 
     # A strike that is not in the cached vector falls through to a full solve.
     miss_exp = cpp["heston_ms_cache_miss"]["expected"]
@@ -380,9 +303,7 @@ def test_multiple_strikes_cache(cpp: dict[str, Any]) -> None:
     tight(opt90.npv(), float(miss_exp["npv_miss_90"]))
     tight(opt90.delta(), float(miss_exp["delta_miss_90"]))
     tight(opt90.gamma(), float(miss_exp["gamma_miss_90"]))
-    _check_theta(
-        opt90.theta(), float(miss_exp["theta_miss_90"]), float(miss_exp["npv_miss_90"])
-    )
+    tight(opt90.theta(), float(miss_exp["theta_miss_90"]))
 
 
 def test_multiple_strikes_mesher_switch(cpp: dict[str, Any]) -> None:
@@ -835,10 +756,7 @@ def test_fd_heston_barrier_engine(cpp: dict[str, Any], case: str) -> None:
         _exercise(inp),
     )
     opt.set_pricing_engine(engine)
-    # In-barriers combine three separate solves, so theta's cancellation is
-    # measured against their summed magnitude rather than the answer.
-    in_barrier = str(inp["barrier_type"]) in ("DownIn", "UpIn")
-    _check_greeks(opt, exp, _IN_BARRIER_THETA_SCALE if in_barrier else None)
+    _check_greeks(opt, exp)
 
 
 def test_barrier_rebate_reaches_the_dirichlet_face(cpp: dict[str, Any]) -> None:
@@ -1024,6 +942,4 @@ def test_market_setup_matches_probe(cpp: dict[str, Any]) -> None:
     assert inp["calendar"] == "NullCalendar"
     assert int(inp["expiry_days"]) == 365
     # 15 May 2025 -> 15 May 2026 is exactly one Act/365F year.
-    assert math.isclose(
-        _day_counter().year_fraction(TODAY, TODAY + int(inp["expiry_days"])), 1.0
-    )
+    tight(_day_counter().year_fraction(TODAY, TODAY + int(inp["expiry_days"])), 1.0)

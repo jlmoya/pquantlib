@@ -17,22 +17,6 @@ What these tests are actually defending
 3. **The constructor asymmetry**: the Gauss-Laguerre constructor rejects a
    negative ``rho_sr``, the Gauss-Lobatto one does not — and what the second one
    then returns is not an option price.
-
-Tolerance
----------
-TIGHT (1e-14 abs / 1e-12 rel). Both libraries run the same Gauss-Lobatto
-integration of the same integrand, and the H1-HW term itself is closed form apart
-from the series in the ``sigma_v = 0.6`` branch, which is transcribed
-term-for-term including its ``float``-epsilon stopping rule. Measured over the 17
-pinned values the worst relative deviation is 5.2e-14 — the largest of the six
-engines in this cluster, because ``Fj_Helper`` is rebuilt per integrand
-evaluation and its ``I4`` involves four exponentials, but still 20x inside the
-tier.
-
-Sanity check beyond C++: the implied volatilities these NPVs generate reproduce
-the Grzelak thesis table (0.267503, 0.235742, 0.228223, 0.223461, 0.217855 for
-``sigma_v = 0.3``) to about 2e-5, the residual being that the probe uses a clean
-3650-day maturity rather than the thesis's 15-Jul-2012 -> 13-Jul-2022.
 """
 
 from __future__ import annotations
@@ -227,7 +211,7 @@ def test_add_on_term_is_the_parent_term_plus_the_h1hw_term() -> None:
         tolerance.exact(zero_corr.add_on_term(u, t, j).real, parent.add_on_term(u, t, j).real)
         tolerance.exact(zero_corr.add_on_term(u, t, j).imag, parent.add_on_term(u, t, j).imag)
         assert positive.add_on_term(u, t, j) != parent.add_on_term(u, t, j)
-    assert math.isclose(positive.rho_sr(), 0.6)
+    tolerance.tight(positive.rho_sr(), 0.6)
 
 
 def test_negative_rho_sr_constructor_asymmetry() -> None:

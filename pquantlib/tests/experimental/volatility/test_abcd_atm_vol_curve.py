@@ -66,7 +66,7 @@ def _same_state(curve: AbcdAtmVolCurve, expected: dict[str, Any]) -> None:
     _same_fit(curve, expected["before_use"])
     _same_or_throws(lambda t: curve.atm_vol_at_time(t, True), expected["vols"])
     _same_or_throws(lambda t: curve.atm_variance_at_time(t, True), expected["variances"])
-    _same_or_throws(curve.k_at_time, expected["k_at"])
+    _same_or_throws(curve.k, expected["k_at"])
     assert curve.max_date().serial_number() == expected["max_date"]
     _same_fit(curve, expected["after_use"])
 
@@ -74,7 +74,7 @@ def _same_state(curve: AbcdAtmVolCurve, expected: dict[str, Any]) -> None:
 def _same_fit(curve: AbcdAtmVolCurve, expected: dict[str, Any]) -> None:
     _same([curve.a(), curve.b(), curve.c(), curve.d()], expected["fitted"], "fitted")
     _same([curve.rms_error(), curve.max_error()], [expected["rms_error"], expected["max_error"]], "errors")
-    _same(curve.k_values(), expected["k"], "k")
+    _same(curve.k(), expected["k"], "k")
     assert int(curve.end_criteria()) == expected["end_criteria"]
 
 

@@ -11,6 +11,7 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.instruments.bond import Bond
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.instruments.swap import Swap
+from pquantlib.patterns.observer import register_with_observables
 
 
 def simplify_leg_notifications(
@@ -28,8 +29,7 @@ def simplify_leg_notifications(
     """
     for flow in leg:
         flow.unregister_with(instrument)
-        for observable in flow.observables():
-            observable.register_with(instrument)
+        register_with_observables(instrument, flow)
         if unregister_coupons:
             flow.unregister_with_all()
 

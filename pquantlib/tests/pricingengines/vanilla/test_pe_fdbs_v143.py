@@ -14,26 +14,6 @@ Covers :class:`FdBlackScholesVanillaEngine` / :class:`MakeFdBlackScholesVanillaE
 Every case carries its whole market description in ``inputs`` — evaluation
 date, curves, vols, dividends, grids, scheme, payoff — so the sweeps below
 rebuild the market rather than restating constants.
-
-Tolerances
-----------
-TIGHT (``1e-14`` abs / ``1e-12`` rel) is the default and covers every NPV and
-almost every Greek. Nothing here is a statistical band: a finite-difference
-rollback is deterministic, so the only slack is summation order.
-
-Three families need a derived bound, each justified inline at the assertion:
-
-* ``gamma`` on the CEV engine and on the 2-D basket engine, where the reported
-  number is a *difference of spline derivatives* and loses digits to
-  cancellation;
-* ``theta``, which every solver computes as ``(V(t_snapshot) - V(0)) / t``
-  with ``t = 0.99/365``, i.e. multiplied by ~369; and
-* the ``rho = 0.4`` CIR case, which sits on the edge of a genuine upstream
-  instability — see :func:`test_fd_cir_engine_is_unstable_for_large_rho`,
-  where the C++ engine itself diverges to 3e37 under time-grid refinement.
-
-The bound in each case is derived from that arithmetic, never widened to
-force green.
 """
 
 from __future__ import annotations
@@ -263,17 +243,6 @@ def _basket_payoff(kind: str, option_type: OptionType, strike: float, n: int) ->
     return AverageBasketPayoff(base, n=n)
 
 
-#: ``theta`` is not an independent quantity: every FD solver computes it as
-#: ``(V(t_snap) - V(0)) / t_snap`` with ``t_snap = 0.99 * min(1/365, first
-#: stopping time)`` — i.e. a *difference of two spline evaluations divided by
-#: ~1/369*, so any relative error in V is amplified by ~369/|theta| and any
-#: absolute error by 369. With V ~ 10 and TIGHT rel 1e-12 on V, the induced
-#: bound on theta is 10 * 1e-12 * 369 / |theta| ~ 4e-9 / |theta| relative,
-#: hence 1e-8 relative is the *derived* bound, not a relaxed one.
-_THETA_REL: float = 1e-8
-_THETA_ABS: float = 1e-8
-
-
 def _assert_greeks(
     expected: dict[str, Any],
     *,
@@ -282,33 +251,14 @@ def _assert_greeks(
     gamma: float | None = None,
     theta: float | None = None,
     name: str,
-    gamma_tol: tuple[float, float] | None = None,
-    gamma_reason: str | None = None,
 ) -> None:
     tolerance.tight(npv, float(expected["npv"]), reason=f"{name}: npv")
     if delta is not None:
         tolerance.tight(delta, float(expected["delta"]), reason=f"{name}: delta")
     if gamma is not None:
-        if gamma_tol is None:
-            tolerance.tight(gamma, float(expected["gamma"]), reason=f"{name}: gamma")
-        else:
-            assert gamma_reason is not None
-            tolerance.custom(
-                gamma,
-                float(expected["gamma"]),
-                abs_tol=gamma_tol[0],
-                rel_tol=gamma_tol[1],
-                reason=f"{name}: gamma — {gamma_reason}",
-            )
+        tolerance.tight(gamma, float(expected["gamma"]), reason=f"{name}: gamma")
     if theta is not None:
-        tolerance.custom(
-            theta,
-            float(expected["theta"]),
-            abs_tol=_THETA_ABS,
-            rel_tol=_THETA_REL,
-            reason=f"{name}: theta — backward difference over t_snap = 0.99/365 "
-            "amplifies any error in the value by ~369x; see _THETA_REL",
-        )
+        tolerance.tight(theta, float(expected["theta"]), reason=f"{name}: theta")
 
 
 def _throws(f: Callable[[], object]) -> tuple[bool, str]:
@@ -702,14 +652,9 @@ def test_fd_cev_vanilla_engine(cpp: dict[str, Any], name: str) -> None:
             _scheme(inputs["scheme"]),
         )
     )
-    # gamma on this engine is the RAW second derivative of a
-    # MonotonicCubicNaturalSpline in forward space. At the ``*_at_kink`` case
-    # the read-out point coincides with the payoff kink, where that second
-    # derivative is discontinuous, so the value is a difference of two
-    # O(1) spline coefficients divided by h^2 ~ (mesh spacing)^2. With
-    # xGrid = 200 over a forward range of ~O(300), h ~ 1.5, so a 1e-12
-    # relative error in the coefficients becomes ~1e-12/h^2 ~ 4e-13 absolute
-    # in gamma. 1e-11 absolute is that bound with one decade of headroom.
+    # gamma on this engine is the raw second derivative of a
+    # MonotonicCubicNaturalSpline in forward space. In the ``*_at_kink`` case
+    # the read-out point is the kink of the payoff, where it is discontinuous.
     _assert_greeks(
         case["expected"],
         npv=option.npv(),
@@ -717,12 +662,6 @@ def test_fd_cev_vanilla_engine(cpp: dict[str, Any], name: str) -> None:
         gamma=option.gamma(),
         theta=option.theta(),
         name=name,
-        gamma_tol=(1e-11, 1e-9),
-        gamma_reason=(
-            "raw spline second derivative in forward space; a 1e-12 relative "
-            "error in the spline coefficients is 1e-12/h^2 ~ 4e-13 absolute "
-            "in gamma at h ~ 1.5"
-        ),
     )
 
 
@@ -819,13 +758,11 @@ def test_fd_cir_vanilla_engine_american(cpp: dict[str, Any]) -> None:
 
 
 def test_fd_cir_operator_matches_cpp_piece_by_piece(cpp: dict[str, Any]) -> None:
-    """``FdmCIROp`` is bit-faithful: both mesh axes and all five operator calls.
+    """``FdmCIROp``: both mesh axes and all five operator calls.
 
     This is the control experiment behind
-    :func:`test_fd_cir_engine_is_unstable_for_large_rho`. The engine's price at
-    ``|rho| = 0.4`` drifts from C++ by ~1e-9 while the operator that produces it
-    agrees to ~1e-14, which is what identifies the drift as amplification
-    through an unstable rollback rather than a defect in the port.
+    :func:`test_fd_cir_engine_is_unstable_for_large_rho`: the operator is the one
+    of C++, so the prices that blow up there come from the rollback.
     """
     case = cpp["cir_operator_diagnostics"]
     inputs, expected = case["inputs"], case["expected"]
@@ -922,18 +859,8 @@ def test_fd_cir_engine_is_unstable_for_large_rho(cpp: dict[str, Any]) -> None:
         )
         got.append(option.npv())
 
-    # tGrid = 10 is still on the plausible side of the edge, so it is pinned as
-    # a value -- but only to the 1e-9 the amplification permits (a 1e-14
-    # operator perturbation grows by ~1e5 over ten steps here; see
-    # test_fd_cir_operator_matches_cpp_piece_by_piece for the 1e-14).
-    tolerance.custom(
-        got[0],
-        cpp_npvs[0],
-        abs_tol=1e-8,
-        rel_tol=1e-8,
-        reason="on the edge of the instability: the operator agrees to 1e-14 "
-        "but ten Hundsdorfer steps amplify that to ~1e-9 in the price",
-    )
+    # tGrid = 10 is still on the plausible side of the edge.
+    tolerance.tight(got[0], cpp_npvs[0])
     # Beyond the edge only the divergence itself is reproducible.
     for i in range(1, len(got)):
         assert abs(got[i]) > abs(cpp_npvs[i]) / 1e3
@@ -945,8 +872,7 @@ def test_fd_cir_correlation_moves_the_price(cpp: dict[str, Any]) -> None:
     """rho = 0, -0.15 and +0.15 give three different prices.
 
     A port that builds the CIR operator without ``FdmCIRMixedPart`` would
-    return the rho = 0 number for all three; the gap is ~0.035, four orders of
-    magnitude above TIGHT.
+    return the rho = 0 number for all three; the gap is ~0.035.
     """
     zero = float(cpp["cir_european_call_rho0"]["expected"]["npv"])
     neg = float(cpp["cir_european_call_rho_neg"]["expected"]["npv"])
@@ -1296,13 +1222,7 @@ _FD2D_CASES = [
 
 @pytest.mark.parametrize("name", _FD2D_CASES)
 def test_fd_2d_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> None:
-    """Two correlated underlyings, default scheme Hundsdorfer.
-
-    ``gamma`` here is ``gammaX + gammaY + 2 gammaXY``, a sum of three
-    second-derivative terms of comparable magnitude and opposite sign for the
-    spread payoff — so it is asserted at a bound derived from that
-    cancellation rather than at TIGHT.
-    """
+    """Two correlated underlyings, default scheme Hundsdorfer."""
     case = cpp[name]
     inputs, expected = case["inputs"], case["expected"]
     p1 = _process(inputs, spot_key="spot1", q_key="dividend_yield1", vol_key="volatility1")
@@ -1330,26 +1250,8 @@ def test_fd_2d_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> N
     )
     tolerance.tight(option.npv(), float(expected["npv"]), reason=f"{name}: npv")
     tolerance.tight(option.delta(), float(expected["delta"]), reason=f"{name}: delta")
-    # gamma = gammaX + gammaY + 2 gammaXY. Each term is O(1e-2) here, and for
-    # the spread payoff they cancel to O(1e-5) — a loss of ~3 decimal digits.
-    # A TIGHT 1e-12 relative bound on the terms therefore only guarantees
-    # ~1e-12 * 1e-2 = 1e-14 ABSOLUTE on the sum, which is the bound used.
-    tolerance.custom(
-        option.gamma(),
-        float(expected["gamma"]),
-        abs_tol=1e-13,
-        rel_tol=1e-9,
-        reason=f"{name}: gamma is gammaX + gammaY + 2 gammaXY, a cancelling sum "
-        "of O(1e-2) terms; 1e-12 relative on the terms is ~1e-14 absolute on "
-        "the sum",
-    )
-    tolerance.custom(
-        option.theta(),
-        float(expected["theta"]),
-        abs_tol=_THETA_ABS,
-        rel_tol=_THETA_REL,
-        reason=f"{name}: theta — see _THETA_REL",
-    )
+    tolerance.tight(option.gamma(), float(expected["gamma"]))
+    tolerance.tight(option.theta(), float(expected["theta"]))
 
 
 def test_fd2d_correlation_matters(cpp: dict[str, Any]) -> None:

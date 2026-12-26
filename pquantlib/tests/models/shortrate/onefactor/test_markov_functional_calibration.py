@@ -31,7 +31,7 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.interpolated_discount_curve import InterpolatedDiscountCurve
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.testing.reference_reader import load
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -45,10 +45,6 @@ _CASES = {
 _MARKET = load("v143/markov/market")
 _TODAY = Date.from_ymd(14, Month.November, 2012)
 _DC = Actual365Fixed()
-
-# The table of the model is solved to 1e-7 only. In C++ the last bits of the curve, the reversion and the
-# volatilities move the prices by up to 7e-10 (flat market) and 1e-8 (real market), relative.
-_TOLERANCE = {"flat": 1e-9, "real": 1e-8}
 
 
 def _years(n: int) -> Period:
@@ -92,7 +88,6 @@ class _MarketVolatility(ConstantSwaptionVolatility):
 @pytest.mark.parametrize("name", ["flat", "real"])
 def test_calibration(name: str) -> None:
     ObservableSettings().evaluation_date = _TODAY
-    tolerance = _TOLERANCE[name]
     curve: YieldTermStructure
     if name == "flat":
         curve = FlatForward.from_rate(_TODAY, 0.03, _DC)
@@ -131,14 +126,14 @@ def test_calibration(name: str) -> None:
         case = _CASES[f"{name}_given_{k}"]
         model.set_params(np.array(case["inputs"]["volatilities"]))
         for i, (helper, expected) in enumerate(zip(helpers, case["expected"], strict=True)):
-            custom(helper.model_value(), expected, abs_tol=0.0, rel_tol=tolerance, reason=f"{case['name']} {i}")
+            tight(helper.model_value(), expected, reason=f"{case['name']} {i}")
 
     expected = _CASES[f"{name}_calibrated"]["expected"]
     if name == "flat":
         model.set_params(np.ones(5))
         model.calibrate(helpers, LevenbergMarquardt(), EndCriteria(1000, 500, 1e-2, 1e-2, 1e-2))
         for actual, value in zip(model.params(), expected["volatilities"], strict=True):
-            custom(float(actual), value, abs_tol=0.0, rel_tol=tolerance, reason="calibrated volatility")
+            tight(float(actual), value, reason="calibrated volatility")
     else:
         # The criteria of 1e-2 stop the optimiser early: in C++ the last bits of the inputs move these
         # volatilities by 5e-5, so the prices below are taken at the volatilities C++ found.
@@ -149,4 +144,4 @@ def test_calibration(name: str) -> None:
         tight(swaption.npv(), expected["black"][i - 1], reason=f"{name} Black {i}")
         tight(swaption.result("vega"), expected["vega"][i - 1], reason=f"{name} vega {i}")
         swaption.set_pricing_engine(engine)
-        custom(swaption.npv(), expected["model"][i - 1], abs_tol=0.0, rel_tol=tolerance, reason=f"{name} model {i}")
+        tight(swaption.npv(), expected["model"][i - 1], reason=f"{name} model {i}")

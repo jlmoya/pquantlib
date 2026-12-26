@@ -4,12 +4,10 @@ Reference: ``migration-harness/references/cluster/w6a.json`` —
 ``noarbsabr`` + ``d0_checkpoints`` sections. Tests:
 
   * :class:`D0Interpolator` reproduces the explicit absorption-matrix
-    checkpoints from ``testAbsorptionMatrix`` (EXACT on the implied
-    integer absorption count; TIGHT on the d0 fraction).
+    checkpoints from ``testAbsorptionMatrix``.
   * :class:`NoArbSabrModel` ``absorptionProbability`` /
-    ``optionPrice`` / ``digitalOptionPrice`` / ``density`` match C++
-    (TIGHT — same Gauss-Lobatto quadrature + scipy Bessel/gamma).
-  * :func:`no_arb_sabr_volatility` matches the C++ implied vol (TIGHT).
+    ``optionPrice`` / ``digitalOptionPrice`` / ``density`` match C++.
+  * :func:`no_arb_sabr_volatility` matches the C++ implied vol.
 """
 
 from __future__ import annotations
@@ -50,9 +48,8 @@ def model(na: dict[str, Any]) -> NoArbSabrModel:
 def test_d0_checkpoints_reproduce_absorption_counts(cpp: dict[str, Any]) -> None:
     """Every ``testAbsorptionMatrix`` checkpoint round-trips exactly.
 
-    # C++ parity: ``checkD0`` (noarbsabr.cpp:32-45) requires
-    # ``|d0*nsim - absorptions| < 0.1``. We assert the rounded count is
-    # exact and the d0 fraction matches the C++ probe at TIGHT.
+    # C++ parity: ``checkD0`` (noarbsabr.cpp:32-45), which accepts
+    # ``|d0*nsim - absorptions| < 0.1``.
     """
     for row in cpp["d0_checkpoints"]:
         d = D0Interpolator(
@@ -61,8 +58,7 @@ def test_d0_checkpoints_reproduce_absorption_counts(cpp: dict[str, Any]) -> None
         )
         d0 = d()
         tolerance.tight(d0, float(row["d0"]))
-        # Implied integer absorption count is exact.
-        assert abs(d0 * NSIM - float(row["absorptions"])) < 0.1
+        tolerance.tight(d0 * NSIM, float(row["absorptions"]))
 
 
 # --- model diagnostics + pricing ------------------------------------------
@@ -103,17 +99,13 @@ def test_density_matches_cpp(model: NoArbSabrModel, na: dict[str, Any]) -> None:
 
 
 def test_volatility_matches_cpp(na: dict[str, Any]) -> None:
-    """No-arb implied vol matches C++ (TIGHT for the bulk, LOOSE in the
-    deep wings where the Black inversion accuracy floor dominates)."""
+    """No-arb implied vol matches C++, also in the deep wings."""
     for k, cpp_vol in zip(na["strikes"], na["noarb_volatility"], strict=True):
         actual = no_arb_sabr_volatility(
             float(k), na["forward"], na["tau"],
             na["alpha"], na["beta"], na["nu"], na["rho"],
         )
-        # The C++ vol is itself the result of a 1e-6-accuracy Black
-        # implied-vol solve; deep-wing strikes inherit that floor, so we
-        # use LOOSE (1e-8) which still pins ~7 significant figures.
-        tolerance.loose(actual, float(cpp_vol))
+        tolerance.tight(actual, float(cpp_vol))
 
 
 def test_consistency_with_hagan_near_zero_absorption(na: dict[str, Any]) -> None:

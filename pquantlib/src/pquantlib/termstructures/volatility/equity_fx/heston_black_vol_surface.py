@@ -29,8 +29,13 @@ quadrature as C++, not merely a comparably accurate one.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
+from functools import cache
+
+import numpy as np
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.array import Array
 from pquantlib.math.ieee import sqrt
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
@@ -47,6 +52,19 @@ from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure impo
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
+
+
+class _RowEngine(AnalyticHestonEngine):
+    """An engine for many strikes at one time: they need the characteristic function at the same points."""
+
+    def __init__(self, model: HestonModel, integration_order: int = 144) -> None:
+        super().__init__(model, integration_order)
+        self._row: tuple[float, Callable[[complex], complex]] | None = None
+
+    def ch_f_at(self, t: float) -> Callable[[complex], complex]:
+        if self._row is None or self._row[0] != t:
+            self._row = t, cache(super().ch_f_at(t))
+        return self._row[1]
 
 
 class HestonBlackVolSurface(BlackVolTermStructure):
@@ -114,12 +132,20 @@ class HestonBlackVolSurface(BlackVolTermStructure):
         vol = self._black_vol_impl(t, strike)
         return vol * vol * t
 
+    def _black_variances_impl(self, t: float, strikes: Array) -> Array:
+        engine = _RowEngine.with_integration(self._heston_model, self._cpx_log_formula, self._integration)
+        vols = np.array([self._implied_vol(engine, t, k) for k in strikes.tolist()], dtype=np.float64)
+        return vols * vols * t
+
     def _black_vol_impl(self, t: float, strike: float) -> float:
         # C++ parity: hestonblackvolsurface.cpp:84-85 — the engine is rebuilt
         # per call from the stored formula and integration rule.
         heston_engine = AnalyticHestonEngine.with_integration(
             self._heston_model, self._cpx_log_formula, self._integration
         )
+        return self._implied_vol(heston_engine, t, strike)
+
+    def _implied_vol(self, heston_engine: AnalyticHestonEngine, t: float, strike: float) -> float:
         process = self._heston_model.process()
 
         df = process.risk_free_rate().discount(t, True)

@@ -21,7 +21,7 @@ from pquantlib.pricingengines.exoticoptions.mc_everest_engine import (
     MCEverestEngine,
 )
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -67,22 +67,13 @@ def test_everest_arguments_validate(exercise: EuropeanExercise) -> None:
     args.validate()  # no raise
 
 
-def test_everest_mc_npv_within_three_sigma(
+def test_everest_mc_npv(
     cpp_ref: dict[str, Any],
     basket3: StochasticProcessArray,
     exercise: EuropeanExercise,
 ) -> None:
-    """MC NPV agrees with C++ within 3 sigma.
-
-    The Everest payoff is bounded above (``min_yield + guarantee``
-    can be very negative for any one bad asset), so variance is high.
-    Cross-impl divergence from the spectral-square-root path
-    redirection of correlated dW is captured at 3 sigma — see
-    ``test_himalaya_option`` docstring for the full justification.
-    """
+    """The same seed gives the same paths as in C++, so the same price."""
     ref = cpp_ref["everest"]
-    cpp_npv = ref["npv"]
-
     opt = EverestOption(
         notional=ref["notional"],
         guarantee=ref["guarantee"],
@@ -95,17 +86,5 @@ def test_everest_mc_npv_within_three_sigma(
         seed=42,
     )
     opt.set_pricing_engine(eng)
-    py_npv = opt.npv()
-    sigma = eng.error_estimate()
-    assert abs(py_npv - cpp_npv) < 3.0 * sigma, (
-        f"Everest NPV mismatch: py={py_npv}, cpp={cpp_npv}, sigma={sigma}"
-    )
-
-    # Yield should also be set on the option's results.
-    py_yield = opt.yield_()
-    cpp_yield = ref["yield"]
-    # yield = npv / (notional * discount) - 1 — same relative error.
-    yield_sigma = sigma / (ref["notional"])  # discount factor ≈ 1, conservative
-    assert abs(py_yield - cpp_yield) < 3.0 * yield_sigma + 1e-3, (
-        f"Everest yield mismatch: py={py_yield}, cpp={cpp_yield}"
-    )
+    tolerance.tight(opt.npv(), ref["npv"])
+    tolerance.tight(opt.yield_(), ref["yield"])

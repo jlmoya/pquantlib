@@ -8,26 +8,6 @@
 Every expected value in this module comes from running C++ QuantLib v1.43 —
 ``migration-harness/cpp/probes/v143_experimental_coupons/probe.cpp`` →
 ``migration-harness/references/v143/experimental/coupons.json``.
-
-Tolerance tiers used here
--------------------------
-* ``exact`` — everything integral or discrete: date serial numbers, leg sizes,
-  the per-period coupon-type dispatch, booleans, and the cap / floor / strike /
-  payoff values, which are echoes (or one multiply-and-add) of the constructor
-  arguments and agree bit-for-bit with C++.
-* ``tight`` — day-count arithmetic (accrual periods), nominals, and the
-  underlying par-swap and spread-index fixings.
-* ``loose`` — anything produced by
-  :class:`~pquantlib.cashflows.lognormal_cms_spread_pricer.LognormalCmsSpreadPricer`
-  (rates, amounts, option rates, convexity adjustments). Reason: the value is a
-  Hagan static replication feeding a 16-point Gauss-Hermite quadrature; the C++
-  ``-O3`` build contracts several of those products into FMAs, so agreement
-  lands around 1e-13 relative, degrading to ~3e-12 on the collar payoffs where
-  two option values of order 1e-2 cancel down to order 1e-4. Multiplying by the
-  1e6 nominal then removes the TIGHT tier's 1e-14 absolute floor. This is the
-  tier the repo already applies to this pricer
-  (``tests/cashflows/test_lognormal_cms_spread_pricer.py``). Largest deviation
-  observed across all 466 numeric comparisons in this module: 2.8e-12 relative.
 """
 
 from __future__ import annotations
@@ -72,7 +52,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -241,9 +221,9 @@ def _assert_leg(ref: dict[str, Any], tag: str, leg: Sequence[CashFlow]) -> None:
     for c, expected in zip(coupons, ref[f"{tag}_nominals"], strict=True):
         tight(c.nominal(), expected)
     for cf, expected in zip(leg, ref[f"{tag}_amounts"], strict=True):
-        loose(cf.amount(), expected)
+        tight(cf.amount(), expected)
     for c, expected in zip(coupons, ref[f"{tag}_rates"], strict=True):
-        loose(c.rate(), expected)
+        tight(c.rate(), expected)
 
 
 def _assert_opt_rate(ref: dict[str, Any], key: str, actual: float | None) -> None:
@@ -277,9 +257,6 @@ def test_market_setup(ref: dict[str, Any], market: _Market) -> None:
     fixing_date = probe.fixing_date()
     tight(market.s10.fixing(fixing_date), ref["A_fix1_10y"])
     tight(market.s2.fixing(fixing_date), ref["A_fix2_2y"])
-    # TIGHT holds on its 1e-14 absolute floor: the spread is the difference of
-    # two par swap rates near 0.0506, so it cancels down to ~1.4e-6 and the
-    # 1.5e-16 absolute disagreement is ~3 ULP at the inputs' scale.
     tight(market.ssi.fixing(fixing_date), ref["A_ssi_fixing"])
     tight(probe.accrual_period(), ref["A_accrual_period"])
 
@@ -298,10 +275,10 @@ def test_cms_spread_coupon_priced(ref: dict[str, Any], market: _Market) -> None:
     )
     coupon.set_pricer(market.pricer)
 
-    loose(coupon.rate(), ref["B_rate"])
-    loose(coupon.amount(), ref["B_amount"])
-    loose(coupon.adjusted_fixing(), ref["B_adjusted_fixing"])
-    loose(coupon.convexity_adjustment(), ref["B_convexity_adjustment"])
+    tight(coupon.rate(), ref["B_rate"])
+    tight(coupon.amount(), ref["B_amount"])
+    tight(coupon.adjusted_fixing(), ref["B_adjusted_fixing"])
+    tight(coupon.convexity_adjustment(), ref["B_convexity_adjustment"])
     tight(coupon.index_fixing(), ref["B_index_fixing"])
     tight(coupon.accrual_period(), ref["B_accrual_period"])
     exact(coupon.date().serial, ref["B_payment_date"])
@@ -318,10 +295,10 @@ def test_cms_spread_coupon_gearing_and_spread(ref: dict[str, Any], market: _Mark
         start, end, market.ibor.day_counter(),
     )
     coupon.set_pricer(market.pricer)
-    loose(coupon.rate(), ref["B_geared_rate"])
-    loose(coupon.amount(), ref["B_geared_amount"])
-    loose(coupon.adjusted_fixing(), ref["B_geared_adjusted_fixing"])
-    loose(coupon.convexity_adjustment(), ref["B_geared_convexity_adjustment"])
+    tight(coupon.rate(), ref["B_geared_rate"])
+    tight(coupon.amount(), ref["B_geared_amount"])
+    tight(coupon.adjusted_fixing(), ref["B_geared_adjusted_fixing"])
+    tight(coupon.convexity_adjustment(), ref["B_geared_convexity_adjustment"])
 
 
 # ---------------------------------------------------------------------------
@@ -358,9 +335,9 @@ def test_capped_floored_cms_spread_coupon(
     )
     coupon.set_pricer(market.pricer)
 
-    loose(coupon.rate(), ref[f"C_{tag}_rate"])
-    loose(coupon.amount(), ref[f"C_{tag}_amount"])
-    loose(coupon.convexity_adjustment(), ref[f"C_{tag}_convexity_adjustment"])
+    tight(coupon.rate(), ref[f"C_{tag}_rate"])
+    tight(coupon.amount(), ref[f"C_{tag}_amount"])
+    tight(coupon.convexity_adjustment(), ref[f"C_{tag}_convexity_adjustment"])
     assert coupon.is_capped() is ref[f"C_{tag}_is_capped"]
     assert coupon.is_floored() is ref[f"C_{tag}_is_floored"]
     _assert_opt_rate(ref, f"C_{tag}_cap", coupon.cap())
@@ -441,9 +418,9 @@ def test_stripped_capped_floored_cms_spread_coupon(
     stripped = StrippedCappedFlooredCoupon(underlying)
     stripped.set_pricer(market.pricer)
 
-    loose(stripped.rate(), ref[f"D_{tag}_rate"])
-    loose(stripped.amount(), ref[f"D_{tag}_amount"])
-    loose(stripped.convexity_adjustment(), ref[f"D_{tag}_convexity_adjustment"])
+    tight(stripped.rate(), ref[f"D_{tag}_rate"])
+    tight(stripped.amount(), ref[f"D_{tag}_amount"])
+    tight(stripped.convexity_adjustment(), ref[f"D_{tag}_convexity_adjustment"])
     assert stripped.is_cap() is ref[f"D_{tag}_is_cap"]
     assert stripped.is_floor() is ref[f"D_{tag}_is_floor"]
     assert stripped.is_collar() is ref[f"D_{tag}_is_collar"]
@@ -524,9 +501,9 @@ def test_digital_cms_spread_coupon(
     )
     coupon.set_pricer(market.pricer)
 
-    loose(coupon.rate(), ref[f"E_{tag}_rate"])
-    loose(coupon.amount(), ref[f"E_{tag}_amount"])
-    loose(coupon.convexity_adjustment(), ref[f"E_{tag}_convexity_adjustment"])
+    tight(coupon.rate(), ref[f"E_{tag}_rate"])
+    tight(coupon.amount(), ref[f"E_{tag}_amount"])
+    tight(coupon.convexity_adjustment(), ref[f"E_{tag}_convexity_adjustment"])
     assert coupon.has_call() is ref[f"E_{tag}_has_call"]
     assert coupon.has_put() is ref[f"E_{tag}_has_put"]
     assert coupon.has_collar() is ref[f"E_{tag}_has_collar"]
@@ -536,8 +513,8 @@ def test_digital_cms_spread_coupon(
     _assert_opt_rate(ref, f"E_{tag}_put_strike", coupon.put_strike())
     _assert_opt_rate(ref, f"E_{tag}_call_digital_payoff", coupon.call_digital_payoff())
     _assert_opt_rate(ref, f"E_{tag}_put_digital_payoff", coupon.put_digital_payoff())
-    loose(coupon.call_option_rate(), ref[f"E_{tag}_call_option_rate"])
-    loose(coupon.put_option_rate(), ref[f"E_{tag}_put_option_rate"])
+    tight(coupon.call_option_rate(), ref[f"E_{tag}_call_option_rate"])
+    tight(coupon.put_option_rate(), ref[f"E_{tag}_put_option_rate"])
     exact(coupon.date().serial, ref[f"E_{tag}_payment_date"])
     tight(coupon.accrual_period(), ref[f"E_{tag}_accrual_period"])
     assert coupon.underlying() is underlying
@@ -545,7 +522,7 @@ def test_digital_cms_spread_coupon(
 
 def test_digital_naked_option_drops_the_swaplet(ref: dict[str, Any], market: _Market) -> None:
     """``naked_option`` leaves only the option value: rate == callOptionRate."""
-    loose(ref["E_con_long_call_naked_rate"], ref["E_con_long_call_naked_call_option_rate"])
+    tight(ref["E_con_long_call_naked_rate"], ref["E_con_long_call_naked_call_option_rate"])
     # and the non-naked variant is that plus the underlying spread rate
     start, end = market.coupon_dates()
     underlying = CmsSpreadCoupon(
@@ -553,10 +530,7 @@ def test_digital_naked_option_drops_the_swaplet(ref: dict[str, Any], market: _Ma
         start, end, market.ibor.day_counter(),
     )
     underlying.set_pricer(market.pricer)
-    loose(
-        ref["E_con_long_call_rate"] - ref["E_con_long_call_call_option_rate"],
-        underlying.rate(),
-    )
+    tight(ref["E_con_long_call_rate"] - ref["E_con_long_call_call_option_rate"], underlying.rate())
 
 
 def test_digital_payoff_without_strike_raises(market: _Market) -> None:
@@ -807,10 +781,10 @@ def test_digital_cms_spread_leg_call_option_rates(ref: dict[str, Any], market: _
     leg = _digital_call_leg(market)
     for cf, expected in zip(leg, ref["G1_call_call_option_rates"], strict=True):
         assert isinstance(cf, DigitalCoupon)
-        loose(cf.call_option_rate(), expected)
+        tight(cf.call_option_rate(), expected)
     for cf, expected in zip(leg, ref["G1_call_put_option_rates"], strict=True):
         assert isinstance(cf, DigitalCoupon)
-        loose(cf.put_option_rate(), expected)
+        tight(cf.put_option_rate(), expected)
 
 
 def test_digital_cms_spread_leg_collar(ref: dict[str, Any], market: _Market) -> None:
@@ -848,8 +822,8 @@ def test_digital_cms_spread_leg_collar_option_rates(
     calls, puts = ref["G2_collar_call_option_rates"], ref["G2_collar_put_option_rates"]
     for cf, call, put in zip(leg, calls, puts, strict=True):
         assert isinstance(cf, DigitalCoupon)
-        loose(cf.call_option_rate(), call)
-        loose(cf.put_option_rate(), put)
+        tight(cf.call_option_rate(), call)
+        tight(cf.put_option_rate(), put)
 
 
 def test_digital_cms_spread_leg_naked_in_arrears(ref: dict[str, Any], market: _Market) -> None:

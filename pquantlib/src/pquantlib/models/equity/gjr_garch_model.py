@@ -36,9 +36,6 @@ Divergences from C++:
   ``Constraint::Impl::test`` that checks ``beta + gamma >= 0``. Python
   ports this as a free-standing class via composition (matches
   pquantlib's L4-C ``FellerConstraint`` pattern).
-- ``CompositeConstraint`` does not exist in pquantlib; we layer the
-  ``VolatilityConstraint`` by replacing the model's ``_constraint``
-  with a freshly-allocated ``_AndConstraint``-style adapter.
 """
 
 from __future__ import annotations
@@ -49,6 +46,7 @@ import numpy.typing as npt
 # Note: ``np`` is consumed inside ``npt.NDArray[np.float64]`` aliases below.
 from pquantlib.math.optimization.constraint import (
     BoundaryConstraint,
+    CompositeConstraint,
     Constraint,
     NoConstraint,
     PositiveConstraint,
@@ -69,28 +67,6 @@ class VolatilityConstraint(Constraint):
         beta = float(params[2])
         gamma = float(params[3])
         return beta + gamma >= 0.0
-
-
-class _AndConstraint(Constraint):
-    """Conjunction of two constraints: both must pass.
-
-    Inlined here to mirror C++ ``CompositeConstraint(c1, c2)`` (which
-    lives in ql/math/optimization/constraint.hpp). We don't have a
-    public ``CompositeConstraint`` in pquantlib's math/optimization
-    layer; the same shape is reproduced inline. The L4-A ``_AndConstraint``
-    in pquantlib.models.model is `_`-prefixed and not exported, so
-    we duplicate the trivial implementation here.
-    """
-
-    __slots__ = ("_c1", "_c2")
-
-    def __init__(self, c1: Constraint, c2: Constraint) -> None:
-        super().__init__()
-        self._c1: Constraint = c1
-        self._c2: Constraint = c2
-
-    def test(self, params: npt.NDArray[np.float64]) -> bool:
-        return self._c1.test(params) and self._c2.test(params)
 
 
 class GJRGARCHModel(CalibratedModel):
@@ -126,7 +102,7 @@ class GJRGARCHModel(CalibratedModel):
         # C++ parity: gjrgarchmodel.cpp:58-59 — composite constraint
         # combining the per-Parameter private constraint with the
         # variance-positivity guard.
-        self._constraint = _AndConstraint(self._constraint, VolatilityConstraint())
+        self._constraint = CompositeConstraint(self._constraint, VolatilityConstraint())
 
         # C++ parity: gjrgarchmodel.cpp:61 — propagate freshly-assigned
         # parameters back into the process.

@@ -1,6 +1,6 @@
 """Utility class to manage a cycle of mutually dependent curves.
 
-# C++ parity: ql/termstructures/multicurve.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/multicurve.{hpp,cpp} (v1.44.1)
 
 A "multi curve" is a set of yield curves that cannot be built one after
 another because each needs the others: a 3M forwarding curve whose swap
@@ -11,7 +11,7 @@ such a cycle by handing every member's residuals to ONE optimizer, via
 
 The recipe (C++ multicurve.hpp:41-78, restated for this port):
 
-1. Create an :class:`InternalCurveLink` for every member that something
+1. Create a :class:`RelinkableYieldTermStructure` for every member that something
    else has to reference BEFORE it exists.
 2. Build each member, pointing at those links.
 3. Build the :class:`MultiCurve`.
@@ -32,10 +32,8 @@ The C++ class is, mechanically, about handle relinking and about breaking
 explicitly". So this class is re-derived rather than transliterated:
 
 - **``RelinkableHandle<YieldTermStructure>`` →**
-  :class:`InternalCurveLink`. C++ needs a handle because a curve must be
-  referenceable before it is constructed; that need survives the port, so
-  the link survives, but it is a forwarding ``YieldTermStructure``
-  rather than a smart-pointer indirection. Exactly as in
+  :class:`~pquantlib.termstructures.relinkable_yield_term_structure.RelinkableYieldTermStructure`,
+  a forwarding ``YieldTermStructure``. As in
   ``linkTo(..., registerAsObserver=false)`` (multicurve.cpp:58), the link
   does NOT observe its target — that is what keeps notifications from
   going round the cycle forever.
@@ -62,17 +60,16 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
 from pquantlib import qassert
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.termstructures.global_bootstrap import (
     MultiCurveBootstrap,
     MultiCurveBootstrapContributor,
 )
-from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 
 if TYPE_CHECKING:
-    from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.math.optimization.end_criteria import EndCriteria
     from pquantlib.math.optimization.optimization_method import OptimizationMethod
-    from pquantlib.time.date import Date
 
 
 class MultiCurveBootstrapProvider(ABC):
@@ -91,68 +88,6 @@ class MultiCurveBootstrapProvider(ABC):
     ) -> MultiCurveBootstrapContributor | None:
         """C++ multicurve.hpp:38 — ``None`` when the curve is not globally
         bootstrapped."""
-
-
-class InternalCurveLink(YieldTermStructure):
-    """Forward reference to a curve that does not exist yet.
-
-    The pquantlib stand-in for ``RelinkableHandle<YieldTermStructure>``
-    (multicurve.hpp:91). Construct one, point the cycle's other members at
-    it, and :class:`MultiCurve` links it to the real curve when that curve
-    is registered.
-
-    Deliberately NOT an observer of its target: C++ links the internal
-    handle with ``registerAsObserver = false`` (multicurve.cpp:58-59) so
-    that notifications do not circulate around the cycle. Refreshing the
-    cycle is :meth:`MultiCurve.update`'s job, not the link's.
-    """
-
-    def __init__(self) -> None:
-        # No reference date / day counter of its own — every query is
-        # forwarded, so a link is only usable once it has been linked.
-        super().__init__()
-        self._target: YieldTermStructure | None = None
-
-    # -- linking -----------------------------------------------------------
-
-    def link_to(self, target: YieldTermStructure) -> None:
-        """C++ ``internalHandle.linkTo(curve, false)`` — multicurve.cpp:58."""
-        self._target = target
-
-    def empty(self) -> bool:
-        """C++ ``Handle::empty()`` — multicurve.cpp:35."""
-        return self._target is None
-
-    def target(self) -> YieldTermStructure:
-        """The linked curve; raises while the link is still empty."""
-        qassert.require(
-            self._target is not None,
-            "InternalCurveLink: not linked yet — the curve must be added to "
-            "its MultiCurve before it can be evaluated",
-        )
-        assert self._target is not None
-        return self._target
-
-    # -- forwarded TermStructure interface ---------------------------------
-
-    def reference_date(self) -> Date:
-        return self.target().reference_date()
-
-    def max_date(self) -> Date:
-        return self.target().max_date()
-
-    def day_counter(self) -> DayCounter:
-        return self.target().day_counter()
-
-    def time_from_reference(self, d: Date) -> float:
-        return self.target().time_from_reference(d)
-
-    def allows_extrapolation(self) -> bool:
-        return self.target().allows_extrapolation()
-
-    def _discount_impl(self, t: float) -> float:
-        target: Any = self.target()
-        return float(target._discount_impl(t))
 
 
 class MultiCurve:
@@ -185,14 +120,12 @@ class MultiCurve:
         # C++ ``curves_`` (multicurve.hpp:103) — strong references to every
         # member, which is what keeps the cycle alive.
         self._curves: list[Any] = []
-        # Re-entrancy latch, see ``update``.
-        self._updating: bool = False
 
     # -- registration ------------------------------------------------------
 
     def add_bootstrapped_curve(
         self,
-        internal_link: InternalCurveLink | None,
+        internal_link: RelinkableYieldTermStructure | None,
         curve: Any,
     ) -> Any:
         """Register a globally bootstrapped member of the cycle.
@@ -220,7 +153,7 @@ class MultiCurve:
         return self._add_curve(internal_link, curve)
 
     def add_non_bootstrapped_curve(
-        self, internal_link: InternalCurveLink | None, curve: Any
+        self, internal_link: RelinkableYieldTermStructure | None, curve: Any
     ) -> Any:
         """Register a member that is not bootstrapped (e.g. a spreaded curve).
 
@@ -237,24 +170,23 @@ class MultiCurve:
         return self._add_curve(internal_link, curve)
 
     @staticmethod
-    def _require_empty(internal_link: InternalCurveLink | None) -> None:
+    def _require_empty(internal_link: RelinkableYieldTermStructure | None) -> None:
         """C++ parity: multicurve.cpp:35 / :48."""
         qassert.require(
             internal_link is None or internal_link.empty(),
             "internal handle must be empty; was the curve added already?",
         )
 
-    def _add_curve(self, internal_link: InternalCurveLink | None, curve: Any) -> Any:
+    def _add_curve(self, internal_link: RelinkableYieldTermStructure | None, curve: Any) -> Any:
         """C++ parity: ``MultiCurve::addCurve``, multicurve.cpp:55-71."""
         if internal_link is not None:
-            internal_link.link_to(curve)
+            # Unobserved: the notifications would go round the cycle.
+            internal_link.link_to(curve, register_as_observer=False)
 
-        # C++ parity: multicurve.cpp:68 — ``registerWithObservables(curve)``,
-        # i.e. the MultiCurve observes the member so that a quote change on
-        # any member is fanned out to all of them by ``update``.
-        register_with = getattr(curve, "register_with", None)
-        if callable(register_with):
-            register_with(self)
+        # C++ parity: multicurve.cpp:68. A change of a quote that one member
+        # observes reaches all of them by ``update``; the members themselves
+        # are not observed, so their notifications do not come back here.
+        register_with_observables(self, curve)
 
         # C++ parity: multicurve.cpp:69 — ``curves_.push_back(curve)``.
         self._curves.append(curve)
@@ -263,8 +195,8 @@ class MultiCurve:
         # CO-OWNS the MultiCurve (multicurve.cpp:60-67); that is what
         # guarantees "all member curves are kept alive until none of the
         # curves and the MultiCurve itself is referenced" (multicurve.hpp:74).
-        # pquantlib's Observable holds its observers weakly
-        # (patterns/observer.py:27), so registration alone would NOT keep the
+        # pquantlib's Observable does not keep its observers alive
+        # (patterns/observer.py), so registration alone would NOT keep the
         # MultiCurve alive. A back-reference on the curve reproduces the C++
         # co-ownership: holding any member keeps the MultiCurve alive, which
         # keeps every other member alive. Python's cycle collector reclaims
@@ -282,19 +214,9 @@ class MultiCurve:
         """Fan a notification out to every member of the cycle.
 
         # C++ parity: ``MultiCurve::update``, multicurve.cpp:73-76.
-
-        C++ observes what the members observe and not the members, so it does
-        not hear from them: neither here nor when the solve refreshes one that
-        is not bootstrapped. Here it does, and has to ignore them.
         """
-        if self._updating or self._multi_curve_bootstrap.is_running():
-            return
-        self._updating = True
-        try:
-            for c in self._curves:
-                c.update()
-        finally:
-            self._updating = False
+        for c in self._curves:
+            c.update()
 
     # -- inspectors --------------------------------------------------------
 
@@ -307,4 +229,4 @@ class MultiCurve:
         return self._multi_curve_bootstrap
 
 
-__all__ = ["InternalCurveLink", "MultiCurve", "MultiCurveBootstrapProvider"]
+__all__ = ["MultiCurve", "MultiCurveBootstrapProvider"]

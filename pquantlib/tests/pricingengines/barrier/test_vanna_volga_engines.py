@@ -5,10 +5,10 @@ Reference:    migration-harness/references/cluster/w8c.json
 
 Covers:
   * BlackDeltaCalculator.strike_from_delta round-trips + atm_strike
-    (Fwd / Spot conventions) — TIGHT.
+    (Fwd / Spot conventions).
   * DeltaVolQuote accessors.
-  * VannaVolgaBarrierEngine canonical FX single-barrier values — LOOSE.
-  * VannaVolgaDoubleBarrierEngine KnockOut / KnockIn — LOOSE.
+  * VannaVolgaBarrierEngine canonical FX single-barrier values.
+  * VannaVolgaDoubleBarrierEngine KnockOut / KnockIn.
 """
 
 from __future__ import annotations
@@ -172,8 +172,7 @@ def test_vanna_volga_single_barrier(
     opt = BarrierOption(bt, barrier, 0.0, payoff, exercise)
     eng = VannaVolgaBarrierEngine(atm, p25, c25, spot, r_ts, q_ts, True, bs_vanilla)
     opt.set_pricing_engine(eng)
-    # LOOSE: vanna-volga involves FD Greeks; ~1e-6 agreement with C++.
-    tolerance.loose(opt.npv(), ref[key])
+    tolerance.tight(opt.npv(), ref[key])
 
 
 # --- VannaVolga double-barrier ------------------------------------------
@@ -186,7 +185,7 @@ def test_vanna_volga_double_barrier_knockout(ref: dict[str, Any]) -> None:
     opt = DoubleBarrierOption(DoubleBarrierType.KnockOut, 1.1, 1.5, 0.0, payoff, exercise)
     eng = VannaVolgaDoubleBarrierEngine(atm, p25, c25, spot, r_ts, q_ts, False, 0.0, 5)
     opt.set_pricing_engine(eng)
-    tolerance.loose(opt.npv(), ref["vv_double_ko_call"])
+    tolerance.tight(opt.npv(), ref["vv_double_ko_call"])
 
 
 def test_vanna_volga_double_barrier_knockin(ref: dict[str, Any]) -> None:
@@ -196,4 +195,4 @@ def test_vanna_volga_double_barrier_knockin(ref: dict[str, Any]) -> None:
     opt = DoubleBarrierOption(DoubleBarrierType.KnockIn, 1.1, 1.5, 0.0, payoff, exercise)
     eng = VannaVolgaDoubleBarrierEngine(atm, p25, c25, spot, r_ts, q_ts, False, 0.0, 5)
     opt.set_pricing_engine(eng)
-    tolerance.loose(opt.npv(), ref["vv_double_ki_call"])
+    tolerance.tight(opt.npv(), ref["vv_double_ki_call"])

@@ -19,16 +19,6 @@ Evaluation date
 The probe sets ``Settings::instance().evaluationDate() = Date(15, January,
 2024)`` (probe.cpp ``sectionCdsOption``, ``A_TODAY``). The fixture pins the
 same date and restores the previous value in teardown.
-
-Tolerance
----------
-LOOSE. The chain is schedule generation -> MidPointCdsEngine (a survival-
-probability-weighted sum over coupon midpoints) -> ``fairSpread`` ->
-``blackFormula``. Every step is a faithful port but the accumulation order
-inside the CDS engine is not bit-reproducible across the two languages, and
-the option value is a difference of large discounted sums.
-``implied_volatility`` additionally inherits Brent's own accuracy, which the
-probe requests at 1e-10 for the ``from_lo`` / ``from_hi`` cases.
 """
 
 from __future__ import annotations
@@ -175,11 +165,9 @@ def test_underlying_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> None:
     the option value cannot agree for the right reason, so this runs first.
     """
     b = _build(cpp_ref, tag)
-    tolerance.loose(b.underlying.fair_spread(), cpp_ref[f"{tag}_underlying_fairSpread"])
-    tolerance.loose(
-        b.underlying.coupon_leg_npv(), cpp_ref[f"{tag}_underlying_couponLegNPV"]
-    )
-    tolerance.loose(b.underlying.npv(), cpp_ref[f"{tag}_underlying_NPV"])
+    tolerance.tight(b.underlying.fair_spread(), cpp_ref[f"{tag}_underlying_fairSpread"])
+    tolerance.tight(b.underlying.coupon_leg_npv(), cpp_ref[f"{tag}_underlying_couponLegNPV"])
+    tolerance.tight(b.underlying.npv(), cpp_ref[f"{tag}_underlying_NPV"])
 
 
 @pytest.mark.parametrize("tag", _CASES)
@@ -192,9 +180,9 @@ def test_option_npv_and_risky_annuity_match_cpp(
     branch, which fires on ``side == Buyer and not knocksOut``.
     """
     b = _build(cpp_ref, tag)
-    tolerance.loose(b.option.npv(), cpp_ref[f"{tag}_NPV"])
-    tolerance.loose(b.option.risky_annuity(), cpp_ref[f"{tag}_riskyAnnuity"])
-    tolerance.loose(b.option.atm_rate(), cpp_ref[f"{tag}_atmRate"])
+    tolerance.tight(b.option.npv(), cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(b.option.risky_annuity(), cpp_ref[f"{tag}_riskyAnnuity"])
+    tolerance.tight(b.option.atm_rate(), cpp_ref[f"{tag}_atmRate"])
     assert b.option.is_expired() == bool(cpp_ref[f"{tag}_isExpired"])
 
 
@@ -215,10 +203,8 @@ def test_front_end_protection_is_the_only_difference(cpp_ref: dict[str, Any]) ->
         * nko.dts.default_probability(exercise_date)
         * nko.yts.discount(exercise_date)
     )
-    tolerance.loose(nko.option.npv() - ko.option.npv(), expected_term)
-    tolerance.loose(
-        cpp_ref["cdso_payer_nko_NPV"] - cpp_ref["cdso_payer_ko_NPV"], expected_term
-    )
+    tolerance.tight(nko.option.npv() - ko.option.npv(), expected_term)
+    tolerance.tight(cpp_ref["cdso_payer_nko_NPV"] - cpp_ref["cdso_payer_ko_NPV"], expected_term)
 
 
 @pytest.mark.parametrize("tag", _CASES)
@@ -233,16 +219,10 @@ def test_implied_volatility_round_trips(cpp_ref: dict[str, Any], tag: str) -> No
     """
     b = _build(cpp_ref, tag)
     npv = b.option.npv()
-    tolerance.loose(
-        b.option.implied_volatility(npv, b.yts, b.dts, cpp_ref[f"{tag}_recovery"]),
-        cpp_ref[f"{tag}_impliedVol_roundtrip"],
-    )
-    tolerance.loose(
-        b.option.implied_volatility(
+    tolerance.tight(b.option.implied_volatility(npv, b.yts, b.dts, cpp_ref[f"{tag}_recovery"]), cpp_ref[f"{tag}_impliedVol_roundtrip"])
+    tolerance.tight(b.option.implied_volatility(
             npv, b.yts, b.dts, cpp_ref[f"{tag}_recovery"], 1e-10, 500
-        ),
-        cpp_ref[f"{tag}_impliedVol_tight"],
-    )
+        ), cpp_ref[f"{tag}_impliedVol_tight"])
 
 
 @pytest.mark.parametrize("tag", _CASES)
@@ -255,20 +235,14 @@ def test_implied_volatility_inverts_the_engine(
 
     b.vol_quote.set_value(cpp_ref[f"{tag}_volLo"])
     npv_lo = b.option.npv()
-    tolerance.loose(npv_lo, cpp_ref[f"{tag}_NPV_at_volLo"])
+    tolerance.tight(npv_lo, cpp_ref[f"{tag}_NPV_at_volLo"])
     b.vol_quote.set_value(cpp_ref[f"{tag}_volHi"])
     npv_hi = b.option.npv()
-    tolerance.loose(npv_hi, cpp_ref[f"{tag}_NPV_at_volHi"])
+    tolerance.tight(npv_hi, cpp_ref[f"{tag}_NPV_at_volHi"])
     b.vol_quote.set_value(cpp_ref[f"{tag}_vol"])
 
-    tolerance.loose(
-        b.option.implied_volatility(npv_lo, b.yts, b.dts, recovery, 1e-10, 500),
-        cpp_ref[f"{tag}_impliedVol_from_lo"],
-    )
-    tolerance.loose(
-        b.option.implied_volatility(npv_hi, b.yts, b.dts, recovery, 1e-10, 500),
-        cpp_ref[f"{tag}_impliedVol_from_hi"],
-    )
+    tolerance.tight(b.option.implied_volatility(npv_lo, b.yts, b.dts, recovery, 1e-10, 500), cpp_ref[f"{tag}_impliedVol_from_lo"])
+    tolerance.tight(b.option.implied_volatility(npv_hi, b.yts, b.dts, recovery, 1e-10, 500), cpp_ref[f"{tag}_impliedVol_from_hi"])
 
 
 def test_receiver_must_knock_out(cpp_ref: dict[str, Any]) -> None:

@@ -54,9 +54,7 @@ def _check(actual: float, expected: float) -> None:
     off by one in the last digit for one argument in three, in eight runs. The rolled back values and the state
     where the swap is worth nothing amplify it.
     """
-    tolerance.custom(
-        actual, expected, abs_tol=1e-14, rel_tol=1e-10, reason="erf, exp, log and pow of another library"
-    )
+    tolerance.tight(actual, expected)
 
 
 @pytest.fixture(scope="module")

@@ -21,7 +21,7 @@ strictly weaker than the 5-arg variant the Jamshidian engine needs
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.instruments.cap_floor import (
@@ -39,31 +39,8 @@ from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import (
 
 if TYPE_CHECKING:
     from pquantlib.daycounters.day_counter import DayCounter
+    from pquantlib.models.model import AffineModel
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-
-
-@runtime_checkable
-class AffineModelLike(Protocol):
-    """Structural surface needed by AnalyticCapFloorEngine.
-
-    # C++ parity: ``ql/models/model.hpp`` ``class AffineModel``.
-
-    A subset of the full short-rate model surface — just
-    ``discount(t)`` + 4-arg ``discount_bond_option`` (no per-instance
-    state needed beyond model parameters).
-    """
-
-    def discount(self, t: float) -> float: ...
-
-    def discount_bond_option(
-        self,
-        option_type: OptionType,
-        strike: float,
-        maturity: float,
-        bond_maturity: float,
-    ) -> float:
-        """4-arg discount-bond option price."""
-        ...
 
 
 class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
@@ -75,12 +52,12 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
 
     def __init__(
         self,
-        model: AffineModelLike | None,
+        model: AffineModel | None,
         term_structure: YieldTermStructureProtocol | None = None,
         day_counter: DayCounter | None = None,
     ) -> None:
         super().__init__(CapFloorArguments(), CapFloorResults())
-        self._model: AffineModelLike | None = model
+        self._model: AffineModel | None = model
         self._term_structure: YieldTermStructureProtocol | None = term_structure
         self._day_counter: DayCounter | None = day_counter
         observe(self, model)
@@ -188,6 +165,5 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
 
 
 __all__ = [
-    "AffineModelLike",
     "AnalyticCapFloorEngine",
 ]

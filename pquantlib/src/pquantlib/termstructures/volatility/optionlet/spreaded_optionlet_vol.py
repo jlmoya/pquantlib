@@ -7,20 +7,19 @@ Wraps a base ``OptionletVolatilityStructure`` and returns
 ``base.volatility(t, K, true) + spread.value()`` everywhere. Forwards
 date / calendar / convention / vol-type / displacement attributes to
 the base.
-
-C++ ``smileSectionImpl`` returns a ``SpreadedSmileSection``;
-PQuantLib defers ``SpreadedSmileSection`` along with the rest of the
-smile-section family (Phase 9 SABR carve-out).
 """
 
 from __future__ import annotations
 
+from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
 )
 from pquantlib.termstructures.volatility.spreaded_smile_section import SpreadedSmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
+from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
 
@@ -50,8 +49,23 @@ class SpreadedOptionletVolatility(OptionletVolatilityStructure):
 
     # --- forwarded inspectors -------------------------------------------
 
+    def day_counter(self) -> DayCounter:
+        return self._base.day_counter()
+
+    def calendar(self) -> Calendar:
+        return self._base.calendar()
+
+    def settlement_days(self) -> int:
+        return self._base.settlement_days()
+
+    def business_day_convention(self) -> BusinessDayConvention:
+        return self._base.business_day_convention()
+
     def max_date(self) -> Date:
         return self._base.max_date()
+
+    def max_time(self) -> float:
+        return self._base.max_time()
 
     def reference_date(self) -> Date:
         return self._base.reference_date()

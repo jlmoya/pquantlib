@@ -59,6 +59,12 @@ class BlackCdsOptionEngine(
         discount_curve.register_with(self)
         volatility.register_with(self)
 
+    def term_structure(self) -> YieldTermStructure:
+        return self._discount_curve
+
+    def volatility(self) -> Quote:
+        return self._volatility
+
     def calculate(self) -> None:
         """Compute the option NPV + risky-annuity result.
 

@@ -67,12 +67,7 @@ def test_iterations_match_cpp_exactly(cpp: dict[str, Any]) -> None:
 
 
 def test_eigenvalues_match_cpp(cpp: dict[str, Any]) -> None:
-    """Eigenvalues match C++ to TIGHT, in the C++ decreasing order.
-
-    Both sides run the identical sequence of Givens rotations; the divergence
-    is FMA contraction inside the compiled C++, i.e. an ``O(eps)`` relative
-    perturbation per rotation on a backward-stable iteration.
-    """
+    """Eigenvalues match C++, in the C++ decreasing order."""
     for case in cpp["tqr_eigen"]:
         dec = _build(case)
         expected = [float(e) for e in case["eigenvalues"]]
@@ -83,7 +78,7 @@ def test_eigenvalues_match_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_eigenvectors_match_cpp(cpp: dict[str, Any]) -> None:
-    """The accumulated eigenvector block matches C++ to TIGHT, sign included.
+    """The accumulated eigenvector block matches C++, sign included.
 
     ``WithoutEigenVector`` yields a zero-row block, which the C++ probe
     serialises as an empty JSON array.
@@ -152,11 +147,11 @@ def test_golub_welsch_first_row_is_what_quadrature_consumes(cpp: dict[str, Any])
     nodes, weights = np.polynomial.hermite.hermgauss(5)
     # numpy returns the nodes ascending; C++ returns them descending.
     for i in range(5):
-        tolerance.loose(float(dec.eigenvalues()[i]), float(nodes[4 - i]))
+        tolerance.tight(float(dec.eigenvalues()[i]), float(nodes[4 - i]))
     mu_0 = np.sqrt(np.pi)
     for i in range(5):
         w = mu_0 * float(dec.eigenvectors()[0, i]) ** 2
-        tolerance.loose(w, float(weights[4 - i]))
+        tolerance.tight(w, float(weights[4 - i]))
 
 
 def test_wrong_dimensions_raises() -> None:

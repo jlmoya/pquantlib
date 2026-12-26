@@ -37,7 +37,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -95,7 +95,7 @@ def test_soft_barrier_downin_call(
 ) -> None:
     opt = _build_call(today, BarrierType.DownIn, 85.0, 95.0)
     opt.set_pricing_engine(AnalyticSoftBarrierEngine(process))
-    loose(opt.npv(), reference_data["soft_barrier_downin_call"])
+    tight(opt.npv(), reference_data["soft_barrier_downin_call"])
 
 
 def test_soft_barrier_downout_call(
@@ -105,7 +105,7 @@ def test_soft_barrier_downout_call(
 ) -> None:
     opt = _build_call(today, BarrierType.DownOut, 85.0, 95.0)
     opt.set_pricing_engine(AnalyticSoftBarrierEngine(process))
-    loose(opt.npv(), reference_data["soft_barrier_downout_call"])
+    tight(opt.npv(), reference_data["soft_barrier_downout_call"])
 
 
 def test_soft_barrier_upin_call_high_band(
@@ -115,7 +115,7 @@ def test_soft_barrier_upin_call_high_band(
 ) -> None:
     opt = _build_call(today, BarrierType.UpIn, 110.0, 120.0)
     opt.set_pricing_engine(AnalyticSoftBarrierEngine(process))
-    loose(opt.npv(), reference_data["soft_barrier_upin_call_high_band"])
+    tight(opt.npv(), reference_data["soft_barrier_upin_call_high_band"])
 
 
 def test_soft_barrier_downin_put(
@@ -131,7 +131,7 @@ def test_soft_barrier_downin_put(
         option_type=OptionType.Put,
     )
     opt.set_pricing_engine(AnalyticSoftBarrierEngine(process))
-    loose(opt.npv(), reference_data["soft_barrier_downin_put"])
+    tight(opt.npv(), reference_data["soft_barrier_downin_put"])
 
 
 # ---------------------------------------------------------------------------

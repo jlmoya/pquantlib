@@ -29,20 +29,6 @@ times, ATM rates) is filled by ``OptionletStripper1::performCalculations``
 the base only sizes it. It is pinned here anyway because it is what the base's
 accessors return, and because a date bug is invisible without it. Dates are
 compared as serial number AND ISO string.
-
-Tolerance tiers:
-
-* dates, serials, tenors, day counter / calendar / convention, settlement
-  days, displacement, volatility type, optionlet frequency — EXACT (integers,
-  strings and enums; compared with ``==``);
-* fixing times, accrual periods, ATM forward rates, switch strike — TIGHT
-  (they came out bit-identical, but TIGHT leaves room for a libm ULP);
-* stripped optionlet volatilities — LOOSE. Derivation: each cell is the output
-  of ``blackFormulaImpliedStdDev``'s Newton iteration with ``accuracy_ =
-  1e-6`` on a cap-price DIFFERENCE, so the two implementations agree only to
-  their shared residual, not to their arithmetic. Observed worst relative
-  deviation across the pinned scenarios is 4.1e-11 — comfortably inside LOOSE
-  and two orders outside TIGHT.
 """
 
 from __future__ import annotations
@@ -476,7 +462,7 @@ def test_optionlet_payment_dates_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_fixing_times_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:137-140."""
+    """# C++: optionletstripper.cpp:137-140."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.optionlet_fixing_times()
     assert len(actual) == len(expected["optionlet_fixing_times"])
@@ -486,7 +472,7 @@ def test_optionlet_fixing_times_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_accrual_periods_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:151-154."""
+    """# C++: optionletstripper.cpp:151-154."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.optionlet_accrual_periods()
     for got, want in zip(actual, expected["optionlet_accrual_periods"], strict=True):
@@ -495,7 +481,7 @@ def test_optionlet_accrual_periods_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_atm_optionlet_rates_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:156-159."""
+    """# C++: optionletstripper.cpp:156-159."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.atm_optionlet_rates()
     for got, want in zip(actual, expected["atm_optionlet_rates"], strict=True):
@@ -518,19 +504,19 @@ def test_optionlet_strikes_rows_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_stripped_optionlet_volatilities_match_cpp(key: str) -> None:
-    """LOOSE — the cells are Newton-solver outputs (see the module docstring)."""
+    """Each cell is the output of a Newton iteration on a difference of cap prices."""
     expected, stripper = _GRID_SCENARIOS[key]()
     for i in range(stripper.optionlet_maturities()):
         row = stripper.optionlet_volatilities(i)
         for got, want in zip(row, expected["optionlet_volatilities"][i], strict=True):
-            tolerance.loose(got, want)
+            tolerance.tight(got, want)
 
 
 @pytest.mark.parametrize(
     "key", ["euribor3m_flat18", "euribor6m_holiday_evaldate", "euribor3m_moving_settlement"]
 )
 def test_switch_strike_matches_cpp(key: str) -> None:
-    """TIGHT — the mean of the ATM forwards. # C++: optionletstripper1.cpp:106-112."""
+    """The mean of the ATM forwards. # C++: optionletstripper1.cpp:106-112."""
     expected, stripper = _GRID_SCENARIOS[key]()
     tolerance.tight(stripper.switch_strike(), expected["switch_strike"])
 
@@ -787,7 +773,6 @@ def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
 
 
 def test_stripper2_matches_cpp() -> None:
-    """LOOSE where the values are roots of the Newton and Brent solvers."""
     expected, _, stripper2 = _stripper2_flat18()
     for got, want in zip(
         stripper2.atm_cap_floor_strikes(), expected["atm_cap_floor_strikes"], strict=True
@@ -798,14 +783,14 @@ def test_stripper2_matches_cpp() -> None:
     ):
         tolerance.tight(got, want)
     for got, want in zip(stripper2.spreads_vol(), expected["spreads_vol"], strict=True):
-        tolerance.loose(got, want)
+        tolerance.tight(got, want)
     rows = range(stripper2.optionlet_maturities())
     assert [len(stripper2.optionlet_strikes(i)) for i in rows] == expected["row_widths"]
     for i in rows:
         for got, want in zip(
             stripper2.optionlet_volatilities(i), expected["optionlet_volatilities"][i], strict=True
         ):
-            tolerance.loose(got, want)
+            tolerance.tight(got, want)
 
 
 def test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars() -> None:
@@ -825,10 +810,8 @@ def test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars() -> None:
     while this port defaulted to bilinear -- which is exactly why the two
     agreed at the pillars, where every interpolation agrees, and nowhere else.
 
-    With the default corrected the worst off-pillar deviation is 1.4e-16, so
-    every row is now asserted TIGHT and the off-pillar rows are asserted to be
-    a MAJORITY of the sample, so the test cannot pass by only checking
-    pillars.
+    The off-pillar rows are asserted to be a MAJORITY of the sample, so the
+    test cannot pass by only checking pillars.
     """
     expected, _ = _euribor6m_holiday()
     eval_date = Date(expected["eval_date_serial"])

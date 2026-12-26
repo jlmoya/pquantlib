@@ -1,7 +1,7 @@
 [project]
 name = "pquantlib-workspace"
 version = "1.0.0"
-description = "Repo-root workspace root for PQuantLib — Python port of QuantLib v1.42.1"
+description = "Repo-root workspace root for PQuantLib — Python port of QuantLib v1.44.1"
 requires-python = ">=3.14"
 dependencies = [
     "pquantlib",
@@ -117,7 +117,7 @@ addopts = [
     "--showlocals",
 ]
 markers = [
-    "slow: tests marked slow (skipped unless --run-slow)",
+    "slow: takes a minute or longer (runs like all others; -m \"not slow\" leaves it out)",
     "integration: integration tests requiring external resources",
     "exact: bit-exact tolerance tier",
     "tight: TIGHT tolerance tier (1e-14 abs, 1e-12 rel)",

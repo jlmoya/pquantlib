@@ -25,7 +25,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -71,4 +71,4 @@ def test_cdf_invcdf_roundtrip() -> None:
     c = _calc()
     k = 110.0
     q = c.cdf(k, 1.0)
-    loose(c.invcdf(q, 1.0), k)
+    tight(c.invcdf(q, 1.0), k)

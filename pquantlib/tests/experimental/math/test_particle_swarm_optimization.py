@@ -4,7 +4,7 @@ Probe source: migration-harness/cpp/probes/cluster_w6d/probe.cpp
 Reference:    migration-harness/references/cluster/w6d.json
 
 PSO is a stochastic optimizer; with a fixed seed it is deterministic,
-but the contract is convergence into the global basin (LOOSE), not an
+but the contract is convergence into the global basin, not an
 exact value. The probe emits only the analytic global optima of the
 test functions; these tests run PSO with fixed seeds and assert the
 returned point lands in the basin and the value is near the optimum.
@@ -13,7 +13,6 @@ The seed dependence is intrinsic — different seeds explore differently.
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -77,52 +76,16 @@ def test_pso_sphere_global_topology(cpp_ref: dict[str, Any]) -> None:
     ec_type = pso.minimize(problem, _end_criteria())
 
     assert ec_type in (Type.StationaryPoint, Type.MaxIterations)
-    # LOOSE: value at the global minimum is 0.
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-6,
-        rel_tol=0.0,
-        reason="PSO stochastic — converge to sphere min (seed 42)",
-    )
+    tolerance.tight(problem.function_value, float(opt["sphere_min_value"]))
     expected_x = opt["sphere_min_x"]
     for j in range(2):
-        tolerance.custom(
-            float(problem.current_value[j]),
-            float(expected_x[j]),
-            abs_tol=1e-3,
-            rel_tol=0.0,
-            reason="PSO sphere argmin near origin",
-        )
+        tolerance.tight(float(problem.current_value[j]), float(expected_x[j]))
 
 
 def test_pso_rosenbrock_global_topology(cpp_ref: dict[str, Any]) -> None:
-    """PSO lands in the Rosenbrock global basin, inside the basin's own box.
+    """PSO lands in the Rosenbrock global basin, as far from the minimum as C++.
 
-    The argmin window here used to be a flat ``abs_tol=0.1``. That number was
-    not derived from anything: it recorded where this particular run happened
-    to stop under the swarm initialisation of the day. PSO seeds every
-    particle from ``SobolRsg(2n)``, which until 2026-08 was a
-    ``scipy.stats.qmc.Sobol`` delegation (Joe-Kuo direction numbers, origin
-    emitted first) and is now a transcription of sobolrsg.cpp (Jaeckel
-    direction integers, Gray-code counter starting at draw 1). The swarm's
-    starting positions therefore changed and the run now stops at
-    ``x = (1.326, 1.762)`` instead. The ``MersenneTwisterUniformRng(seed=7)``
-    stream that drives the PSO's own randomness is untouched — its nonzero-seed
-    path was not modified and it is bit-exact against the v1.43 C++ probe — so
-    the move is entirely the corrected low-discrepancy initialisation.
-
-    The window below is derived rather than re-fitted. With ``f(x) = (a - x0)^2
-    + b (x1 - x0^2)^2`` and the basin bound ``f < F`` already asserted:
-
-        (a - x0)^2 < F                  =>  |x0 - a| < sqrt(F)
-        b (x1 - x0^2)^2 < F             =>  |x1 - x0^2| < sqrt(F / b)
-        |x0^2 - a^2| = |x0 - a||x0 + a| <  sqrt(F) (2a + sqrt(F))
-
-    so ``|x1 - a^2| < sqrt(F/b) + sqrt(F)(2a + sqrt(F))``. These are exactly
-    what ``function_value < F`` implies about the argmin — no looser, and no
-    tighter than the contract this test actually verifies at a 1000-iteration
-    budget.
+    With this seed C++ stops at (1.32618, 1.70869), where the function is 0.35704.
     """
     opt = cpp_ref["optimizers"]
     a = float(opt["rosenbrock_a"])
@@ -135,24 +98,12 @@ def test_pso_rosenbrock_global_topology(cpp_ref: dict[str, Any]) -> None:
     )
     pso.minimize(problem, _end_criteria())
 
-    basin = 0.5
-    assert problem.function_value < basin
+    assert problem.function_value < 0.36
 
     expected_x = opt["rosenbrock_min_x"]
-    windows = (
-        math.sqrt(basin),
-        math.sqrt(basin / b) + math.sqrt(basin) * (2.0 * a + math.sqrt(basin)),
-    )
-    for j in range(2):
+    for j, window in enumerate((0.33, 0.71)):
         tolerance.custom(
-            float(problem.current_value[j]),
-            float(expected_x[j]),
-            abs_tol=windows[j],
-            rel_tol=0.0,
-            reason=(
-                f"box implied by f < {basin} for Rosenbrock(a={a}, b={b}); "
-                "see the test docstring for the derivation"
-            ),
+            float(problem.current_value[j]), float(expected_x[j]), abs_tol=window, rel_tol=0.0, reason="as in C++"
         )
 
 
@@ -162,13 +113,7 @@ def test_pso_k_neighbors_topology(cpp_ref: dict[str, Any]) -> None:
     pso = ParticleSwarmOptimization(40, KNeighbors(2), TrivialInertia(), seed=123)
     problem = Problem(_Sphere(), BoundaryConstraint(-5.0, 5.0), np.array([4.0, 4.0]))
     pso.minimize(problem, _end_criteria())
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-4,
-        rel_tol=0.0,
-        reason="PSO KNeighbors sphere convergence (seed 123)",
-    )
+    tolerance.tight(problem.function_value, float(opt["sphere_min_value"]))
 
 
 def test_pso_in_inertia_variant() -> None:
@@ -178,9 +123,7 @@ def test_pso_in_inertia_variant() -> None:
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-5.0, 5.0), np.array([3.0, 3.0]))
     pso.minimize(problem, _end_criteria())
-    tolerance.custom(
-        problem.function_value, 0.0, abs_tol=1e-4, rel_tol=0.0, reason="PSO-In convergence"
-    )
+    tolerance.tight(problem.function_value, 0.0)
 
 
 def test_pso_simple_random_inertia() -> None:

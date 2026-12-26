@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrix import matrix_product
 from pquantlib.methods.finitedifferences.meshers.uniform_grid_mesher import (
     UniformGridMesher,
 )
@@ -29,7 +30,7 @@ from pquantlib.methods.finitedifferences.operators.second_derivative_op import (
     SecondDerivativeOp,
 )
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import exact, tight
 
 
 @pytest.fixture
@@ -137,17 +138,15 @@ def test_inconsistent_input_length_raises() -> None:
 
 
 def test_to_matrix_round_trip_apply() -> None:
-    """``to_matrix() @ r`` must agree with ``apply(r)`` for any r.
+    """The product of ``to_matrix()`` with r is ``apply(r)`` to the last bit, as in C++.
 
-    LOOSE: dense .dot() of a sparse matrix produces slightly different
-    floating-point ordering vs the hand-rolled fancy-indexing in
-    ``apply``; the discrepancy is O(eps*N) — within LOOSE bound.
+    ``to_matrix() @ r`` is compiled with fused multiply-adds on some processors.
     """
     mesh = _build_mesh()
     d2 = SecondDerivativeOp(0, mesh)
     r = np.linspace(1.0, 11.0, 11, dtype=np.float64)
     via_apply = d2.apply(r)
-    # scipy sparse @ dense returns a numpy array (no type stubs — cast).
-    via_matrix = np.asarray(d2.to_matrix() @ r, dtype=np.float64)  # pyright: ignore[reportUnknownArgumentType]
+    dense = np.asarray(d2.to_matrix().toarray(), dtype=np.float64)  # pyright: ignore[reportUnknownMemberType]
+    via_matrix = matrix_product(dense, r)
     for a, b in zip(via_apply, via_matrix, strict=True):
-        loose(float(a), float(b))
+        exact(float(a), float(b))

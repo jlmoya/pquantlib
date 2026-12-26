@@ -28,7 +28,6 @@ from pquantlib.models.marketmodels.accounting_engine import AccountingEngine
 from pquantlib.models.marketmodels.discounter import MarketModelDiscounter
 from pquantlib.models.marketmodels.products.call_specified_multiproduct import (
     CallSpecifiedMultiProduct,
-    ExerciseStrategy,
 )
 from pquantlib.models.marketmodels.products.exercise_adapter import ExerciseAdapter
 from pquantlib.models.marketmodels.products.multiproduct_composite import (
@@ -39,6 +38,7 @@ from pquantlib.models.marketmodels.utilities import is_in_subset
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from pquantlib.models.marketmodels.callability.exercise_strategy import ExerciseStrategy
     from pquantlib.models.marketmodels.callability.exercise_value import (
         MarketModelExerciseValue,
     )

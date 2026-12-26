@@ -5,8 +5,7 @@
 
 A lazy-object NPV holder (subclasses :class:`Instrument`) that additionally
 tracks per-trade *secondary costs* and a list of *pricing errors* accumulated
-during pricing. Concrete commodity instruments (EnergyCommodity / EnergySwap /
-EnergyFuture, ...) land in W7-C and subclass this.
+during pricing.
 
 The C++ ``SecondaryCosts`` (``map<string, any>``) is a plain dict here;
 ``SecondaryCostAmounts`` (``map<string, Money>``) and ``PricingErrors``
@@ -86,7 +85,7 @@ class PricingErrors(list[PricingError]):
 class Commodity(Instrument):
     """Abstract commodity instrument base (lazy-object NPV + diagnostics).
 
-    Concrete subclasses (W7-C) must implement :meth:`is_expired` and the
+    Concrete subclasses must implement :meth:`is_expired` and the
     engine plumbing inherited from :class:`Instrument`.
     """
 

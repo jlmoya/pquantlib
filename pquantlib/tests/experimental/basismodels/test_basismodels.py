@@ -72,7 +72,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure 
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.target import TARGET
@@ -147,15 +147,11 @@ def _tenor_swaption_vts(curve: FlatForward) -> TenorSwaptionVTS:
 
 
 def test_tenor_swaption_vts_volatility(reference_data: dict[str, Any]) -> None:
-    """Rescaled normal vol at (option, swap, strike) vs C++.
-
-    LOOSE: affine-TSR rescaling (3 vanilla-swap fair rates + cash-flow
-    decomposition).
-    """
+    """Rescaled normal vol at (option, swap, strike) vs C++."""
     vts = _tenor_swaption_vts(_curve())
-    loose(vts.volatility(5.0, 10.0, 0.03), reference_data["tsvts_vol_5x10_atm"])
-    loose(vts.volatility(2.0, 5.0, 0.03), reference_data["tsvts_vol_2x5_atm"])
-    loose(vts.volatility(5.0, 10.0, 0.04), reference_data["tsvts_vol_5x10_otm"])
+    tight(vts.volatility(5.0, 10.0, 0.03), reference_data["tsvts_vol_5x10_atm"])
+    tight(vts.volatility(2.0, 5.0, 0.03), reference_data["tsvts_vol_2x5_atm"])
+    tight(vts.volatility(5.0, 10.0, 0.04), reference_data["tsvts_vol_5x10_otm"])
 
 
 def test_tenor_swaption_vts_normal_type() -> None:
@@ -167,7 +163,7 @@ def test_tenor_swaption_vts_smile_section() -> None:
     """The smile section round-trips through the rescaled volatility."""
     vts = _tenor_swaption_vts(_curve())
     section = vts.smile_section(5.0, 10.0)
-    loose(section.volatility(0.03), vts.volatility(5.0, 10.0, 0.03))
+    tight(section.volatility(0.03), vts.volatility(5.0, 10.0, 0.03))
     # atm_level is the final-tenor swap rate (positive on a 3% curve).
     assert section.atm_level() > 0.0
 
@@ -200,8 +196,6 @@ def _swaption_cfs(curve: FlatForward) -> SwaptionCashFlows:
 
 def test_swaption_cfs_weight_sums(reference_data: dict[str, Any]) -> None:
     """Annuity / float / fixed weight sums vs C++.
-
-    TIGHT: deterministic cash-flow decomposition on a shared flat curve.
     """
     cfs = _swaption_cfs(_curve())
     tight(sum(cfs.annuity_weights()), reference_data["scfs_sum_annuity"])
@@ -483,11 +477,6 @@ def _ibor(name: str, tenor: Period, curve: FlatForward) -> IborIndex:
 
 def _check_section(ref: dict[str, Any], prefix: str, section: SmileSection) -> None:
     """Pin every SmileSection observable of ``section`` against the probe.
-
-    TIGHT throughout: the transformation is a deterministic composition of
-    schedule generation, index fixings and (for the swaption side) three
-    discounted-cash-flow swap valuations on a shared flat curve — no iteration,
-    no root-finding, no cancellation.
     """
     exact(section.exercise_time(), ref[f"{prefix}_exercise_time"])
     exact(section.shift(), ref[f"{prefix}_shift"])

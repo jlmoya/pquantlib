@@ -77,7 +77,7 @@ class IsotropicRandomWalk[Engine]:
         Optional per-dimension weights (default all-ones). If supplied,
         length must equal ``dim``.
     seed:
-        Seed for the internal angle Mersenne-Twister stream.
+        Seed for the internal angle Mersenne-Twister stream; 0 takes one from the clock.
     """
 
     __slots__ = ("_dim", "_distribution", "_engine", "_rng", "_weights")
@@ -88,7 +88,7 @@ class IsotropicRandomWalk[Engine]:
         distribution: Callable[[Engine], float],
         dim: int,
         weights: npt.NDArray[np.float64] | None = None,
-        seed: int = 1,
+        seed: int = 0,
     ) -> None:
         self._engine: Engine = engine
         self._distribution: Callable[[Engine], float] = distribution

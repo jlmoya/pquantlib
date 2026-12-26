@@ -1,9 +1,8 @@
 """Behavioural tests for the W11-A composite / callability framework.
 
 Covers ``MultiProductComposite``, ``SingleProductComposite``,
-``ExerciseAdapter`` (+ its ``MarketModelExerciseValue`` Protocol), and
-``CallSpecifiedMultiProduct`` (+ its ``ExerciseStrategy`` Protocol) using minimal
-in-test stubs that satisfy the W11-C Protocol shapes. These are
+``ExerciseAdapter`` and ``CallSpecifiedMultiProduct`` with a minimal
+``MarketModelExerciseValue`` and ``ExerciseStrategy`` of its own. These are
 self-consistent structural / behavioural checks (the C++ ``compositeproduct`` is
 already validated end-to-end by the canonical BGM test; here we pin the
 remaining composite-leaf wiring + the callability mechanics).
@@ -124,13 +123,9 @@ def test_single_product_composite_collapses() -> None:
     assert abs(total - sum(standalone)) < 1e-14
 
 
-# --- Stub ExerciseValue / ExerciseStrategy (the W11-C Protocol shapes) --------
-class _StubExerciseValue:
-    """Never-exercise exercise value: 1 exercise opportunity, value 0.
-
-    Demonstrates the ``MarketModelExerciseValue`` Protocol that W11-C concretes
-    must satisfy.
-    """
+# --- Stub ExerciseValue / ExerciseStrategy ------------------------------------
+class _StubExerciseValue(MarketModelExerciseValue):
+    """Never-exercise exercise value: 1 exercise opportunity, value 0."""
 
     def __init__(self) -> None:
         # single evolution time at the next-to-last rate time -> exercisable.
@@ -161,12 +156,8 @@ class _StubExerciseValue:
         return _StubExerciseValue()
 
 
-class _AlwaysExerciseStrategy:
-    """Exercise as soon as the first exercise time is reached.
-
-    Demonstrates the ``ExerciseStrategy`` Protocol that W11-C concretes must
-    satisfy.
-    """
+class _AlwaysExerciseStrategy(ExerciseStrategy):
+    """Exercise as soon as the first exercise time is reached."""
 
     def __init__(self, exercise: bool) -> None:
         self._exercise = exercise
@@ -188,12 +179,6 @@ class _AlwaysExerciseStrategy:
 
     def clone(self) -> _AlwaysExerciseStrategy:
         return _AlwaysExerciseStrategy(self._exercise)
-
-
-def test_protocols_are_satisfied() -> None:
-    # The stubs structurally satisfy the forward-declared W11-C Protocols.
-    assert isinstance(_StubExerciseValue(), MarketModelExerciseValue)
-    assert isinstance(_AlwaysExerciseStrategy(True), ExerciseStrategy)
 
 
 # --- ExerciseAdapter ---------------------------------------------------------

@@ -19,11 +19,6 @@ dropped it fails here. Correlation = 0 and a negative correlation are both
 in the grid; note that at correlation = 0 the FX vol drops out of the NPV
 but still moves ``vega`` and ``qlambda``, which is why the greeks are pinned
 too and not just the price.
-
-Tolerance: TIGHT throughout — every quantity is a short closed-form chain
-over identical inputs (Black-Scholes / Reiner-Rubinstein plus a handful of
-curve lookups), and the observed disagreement with C++ is ~1e-15 relative.
-The one exception is documented at :func:`_check_value`.
 """
 
 from __future__ import annotations
@@ -69,7 +64,7 @@ from pquantlib.termstructures.volatility.equity_fx.implied_vol_term_structure im
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 
@@ -157,26 +152,6 @@ def _quanto_inputs(
 # --------------------------------------------------------------------------
 
 
-def _check_value(name: str, actual: float, expected: float) -> None:
-    if abs(expected) < 1.0e-10:
-        # Knocked-out barriers price as a cancelling sum of six terms whose
-        # individual magnitudes are of order S=100, so the absolute rounding
-        # floor is ~100 * 6 * 2^-53 ~= 7e-14 — larger than the TIGHT abs_tol
-        # and unrelated to it, since the exact answer is 0.
-        custom(
-            actual,
-            expected,
-            abs_tol=1.0e-12,
-            rel_tol=0.0,
-            reason=(
-                f"{name} is an exact zero reached by cancelling ~1e2-magnitude "
-                "terms; bound is the 100*6*2^-53 rounding floor, not a relaxation"
-            ),
-        )
-    else:
-        tight(actual, expected, reason=name)
-
-
 def _check_results(option: QuantoOption, case: dict[str, Any]) -> None:
     """Compare every pinned result, including the ``null`` (must-raise) ones."""
     accessors: dict[str, Callable[[], float]] = {
@@ -198,7 +173,7 @@ def _check_results(option: QuantoOption, case: dict[str, Any]) -> None:
             with pytest.raises(LibraryException):
                 accessors[name]()
         else:
-            _check_value(name, accessors[name](), float(expected))
+            tight(accessors[name](), float(expected), reason=name)
 
 
 # --------------------------------------------------------------------------
@@ -333,7 +308,7 @@ def test_foreign_risk_free_curve_moves_the_price(cpp: dict[str, Any]) -> None:
     npvs = [_vanilla(mkt, c).npv() for c in cases]
     assert len({round(v, 10) for v in npvs}) == 3
     for case, npv in zip(cases, npvs, strict=True):
-        _check_value("npv", npv, float(case["npv"]))
+        tight(npv, float(case["npv"]))
 
 
 def test_exchange_rate_volatility_moves_qlambda(cpp: dict[str, Any]) -> None:
@@ -351,7 +326,7 @@ def test_exchange_rate_volatility_moves_qlambda(cpp: dict[str, Any]) -> None:
     assert len({round(v, 12) for v in npvs}) == 1
     assert len({round(v, 12) for v in qlambdas}) == 2
     for case, ql in zip(cases, qlambdas, strict=True):
-        _check_value("qlambda", ql, float(case["qlambda"]))
+        tight(ql, float(case["qlambda"]))
 
 
 def test_correlation_moves_the_price(cpp: dict[str, Any]) -> None:
@@ -362,7 +337,7 @@ def test_correlation_moves_the_price(cpp: dict[str, Any]) -> None:
     npvs = [_vanilla(mkt, c).npv() for c in cases]
     assert len({round(v, 10) for v in npvs}) == 3
     for case, npv in zip(cases, npvs, strict=True):
-        _check_value("npv", npv, float(case["npv"]))
+        tight(npv, float(case["npv"]))
 
 
 def test_correlation_quote_is_observed(cpp: dict[str, Any]) -> None:
@@ -400,9 +375,9 @@ def test_correlation_quote_is_observed(cpp: dict[str, Any]) -> None:
             engine_factory=AnalyticEuropeanEngine,
         )
     )
-    _check_value("npv", option.npv(), float(base["npv"]))
+    tight(option.npv(), float(base["npv"]))
     corr.set_value(0.6)
-    _check_value("npv", option.npv(), float(moved["npv"]))
+    tight(option.npv(), float(moved["npv"]))
 
 
 # --------------------------------------------------------------------------
@@ -463,7 +438,7 @@ def test_forward_moneyness_moves_the_price(cpp: dict[str, Any]) -> None:
     npvs = [_forward(mkt, c).npv() for c in cases]
     assert len({round(v, 10) for v in npvs}) == 3
     for case, npv in zip(cases, npvs, strict=True):
-        _check_value("npv", npv, float(case["npv"]))
+        tight(npv, float(case["npv"]))
 
 
 def test_forward_reset_date_moves_the_price(cpp: dict[str, Any]) -> None:
@@ -482,7 +457,7 @@ def test_forward_reset_date_moves_the_price(cpp: dict[str, Any]) -> None:
     npvs = [_forward(mkt, c).npv() for c in cases]
     assert len({round(v, 10) for v in npvs}) == 2
     for case, npv in zip(cases, npvs, strict=True):
-        _check_value("npv", npv, float(case["npv"]))
+        tight(npv, float(case["npv"]))
 
 
 # --------------------------------------------------------------------------
@@ -501,8 +476,8 @@ def test_barrier_rebate_moves_the_price(cpp: dict[str, Any]) -> None:
     for pair in by_structure.values():
         npv_no_rebate = _barrier(mkt, pair[0.0]).npv()
         npv_rebate = _barrier(mkt, pair[3.0]).npv()
-        _check_value("npv", npv_no_rebate, float(pair[0.0]["npv"]))
-        _check_value("npv", npv_rebate, float(pair[3.0]["npv"]))
+        tight(npv_no_rebate, float(pair[0.0]["npv"]))
+        tight(npv_rebate, float(pair[3.0]["npv"]))
         if abs(npv_no_rebate - npv_rebate) > 1.0e-12:
             moved += 1
     assert moved == 12
@@ -533,7 +508,7 @@ def test_barrier_at_spot_is_not_triggered(cpp: dict[str, Any]) -> None:
     cases = [c for c in cpp["barrier_structural"] if c["barrier"] == mkt["spot"]]
     assert len(cases) == 16
     for case in cases:
-        _check_value("npv", _barrier(mkt, case).npv(), float(case["npv"]))
+        tight(_barrier(mkt, case).npv(), float(case["npv"]))
 
 
 # --------------------------------------------------------------------------

@@ -2,11 +2,10 @@
 
 Reference: ``migration-harness/references/cluster/w6a.json`` — ``svi``
 section. Tests:
-  * ``svi_total_variance`` at known log-moneyness points (TIGHT).
-  * ``svi_volatility`` / ``SviSmileSection.volatility`` at strikes
-    (TIGHT — pure closed-form on both sides).
-  * variance at strike = forward*exp(m) equals ``a + b*sigma`` (TIGHT,
-    matching the C++ ``testSviSmileSection`` 1e-10 assertion).
+  * ``svi_total_variance`` at known log-moneyness points.
+  * ``svi_volatility`` / ``SviSmileSection.volatility`` at strikes.
+  * variance at strike = forward*exp(m) equals ``a + b*sigma``, as in the
+    C++ ``testSviSmileSection``.
   * ``SviInterpolation`` recovers synthetic SVI params (multi-start).
 """
 
@@ -126,8 +125,7 @@ def test_interpolation_recovers_synthetic_params(svi: dict[str, Any]) -> None:
     """SVI fit recovers synthetic (a, b, sigma, rho, m) via multi-start.
 
     The raw-SVI slice is multi-modal, but the default start leads to the
-    generating slice. We assert recovery in *vol* space at LOOSE and
-    the params at LOOSE since the slice is identifiable here.
+    generating slice, which is identifiable here.
     """
     a, b, sigma, rho, m = (
         svi["a"], svi["b"], svi["sigma"], svi["rho"], svi["m"]
@@ -138,22 +136,20 @@ def test_interpolation_recovers_synthetic_params(svi: dict[str, Any]) -> None:
     fit = SviInterpolation(strikes, vols, tte, f)
     assert fit.converged()
     assert fit.rms_error() < 1e-6
-    tolerance.loose(fit.a(), a)
-    tolerance.loose(fit.b(), b)
-    tolerance.loose(fit.sigma(), sigma)
-    tolerance.loose(fit.rho(), rho)
-    tolerance.loose(fit.m(), m)
+    tolerance.tight(fit.a(), a)
+    tolerance.tight(fit.b(), b)
+    tolerance.tight(fit.sigma(), sigma)
+    tolerance.tight(fit.rho(), rho)
+    tolerance.tight(fit.m(), m)
     # Vols recovered everywhere.
     for k in strikes:
-        tolerance.loose(
-            fit.value(k), svi_volatility(k, f, tte, a, b, sigma, rho, m)
-        )
+        tolerance.tight(fit.value(k), svi_volatility(k, f, tte, a, b, sigma, rho, m))
 
 
 def test_interpolated_smile_section_recovers_slice(svi: dict[str, Any]) -> None:
     """SviInterpolatedSmileSection fits a synthetic slice + wraps it.
 
-    The fitted smile reproduces the generating vols (LOOSE) and exposes
+    The fitted smile reproduces the generating vols and exposes
     the recovered SVI params; min/max strike come from the strike grid.
     """
     from pquantlib.experimental.volatility.svi_interpolated_smile_section import (  # noqa: PLC0415
@@ -184,7 +180,7 @@ def test_interpolated_smile_section_recovers_slice(svi: dict[str, Any]) -> None:
     tolerance.exact(sec.max_strike(), strikes[-1])
     tolerance.exact(sec.atm_level(), f)
     for k in strikes:
-        tolerance.loose(sec.volatility(k), svi_volatility(k, f, tte, a, b, sigma, rho, m))
+        tolerance.tight(sec.volatility(k), svi_volatility(k, f, tte, a, b, sigma, rho, m))
 
 
 def test_check_svi_parameters_rejects_bad() -> None:

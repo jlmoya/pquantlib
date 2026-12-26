@@ -21,7 +21,7 @@ from pquantlib.pricingengines.exoticoptions.mc_himalaya_engine import (
     MCHimalayaEngine,
 )
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -72,30 +72,13 @@ def test_himalaya_arguments_validate(fixings: list[Date]) -> None:
     args.validate()  # no raise
 
 
-def test_himalaya_mc_npv_within_three_sigma(
+def test_himalaya_mc_npv(
     cpp_ref: dict[str, Any],
     basket3: StochasticProcessArray,
     fixings: list[Date],
 ) -> None:
-    """MC NPV agrees with C++ within 3 sigma of the engine's error estimate.
-
-    The C++ reference uses ``PseudoRandom`` (MT19937 + Acklam
-    InvCumulativeNormal); the Python port shares the same building
-    blocks, so the marginal Gaussian sequence matches bit-for-bit.
-
-    However ``StochasticProcessArray`` premultiplies by the spectral
-    square root of the correlation matrix. C++ uses Jacobi
-    ``SymmetricSchurDecomposition`` whose eigenvector basis differs
-    in column ordering / signs from numpy's ``np.linalg.eigh`` —
-    paths are statistically equivalent but pathwise distinct.
-
-    The cross-impl test therefore compares NPVs at the engine's
-    own 1-sigma error scale, with a 3-sigma allowance (P(|X| > 3 sigma)
-    ~= 0.27% — well below the noise floor of MC tests).
-    """
+    """The same seed gives the same paths as in C++, so the same price."""
     ref = cpp_ref["himalaya"]
-    cpp_npv = ref["npv"]
-
     opt = HimalayaOption(fixings, ref["strike"])
     eng = MCHimalayaEngine(
         basket3,
@@ -103,8 +86,4 @@ def test_himalaya_mc_npv_within_three_sigma(
         seed=42,
     )
     opt.set_pricing_engine(eng)
-    py_npv = opt.npv()
-    sigma = eng.error_estimate()
-    assert abs(py_npv - cpp_npv) < 3.0 * sigma, (
-        f"Himalaya NPV mismatch: py={py_npv}, cpp={cpp_npv}, sigma={sigma}"
-    )
+    tolerance.tight(opt.npv(), ref["npv"])

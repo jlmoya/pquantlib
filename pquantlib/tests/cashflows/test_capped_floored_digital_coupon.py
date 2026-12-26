@@ -56,7 +56,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -139,7 +139,7 @@ def _ibor_underlying(gearing: float = 1.0, spread: float = 0.0) -> IborCoupon:
 
 
 # ---------------------------------------------------------------------------
-# DigitalReplication — deterministic gap placement (TIGHT)
+# DigitalReplication — deterministic gap placement
 # ---------------------------------------------------------------------------
 
 
@@ -156,10 +156,7 @@ def test_replication_rejects_nonpositive_gap() -> None:
 
 
 def test_replication_central_gap_split() -> None:
-    """Central replication splits the gap symmetrically: left = right = gap/2.
-
-    TIGHT: deterministic strike offsets (no pricing).
-    """
+    """Central replication splits the gap symmetrically: left = right = gap/2."""
     gap = 1e-4
     u = _ibor_underlying()
     dig = DigitalCoupon(
@@ -174,7 +171,7 @@ def test_replication_central_gap_split() -> None:
 def test_replication_sub_super_gap_placement() -> None:
     """Sub/Super place the whole gap on one side (long call).
 
-    TIGHT: deterministic strike offsets. Sub long-call → left=0, right=gap;
+    Sub long-call → left=0, right=gap;
     Super long-call → left=gap, right=0 (C++ digitalcoupon.cpp:111-170).
     """
     gap = 1e-4
@@ -199,65 +196,50 @@ def test_replication_sub_super_gap_placement() -> None:
 
 
 def test_capped_floored_underlying_rate(reference_data: dict[str, Any]) -> None:
-    """The plain (uncapped) Ibor swaplet rate anchors the cap/floor tests.
-
-    LOOSE: par-coupon-adjusted Black forecast off a flat curve.
-    """
-    loose(_ibor_underlying().rate(), reference_data["cfi_underlying_rate"])
+    """The plain (uncapped) Ibor swaplet rate anchors the cap/floor tests."""
+    tight(_ibor_underlying().rate(), reference_data["cfi_underlying_rate"])
 
 
 def test_capped_ibor_rate(reference_data: dict[str, Any]) -> None:
-    """Capped coupon rate = swaplet - capletRate (Black caplet).
-
-    LOOSE: Black-vol-adjusted optionlet.
-    """
+    """Capped coupon rate = swaplet - capletRate (Black caplet)."""
     start, end, payment = _coupon_dates()
     c = CappedFlooredIborCoupon(
         payment, _NOMINAL, start, end, _FIXING_DAYS, _index(), 1.0, 0.0, 0.04, None
     )
     c.set_pricer(_pricer())
-    loose(c.rate(), reference_data["cfi_capped_rate"])
+    tight(c.rate(), reference_data["cfi_capped_rate"])
     tight(_nn(c.effective_cap()), reference_data["cfi_capped_effcap"])
     # Capping reduces the rate below the uncapped swaplet.
     assert c.rate() < reference_data["cfi_underlying_rate"]
 
 
 def test_floored_ibor_rate(reference_data: dict[str, Any]) -> None:
-    """Floored coupon rate = swaplet + floorletRate (Black floorlet).
-
-    LOOSE: Black-vol-adjusted optionlet.
-    """
+    """Floored coupon rate = swaplet + floorletRate (Black floorlet)."""
     start, end, payment = _coupon_dates()
     c = CappedFlooredIborCoupon(
         payment, _NOMINAL, start, end, _FIXING_DAYS, _index(), 1.0, 0.0, None, 0.03
     )
     c.set_pricer(_pricer())
-    loose(c.rate(), reference_data["cfi_floored_rate"])
+    tight(c.rate(), reference_data["cfi_floored_rate"])
     tight(_nn(c.effective_floor()), reference_data["cfi_floored_efffloor"])
     # Flooring raises the rate above the uncapped swaplet.
     assert c.rate() > reference_data["cfi_underlying_rate"]
 
 
 def test_collared_ibor_rate(reference_data: dict[str, Any]) -> None:
-    """Collar rate = swaplet + floorletRate - capletRate.
-
-    LOOSE: Black-vol-adjusted optionlets.
-    """
+    """Collar rate = swaplet + floorletRate - capletRate."""
     start, end, payment = _coupon_dates()
     c = CappedFlooredIborCoupon(
         payment, _NOMINAL, start, end, _FIXING_DAYS, _index(), 1.0, 0.0, 0.04, 0.03
     )
     c.set_pricer(_pricer())
-    loose(c.rate(), reference_data["cfi_collar_rate"])
+    tight(c.rate(), reference_data["cfi_collar_rate"])
     assert c.is_capped()
     assert c.is_floored()
 
 
 def test_capped_floored_geared_effective_strikes(reference_data: dict[str, Any]) -> None:
-    """Effective strikes apply (strike - spread)/gearing.
-
-    TIGHT: pure arithmetic; the rate itself is LOOSE (Black).
-    """
+    """Effective strikes apply (strike - spread)/gearing."""
     start, end, payment = _coupon_dates()
     c = CappedFlooredIborCoupon(
         payment, _NOMINAL, start, end, _FIXING_DAYS, _index(), 2.0, 0.005, 0.04, 0.03
@@ -265,7 +247,7 @@ def test_capped_floored_geared_effective_strikes(reference_data: dict[str, Any])
     c.set_pricer(_pricer())
     tight(_nn(c.effective_cap()), reference_data["cfi_geared_effcap"])
     tight(_nn(c.effective_floor()), reference_data["cfi_geared_efffloor"])
-    loose(c.rate(), reference_data["cfi_geared_rate"])
+    tight(c.rate(), reference_data["cfi_geared_rate"])
 
 
 def test_capped_floored_negative_gearing_swaps_roles() -> None:
@@ -289,53 +271,41 @@ def test_capped_floored_negative_gearing_swaps_roles() -> None:
 
 
 def test_digital_call_option_rate(reference_data: dict[str, Any]) -> None:
-    """Asset-or-nothing call option rate via call-spread replication.
-
-    LOOSE: finite-difference replication (≈ Cox-Rubinstein asset-or-nothing).
-    """
+    """Asset-or-nothing call option rate via call-spread replication."""
     u = _ibor_underlying()
     rep = DigitalReplication(Replication.Central, 1e-4)
     dig = DigitalCoupon(
         u, 0.04, PositionType.Short, False, None, None, PositionType.Short, False, None, rep
     )
     dig.set_pricer(_pricer())
-    loose(dig.call_option_rate(), reference_data["dc_call_option_rate"])
+    tight(dig.call_option_rate(), reference_data["dc_call_option_rate"])
 
 
 def test_digital_put_option_rate(reference_data: dict[str, Any]) -> None:
-    """Asset-or-nothing put option rate via put-spread replication.
-
-    LOOSE: finite-difference replication.
-    """
+    """Asset-or-nothing put option rate via put-spread replication."""
     u = _ibor_underlying()
     rep = DigitalReplication(Replication.Central, 1e-4)
     dig = DigitalCoupon(
         u, None, PositionType.Long, False, None, 0.04, PositionType.Long, False, None, rep
     )
     dig.set_pricer(_pricer())
-    loose(dig.put_option_rate(), reference_data["dc_put_option_rate"])
+    tight(dig.put_option_rate(), reference_data["dc_put_option_rate"])
 
 
 def test_digital_cash_or_nothing_call(reference_data: dict[str, Any]) -> None:
-    """Cash-or-nothing call: fixed payoff * Heaviside, via replication.
-
-    LOOSE: finite-difference replication.
-    """
+    """Cash-or-nothing call: fixed payoff * Heaviside, via replication."""
     u = _ibor_underlying()
     rep = DigitalReplication(Replication.Central, 1e-4)
     dig = DigitalCoupon(
         u, 0.04, PositionType.Long, False, 0.10, None, PositionType.Long, False, None, rep
     )
     dig.set_pricer(_pricer())
-    loose(dig.call_option_rate(), reference_data["dc_cash_call_option_rate"])
+    tight(dig.call_option_rate(), reference_data["dc_cash_call_option_rate"])
     tight(_nn(dig.call_digital_payoff()), 0.10)
 
 
 def test_digital_replication_type_ordering(reference_data: dict[str, Any]) -> None:
-    """Central / Sub / Super call rates match C++ and are monotone Sub<Central<Super.
-
-    LOOSE: finite-difference replication.
-    """
+    """Central / Sub / Super call rates match C++ and are monotone Sub<Central<Super."""
     u = _ibor_underlying()
 
     def call_rate(t: Replication) -> float:
@@ -349,9 +319,9 @@ def test_digital_replication_type_ordering(reference_data: dict[str, Any]) -> No
     central = call_rate(Replication.Central)
     sub = call_rate(Replication.Sub)
     sup = call_rate(Replication.Super)
-    loose(central, reference_data["dc_central_call_rate"])
-    loose(sub, reference_data["dc_sub_call_rate"])
-    loose(sup, reference_data["dc_super_call_rate"])
+    tight(central, reference_data["dc_central_call_rate"])
+    tight(sub, reference_data["dc_sub_call_rate"])
+    tight(sup, reference_data["dc_super_call_rate"])
     assert sub < central < sup
 
 
@@ -386,15 +356,11 @@ def _capped_floored(cap: float | None, floor: float | None) -> CappedFlooredIbor
 
 
 def test_stripped_capped_value(reference_data: dict[str, Any]) -> None:
-    """Stripped long-cap value = capletRate = swaplet - cappedCoupon.rate().
-
-    TIGHT: the stripper just re-reads the underlying pricer's caplet rate; the
-    identity stripped = underlying_swaplet - capped_rate is exact.
-    """
+    """Stripped long-cap value = capletRate = swaplet - cappedCoupon.rate()."""
     cfc = _capped_floored(0.04, None)
     s = StrippedCappedFlooredCoupon(cfc)
     s.set_pricer(_pricer())
-    loose(s.rate(), reference_data["scf_capped_rate"])
+    tight(s.rate(), reference_data["scf_capped_rate"])
     # Exact identity: stripped == swaplet - capped_coupon_rate.
     tight(s.rate(), reference_data["cfi_underlying_rate"] - cfc.rate())
     assert s.is_cap()
@@ -402,28 +368,22 @@ def test_stripped_capped_value(reference_data: dict[str, Any]) -> None:
 
 
 def test_stripped_floored_value(reference_data: dict[str, Any]) -> None:
-    """Stripped long-floor value = floorletRate = flooredCoupon.rate() - swaplet.
-
-    TIGHT identity.
-    """
+    """Stripped long-floor value = floorletRate = flooredCoupon.rate() - swaplet."""
     cfc = _capped_floored(None, 0.03)
     s = StrippedCappedFlooredCoupon(cfc)
     s.set_pricer(_pricer())
-    loose(s.rate(), reference_data["scf_floored_rate"])
+    tight(s.rate(), reference_data["scf_floored_rate"])
     tight(s.rate(), cfc.rate() - reference_data["cfi_underlying_rate"])
     assert s.is_floor()
     assert not s.is_cap()
 
 
 def test_stripped_collar_value(reference_data: dict[str, Any]) -> None:
-    """Stripped collar value = floorletRate - capletRate.
-
-    LOOSE (Black optionlets). is_collar() true; cap/floor accessors pass through.
-    """
+    """Stripped collar value = floorletRate - capletRate."""
     cfc = _capped_floored(0.04, 0.03)
     s = StrippedCappedFlooredCoupon(cfc)
     s.set_pricer(_pricer())
-    loose(s.rate(), reference_data["scf_collar_rate"])
+    tight(s.rate(), reference_data["scf_collar_rate"])
     assert s.is_collar()
     tight(_nn(s.cap()), reference_data["scf_collar_cap"])
     tight(_nn(s.floor()), reference_data["scf_collar_floor"])
@@ -475,11 +435,7 @@ def _hagan_pricer() -> AnalyticHaganPricer:
 
 
 def test_capped_floored_cms_uncapped_equals_plain(reference_data: dict[str, Any]) -> None:
-    """Uncapped CappedFlooredCmsCoupon degenerates to the plain Hagan CMS rate.
-
-    LOOSE: Hagan convexity-adjusted CMS swaplet (static replication). With no
-    CMS cap/floor pricer, only the uncapped branch is exercisable.
-    """
+    """Uncapped CappedFlooredCmsCoupon degenerates to the plain Hagan CMS rate."""
     curve = _curve()
     swap_index = _swap_index()
     start = curve.reference_date() + Period(20, TimeUnit.Years)
@@ -491,15 +447,15 @@ def test_capped_floored_cms_uncapped_equals_plain(reference_data: dict[str, Any]
         1.0, 0.0, None, None, start, end, _index().day_counter(),
     )
     cfc.set_pricer(_hagan_pricer())
-    loose(cfc.rate(), reference_data["cfcms_uncapped_rate"])
+    tight(cfc.rate(), reference_data["cfcms_uncapped_rate"])
 
     plain = CmsCoupon(
         payment, 1.0, start, end, swap_index.fixing_days(), swap_index,
         1.0, 0.0, start, end, _index().day_counter(),
     )
     plain.set_pricer(_hagan_pricer())
-    loose(cfc.rate(), plain.rate())
-    loose(plain.rate(), reference_data["cfcms_plain_rate"])
+    tight(cfc.rate(), plain.rate())
+    tight(plain.rate(), reference_data["cfcms_plain_rate"])
 
 
 # ---------------------------------------------------------------------------

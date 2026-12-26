@@ -40,7 +40,7 @@ class DiscountingSwapEngine(SwapEngine):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructureProtocol | None,
+        discount_curve: YieldTermStructureProtocol | None = None,
         include_settlement_date_flows: bool | None = None,
         settlement_date: Date | None = None,
         npv_date: Date | None = None,

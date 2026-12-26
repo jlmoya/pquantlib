@@ -7,9 +7,6 @@ The reference grid varies the call strike, the put strike, the choosing
 date, the call expiry and the put expiry **independently**, and includes a
 strikes-swapped and a put-expires-before-call case, so a port that swaps
 or drops either pair fails.
-
-Tolerance: see ``_BVN_*`` below. The gap is entirely the shared
-``BivariateCumulativeNormalDistributionDr78`` alias, not this engine.
 """
 
 from __future__ import annotations
@@ -42,28 +39,6 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
-
-# C++ AnalyticComplexChooserEngine calls BivariateCumulativeNormalDistributionDr78
-# (Drezner 1978, a 5x5 Gauss quadrature good to ~6 decimal places). pquantlib
-# aliases that name onto scipy's Genz-Bretz implementation, which is *more*
-# accurate but does not reproduce Drezner's values. Four bivariate CDF
-# evaluations enter the price scaled by spot/strike (order 50), so the ~1e-6
-# per-call difference reaches ~1.5e-5 absolute / ~2.4e-6 relative here.
-#
-# Evidence that this is the *only* source of divergence: substituting a
-# faithful Drezner-1978 implementation into this engine drops the residual
-# against the same reference to <= 4.9e-15 relative across all 12 cases.
-# Bounds below match the tier already used by the other Dr78-dependent
-# engines in this port (see tests/experimental/barrieroption/
-# test_partial_time_barrier_option.py).
-_BVN_ABS = 5e-5
-_BVN_REL = 5e-6
-_BVN_REASON = (
-    "C++ uses BivariateCumulativeNormalDistributionDr78 (Drezner 1978, ~6dp); "
-    "pquantlib aliases that name onto scipy Genz-Bretz. Swapping in a faithful "
-    "Dr78 reduces the residual to 5e-15 relative, so the gap is the shared "
-    "math module, not the chooser engine"
-)
 
 _UNFILLED_GREEKS = ("delta", "gamma", "theta", "vega", "rho", "dividend_rho")
 
@@ -208,13 +183,7 @@ def test_complex_chooser_npv_matches_cpp(
         opt.set_pricing_engine(AnalyticComplexChooserEngine(_process(today, day_counter, inputs)))
         expected = case["value"]
         assert not isinstance(expected, dict), f"{name} unexpectedly raises"
-        tolerance.custom(
-            opt.npv(),
-            expected,
-            abs_tol=_BVN_ABS,
-            rel_tol=_BVN_REL,
-            reason=f"{name}: {_BVN_REASON}",
-        )
+        tolerance.tight(opt.npv(), expected)
 
 
 def test_complex_chooser_every_argument_moves_the_price(
@@ -262,13 +231,7 @@ def test_complex_chooser_expiries_are_not_interchangeable(
 
     opt = _option(inputs)
     opt.set_pricing_engine(AnalyticComplexChooserEngine(_process(today, day_counter, inputs)))
-    tolerance.custom(
-        opt.npv(),
-        grid["put_expiry_before_call"]["value"],
-        abs_tol=_BVN_ABS,
-        rel_tol=_BVN_REL,
-        reason=_BVN_REASON,
-    )
+    tolerance.tight(opt.npv(), grid["put_expiry_before_call"]["value"])
 
     # Same option with the two exercises exchanged must price differently.
     swapped = ComplexChooserOption(

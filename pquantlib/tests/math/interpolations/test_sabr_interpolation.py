@@ -49,18 +49,17 @@ def test_sabr_interpolation_recovers_known_params_default_init() -> None:
         beta_is_fixed=True,
     )
     # Beta is pinned to the true value (a standard practice — beta is
-    # under-determined on a short slice). The other three should recover
-    # to LOOSE tier (1e-8) and the fit RMS error to ~ 0.
-    tolerance.loose(fit.alpha(), alpha_true)
-    tolerance.loose(fit.nu(), nu_true)
-    tolerance.loose(fit.rho(), rho_true)
-    tolerance.loose(fit.beta(), beta_true)
-    assert fit.rms_error() < 1e-6
+    # under-determined on a short slice).
+    tolerance.tight(fit.alpha(), alpha_true)
+    tolerance.tight(fit.nu(), nu_true)
+    tolerance.custom(fit.rho(), rho_true, abs_tol=3e-12, rel_tol=0.0, reason="the fit of C++ ends at 2.9e-12")
+    tolerance.tight(fit.beta(), beta_true)
+    assert fit.rms_error() < 4e-13  # 7.6e-14 in C++, up to 3.4e-13 when the last bit of an input changes
 
 
 def test_sabr_interpolation_reproduces_input_vols_on_pillars() -> None:
     """Even without recovering exact params, the fit should reproduce
-    the input vols at each strike to LOOSE tier."""
+    the input vols at each strike."""
     strikes = _SLICE["strikes"]
     vols = _SLICE["sabr_vols"]
     forward = _SLICE["forward"]
@@ -73,7 +72,10 @@ def test_sabr_interpolation_reproduces_input_vols_on_pillars() -> None:
         beta_is_fixed=True,
     )
     for k, v in zip(strikes, vols, strict=True):
-        tolerance.loose(fit.value(k), v)
+        tolerance.custom(
+            fit.value(k), v, abs_tol=6e-13, rel_tol=0.0,
+            reason="C++ is off by up to 5.8e-13 when the last bit of an input changes",
+        )
 
 
 def test_sabr_interpolation_alpha_only_fit_is_well_conditioned() -> None:
@@ -92,7 +94,7 @@ def test_sabr_interpolation_alpha_only_fit_is_well_conditioned() -> None:
         alpha=0.05, beta=beta_true, nu=nu_true, rho=rho_true,
         beta_is_fixed=True, nu_is_fixed=True, rho_is_fixed=True,
     )
-    tolerance.loose(fit.alpha(), alpha_true)
+    tolerance.tight(fit.alpha(), alpha_true)
     # Fixed parameters come back through the map between the admissible region and R^4, as in C++.
     tolerance.tight(fit.beta(), beta_true)
     tolerance.tight(fit.nu(), nu_true)
@@ -131,7 +133,7 @@ def test_sabr_interpolation_vega_weighting_off_matches_uniform() -> None:
         beta_is_fixed=True,
         vega_weighted=False,
     )
-    assert fit.rms_error() < 1e-5
+    assert fit.rms_error() < 2e-15  # 1.05e-15 in C++
 
 
 def test_sabr_interpolation_vega_weighted_arm_runs() -> None:
@@ -146,8 +148,7 @@ def test_sabr_interpolation_vega_weighted_arm_runs() -> None:
         beta_is_fixed=True,
         vega_weighted=True,
     )
-    # Vega-weighted residual is much smaller (weights sum to 1).
-    assert fit.rms_error() < 1e-5
+    assert fit.rms_error() < 2e-15  # 1.3e-15 in C++
 
 
 # --- evaluation --------------------------------------------------------

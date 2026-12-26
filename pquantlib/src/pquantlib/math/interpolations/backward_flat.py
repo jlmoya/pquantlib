@@ -56,6 +56,14 @@ class BackwardFlatInterpolation(Interpolation):
             return float(ys[i])
         return float(ys[i + 1])
 
+    def _values(self, x: Array) -> Array:
+        xs = self._xs
+        ys = self._ys
+        if xs.shape[0] == 1:
+            return np.full(x.shape, ys[0])
+        i = self._locate_points(x)
+        return np.where((x <= xs[0]) | (x == xs[i]), ys[i], ys[i + 1])
+
     def _primitive(self, x: float) -> float:
         xs = self._xs
         ys = self._ys

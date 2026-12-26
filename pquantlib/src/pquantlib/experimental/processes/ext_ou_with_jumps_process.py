@@ -1,7 +1,7 @@
 """ExtOUWithJumpsProcess — extended OU plus exponential jumps (Kluge).
 
 # C++ parity: ql/experimental/processes/extouwithjumpsprocess.{hpp,cpp}
-# (v1.43).
+# (v1.44.1).
 
 Two-factor model: log-spot ``S = exp(X_t + Y_t)`` with
 
@@ -10,18 +10,8 @@ Two-factor model: log-spot ``S = exp(X_t + Y_t)`` with
   ``omega(J) = eta * exp(-eta * J)`` and Poisson intensity
   ``jumpIntensity``.
 
-This W5-A port exposes only the accessors needed by
-``FdmExtOUJumpOp`` and ``FdmKlugeExtOUOp``:
-
-* ``eta`` (rate of the exponential jump-size distribution).
-* ``beta`` (mean-reversion of ``Y``).
-* ``jumpIntensity`` (Poisson rate ``lambda``).
-* ``getExtendedOrnsteinUhlenbeckProcess()`` — the embedded ExtOU.
-
-``size`` / ``factors`` / ``initialValues`` are ported too — the FD
-engines read the initial state to know where to interpolate the rolled-back
-grid. The ``drift`` / ``diffusion`` / ``evolve`` surface, used only by
-Monte-Carlo path generation, is still absent.
+A step of a path takes three normal draws: the Brownian increment of ``X``,
+the time until the next jump, and the size of the jump.
 """
 
 from __future__ import annotations
@@ -30,19 +20,25 @@ from typing import final
 
 import numpy as np
 
-from pquantlib import qassert
 from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
     ExtendedOrnsteinUhlenbeckProcess,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.distributions.cumulative_normal_distribution import CumulativeNormalDistribution
+from pquantlib.math.matrix import Matrix
+from pquantlib.processes.stochastic_process import StochasticProcess
 
 
 @final
-class ExtOUWithJumpsProcess:
+class ExtOUWithJumpsProcess(StochasticProcess):
     """Extended-OU + exponential-jump process.
 
     # C++ parity: ``class ExtOUWithJumpsProcess : public StochasticProcess``
     # in extouwithjumpsprocess.hpp:59.
+
+    As in C++ the parameters are not checked.
 
     Parameters
     ----------
@@ -58,7 +54,7 @@ class ExtOUWithJumpsProcess:
         Rate of the exponential jump-size distribution.
     """
 
-    __slots__ = ("_beta", "_eta", "_jump_intensity", "_ou_process", "_y0")
+    __slots__ = ("_beta", "_cumulative_normal", "_eta", "_jump_intensity", "_ou_process", "_y0")
 
     def __init__(
         self,
@@ -68,16 +64,13 @@ class ExtOUWithJumpsProcess:
         jump_intensity: float,
         eta: float,
     ) -> None:
-        qassert.require(beta >= 0.0, f"non-positive beta given: {beta:g}")
-        qassert.require(
-            jump_intensity >= 0.0, f"non-positive jump intensity: {jump_intensity:g}"
-        )
-        qassert.require(eta > 0.0, f"non-positive eta: {eta:g}")
+        super().__init__()
         self._ou_process: ExtendedOrnsteinUhlenbeckProcess = process
         self._y0: float = float(y0)
         self._beta: float = float(beta)
         self._jump_intensity: float = float(jump_intensity)
         self._eta: float = float(eta)
+        self._cumulative_normal: CumulativeNormalDistribution = CumulativeNormalDistribution()
 
     def get_extended_ornstein_uhlenbeck_process(self) -> ExtendedOrnsteinUhlenbeckProcess:
         # C++ parity: getExtendedOrnsteinUhlenbeckProcess().
@@ -111,8 +104,7 @@ class ExtOUWithJumpsProcess:
         """Number of driving factors.
 
         # C++ parity: ``ExtOUWithJumpsProcess::factors`` -> 3
-        # (extouwithjumpsprocess.cpp:44-46). Three, not two: the jump leg
-        # needs a Poisson draw and a jump size on top of the OU Brownian.
+        # (extouwithjumpsprocess.cpp:44-46).
         """
         return 3
 
@@ -123,6 +115,35 @@ class ExtOUWithJumpsProcess:
         # (extouwithjumpsprocess.cpp:61-66).
         """
         return np.array([self._ou_process.x0(), self._y0], dtype=np.float64)
+
+    def drift(self, t: float, x: Array) -> Array:
+        """# C++ parity: ``ExtOUWithJumpsProcess::drift`` (extouwithjumpsprocess.cpp:68-73)."""
+        return np.array([self._ou_process.drift_1d(t, float(x[0])), -self._beta * float(x[1])], dtype=np.float64)
+
+    def diffusion(self, t: float, x: Array) -> Matrix:
+        """# C++ parity: ``ExtOUWithJumpsProcess::diffusion`` (extouwithjumpsprocess.cpp:75-80).
+
+        Two columns, although there are three factors: the jumps are not a diffusion.
+        """
+        result = np.zeros((2, 2), dtype=np.float64)
+        result[0, 0] = self._ou_process.diffusion_1d(t, float(x[0]))
+        return result
+
+    def evolve(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        """# C++ parity: ``ExtOUWithJumpsProcess::evolve`` (extouwithjumpsprocess.cpp:82-101).
+
+        At most one jump in a step, at its end.
+        """
+        level = self._ou_process.evolve_1d(t0, float(x0[0]), dt, float(dw[0]))
+        jumps = float(x0[1]) * ieee.exp(-self._beta * dt)
+        interarrival = ieee.divide(-1.0, self._jump_intensity) * ieee.log(self._uniform(dw[1]))
+        if interarrival < dt:
+            jumps += ieee.divide(-1.0, self._eta) * ieee.log(self._uniform(dw[2]))
+        return np.array([level, jumps], dtype=np.float64)
+
+    def _uniform(self, dw: float) -> float:
+        """The probability of a normal draw, kept away from zero and one."""
+        return max(QL_EPSILON, min(self._cumulative_normal(float(dw)), 1.0 - QL_EPSILON))
 
 
 __all__ = ["ExtOUWithJumpsProcess"]

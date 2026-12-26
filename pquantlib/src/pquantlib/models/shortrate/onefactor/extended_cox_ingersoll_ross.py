@@ -216,9 +216,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         impl = phi.impl
         assert isinstance(impl, TermStructureFittingParameterImpl)
         dynamics = _ECIRDynamics(phi, self.theta(), self.k(), self.sigma(), self.x0())
-        return ShortRateTree(
-            TrinomialTree(dynamics.process, grid, is_positive=True), dynamics, grid, impl, self.term_structure
-        )
+        return ShortRateTree(TrinomialTree(dynamics.process, grid, is_positive=True), dynamics, grid, impl)
 
     # --- A(t, T) override -----------------------------------------------
 

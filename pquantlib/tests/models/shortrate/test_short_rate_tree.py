@@ -25,7 +25,7 @@ from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -63,14 +63,13 @@ def test_vasicek_tree_root_discount_matches_analytical() -> None:
     tolerance.tight(root_disc, math.exp(-0.05 * dt))
 
 
-def test_vasicek_tree_reprices_discount_bond_loose() -> None:
+def test_vasicek_tree_reprices_discount_bond() -> None:
     """Roll a DiscretizedDiscountBond back through the Vasicek tree
     and compare to the closed-form Vasicek discount_bond.
 
     Vasicek has constant ``r0`` and constant drift parameters; the
     state state-prices summation at the root yields the model-implied
-    discount = A(0, T) * exp(-B(0, T) * r0). Discretisation error at
-    50 steps is ~1e-3 (LOOSE-level by tier rules).
+    discount = A(0, T) * exp(-B(0, T) * r0).
     """
     v = Vasicek(r0=0.05, a=0.1, b=0.05, sigma=0.01)
     end = 1.0
@@ -85,21 +84,18 @@ def test_vasicek_tree_reprices_discount_bond_loose() -> None:
 
     expected = v.discount(end)
     # Vasicek tree is centred around x0 = r0 - b = 0 (b=r0=0.05); the
-    # trinomial spacing is sigma*sqrt(3*dt) — discretisation error is
-    # ~ sigma^2 * dt ~ 1e-6 at 50 steps. LOOSE (1e-8) is too tight; we
-    # justify a 1e-5 tolerance for tree convergence at finite N.
+    # trinomial spacing is sigma*sqrt(3*dt).
     custom(
         pv, expected,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="trinomial tree convergence at N=50",
+        abs_tol=5e-7,
+        rel_tol=0.0,
+        reason="the tree of C++ is 4.3e-7 below at 50 steps",
     )
 
 
 def test_hull_white_tree_reprices_curve_discount() -> None:
-    """Hull-White's tree fits the input curve by construction (the OU
-    state is centred around phi(t)). Pricing a zero-bond on the
-    lattice should match curve.discount(T) closely.
+    """Hull-White's tree fits the input curve by construction, so a
+    zero-bond on the lattice has the price of the curve.
     """
     curve = _flat_curve()
     hw = HullWhite(curve, a=0.1, sigma=0.01)
@@ -113,15 +109,7 @@ def test_hull_white_tree_reprices_curve_discount() -> None:
     bond.rollback(0.0)
     pv = bond.present_value()
     expected = curve.discount(end)
-    # HW tree convergence at 50 steps is similarly tight (the phi(t)
-    # closed-form fits the curve analytically; only the discretisation
-    # of the OU state introduces error).
-    custom(
-        pv, expected,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="trinomial tree convergence at N=50",
-    )
+    tight(pv, expected)
 
 
 def test_cir_tree_returns_short_rate_tree() -> None:

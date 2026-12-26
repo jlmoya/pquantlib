@@ -15,6 +15,7 @@ from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPol
 from pquantlib.experimental.math.latent_model import LatentModel, LMIntegration
 from pquantlib.experimental.math.multidim_integrator import MultidimIntegral
 from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
+from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.testing import reference_reader, tolerance
 
@@ -48,6 +49,8 @@ def test_latent_copula_passthrough(cpp_ref: dict[str, Any]) -> None:
     cy = lm.cumulative_y(0.7, 0)
     tolerance.tight(cy, cpp_ref["latent_cumY_0"])
     tolerance.tight(lm.inverse_cumulative_y(cy, 0), cpp_ref["latent_invY_0"])
+    normal = NormalDistribution()
+    tolerance.tight(lm.density([0.7, -0.4]), normal(0.7) * normal(-0.4))
 
 
 def test_latent_var_value(cpp_ref: dict[str, Any]) -> None:
@@ -96,21 +99,13 @@ class _TrapLMIntegration(LMIntegration):
 def test_latent_integrated_expected_value_density_normalises() -> None:
     # E[1] over the systemic factor density integrates the density to ~1.
     lm = LatentModel([[0.5]], GaussianCopulaPolicy([[0.5]]), _TrapLMIntegration())
-    tolerance.loose(
-        lm.integrated_expected_value(lambda x: 1.0),
-        1.0,
-        reason="density integrates to 1 over a wide trapezoid grid.",
-    )
+    tolerance.tight(lm.integrated_expected_value(lambda x: 1.0), 1.0)
 
 
 def test_latent_integrated_expected_value_unit_variance() -> None:
     # The systemic factor has unit variance: E[M^2] ~ 1.
     lm = LatentModel([[0.5]], GaussianCopulaPolicy([[0.5]]), _TrapLMIntegration())
-    tolerance.loose(
-        lm.integrated_expected_value(lambda x: x[0] ** 2),
-        1.0,
-        reason="standard-normal systemic factor has unit variance.",
-    )
+    tolerance.tight(lm.integrated_expected_value(lambda x: x[0] ** 2), 1.0)
 
 
 def test_latent_integrated_without_facility_raises() -> None:

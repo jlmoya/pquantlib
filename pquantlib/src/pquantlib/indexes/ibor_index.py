@@ -29,11 +29,11 @@ from pquantlib.time.period import Period
 
 def check_spanning_time(t: float, d1: Date, d2: Date, day_counter: DayCounter) -> None:
     """Refuse a forward rate over no time, as C++ does for an index (iborindex.cpp:29) and for a coupon."""
-    qassert.require(
-        t > 0.0,
-        f"\n cannot calculate forward rate between {d1} and {d2}:\n non positive time ({t:g}) using "
-        f"{day_counter.name()} daycounter",
-    )
+    if not t > 0.0:
+        qassert.fail(
+            f"\n cannot calculate forward rate between {d1} and {d2}:\n non positive time ({t:g}) using "
+            f"{day_counter.name()} daycounter"
+        )
 
 
 class IborIndex(InterestRateIndex):

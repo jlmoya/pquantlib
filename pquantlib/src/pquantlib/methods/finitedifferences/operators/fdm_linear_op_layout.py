@@ -23,6 +23,12 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import final
 
+import numpy as np
+import numpy.typing as npt
+
+# One index for each point of a layout.
+IntArray = npt.NDArray[np.int64]
+
 
 @final
 class FdmLinearOpIterator:
@@ -105,6 +111,21 @@ class FdmLinearOpLayout:
             idx += c * s
         return idx
 
+    def coordinates(self, direction: int) -> IntArray:
+        """The coordinate along ``direction`` of every point, in the order of :meth:`iter`."""
+        return np.arange(self._size, dtype=np.int64) // self._spacing[direction] % self._dim[direction]
+
+    def neighbours(self, *offsets: tuple[int, int]) -> IntArray:
+        """:meth:`neighbourhood` of every point, for the given pairs of a direction and an offset."""
+        index = np.arange(self._size, dtype=np.int64)
+        for direction, offset in offsets:
+            old = self.coordinates(direction)
+            last = self._dim[direction] - 1
+            new = old + offset
+            new = np.where(new < 0, -new, np.where(new > last, 2 * last - new, new))
+            index += (new - old) * self._spacing[direction]
+        return index
+
     def iter(self) -> Iterator[FdmLinearOpIterator]:
         """Yield ``FdmLinearOpIterator`` over the layout in row-major order.
 
@@ -186,4 +207,4 @@ class FdmLinearOpLayout:
         return FdmLinearOpIterator(self._dim, coords_t, self.index(coords_t))
 
 
-__all__ = ["FdmLinearOpIterator", "FdmLinearOpLayout"]
+__all__ = ["FdmLinearOpIterator", "FdmLinearOpLayout", "IntArray"]

@@ -1,4 +1,6 @@
-"""C++ ``defaultprobabilitycurves.cpp``, testIterativeBootstrapRetries.
+"""The bootstrap of a default curve with retries.
+
+# C++ parity: test-suite/defaultprobabilitycurves.cpp (v1.44.1), testIterativeBootstrapRetries.
 
 A default curve from the CDS spreads of a distressed company on 1 April 2020, which are inverted. The default bootstrap
 fails. With retries, which extend the bounds, it still fails. With ``dont_throw`` there is a curve.

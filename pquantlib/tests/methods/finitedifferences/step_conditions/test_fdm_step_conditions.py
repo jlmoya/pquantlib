@@ -12,6 +12,8 @@ already asserted, so every expected value below is unchanged.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -39,7 +41,7 @@ def _build_log_spot_mesh() -> UniformGridMesher:
     """Build a mesh whose locations are in *log spot* space."""
     layout = FdmLinearOpLayout((11,))
     # log(50) ~ 3.91, log(150) ~ 5.01 → mesh in log-space covering ~spot=50..150.
-    return UniformGridMesher(layout, [(np.log(50.0), np.log(150.0))])
+    return UniformGridMesher(layout, [(math.log(50.0), math.log(150.0))])
 
 
 def test_american_put_floor_replaces_when_payoff_higher() -> None:
@@ -57,7 +59,7 @@ def test_american_put_floor_replaces_when_payoff_higher() -> None:
     # All low-S nodes should now equal max(K - S, 0) > 0.
     locs = mesh.locations(0)
     for i, x in enumerate(locs):
-        s = float(np.exp(x))
+        s = math.exp(x)
         expected = max(100.0 - s, 0.0)
         tight(float(a[i]), expected)
 
@@ -125,6 +127,6 @@ def test_composite_applies_all_conditions() -> None:
     # American condition floors a[i] to max(K-S, 0).
     locs = mesh.locations(0)
     for i, x in enumerate(locs):
-        s = float(np.exp(x))
+        s = math.exp(x)
         expected = max(100.0 - s, 0.0)
         tight(float(a[i]), expected)

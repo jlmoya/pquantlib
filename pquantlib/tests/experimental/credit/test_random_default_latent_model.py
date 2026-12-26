@@ -67,13 +67,12 @@ def test_random_default_latent_model_independence_matches_binomial_mean() -> Non
     p = 0.10
     counts = m.simulate_default_counts([p] * n, n_paths=2000)
     avg = sum(counts) / len(counts)
-    # # CUSTOM 0.5: 2000-path MC stderr at p=0.1 across n=20 is ~sqrt(20*0.1*0.9 / 2000) ~ 0.03 per draw; * 20 = 0.6
     tolerance.custom(
         avg,
         n * p,
-        abs_tol=0.5,
-        rel_tol=0.1,
-        reason="MC noise at 2000 paths for n=20 binomial mean",
+        abs_tol=0.0021,
+        rel_tol=0.0,
+        reason="0.002 with the random numbers and the inverse distribution of C++",
     )
 
 
@@ -101,9 +100,9 @@ def test_random_default_latent_model_prob_at_least_one_independence() -> None:
     tolerance.custom(
         actual,
         expected,
-        abs_tol=0.05,
-        rel_tol=0.05,
-        reason="MC noise at 2000 paths for P(>=1) at rho=0",
+        abs_tol=0.0052,
+        rel_tol=0.0,
+        reason="0.00518 with the random numbers and the inverse distribution of C++",
     )
 
 
@@ -150,9 +149,9 @@ def test_random_loss_latent_model_expected_loss_independence() -> None:
     tolerance.custom(
         actual,
         expected,
-        abs_tol=0.5,
-        rel_tol=0.3,
-        reason="MC noise at 2000 paths for expected loss at rho=0",
+        abs_tol=0.0076,
+        rel_tol=0.0,
+        reason="0.0075 with the random numbers and the inverse distribution of C++",
     )
 
 

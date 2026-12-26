@@ -103,7 +103,7 @@ def test_swaption_helper_market_value_matches_probe(
     vol_quote = SimpleQuote(expected["vol"])
     helper = _make_helper(vol_quote, curve)
     # No model engine attached — market_value alone is enough.
-    tolerance.loose(helper.market_value(), expected["market_value"])
+    tolerance.tight(helper.market_value(), expected["market_value"])
 
 
 def test_swaption_helper_round_trip_zero_calibration_error(
@@ -117,8 +117,8 @@ def test_swaption_helper_round_trip_zero_calibration_error(
     helper = _make_helper(vol_quote, curve)
     helper.set_pricing_engine(BlackSwaptionEngine(curve, vol_quote))
     # Round-trip identity per C++ probe: calibration_error == 0.
-    tolerance.loose(helper.model_value(), helper.market_value())
-    tolerance.loose(helper.calibration_error(), 0.0)
+    tolerance.tight(helper.model_value(), helper.market_value())
+    tolerance.tight(helper.calibration_error(), 0.0)
 
 
 def test_swaption_helper_underlying_swap_and_swaption_lazy_built() -> None:

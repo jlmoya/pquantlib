@@ -4,10 +4,6 @@
 #             commoditypricinghelpers.cpp (v1.43).
 
 Self-contained date/UOM/FX arithmetic helpers used by commodity engines.
-
-Deferred to W7-C (where ``EnergyCommodity`` lands):
-- ``createPricingPeriods`` — depends on ``EnergyCommodity.DeliverySchedule`` /
-  ``EnergyCommodity.QuantityPeriodicity`` enums.
 """
 
 from __future__ import annotations

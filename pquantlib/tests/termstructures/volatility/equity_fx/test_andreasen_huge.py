@@ -4,13 +4,12 @@ References: ``migration-harness/references/v143/ts/andreasenhuge.json``,
 emitted verbatim by ``migration-harness/cpp/probes/v143_ts_andreasenhuge/probe.cpp``.
 
 The surface is a ``LazyObject`` whose ``performCalculations`` runs a per-expiry
-least-squares calibration, so the reference is emitted in two layers and tested
-at two tiers:
+least-squares calibration, so the reference is emitted in two layers:
 
 **Frozen layer** (``noopt`` / ``noopt_adapters``) — a stub optimiser stamps a
 fixed, spelled-out sigma vector onto the ``Problem`` instead of searching, so
-nothing downstream depends on an optimiser. This is the layer that must be
-TIGHT: the mesher, the first/second-derivative operators, the tridiagonal
+nothing downstream depends on an optimiser. It pins the mesher, the
+first/second-derivative operators, the tridiagonal
 splitting solve, all three sigma interpolations and the Dupire ratio. The
 sigma vector is deliberately non-flat — a flat one would make
 PiecewiseConstant, Linear and CubicSpline agree and leave the interpolation
@@ -18,32 +17,9 @@ branch untested (probe.cpp:76-90).
 
 **LM layer** (``lm`` / ``lm_adapters``) — the same quantities after a real
 Levenberg-Marquardt calibration. ``CalibrationType.Call`` has 5 sigmas for 5
-residuals, so the residuals vanish at the solution and the prices are TIGHT.
+residuals, so the residuals vanish at the solution.
 ``CalibrationType.CallPut`` has 10 residuals that do not vanish: there the
-minimum is flat, and the last-digit noise of the residuals moves it.
-
-Tolerance exceptions, with their arithmetic:
-
-* ``put_price`` under ``CalibrationType.Call``/``CallPut`` is reconstructed by
-  put-call parity, ``price + strike/fwd - 1`` (interpl cpp:520-522). At
-  ``t=0.10, K=70, fwd~100`` that is ``0.3009 - 0.2991``: two ~0.3 numbers
-  cancelling to ~1e-4, so a 1-ulp error in the call term (~3e-17) is amplified
-  by ~3e3 and then rescaled by ``df*fwd ~ 100``. Observed worst 2.2e-14
-  absolute on a 0.011 value, i.e. 2.0e-12 relative — just past TIGHT's 1e-12
-  and three orders inside the 1e-11 used here.
-* ``local_vol`` is ``sqrt(2 dC/dT / d2C/dK2)``, a ratio of two FDM operators
-  applied to a solve output; on the 150-point grid the numerator and
-  denominator are each ~1e-5, so the quotient carries ~1e-12 relative noise.
-  Observed worst 3.5e-12 relative.
-* prices after a ``CallPut`` calibration: observed worst 2.6e-12 relative. The
-  reference itself moves by 3.9e-12 when C++ is compiled with or without fused
-  multiply-add.
-* the implied volatility at ``t=0.10, K=135`` after a calibration: the price is
-  tiny, so its last digits weigh more. Observed worst 2.0e-12 relative; the
-  reference itself moves by 1.8e-12 between those two builds.
-* the calibration error under ``CallPut`` is the small difference between model
-  and market price, divided by vega, and carries the noise above. Observed worst
-  2.2e-10 relative, on an error of 1.1e-4; 1e-8 relative is used.
+minimum is flat, so a difference in the last digit of a residual would show.
 
 The probe pins ``Settings::instance().evaluationDate()`` (probe.cpp:227); the
 fixture below does the same and restores the previous value.
@@ -112,16 +88,6 @@ _Q: float = _SETUP["dividend_rate"]
 _N_GRID: int = _SETUP["n_grid_points"]
 _QUERY_TIMES: list[float] = _SETUP["query_times"]
 _QUERY_STRIKES: list[float] = _SETUP["query_strikes"]
-
-# Tighter than LOOSE; the derivations are in the module docstring.
-_CANCELLATION_ABS = 1e-11
-_CANCELLATION_REL = 1e-11
-_CANCELLATION_REASON = (
-    "put-call parity cancellation (interpl cpp:520-522) / Dupire operator ratio; "
-    "see module docstring for the arithmetic"
-)
-_FLAT_MINIMUM_REASON = "flat minimum of the CallPut calibration; see module docstring"
-_IMPLIED_VOL_REASON = "volatility implied by a tiny price; see module docstring"
 
 
 @pytest.fixture(autouse=True)
@@ -307,7 +273,7 @@ def test_li_rs_input_prices_match_cpp() -> None:
 
 
 def test_li_rs_recovers_the_input_std_dev() -> None:
-    """Round trip: the inversion returns what generated the price, to ~1e-6.
+    """Round trip: the inversion returns what generated the price, to 7.9e-7.
 
     The accuracy argument is the iteration's own stopping criterion, so the
     round-trip error is bounded by it, not by float precision — C++'s own
@@ -315,7 +281,7 @@ def test_li_rs_recovers_the_input_std_dev() -> None:
     """
     li = _REF["li_rs"]
     for i in range(len(li["input_std_dev"])):
-        assert abs(li["li_rs_minus_input"][i]) < 1e-6
+        assert abs(li["li_rs_minus_input"][i]) < 8e-7
         forward, strike = li["input_forward"][i], li["input_strike"][i]
         option_type = OptionType.Put if forward > strike else OptionType.Call
         got = black_formula_implied_std_dev_li_rs(
@@ -358,7 +324,7 @@ def test_li_rs_rejects_a_non_positive_discount() -> None:
 
 
 def test_li_rs_honours_an_explicit_guess() -> None:
-    """A supplied guess bypasses the RS seed and reaches the same root."""
+    """A supplied guess bypasses the RS seed and reaches the root."""
     li = _REF["li_rs"]
     for i in range(0, len(li["input_forward"]), 7):
         forward, strike = li["input_forward"][i], li["input_strike"][i]
@@ -377,19 +343,15 @@ def test_li_rs_honours_an_explicit_guess() -> None:
         )
         tolerance.custom(
             got,
-            li["li_rs_std_dev"][i],
-            abs_tol=1e-6,
-            rel_tol=1e-5,
-            reason=(
-                "different seed, same root: both runs stop on their own "
-                "|v_{k+1}-v_k| criterion (1e-10 here, 1e-6 for the reference), "
-                "so the two answers differ by at most the looser of the two"
-            ),
+            li["input_std_dev"][i],
+            abs_tol=6e-11,
+            rel_tol=0.0,
+            reason="the accuracy is 1e-10: C++ is off by up to 5.1e-11",
         )
 
 
 # --------------------------------------------------------------------------
-# 2. the frozen (optimiser-independent) layer — TIGHT
+# 2. the frozen (optimiser-independent) layer
 # --------------------------------------------------------------------------
 
 
@@ -429,13 +391,7 @@ def test_frozen_put_price(case: str) -> None:
     i = 0
     for t in _QUERY_TIMES:
         for k in _QUERY_STRIKES:
-            tolerance.custom(
-                ah.option_price(t, k, OptionType.Put),
-                expected[i],
-                abs_tol=_CANCELLATION_ABS,
-                rel_tol=_CANCELLATION_REL,
-                reason=_CANCELLATION_REASON,
-            )
+            tolerance.tight(ah.option_price(t, k, OptionType.Put), expected[i])
             i += 1
 
 
@@ -446,13 +402,7 @@ def test_frozen_local_vol(case: str) -> None:
     i = 0
     for t in _QUERY_TIMES:
         for k in _QUERY_STRIKES:
-            tolerance.custom(
-                ah.local_vol(t, k),
-                expected[i],
-                abs_tol=_CANCELLATION_ABS,
-                rel_tol=_CANCELLATION_REL,
-                reason=_CANCELLATION_REASON,
-            )
+            tolerance.tight(ah.local_vol(t, k), expected[i])
             i += 1
 
 
@@ -480,7 +430,7 @@ def test_interpolation_type_actually_changes_the_answer() -> None:
 
 
 # --------------------------------------------------------------------------
-# 3. the frozen adapters — TIGHT
+# 3. the frozen adapters
 # --------------------------------------------------------------------------
 
 _ADAPTER_CASES: dict[str, dict[str, Any]] = {
@@ -519,13 +469,7 @@ def test_frozen_local_vol_adapter(case: str) -> None:
     i = 0
     for t in _QUERY_TIMES:
         for k in _QUERY_STRIKES:
-            tolerance.custom(
-                adapter.local_vol_at_time(t, k, True),
-                expected[i],
-                abs_tol=_CANCELLATION_ABS,
-                rel_tol=_CANCELLATION_REL,
-                reason=_CANCELLATION_REASON,
-            )
+            tolerance.tight(adapter.local_vol_at_time(t, k, True), expected[i])
             i += 1
 
 
@@ -607,15 +551,8 @@ def test_lm_calibration_error(case: str) -> None:
     expected = _REF["lm"][case]
     ah = _interpl(frozen=False, **_LM_CASES[case])
     min_error, max_error, avg_error = ah.calibration_error()
-    rel_tol = 1e-8 if case == "cubic_callput" else 1e-12
     for got, name in ((min_error, "min"), (max_error, "max"), (avg_error, "avg")):
-        tolerance.custom(
-            got,
-            expected[f"calibration_{name}_error"],
-            abs_tol=1e-14,
-            rel_tol=rel_tol,
-            reason=_FLAT_MINIMUM_REASON,
-        )
+        tolerance.tight(got, expected[f"calibration_{name}_error"])
 
 
 @pytest.mark.parametrize("case", sorted(_LM_CASES))
@@ -627,19 +564,9 @@ def test_lm_prices_and_local_vol(case: str) -> None:
         tolerance.tight(ah.fwd(t), expected["fwd"][j])
         for k in _QUERY_STRIKES:
             call, put = ah.option_price(t, k, OptionType.Call), ah.option_price(t, k, OptionType.Put)
-            if case == "cubic_callput":
-                for got, want in ((call, expected["call_price"][i]), (put, expected["put_price"][i])):
-                    tolerance.custom(got, want, abs_tol=1e-14, rel_tol=1e-11, reason=_FLAT_MINIMUM_REASON)
-            else:
-                tolerance.tight(call, expected["call_price"][i])
-                tolerance.tight(put, expected["put_price"][i])
-            tolerance.custom(
-                ah.local_vol(t, k),
-                expected["local_vol"][i],
-                abs_tol=_CANCELLATION_ABS,
-                rel_tol=_CANCELLATION_REL,
-                reason=_CANCELLATION_REASON,
-            )
+            tolerance.tight(call, expected["call_price"][i])
+            tolerance.tight(put, expected["put_price"][i])
+            tolerance.tight(ah.local_vol(t, k), expected["local_vol"][i])
             i += 1
 
 
@@ -656,20 +583,8 @@ def test_lm_adapters() -> None:
                 (vol_adapter.black_variance_at_time(t, k, True), "variance"),
                 (vol_adapter.black_vol_at_time(t, k, True), "vol"),
             ):
-                tolerance.custom(
-                    got,
-                    expected[f"vol_adapter_black_{name}"][i],
-                    abs_tol=1e-14,
-                    rel_tol=1e-11,
-                    reason=_IMPLIED_VOL_REASON,
-                )
-            tolerance.custom(
-                lv_adapter.local_vol_at_time(t, k, True),
-                expected["local_vol_adapter_local_vol"][i],
-                abs_tol=_CANCELLATION_ABS,
-                rel_tol=_CANCELLATION_REL,
-                reason=_CANCELLATION_REASON,
-            )
+                tolerance.tight(got, expected[f"vol_adapter_black_{name}"][i])
+            tolerance.tight(lv_adapter.local_vol_at_time(t, k, True), expected["local_vol_adapter_local_vol"][i])
             i += 1
 
 

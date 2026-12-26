@@ -22,6 +22,7 @@ from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import
     ExtendedOrnsteinUhlenbeckProcess,
 )
 from pquantlib.experimental.processes.kluge_ext_ou_process import KlugeExtOUProcess
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.matrixutilities.sparse_matrix import prod
 from pquantlib.methods.finitedifferences.fdm_boundary_condition import BoundaryConditionSide
@@ -119,7 +120,7 @@ def test_matrices(name: str) -> None:
     parts, total = op.to_matrix_decomp(), op.to_matrix()
     check([_dense(m) for m in parts], _EXPECTED[name]["parts"], name)
     check(_dense(total), _EXPECTED[name]["sum"], name)
-    x = np.sin(np.arange(_dense(total).shape[0], dtype=np.float64))
+    x = elementwise.sin(np.arange(_dense(total).shape[0], dtype=np.float64))
     # rows add up to about zero from terms of the size of 20
     np.testing.assert_allclose(prod(total, x), composite.apply(x), rtol=1e-12, atol=1e-13)
 

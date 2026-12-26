@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ground-truth coverage audit: every C++ QuantLib class vs every ported Python class.
 
-Denominator = the pinned C++ submodule (ql/**/*.hpp at v1.42.1 @ 099987f0).
+Denominator = the pinned C++ submodule (ql/**/*.hpp at v1.44.1 @ 3d3fd3ba).
 Match key  = class/struct NAME (QuantLib → pquantlib preserves PascalCase class names;
              only module paths are snake_cased). A C++ `class ClaytonCopula` is "ported"
              iff some Python file declares `class ClaytonCopula`.
@@ -83,8 +83,8 @@ def cpp_subsystem(hpp: pathlib.Path) -> str:
 # types, detail:: helpers, nested Impl classes), or a class Python has under a
 # different name.
 #
-# "We haven't got to it yet" is NOT a rationale. Deferred work belongs in
-# docs/carve-outs.md and still counts as UNFLAGGED here, because a coverage
+# "We have not got to it yet" is NOT a reason. Such a class stays
+# UNFLAGGED, because a coverage
 # gate that can be silenced by intent is not a gate.
 #
 # EVIDENCE STANDARD. "It is a nested class" is NOT sufficient on its own. An
@@ -731,6 +731,9 @@ def main() -> int:
         sub = cpp_subsystem(hpp)
         for name in CPP_DECL.findall(CPP_BLOCK_COMMENT.sub("", hpp.read_text(errors="ignore"))):
             cpp.setdefault(name, sub)
+
+    if not cpp:
+        sys.exit(f"no C++ headers in {CPP}: run git submodule update --init migration-harness/cpp/quantlib")
 
     py: set[str] = set()
     for root in PY_ROOTS:

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
+from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import (
     LocalVolTermStructure,
 )
@@ -63,3 +66,24 @@ def test_local_vol_by_date_converts_to_time() -> None:
     ts = _StubLocalVol(reference_date=ref, calendar=NullCalendar(), day_counter=Actual365Fixed())
     # t(1y) == 1.0 under Actual/365 Fixed; impl returns 1.0 + 100.0 = 101.0
     tolerance.tight(ts.local_vol(one_year, 100.0), 101.0)
+
+
+class _PartialLocalVol(_StubLocalVol):
+    """There is no volatility below 50."""
+
+    def _local_vol_impl(self, t: float, underlying_level: float) -> float:
+        qassert.require(underlying_level >= 50.0, "nothing here")
+        return t + underlying_level
+
+
+def test_local_vols_at_time() -> None:
+    ts = _PartialLocalVol(
+        reference_date=Date.from_ymd(15, Month.June, 2026), calendar=NullCalendar(), day_counter=Actual365Fixed()
+    )
+    levels = np.array([100.0, 40.0, 60.0])
+    assert ts.local_vols_at_time(1.5, levels[::2]).tolist() == [101.5, 61.5]
+    assert ts.local_vols_at_time(1.5, levels, True, 0.25).tolist() == [101.5, 0.25, 61.5]
+    with pytest.raises(LibraryException, match="nothing here"):
+        ts.local_vols_at_time(1.5, levels, True)
+    with pytest.raises(LibraryException, match="is past max curve time"):
+        ts.local_vols_at_time(100.0, levels)

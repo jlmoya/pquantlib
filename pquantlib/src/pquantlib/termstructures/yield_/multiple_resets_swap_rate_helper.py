@@ -27,6 +27,7 @@ from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.frequency import Frequency
 
@@ -76,6 +77,7 @@ class MultipleResetsSwapRateHelper(
             fixed_day_count if fixed_day_count is not None else ibor_index.day_counter()
         )
         self._fixed_convention: BusinessDayConvention = fixed_convention
+        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
         self._discount_curve: YieldTermStructureProtocol | None = discounting_curve
         self._swap: MultipleResetsSwap
         observe(self, self._ibor_index)
@@ -83,6 +85,11 @@ class MultipleResetsSwapRateHelper(
         self._initialize_dates_at_construction()
 
     # --- swap and dates ----------------------------------------------------
+
+    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
+        """The curve given for discounting if there is one, else the curve being bootstrapped."""
+        given = linked(self._discount_curve)
+        return self._term_structure if given is None else given
 
     def _make_swap(self) -> MultipleResetsSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
@@ -109,7 +116,7 @@ class MultipleResetsSwapRateHelper(
             .with_floating_leg_spread(self._spread)
             .with_averaging_method(self._averaging_method)
         )
-        discount = self._discount_curve if self._discount_curve is not None else curve
+        self._swap_discounting_curve = discount = self._discounting_curve()
         if discount is not None:
             builder.with_discounting_term_structure(discount)
         swap = builder.build()
@@ -138,7 +145,7 @@ class MultipleResetsSwapRateHelper(
         """# C++ parity: ``setTermStructure`` (multipleresetsswaphelper.cpp:88-97)."""
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked:
+        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
             with unobserved(self._term_structure, self._discount_curve):
                 self._swap = self._make_swap()
 

@@ -17,6 +17,8 @@ the uniform RNG instance itself, mirroring C++ value-semantics.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.random_number_generator import RandomNumberGenerator, Sample
 
@@ -42,7 +44,7 @@ class BoxMullerGaussianRng[Urng: RandomNumberGenerator]:
 
     def __init__(self, uniform_generator: Urng) -> None:
         # C++ parity: hpp:61 — value-stored uniformGenerator_.
-        self._uniform_generator: Urng = uniform_generator
+        self._uniform_generator: Urng = copy.deepcopy(uniform_generator)
         # Mutable state — C++ ``mutable``; Python plain attrs.
         self._return_first: bool = True
         self._second_value: float = 0.0

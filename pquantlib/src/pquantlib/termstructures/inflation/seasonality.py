@@ -30,6 +30,7 @@ Divergences inline-noted in code where the Python idiom differs.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Final
 
 from pquantlib import qassert
@@ -86,13 +87,25 @@ class MultiplicativePriceSeasonality(Seasonality):
 
     def __init__(
         self,
-        seasonality_base_date: Date,
-        frequency: Frequency,
-        seasonality_factors: list[float],
+        seasonality_base_date: Date | None = None,
+        frequency: Frequency = Frequency.NoFrequency,
+        seasonality_factors: Sequence[float] = (),
     ) -> None:
+        """Without a date nothing is checked: :meth:`set` has to follow."""
         self._frequency: Frequency = frequency
-        self._seasonality_factors: list[float] = list(seasonality_factors)
-        self._seasonality_base_date: Date = seasonality_base_date
+        self._seasonality_factors: list[float] = []
+        self._seasonality_base_date: Date = Date()
+        if seasonality_base_date is not None:
+            self.set(seasonality_base_date, frequency, seasonality_factors)
+
+    def set(self, seasonality_base_date: Date, frequency: Frequency, seasonality_factors: Sequence[float]) -> None:
+        """Take another base date, frequency and factors.
+
+        # C++ parity: ``MultiplicativePriceSeasonality::set``.
+        """
+        self._frequency = frequency
+        self._seasonality_factors = list(seasonality_factors)
+        self._seasonality_base_date = seasonality_base_date
         self._validate()
 
     # ---- inspectors --------------------------------------------------

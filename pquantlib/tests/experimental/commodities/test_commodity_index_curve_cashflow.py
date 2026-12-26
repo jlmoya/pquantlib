@@ -64,7 +64,7 @@ def _make_curve() -> CommodityCurve:
 def test_curve_price_at_node(cpp_ref: dict[str, Any]) -> None:
     curve = _make_curve()
     p = curve.price(Date.from_ymd(15, Month.June, 2020))
-    tolerance.loose(p, cpp_ref["curve_price_node1"])
+    tolerance.tight(p, cpp_ref["curve_price_node1"])
 
 
 def test_curve_price_forward_flat_mid(cpp_ref: dict[str, Any]) -> None:
@@ -72,13 +72,13 @@ def test_curve_price_forward_flat_mid(cpp_ref: dict[str, Any]) -> None:
     # (between 15-Mar=30 and 15-Jun=35) prices at 30.
     curve = _make_curve()
     p = curve.price(Date.from_ymd(15, Month.April, 2020))
-    tolerance.loose(p, cpp_ref["curve_price_mid01"])
+    tolerance.tight(p, cpp_ref["curve_price_mid01"])
 
 
 def test_curve_price_last_node(cpp_ref: dict[str, Any]) -> None:
     curve = _make_curve()
     p = curve.price(Date.from_ymd(15, Month.December, 2020))
-    tolerance.loose(p, cpp_ref["curve_price_node3"])
+    tolerance.tight(p, cpp_ref["curve_price_node3"])
 
 
 def test_curve_max_date(cpp_ref: dict[str, Any]) -> None:
@@ -133,7 +133,7 @@ def test_curve_set_prices() -> None:
         )
         assert not curve.empty()
         # Forward-flat: 15-Jun is the right node -> 35.
-        tolerance.loose(curve.price(Date.from_ymd(15, Month.June, 2020)), 35.0)
+        tolerance.tight(curve.price(Date.from_ymd(15, Month.June, 2020)), 35.0)
     finally:
         settings.evaluation_date = prev
 
@@ -152,7 +152,7 @@ def test_curve_basis_curve_adds_on_top() -> None:
     )
     overlay.set_basis_of_curve(base)
     # overlay(node1) = 1 (own) + 35 (basis) = 36.
-    tolerance.loose(overlay.price(Date.from_ymd(15, Month.June, 2020)), 36.0)
+    tolerance.tight(overlay.price(Date.from_ymd(15, Month.June, 2020)), 36.0)
 
 
 # ---- CommodityIndex ----
@@ -184,7 +184,6 @@ def test_index_fixing_from_history(cpp_ref: dict[str, Any]) -> None:
     index.clear_fixings()
     index.add_fixing(Date.from_ymd(13, Month.March, 2020), 29.5)
     index.add_fixing(Date.from_ymd(15, Month.March, 2020), 31.0)
-    # History fixings must match to TIGHT (no interpolation, stored verbatim).
     fixing = index.fixing(Date.from_ymd(15, Month.March, 2020))
     assert fixing is not None
     tolerance.tight(fixing, cpp_ref["index_fixing_hist"])
@@ -199,7 +198,7 @@ def test_index_forward_price(cpp_ref: dict[str, Any]) -> None:
     curve = _make_curve()
     index = _make_index(curve)
     fwd = index.forward_price(Date.from_ymd(15, Month.September, 2020))
-    tolerance.loose(fwd, cpp_ref["index_forward_price"])
+    tolerance.tight(fwd, cpp_ref["index_forward_price"])
 
 
 def test_index_lot_quantity_and_accessors() -> None:

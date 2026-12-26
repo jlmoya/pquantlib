@@ -247,7 +247,7 @@ def test_fixed_rate_bond_yield_from_price() -> None:
         recovered = bond.yield_from_price(
             price, dc, Compounding.Compounded, Frequency.Semiannual,
         )
-        tolerance.loose(recovered, target_yield)
+        tolerance.tight(recovered, target_yield)
     finally:
         settings.evaluation_date = saved
 

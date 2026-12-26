@@ -21,7 +21,7 @@ from pquantlib.pricingengines.exoticoptions.mc_pagoda_engine import (
     MCPagodaEngine,
 )
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -81,22 +81,14 @@ def test_pagoda_arguments_validate(fixings: list[Date]) -> None:
     args.validate()  # no raise
 
 
-def test_pagoda_mc_npv_within_three_sigma(
+def test_pagoda_mc_npv(
     cpp_ref: dict[str, Any],
     basket3: StochasticProcessArray,
     fixings: list[Date],
 ) -> None:
-    """MC NPV within 3 sigma of cross-impl noise — see test_himalaya
-    docstring for justification.
-    """
+    """The same seed gives the same paths as in C++, so the same price."""
     ref = cpp_ref["pagoda"]
-    cpp_npv = ref["npv"]
-
     opt = PagodaOption(fixings, roof=ref["roof"], fraction=ref["fraction"])
     eng = MCPagodaEngine(basket3, required_samples=1023, seed=42)
     opt.set_pricing_engine(eng)
-    py_npv = opt.npv()
-    sigma = eng.error_estimate()
-    assert abs(py_npv - cpp_npv) < 3.0 * sigma, (
-        f"Pagoda NPV mismatch: py={py_npv}, cpp={cpp_npv}, sigma={sigma}"
-    )
+    tolerance.tight(opt.npv(), ref["npv"])

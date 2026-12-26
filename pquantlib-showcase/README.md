@@ -1,7 +1,7 @@
 # PQuantLib Showcase
 
 An interactive **Streamlit** web app that drives the [PQuantLib](../pquantlib) library
-— a pure-Python port of QuantLib v1.42.1 — live in your browser. Move a slider, and a
+— a pure-Python port of QuantLib v1.44.1 — live in your browser. Move a slider, and a
 real pricing engine recomputes the answer. Nothing is mocked.
 
 > Every curve, price, Greek, smile and calibration on every page is produced by
@@ -81,5 +81,4 @@ uses `streamlit.testing.v1.AppTest` to run every page headlessly and assert it r
 
 - The reference ("as of") date is **today**, so the demo always looks current.
 - Monte-Carlo uses a fixed seed for reproducibility; its 1σ error is shown alongside the price.
-- The Heston smile uses `scipy.integrate.quad` under the hood (PQuantLib delegates the
-  characteristic-function integral to SciPy) — see the library's `docs/carve-outs.md`.
+- The Heston smile uses `AnalyticHestonEngine` with C++'s default integration.

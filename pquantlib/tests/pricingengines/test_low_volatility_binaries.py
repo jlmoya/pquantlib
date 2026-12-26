@@ -152,4 +152,4 @@ def test_cash_or_nothing_low_volatility(
         AmericanExercise(_TODAY, _TODAY + 360, payoff_at_expiry=True),
     )
     option.set_pricing_engine(AnalyticBinaryBarrierEngine(_process(q, r, vol, Actual360())))
-    assert abs(option.npv() - expected) <= 1e-8
+    tight(option.npv(), expected)

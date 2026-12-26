@@ -42,6 +42,7 @@ from pquantlib.math import ieee
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
+from pquantlib.math.randomnumbers.seed_generator import seed_or_next
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 
 if TYPE_CHECKING:
@@ -112,13 +113,13 @@ class SimpleRandomInertia(Inertia):
     # C++ parity: ``class SimpleRandomInertia`` particleswarmoptimization.hpp:178-203.
     """
 
-    def __init__(self, threshold: float = 0.5, seed: int = 1) -> None:
+    def __init__(self, threshold: float = 0.5, seed: int | None = None) -> None:
         super().__init__()
         qassert.require(
             0.0 <= threshold < 1.0, "Threshold must be a Real in [0, 1)"
         )
         self._threshold: float = threshold
-        self._rng: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed)
+        self._rng: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed_or_next(seed))
         self._c0: float = 0.0
         self._m: int = 0
 
@@ -284,8 +285,9 @@ class LevyFlightInertia(Inertia):
     # different points. Reproduced verbatim.
     """
 
-    def __init__(self, alpha: float, threshold: int, seed: int = 1) -> None:
+    def __init__(self, alpha: float, threshold: int, seed: int | None = None) -> None:
         super().__init__()
+        seed = seed_or_next(seed)
         self._rng: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed)
         self._generator: StdMt19937 = StdMt19937(seed)
         self._flight: IsotropicRandomWalk[StdMt19937] = IsotropicRandomWalk(
@@ -522,7 +524,7 @@ class ClubsTopology(Topology):
         max_clubs: int,
         min_clubs: int,
         reset_iteration: int,
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         super().__init__()
         qassert.require(
@@ -552,7 +554,7 @@ class ClubsTopology(Topology):
         self._particles4clubs: list[list[bool]] = []
         self._best_by_club: list[int] = [0] * total_clubs
         self._worst_by_club: list[int] = [0] * total_clubs
-        self._generator: StdMt19937 = StdMt19937(seed)
+        self._generator: StdMt19937 = StdMt19937(seed_or_next(seed))
         # C++ ctor: distribution_(1, totalClubs_) — the closed range that
         # causes the out-of-range write documented in the class docstring.
         self._distribution: StdUniformIntDistribution = StdUniformIntDistribution(
@@ -735,7 +737,8 @@ class ParticleSwarmOptimization(OptimizationMethod):
         inertia weight (and ``c1``/``c2`` used directly). If omitted, the
         PSO-Co constriction factor is computed from ``phi``.
     seed:
-        Seed for the velocity-update Mersenne-Twister stream.
+        Seed for the velocity-update Mersenne-Twister stream. Here and in the
+        strategies, ``None`` takes one from ``SeedGenerator``, that is from the clock.
 
     Strategy state arrays are exposed as properties (``velocities``,
     ``personal_best_x`` etc.) so the ``Inertia`` / ``Topology`` objects
@@ -750,11 +753,11 @@ class ParticleSwarmOptimization(OptimizationMethod):
         c1: float = 2.05,
         c2: float = 2.05,
         omega: float | None = None,
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         self._m: int = m
         self._n: int = 0
-        self._rng: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed)
+        self._rng: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed_or_next(seed))
         self._topology: Topology = topology
         self._inertia: Inertia = inertia
 

@@ -6,8 +6,7 @@ L9-B wires the L8-B scaffold with a full
 ``IterativeBootstrap[DefaultProbabilityTermStructure, Traits]`` (from
 L8-A). Verifies:
 - constructor wiring + helper count + max_date.
-- HazardRate traits: 3-CDS roundtrip — implied_quote ≈ input quote
-  to LOOSE tolerance.
+- HazardRate traits: 3-CDS roundtrip — implied_quote ≈ input quote.
 - SurvivalProbability traits: same shape, log-linear underlying.
 """
 
@@ -30,7 +29,7 @@ from pquantlib.termstructures.credit.probability_traits import (
     SurvivalProbability,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.compounding import Compounding
@@ -103,11 +102,10 @@ def test_piecewise_default_curve_hazard_rate_traits_roundtrip(
     curve = PiecewiseDefaultCurve(HazardRate, d, helpers, Actual365Fixed())
     # Trigger bootstrap.
     _ = curve.survival_probability(1.0, extrapolate=True)
-    # All helpers should be re-priced to their input quote (0.02) by
-    # the bootstrapped curve to LOOSE tolerance.
+    # All helpers should be re-priced to their input quote (0.02).
     for h in helpers:
         implied = h.implied_quote()
-        loose(implied, 0.02)
+        tight(implied, 0.02)
 
 
 def test_piecewise_default_curve_survival_probability_traits_roundtrip(
@@ -119,7 +117,7 @@ def test_piecewise_default_curve_survival_probability_traits_roundtrip(
     _ = curve.survival_probability(1.0, extrapolate=True)
     for h in helpers:
         implied = h.implied_quote()
-        loose(implied, 0.02)
+        custom(implied, 0.02, abs_tol=3e-14, rel_tol=0.0, reason="C++ is off by 2.2e-14")
 
 
 def test_piecewise_default_curve_data_after_bootstrap(

@@ -16,6 +16,7 @@ preserves that behavior.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Final, TypeGuard
 
@@ -93,7 +94,7 @@ class MultiPathGenerator:
         """
         self._brownian_bridge: bool = brownian_bridge
         self._process: StochasticProcess = process
-        self._generator: GaussianSequenceGeneratorProtocol = generator
+        self._generator: GaussianSequenceGeneratorProtocol = copy.deepcopy(generator)
         self._time_grid: TimeGrid = time_grid
         self._n_assets: int = process.size()
         self._n_factors: int = process.factors()
@@ -140,6 +141,13 @@ class MultiPathGenerator:
         m = self._n_assets
         n = self._n_factors
         path = self._multi_path
+
+        increments = np.asarray(seq.value, dtype=np.float64)
+        whole = self._process.evolve_path(self._time_grid, -increments if antithetic else increments)
+        if whole is not None:
+            for j in range(m):
+                path[j].values[:] = whole[j]
+            return MultiPathSample(value=path, weight=seq.weight)
 
         # Set initial values across all assets.
         asset: npt.NDArray[np.float64] = self._process.initial_values()

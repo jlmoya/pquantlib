@@ -106,7 +106,7 @@ def test_rate_pseudo_root_jacobian_numerical(ref: dict[str, Any]) -> None:
 
 
 def test_analytic_vs_numerical_consistency(ref: dict[str, Any]) -> None:
-    """Analytic Jacobian matches a centered finite difference (LOOSE).
+    """Analytic Jacobian matches a centered finite difference.
 
     The C++ ``testPathwiseVegas`` validates the analytic Jacobian against the
     finite-difference bump of the one-step evolution. We reproduce that here
@@ -153,5 +153,5 @@ def test_analytic_vs_numerical_consistency(ref: dict[str, Any]) -> None:
         for j in range(N_RATES):
             fd = (float(o_up[0][j]) - float(o_dn[0][j])) / (2.0 * eps)
             analytic = float(b_an[i][j])
-            assert abs(fd - analytic) <= 1e-5 + 1e-4 * abs(analytic)
+            assert abs(fd - analytic) <= 2e-11  # 1.6e-11 in C++
 

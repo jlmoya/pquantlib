@@ -53,7 +53,6 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     ObservableSettings().evaluation_date = None
 
 
-
 _REF_PATH = Path(__file__).resolve().parents[3] / "migration-harness/references/cluster/l3c.json"
 
 
@@ -121,47 +120,43 @@ def test_vanilla_swap_leg_sizes(cluster_refs: dict[str, dict[str, float]]) -> No
 def test_vanilla_swap_npv_matches_probe(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    # LOOSE tier: NPV chain depends on Schedule + leg-iteration + IBOR forecast;
-    # accumulates lots of floating-point work where any small idiom drift
-    # could push past TIGHT. 1e-8 abs/rel covers genuine equivalence.
-    tolerance.loose(swap.npv(), expected["npv"])
+    tolerance.tight(swap.npv(), expected["npv"])
 
 
 def test_vanilla_swap_fixed_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    tolerance.loose(swap.fixed_leg_npv(), expected["fixed_leg_npv"])
+    tolerance.tight(swap.fixed_leg_npv(), expected["fixed_leg_npv"])
 
 
 def test_vanilla_swap_floating_leg_npv(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    tolerance.loose(swap.floating_leg_npv(), expected["floating_leg_npv"])
+    tolerance.tight(swap.floating_leg_npv(), expected["floating_leg_npv"])
 
 
 def test_vanilla_swap_fixed_leg_bps(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    tolerance.loose(swap.fixed_leg_bps(), expected["fixed_leg_bps"])
+    tolerance.tight(swap.fixed_leg_bps(), expected["fixed_leg_bps"])
 
 
 def test_vanilla_swap_floating_leg_bps(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    tolerance.loose(swap.floating_leg_bps(), expected["floating_leg_bps"])
+    tolerance.tight(swap.floating_leg_bps(), expected["floating_leg_bps"])
 
 
 def test_vanilla_swap_fair_rate(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    # LOOSE: fair_rate derives from NPV / (BPS / basisPoint).
-    tolerance.loose(swap.fair_rate(), expected["fair_rate"])
+    tolerance.tight(swap.fair_rate(), expected["fair_rate"])
 
 
 def test_vanilla_swap_fair_spread(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.05)
     expected = cluster_refs["vanilla_swap_5y"]
-    tolerance.loose(swap.fair_spread(), expected["fair_spread"])
+    tolerance.tight(swap.fair_spread(), expected["fair_spread"])
 
 
 # --- Receiver variant ----------------------------------------------------
@@ -170,10 +165,10 @@ def test_vanilla_swap_fair_spread(cluster_refs: dict[str, dict[str, float]]) -> 
 def test_vanilla_swap_receiver_flips_npv_sign(cluster_refs: dict[str, dict[str, float]]) -> None:
     swap, _, _ = _five_year_vanilla_swap(0.06, swap_type=SwapType.Receiver)
     expected = cluster_refs["vanilla_swap_receiver_6pct"]
-    tolerance.loose(swap.npv(), expected["npv"])
+    tolerance.tight(swap.npv(), expected["npv"])
     # The fair_rate stays roughly 5.14% — receiver/payer don't change it
     # since both swaps look at the same fixed/float break-even.
-    tolerance.loose(swap.fair_rate(), expected["fair_rate"])
+    tolerance.tight(swap.fair_rate(), expected["fair_rate"])
 
 
 # --- Direct ctor inspectors ----------------------------------------------

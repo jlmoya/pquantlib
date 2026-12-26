@@ -243,7 +243,7 @@ class HaganIrregularSwaptionEngine(
     def __init__(
         self,
         volatility_structure: SwaptionVolatilityStructure | None,
-        term_structure: YieldTermStructureProtocol | None,
+        term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:
         super().__init__(IrregularSwaptionArguments(), SwaptionResults())
         self._term_structure: YieldTermStructureProtocol | None = term_structure

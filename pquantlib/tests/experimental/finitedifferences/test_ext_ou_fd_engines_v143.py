@@ -31,16 +31,6 @@ Evaluation date
 ---------------
 The probe sets ``Settings::instance().evaluationDate() = Date(15, January,
 2024)`` in ``main`` (probe.cpp, first statement). Pinned and restored here.
-
-Tolerance
----------
-Process moments: TIGHT — closed forms, plus one adaptive Gauss-Lobatto
-integral whose target accuracy (1e-4) both sides request identically and both
-overshoot by orders of magnitude.
-
-Engine NPVs: LOOSE. An FD rollback accumulates thousands of operator applies
-and tridiagonal solves; the operations are the same but the summation order
-inside numpy's vectorised kernels is not C++'s.
 """
 
 from __future__ import annotations
@@ -244,7 +234,7 @@ def test_jump_engine_european_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> 
     """``FdExtOUJumpVanillaEngine::calculate`` (fdextoujumpvanillaengine.cpp:54-98)."""
     exercise = EuropeanExercise(Date(int(cpp_ref["ext_maturity_serial"])))
     npv = _price_jump_engine(cpp_ref, tag, exercise, None, FdmSchemeDesc.hundsdorfer())
-    tolerance.loose(npv, cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(npv, cpp_ref[f"{tag}_NPV"])
 
 
 def test_jump_engine_refinement_moves_the_price(cpp_ref: dict[str, Any]) -> None:
@@ -275,7 +265,7 @@ def test_jump_engine_shape_matches_cpp(cpp_ref: dict[str, Any]) -> None:
         cpp_ref, "ext_shape", exercise, _seasonal_shape(cpp_ref),
         FdmSchemeDesc.hundsdorfer(),
     )
-    tolerance.loose(npv, cpp_ref["ext_shape_NPV"])
+    tolerance.tight(npv, cpp_ref["ext_shape_NPV"])
     assert (
         abs(cpp_ref["ext_shape_NPV"] - cpp_ref["ext_call_c1_NPV"])
         / cpp_ref["ext_call_c1_NPV"]
@@ -297,7 +287,7 @@ def test_jump_engine_scheme_argument_matches_cpp(
     """The scheme is a constructor argument; a port that ignores it fails here."""
     exercise = EuropeanExercise(Date(int(cpp_ref["ext_maturity_serial"])))
     npv = _price_jump_engine(cpp_ref, tag, exercise, None, _SCHEMES[scheme_key]())
-    tolerance.loose(npv, cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(npv, cpp_ref[f"{tag}_NPV"])
 
 
 @pytest.mark.parametrize("tag", ["ext_bermudan", "ext_bermudan_shape"])
@@ -315,7 +305,7 @@ def test_jump_engine_bermudan_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> 
     npv = _price_jump_engine(
         cpp_ref, tag, exercise, shape, FdmSchemeDesc.hundsdorfer()
     )
-    tolerance.loose(npv, cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(npv, cpp_ref[f"{tag}_NPV"])
 
 
 # ---------------------------------------------------------------------------
@@ -391,7 +381,7 @@ def test_spread_engine_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> None:
     npv = _price_spread_engine(
         cpp_ref, tag, None, None, FdmSchemeDesc.hundsdorfer()
     )
-    tolerance.loose(npv, cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(npv, cpp_ref[f"{tag}_NPV"])
 
 
 def test_spread_engine_shapes_match_cpp(cpp_ref: dict[str, Any]) -> None:
@@ -405,7 +395,7 @@ def test_spread_engine_shapes_match_cpp(cpp_ref: dict[str, Any]) -> None:
         cpp_ref, "spr_shapes", _flat_shape(0.3), _flat_shape(-0.2),
         FdmSchemeDesc.hundsdorfer(),
     )
-    tolerance.loose(npv, cpp_ref["spr_shapes_NPV"])
+    tolerance.tight(npv, cpp_ref["spr_shapes_NPV"])
 
 
 @pytest.mark.parametrize(
@@ -416,7 +406,7 @@ def test_spread_engine_scheme_argument_matches_cpp(
     cpp_ref: dict[str, Any], tag: str, scheme_key: str
 ) -> None:
     npv = _price_spread_engine(cpp_ref, tag, None, None, _SCHEMES[scheme_key]())
-    tolerance.loose(npv, cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(npv, cpp_ref[f"{tag}_NPV"])
 
 
 def test_spread_engine_refinement_moves_the_price(cpp_ref: dict[str, Any]) -> None:

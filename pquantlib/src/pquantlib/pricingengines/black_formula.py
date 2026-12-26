@@ -56,6 +56,7 @@ _SQRT_2PI: Final[float] = ieee.sqrt(2.0 * math.pi)
 
 
 def _check_parameters(strike: float, forward: float, displacement: float) -> None:
+    # the messages take longer than the checks, and this is called for each point of a grid
     if not displacement >= 0.0:
         qassert.fail(f"displacement ({displacement:g}) must be non-negative")
     if not strike + displacement >= 0.0:

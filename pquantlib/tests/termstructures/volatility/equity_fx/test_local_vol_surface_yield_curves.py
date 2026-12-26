@@ -97,35 +97,6 @@ _RATE_CASES: dict[str, tuple[float, float]] = {
     "r2_q5": (0.02, 0.05),
 }
 
-# Tolerance derivation — why neither TIGHT nor LOOSE fits here.
-#
-# Dupire's denominator needs the SECOND strike difference
-#     d2w/dy2 = (w+ - 2w + w-) / dy^2,  dy = 1e-4 * |y|
-# For the probed grid dy is ~3e-5, so dy^2 ~ 1e-9 while the variances
-# themselves are ~1e-2: the numerator cancels about seven decimal digits, and
-# one ulp of input error is amplified by ~1e7 in d2w/dy2 — and from there into
-# the result. Measured on this exact grid (perturbing each of w, w+, w- by
-# +-1 ulp and taking the spread of the resulting local vol) the worst-case
-# budget is 1.8e-6 relative, at (r5_q0, t=2.5, S=120).
-#
-# The inputs DO differ by an ulp between the two languages and cannot be made
-# not to: clang contracts the bilinear interpolation's
-# ``(1-t)(1-u)z1 + t(1-u)z2 + tu z3 + (1-t)u z4`` into FMAs on arm64, which
-# numpy does not do. Observed worst-case disagreement over every block of this
-# reference is 7.0e-8 relative — well inside the 1.8e-6 budget.
-#
-# rel_tol is therefore set to 5e-6: above the derived budget, and ~2000x below
-# the ~1e-2 signal that separates the rate cases from each other (see
-# ``test_non_flat_curves_actually_move_the_answer``), so it still catches a
-# port that ignores the yield curves. ``test_the_second_difference_is_ill_
-# conditioned`` demonstrates the amplification rather than asserting it.
-_REL_TOL = 5e-6
-_ABS_TOL = 1e-14
-_TOL_REASON = (
-    "Dupire's second strike difference over dy~3e-5 amplifies one ulp of "
-    "variance by ~1e7; derived budget 1.8e-6, observed 7.0e-8"
-)
-
 
 def _flat(rate: float) -> FlatForward:
     return FlatForward.from_rate(
@@ -150,13 +121,7 @@ def _assert_matches(expected: Any, call: Callable[[], float], *, where: str) -> 
         with pytest.raises(LibraryException):
             call()
         return
-    tolerance.custom(
-        call(),
-        float(expected),
-        abs_tol=_ABS_TOL,
-        rel_tol=_REL_TOL,
-        reason=f"{where}: {_TOL_REASON}",
-    )
+    tolerance.tight(call(), float(expected))
 
 
 def _check_grid(lvs: LocalVolSurface, expected: dict[str, Any], prefix: str) -> None:
@@ -232,12 +197,12 @@ def test_non_flat_curves_actually_move_the_answer() -> None:
 
 
 def test_the_second_difference_is_ill_conditioned() -> None:
-    """Show the amplification the custom tolerance above is derived from.
+    """One ulp of the Black variance moves the local vol by more than 1e-12.
 
-    Nudge the Black variance the surface reports by one ulp and watch the
-    local vol move by far more than the TIGHT tier allows. This uses the real
-    ``LocalVolSurface`` — it is the class's own conditioning being measured,
-    not a re-implementation of its formula.
+    Dupire's denominator needs the second strike difference
+    ``(w+ - 2w + w-) / dy^2`` with ``dy = 1e-4 * |y|``, about 3e-5 here, while the
+    variances are ~1e-2. So the comparisons above pass only when the variances are
+    the ones of C++ to the last bit.
     """
 
     class _NudgedSurface(BlackVarianceSurface):
@@ -278,15 +243,7 @@ def test_the_second_difference_is_ill_conditioned() -> None:
     a = base.local_vol_at_time(2.5, 120.0, extrapolate=True)
     b = nudged.local_vol_at_time(2.5, 120.0, extrapolate=True)
     moved = abs(a - b) / a
-    assert moved > 1e-12, (
-        "one ulp of variance no longer perturbs the local vol beyond the "
-        "TIGHT tier; the custom tolerance in this module may no longer be "
-        "justified"
-    )
-    assert moved < _REL_TOL, (
-        "one ulp of variance now perturbs the local vol beyond the tolerance "
-        "this module allows; the derived budget needs revisiting"
-    )
+    assert 1e-12 < moved < 5e-6
 
 
 def test_non_monotone_surface_raises_where_cpp_raises() -> None:

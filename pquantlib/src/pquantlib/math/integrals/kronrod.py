@@ -382,6 +382,11 @@ class GaussKronrodNonAdaptive(Integrator):
         self._set_number_of_evaluations(87)
         return result
 
+
+_NO_LIMIT = 2147483647
+"""``Null<Size>()``, the default of C++."""
+
+
 class GaussKronrodAdaptive(Integrator):
     """Adaptive Gauss-Kronrod (G7 / K15 nested rule, recursive bisection).
 
@@ -390,7 +395,7 @@ class GaussKronrodAdaptive(Integrator):
 
     __slots__ = ()
 
-    def __init__(self, tolerance: float, max_evaluations: int) -> None:
+    def __init__(self, tolerance: float, max_evaluations: int = _NO_LIMIT) -> None:
         # C++ parity: kronrodintegral.cpp:442-448.
         super().__init__(tolerance, max_evaluations)
         qassert.require(

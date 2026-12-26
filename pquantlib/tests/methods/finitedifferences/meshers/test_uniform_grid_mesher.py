@@ -21,7 +21,7 @@ from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpLayout,
 )
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import tight
+from pquantlib.testing.tolerance import exact, tight
 
 
 @pytest.fixture
@@ -38,12 +38,8 @@ def test_locations_1d_match_reference(reference_data: dict[str, Any]) -> None:
     m = _build_mesh_1d()
     locs = m.locations(0)
     expected = reference_data["uniform_grid_mesher_1d"]["locations"]
-    # TIGHT (not EXACT): C++ at -O3 may fuse ``start + j * dx`` into
-    # FMA, producing ULP-level differences at some indices. See
-    # ``test_uniform_1d_mesher::test_locations_match_reference`` for
-    # the full rationale.
     for actual_v, expected_v in zip(locs, expected, strict=True):
-        tight(float(actual_v), float(expected_v))
+        exact(float(actual_v), float(expected_v))
 
 
 def test_location_at_idx_5(reference_data: dict[str, Any]) -> None:

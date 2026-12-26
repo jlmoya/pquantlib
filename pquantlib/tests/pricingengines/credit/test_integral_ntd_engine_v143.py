@@ -36,14 +36,6 @@ Evaluation date
 The probe sets ``Settings::instance().evaluationDate()`` at the top of each
 section (probe.cpp ``sectionNtdAnalytic`` / ``sectionNtdCopula``). The
 fixtures pin the same dates from the reference and restore in teardown.
-
-Tolerance
----------
-Section B: LOOSE. The engine sums hundreds of discount-factor times
-probability-increment products; the products themselves are exponentials, so
-the accumulated rounding is well above TIGHT but nowhere near 1e-8 relative.
-Section C: LOOSE, and additionally bounded by the Gauss-Hermite quadrature
-inside the copula, which both sides run at the same order.
 """
 
 from __future__ import annotations
@@ -279,10 +271,10 @@ def test_analytic_npv_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> None:
     """
     assert cpp_ref[f"{tag}_error"] == "", "probe recorded a throw for this case"
     ntd = _build_analytic(cpp_ref, tag)
-    tolerance.loose(ntd.npv(), cpp_ref[f"{tag}_NPV"])
-    tolerance.loose(ntd.premium_leg_npv(), cpp_ref[f"{tag}_premiumLegNPV"])
-    tolerance.loose(ntd.protection_leg_npv(), cpp_ref[f"{tag}_protectionLegNPV"])
-    tolerance.loose(ntd.fair_premium(), cpp_ref[f"{tag}_fairPremium"])
+    tolerance.tight(ntd.npv(), cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(ntd.premium_leg_npv(), cpp_ref[f"{tag}_premiumLegNPV"])
+    tolerance.tight(ntd.protection_leg_npv(), cpp_ref[f"{tag}_protectionLegNPV"])
+    tolerance.tight(ntd.fair_premium(), cpp_ref[f"{tag}_fairPremium"])
 
 
 @pytest.mark.usefixtures("_analytic_eval_date")
@@ -293,7 +285,7 @@ def test_coarse_step_differs_from_a_clamped_grid(cpp_ref: dict[str, Any]) -> Non
     clamped to ``accrual_end`` coincide. ``ntd_m6`` steps two accrual periods,
     where they cannot: C++ walks daily to the accrual end while a clamped
     grid takes a single lump. Requiring the two C++ NPVs to differ by more
-    than the LOOSE tier proves the reference actually discriminates, so a
+    than 1e-4 proves the reference actually discriminates, so a
     future reintroduction of the clamp cannot pass
     ``test_analytic_npv_matches_cpp`` by accident.
     """
@@ -328,8 +320,8 @@ def test_buyer_and_seller_are_exact_sign_flips(cpp_ref: dict[str, Any]) -> None:
     """
     seller = _build_analytic(cpp_ref, "ntd_m1")
     buyer = _build_analytic(cpp_ref, "ntd_buyer")
-    tolerance.loose(buyer.npv(), -seller.npv())
-    tolerance.loose(cpp_ref["ntd_buyer_NPV"], -cpp_ref["ntd_m1_NPV"])
+    tolerance.tight(buyer.npv(), -seller.npv())
+    tolerance.tight(cpp_ref["ntd_buyer_NPV"], -cpp_ref["ntd_m1_NPV"])
 
 
 @pytest.mark.usefixtures("_analytic_eval_date")
@@ -342,9 +334,9 @@ def test_additional_results_use_the_cpp_keys(cpp_ref: dict[str, Any]) -> None:
     results = cast("NthToDefaultResults", engine.get_results())
     extra: dict[str, Any] = results.additional_results
     assert set(extra) == {"fairPremium", "premiumLegNPV", "protectionLegNPV"}
-    tolerance.loose(extra["fairPremium"], cpp_ref["ntd_m1_fairPremium"])
-    tolerance.loose(extra["premiumLegNPV"], cpp_ref["ntd_m1_premiumLegNPV"])
-    tolerance.loose(extra["protectionLegNPV"], cpp_ref["ntd_m1_protectionLegNPV"])
+    tolerance.tight(extra["fairPremium"], cpp_ref["ntd_m1_fairPremium"])
+    tolerance.tight(extra["premiumLegNPV"], cpp_ref["ntd_m1_premiumLegNPV"])
+    tolerance.tight(extra["protectionLegNPV"], cpp_ref["ntd_m1_protectionLegNPV"])
 
 
 # ---------------------------------------------------------------------------
@@ -393,14 +385,8 @@ def test_copula_basket_probabilities_match_cpp(cpp_ref: dict[str, Any]) -> None:
     for k in range(4):
         d = Date(int(cpp_ref[f"c_probeDate_{k}_serial"]))
         for n in range(1, names + 1):
-            tolerance.loose(
-                basket.prob_at_least_n_events(n, d),
-                cpp_ref[f"c_probAtLeast_{n}_{k}"],
-            )
-    tolerance.loose(
-        basket.recovery_rate(Date(int(cpp_ref["c_probeDate_0_serial"])), 0),
-        cpp_ref["c_recoveryRate_0"],
-    )
+            tolerance.tight(basket.prob_at_least_n_events(n, d), cpp_ref[f"c_probAtLeast_{n}_{k}"])
+    tolerance.tight(basket.recovery_rate(Date(int(cpp_ref["c_probeDate_0_serial"])), 0), cpp_ref["c_recoveryRate_0"])
 
 
 @pytest.mark.usefixtures("_copula_eval_date")
@@ -442,7 +428,7 @@ def test_copula_ntd_prices_match_cpp(cpp_ref: dict[str, Any], order: int) -> Non
     ntd.set_pricing_engine(IntegralNtdEngine(Period(1, TimeUnit.Months), yts))
 
     tag = f"c_ntd{order}"
-    tolerance.loose(ntd.npv(), cpp_ref[f"{tag}_NPV"])
-    tolerance.loose(ntd.premium_leg_npv(), cpp_ref[f"{tag}_premiumLegNPV"])
-    tolerance.loose(ntd.protection_leg_npv(), cpp_ref[f"{tag}_protectionLegNPV"])
-    tolerance.loose(ntd.fair_premium(), cpp_ref[f"{tag}_fairPremium"])
+    tolerance.tight(ntd.npv(), cpp_ref[f"{tag}_NPV"])
+    tolerance.tight(ntd.premium_leg_npv(), cpp_ref[f"{tag}_premiumLegNPV"])
+    tolerance.tight(ntd.protection_leg_npv(), cpp_ref[f"{tag}_protectionLegNPV"])
+    tolerance.tight(ntd.fair_premium(), cpp_ref[f"{tag}_fairPremium"])

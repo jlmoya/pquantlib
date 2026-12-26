@@ -34,6 +34,7 @@ from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import EmptyCalendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar
@@ -146,12 +147,12 @@ def test_rounding_precision() -> None:
         # the rate itself is not rounded, the amount is that of the rounded rate
         assert abs(rounded.rate() - plain.rate()) <= 1.0e-15
         expected = rounded.nominal() * round_(rounded.rate()) * rounded.accrual_period()
-        assert abs(rounded.amount() - expected) <= 1.0e-10
+        tolerance.tight(rounded.amount(), expected)
         changed = changed or rounded.amount() != plain.amount()
     assert changed
 
     expected_npv = sum(cf.amount() * v.curve.discount(cf.date()) for cf in rounded_swap.overnight_leg())
-    assert abs(rounded_swap.overnight_leg_npv() - expected_npv) <= 1.0e-10
+    tolerance.tight(rounded_swap.overnight_leg_npv(), expected_npv)
 
     # the fair rate is found with the same rounded coupons
     assert abs(v.make_swap(None, precision).npv()) <= 1.0e-10

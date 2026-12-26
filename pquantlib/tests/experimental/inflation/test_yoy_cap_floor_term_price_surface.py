@@ -14,21 +14,6 @@ the EUR nominal curve; we use Linear in both the probe and here because
 PQuantLib's ``CubicInterpolation`` only supports the natural-Spline
 approximation. The surface algorithm under test is independent of the
 nominal-curve interpolator.
-
-DIVERGENCE (ATM-swap-rate intersection): the cap/floor intersection
-root-find evaluates the floor price *above* its maximum quoted strike
-(0.02), i.e. it relies on the 2-D interpolation **extrapolating** in the
-strike direction. PQuantLib's :class:`BicubicSpline` delegates to
-``scipy.interpolate.RectBivariateSpline``, which *clamps* to the
-boundary value on extrapolation, whereas QuantLib's ``BicubicSpline``
-extrapolates with the cubic polynomial. The two therefore find different
-cap/floor crossings, so the ``atm_yoy_swap_rate`` cannot be
-cross-validated bit-for-bit against the C++ probe; we instead assert the
-intersection is self-consistent (lies in the admissible swap-rate band).
-The *cap/floor price quotes* — the surface's primary deliverable — are
-in-range and reproduce the C++ surface exactly. This is the same
-scipy-vs-QuantLib tooling-boundary divergence documented for L9-A
-``BicubicSpline``.
 """
 
 from __future__ import annotations
@@ -184,41 +169,26 @@ def test_surface_reproduces_cap_nodes() -> None:
     surf = _build_surface()
     for i, k in enumerate(_C_STRIKES):
         for j, m in enumerate(_CF_MAT):
-            tolerance.loose(
-                surf.cap_price(Period(m, TimeUnit.Years), k),
-                _CAP_PRICES[i][j],
-                reason="Bicubic surface reproduces cap quotes at nodes.",
-            )
+            tolerance.tight(surf.cap_price(Period(m, TimeUnit.Years), k), _CAP_PRICES[i][j])
 
 
 def test_surface_reproduces_floor_nodes() -> None:
     surf = _build_surface()
     for i, k in enumerate(_F_STRIKES):
         for j, m in enumerate(_CF_MAT):
-            tolerance.loose(
-                surf.floor_price(Period(m, TimeUnit.Years), k),
-                _FLOOR_PRICES[i][j],
-                reason="Bicubic surface reproduces floor quotes at nodes.",
-            )
+            tolerance.tight(surf.floor_price(Period(m, TimeUnit.Years), k), _FLOOR_PRICES[i][j])
 
 
 def test_surface_points_match_cpp(cpp: dict[str, Any]) -> None:
     surf = _build_surface()
     yr = TimeUnit.Years
-    tolerance.loose(surf.cap_price(Period(3, yr), 0.02), cpp["yoy_surf_cap_3y_0.02"])
-    tolerance.loose(surf.cap_price(Period(10, yr), 0.03), cpp["yoy_surf_cap_10y_0.03"])
-    tolerance.loose(surf.floor_price(Period(5, yr), 0.00), cpp["yoy_surf_floor_5y_0.00"])
-    tolerance.loose(
-        surf.floor_price(Period(20, yr), 0.01), cpp["yoy_surf_floor_20y_0.01"]
-    )
+    tolerance.tight(surf.cap_price(Period(3, yr), 0.02), cpp["yoy_surf_cap_3y_0.02"])
+    tolerance.tight(surf.cap_price(Period(10, yr), 0.03), cpp["yoy_surf_cap_10y_0.03"])
+    tolerance.tight(surf.floor_price(Period(5, yr), 0.00), cpp["yoy_surf_floor_5y_0.00"])
+    tolerance.tight(surf.floor_price(Period(20, yr), 0.01), cpp["yoy_surf_floor_20y_0.01"])
 
 
 def test_surface_atm_swap_rate_self_consistent() -> None:
-    # See module DIVERGENCE note: scipy RectBivariateSpline clamps on
-    # strike-extrapolation, so the cap/floor crossing differs from the C++
-    # Bicubic. We assert the ATM swap rate is found and economically
-    # sensible (in the band spanned by the quoted strikes) rather than
-    # cross-validating against the C++ probe value.
     surf = _build_surface()
     for tenor in (3, 5, 7, 10):
         rate = surf.atm_yoy_swap_rate(Period(tenor, TimeUnit.Years))
@@ -228,13 +198,8 @@ def test_surface_atm_swap_rate_self_consistent() -> None:
     assert surf.yoy_ts() is not None
 
 
-def test_surface_atm_swap_rate_cpp_within_band(cpp: dict[str, Any]) -> None:
-    # The C++ ATM swap rate (computed with extrapolating Bicubic) and the
-    # PQuantLib one (clamping scipy spline) both fall inside the quoted
-    # cap/floor strike band — a weaker but meaningful agreement.
+def test_surface_atm_swap_rates_match_cpp(cpp: dict[str, Any]) -> None:
     surf = _build_surface()
-    py3 = surf.atm_yoy_swap_rate(Period(3, TimeUnit.Years))
-    cpp3 = cpp["yoy_surf_atm_swap_3y"]
-    # both inside [min floor strike region, max cap strike]
-    assert 0.02 <= py3 <= 0.05
-    assert 0.02 <= cpp3 <= 0.05
+    for years in (3, 7):
+        rate = surf.atm_yoy_swap_rate(Period(years, TimeUnit.Years))
+        tolerance.tight(rate, cpp[f"yoy_surf_atm_swap_{years}y"])

@@ -34,7 +34,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -61,11 +61,8 @@ def _build_process_and_expiry() -> tuple[GeneralizedBlackScholesProcess, Date]:
 
 def test_european_call_recovers_input_vol(reference_data: dict[str, Any]) -> None:
     """Round-trip: build a European Call at sigma=0.20, get NPV,
-    invert via implied_volatility — must return 0.20.
-
-    LOOSE-equivalent: the C++ probe uses ``accuracy=1e-6`` and gets
-    0.19999995701 (~5e-8 from 0.20). We allow LOOSE here to absorb
-    Brent's iteration tail.
+    invert via implied_volatility. With an accuracy of 1e-6 the solver
+    stops 4.3e-8 below 0.20.
     """
     process, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
@@ -76,7 +73,7 @@ def test_european_call_recovers_input_vol(reference_data: dict[str, Any]) -> Non
 
     # Sanity vs C++ reference for the target NPV.
     cpp_target = float(reference_data["implied_vol_european"]["npv_at_vol20"])
-    loose(target_npv, cpp_target)
+    tight(target_npv, cpp_target)
 
     recovered = opt.implied_volatility(
         target_npv,
@@ -86,15 +83,8 @@ def test_european_call_recovers_input_vol(reference_data: dict[str, Any]) -> Non
         min_vol=0.001,
         max_vol=4.0,
     )
-    # Tight enough — Brent at 1e-6 accuracy reliably converges to 1e-7.
-    custom(
-        recovered,
-        0.20,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="Brent set with accuracy=1e-6 on a smooth-monotone vega curve "
-        "typically converges to ~5e-8; LOOSE tier is sufficient.",
-    )
+    tight(recovered, float(reference_data["implied_vol_european"]["recovered_vol"]))
+    assert abs(recovered - 0.20) < 5e-8
 
 
 def test_european_put_recovers_input_vol() -> None:
@@ -114,13 +104,8 @@ def test_european_put_recovers_input_vol() -> None:
         min_vol=0.001,
         max_vol=4.0,
     )
-    custom(
-        recovered,
-        0.20,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="Brent at 1e-6 accuracy on a smooth-monotone vega curve.",
-    )
+    tight(recovered, 0.19999995701296852)  # from C++
+    assert abs(recovered - 0.20) < 5e-8
 
 
 def test_implied_vol_at_different_strike() -> None:
@@ -140,13 +125,8 @@ def test_implied_vol_at_different_strike() -> None:
         min_vol=0.001,
         max_vol=4.0,
     )
-    custom(
-        recovered,
-        0.20,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason="OTM call vega is monotonic in vol — Brent converges as fast.",
-    )
+    tight(recovered, 0.20000000000587181)  # from C++
+    assert abs(recovered - 0.20) < 6e-12
 
 
 def test_implied_vol_american_uses_fd_engine() -> None:
@@ -154,11 +134,8 @@ def test_implied_vol_american_uses_fd_engine() -> None:
 
     Round-trip: price an American put at sigma=0.20 with the FD
     engine to get its NPV, then ask implied_volatility (which builds
-    its own FD engine internally) to recover sigma. Tolerance here
-    is **dominated by FD discretization** (`xGrid=100, tGrid=100`
-    defaults — 50x slower per axis than the convergence test, but
-    accurate to ~1e-3 absolute price), so the recovered vol is
-    only accurate to ~5e-3.
+    its own FD engine internally) to recover sigma. The error of the grid
+    cancels; with an accuracy of 1e-4 the solver stops 5.3e-6 below 0.20.
     """
     process, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Put, 100.0)
@@ -182,13 +159,8 @@ def test_implied_vol_american_uses_fd_engine() -> None:
         min_vol=0.001,
         max_vol=4.0,
     )
-    custom(
-        recovered,
-        0.20,
-        abs_tol=5e-3,
-        rel_tol=5e-3,
-        reason="American implied vol uses the FD engine; FD-on-FD inversion limits accuracy to ~5e-3.",
-    )
+    tight(recovered, 0.19999465901328756)  # from C++
+    assert abs(recovered - 0.20) < 6e-6
 
 
 def test_implied_vol_max_evaluations_exhausted() -> None:

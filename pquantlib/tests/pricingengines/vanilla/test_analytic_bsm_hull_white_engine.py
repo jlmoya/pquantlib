@@ -19,20 +19,10 @@ What these tests are actually defending
    ``a*t > 2**-13`` threshold.
 4. **The degenerate limit**: Hull-White vol -> 0 must reproduce
    ``AnalyticEuropeanEngine`` exactly.
-
-Tolerance
----------
-TIGHT (1e-14 abs / 1e-12 rel) everywhere. This engine performs no quadrature —
-it evaluates a closed-form variance offset and hands off to a closed-form Black
-formula — so the only source of disagreement is the order of the floating-point
-operations, and the port keeps C++'s order. Measured over all 89 pinned
-quantities the worst relative deviation is 3.9e-15, three orders of magnitude
-inside the tier; nothing here needs LOOSE.
 """
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from typing import Any
 
@@ -199,7 +189,7 @@ def test_low_a_branch(case_name: str) -> None:
 
 
 def test_branch_threshold_gap_reproduces_cpp() -> None:
-    """The jump across the threshold is C++'s jump, to TIGHT.
+    """The jump across the threshold is C++'s jump.
 
     One ULP of ``a`` cannot move the true price, yet the two cases differ by
     1.3e-6 (1.3e-7 relative). That is not an error in either engine — it is why
@@ -318,4 +308,4 @@ def test_engine_inspectors() -> None:
     )
     engine = AnalyticBSMHullWhiteEngine(inputs["rho"], process, model)
     assert engine.model() is model
-    assert math.isclose(engine.rho(), inputs["rho"])
+    tolerance.tight(engine.rho(), inputs["rho"])

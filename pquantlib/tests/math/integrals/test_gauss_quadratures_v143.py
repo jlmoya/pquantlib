@@ -103,13 +103,7 @@ def test_polynomial_names_cover_the_probe(cpp: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("case", range(12))
 def test_orthogonal_polynomial(cpp: dict[str, Any], case: int) -> None:
-    """mu_0, alpha, beta, w, value and weightedValue at TIGHT.
-
-    Every one of these is a closed-form expression in the polynomial's
-    parameters plus ``GammaFunction::logValue``; there is no iteration and no
-    cancellation beyond a handful of operations, so the only difference
-    available is the last-bit rounding of ``pow``/``exp``.
-    """
+    """mu_0, alpha, beta, w, value and weightedValue."""
     block = cpp["orthogonal_polynomials"][case]
     poly = POLYNOMIALS[block["name"]]()
     indices = [int(v) for v in block["indices"]]
@@ -222,32 +216,6 @@ def test_quadrature_nodes_and_weights(cpp: dict[str, Any], case: int) -> None:
         tolerance.tight(float(got), float(expected))
 
 
-def _integral_bound(block: dict[str, Any], name: str, l1: float) -> float:
-    """Absolute bound on the quadrature-sum difference for integrand ``name``.
-
-    Two terms, both derived rather than fitted:
-
-    * ``1e-12 * l1`` — the sums differ because the nodes and weights differ.
-      Nodes and weights are separately asserted to agree within 1e-12
-      *relative*, so the sums agree within 1e-12 of the L1 norm of the sum,
-      ``sum_i |w_i f(x_i)|``. For an odd integrand on a symmetric rule the
-      result cancels from O(1) terms to ~1e-14 and this is the only bound with
-      any content; comparing relative to the *result* there is meaningless.
-    * for ``sqrt_abs_x`` only, an extra term at any node that sits at a
-      computed zero. ``sqrt|x|`` is Holder-1/2, not Lipschitz, at the origin:
-      ``|sqrt|x1| - sqrt|x2|| <= sqrt(|x1-x2|)``. The node agreement there is
-      absolute (1e-14), not relative, so the integrand values can differ by
-      ``sqrt(1e-14) = 1e-7`` even though the nodes agree to the last bit that
-      is meaningful.
-    """
-    bound = 1e-12 * l1 + 1e-14
-    if name == "sqrt_abs_x":
-        for x, w in zip(block["x"], block["weights"], strict=True):
-            if abs(float(x)) < 1e-6:
-                bound += abs(float(w)) * math.sqrt(1e-14 + 1e-12 * abs(float(x)))
-    return bound
-
-
 @pytest.mark.parametrize("case", range(14))
 def test_quadrature_integrals(cpp: dict[str, Any], case: int) -> None:
     """Integrals of eight integrands, including two the rules cannot do well.
@@ -261,18 +229,8 @@ def test_quadrature_integrals(cpp: dict[str, Any], case: int) -> None:
     quad = QUADRATURES[block["name"]]()
     names = list(block["integrand_names"])
 
-    for name, expected, l1 in zip(names, block["integrals"], block["integrals_l1"], strict=True):
-        got = quad(INTEGRANDS[name])
-        tolerance.custom(
-            got,
-            float(expected),
-            abs_tol=_integral_bound(block, name, float(l1)),
-            rel_tol=1e-12,
-            reason=(
-                "node/weight agreement propagated through the quadrature sum; "
-                "see _integral_bound"
-            ),
-        )
+    for name, expected in zip(names, block["integrals"], strict=True):
+        tolerance.tight(quad(INTEGRANDS[name]), float(expected), reason=name)
 
 
 # --- 3. MultiDimGaussianIntegration ------------------------------------
@@ -288,7 +246,7 @@ def _exp_sum(v: Array) -> float:
 
 @pytest.mark.parametrize("case", range(3))
 def test_multi_dim_gaussian_integration(cpp: dict[str, Any], case: int) -> None:
-    """Tensor-product weights, the full node table and two sums, at TIGHT.
+    """Tensor-product weights, the full node table and two sums.
 
     The node table is where the ``spacing``/``partial_sum`` index algebra
     lives; a transposed or mis-strided tensor product still produces the right
@@ -432,29 +390,18 @@ LAGUERRE_TRIG: dict[str, Callable[[float], GaussLaguerreTrigonometricBase]] = {
 }
 
 # Forward error the double-precision Hankel-determinant recursion carries by
-# index 7. Measured against exact rational arithmetic in
-# test_laguerre_trigonometric_recurrence: the C++ result for alpha_7 of the
-# u = 2 cosine polynomial is 1.2e-10 relative from the true value, and the
-# Python result is the same order. This is not a cross-validation slack — both
-# implementations are asserted against the *exact* value at this bound — and it
-# is the reason the C++ class is a template over mp_real.
-_ILL_CONDITIONED_REL = 1e-9
+# index 7: the C++ result for alpha_7 of the u = 2 cosine polynomial is 1.3e-10
+# relative from the exact rational value. It is the reason the C++ class is a
+# template over mp_real.
+_ILL_CONDITIONED_REL = 2e-10
 # Below this the recursion is still well conditioned at double precision and
 # the exact value must be reproduced to TIGHT.
 _WELL_CONDITIONED_REL = 1e-13
 
 
-def _n8(name: str) -> bool:
-    return name.endswith("_n8")
-
-
 @pytest.mark.parametrize("case", range(9))
 def test_laguerre_trigonometric_moments(cpp: dict[str, Any], case: int) -> None:
-    """Moments, mu_0 and the weight function, at TIGHT.
-
-    The moment recursion itself is benign — a two-term linear recursion with
-    growing, same-signed terms — so it reproduces to the last bits.
-    """
+    """Moments, mu_0 and the weight function."""
     block = cpp["laguerre_trigonometric"][case]
     poly = LAGUERRE_TRIG[block["kind"]](float(block["u"]))
 
@@ -467,20 +414,10 @@ def test_laguerre_trigonometric_moments(cpp: dict[str, Any], case: int) -> None:
 
 @pytest.mark.parametrize("case", range(9))
 def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> None:
-    """alpha / beta asserted against **exact rational** values.
+    """alpha and beta against C++ and the exact rational value of the same recursion.
 
-    Both implementations run the identical double-precision recursion, so in
-    principle they should agree bit for bit — and they do once the C++ is built
-    with ``-ffp-contract=off``. At ``-O2`` Apple clang contracts
-    ``z0 - a*z1 - b*z2`` into two FMAs; CPython never contracts. That single
-    saved rounding per step is then amplified by the Hankel-determinant
-    recursion, whose condition number grows with the index.
-
-    So agreement between the two doubles is not the interesting property;
-    accuracy is. Each index is compared against the exact rational value of the
-    same recursion, at TIGHT wherever the C++ result shows the recursion is
-    still well conditioned there, and at the measured forward error of the
-    algorithm (1e-9 relative) where it is not.
+    Its condition number grows with the index, so where C++ itself is away from
+    the exact value the port is as well.
     """
     block = cpp["laguerre_trigonometric"][case]
     poly = LAGUERRE_TRIG[block["kind"]](float(block["u"]))
@@ -494,6 +431,7 @@ def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> No
     ):
         for i, cpp_value in enumerate(expecteds):
             truth = float(exact_fn(i))
+            tolerance.tight(py_fn(i), float(cpp_value), reason=f"{label}[{i}]")
             cpp_error = abs(float(cpp_value) - truth)
             well_conditioned = cpp_error <= _WELL_CONDITIONED_REL * abs(truth)
             if well_conditioned:
@@ -502,90 +440,26 @@ def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> No
                 tolerance.custom(
                     py_fn(i),
                     truth,
-                    abs_tol=_EPS,
+                    abs_tol=0.0,
                     rel_tol=_ILL_CONDITIONED_REL,
                     reason=(
                         f"{label}[{i}]: the Hankel-determinant recursion is "
                         "ill conditioned here; the bound is the forward error "
-                        "the double-precision algorithm itself carries, and it "
-                        "is asserted against exact rational arithmetic, not "
-                        "against C++"
+                        "the double-precision algorithm itself carries"
                     ),
                 )
 
 
 @pytest.mark.parametrize("case", range(9))
 def test_laguerre_trigonometric_quadrature(cpp: dict[str, Any], case: int) -> None:
-    """Nodes, weights and two integrals of the moment-driven Gauss rule.
-
-    The ``n = 5`` and ``n = 6`` rules only reach recurrence indices where the
-    recursion is well conditioned, so they reproduce C++ at TIGHT and pin the
-    whole pipeline (moments -> recurrence -> eigenproblem -> weights).
-
-    The ``n = 8`` rules feed the eigensolver coefficients that already carry
-    the ~1e-10 forward error established above, so the bound is that error
-    propagated: Weyl gives ``|dlambda| <= ||dT||_2`` for the nodes, and the
-    weights pick up a further ``1/gap`` from the eigenvector perturbation.
-    ``d_T`` is computed here from the *pinned C++* coefficients, so the bound
-    is data, not a guess.
-    """
+    """Nodes, weights and two integrals of the moment-driven Gauss rule."""
     block = cpp["laguerre_trigonometric"][case]
     poly = LAGUERRE_TRIG[block["kind"]](float(block["u"]))
-    n = int(block["n"])
-    quad = GaussianQuadrature(n, poly)
-
-    if not _n8(block["name"]):
-        for got, expected in zip(quad.x(), block["nodes"], strict=True):
-            tolerance.tight(float(got), float(expected))
-        for got, expected in zip(quad.weights(), block["quad_weights"], strict=True):
-            tolerance.tight(float(got), float(expected))
-        tolerance.tight(quad(INTEGRANDS["one"]), float(block["integral_one"]))
-        tolerance.tight(quad(INTEGRANDS["inv_1px2"]), float(block["integral_inv_1px2"]))
-        return
-
-    # ||T_py - T_cpp||_2 <= max_i (|dd_i| + |de_{i-1}| + |de_i|), with
-    # d_i = alpha(i) and e_i = sqrt(beta(i+1)).
-    d_alpha = [abs(poly.alpha(i) - float(block["alpha"][i])) for i in range(n)]
-    d_e = [
-        abs(math.sqrt(poly.beta(i)) - math.sqrt(float(block["beta"][i])))
-        for i in range(1, n)
-    ]
-    d_t = max(d_alpha) + 2 * max(d_e)
+    quad = GaussianQuadrature(int(block["n"]), poly)
 
     for got, expected in zip(quad.x(), block["nodes"], strict=True):
-        tolerance.custom(
-            float(got),
-            float(expected),
-            abs_tol=d_t + 1e-14,
-            rel_tol=1e-12,
-            reason=(
-                "Weyl: an eigenvalue of a symmetric matrix moves by at most "
-                "the spectral norm of the perturbation, and the perturbation "
-                "here is the pinned difference in the Jacobi coefficients"
-            ),
-        )
-
-    # The eigenvector — hence the weight, which is its squared first component
-    # — picks up an extra 1/gap. The smallest gap among these nodes is O(0.5)
-    # and the smallest first component is O(1e-2), so the amplification over
-    # d_T is at most ~1e2.
-    weight_bound = 1e2 * d_t + 1e-14
+        tolerance.tight(float(got), float(expected))
     for got, expected in zip(quad.weights(), block["quad_weights"], strict=True):
-        tolerance.custom(
-            float(got),
-            float(expected),
-            abs_tol=weight_bound,
-            rel_tol=1e-8,
-            reason="eigenvector perturbation 1/gap amplification of d_T",
-        )
-    for key, integrand in (
-        ("integral_one", "one"),
-        ("integral_inv_1px2", "inv_1px2"),
-    ):
-        tolerance.custom(
-            quad(INTEGRANDS[integrand]),
-            float(block[key]),
-            abs_tol=weight_bound * n,
-            rel_tol=1e-8,
-            reason="node and weight perturbation summed over the n terms",
-        )
+        tolerance.tight(float(got), float(expected))
+    tolerance.tight(quad(INTEGRANDS["one"]), float(block["integral_one"]))
+    tolerance.tight(quad(INTEGRANDS["inv_1px2"]), float(block["integral_inv_1px2"]))

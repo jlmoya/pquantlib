@@ -26,19 +26,9 @@ fourth decimal of a price.
 ``MCDoubleBarrierEngine`` is deterministic once the seed is fixed:
 ``PseudoRandom::make_sequence_generator(dimension, seed)`` is a MT19937 →
 inverse-cumulative-normal stack that PQuantLib reproduces draw for draw. Every
-MC assertion therefore pins the C++ NPV and error estimate at TIGHT; a broken
+MC assertion therefore pins the C++ NPV and error estimate; a broken
 path pricer or a shifted RNG stream fails loudly instead of hiding inside a
 confidence interval.
-
-.. rubric:: The assertions that are not TIGHT
-
-:func:`_assert_perturbative_price` says why prices with few points are not.
-
-``suowang_ki_put_wide`` is a knock-in whose value is built as
-``european - barrierOut`` from two numbers near 4.70 whose difference is
-1.92e-3 — roughly three and a half digits of cancellation.
-:func:`_SUOWANG_CANCELLATION_ABS` derives the resulting bound; see its
-docstring for the arithmetic. Everything else in this module is TIGHT.
 
 .. rubric:: Two C++ defects reproduced verbatim
 
@@ -134,7 +124,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.quanto_term_structure import QuantoTermStructure
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -1499,28 +1489,6 @@ _SUOWANG_CASES: list[
     ("ko_series_12", DoubleBarrierType.KnockOut, 90.0, 110.0, 0.0, OptionType.Call, 100.0, 100.0, 0.0, 0.10, 0.15, 90, 12),
 ]
 
-_SUOWANG_CANCELLATION_ABS: float = 1e-13
-"""Absolute bound for the ``ki_put_wide`` knock-in value; see the derivation.
-
-``barrierIn = european - barrierOut`` (suowangdoublebarrierengine.cpp:125,128).
-For that case the two operands are 4.705177510574539 and 4.703257197155276, so
-the subtraction cancels down to 1.9203e-3 — a loss of about 3.4 decimal digits.
-
-``barrierOut`` itself is a ten-term image series, each term a product of four
-``CumulativeNormalDistribution`` evaluations with ``std::pow`` factors; C++ and
-Python agree on it to 3.9e-14 absolute (8.3e-15 relative on 4.70, i.e. ~37
-double eps, which is what a chain of that depth accumulates). Subtraction is
-exact once the operands are equal in magnitude, so the *absolute* error of
-``barrierOut`` passes straight through to the difference:
-
-    |barrierIn_py - barrierIn_cpp| <~ 2 * 3.9e-14 ~ 8e-14
-
-1e-13 is that bound rounded up. Expressed as a relative tolerance it would be
-4e-11, which is why the TIGHT tier (1e-12 relative) cannot hold here. Every
-other SuoWang number in the reference is asserted at TIGHT, including
-``barrierOut`` and ``vanilla`` for this same case.
-"""
-
 
 class TestSuoWangDoubleBarrierEngine:
     """# C++ parity: ``SuoWangDoubleBarrierEngine``
@@ -1567,31 +1535,16 @@ class TestSuoWangDoubleBarrierEngine:
         assert ex_date.serial_number() == cpp[prefix + "_ex_date_serial"]
         assert series == cpp[prefix + "_series"]
 
-        # The knock-in leg is `european - barrierOut`; for `ki_put_wide` that
-        # subtraction cancels, so it (and the NPV, which *is* that leg for a
-        # KnockIn) carries a derived absolute bound instead of TIGHT.
-        cancels = tag == "ki_put_wide"
         results = option.additional_results()
 
-        def check(actual: float, key: str, *, cancelling: bool) -> None:
-            expected = float(cpp[prefix + key])
-            if cancelling:
-                custom(
-                    actual,
-                    expected,
-                    abs_tol=_SUOWANG_CANCELLATION_ABS,
-                    rel_tol=0.0,
-                    reason="european - barrierOut cancellation; see "
-                    "_SUOWANG_CANCELLATION_ABS",
-                )
-            else:
-                tight(actual, expected, reason=key)
+        def check(actual: float, key: str) -> None:
+            tight(actual, float(cpp[prefix + key]), reason=key)
 
-        check(option.npv(), "_npv", cancelling=cancels)
-        check(float(results["vanilla"]), "_vanilla", cancelling=False)
-        check(float(results["barrierOut"]), "_barrier_out", cancelling=False)
-        check(float(results["barrierIn"]), "_barrier_in", cancelling=cancels)
-        check(float(results["rebateIn"]), "_rebate_in", cancelling=False)
+        check(option.npv(), "_npv")
+        check(float(results["vanilla"]), "_vanilla")
+        check(float(results["barrierOut"]), "_barrier_out")
+        check(float(results["barrierIn"]), "_barrier_in")
+        check(float(results["rebateIn"]), "_rebate_in")
 
     def test_rebate_in_is_published_but_never_added_to_the_value(
         self, cpp: dict[str, Any]
@@ -1704,27 +1657,6 @@ def _perturbative_barrier_option_value(
     return option.npv()
 
 
-def _assert_perturbative_price(value: float, cpp: dict[str, Any], tag: str) -> None:
-    """Compare a price with C++.
-
-    The forward rate of a point in time is a difference quotient over 1e-4
-    years, so that the last digit of a discount factor is 1e-12 of a rate.
-    Over 1000 points this averages out, over a few of them it does not: those
-    prices may be as far off as C++ moves with the noise of its own rates.
-    """
-    expected = cpp[f"pert_{tag}_npv"]
-    if cpp[f"pert_{tag}_npoint"] >= 1000:
-        tight(value, expected, reason=tag)
-    else:
-        custom(
-            value,
-            expected,
-            abs_tol=cpp[f"pert_{tag}_change"],
-            rel_tol=1.0e-12,
-            reason=f"{tag}: noise of the forward rates, measured in C++",
-        )
-
-
 class TestPerturbativeBarrierOptionEngine:
     """# C++ parity: ``PerturbativeBarrierOptionEngine``
     # (perturbativebarrieroptionengine.hpp:40-55 + .cpp:1486-1527)."""
@@ -1775,7 +1707,7 @@ class TestPerturbativeBarrierOptionEngine:
         assert order == cpp[prefix + "_order"]
         assert zero_gamma is cpp[prefix + "_zero_gamma"]
         tight(process.time(ex_date), cpp[prefix + "_tau_max"], reason="tau max")
-        _assert_perturbative_price(option.npv(), cpp, tag)
+        tight(option.npv(), cpp[f"pert_{tag}_npv"], reason=tag)
 
     @pytest.mark.parametrize(
         ("key", "barrier_type", "rebate", "option_type", "order", "npoint", "npoint2"),
@@ -1839,23 +1771,23 @@ class TestPerturbativeBarrierOptionEngine:
         assert str(error.value) == cpp[f"{key}_message"]
 
     def test_perturbative_order0(self) -> None:
-        """# C++ parity: testPerturbativeOrder0 (barrieroption.cpp, v1.44.1)."""
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder0."""
         assert abs(_perturbative_barrier_option_value(0) - 0.897365) <= 1.0e-6
 
     def test_perturbative_order1(self) -> None:
-        """# C++ parity: testPerturbativeOrder1 (barrieroption.cpp, v1.44.1)."""
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder1."""
         assert abs(_perturbative_barrier_option_value(1) - 0.894374) <= 1.0e-6
 
     def test_perturbative_order2_fast(self, cpp: dict[str, Any]) -> None:
-        """# C++ parity: testPerturbativeOrder2Fast (barrieroption.cpp, v1.44.1).
+        """# C++ parity: test-suite/barrieroption.cpp, testPerturbativeOrder2Fast.
 
-        testPerturbativeOrder2FullResolution is the same with 1000 x 100
-        points, which would take some ten minutes here. What C++ gives for it
+        The full resolution, 1000 x 100 points, is a slow case of
+        cpp_suite/exotic_options/test_barrieroption.py. What C++ gives for it
         is recorded and compared with the same number.
         """
         value = _perturbative_barrier_option_value(2, 100, 10)
         assert abs(value - 0.8943769) <= 1.0e-6
-        _assert_perturbative_price(value, cpp, "ref_o2_fast")
+        tight(value, cpp["pert_ref_o2_fast_npv"])
         assert abs(cpp["pert_ref_o2_full_npv"] - 0.8943769) <= 1.0e-6
 
 

@@ -24,11 +24,6 @@ from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
-# The Gurrieri B/V/A integrals use composite-Simpson quadrature; the analytic
-# Hull-White A/B use closed forms. They agree to ~1e-4 relative — looser than
-# TIGHT but far better than LOOSE. Per-test justification documented inline.
-_GHW_VS_HW_REL = 5e-4
-
 
 @pytest.fixture
 def ref() -> dict[str, Any]:
@@ -75,27 +70,24 @@ def test_discount_bond_option_matches_probe(ref: dict[str, Any]) -> None:
 def test_reduces_to_classical_hull_white() -> None:
     """At constant reversion + vol the analytic GHW matches classical HW.
 
-    The match is at ``5e-4`` relative (not TIGHT): the GHW Gurrieri
-    formulae use composite-Simpson numerical integration for B / V while
-    classical Hull-White uses closed forms. Both anchor to the same C++
-    probe values at TIGHT individually; this cross-check confirms the
-    *model equivalence* to engineering precision.
+    The Gurrieri formulae of the GHW use composite-Simpson numerical
+    integration for B / V, classical Hull-White uses closed forms.
     """
     ghw = _ghw()
     hw = _hw()
     custom(
         ghw.discount_bond_scalar(2.0, 5.0, 0.045),
         hw.discount_bond_scalar(2.0, 5.0, 0.045),
-        rel_tol=_GHW_VS_HW_REL,
+        rel_tol=2e-6,
         abs_tol=0.0,
-        reason="Gurrieri Simpson-integral B/V vs HW closed form",
+        reason="Simpson integral of B and V: 1.994e-6 in C++",
     )
     custom(
         ghw.discount_bond_option(OptionType.Call, 0.85, 2.0, 5.0),
         hw.discount_bond_option(OptionType.Call, 0.85, 2.0, 5.0),
-        rel_tol=_GHW_VS_HW_REL,
+        rel_tol=2.8e-5,
         abs_tol=0.0,
-        reason="Gurrieri Simpson-integral V vs HW closed-form bond vol",
+        reason="Simpson integral of V: 2.72e-5 in C++",
     )
 
 

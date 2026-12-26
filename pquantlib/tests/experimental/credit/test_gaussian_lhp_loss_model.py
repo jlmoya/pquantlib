@@ -178,13 +178,12 @@ def test_lhp_percentile_zero_returns_zero() -> None:
 def test_lhp_percentile_one_returns_one_minus_rr() -> None:
     """At perctl=1, the percentile loss fraction tends to (1-RR)."""
     model, _basket, d = _model(0.30, 0.05, 0.40)
-    # CUSTOM 1e-3: the formula is evaluated at 1 - QL_EPSILON instead of 1.
     tolerance.custom(
         model.percentile_portfolio_loss_fraction(d, 1.0),
         1.0 - 0.40,
-        abs_tol=1e-3,
-        rel_tol=1e-3,
-        reason="clip-to-(1-eps) tail truncation in percentile formula",
+        abs_tol=2.4e-4,
+        rel_tol=0.0,
+        reason="the formula is evaluated at 1 - QL_EPSILON: 2.392e-4 in C++",
     )
 
 

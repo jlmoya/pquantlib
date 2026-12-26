@@ -1,0 +1,130 @@
+{
+ "swaptions": [
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 32,
+   "npv": 0.021912601557432534,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 32,
+   "npv": 0.00013923746881314874,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 32,
+   "npv": 4.329675755836321e-07,
+   "strike": 0.01,
+   "type": "Receiver"
+  },
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 64,
+   "npv": 0.021896956619857615,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 64,
+   "npv": 0.00013960576376479468,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "NoPayoffExtrapolation",
+   "grid_points": 64,
+   "npv": 4.407783842562679e-07,
+   "strike": 0.01,
+   "type": "Receiver"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 32,
+   "npv": 0.02191114369898878,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 32,
+   "npv": 0.00013778622100498172,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 32,
+   "npv": 0.0,
+   "strike": 0.01,
+   "type": "Receiver"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 64,
+   "npv": 0.021895474739876138,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 64,
+   "npv": 0.00013810573462390632,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "ExtrapolatePayoffFlat",
+   "grid_points": 64,
+   "npv": 0.0,
+   "strike": 0.01,
+   "type": "Receiver"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 32,
+   "npv": 0.021911145606664066,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 32,
+   "npv": 0.00013778813889051992,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 32,
+   "npv": 0.0,
+   "strike": 0.01,
+   "type": "Receiver"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 64,
+   "npv": 0.02189546068522147,
+   "strike": 0.03,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 64,
+   "npv": 0.0001380919634362523,
+   "strike": 0.05,
+   "type": "Payer"
+  },
+  {
+   "adjustment": "AdjustNone",
+   "grid_points": 64,
+   "npv": 0.0,
+   "strike": 0.01,
+   "type": "Receiver"
+  }
+ ]
+}

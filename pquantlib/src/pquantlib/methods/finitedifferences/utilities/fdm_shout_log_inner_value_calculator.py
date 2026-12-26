@@ -18,6 +18,7 @@ already-locked intrinsic is added separately, discounted.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import final
 
 from pquantlib.math import ieee
@@ -76,8 +77,9 @@ class FdmShoutLogInnerValueCalculator(FdmInnerValueCalculator):
 
         # C++ parity: ``FdmShoutLogInnerValueCalculator::innerValue``.
         """
-        s_t = ieee.exp(self._mesher.location(iterator, self._direction))
+        return self._inner_value_at(t)(iterator)
 
+    def _inner_value_at(self, t: float) -> Callable[[FdmLinearOpIterator], float]:
         qf = self._escrowed_dividend_adj.dividend_yield().discount(
             self._maturity
         ) / self._escrowed_dividend_adj.dividend_yield().discount(t)
@@ -86,22 +88,21 @@ class FdmShoutLogInnerValueCalculator(FdmInnerValueCalculator):
             self._maturity
         ) / self._escrowed_dividend_adj.risk_free_rate().discount(t)
 
-        fwd = s_t * qf / df
-        std_dev = self._black_volatility.black_forward_vol_at_time(
-            t, self._maturity, s_t
-        ) * ieee.sqrt(self._maturity - t)
+        root_t = ieee.sqrt(self._maturity - t)
+        adjustment = self._escrowed_dividend_adj.dividend_adjustment(t)
+        option_type = self._payoff.option_type()
+        strike = self._payoff.strike()
 
-        npv = black_formula(self._payoff.option_type(), s_t, fwd, std_dev, df)
+        def value(iterator: FdmLinearOpIterator) -> float:
+            s_t = ieee.exp(self._mesher.location(iterator, self._direction))
+            fwd = s_t * qf / df
+            std_dev = self._black_volatility.black_forward_vol_at_time(t, self._maturity, s_t) * root_t
+            npv = black_formula(option_type, s_t, fwd, std_dev, df)
+            spot = s_t - adjustment
+            intrinsic = spot - strike if option_type == OptionType.Call else strike - spot
+            return max(0.0, npv + intrinsic * df)
 
-        spot = s_t - self._escrowed_dividend_adj.dividend_adjustment(t)
-
-        intrinsic = (
-            spot - self._payoff.strike()
-            if self._payoff.option_type() == OptionType.Call
-            else self._payoff.strike() - spot
-        )
-
-        return max(0.0, npv + intrinsic * df)
+        return value
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
         """Same as :meth:`inner_value`.

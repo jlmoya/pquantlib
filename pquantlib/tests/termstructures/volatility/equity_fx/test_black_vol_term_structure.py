@@ -182,10 +182,10 @@ def test_forward_vol_zero_window_at_nonzero() -> None:
         calendar=NullCalendar(),
         day_counter=Actual365Fixed(),
     )
-    # time1 == time2 == 1.0: central FD, epsilon = 1e-5. The finite
-    # difference introduces ~O(epsilon^2) rounding even for an exactly
-    # linear variance impl, so LOOSE tier (1e-8) is appropriate here.
-    tolerance.loose(ts.black_forward_vol_at_time(1.0, 1.0, 100.0), 0.20)
+    # time1 == time2 == 1.0: central finite difference over epsilon = 1e-5.
+    tolerance.custom(
+        ts.black_forward_vol_at_time(1.0, 1.0, 100.0), 0.20, abs_tol=3e-13, rel_tol=0.0, reason="C++ is off by 2.7e-13"
+    )
 
 
 def test_forward_vol_rejects_date1_after_date2() -> None:

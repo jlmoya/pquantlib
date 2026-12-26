@@ -48,12 +48,12 @@ def test_gaussian_copula_policy(cpp_ref: dict[str, Any]) -> None:
 def test_gaussian_copula_inverse_round_trip() -> None:
     gcp = GaussianCopulaPolicy([[0.5], [0.4]])
     for p in (0.1, 0.5, 0.9):
-        # The inverse-normal rational approximation (Beasley-Springer-Moro)
-        # is accurate to ~1e-9, so the round trip is LOOSE, not bit-exact.
-        tolerance.loose(
+        tolerance.custom(
             gcp.cumulative_y(gcp.inverse_cumulative_y(p, 0), 0),
             p,
-            reason="inverse-normal rational approx is ~1e-9 accurate.",
+            abs_tol=3e-10,
+            rel_tol=0.0,
+            reason="the rational approximation of the inverse normal: C++ is off by up to 2.5e-10",
         )
 
 
@@ -70,11 +70,7 @@ def test_t_copula_policy(cpp_ref: dict[str, Any]) -> None:
     assert tcp.num_factors() == int(cpp_ref["t_copula_numFactors"])
     cy = tcp.cumulative_y(0.7, 0)
     tolerance.tight(cy, cpp_ref["t_copula_cumY_0_7"])
-    tolerance.loose(
-        tcp.inverse_cumulative_y(cy, 0),
-        cpp_ref["t_copula_invY_of_cumY"],
-        reason="inverse is a 1e-6-accuracy Brent root solve.",
-    )
+    tolerance.tight(tcp.inverse_cumulative_y(cy, 0), cpp_ref["t_copula_invY_of_cumY"])
     tolerance.tight(tcp.cumulative_z(0.3), cpp_ref["t_copula_cumZ_0_3"])
     tolerance.tight(tcp.variance_factors()[0], cpp_ref["t_copula_varfac_0"])
 

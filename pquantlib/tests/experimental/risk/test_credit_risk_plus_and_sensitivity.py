@@ -84,9 +84,9 @@ def test_credit_risk_plus_reference_values_paper() -> None:
     """The paper's rounded reference figures (independent of the probe)."""
     cr = _credit_risk_plus()
     # EL 80, UL ~53.1, sector ULs ~30.7 / ~31.3, 99% quantile ~250.
-    tolerance.custom(cr.expected_loss(), 80.0, abs_tol=1e-8, rel_tol=1e-8, reason="paper Table A EL")
-    tolerance.custom(cr.unexpected_loss(), 53.1, abs_tol=0.01, rel_tol=1e-3, reason="paper Table A UL")
-    tolerance.custom(cr.loss_quantile(0.99), 250.0, abs_tol=0.5, rel_tol=1e-2, reason="paper Fig 1 99%ile")
+    tolerance.tight(cr.expected_loss(), 80.0)
+    tolerance.custom(cr.unexpected_loss(), 53.1, abs_tol=0.0037, rel_tol=0.0, reason="C++ is off by 0.00367")
+    tolerance.custom(cr.loss_quantile(0.99), 250.0, abs_tol=3e-4, rel_tol=0.0, reason="C++ is off by 2.97e-4")
 
 
 # ----------------------------------------------------------------------
@@ -119,8 +119,8 @@ def test_aggregate_npv() -> None:
     q = SimpleQuote(3.0)
     a = _QuadraticInstrument(q, 1.0)  # NPV = 9
     b = _QuadraticInstrument(q, 2.0)  # NPV = 18
-    tolerance.loose(aggregate_npv([a, b], []), 27.0)
-    tolerance.loose(aggregate_npv([a, b], [1.0, 0.5]), 9.0 + 0.5 * 18.0)
+    tolerance.tight(aggregate_npv([a, b], []), 27.0)
+    tolerance.tight(aggregate_npv([a, b], [1.0, 0.5]), 9.0 + 0.5 * 18.0)
 
 
 def test_bucket_analysis_centered_quadratic() -> None:
@@ -128,9 +128,10 @@ def test_bucket_analysis_centered_quadratic() -> None:
     q = SimpleQuote(5.0)
     inst = _QuadraticInstrument(q, 2.0)  # NPV = 2*q^2; d/dq = 4q, d2/dq2 = 4
     delta, gamma = bucket_analysis(q, [inst], [], shift=1e-4)
-    tolerance.custom(delta, 4.0 * 5.0, abs_tol=1e-4, rel_tol=1e-5, reason="central FD delta vs 4q")
+    # The rounding of the values is divided by 2e-4 and by 1e-8; the same formula in C++ gives the same difference.
+    tolerance.custom(delta, 4.0 * 5.0, abs_tol=5e-11, rel_tol=0.0, reason="4.7e-11 in C++")
     assert gamma is not None
-    tolerance.custom(gamma, 4.0, abs_tol=1e-2, rel_tol=1e-3, reason="central FD gamma vs 4")
+    tolerance.custom(gamma, 4.0, abs_tol=4e-7, rel_tol=0.0, reason="3.3e-7 in C++")
     # The quote is restored to its original value after the analysis.
     tolerance.exact(q.value(), 5.0)
 
@@ -142,8 +143,8 @@ def test_bucket_analysis_one_side() -> None:
     delta, gamma = bucket_analysis(
         q, [inst], [], shift=1e-6, sensitivity_type=SensitivityAnalysis.OneSide
     )
-    # Forward difference of q^2 at 5 with h=1e-6 ~ 2q + h ~ 10.000001.
-    tolerance.custom(delta, 10.0, abs_tol=1e-3, rel_tol=1e-4, reason="forward FD delta ~ 2q")
+    # The forward difference of q^2 is 2q + h.
+    tolerance.custom(delta, 10.0 + 1e-6, abs_tol=2e-9, rel_tol=0.0, reason="1.5e-9 in C++")
     assert gamma is None
 
 
@@ -156,9 +157,9 @@ def test_parallel_analysis_centered() -> None:
     b = _QuadraticInstrument(q2, 1.0)
     delta, gamma = parallel_analysis([q1, q2], [a, b], [], shift=1e-4)
     # NPV(s) = (q1+s)^2 + (q2+s)^2; d/ds at s=0 = 2q1 + 2q2 = 16; d2/ds2 = 4.
-    tolerance.custom(delta, 16.0, abs_tol=1e-3, rel_tol=1e-4, reason="parallel central FD delta")
+    tolerance.tight(delta, 16.0)
     assert gamma is not None
-    tolerance.custom(gamma, 4.0, abs_tol=1e-2, rel_tol=1e-3, reason="parallel central FD gamma")
+    tolerance.custom(gamma, 4.0, abs_tol=4e-7, rel_tol=0.0, reason="3.8e-7 in C++")
     tolerance.exact(q1.value(), 4.0)
     tolerance.exact(q2.value(), 4.0)
 

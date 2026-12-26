@@ -116,10 +116,12 @@ class AmericanPayoffAtExpiry:
             # up-and-in (knock_in) / up-and-out cash-(at-expiry)-or-nothing
             eta = -1.0
             phi = 1.0 if knock_in else -1.0
-        else:
+        elif option_type == OptionType.Put:
             # down-and-in (knock_in) / down-and-out
             eta = 1.0
             phi = -1.0 if knock_in else 1.0
+        else:
+            qassert.fail("invalid option type")
 
         if variance >= _QL_EPSILON:
             self._d1: float = phi * (_div(log_s_h, self._std_dev) + self._mu * self._std_dev)

@@ -5,14 +5,6 @@ Cross-validates against ``migration-harness/references/cluster/w4b.json``.
 C++ parity:
 ql/pricingengines/exotic/analyticcompoundoptionengine.{hpp,cpp}
 @ v1.42.1 (099987f0).
-
-Tolerance choice: **CUSTOM** (abs_tol=5e-5) — the formula has a
-1e-6 Brent solver inside it (finding the trigger spot ``S*``).
-That accuracy gets amplified through the bivariate normal CDFs
-and the multi-term linear combination, so absolute NPV agreement
-with C++ lands in the 1e-5 range. ``loose`` (abs_tol=1e-8) is
-too strict; a custom tolerance with explicit justification is
-the discipline-correct choice.
 """
 
 from __future__ import annotations
@@ -37,7 +29,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -87,49 +79,17 @@ def _price(
     return opt.npv()
 
 
-_REASON = (
-    "Brent solver runs to 1e-6 accuracy on the trigger spot S*; the "
-    "1e-6 floor gets amplified through the bivariate-normal terms, "
-    "yielding ~1e-5 absolute NPV agreement with C++ (which uses the "
-    "same algorithm but solves to a slightly different fixed point)."
-)
-
-
 def test_call_on_call_matches_cpp(refs: dict[str, Any]) -> None:
-    custom(
-        _price(OptionType.Call, OptionType.Call),
-        float(refs["compound"]["call_on_call"]),
-        abs_tol=5e-5,
-        rel_tol=5e-6,
-        reason=_REASON,
-    )
+    tight(_price(OptionType.Call, OptionType.Call), float(refs["compound"]["call_on_call"]))
 
 
 def test_put_on_call_matches_cpp(refs: dict[str, Any]) -> None:
-    custom(
-        _price(OptionType.Put, OptionType.Call),
-        float(refs["compound"]["put_on_call"]),
-        abs_tol=5e-5,
-        rel_tol=5e-6,
-        reason=_REASON,
-    )
+    tight(_price(OptionType.Put, OptionType.Call), float(refs["compound"]["put_on_call"]))
 
 
 def test_call_on_put_matches_cpp(refs: dict[str, Any]) -> None:
-    custom(
-        _price(OptionType.Call, OptionType.Put),
-        float(refs["compound"]["call_on_put"]),
-        abs_tol=5e-5,
-        rel_tol=5e-6,
-        reason=_REASON,
-    )
+    tight(_price(OptionType.Call, OptionType.Put), float(refs["compound"]["call_on_put"]))
 
 
 def test_put_on_put_matches_cpp(refs: dict[str, Any]) -> None:
-    custom(
-        _price(OptionType.Put, OptionType.Put),
-        float(refs["compound"]["put_on_put"]),
-        abs_tol=5e-5,
-        rel_tol=5e-6,
-        reason=_REASON,
-    )
+    tight(_price(OptionType.Put, OptionType.Put), float(refs["compound"]["put_on_put"]))

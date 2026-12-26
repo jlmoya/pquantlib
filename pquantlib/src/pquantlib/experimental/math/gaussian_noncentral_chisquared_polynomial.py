@@ -14,14 +14,6 @@ The first ``_MOMENTS`` (28) non-central chi-squared moments are pre-computed as
 closed-form polynomials in ``(nu, lambda)`` — a direct port of the
 ``boost::preprocessor``-generated moment table ``f_0 .. f_27`` in the C++ source.
 The weight ``w(x)`` is the non-central chi-squared pdf of Boost.
-
-# C++ parity divergence: the C++ ``MomentBasedGaussianPolynomial`` is a class
-# template ``<mp_real>`` that can run the recurrence in arbitrary precision
-# (boost.multiprecision) to fight cancellation. The Python port runs the
-# recurrence in double precision only (``mp_real == float``); this matches the
-# C++ ``Real`` specialization and is sufficient for the quadrature-node-sum
-# cross-check at the C++ 1e-5 test tolerance. Arbitrary-precision moment
-# accumulation is documented as a carve-out (would require ``mpmath``).
 """
 
 from __future__ import annotations

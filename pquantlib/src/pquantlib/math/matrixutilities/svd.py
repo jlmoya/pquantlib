@@ -34,6 +34,24 @@ from pquantlib.math.matrix import Matrix, matrix_product
 _QL_EPSILON: float = float(np.finfo(np.float64).eps)
 
 
+def _reflect(columns: Matrix, h: Array, pivot: float) -> None:
+    """Apply the Householder vector ``h`` to each of ``columns``.
+
+    The loops of C++ over the rows, for all columns at once; ``cumsum`` adds from the first row to
+    the last as they do.
+    """
+    if columns.size > 0:
+        t = -(0.0 + np.cumsum(columns * h[:, None], axis=0)[-1]) / pivot
+        columns += h[:, None] * t
+
+
+def _rotate(m: Matrix, i: int, j: int, cs: float, sn: float) -> None:
+    """Rotate the columns ``i`` and ``j``."""
+    x, y = m[:, i].copy(), m[:, j].copy()
+    m[:, i] = cs * x + sn * y
+    m[:, j] = -sn * x + cs * y
+
+
 def _hypot(a: float, b: float) -> float:
     """Hypotenuse of ``a`` and ``b`` avoiding under/overflow.
 
@@ -59,6 +77,7 @@ class SVD:
 
     __slots__ = ("_m", "_n", "_s", "_transpose", "_u", "_v")
 
+    @np.errstate(all="ignore")
     def __init__(self, m: Matrix) -> None:  # noqa: PLR0915
         # C++ parity: svd.cpp:60-483.
         src = np.asarray(m, dtype=np.float64)
@@ -85,10 +104,9 @@ class SVD:
         s: Array = np.zeros(n_, dtype=np.float64)
         u: Matrix = np.zeros((m_, n_), dtype=np.float64)
         v: Matrix = np.zeros((n_, n_), dtype=np.float64)
-        # C++ leaves ``e`` and ``work`` uninitialised; every element read below
-        # is written first, so zeros are an exact stand-in.
+        # C++ leaves ``e`` uninitialised; every element read below is written
+        # first, so zeros are an exact stand-in.
         e: Array = np.zeros(n_, dtype=np.float64)
-        work: Array = np.zeros(m_, dtype=np.float64)
 
         # Reduce A to bidiagonal form, storing the diagonal elements in s and
         # the super-diagonal elements in e.
@@ -108,24 +126,16 @@ class SVD:
                         a[i, k] /= float(s[k])
                     a[k, k] += 1.0
                 s[k] = -float(s[k])
-            for j in range(k + 1, n_):
-                if (k < nct) and (float(s[k]) != 0.0):
-                    # Apply the transformation.
-                    t = 0.0
-                    for i in range(k, m_):
-                        t += float(a[i, k]) * float(a[i, j])
-                    t = -t / float(a[k, k])
-                    for i in range(k, m_):
-                        a[i, j] += t * float(a[i, k])
-
-                # Place the k-th row of A into e for the subsequent calculation
-                # of the row transformation.
-                e[j] = a[k, j]
+            if (k < nct) and (float(s[k]) != 0.0):
+                # Apply the transformation.
+                _reflect(a[k:, k + 1 :], a[k:, k], float(a[k, k]))
+            # Place the k-th row of A into e for the subsequent calculation
+            # of the row transformation.
+            e[k + 1 :] = a[k, k + 1 :]
             if k < nct:
                 # Place the transformation in U for subsequent back
                 # multiplication.
-                for i in range(k, m_):
-                    u[i, k] = a[i, k]
+                u[k:, k] = a[k:, k]
             if k < nrt:
                 # Compute the k-th row transformation and place the k-th
                 # super-diagonal in e[k]. 2-norm without under/overflow.
@@ -141,20 +151,13 @@ class SVD:
                 e[k] = -float(e[k])
                 if (k + 1 < m_) and (float(e[k]) != 0.0):
                     # Apply the transformation.
-                    for i in range(k + 1, m_):
-                        work[i] = 0.0
-                    for j in range(k + 1, n_):
-                        for i in range(k + 1, m_):
-                            work[i] += float(e[j]) * float(a[i, j])
-                    for j in range(k + 1, n_):
-                        t = -float(e[j]) / float(e[k + 1])
-                        for i in range(k + 1, m_):
-                            a[i, j] += t * float(work[i])
+                    rest, row = a[k + 1 :, k + 1 :], e[k + 1 :]
+                    work = 0.0 + np.cumsum(rest * row, axis=1)[:, -1]
+                    rest += work[:, None] * (-row / float(e[k + 1]))
 
                 # Place the transformation in V for subsequent back
                 # multiplication.
-                for i in range(k + 1, n_):
-                    v[i, k] = e[i]
+                v[k + 1 :, k] = e[k + 1 :]
 
         # Set up the final bidiagonal matrix of order n.
         if nct < n_:
@@ -165,40 +168,24 @@ class SVD:
 
         # generate U
         for j in range(nct, n_):
-            for i in range(m_):
-                u[i, j] = 0.0
+            u[:, j] = 0.0
             u[j, j] = 1.0
         for k in range(nct - 1, -1, -1):
             if float(s[k]) != 0.0:
-                for j in range(k + 1, n_):
-                    t = 0.0
-                    for i in range(k, m_):
-                        t += float(u[i, k]) * float(u[i, j])
-                    t = -t / float(u[k, k])
-                    for i in range(k, m_):
-                        u[i, j] += t * float(u[i, k])
-                for i in range(k, m_):
-                    u[i, k] = -float(u[i, k])
+                _reflect(u[k:, k + 1 :], u[k:, k], float(u[k, k]))
+                u[k:, k] = -u[k:, k]
                 u[k, k] = 1.0 + float(u[k, k])
                 for i in range(k - 1):
                     u[i, k] = 0.0
             else:
-                for i in range(m_):
-                    u[i, k] = 0.0
+                u[:, k] = 0.0
                 u[k, k] = 1.0
 
         # generate V
         for k in range(n_ - 1, -1, -1):
             if (k < nrt) and (float(e[k]) != 0.0):
-                for j in range(k + 1, n_):
-                    t = 0.0
-                    for i in range(k + 1, n_):
-                        t += float(v[i, k]) * float(v[i, j])
-                    t = -t / float(v[k + 1, k])
-                    for i in range(k + 1, n_):
-                        v[i, j] += t * float(v[i, k])
-            for i in range(n_):
-                v[i, k] = 0.0
+                _reflect(v[k + 1 :, k + 1 :], v[k + 1 :, k], float(v[k + 1, k]))
+            v[:, k] = 0.0
             v[k, k] = 1.0
 
         # Main iteration loop for the singular values.
@@ -258,10 +245,7 @@ class SVD:
                     if j != k:
                         f = -sn * float(e[j - 1])
                         e[j - 1] = cs * float(e[j - 1])
-                    for i in range(n_):
-                        t = cs * float(v[i, j]) + sn * float(v[i, p - 1])
-                        v[i, p - 1] = -sn * float(v[i, j]) + cs * float(v[i, p - 1])
-                        v[i, j] = t
+                    _rotate(v, j, p - 1, cs, sn)
             elif kase == 2:
                 # Split at negligible s(k).
                 f = float(e[k - 1])
@@ -273,10 +257,7 @@ class SVD:
                     s[j] = t
                     f = -sn * float(e[j])
                     e[j] = cs * float(e[j])
-                    for i in range(m_):
-                        t = cs * float(u[i, j]) + sn * float(u[i, k - 1])
-                        u[i, k - 1] = -sn * float(u[i, j]) + cs * float(u[i, k - 1])
-                        u[i, j] = t
+                    _rotate(u, j, k - 1, cs, sn)
             elif kase == 3:
                 # Perform one qr step: calculate the shift.
                 scale = max(
@@ -313,10 +294,7 @@ class SVD:
                     e[j] = cs * float(e[j]) - sn * float(s[j])
                     g = sn * float(s[j + 1])
                     s[j + 1] = cs * float(s[j + 1])
-                    for i in range(n_):
-                        t = cs * float(v[i, j]) + sn * float(v[i, j + 1])
-                        v[i, j + 1] = -sn * float(v[i, j]) + cs * float(v[i, j + 1])
-                        v[i, j] = t
+                    _rotate(v, j, j + 1, cs, sn)
                     t = _hypot(f, g)
                     cs = f / t
                     sn = g / t
@@ -326,17 +304,13 @@ class SVD:
                     g = sn * float(e[j + 1])
                     e[j + 1] = cs * float(e[j + 1])
                     if j < m_ - 1:
-                        for i in range(m_):
-                            t = cs * float(u[i, j]) + sn * float(u[i, j + 1])
-                            u[i, j + 1] = -sn * float(u[i, j]) + cs * float(u[i, j + 1])
-                            u[i, j] = t
+                        _rotate(u, j, j + 1, cs, sn)
                 e[p - 2] = f
             else:
                 # Convergence: make the singular values positive.
                 if float(s[k]) <= 0.0:
                     s[k] = -float(s[k]) if float(s[k]) < 0.0 else 0.0
-                    for i in range(pp + 1):
-                        v[i, k] = -float(v[i, k])
+                    v[: pp + 1, k] = -v[: pp + 1, k]
 
                 # Order the singular values.
                 while k < pp:
@@ -344,11 +318,9 @@ class SVD:
                         break
                     s[k], s[k + 1] = float(s[k + 1]), float(s[k])
                     if k < n_ - 1:
-                        for i in range(n_):
-                            v[i, k], v[i, k + 1] = float(v[i, k + 1]), float(v[i, k])
+                        v[:, [k, k + 1]] = v[:, [k + 1, k]]
                     if k < m_ - 1:
-                        for i in range(m_):
-                            u[i, k], u[i, k + 1] = float(u[i, k + 1]), float(u[i, k])
+                        u[:, [k, k + 1]] = u[:, [k + 1, k]]
                     k += 1
                 p -= 1
 

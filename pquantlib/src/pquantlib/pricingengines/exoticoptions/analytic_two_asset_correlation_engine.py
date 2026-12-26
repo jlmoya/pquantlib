@@ -128,12 +128,14 @@ class AnalyticTwoAssetCorrelationEngine(
                 * m(y2 + sigma2 * sqrt_t, y1 + rho * sigma2 * sqrt_t)
                 - x2 * ieee.exp(-r * t) * m(y2, y1)
             )
-        else:  # Put
+        elif po.option_type() == OptionType.Put:
             self._results.value = (
                 x2 * ieee.exp(-r * t) * m(-y2, -y1)
                 - s2 * ieee.exp((b2 - r) * t)
                 * m(-y2 - sigma2 * sqrt_t, -y1 - rho * sigma2 * sqrt_t)
             )
+        else:
+            qassert.fail("unknown option type")
 
 
 __all__ = ["AnalyticTwoAssetCorrelationEngine"]

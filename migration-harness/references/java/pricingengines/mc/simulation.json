@@ -1,0 +1,485 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "message": "neither tolerance nor number of samples set"
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": null,
+    "tolerance": null
+   },
+   "name": "nothing"
+  },
+  {
+   "expected": {
+    "message": "neither tolerance nor number of samples set"
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 2000,
+    "samples": null,
+    "tolerance": null
+   },
+   "name": "only a maximum"
+  },
+  {
+   "expected": {
+    "message": "empty sample set",
+    "state": {
+     "samples": 0
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": 0,
+    "tolerance": null
+   },
+   "name": "no samples"
+  },
+  {
+   "expected": {
+    "message": "sample number <=1, unsufficient",
+    "state": {
+     "mean": 0.0,
+     "samples": 1
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": 1,
+    "tolerance": null
+   },
+   "name": "one sample"
+  },
+  {
+   "expected": {
+    "error estimate": 6.328102884100911,
+    "state": {
+     "error": 6.328102884100911,
+     "mean": 6.328102884100911,
+     "samples": 2
+    },
+    "value": 6.328102884100911
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": 2,
+    "tolerance": null
+   },
+   "name": "two samples"
+  },
+  {
+   "expected": {
+    "error estimate": 0.3145844300684774,
+    "state": {
+     "error": 0.3145844300684774,
+     "mean": 6.633179725552,
+     "samples": 1500
+    },
+    "value": 6.633179725552
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 1000,
+    "samples": 1500,
+    "tolerance": null
+   },
+   "name": "samples above the maximum"
+  },
+  {
+   "expected": {
+    "error estimate": 0.18917595974834045,
+    "state": {
+     "error": 0.18917595974834045,
+     "mean": 6.559924128346214,
+     "samples": 4032
+    },
+    "value": 6.559924128346214
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.1556729021736114,
+    "state": {
+     "error": 0.1556729021736114,
+     "mean": 6.571192188384101,
+     "samples": 2046
+    },
+    "value": 6.571192188384101
+   },
+   "inputs": {
+    "antithetic": true,
+    "kind": "limits",
+    "maximum": null,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, antithetic"
+  },
+  {
+   "expected": {
+    "error estimate": 0.26569547728669934,
+    "state": {
+     "error": 0.26569547728669934,
+     "mean": 6.563815962668259,
+     "samples": 2046
+    },
+    "value": 6.563815962668259
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": 50,
+    "tolerance": 0.3
+   },
+   "name": "tolerance before samples"
+  },
+  {
+   "expected": {
+    "error estimate": 0.3835167838918606,
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    },
+    "value": 6.826958340048004
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": null,
+    "samples": null,
+    "tolerance": 5.0
+   },
+   "name": "wide tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.3835167838918606,
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    },
+    "value": 6.826958340048004
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 10,
+    "samples": null,
+    "tolerance": 5.0
+   },
+   "name": "wide tolerance, small maximum"
+  },
+  {
+   "expected": {
+    "error estimate": 0.18917595974834045,
+    "state": {
+     "error": 0.18917595974834045,
+     "mean": 6.559924128346214,
+     "samples": 4032
+    },
+    "value": 6.559924128346214
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 5000,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, enough"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (1000) reached, while error (0.383517) is still above tolerance (0.2)",
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 1000,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, maximum below the first batch"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (1023) reached, while error (0.383517) is still above tolerance (0.2)",
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 1023,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, maximum of the first batch"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (1500) reached, while error (0.314584) is still above tolerance (0.2)",
+    "state": {
+     "error": 0.3145844300684774,
+     "mean": 6.633179725552,
+     "samples": 1500
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 1500,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, small maximum"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (0) reached, while error (0.383517) is still above tolerance (0.2)",
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 0,
+    "samples": null,
+    "tolerance": 0.2
+   },
+   "name": "tolerance, no maximum"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (3000) reached, while error (0.222447) is still above tolerance (0)",
+    "state": {
+     "error": 0.22244710806359555,
+     "mean": 6.71397807314796,
+     "samples": 3000
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 3000,
+    "samples": null,
+    "tolerance": 0.0
+   },
+   "name": "tolerance 0"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (3000) reached, while error (0.222447) is still above tolerance (-0.1)",
+    "state": {
+     "error": 0.22244710806359555,
+     "mean": 6.71397807314796,
+     "samples": 3000
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 3000,
+    "samples": null,
+    "tolerance": -0.1
+   },
+   "name": "tolerance below 0"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (3000) reached, while error (0.222447) is still above tolerance (-100)",
+    "state": {
+     "error": 0.22244710806359555,
+     "mean": 6.71397807314796,
+     "samples": 3000
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 3000,
+    "samples": null,
+    "tolerance": -100.0
+   },
+   "name": "tolerance far below 0"
+  },
+  {
+   "expected": {
+    "message": "max number of samples (3000) reached, while error (0.222447) is still above tolerance (1e-200)",
+    "state": {
+     "error": 0.22244710806359555,
+     "mean": 6.71397807314796,
+     "samples": 3000
+    }
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 3000,
+    "samples": null,
+    "tolerance": 1e-200
+   },
+   "name": "tiny tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": 0.3835167838918606,
+    "state": {
+     "error": 0.3835167838918606,
+     "mean": 6.826958340048004,
+     "samples": 1023
+    },
+    "value": 6.826958340048004
+   },
+   "inputs": {
+    "antithetic": false,
+    "kind": "limits",
+    "maximum": 3000,
+    "samples": null,
+    "tolerance": "infinity"
+   },
+   "name": "infinite tolerance"
+  },
+  {
+   "expected": [
+    {
+     "error": 1.1781184751691132,
+     "mean": 5.489844552253019,
+     "samples": 100
+    },
+    {
+     "error": 0.7013706780133431,
+     "mean": 6.083663366804151,
+     "samples": 250,
+     "value": 6.083663366804151
+    },
+    {
+     "error": 0.7013706780133431,
+     "mean": 6.083663366804151,
+     "samples": 250,
+     "value": 6.083663366804151
+    },
+    {
+     "error": 0.7013706780133431,
+     "mean": 6.083663366804151,
+     "message": "number of already simulated samples (250) greater than requested samples (249)",
+     "samples": 250
+    },
+    {
+     "error": 0.6706551587258167,
+     "mean": 5.99483583313106,
+     "samples": 300,
+     "value": 5.99483583313106
+    },
+    {
+     "error": 0.5949789187897371,
+     "mean": 6.421849445699516,
+     "message": "max number of samples (400) reached, while error (0.594979) is still above tolerance (0.5)",
+     "samples": 400
+    },
+    {
+     "error": 0.5949789187897371,
+     "mean": 6.421849445699516,
+     "message": "max number of samples (280) reached, while error (0.594979) is still above tolerance (0.5)",
+     "samples": 400
+    },
+    {
+     "error": 0.4998740026180889,
+     "mean": 6.616425119654359,
+     "samples": 590,
+     "value": 6.616425119654359
+    },
+    {
+     "error": 0.26569547728669934,
+     "mean": 6.563815962668259,
+     "samples": 2046,
+     "value": 6.563815962668259
+    }
+   ],
+   "inputs": {
+    "kind": "steps"
+   },
+   "name": "steps"
+  },
+  {
+   "expected": {
+    "message": "engine does not provide control variation pricing engine"
+   },
+   "inputs": {
+    "control": "no engine",
+    "kind": "control"
+   },
+   "name": "control variate, no engine"
+  },
+  {
+   "expected": {
+    "message": "engine does not provide control-variation price"
+   },
+   "inputs": {
+    "control": "no value",
+    "kind": "control"
+   },
+   "name": "control variate, no value"
+  },
+  {
+   "expected": {
+    "message": "engine does not provide control-variation path pricer"
+   },
+   "inputs": {
+    "control": "no path pricer",
+    "kind": "control"
+   },
+   "name": "control variate, no path pricer"
+  },
+  {
+   "expected": [
+    -2147483648,
+    2147483647,
+    -1.7976931348623157e+308,
+    1.7976931348623157e+308,
+    2.2250738585072014e-308,
+    2.220446049250313e-16
+   ],
+   "inputs": {
+    "kind": "numbers"
+   },
+   "name": "limits of the numbers"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/pricingengines/mc/simulation"
+}

@@ -84,17 +84,7 @@ def test_two_asset_correlation_call_npv(
         AnalyticTwoAssetCorrelationEngine(p1, p2, rho_quote)
     )
     py_npv = opt.npv()
-    tolerance.custom(
-        py_npv,
-        ref["npv_call"],
-        abs_tol=1e-4,
-        rel_tol=1e-5,
-        reason=(
-            "scipy.multivariate_normal.cdf (Genz-Bretz) vs C++ "
-            "BivariateCumulativeNormalDistributionDr78 (Drezner 1978 6dp) "
-            "— both at 6dp design precision."
-        ),
-    )
+    tolerance.tight(py_npv, ref["npv_call"])
 
 
 def test_two_asset_correlation_put_npv(
@@ -114,16 +104,7 @@ def test_two_asset_correlation_put_npv(
         AnalyticTwoAssetCorrelationEngine(p1, p2, rho_quote)
     )
     py_npv = opt.npv()
-    tolerance.custom(
-        py_npv,
-        ref["npv_put"],
-        abs_tol=1e-4,
-        rel_tol=1e-5,
-        reason=(
-            "scipy vs C++ Drezner 1978 6dp bivariate CDF (see "
-            "test_two_asset_correlation_call_npv for justification)."
-        ),
-    )
+    tolerance.tight(py_npv, ref["npv_put"])
 
 
 def test_two_asset_correlation_invalid_payoff_rejected(

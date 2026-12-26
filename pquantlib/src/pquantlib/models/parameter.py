@@ -349,13 +349,10 @@ class TermStructureFittingParameterImpl(ParameterImpl):
     def value(self, params: npt.NDArray[np.float64], t: float) -> float:
         """Look up the value at ``t``; raises if not set.
 
-        # C++ parity: parameter.hpp:163-168 — ``value``.
+        # C++ parity: parameter.hpp:162-167 — ``value`` (v1.44.1).
         """
-        try:
-            i = self._times.index(t)
-        except ValueError as exc:
-            raise RuntimeError("fitting parameter not set!") from exc
-        return self._values[i]
+        qassert.require(t in self._times, "fitting parameter not set!")
+        return self._values[self._times.index(t)]
 
 
 class TermStructureFittingParameter(Parameter):

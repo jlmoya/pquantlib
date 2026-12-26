@@ -18,17 +18,10 @@ import pytest
 from pquantlib.exceptions import LibraryException
 from pquantlib.models.marketmodels.callability import (
     BermudanSwaptionExerciseValue,
-    ExerciseStrategy,
     NothingExerciseValue,
     SwapRateTrigger,
 )
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
-from pquantlib.models.marketmodels.products import (
-    ExerciseStrategy as ProtoExerciseStrategy,
-)
-from pquantlib.models.marketmodels.products import (
-    MarketModelExerciseValue as ProtoExerciseValue,
-)
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
@@ -135,21 +128,6 @@ def test_swap_rate_trigger_does_not_fire_when_below() -> None:
     for _ in range(3):
         srt.next_step(cs)
         assert srt.exercise(cs) is False
-
-
-def test_concretes_satisfy_w11a_protocols() -> None:
-    rt = _RATE_TIMES
-    nev = NothingExerciseValue(rt)
-    bev = BermudanSwaptionExerciseValue(
-        rt, [PlainVanillaPayoff(OptionType.Call, 0.045)] * 3
-    )
-    srt = SwapRateTrigger(rt, [0.04] * 3, [0.5, 1.0, 1.5])
-
-    assert isinstance(nev, ProtoExerciseValue)
-    assert isinstance(bev, ProtoExerciseValue)
-    assert isinstance(srt, ProtoExerciseStrategy)
-    # and the concrete ABCs subclass relationship holds
-    assert isinstance(srt, ExerciseStrategy)
 
 
 def test_clone_is_independent() -> None:

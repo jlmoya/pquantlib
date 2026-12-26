@@ -100,7 +100,7 @@ def test_unset_evaluation_date_comes_back_unset(cpp: dict[str, Any]) -> None:
 
 
 def test_evaluation_date_handling() -> None:
-    """``testEvaluationDateHandling`` of test-suite/settings.cpp."""
+    """# C++ parity: test-suite/settings.cpp, testEvaluationDateHandling."""
     settings = ObservableSettings()
     settings.reset_evaluation_date()
 
@@ -114,7 +114,7 @@ def test_evaluation_date_handling() -> None:
 
 
 def test_notifications_on_date_change() -> None:
-    """``testNotificationsOnDateChange`` of test-suite/settings.cpp."""
+    """# C++ parity: test-suite/settings.cpp, testNotificationsOnDateChange."""
     settings = ObservableSettings()
     settings.evaluation_date = Date.from_ymd(11, Month.February, 2021)
     flag = _Counter()

@@ -5,7 +5,7 @@
 
 Roundtrip: build a 3-instrument piecewise curve from
 ``ZeroCouponInflationSwapHelper``s + verify the bootstrap pins each
-helper's implied quote within LOOSE tolerance (solver convergence).
+helper's implied quote.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from pquantlib.termstructures.inflation.inflation_helpers import (
 from pquantlib.termstructures.inflation.piecewise_zero_inflation_curve import (
     PiecewiseZeroInflationCurve,
 )
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -113,12 +113,7 @@ def _build_helpers(
 
 
 def test_piecewise_zero_roundtrip_matches_input_quotes() -> None:
-    """Bootstrap roundtrip: each helper.implied_quote() ≈ input quote (LOOSE).
-
-    Tolerance LOOSE: bootstrap convergence is set at 1e-12, but
-    finite-precision arithmetic in the chained interpolation /
-    fair-rate / discount path accumulates ~1e-10 noise.
-    """
+    """Bootstrap roundtrip: each helper.implied_quote() ≈ input quote."""
     today = Date.from_ymd(15, Month.January, 2020)
     ref = _load_piecewise_ref()
     quotes = cast(list[float], list(ref["quotes"]))  # type: ignore[call-overload]
@@ -137,12 +132,7 @@ def test_piecewise_zero_roundtrip_matches_input_quotes() -> None:
     assert len(curve.nodes()) == len(helpers) + 1  # this bootstraps it
     # The roundtrip: every helper's implied quote matches its input quote.
     for h, q in zip(helpers, quotes, strict=True):
-        loose(
-            h.implied_quote(),
-            q,
-            reason="bootstrap solver tolerance + finite-precision drift in "
-            "interpolation/forecast chain (target accuracy = 1e-12).",
-        )
+        tight(h.implied_quote(), q)
 
 
 def test_piecewise_zero_curve_base_date_matches_cpp() -> None:

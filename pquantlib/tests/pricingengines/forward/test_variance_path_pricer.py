@@ -26,27 +26,10 @@ depend on ``k`` and floor / round / nearest all give the same answer.
 Discriminating the index needs a strike-dependent local-vol surface and its own
 C++ reference case. That is an open coverage gap, recorded rather than papered
 over.
-
-Tolerance
----------
-TIGHT-tier absolute, LOOSE-tier relative. Measured agreement is 0.0 (bit-exact)
-for the constant-vol case and 1.05e-14 relative for the term-structure case.
-The residual there is not the integration — it is the Dupire step from Black
-variance to local variance, which differentiates an interpolated variance curve
-and so loses a few ULP; the ``termvol_curve`` case in the same reference pins
-that surface separately and Python matches its Black vols bit-exactly and its
-local vols to 4.6e-15 absolute.
-
-Evaluation date
----------------
-``probe.cpp`` line 462 sets ``Settings::instance().evaluationDate() =
-Date(15, June, 2023)``; the fixture below pins the same date and restores the
-previous value in teardown.
 """
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from typing import Any
 
@@ -91,9 +74,6 @@ RISK_FREE = 0.04
 DIVIDEND = 0.015
 VOL = 0.22
 SPOT = 95.0
-
-_ABS_TOL = 1.0e-14
-_REL_TOL = 1.0e-8
 
 
 @pytest.fixture(autouse=True)
@@ -164,17 +144,7 @@ def test_variance_path_pricer_matches_cpp(cpp: dict[str, Any], case_name: str) -
     case = cpp[case_name]
     process = _process(_VOL_BY_KIND[str(case["inputs"]["volKind"])]())
     actual = VariancePathPricer(process)(_rebuild_path(case))
-    tolerance.custom(
-        actual,
-        float(case["expected"]["value"]),
-        abs_tol=_ABS_TOL,
-        rel_tol=_REL_TOL,
-        reason=(
-            "SegmentIntegral midpoint rule over the squared local vol; the "
-            "residual is the Dupire differentiation of the interpolated "
-            "variance curve, not the quadrature"
-        ),
-    )
+    tolerance.tight(actual, float(case["expected"]["value"]))
 
 
 def test_constant_vol_case_is_exactly_sigma_squared(cpp: dict[str, Any]) -> None:
@@ -234,13 +204,11 @@ def test_integrand_is_the_squared_local_vol_at_the_truncated_index(
     #     the value, which is why the INTEGRAL over [0, 1] (which crosses the
     #     3M pillar at t ~ 0.2521) is sensitive to the quadrature while a
     #     single point evaluation is not.
-    assert math.isclose(process.diffusion_1d(3.0 * dt, path[3]), sigma, abs_tol=1e-18)
+    tolerance.tight(process.diffusion_1d(3.0 * dt, path[3]), sigma)
 
     # (b) The surface is strike-independent, so the path index is not pinned.
     assert path[3] != path[4]
-    assert math.isclose(process.diffusion_1d(u, path[3]), process.diffusion_1d(u, path[4]), abs_tol=1e-15), (
-        "BlackVarianceCurve local vol is strike-independent, so the path index is not pinned here"
-    )
+    tolerance.tight(process.diffusion_1d(u, path[3]), process.diffusion_1d(u, path[4]))
 
 
 def test_empty_path_is_rejected() -> None:

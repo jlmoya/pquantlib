@@ -33,20 +33,14 @@ subclass catches and converts to a ``LibraryException`` if needed.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Protocol
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.integrals.integrator import RealFunction
 
 # C++ parity: solver1d.hpp #define MAX_FUNCTION_EVALUATIONS 100.
 _MAX_FUNCTION_EVALUATIONS: int = 100
-
-
-class RealFunction(Protocol):
-    """Structural type for an integrand: ``f(x) -> float``."""
-
-    def __call__(self, x: float, /) -> float: ...
 
 
 class Solver1D(ABC):

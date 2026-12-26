@@ -1,5 +1,6 @@
 // What each option engine says to payoffs, exercises and other terms that it does not price.
-// A case has the message for every option, or "priced".
+// A case has the message for every option, or "priced"; the cases "prices/..." have the prices of those. A price below
+// the smallest normal number is one that C++ reads without having set it, and is left out.
 
 #include <ql/version.hpp>
 #include <ql/exercise.hpp>
@@ -89,11 +90,14 @@ namespace {
     using Engine = ext::shared_ptr<PricingEngine>;
     using Options = std::vector<std::pair<std::string, std::function<ext::shared_ptr<Instrument>()>>>;
 
-    std::string said(const std::function<ext::shared_ptr<Instrument>()>& option, const std::function<Engine()>& engine) {
+    std::string said(const std::function<ext::shared_ptr<Instrument>()>& option, const std::function<Engine()>& engine,
+                     Real* price = nullptr) {
         try {
             const auto instrument = option();
             instrument->setPricingEngine(engine());
-            instrument->NPV();
+            const Real npv = instrument->NPV();
+            if (price != nullptr)
+                *price = npv;
             return "priced";
         } catch (const std::exception& e) {
             return e.what();
@@ -104,10 +108,16 @@ namespace {
       public:
         Family(ReferenceWriter& out, std::string name, Options options) : out_(out), name_(std::move(name)), options_(std::move(options)) {}
         void add(const std::string& engine, const std::function<Engine()>& make) const {
-            json r = json::object();
-            for (const auto& [name, option] : options_)
-                r[name] = said(option, make);
+            json r = json::object(), priced = json::object();
+            for (const auto& [name, option] : options_) {
+                Real price;
+                r[name] = said(option, make, &price);
+                if (r[name] == "priced" && (price == 0.0 || !(std::fabs(price) < QL_MIN_POSITIVE_REAL)))
+                    priced[name] = price;
+            }
             out_.addCase(name_ + "/" + engine, json::object(), r);
+            if (!priced.empty())
+                prices().emplace_back(name_ + "/" + engine, priced);
             if (pairs().empty() || pairs().back().family != name_)
                 pairs().push_back({name_, engine, options_.front().first, options_.front().second, make});
         }
@@ -120,6 +130,12 @@ namespace {
         };
         static std::vector<Pair>& pairs() {
             static std::vector<Pair> all;
+            return all;
+        }
+
+        // of the options that an engine does not refuse
+        static std::vector<std::pair<std::string, json>>& prices() {
+            static std::vector<std::pair<std::string, json>> all;
             return all;
         }
 
@@ -159,6 +175,8 @@ int main() {
     const Striked cash = ext::make_shared<CashOrNothingPayoff>(Option::Call, 100.0, 10.0);
     const Striked asset = ext::make_shared<AssetOrNothingPayoff>(Option::Call, 100.0);
     const Striked percentage = ext::make_shared<PercentageStrikePayoff>(Option::Call, 1.1);
+    const Striked noType = ext::make_shared<PlainVanillaPayoff>(Option::Type(0), 100.0);
+    const Striked cashOfNoType = ext::make_shared<CashOrNothingPayoff>(Option::Type(0), 100.0, 10.0);
     const ext::shared_ptr<Exercise> european = ext::make_shared<EuropeanExercise>(expiry);
     const ext::shared_ptr<Exercise> american = ext::make_shared<AmericanExercise>(today, expiry);
     const ext::shared_ptr<Exercise> atExpiry = ext::make_shared<AmericanExercise>(today, expiry, true);
@@ -172,7 +190,9 @@ int main() {
                 {"plain, bermudan", make(plain, bermudan)}, {"cash, european", make(cash, european)},
                 {"cash, american", make(cash, american)},   {"cash, at expiry", make(cash, atExpiry)},
                 {"asset, european", make(asset, european)}, {"asset, american", make(asset, american)},
-                {"percentage, european", make(percentage, european)}, {"percentage, american", make(percentage, american)}};
+                {"percentage, european", make(percentage, european)}, {"percentage, american", make(percentage, american)},
+                {"no type, european", make(noType, european)}, {"no type, american", make(noType, american)},
+                {"cash of no type, european", make(cashOfNoType, european)}, {"cash of no type, american", make(cashOfNoType, american)}};
     };
     const Family vanilla(out, "vanilla", terms([](const Striked& p, const ext::shared_ptr<Exercise>& e) {
                              return option<VanillaOption>(p, e);
@@ -210,6 +230,9 @@ int main() {
         return MakeMCDigitalEngine<PseudoRandom>(process).withSteps(2).withSamples(10).withSeed(42);
     });
     vanilla.add("heston", engine<AnalyticHestonEngine>(heston));
+    vanilla.add("heston without a formula",
+                engine<AnalyticHestonEngine>(heston, AnalyticHestonEngine::ComplexLogFormula(-1),
+                                             AnalyticHestonEngine::Integration::gaussLaguerre(), 1e-25, -0.5));
     vanilla.add("cos heston", engine<COSHestonEngine>(heston));
     vanilla.add("exponential fitting heston", engine<ExponentialFittingHestonEngine>(heston));
     vanilla.add("heston expansion", engine<HestonExpansionEngine>(heston, HestonExpansionEngine::LPP2));
@@ -272,6 +295,7 @@ int main() {
     Options barriers = terms(barrierOption(80.0));
     barriers.emplace_back("knocked in", barrierOption(120.0)(plain, european));
     barriers.emplace_back("knocked in, cash", barrierOption(120.0)(cash, american));
+    barriers.emplace_back("no barrier type", option<BarrierOption>(Barrier::Type(-1), 80.0, 0.0, plain, european));
     barriers.emplace_back("touched", option<BarrierOption>(Barrier::DownOut, 105.0, 0.0, plain, european));
     const Family barrier(out, "barrier", barriers);
     barrier.add("analytic", engine<AnalyticBarrierEngine>(process));
@@ -307,6 +331,7 @@ int main() {
     doubles.emplace_back("touched, cash", doubleBarrier(DoubleBarrier::KnockOut, 101.0, 120.0)(cash, european));
     doubles.emplace_back("crossed", doubleBarrier(DoubleBarrier::KnockOut, 120.0, 80.0)(plain, european));
     doubles.emplace_back("crossed, cash", doubleBarrier(DoubleBarrier::KnockOut, 120.0, 80.0)(cash, european));
+    doubles.emplace_back("no barrier type", doubleBarrier(DoubleBarrier::Type(-1), 80.0, 120.0)(plain, european));
     const Family twoBarriers(out, "double barrier", doubles);
     twoBarriers.add("analytic", engine<AnalyticDoubleBarrierEngine>(process));
     twoBarriers.add("binary", engine<AnalyticDoubleBarrierBinaryEngine>(process));
@@ -322,9 +347,17 @@ int main() {
                           return option<SoftBarrierOption>(Barrier::DownOut, 70.0, 80.0, p, e);
                       }));
     soft.add("analytic", engine<AnalyticSoftBarrierEngine>(process));
-    const Family partial(out, "partial-time barrier", terms([](const Striked& p, const ext::shared_ptr<Exercise>& e) {
-                             return option<PartialTimeBarrierOption>(Barrier::DownOut, PartialBarrier::Start, 80.0, 0.0, today + 90, p, e);
-                         }));
+    Options partials = terms([](const Striked& p, const ext::shared_ptr<Exercise>& e) {
+        return option<PartialTimeBarrierOption>(Barrier::DownOut, PartialBarrier::Start, 80.0, 0.0, today + 90, p, e);
+    });
+    const std::pair<std::string, Barrier::Type> barrierTypes[] = {
+        {"down-in", Barrier::DownIn}, {"up-in", Barrier::UpIn}, {"down-out", Barrier::DownOut}, {"up-out", Barrier::UpOut}};
+    for (const auto& [name, type] : barrierTypes)
+        partials.emplace_back(name + ", no range",
+                              option<PartialTimeBarrierOption>(type, PartialBarrier::Range(-1), 80.0, 0.0, today + 90, plain, european));
+    partials.emplace_back("no barrier type",
+                          option<PartialTimeBarrierOption>(Barrier::Type(-1), PartialBarrier::Start, 80.0, 0.0, today + 90, plain, european));
+    const Family partial(out, "partial-time barrier", partials);
     partial.add("analytic", engine<AnalyticPartialTimeBarrierOptionEngine>(process));
     const Family twoAssetBarrier(out, "two-asset barrier", terms([](const Striked& p, const ext::shared_ptr<Exercise>& e) {
                                      return option<TwoAssetBarrierOption>(Barrier::DownOut, 80.0, p, e);
@@ -380,9 +413,11 @@ int main() {
             return MakeMCLookbackEngine<I, PseudoRandom>(process).withSteps(4).withSamples(10).withSeed(42);
         };
     };
+    const ext::shared_ptr<TypePayoff> floatingOfNoType = ext::make_shared<FloatingTypePayoff>(Option::Type(0));
     const auto floatingTerms = [&](const auto& make) -> Options {
         return {{"floating, european", make(floatingPayoff, european)}, {"floating, american", make(floatingPayoff, american)},
-                {"plain, european", make(plain, european)}, {"cash, european", make(cash, european)}};
+                {"plain, european", make(plain, european)}, {"cash, european", make(cash, european)},
+                {"no type, european", make(floatingOfNoType, european)}};
     };
     const Family floating(out, "floating lookback", floatingTerms([](const ext::shared_ptr<TypePayoff>& p, const ext::shared_ptr<Exercise>& e) {
                               return option<ContinuousFloatingLookbackOption>(95.0, p, e);
@@ -416,6 +451,10 @@ int main() {
         basketOptions.emplace_back("minimum of " + name, basket(ext::make_shared<MinBasketPayoff>(p), european));
         basketOptions.emplace_back("average of " + name, basket(ext::make_shared<AverageBasketPayoff>(p, 2), european));
     }
+    basketOptions.emplace_back("spread of no type", basket(ext::make_shared<SpreadBasketPayoff>(noType), european));
+    basketOptions.emplace_back("minimum of no type", basket(ext::make_shared<MinBasketPayoff>(noType), european));
+    basketOptions.emplace_back("maximum of no type", basket(ext::make_shared<MaxBasketPayoff>(noType), european));
+    basketOptions.emplace_back("average of no type", basket(ext::make_shared<AverageBasketPayoff>(noType, 2), european));
     basketOptions.emplace_back("spread, american", basket(ext::make_shared<SpreadBasketPayoff>(plain), american));
     basketOptions.emplace_back("minimum, american", basket(ext::make_shared<MinBasketPayoff>(plain), american));
     basketOptions.emplace_back("average, american", basket(ext::make_shared<AverageBasketPayoff>(plain, 2), american));
@@ -471,7 +510,8 @@ int main() {
 
     // options on two assets, and on options
     const Family correlation(out, "two-asset correlation", {{"european", option<TwoAssetCorrelationOption>(Option::Call, 100.0, 90.0, european)},
-                                                            {"american", option<TwoAssetCorrelationOption>(Option::Call, 100.0, 90.0, american)}});
+                                                            {"american", option<TwoAssetCorrelationOption>(Option::Call, 100.0, 90.0, american)},
+                                                            {"no type", option<TwoAssetCorrelationOption>(Option::Type(0), 100.0, 90.0, european)}});
     correlation.add("analytic", engine<AnalyticTwoAssetCorrelationEngine>(process, process, half));
     const Family margrabe(out, "margrabe", {{"european", option<MargrabeOption>(1, 1, european)}, {"american", option<MargrabeOption>(1, 1, american)}});
     margrabe.add("european", engine<AnalyticEuropeanMargrabeEngine>(process, process, 0.5));
@@ -483,11 +523,14 @@ int main() {
                                             {"american", option<CompoundOption>(small, soonAmerican, plain, european)},
                                             {"on american", option<CompoundOption>(small, soon, plain, american)},
                                             {"cash", option<CompoundOption>(cash, soon, plain, european)},
-                                            {"on cash", option<CompoundOption>(small, soon, cash, european)}});
+                                            {"on cash", option<CompoundOption>(small, soon, cash, european)},
+                                            {"no type", option<CompoundOption>(noType, soon, plain, european)},
+                                            {"on no type", option<CompoundOption>(small, soon, noType, european)}});
     compound.add("analytic", engine<AnalyticCompoundOptionEngine>(process));
     const Family holder(out, "holder extensible", {{"plain", option<HolderExtensibleOption>(Option::Call, 1.0, expiry, 105.0, plain, soon)},
                                                    {"cash", option<HolderExtensibleOption>(Option::Call, 1.0, expiry, 105.0, cash, soon)},
-                                                   {"american", option<HolderExtensibleOption>(Option::Call, 1.0, expiry, 105.0, plain, soonAmerican)}});
+                                                   {"american", option<HolderExtensibleOption>(Option::Call, 1.0, expiry, 105.0, plain, soonAmerican)},
+                                                   {"no type", option<HolderExtensibleOption>(Option::Type(0), 1.0, expiry, 105.0, noType, soon)}});
     holder.add("analytic", engine<AnalyticHolderExtensibleOptionEngine>(process));
     const auto plainOnly = ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0);
     const Family writer(out, "writer extensible", {{"plain", option<WriterExtensibleOption>(plainOnly, soon, plainOnly, european)},
@@ -534,6 +577,8 @@ int main() {
         out.addCase("others/" + e.family, {{"engine", e.engine}, {"options", options}}, r);
     }
 
+    for (const auto& [name, prices] : Family::prices())
+        out.addCase("prices/" + name, json::object(), prices);
     out.write();
     return 0;
 }

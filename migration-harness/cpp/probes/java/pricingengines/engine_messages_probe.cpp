@@ -25,6 +25,8 @@
 #include <ql/instruments/partialtimebarrieroption.hpp>
 #include <ql/instruments/perpetualfutures.hpp>
 #include <ql/instruments/simplechooseroption.hpp>
+#include <ql/pricingengines/americanpayoffatexpiry.hpp>
+#include <ql/pricingengines/americanpayoffathit.hpp>
 #include <ql/pricingengines/asian/analytic_cont_geom_av_price.hpp>
 #include <ql/pricingengines/barrier/analyticdoublebarrierengine.hpp>
 #include <ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.hpp>
@@ -413,6 +415,34 @@ int main() {
                       [&] { return option.NPV(); });
             }
         }
+        for (const auto& side : {Option::Call, Option::Put}) {
+            // the arguments alone, which nobody validates
+            AnalyticDoubleBarrierEngine engine(process(0.05, 0.02, dc));
+            auto* a = dynamic_cast<DoubleBarrierOption::arguments*>(engine.getArguments());
+            a->payoff = ext::make_shared<PlainVanillaPayoff>(side, 100.0);
+            a->exercise = european;
+            a->barrier_lo = 80.0;
+            a->barrier_hi = 120.0;
+            tried(std::string("double barrier: no type") + (side == Option::Call ? " call" : " put"),
+                  [&] { engine.calculate(); return 0.0; });
+        }
+        const auto digital = [](Option::Type side) { return ext::make_shared<CashOrNothingPayoff>(side, 110.0, 10.0); };
+        for (const auto& [name, discount, dividend] : {std::tuple<std::string, Real, Real>("no discount", 0.0, 0.9),
+                                                       {"no discounts", 0.0, 0.0},
+                                                       {"no dividend discount", 0.9, 0.0}}) {
+            tried("at hit: " + name, [&, discount = discount, dividend = dividend] {
+                return AmericanPayoffAtHit(100.0, discount, dividend, 0.04, digital(Option::Call)).value();
+            });
+            tried("at expiry: " + name, [&, discount = discount, dividend = dividend] {
+                return AmericanPayoffAtExpiry(100.0, discount, dividend, 0.04, digital(Option::Call), true).value();
+            });
+        }
+        tried("at hit: no type", [&] {
+            return AmericanPayoffAtHit(100.0, 0.9, 0.95, 0.04, digital(Option::Type(0))).value();
+        });
+        tried("at expiry: no type", [&] {
+            return AmericanPayoffAtExpiry(100.0, 0.9, 0.95, 0.04, digital(Option::Type(0)), true).value();
+        });
         SimpleChooserOption chooser(today + 100, 100.0, european);
         chooser.setPricingEngine(
             ext::make_shared<AnalyticSimpleChooserEngine>(process(0.05, 0.02, Actual360())));
@@ -431,6 +461,10 @@ int main() {
 
     // partial-time barrier options
     {
+        PartialTimeBarrierOption noType(Barrier::Type(-1), PartialBarrier::Start, 120.0, 0.0, today + 180,
+                                        ext::make_shared<PlainVanillaPayoff>(Option::Put, 90.0), european);
+        noType.setPricingEngine(ext::make_shared<AnalyticPartialTimeBarrierOptionEngine>(process(0.05, 0.02, dc)));
+        tried("partial without a type, start, put 90, barrier 120", [&] { return noType.NPV(); });
         const std::pair<Barrier::Type, std::string> types[] = {{Barrier::DownIn, "down-in"},
                                                                {Barrier::UpIn, "up-in"},
                                                                {Barrier::DownOut, "down-out"},

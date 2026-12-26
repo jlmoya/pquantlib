@@ -15,7 +15,6 @@ of the package; it deliberately contains no test functions.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -40,9 +39,6 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
-
-# ``tight`` / ``loose`` / a ``functools.partial`` around ``custom`` all match.
-ToleranceFn = Callable[[float, float], None]
 
 REFERENCE_KEY = "v143/methods/operators"
 
@@ -122,12 +118,12 @@ def expected(ref: dict[str, Any], key: str) -> list[float]:
     return [float(v) for v in ref[key]]
 
 
-def assert_array(actual: Array, ref: dict[str, Any], key: str, *, compare: ToleranceFn = tight) -> None:
+def assert_array(actual: Array, ref: dict[str, Any], key: str) -> None:
     """Assert ``actual`` matches the probe array stored under ``key``."""
     exp = expected(ref, key)
     assert actual.shape == (len(exp),), f"{key}: shape {actual.shape} vs {len(exp)}"
     for i, e in enumerate(exp):
-        compare(float(actual[i]), e)
+        tight(float(actual[i]), e)
 
 
 def assert_surface(
@@ -138,8 +134,6 @@ def assert_surface(
     tag: str,
     n_directions: int,
     dt: float,
-    *,
-    compare: ToleranceFn = tight,
 ) -> None:
     """Assert the full composite surface for one synthetic vector.
 
@@ -148,12 +142,12 @@ def assert_surface(
     direction, plus ``preconditioner``.
     """
     p = f"{prefix}_{tag}_"
-    assert_array(op.apply(v), ref, p + "apply", compare=compare)
-    assert_array(op.apply_mixed(v), ref, p + "apply_mixed", compare=compare)
+    assert_array(op.apply(v), ref, p + "apply")
+    assert_array(op.apply_mixed(v), ref, p + "apply_mixed")
     for d in range(n_directions):
-        assert_array(op.apply_direction(d, v), ref, p + f"apply_dir{d}", compare=compare)
-        assert_array(op.solve_splitting(d, v, dt), ref, p + f"solve_dir{d}", compare=compare)
-    assert_array(op.preconditioner(v, dt), ref, p + "precond", compare=compare)
+        assert_array(op.apply_direction(d, v), ref, p + f"apply_dir{d}")
+        assert_array(op.solve_splitting(d, v, dt), ref, p + f"solve_dir{d}")
+    assert_array(op.preconditioner(v, dt), ref, p + "precond")
 
 
 def diag_of(matrix: csr_matrix) -> Array:
@@ -178,7 +172,6 @@ def all_vectors(mesher: FdmMesher, *, with_direction2: bool = False) -> list[tup
 
 __all__ = [
     "REFERENCE_KEY",
-    "ToleranceFn",
     "all_vectors",
     "assert_array",
     "assert_surface",

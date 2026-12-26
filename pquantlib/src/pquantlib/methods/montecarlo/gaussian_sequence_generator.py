@@ -42,6 +42,8 @@ and ``last_sequence()`` returning the most recent sample (used by
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import numpy.typing as npt
 
@@ -73,7 +75,7 @@ class UniformRandomSequenceGenerator:
 
     def __init__(self, dimension: int, urng: RandomNumberGenerator) -> None:
         qassert.require(dimension > 0, "dimensionality must be greater than 0")
-        self._set(dimension, urng)
+        self._set(dimension, copy.deepcopy(urng))
 
     @classmethod
     def from_seed(cls, dimension: int, seed: int = 0) -> UniformRandomSequenceGenerator:
@@ -121,7 +123,7 @@ class InverseCumulativeNormalRsg:
     __slots__ = ("_dimension", "_last", "_urs_gen", "_weight")
 
     def __init__(self, urs_gen: UniformRandomSequenceGenerator) -> None:
-        self._urs_gen: UniformRandomSequenceGenerator = urs_gen
+        self._urs_gen: UniformRandomSequenceGenerator = copy.deepcopy(urs_gen)
         self._dimension: int = urs_gen.dimension()
         self._last: npt.NDArray[np.float64] = np.zeros(self._dimension, dtype=np.float64)
         self._weight: float = 1.0

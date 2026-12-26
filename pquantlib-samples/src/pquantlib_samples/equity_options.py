@@ -1,205 +1,197 @@
-"""EquityOptions sample — vanilla equity-option pricing via many methods.
+"""EquityOptions sample: a European, a Bermudan and an American put, with every method that can price them.
 
-Port of QuantLib's ``Examples/EquityOption`` (Java ``EquityOptions.java``, which
-the Java AllSamples kept in its ``incomplete`` bucket). Prices a 40-strike put on
-a 36 underlying under European / Bermudan / American exercise using every method
-pquantlib ships:
-
-* Black-Scholes analytic (European);
-* the four binomial trees (Jarrow-Rudd, Cox-Ross-Rubinstein, Tian,
-  Leisen-Reimer) for all three exercise styles;
-* finite differences (European / American / Bermudan);
-* a crude Monte Carlo (European).
-
-This sample is bucketed INCOMPLETE (mirroring the Java original): the American
-analytic *approximations* of the C++ example — Barone-Adesi/Whaley,
-Bjerksund/Stensland, Ju Quadratic and the IntegralEngine — are not ported in
-pquantlib, so those rows are printed as ``N/A``. Everything else runs.
+# C++ parity: Examples/EquityOption/EquityOption.cpp (v1.44.1).
 """
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from typing import Final
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exercise import AmericanExercise, BermudanExercise, EuropeanExercise
-from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.vanilla_option import VanillaOption
+from pquantlib.math.randomnumbers.rng_traits import LowDiscrepancy
+from pquantlib.models.equity.bates_model import BatesModel
+from pquantlib.models.equity.heston_model import HestonModel
+from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines.vanilla.analytic_european_engine import (
-    AnalyticEuropeanEngine,
-)
-from pquantlib.pricingengines.vanilla.binomial_engine import (
-    BinomialVanillaEngine,
-    TreeBuilder,
-)
-from pquantlib.pricingengines.vanilla.fd_black_scholes_vanilla_engine import (
-    FdBlackScholesVanillaEngine,
-)
-from pquantlib.pricingengines.vanilla.mc_european_engine import MCEuropeanEngine
+from pquantlib.pricingengines.pricing_engine import PricingEngine
+from pquantlib.pricingengines.vanilla.analytic_european_engine import AnalyticEuropeanEngine
+from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
+from pquantlib.pricingengines.vanilla.analytic_heston_engine import AnalyticHestonEngine
+from pquantlib.pricingengines.vanilla.barone_adesi_whaley_engine import BaroneAdesiWhaleyApproximationEngine
+from pquantlib.pricingengines.vanilla.bates_engine import BatesEngine
+from pquantlib.pricingengines.vanilla.binomial_engine import BinomialVanillaEngine, TreeBuilder
+from pquantlib.pricingengines.vanilla.bjerksund_stensland_engine import BjerksundStenslandApproximationEngine
+from pquantlib.pricingengines.vanilla.fd_black_scholes_vanilla_engine import FdBlackScholesVanillaEngine
+from pquantlib.pricingengines.vanilla.integral_engine import IntegralEngine
+from pquantlib.pricingengines.vanilla.mc_american_engine import MakeMCAmericanEngine
+from pquantlib.pricingengines.vanilla.mc_european_engine import MakeMCEuropeanEngine
+from pquantlib.pricingengines.vanilla.qd_fp_american_engine import QdFpAmericanEngine
+from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
+from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
-from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
-    BlackConstantVol,
-)
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
-from pquantlib_samples.util.stop_clock import StopClock
+from pquantlib.utilities.data_formatters import rate
 
-# value used where a method does not apply to a given exercise style.
-_NA = float("nan")
-
-_TREES: tuple[tuple[str, TreeBuilder], ...] = (
+_TREES: Final = (
     ("Binomial Jarrow-Rudd", TreeBuilder.JarrowRudd),
     ("Binomial Cox-Ross-Rubinstein", TreeBuilder.CoxRossRubinstein),
+    ("Additive equiprobabilities", TreeBuilder.AdditiveEQPBinomialTree),
+    ("Binomial Trigeorgis", TreeBuilder.Trigeorgis),
     ("Binomial Tian", TreeBuilder.Tian),
     ("Binomial Leisen-Reimer", TreeBuilder.LeisenReimer),
+    ("Binomial Joshi", TreeBuilder.Joshi4),
 )
 
 
-@dataclass(frozen=True, slots=True)
-class MethodRow:
-    """One method row: European / Bermudan / American NPVs (NaN = N/A)."""
-
-    method: str
-    european: float
-    bermudan: float
-    american: float
+def _row(method: str, european: str, bermudan: str, american: str) -> None:
+    print(f"{method:<35}{european:<14}{bermudan:<14}{american:<14}")
 
 
-@dataclass(frozen=True, slots=True)
-class EquityResult:
-    """Computed quantities a :func:`run` would print — for cross-checking."""
-
-    rows: list[MethodRow] = field(default_factory=list[MethodRow])
+def _value(option: VanillaOption, engine: PricingEngine) -> str:
+    option.set_pricing_engine(engine)
+    return f"{option.npv():.6f}"
 
 
-def compute() -> EquityResult:
-    calendar = TARGET()
-    todays_date = Date.from_ymd(15, Month.May, 1998)
-    settlement_date = Date.from_ymd(17, Month.May, 1998)
-    ObservableSettings().evaluation_date = todays_date
-
-    option_type = OptionType.Put
-    strike = 40.0
-    underlying = 36.0
-    risk_free_rate = 0.06
-    volatility = 0.20
-    dividend_yield = 0.00
-
-    maturity = Date.from_ymd(17, Month.May, 1999)
-    dc = Actual365Fixed()
-
-    european_exercise = EuropeanExercise(maturity)
-
-    exercise_dates = [settlement_date + Period(3 * i, TimeUnit.Months) for i in range(1, 5)]
-    bermudan_exercise = BermudanExercise(exercise_dates)
-    american_exercise = AmericanExercise(settlement_date, maturity)
-
-    underlying_h = SimpleQuote(underlying)
-    flat_dividend_ts = FlatForward.from_rate(settlement_date, dividend_yield, dc)
-    flat_term_structure = FlatForward.from_rate(settlement_date, risk_free_rate, dc)
-    flat_vol_ts = BlackConstantVol(
-        reference_date=settlement_date,
-        calendar=calendar,
-        day_counter=dc,
-        volatility=volatility,
+def _stochastic_volatility_engines(
+    spot: SimpleQuote, risk_free_curve: FlatForward, dividend_curve: FlatForward, variance: float
+) -> tuple[AnalyticHestonEngine, BatesEngine]:
+    """The variance hardly moves and there are nearly no jumps: the values are close to that of Black-Scholes."""
+    heston = HestonProcess(
+        risk_free_rate=risk_free_curve,
+        dividend_yield=dividend_curve,
+        s0=spot,
+        v0=variance,
+        kappa=1.0,
+        theta=variance,
+        sigma=0.001,
+        rho=0.0,
     )
-    payoff = PlainVanillaPayoff(option_type, strike)
-
-    bsm_process = BlackScholesMertonProcess(
-        x0=underlying_h,
-        dividend_ts=flat_dividend_ts,
-        risk_free_ts=flat_term_structure,
-        black_vol_ts=flat_vol_ts,
+    bates = BatesProcess(
+        risk_free_rate=risk_free_curve,
+        dividend_yield=dividend_curve,
+        s0=spot,
+        v0=variance,
+        kappa=1.0,
+        theta=variance,
+        sigma=0.001,
+        rho=0.0,
+        lambda_=1e-14,
+        nu=1e-14,
+        delta=1e-14,
     )
-
-    european_option = EuropeanOption(payoff, european_exercise)
-    american_option = VanillaOption(payoff, american_exercise)
-
-    # Java parity: EquityOptions.java guards every Bermudan NPV behind an
-    # ``EXPERIMENTAL`` system property and otherwise leaves the column NaN; the
-    # Bermudan exercise is built (above) but not priced, matching the default
-    # Java run. (pquantlib's FD engine also does not yet support Bermudan.)
-    _ = bermudan_exercise
-
-    rows: list[MethodRow] = []
-
-    # Black-Scholes (European only).
-    european_option.set_pricing_engine(AnalyticEuropeanEngine(bsm_process))
-    rows.append(MethodRow("Black-Scholes", european_option.npv(), _NA, _NA))
-
-    # American analytic approximations — not ported in pquantlib.
-    for m in ("Barone-Adesi/Whaley", "Bjerksund/Stensland", "Ju Quadratic", "Integral"):
-        rows.append(MethodRow(f"{m} (N/A in pquantlib)", _NA, _NA, _NA))
-
-    time_steps = 801
-
-    # Binomial trees (European + American; Bermudan left N/A — see above).
-    for name, builder in _TREES:
-        european_option.set_pricing_engine(BinomialVanillaEngine(bsm_process, time_steps, builder))
-        american_option.set_pricing_engine(BinomialVanillaEngine(bsm_process, time_steps, builder))
-        rows.append(
-            MethodRow(
-                name,
-                european_option.npv(),
-                _NA,
-                american_option.npv(),
-            )
-        )
-
-    # Finite differences (European + American).
-    european_option.set_pricing_engine(FdBlackScholesVanillaEngine(bsm_process, time_steps, time_steps - 1))
-    american_option.set_pricing_engine(FdBlackScholesVanillaEngine(bsm_process, time_steps, time_steps - 1))
-    rows.append(
-        MethodRow(
-            "Finite differences",
-            european_option.npv(),
-            _NA,
-            american_option.npv(),
-        )
-    )
-
-    # Monte Carlo (crude) — European only.
-    european_option.set_pricing_engine(
-        MCEuropeanEngine(
-            bsm_process,
-            time_steps=1,
-            antithetic_variate=True,
-            required_tolerance=0.02,
-            max_samples=1_048_576,
-            seed=42,
-        )
-    )
-    rows.append(MethodRow("Monte Carlo (crude)", european_option.npv(), _NA, _NA))
-
-    return EquityResult(rows=rows)
-
-
-def _fmt(x: float) -> str:
-    return "          N/A" if math.isnan(x) else f"{x:13.9f}"
+    return AnalyticHestonEngine(HestonModel(heston)), BatesEngine(BatesModel(bates))
 
 
 def run() -> None:
-    print("::::: EquityOptions :::::")
+    print()
+    calendar = TARGET()
+    settlement_date = Date.from_ymd(17, Month.May, 1998)
+    ObservableSettings().evaluation_date = Date.from_ymd(15, Month.May, 1998)
 
-    clock = StopClock()
-    clock.start_clock()
+    option_type = OptionType.Put
+    underlying = 36.0
+    strike = 40.0
+    dividend_yield = 0.00
+    risk_free_rate = 0.06
+    volatility = 0.20
+    maturity = Date.from_ymd(17, Month.May, 1999)
+    day_counter = Actual365Fixed()
 
-    r = compute()
-    print(f"{'Method':>34} {'European':>13} {'Bermudan':>13} {'American':>13}")
-    print("================================== ============= ============= =============")
-    for row in r.rows:
-        print(f"{row.method:>34} {_fmt(row.european)} {_fmt(row.bermudan)} {_fmt(row.american)}")
+    for line in (
+        f"Option type = {option_type}",
+        f"Maturity = {maturity}",
+        f"Underlying price = {underlying:g}",
+        f"Strike = {strike:g}",
+        f"Risk-free interest rate = {rate(risk_free_rate)}",
+        f"Dividend yield = {rate(dividend_yield)}",
+        f"Volatility = {rate(volatility)}",
+        "",
+        "",
+    ):
+        print(line)
+    _row("Method", "European", "Bermudan", "American")
 
-    clock.stop_clock()
-    clock.log()
+    quote = SimpleQuote(underlying)
+    risk_free_curve = FlatForward.from_rate(settlement_date, risk_free_rate, day_counter)
+    dividend_curve = FlatForward.from_rate(settlement_date, dividend_yield, day_counter)
+    process = BlackScholesMertonProcess(
+        x0=quote,
+        dividend_ts=dividend_curve,
+        risk_free_ts=risk_free_curve,
+        black_vol_ts=BlackConstantVol(
+            reference_date=settlement_date, calendar=calendar, volatility=volatility, day_counter=day_counter
+        ),
+    )
+
+    payoff = PlainVanillaPayoff(option_type, strike)
+    european_option = VanillaOption(payoff, EuropeanExercise(maturity))
+    bermudan_option = VanillaOption(
+        payoff, BermudanExercise([settlement_date + Period(3 * i, TimeUnit.Months) for i in range(1, 5)])
+    )
+    american_option = VanillaOption(payoff, AmericanExercise(settlement_date, maturity))
+
+    def european(method: str, engine: PricingEngine) -> None:
+        _row(method, _value(european_option, engine), "N/A", "N/A")
+
+    def american(method: str, engine: PricingEngine) -> None:
+        _row(method, "N/A", "N/A", _value(american_option, engine))
+
+    def each(method: str, engine: PricingEngine) -> None:
+        _row(method, *(_value(option, engine) for option in (european_option, bermudan_option, american_option)))
+
+    european("Black-Scholes", AnalyticEuropeanEngine(process))
+    vasicek = Vasicek(risk_free_rate, 0.3, 0.3, 0.15, 0.0)
+    european("Black Vasicek Model", AnalyticBlackVasicekEngine(process, vasicek, 0.5))
+
+    heston, bates = _stochastic_volatility_engines(quote, risk_free_curve, dividend_curve, volatility * volatility)
+    european("Heston semi-analytic", heston)
+    european("Bates semi-analytic", bates)
+
+    american("Barone-Adesi/Whaley", BaroneAdesiWhaleyApproximationEngine(process))
+    american("Bjerksund/Stensland", BjerksundStenslandApproximationEngine(process))
+    american("QD+ fixed-point (fast)", QdFpAmericanEngine(process, QdFpAmericanEngine.fast_scheme()))
+    american("QD+ fixed-point (accurate)", QdFpAmericanEngine(process, QdFpAmericanEngine.accurate_scheme()))
+    american(
+        "QD+ fixed-point (high precision)",
+        QdFpAmericanEngine(process, QdFpAmericanEngine.high_precision_scheme()),
+    )
+
+    european("Integral", IntegralEngine(process))
+
+    time_steps = 801
+    each("Finite differences", FdBlackScholesVanillaEngine(process, time_steps, time_steps - 1))
+    for method, tree in _TREES:
+        each(method, BinomialVanillaEngine(process, time_steps, tree))
+
+    seed = 42
+    european(
+        "MC (crude)",
+        MakeMCEuropeanEngine(process).with_steps(1).with_absolute_tolerance(0.02).with_seed(seed).engine(),
+    )
+    european(
+        "QMC (Sobol)",
+        MakeMCEuropeanEngine(process, LowDiscrepancy).with_steps(1).with_samples(32768).engine(),
+    )
+    american(
+        "MC (Longstaff Schwartz)",
+        MakeMCAmericanEngine(process)
+        .with_steps(100)
+        .with_antithetic_variate()
+        .with_calibration_samples(4096)
+        .with_absolute_tolerance(0.02)
+        .with_seed(seed)
+        .engine(),
+    )
 
 
 if __name__ == "__main__":

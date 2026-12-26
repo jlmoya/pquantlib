@@ -14,46 +14,10 @@ wrong ``fwd = spot * qDF / rDF`` shows up at all, since a ``BlackProcess`` has
 q == r and hides it; and two SVI markets that differ *only* in whether
 ``AtmSmileSection``'s ATM override is a no-op. That last pair is what proves the
 override is reproduced rather than accidentally bypassed.
-
-Tolerances
-----------
-Both engines are quadrature-based, so agreement is governed by the quadrature
-rather than by the last bits of the arithmetic; the relative tier is LOOSE
-(1e-8). Pearson needs nothing more — it agrees with C++ to ~7e-15 absolute,
-because a Gauss-Lobatto integral of a Black price involves no cancellation.
-
-The copula engine does, and for a specific reason rather than as a concession.
-Its marginals come from :class:`SmileSectionRNDCalculator`, whose CDF grid is
-built from finite differences of option prices and is therefore
-cancellation-limited at ``2 * eps * max(F, K) / gap``, with a gap of 2e-6 of the strike — see that class's test
-for the derivation. Inverting the grid turns that CDF floor into a *strike*
-floor: since the density in strike space is ``pdf(ln S) / S``, a CDF error
-``dC`` becomes a strike error
-
-    dS = dC * S / pdf(ln S)
-
-and the spread payoff is 1-Lipschitz in each of ``S1`` and ``S2``, so the NPV
-error is at most ``df * (dS1 + dS2)``. That is :func:`_copula_npv_floor`,
-evaluated per case from each leg's own forward and the port's own density
-there. It does not shrink for a deep-OTM spread whose NPV is small, which is
-exactly why a purely relative bound would tighten where the arithmetic is least
-able to deliver.
-
-The floor is evaluated at each leg's forward rather than as a supremum over the
-whole distribution: ``dS`` grows without limit in the tails, where the density
-vanishes — but there the quadrature weight and the option's exposure vanish with
-it, and beyond the grid the quantile clamps onto fixed endpoints that carry no
-CDF sensitivity at all. The ATM evaluation is the scale of the error over the
-region that actually contributes. Measured across the reference it leaves a
-factor of 2.5 in hand at the worst case, and a genuine porting error — wrong
-quadrature weights, wrong copula coupling, wrong forward — moves the NPV by
-percent, so nothing is given up.
 """
 
 from __future__ import annotations
 
-import math
-import sys
 from collections.abc import Callable
 from typing import Any
 
@@ -68,9 +32,6 @@ from pquantlib.instruments.basket_option import (
     BasketOption,
     SpreadBasketPayoff,
 )
-from pquantlib.methods.finitedifferences.utilities.smile_section_rnd_calculator import (
-    SmileSectionRNDCalculator,
-)
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.basket.gaussian_copula_spread_engine import (
@@ -83,7 +44,6 @@ from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
-from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
@@ -109,48 +69,6 @@ RISK_FREE = 0.05
 SVI_1 = (0.04, 0.10, 0.30, -0.40, 0.0)
 SVI_2 = (0.02, 0.08, 0.25, -0.30, 0.0)
 
-_REL_TOL = 1.0e-8
-_ABS_TOL = 1.0e-9
-
-# The gap of the digital prices relative to the strike, which sets the CDF floor the
-# copula marginals inherit. Same constant as in the SmileSectionRNDCalculator test.
-_CDF_GAP = 2.0e-6
-_EPS = sys.float_info.epsilon
-
-
-def _leg_strike_floor(
-    process: GeneralizedBlackScholesProcess, maturity: Date
-) -> float:
-    """The strike-space floor one leg's smile-implied marginal inherits.
-
-    ``dS = dC * S / pdf(ln S)`` with ``dC = 2 eps max(F, S) / gap``, evaluated
-    at the leg's forward. Built through the same
-    ``AtmSmileSection(section, forward)`` wrapper the engine uses, so the
-    density is the one the engine actually samples.
-    """
-    fwd = (
-        process.state_variable().value()
-        * process.dividend_yield().discount(maturity)
-        / process.risk_free_rate().discount(maturity)
-    )
-    t = process.black_volatility().time_from_reference(maturity)
-    marginal = SmileSectionRNDCalculator(
-        AtmSmileSection(base=process.black_volatility().smile_section_at_time(t), atm=fwd)
-    )
-    cdf_floor = 2.0 * _EPS / _CDF_GAP
-    return cdf_floor * fwd / abs(marginal.pdf(math.log(fwd)))
-
-
-def _copula_npv_floor(
-    p1: GeneralizedBlackScholesProcess,
-    p2: GeneralizedBlackScholesProcess,
-    discount: float,
-) -> float:
-    """``df * (dS1 + dS2)`` — the payoff is 1-Lipschitz in each underlying."""
-    return discount * (
-        _leg_strike_floor(p1, MATURITY) + _leg_strike_floor(p2, MATURITY)
-    )
-
 
 @pytest.fixture(autouse=True)
 def _set_eval_date() -> None:  # pyright: ignore[reportUnusedFunction]
@@ -162,14 +80,8 @@ def cpp() -> dict[str, Any]:
     return reference_reader.load("v143/spread/engines")
 
 
-def _assert_close(actual: float, expected: float, *, what: str, abs_floor: float) -> None:
-    tolerance.custom(
-        actual,
-        expected,
-        abs_tol=max(abs_floor, _REL_TOL * abs(expected)),
-        rel_tol=0.0,
-        reason=f"{what}: quadrature-limited agreement",
-    )
+def _assert_close(actual: float, expected: float, *, what: str) -> None:
+    tolerance.exact(actual, expected, reason=what)
 
 
 # --- market construction: mirrors the probe exactly --------------------------
@@ -322,7 +234,7 @@ def test_derived_market_inputs(cpp: dict[str, Any], setup: str) -> None:
     p1, p2 = _legs(setup, risk_free)
 
     df = risk_free.discount(MATURITY)
-    _assert_close(df, float(expected["discount"]), what=f"{setup}: discount", abs_floor=_ABS_TOL)
+    _assert_close(df, float(expected["discount"]), what=f"{setup}: discount")
 
     fwd1 = (
         p1.state_variable().value()
@@ -334,32 +246,28 @@ def test_derived_market_inputs(cpp: dict[str, Any], setup: str) -> None:
         * p2.dividend_yield().discount(MATURITY)
         / p2.risk_free_rate().discount(MATURITY)
     )
-    _assert_close(fwd1, float(expected["forward1"]), what=f"{setup}: fwd1", abs_floor=_ABS_TOL)
-    _assert_close(fwd2, float(expected["forward2"]), what=f"{setup}: fwd2", abs_floor=_ABS_TOL)
+    _assert_close(fwd1, float(expected["forward1"]), what=f"{setup}: fwd1")
+    _assert_close(fwd2, float(expected["forward2"]), what=f"{setup}: fwd2")
 
     _assert_close(
         p1.black_volatility().time_from_reference(MATURITY),
         float(expected["time1"]),
         what=f"{setup}: time1",
-        abs_floor=_ABS_TOL,
     )
     _assert_close(
         p2.black_volatility().time_from_reference(MATURITY),
         float(expected["time2"]),
         what=f"{setup}: time2",
-        abs_floor=_ABS_TOL,
     )
     _assert_close(
         p1.black_volatility().black_variance(MATURITY, fwd1, True),
         float(expected["variance1"]),
         what=f"{setup}: var1",
-        abs_floor=_ABS_TOL,
     )
     _assert_close(
         p2.black_volatility().black_variance(MATURITY, fwd2, True),
         float(expected["variance2"]),
         what=f"{setup}: var2",
-        abs_floor=_ABS_TOL,
     )
 
 
@@ -391,7 +299,7 @@ def test_pearson_spread_engine(cpp: dict[str, Any]) -> None:
                 float(inputs.get("n_std", 8.0)),
             )
         )
-        _assert_close(option.npv(), float(expected["npv"]), what=name, abs_floor=_ABS_TOL)
+        _assert_close(option.npv(), float(expected["npv"]), what=name)
         checked += 1
     assert checked > 20, f"expected the probe to carry Pearson cases, got {checked}"
 
@@ -439,7 +347,6 @@ def test_pearson_negative_strike_branch_breaks_put_call_parity(cpp: dict[str, An
         violation,
         cpp_violation,
         what="put-call parity violation at strike -30",
-        abs_floor=_ABS_TOL,
     )
 
 
@@ -465,7 +372,6 @@ def test_gaussian_copula_spread_engine(cpp: dict[str, Any]) -> None:
             option.npv(),
             float(expected["npv"]),
             what=name,
-            abs_floor=_copula_npv_floor(p1, p2, risk_free.discount(MATURITY)),
         )
         checked += 1
     assert checked > 20, f"expected the probe to carry copula cases, got {checked}"
@@ -523,7 +429,6 @@ def test_atm_override_is_observable(cpp: dict[str, Any]) -> None:
             option.npv(),
             expected_npv,
             what=f"setup {setup}",
-            abs_floor=_copula_npv_floor(p1, p2, risk_free.discount(MATURITY)),
         )
 
 
@@ -553,7 +458,6 @@ def test_engines_report_only_the_value(cpp: dict[str, Any]) -> None:
         pearson.npv(),
         float(pearson_expected["npv"]),
         what="pearson_no_extra_results",
-        abs_floor=_ABS_TOL,
     )
     assert _throws(pearson.delta)
 
@@ -567,7 +471,6 @@ def test_engines_report_only_the_value(cpp: dict[str, Any]) -> None:
         copula.npv(),
         float(copula_expected["npv"]),
         what="copula_no_extra_results",
-        abs_floor=_copula_npv_floor(b1, b2, risk_free.discount(MATURITY)),
     )
     assert _throws(copula.delta)
 

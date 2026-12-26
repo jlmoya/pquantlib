@@ -51,12 +51,7 @@ def reference() -> dict[str, Any]:
 
 
 def test_black_yoy_pricer_call_matches_probe(reference: dict[str, Any]) -> None:
-    """BlackYoY ``optionlet_price_imp(Call)`` == ``blackFormula(Call, K, F, stdDev)``.
-
-    # Justification (TIGHT): pricer delegates directly to black_formula
-    # which we already validated bit-equal vs the C++ blackFormula in
-    # L3-A — TIGHT here re-pins the link through the new pricer surface.
-    """
+    """BlackYoY ``optionlet_price_imp(Call)`` == ``blackFormula(Call, K, F, stdDev)``."""
     expected = reference["black_pricer"]
     pricer = BlackYoYInflationCouponPricer()
     result = pricer._optionlet_price_imp(  # type: ignore[reportPrivateUsage]
@@ -69,12 +64,7 @@ def test_black_yoy_pricer_call_matches_probe(reference: dict[str, Any]) -> None:
 
 
 def test_black_yoy_pricer_put_matches_probe(reference: dict[str, Any]) -> None:
-    """BlackYoY ``optionlet_price_imp(Put)`` == ``blackFormula(Put, K, F, stdDev)``.
-
-    # Justification (LOOSE): C++ probe emits ``-0`` (signed-zero IEEE) for
-    # a deep-OTM put; Python's black_formula returns ``+0``. LOOSE tier
-    # is appropriate for negative-zero parity at the deep-OTM boundary.
-    """
+    """BlackYoY ``optionlet_price_imp(Put)`` == ``blackFormula(Put, K, F, stdDev)``."""
     expected = reference["black_pricer"]
     pricer = BlackYoYInflationCouponPricer()
     result = pricer._optionlet_price_imp(  # type: ignore[reportPrivateUsage]
@@ -83,14 +73,11 @@ def test_black_yoy_pricer_put_matches_probe(reference: dict[str, Any]) -> None:
         expected["forward"],
         expected["std_dev"],
     )
-    tolerance.loose(result, expected["black_put"])
+    tolerance.tight(result, expected["black_put"])
 
 
 def test_bachelier_yoy_pricer_call_matches_probe(reference: dict[str, Any]) -> None:
-    """BachelierYoY ``optionlet_price_imp(Call)``.
-
-    # Justification (TIGHT): delegates to bachelier_black_formula.
-    """
+    """BachelierYoY ``optionlet_price_imp(Call)``."""
     expected = reference["black_pricer"]
     pricer = BachelierYoYInflationCouponPricer()
     result = pricer._optionlet_price_imp(  # type: ignore[reportPrivateUsage]
@@ -118,11 +105,7 @@ def test_bachelier_yoy_pricer_put_matches_probe(reference: dict[str, Any]) -> No
 def test_unit_displaced_black_yoy_pricer_call_matches_probe(
     reference: dict[str, Any],
 ) -> None:
-    """UnitDisplacedBlackYoY ``optionlet_price_imp(Call)``.
-
-    # Justification (TIGHT): forwards through ``blackFormula(Call, K+1,
-    # F+1, stdDev)`` — the displaced Black mapping.
-    """
+    """UnitDisplacedBlackYoY ``optionlet_price_imp(Call)`` == ``blackFormula(Call, K+1, F+1, stdDev)``."""
     expected = reference["black_pricer"]
     pricer = UnitDisplacedBlackYoYInflationCouponPricer()
     result = pricer._optionlet_price_imp(  # type: ignore[reportPrivateUsage]

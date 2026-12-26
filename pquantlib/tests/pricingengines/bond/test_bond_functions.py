@@ -18,6 +18,7 @@ Everything is rebuilt here from the same market the probe describes in the
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from functools import partial
 from typing import Any
 
 import pytest
@@ -478,6 +479,34 @@ def test_pricing_surface(case: str, bonds: dict[str, Bond]) -> None:
     )
 
 
+@pytest.mark.parametrize("case", _PRICING_CASES)
+def test_the_names_of_cpp_take_a_rate_in_both_forms(case: str, bonds: dict[str, Bond]) -> None:
+    inputs = CPP[case]["inputs"]
+    expected = CPP[case]["expected"]
+    bond = bonds[inputs["bond"]]
+    settle = _date(inputs["settlement_date"])
+    comp = Compounding(inputs["yield_compounding"])
+    freq = Frequency(inputs["yield_frequency"])
+    rate = float(inputs["yield"])
+    y = InterestRate(rate, DC_365, comp, freq)
+    for kind in Duration:
+        key = f"duration_{kind.name.lower()}_ir"
+        _check(expected, key, partial(BondFunctions.duration, bond, y, kind, settle))
+    _check(
+        expected,
+        "duration_modified_rate",
+        lambda: BondFunctions.duration(bond, rate, DC_365, comp, freq, settlement_date=settle),
+    )
+    names = {
+        "convexity": BondFunctions.convexity,
+        "basis_point_value": BondFunctions.basis_point_value,
+        "yield_value_basis_point": BondFunctions.yield_value_basis_point,
+    }
+    for name, function in names.items():
+        _check(expected, f"{name}_ir", partial(function, bond, y, settle))
+        _check(expected, f"{name}_rate", partial(function, bond, rate, DC_365, comp, freq, settle))
+
+
 def test_rate_overloads_agree_with_interest_rate_overloads(bonds: dict[str, Bond]) -> None:
     """The ``*_from_rate`` C++ overloads only build an InterestRate and forward."""
     expected = CPP["fixed_pricing_mid_period"]["expected"]
@@ -521,14 +550,7 @@ def test_yield_with_solver(key: str, bonds: dict[str, Bond]) -> None:
     got = BondFunctions.bond_yield_with_solver(
         solver, bond, price, DC_365, Compounding.Compounded, Frequency.Semiannual, settle
     )
-    # LOOSE: a root found to 1e-10 on the PRICE residual, not on the yield. The
-    # price/yield slope here is dP/dy ~ -4.1 * 99.3 ~ -410 per unit yield, so a
-    # 1e-10 price accuracy pins the yield only to ~2.4e-13 — and the five
-    # solvers genuinely disagree in the 12th decimal (see the reference).
-    # Reproducing each solver's own double bit-for-bit is the point of the
-    # per-solver parametrisation, but the tier has to allow for the last ulps
-    # of a different iteration path on a different libm.
-    tolerance.loose(got, expected[key])
+    tolerance.tight(got, expected[key])
 
 
 def test_yield_default_overload_is_newton_safe(bonds: dict[str, Bond]) -> None:
@@ -540,7 +562,7 @@ def test_yield_default_overload_is_newton_safe(bonds: dict[str, Bond]) -> None:
     got = BondFunctions.bond_yield(
         bond, price, DC_365, Compounding.Compounded, Frequency.Semiannual, settle
     )
-    tolerance.loose(got, expected["yield_default_overload"])
+    tolerance.tight(got, expected["yield_default_overload"])
     # C++ bondfunctions.cpp:382-386 — the non-template overload IS NewtonSafe.
     tolerance.exact(expected["yield_default_overload"], expected["yield_newton_safe"])
 
@@ -565,7 +587,7 @@ def test_yield_accuracy_and_guess_are_wired(bonds: dict[str, Bond]) -> None:
         1.0e-12,
         0.50,
     )
-    tolerance.loose(got, expected["yield_newton_safe_guess_50pc"])
+    tolerance.tight(got, expected["yield_newton_safe_guess_50pc"])
 
 
 # ---------------------------------------------------------------------------
@@ -647,10 +669,7 @@ def test_zspread_round_trip(bonds: dict[str, Bond]) -> None:
         Frequency.Semiannual,
         settle,
     )
-    # LOOSE: a Brent root found to 1e-10 on an NPV of ~1e2, i.e. ~1e-12 relative
-    # on the price; divided by the ~4-year duration that is ~2.5e-13 on the
-    # spread itself, and the reference itself only recovers 1.25e-2 to 2.7e-14.
-    tolerance.loose(got, expected["z_spread_out"])
+    tolerance.tight(got, expected["z_spread_out"])
 
 
 def test_bond_functions_is_a_namespace() -> None:

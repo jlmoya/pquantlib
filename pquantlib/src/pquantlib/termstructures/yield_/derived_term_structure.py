@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -43,7 +44,8 @@ class DerivedYieldTermStructure(YieldTermStructure):
         super().update()
 
     def _setup_extrapolation(self) -> None:
-        self.enable_extrapolation(self._original.allows_extrapolation())
+        if linked(self._original) is not None:
+            self.enable_extrapolation(self._original.allows_extrapolation())
 
 
 class RelativeDerivedYieldTermStructure(DerivedYieldTermStructure):

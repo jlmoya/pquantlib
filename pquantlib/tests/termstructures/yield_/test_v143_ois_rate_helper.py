@@ -33,7 +33,7 @@ from pquantlib.termstructures.yield_.ois_rate_helper import OISRateHelper
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.target import TARGET
@@ -222,5 +222,7 @@ def test_bootstrap(key: str) -> None:
     for serial, discount in ref["nodes"]:
         tight(curve.discount(Date(serial)), discount)
     for helper, (_, _, rate) in zip(helpers, ref["quotes"], strict=True):
-        # 1e-8: the solver stops at 1e-12 on the discount, which a week's rate magnifies.
-        loose(helper.implied_quote(), rate)
+        custom(
+            helper.implied_quote(), rate, abs_tol=1e-12, rel_tol=0.0,
+            reason="the solver stops at 1e-12 on the discount: C++ is off by up to 9.8e-13",
+        )

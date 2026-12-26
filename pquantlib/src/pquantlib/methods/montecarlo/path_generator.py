@@ -27,6 +27,7 @@ re-populated in place but a new ``PathSample`` is wrapped around it).
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -92,7 +93,7 @@ class PathGenerator:
         # C++ parity: 4-arg ctor (pathgenerator.hpp:81-93).
         """
         self._time_grid: TimeGrid = TimeGrid.regular(length, time_steps)
-        self._generator: GaussianSequenceGeneratorProtocol = generator
+        self._generator: GaussianSequenceGeneratorProtocol = copy.deepcopy(generator)
         self._dimension: int = generator.dimension()
         self._brownian_bridge: bool = brownian_bridge
         self._process_1d: StochasticProcess1D = process
@@ -119,7 +120,7 @@ class PathGenerator:
         """
         pg = cls.__new__(cls)
         pg._time_grid = time_grid
-        pg._generator = generator
+        pg._generator = copy.deepcopy(generator)
         pg._dimension = generator.dimension()
         pg._brownian_bridge = brownian_bridge
         pg._process_1d = process
@@ -184,6 +185,10 @@ class PathGenerator:
             self._temp[:] = seq.value
 
         path = self._path
+        whole = self._process_1d.evolve_path(self._time_grid, -self._temp if antithetic else self._temp)
+        if whole is not None:
+            path.values[:] = whole[0]
+            return PathSample(value=path, weight=seq.weight)
         path.values[0] = self._process_1d.x0()
         for i in range(1, path.length()):
             t = self._time_grid[i - 1]

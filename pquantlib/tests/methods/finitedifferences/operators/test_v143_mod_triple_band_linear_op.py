@@ -18,6 +18,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import (
     FdmMesherComposite,
@@ -47,7 +48,7 @@ def _assert_array(actual: Array, expected: list[float]) -> None:
 def _probe_vector(n: int, seed: float) -> Array:
     """Reproduce the probe's synthetic vector exactly (same closed form)."""
     i = np.arange(n, dtype=np.float64)
-    return np.sin(seed + 0.37 * i) + 1.5 + 0.011 * i * i
+    return elementwise.sin(seed + 0.37 * i) + 1.5 + 0.011 * i * i
 
 
 @pytest.fixture(scope="module")

@@ -29,6 +29,7 @@ drop-in API-compatible.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Protocol
 
 import numpy as np
 
@@ -175,6 +176,12 @@ class Interpolation2D(ABC):
             f"interpolation range is [{self.x_min:g}, {self.x_max:g}] x "
             f"[{self.y_min:g}, {self.y_max:g}]: extrapolation at ({x:g}, {y:g}) not allowed",
         )
+
+
+class Interpolator2D(Protocol):
+    """What makes a 2-D interpolation, e.g. ``Bilinear()``: the ``Interpolator2D`` template parameter of C++."""
+
+    def interpolate(self, xs: Array, ys: Array, z: Matrix) -> Interpolation2D: ...
 
 
 def _locate_1d(values: Array, x: float) -> int:

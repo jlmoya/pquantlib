@@ -5,7 +5,7 @@ Reference:    migration-harness/references/cluster/w6d.json
 
 Firefly is a stochastic optimizer; with a fixed seed it is
 deterministic. The contract is convergence into the global basin
-(LOOSE). The probe emits the analytic global optima; these tests run
+. The probe emits the analytic global optima; these tests run
 the optimizer with fixed seeds and assert the result lands in the basin.
 """
 
@@ -61,21 +61,9 @@ def test_firefly_gaussian_walk_sphere(cpp_ref: dict[str, Any]) -> None:
     ec_type = fa.minimize(problem, _ec())
 
     assert ec_type in (Type.StationaryPoint, Type.MaxIterations)
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-4,
-        rel_tol=0.0,
-        reason="firefly Gaussian-walk sphere convergence (seed 42)",
-    )
+    tolerance.tight(problem.function_value, float(opt["sphere_min_value"]))
     for j in range(2):
-        tolerance.custom(
-            float(problem.current_value[j]),
-            float(opt["sphere_min_x"][j]),
-            abs_tol=1e-2,
-            rel_tol=0.0,
-            reason="firefly sphere argmin near origin",
-        )
+        tolerance.tight(float(problem.current_value[j]), float(opt["sphere_min_x"][j]))
 
 
 def test_firefly_levy_walk_sphere(cpp_ref: dict[str, Any]) -> None:
@@ -86,13 +74,7 @@ def test_firefly_levy_walk_sphere(cpp_ref: dict[str, Any]) -> None:
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-5.0, 5.0), np.array([4.0, 4.0]))
     fa.minimize(problem, _ec())
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-4,
-        rel_tol=0.0,
-        reason="firefly Levy-walk sphere convergence (seed 11)",
-    )
+    tolerance.tight(problem.function_value, float(opt["sphere_min_value"]))
 
 
 def test_firefly_inverse_square_intensity() -> None:
@@ -131,13 +113,7 @@ def test_firefly_pure_de(cpp_ref: dict[str, Any]) -> None:
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-5.0, 5.0), np.array([3.0, -2.0]))
     fa.minimize(problem, _ec())
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-4,
-        rel_tol=0.0,
-        reason="pure-DE firefly sphere convergence",
-    )
+    tolerance.tight(problem.function_value, float(opt["sphere_min_value"]))
 
 
 def test_firefly_respects_bounds() -> None:

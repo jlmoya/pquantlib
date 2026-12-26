@@ -72,10 +72,7 @@ def _probe(curve: object, d10: Date, d30: Date, d50: Date) -> CurveProbe:
 def compute() -> YieldCurveResult:
     dc = Actual365Fixed()
 
-    # C++ parity: the Java sample used the settlement-days FlatForward ctor
-    # (FlatForward(2, NYSE, handle, ...)); pquantlib's FlatForward is
-    # date-anchored, so we reference it directly at today (a 0-settlement
-    # equivalent), which is fine for the discount/forward/zero probes below.
+    # The curve of the Java sample starts at its settlement date, two business days later.
     today = Date.todays_date()
     flat_forward = FlatForward(
         today,

@@ -27,11 +27,7 @@ def cpp() -> dict[str, Any]:
 
 
 def test_incomplete_gamma_matches_cpp_tight(cpp: dict[str, Any]) -> None:
-    """TIGHT: the same series, the same accuracy (1e-13), the same cap (100).
-
-    The only difference between the two sides is the order in which the
-    compiler contracts the multiply-adds, which is a last-ulp effect.
-    """
+    """The default accuracy (1e-13) and number of iterations (100)."""
     for case in cpp["incomplete_gamma"]:
         tolerance.tight(
             incomplete_gamma_function(case["a"], case["x"]),

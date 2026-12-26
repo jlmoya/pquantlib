@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.zero_yield_structure import ZeroYieldStructure
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
@@ -41,9 +42,7 @@ class CompositeZeroYieldStructure(ZeroYieldStructure):
         self._f: BinaryFunction = f
         self._comp: Compounding = compounding
         self._freq: Frequency = frequency
-        self.enable_extrapolation(
-            curve1.allows_extrapolation() and curve2.allows_extrapolation()
-        )
+        self._setup_extrapolation()
         curve1.register_with(self)
         curve2.register_with(self)
 
@@ -71,9 +70,13 @@ class CompositeZeroYieldStructure(ZeroYieldStructure):
 
     def update(self) -> None:
         super().update()
-        self.enable_extrapolation(
-            self._curve1.allows_extrapolation() and self._curve2.allows_extrapolation()
-        )
+        self._setup_extrapolation()
+
+    def _setup_extrapolation(self) -> None:
+        if linked(self._curve1) is not None and linked(self._curve2) is not None:
+            self.enable_extrapolation(
+                self._curve1.allows_extrapolation() and self._curve2.allows_extrapolation()
+            )
 
     # ---- ZeroYieldStructure implementation ---------------------------------
 

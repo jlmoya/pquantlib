@@ -13,10 +13,6 @@ one stream. The function-evaluation count therefore doubles as a checksum on
 the whole stream: 20 members x 30 generations = 600 evaluations, and it
 matches for every one of the 24 strategy/crossover combinations.
 
-``EndCriteria.Type`` and the evaluation counters are asserted exactly; the
-best-ever point and its cost at TIGHT, because the probe's objective is
-compiled with FP contraction and 30 generations of arithmetic carry the
-resulting last-bit difference forward.
 """
 
 from __future__ import annotations
@@ -202,11 +198,7 @@ def test_differential_evolution_trajectory_matches_cpp(cpp: dict[str, Any]) -> N
                 float(problem.current_value[i]),
                 float(cpp["de_traj_x"][dim * step + i]),
             )
-        # TIGHT for f, EXACT for x: the probe's Rosenbrock ``value`` is
-        # compiled with FP contraction (``x[i+1] - x[i]*x[i]`` -> fma), so the
-        # reported objective can differ by an ulp even when the selected
-        # candidate is bit-identical.
-        tolerance.tight(problem.function_value, float(cpp["de_traj_f"][step]))
+        tolerance.exact(problem.function_value, float(cpp["de_traj_f"][step]))
         assert int(ec_type) == cpp["de_traj_ec"][step]
         assert problem.function_evaluation == cpp["de_traj_nfev"][step]
 
@@ -290,6 +282,7 @@ def test_an_explicit_seed_makes_the_run_reproducible() -> None:
         values.append(problem.current_value.copy())
     for a, b in zip(values[0], values[1], strict=True):
         tolerance.exact(float(a), float(b))
+
 
 def test_candidate_defaults() -> None:
     """# C++ parity: differentialevolution.hpp:76-80."""

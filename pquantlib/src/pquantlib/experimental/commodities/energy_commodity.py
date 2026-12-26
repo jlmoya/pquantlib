@@ -1,7 +1,7 @@
 """EnergyCommodity — abstract base for energy commodity instruments.
 
 # C++ parity: ql/experimental/commodities/energycommodity.hpp +
-#             energycommodity.cpp (v1.42.1).
+#             energycommodity.cpp (v1.44.1).
 
 Extends the :class:`~pquantlib.experimental.commodities.commodity.Commodity`
 base with energy-specific scheduling enums, the per-day position bookkeeping
@@ -14,14 +14,14 @@ vanilla swap / basis swap).
 #   delegate to the same arithmetic as ``CommodityPricingHelper`` (the C++
 #   bodies are duplicated between the two classes). We forward to the helper
 #   so there is one implementation rather than two.
-# - ``setupArguments`` / ``fetchResults`` are part of the C++ engine plumbing
-#   but the concrete energy instruments self-price in ``performCalculations``
-#   (no separate engine is attached). They are omitted here.
+# - Futures and swaps calculate their own value. Another energy commodity can
+#   be priced by an :class:`EnergyCommodityEngine`.
 # - ``EnergyDailyPosition`` is a plain mutable record (C++ ``struct``).
 """
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass, field
 from enum import IntEnum
 
@@ -38,7 +38,10 @@ from pquantlib.experimental.commodities.unit_of_measure import UnitOfMeasure
 from pquantlib.experimental.commodities.unit_of_measure_conversion_manager import (
     UnitOfMeasureConversionManager,
 )
+from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.math import ieee
+from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.pricing_engine import PricingEngineArguments, PricingEngineResults
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import iso_date
 
@@ -103,6 +106,35 @@ class EnergyDailyPositions(dict[Date, EnergyDailyPosition]):
         return "\n".join(lines) + "\n"
 
 
+class EnergyCommodityArguments(PricingEngineArguments):
+    """What an engine gets (parity with C++ ``EnergyCommodity::arguments``)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.currency: Currency = Currency()
+        self.unit_of_measure: UnitOfMeasure = UnitOfMeasure()
+
+    def validate(self) -> None:
+        """Everything is accepted."""
+
+
+class EnergyCommodityResults(InstrumentResults):
+    """What an engine gives back (parity with C++ ``EnergyCommodity::results``)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.npv: float | None = None
+        self.currency: Currency = Currency()
+        self.unit_of_measure: UnitOfMeasure = UnitOfMeasure()
+
+
+class EnergyCommodityEngine(GenericEngine[EnergyCommodityArguments, EnergyCommodityResults], ABC):
+    """Base class of the engines for energy commodities (parity with C++ ``EnergyCommodity::engine``)."""
+
+    def __init__(self) -> None:
+        super().__init__(EnergyCommodityArguments(), EnergyCommodityResults())
+
+
 class EnergyCommodity(Commodity):
     """Abstract energy commodity instrument (scheduling enums + cost helpers)."""
 
@@ -126,6 +158,14 @@ class EnergyCommodity(Commodity):
     @property
     def commodity_type(self) -> CommodityType:
         return self._commodity_type
+
+    def setup_arguments(self, args: PricingEngineArguments) -> None:
+        """Only the type is checked: C++ passes nothing on."""
+        qassert.require(isinstance(args, EnergyCommodityArguments), "wrong argument type")
+
+    def fetch_results(self, results: PricingEngineResults) -> None:
+        super().fetch_results(results)
+        qassert.require(isinstance(results, EnergyCommodityResults), "wrong result type")
 
     # ---- static conversion helpers ----
 

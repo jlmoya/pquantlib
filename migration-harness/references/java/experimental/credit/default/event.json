@@ -161,6 +161,871 @@
     "today": 1
    },
    "name": "today 1 included"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, no rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, no rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, no rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, two rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, two rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, two rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, without the seniority, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, without the seniority, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, without the seniority, settled before"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "default, no seniority, settled before"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "failure to pay, no seniority, settled before"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "bankruptcy, no seniority, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, all rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, all rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, all rates, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, one rate, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, one rate, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, one rate, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "default, one rate for all, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "failure to pay, one rate for all, settled before"
+  },
+  {
+   "expected": "Settlement date should be after default date.",
+   "inputs": {},
+   "name": "bankruptcy, one rate for all, settled before"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "default, no rates, settled"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "failure to pay, no rates, settled"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "bankruptcy, no rates, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "default, two rates, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "failure to pay, two rates, settled"
+  },
+  {
+   "expected": "Bankruptcy event should have settled for all seniorities.",
+   "inputs": {},
+   "name": "bankruptcy, two rates, settled"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "default, without the seniority, settled"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "failure to pay, without the seniority, settled"
+  },
+  {
+   "expected": "Settled events must contain the seniority of the default",
+   "inputs": {},
+   "name": "bankruptcy, without the seniority, settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "default, no seniority, settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "failure to pay, no seniority, settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "bankruptcy, no seniority, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "default, all rates, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "failure to pay, all rates, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "bankruptcy, all rates, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "default, one rate, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "failure to pay, one rate, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "bankruptcy, one rate, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "default, one rate for all, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "failure to pay, one rate for all, settled"
+  },
+  {
+   "expected": {
+    "date": 45311,
+    "occurred": false,
+    "recovery rates": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": true
+   },
+   "inputs": {},
+   "name": "bankruptcy, one rate for all, settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.4,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, no rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.4,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, no rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.4,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, no rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, two rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, two rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     0.3,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, two rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     null,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, without the seniority, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     null,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, without the seniority, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     null,
+     null,
+     0.1,
+     null,
+     null
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, without the seniority, not settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "default, no seniority, not settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "failure to pay, no seniority, not settled"
+  },
+  {
+   "expected": "NoSeniority is not a valid realized seniority.",
+   "inputs": {},
+   "name": "bankruptcy, no seniority, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, all rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, all rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.6,
+     0.3,
+     0.2,
+     0.1,
+     0.05
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, all rates, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, one rate, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, one rate, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.45,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, one rate, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, one rate for all, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "failure to pay, one rate for all, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.45
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "bankruptcy, one rate for all, not settled"
+  },
+  {
+   "expected": {
+    "date": 0,
+    "occurred": true,
+    "recovery rates": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "recovery rates of the settlement": [
+     0.65,
+     0.4,
+     0.2,
+     0.2,
+     0.15
+    ],
+    "settled": false
+   },
+   "inputs": {},
+   "name": "default, without settlement"
+  },
+  {
+   "expected": "NoSeniority is not valid for recovery rate request.",
+   "inputs": {},
+   "name": "default, recovery without a seniority"
   }
  ],
  "cpp_version": "1.44.1",

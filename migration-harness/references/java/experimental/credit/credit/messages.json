@@ -1731,6 +1731,117 @@
     "cdos": true
    },
    "name": "CDOs"
+  },
+  {
+   "expected": {
+    "0": 0.7,
+    "1": 0.45,
+    "2": 0.25
+   },
+   "inputs": {
+    "recoveries": [
+     0.7,
+     0.45,
+     0.25
+    ]
+   },
+   "name": "recoveries by seniority"
+  },
+  {
+   "expected": 0.11506967022170828,
+   "inputs": {
+    "correlation": 0.0,
+    "summed to": -1.2
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.5,
+   "inputs": {
+    "correlation": 0.0,
+    "summed to": 0.0
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.7881446014166034,
+   "inputs": {
+    "correlation": 0.0,
+    "summed to": 0.8
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.11501472025052507,
+   "inputs": {
+    "correlation": 0.3,
+    "summed to": -1.2
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.5007957747154452,
+   "inputs": {
+    "correlation": 0.3,
+    "summed to": 0.0
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.7878676628336743,
+   "inputs": {
+    "correlation": 0.3,
+    "summed to": 0.8
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.11501472025052507,
+   "inputs": {
+    "correlation": 0.7,
+    "summed to": -1.2
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.5007957747154452,
+   "inputs": {
+    "correlation": 0.7,
+    "summed to": 0.0
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.7878676628336743,
+   "inputs": {
+    "correlation": 0.7,
+    "summed to": 0.8
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.11506967022170828,
+   "inputs": {
+    "correlation": 1.0,
+    "summed to": -1.2
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.5,
+   "inputs": {
+    "correlation": 1.0,
+    "summed to": 0.0
+   },
+   "name": "cumulative Y by sums"
+  },
+  {
+   "expected": 0.7881446014166034,
+   "inputs": {
+    "correlation": 1.0,
+    "summed to": 0.8
+   },
+   "name": "cumulative Y by sums"
   }
  ],
  "cpp_version": "1.44.1",

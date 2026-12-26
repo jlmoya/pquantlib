@@ -336,6 +336,56 @@
    "name": "double barrier: KOKI put"
   },
   {
+   "expected": "unknown DoubleBarrier::Type (-1)",
+   "inputs": {},
+   "name": "double barrier: no type call"
+  },
+  {
+   "expected": "unknown DoubleBarrier::Type (-1)",
+   "inputs": {},
+   "name": "double barrier: no type put"
+  },
+  {
+   "expected": "positive discount required",
+   "inputs": {},
+   "name": "at hit: no discount"
+  },
+  {
+   "expected": "positive discount required",
+   "inputs": {},
+   "name": "at expiry: no discount"
+  },
+  {
+   "expected": "positive discount required",
+   "inputs": {},
+   "name": "at hit: no discounts"
+  },
+  {
+   "expected": "positive discount required",
+   "inputs": {},
+   "name": "at expiry: no discounts"
+  },
+  {
+   "expected": "positive dividend discount required",
+   "inputs": {},
+   "name": "at hit: no dividend discount"
+  },
+  {
+   "expected": "positive dividend discount required",
+   "inputs": {},
+   "name": "at expiry: no dividend discount"
+  },
+  {
+   "expected": "invalid option type",
+   "inputs": {},
+   "name": "at hit: no type"
+  },
+  {
+   "expected": "invalid option type",
+   "inputs": {},
+   "name": "at expiry: no type"
+  },
+  {
    "expected": "Risk-free rate and dividend yield musthave the same day counter",
    "inputs": {},
    "name": "chooser: day counters"
@@ -349,6 +399,11 @@
    "expected": "pricing engine required",
    "inputs": {},
    "name": "Heston: gaussian without an engine"
+  },
+  {
+   "expected": -0.017658325680685046,
+   "inputs": {},
+   "name": "partial without a type, start, put 90, barrier 120"
   },
   {
    "expected": 2.095107984237707,

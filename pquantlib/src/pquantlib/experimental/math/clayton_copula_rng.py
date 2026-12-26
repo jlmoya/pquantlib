@@ -9,6 +9,8 @@ parameter ``theta`` must satisfy ``theta >= -1`` and ``theta != 0``.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.experimental.math.copula_sample import VectorSample
 from pquantlib.math import ieee
@@ -27,7 +29,7 @@ class ClaytonCopulaRng:
             theta >= -1.0, f"theta ({theta:g}) must be greater or equal to -1"
         )
         qassert.require(theta != 0.0, f"theta ({theta:g}) must be different from 0")
-        self._uniform_generator = uniform_generator
+        self._uniform_generator = copy.deepcopy(uniform_generator)
         self._theta = theta
 
     def next(self) -> VectorSample:

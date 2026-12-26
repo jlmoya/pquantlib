@@ -50,7 +50,7 @@ class MersenneTwisterUniformRng:
 
     __slots__ = ("_mt", "_mti", "_numbers", "_tempered")
 
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int = 0) -> None:
         self._set_state(self._seeded_state(seed))
 
     @classmethod

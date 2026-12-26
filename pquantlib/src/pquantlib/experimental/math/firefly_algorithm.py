@@ -41,6 +41,7 @@ from pquantlib.math import ieee
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
+from pquantlib.math.randomnumbers.seed_generator import seed_or_next
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 
 if TYPE_CHECKING:
@@ -210,9 +211,10 @@ class DistributionRandomWalk(RandomWalk):
         self,
         distribution: Callable[[StdMt19937], float],
         delta: float = 0.9,
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         super().__init__()
+        seed = seed_or_next(seed)
         # C++ parity: ``walkRandom_(std::mt19937(seed), dist, 1, Array(1,1.0),
         # seed)`` — the radius engine is a std::mt19937, the angle stream a
         # QuantLib MT, and both take the same seed.
@@ -240,7 +242,7 @@ class GaussianWalk(DistributionRandomWalk):
     # C++ parity: ``class GaussianWalk`` fireflyalgorithm.hpp:230-237.
     """
 
-    def __init__(self, sigma: float, delta: float = 0.9, seed: int = 1) -> None:
+    def __init__(self, sigma: float, delta: float = 0.9, seed: int | None = None) -> None:
         super().__init__(_GaussianRadius(sigma), delta, seed)
 
 
@@ -251,7 +253,7 @@ class LevyFlightWalk(DistributionRandomWalk):
     """
 
     def __init__(
-        self, alpha: float, xm: float = 0.5, delta: float = 0.9, seed: int = 1
+        self, alpha: float, xm: float = 0.5, delta: float = 0.9, seed: int | None = None
     ) -> None:
         super().__init__(LevyFlightDistribution(xm, alpha), delta, seed)
 
@@ -272,7 +274,7 @@ class DecreasingGaussianWalk(GaussianWalk):
     # the pinned firefly trajectories reflect.
     """
 
-    def __init__(self, sigma: float, delta: float = 0.9, seed: int = 1) -> None:
+    def __init__(self, sigma: float, delta: float = 0.9, seed: int | None = None) -> None:
         super().__init__(sigma, delta, seed)
         self._delta0: float = delta
         self._iteration: int = 0
@@ -313,7 +315,8 @@ class FireflyAlgorithm(OptimizationMethod):
     mutation_factor, crossover_factor:
         DE operator parameters.
     seed:
-        Seed for the DE index / crossover MT stream.
+        Seed for the DE index / crossover MT stream. Here and in the random
+        walks, ``None`` takes one from ``SeedGenerator``, that is from the clock.
 
     Strategy-facing state (``x``, ``xi``, ``x_rw``, ``values`` etc.) is
     exposed as properties so the ``Intensity`` / ``RandomWalk`` objects
@@ -328,7 +331,7 @@ class FireflyAlgorithm(OptimizationMethod):
         m_de: int = 0,
         mutation_factor: float = 1.0,
         crossover_factor: float = 0.5,
-        seed: int = 1,
+        seed: int | None = None,
     ) -> None:
         qassert.require(
             m >= m_de,
@@ -342,6 +345,7 @@ class FireflyAlgorithm(OptimizationMethod):
         self._n = 0
         self._intensity = intensity
         self._random_walk = random_walk
+        seed = seed_or_next(seed)
         self._rng = MersenneTwisterUniformRng(seed)
         # C++ parity: ``generator_(seed), distribution_(Mfa_, Mde > 0 ? M_-1 : M_)``
         # fireflyalgorithm.cpp:34-36. std::uniform_int_distribution takes a

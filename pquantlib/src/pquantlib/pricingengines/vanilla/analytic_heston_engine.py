@@ -173,10 +173,12 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
 
     __slots__ = (
         "_alpha",
+        "_ch_f",
         "_cpx_log",
         "_engine",
         "_freq",
         "_fwd",
+        "_has_add_on_term",
         "_phi",
         "_psi",
         "_s_alpha",
@@ -204,6 +206,8 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._freq: float = ieee.log(fwd / strike)
         self._cpx_log: ComplexLogFormula = cpx_log
         self._engine: AnalyticHestonEngine = engine
+        self._ch_f: Callable[[complex], complex] = engine.ch_f_at(term)
+        self._has_add_on_term: bool = type(engine).add_on_term is not AnalyticHestonEngine.add_on_term
         self._alpha: float = alpha
         self._s_alpha: float = ieee.exp(alpha * self._freq)
 
@@ -220,10 +224,10 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._psi: complex = 0j
 
         if cpx_log == ComplexLogFormula.AndersenPiterbarg:
-            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = ieee.divide((1 - ieee.exp(-kappa * term)) * (v0 - theta), kappa * term) + theta
             return
         if cpx_log == ComplexLogFormula.AndersenPiterbargOptCV:
-            self._v_avg = -8.0 * ieee.log(engine.ch_f(complex(0, alpha), term).real) / term
+            self._v_avg = ieee.divide(-8.0 * ieee.log(engine.ch_f(complex(0, alpha), term).real), term)
             return
         if cpx_log not in (
             ComplexLogFormula.AsymptoticChF,
@@ -252,21 +256,22 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 / (sigma * sigma)
             )
         if cpx_log in (ComplexLogFormula.AsymptoticChF, ComplexLogFormula.AngledContour):
-            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = ieee.divide((1 - ieee.exp(-kappa * term)) * (v0 - theta), kappa * term) + theta
 
-        r = rho - sigma * self._freq / (v0 + kappa * theta * term)
+        r = rho - ieee.divide(sigma * self._freq, v0 + kappa * theta * term)
         # C++ parity: .cpp:497-499 — boost::math::sign(freq) is -1/0/+1.
         sign_freq = (self._freq > 0.0) - (self._freq < 0.0)
         self._tan_phi = ieee.tan((math.pi / 12 * sign_freq) if r * self._freq < 0.0 else 0.0)
 
     def __call__(self, u: float) -> float:
         """# C++ parity: ``AP_Helper::operator()`` (.cpp:507-548)."""
-        engine = self._engine
-        qassert.require(
-            engine.add_on_term(u, self._term, 1) == 0
-            and engine.add_on_term(u, self._term, 2) == 0,
-            "only Heston model is supported",
-        )
+        if self._has_add_on_term:
+            engine = self._engine
+            qassert.require(
+                engine.add_on_term(u, self._term, 1) == 0
+                and engine.add_on_term(u, self._term, 2) == 0,
+                "only Heston model is supported",
+            )
         i = 1j
         cpx_log = self._cpx_log
 
@@ -294,7 +299,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 * (
                     cmath.exp(complex(0.0, u * self._freq))
                     * complex(1, self._tan_phi)
-                    * (phi_bs - engine.ch_f(h_prime, self._term))
+                    * (phi_bs - self._ch_f(h_prime))
                     / (h_u * h_prime)
                 ).real
                 * self._s_alpha
@@ -314,7 +319,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
             )
             return (
                 cmath.exp(complex(0.0, u * self._freq))
-                * (phi_bs - engine.ch_f(z_prime, self._term))
+                * (phi_bs - self._ch_f(z_prime))
                 / (z * z_prime)
             ).real * self._s_alpha
 
@@ -711,7 +716,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         """
         model = self._model
         if model.sigma() > 1e-6 or model.kappa() < 1e-8:
-            return cmath.exp(self.ln_ch_f(z, t))
+            return cmath.exp(self._ln_ch_f_at(t)(z))
 
         kappa = model.kappa()
         sigma = model.sigma()
@@ -784,6 +789,17 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         # Andersen-Lake cancellation-avoiding rewrite of ``g - D``, plus the
         # complex ``expm1`` / ``log1p`` from ql/math/expm1.hpp.
         """
+        return self._ln_ch_f_at(t)(z)
+
+    def ch_f_at(self, t: float) -> Callable[[complex], complex]:
+        """:meth:`ch_f` at one time, for the many points of an integral: the parameters of the model are read once."""
+        model = self._model
+        if model.sigma() > 1e-6 or model.kappa() < 1e-8:
+            ln_ch_f = self._ln_ch_f_at(t)
+            return lambda z: cmath.exp(ln_ch_f(z))
+        return lambda z: self.ch_f(z, t)
+
+    def _ln_ch_f_at(self, t: float) -> Callable[[complex], complex]:
         model = self._model
         kappa = model.kappa()
         sigma = model.sigma()
@@ -791,20 +807,27 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         rho = model.rho()
         v0 = model.v0()
         sigma2 = sigma * sigma
+        minus_sigma2 = -sigma2
+        rho_sigma = rho * sigma
+        scale = ieee.divide(kappa * theta, sigma2)
 
-        g = kappa + rho * sigma * complex(z.imag, -z.real)
-        d = cmath.sqrt(g * g + (z * z + complex(-z.imag, z.real)) * sigma2)
+        def ln_ch_f(z: complex) -> complex:
+            x, y = z.real, z.imag
+            g = kappa + rho_sigma * complex(y, -x)
+            d = cmath.sqrt(g * g + (z * z + complex(-y, x)) * sigma2)
 
-        # C++ parity: .cpp:638-642 — reduce cancellation, see Andersen & Lake.
-        r = g - d
-        if g.real * d.real + g.imag * d.imag > 0.0:
-            r = -sigma2 * z * complex(z.real, z.imag + 1) / (g + d)
+            # C++ parity: .cpp:638-642 — reduce cancellation, see Andersen & Lake.
+            r = g - d
+            if g.real * d.real + g.imag * d.imag > 0.0:
+                r = minus_sigma2 * z * complex(x, y + 1) / (g + d)
 
-        y = _cexpm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t, 0.0)
+            y_t = _cexpm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t, 0.0)
 
-        a = kappa * theta / sigma2 * (r * t - 2.0 * _clog1p(-r * y))
-        b = z * complex(z.real, z.imag + 1) * y / (1.0 - r * y)
-        return a + v0 * b
+            a = scale * (r * t - 2.0 * _clog1p(-r * y_t))
+            b = z * complex(x, y + 1) * y_t / (1.0 - r * y_t)
+            return a + v0 * b
+
+        return ln_ch_f
 
     # --- Fj integrand -------------------------------------------------------
 
@@ -971,6 +994,8 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                 return spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5)
             raise LibraryException("unknown option type")
 
+        qassert.require(self._cpx_log in ComplexLogFormula, "unknown complex log formula")
+
         # C++ parity: .cpp:803-853 — the control-variate family.
         c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
         epsilon = self._andersen_piterbarg_epsilon * math.pi / (ieee.sqrt(strike * fwd) * dr)
@@ -989,11 +1014,11 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         cv_helper = AP_Helper(maturity, fwd, strike, final_log, self, self._alpha)
         cv_value = cv_helper.control_variate_value()
 
-        v_avg = (1 - ieee.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta
+        v_avg = ieee.divide((1 - ieee.exp(-kappa * maturity)) * (v0 - theta), kappa * maturity) + theta
         # C++ parity: .cpp:832-834 — note the test is on the ENGINE's cpxLog_,
         # not on the resolved `final_log`.
         scaling_factor = (
-            max(0.25, min(1000.0, 0.25 / ieee.sqrt(0.5 * v_avg * maturity)))
+            max(0.25, min(1000.0, ieee.divide(0.25, ieee.sqrt(0.5 * v_avg * maturity))))
             if self._cpx_log not in (ComplexLogFormula.OptimalCV, ComplexLogFormula.AsymptoticChF)
             else 1.0
         )

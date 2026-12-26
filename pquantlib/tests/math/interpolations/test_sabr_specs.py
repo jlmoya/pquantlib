@@ -146,18 +146,7 @@ def test_direct_inverse_roundtrip(cpp: dict[str, Any]) -> None:
             specs.inverse(y, [False] * 4, [0.0] * 4, 0.03), [False] * 4, [0.0] * 4, 0.03
         )
         for got, expected in zip(back, y, strict=True):
-            tolerance.custom(
-                float(got),
-                float(expected),
-                abs_tol=1e-14,
-                rel_tol=1e-10,
-                reason=(
-                    "the round trip composes sqrt/square and asin/sin, each of "
-                    "which loses about half the significand's guard digits near "
-                    "its endpoints; 1e-10 is the composed condition number of "
-                    "that pair, not an empirical fit"
-                ),
-            )
+            tolerance.tight(float(got), float(expected))
 
 
 def test_weight_matches_cpp_tight(cpp: dict[str, Any]) -> None:

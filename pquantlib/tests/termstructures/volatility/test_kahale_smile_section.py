@@ -52,7 +52,7 @@ def test_exercise_time_delegates_to_base() -> None:
 
 
 def test_butterfly_arbitrage_is_zero_or_positive() -> None:
-    """d²C/dK² ≥ 0 at intermediate strikes in the AF region (LOOSE)."""
+    """d²C/dK² ≥ 0 at intermediate strikes in the AF region."""
     sec = KahaleSmileSection(base=_sabr_base(), atm=0.05)
     # Sample a few interior strikes — call prices should be convex.
     test_strikes = [0.04, 0.045, 0.05, 0.055, 0.06]
@@ -66,13 +66,12 @@ def test_butterfly_arbitrage_is_zero_or_positive() -> None:
             continue
         # Convexity: c(k-h) - 2 c(k) + c(k+h) ≥ 0.
         d2 = c_minus - 2.0 * c_mid + c_plus
-        # LOOSE — the AF repair guarantees convexity at machine precision
-        # except near the AF region's boundary.
+        # The AF repair guarantees convexity except near the AF region's boundary.
         assert d2 >= -1.0e-6, f"butterfly arb at {k}: d²C={d2}"
 
 
 def test_call_prices_monotone_decreasing_in_strike() -> None:
-    """dC/dK ≤ 0 across the AF region (LOOSE)."""
+    """dC/dK ≤ 0 across the AF region."""
     sec = KahaleSmileSection(base=_sabr_base(), atm=0.05)
     test_strikes = [0.03, 0.04, 0.05, 0.06, 0.07]
     last = None
@@ -89,11 +88,7 @@ def test_call_prices_monotone_decreasing_in_strike() -> None:
 def test_call_price_matches_base_at_atm_when_base_is_af() -> None:
     """For a SABR base (already AF), Kahale's price should match."""
     sec = KahaleSmileSection(base=_sabr_base(), atm=_K["base_atm_level"])
-    # Match the C++ probe to LOOSE.
-    tolerance.loose(
-        sec.option_price(_K["base_atm_level"], option_type=1),
-        _K["kahale_call_price_atm"],
-    )
+    tolerance.tight(sec.option_price(_K["base_atm_level"], option_type=1), _K["kahale_call_price_atm"])
 
 
 def test_volatility_at_atm_is_finite() -> None:

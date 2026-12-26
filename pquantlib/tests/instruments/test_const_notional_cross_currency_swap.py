@@ -14,10 +14,6 @@ Besides the NPV the test pins each leg's NPV, BPS, in-currency NPV/BPS and the
 three discount factors, plus the full cashflow listing. The listing is the part
 that actually catches leg-construction bugs: an NPV alone can match while two
 errors cancel, and notional-exchange placement is easy to get subtly wrong.
-
-Tolerance: LOOSE tier (1e-8 relative, 1e-8 absolute floor). These are 5Y swaps
-on 125M notionals discounted through interpolated curves, so the absolute
-figures are ~1e7 and only a relative comparison is meaningful.
 """
 
 from __future__ import annotations
@@ -53,7 +49,7 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.interpolated_discount_curve import (
     InterpolatedDiscountCurve,
 )
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -62,11 +58,6 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
-
-# LOOSE tier: 1e-8 relative, 1e-8 absolute floor for quantities that legitimately
-# pass through zero.
-_REL_TOL = 1.0e-8
-_ABS_TOL = 1.0e-8
 
 _TODAY = Date.from_ymd(11, Month.September, 2018)
 _USD_NOMINAL = 125_000_000.0
@@ -90,10 +81,7 @@ def _pinned_evaluation_date():  # type: ignore[no-untyped-def]
 
 def _assert_close(what: str, expected: float, actual: float | None) -> None:
     assert actual is not None, what
-    tol = max(_ABS_TOL, _REL_TOL * abs(expected))
-    assert abs(actual - expected) <= tol, (
-        f"{what}: expected {expected!r}, got {actual!r} (tol {tol!r})"
-    )
+    tolerance.tight(actual, expected, reason=what)
 
 
 # --- market data — mirrors the probe's tables exactly ------------------------

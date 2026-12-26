@@ -85,11 +85,11 @@ def test_u_is_upper_triangular(cpp: dict[str, Any]) -> None:
 
 
 def test_apply_matches_cpp(cpp: dict[str, Any]) -> None:
-    """``apply(b)`` — forward then backward band-limited substitution — to TIGHT.
+    """``apply(b)`` — forward then backward band-limited substitution.
 
     The band-limited solves visit only the offsets populated during the
     factorisation, ``lBands_`` descending and ``uBands_`` ascending, so the
-    summation order is fixed and both sides differ only by FMA contraction.
+    summation order is fixed.
     """
     for case in cpp["sparse_ilu"]:
         ilu = _build(case)

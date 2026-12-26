@@ -278,7 +278,7 @@ def test_markov_functional_messages() -> None:
 _NUMBER: Final = re.compile(r"[-+]?\d+\.?\d*(?:e[-+]?\d+)?")
 
 
-def _check_trace(actual: str, expected: str, *, rel_tol: float = 1e-12, abs_tol: float = 1e-14) -> None:
+def _check_trace(actual: str, expected: str) -> None:
     """Texts are equal; numbers with 16 digits are close."""
     lines, wanted = actual.split("\n"), expected.split("\n")
     assert len(lines) == len(wanted)
@@ -296,7 +296,7 @@ def _check_trace(actual: str, expected: str, *, rel_tol: float = 1e-12, abs_tol:
                 continue
             # The last number of a line with a date is a difference of two rates in basis points.
             scale = 1e4 if dated and i == len(others) - 1 else 1.0
-            close = math.isclose(float(cell), float(value), rel_tol=rel_tol, abs_tol=scale * abs_tol)
+            close = math.isclose(float(cell), float(value), rel_tol=1e-12, abs_tol=scale * 1e-14)
             assert close, f"{cell} != {value} in {other}"
 
 
@@ -315,12 +315,7 @@ def test_markov_functional_trace(name: str) -> None:
     )
     model = _markov(_expiries(), [_YEARS[2], _YEARS[1]], settings)
     trace: str = _expected(name)["trace"]
-    if name.endswith("kahale"):
-        # Rates come from digital prices, differences of two calls over 1e-5: when the inputs of C++ change in the
-        # last bit, its rates move by up to 1e-10 (relative) and 3.1e-12.
-        _check_trace(str(model.model_outputs()), trace, rel_tol=4e-11, abs_tol=2e-12)
-    else:
-        _check_trace(str(model.model_outputs()), trace)
+    _check_trace(str(model.model_outputs()), trace)
 
 
 def test_markov_functional_trace_of_old_outputs() -> None:

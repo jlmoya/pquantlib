@@ -1,6 +1,6 @@
 """The C++ tests of the mark-to-market cross-currency basis swap.
 
-# C++ parity: test-suite/mtmcrosscurrencybasisswap.cpp (v1.44.1), with its inputs and tolerances.
+# C++ parity: test-suite/mtmcrosscurrencybasisswap.cpp (v1.44.1), with its inputs.
 
 ``testRepricesToParOffHelperBootstrappedCurve`` is in
 ``tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py``, with those of the rate helpers.
@@ -50,6 +50,7 @@ from pquantlib.pricingengines.swap.discounting_const_notional_cross_currency_swa
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar
@@ -200,12 +201,12 @@ def test_fx_reset_observation_dates_and_projection() -> None:
 
     # the date that the engine derives from the convention of the swap, given explicitly
     swap.set_pricing_engine(market.engine(spot_fx, None, None, settle_date))
-    assert abs(swap.npv() - automatically_dated_npv) <= 1.0e-10 * eur_nominal
+    tolerance.tight(swap.npv(), automatically_dated_npv)
 
     # the same rate at the reference date, which overrides the convention
     reference_date_fx = spot_fx * usd_curve.discount(settle_date) / eur_curve.discount(settle_date)
     swap.set_pricing_engine(market.engine(reference_date_fx, None, None, today))
-    assert abs(swap.npv() - automatically_dated_npv) <= 1.0e-10 * eur_nominal
+    tolerance.tight(swap.npv(), automatically_dated_npv)
 
 
 def test_reset_fixing_state_uses_evaluation_date() -> None:
@@ -338,7 +339,7 @@ def test_resettable_leg_cash_flows_match_leg_results() -> None:
         expected = usd_nominal * (1.0 / spot_fx) * usd_curve.discount(reset) / eur_curve.discount(reset)
         _close(coupon.nominal(), expected, 1.0e-8)
     npv = sum(cf.amount() * eur_curve.discount(cf.date()) for cf in leg)
-    assert abs(npv - leg_npv) <= 1.0e-8 * usd_nominal
+    tolerance.tight(npv, leg_npv)
 
 
 def _add_fixings(swap: MtMCrossCurrencyBasisSwap, condition: Callable[[Date], bool], *fixings: float) -> None:
@@ -381,14 +382,13 @@ def test_fx_settlement_and_npv_date_consistency() -> None:
     reference_npv = priced(market.engine(reference_spot)).npv()
     fx_date = _CALENDAR.advance(_SEPTEMBER, 6, TimeUnit.Months)
     settlement_fx = reference_spot * market.eur_curve.discount(fx_date) / market.usd_curve.discount(fx_date)
-    tolerance = 1.0e-10 * usd_nominal
     settlement_swap = priced(market.engine(settlement_fx, None, None, fx_date))
-    assert abs(settlement_swap.npv() - reference_npv) <= tolerance
+    tolerance.tight(settlement_swap.npv(), reference_npv)
 
     npv_date = _CALENDAR.advance(_SEPTEMBER, 9, TimeUnit.Months)
     forward_swap = priced(market.engine(reference_spot, None, npv_date))
     discount = market.usd_curve.discount(npv_date)
-    assert abs(forward_swap.npv() * discount - reference_npv) <= tolerance
+    tolerance.tight(forward_swap.npv() * discount, reference_npv)
     _close(forward_swap.npv_date_discount(), discount, 1.0e-10)
 
 
@@ -442,7 +442,7 @@ def test_seasoned_triangulated_reset_matches_constant_notional() -> None:
             _USD, market.usd_curve, _EUR, market.eur_curve, SimpleQuote(spot_fx)
         )
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * usd_nominal
+    tolerance.tight(swap.npv(), reference.npv())
 
 
 def _check_seasoned(
@@ -472,7 +472,7 @@ def _check_seasoned(
     reference.set_pricing_engine(
         DiscountingConstNotionalCrossCurrencySwapEngine(ccy2, curve2, ccy1, curve1, spot)
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * n2
+    tolerance.tight(swap.npv(), reference.npv())
 
 
 def test_seasoned_eur_usd_market_exchange_rate() -> None:
@@ -524,7 +524,7 @@ def test_seasoned_overnight_legs_match_constant_notional() -> None:
     reference.set_pricing_engine(
         DiscountingConstNotionalCrossCurrencySwapEngine(_USD, usd_curve, _EUR, eur_curve, spot)
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * usd_nominal
+    tolerance.tight(swap.npv(), reference.npv())
 
     # only the overnight fixings so far compound into the accrued amount
     coupon = _reset_coupons(swap.resetting_leg())[-1]

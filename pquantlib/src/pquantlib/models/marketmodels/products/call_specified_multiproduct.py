@@ -12,18 +12,6 @@ vector). The evolution merges four time series: the underlying's evolution
 times, the strategy's exercise times, the rebate's evolution times, and the
 strategy's relevant times.
 
-The ``ExerciseStrategy`` Protocol here is a forward-declaration of the W11-C
-callability interface; W11-C provides the concretes (e.g.
-``SwapRateTrigger``-style strategies). Its required shape (mirrors the C++
-``ExerciseStrategy<CurveState>``):
-
-    exercise_times() -> list[float]
-    relevant_times() -> list[float]
-    reset() -> None
-    exercise(current_state: CurveState) -> bool
-    next_step(current_state: CurveState) -> None
-    clone() -> ExerciseStrategy
-
 C++ holds the underlying, the strategy and the rebate as ``Clone<>``: the
 product has its own copy of each of them.
 """
@@ -31,7 +19,7 @@ product has its own copy of each of them.
 from __future__ import annotations
 
 import copy
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -46,21 +34,8 @@ from pquantlib.models.marketmodels.multi_product import (
 from pquantlib.models.marketmodels.products.cash_rebate import MarketModelCashRebate
 from pquantlib.models.marketmodels.utilities import merge_times
 
-
-@runtime_checkable
-class ExerciseStrategy(Protocol):
-    """The callability exercise-strategy interface (W11-C provides concretes).
-
-    # C++ parity: ql/methods/montecarlo/exercisestrategy.hpp
-    # ExerciseStrategy<CurveState>.
-    """
-
-    def exercise_times(self) -> list[float]: ...
-    def relevant_times(self) -> list[float]: ...
-    def reset(self) -> None: ...
-    def exercise(self, current_state: CurveState) -> bool: ...
-    def next_step(self, current_state: CurveState) -> None: ...
-    def clone(self) -> ExerciseStrategy: ...
+if TYPE_CHECKING:
+    from pquantlib.models.marketmodels.callability.exercise_strategy import ExerciseStrategy
 
 
 class CallSpecifiedMultiProduct(MarketModelMultiProduct):

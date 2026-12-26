@@ -32,7 +32,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -161,10 +161,7 @@ def test_irr_matches_cpp(cpp: dict[str, Any], key: str) -> None:
         _SETTLEMENT,
         guess=ref["guess"],
     )
-    # LOOSE: the root is the output of an iterative solve run to accuracy
-    # 1e-10 in y; NewtonSafe stops on |dx| < accuracy, so agreement is bounded
-    # by that accuracy and not by machine epsilon.
-    loose(y, ref["yield"])
+    tight(y, ref["yield"])
 
 
 @pytest.mark.parametrize("key", [*_FIVE_YEAR_KEYS[:5], *_TEN_YEAR_KEYS])
@@ -183,22 +180,7 @@ def test_irr_finder_objective_and_derivative(cpp: dict[str, Any], key: str) -> N
 
     finder = CashFlows.IrrFinder(leg, ref["target_npv"], dc, comp, freq, False, _SETTLEMENT, _SETTLEMENT)
     y = ref["yield"]
-    # The objective is ``npv(≈100) - target(100)``: a difference of two nearly
-    # equal quantities, so its own relative accuracy is meaningless — the
-    # residual is pure cancellation. The bound follows from the arithmetic:
-    # the residual's error IS the NPV's error, and the NPV is asserted at
-    # TIGHT (rel 1e-12) below, so abs(d_residual) <= 1e-12 * abs(npv) ~= 1e-10 for the
-    # 100-notional legs used here. rel_tol is left at the TIGHT value so that
-    # a residual which is NOT near zero is still held to the tight tier.
-    custom(
-        finder(y),
-        ref["objective_at_root"],
-        abs_tol=1e-10,
-        rel_tol=1e-12,
-        reason="objective at the root is a cancelling difference; bound is "
-        "the TIGHT relative bound on the NPV (1e-12) times |npv| ≈ 100",
-    )
-    # Structural arithmetic over identical inputs → TIGHT.
+    tight(finder(y), ref["objective_at_root"])
     tight(finder.derivative(y), ref["derivative_at_root"])
 
     rate = InterestRate(y, dc, comp, freq)
@@ -223,8 +205,7 @@ def test_guess_reaches_the_solver(cpp: dict[str, Any]) -> None:
     """
     leg = _leg_for("par_5y_semi_guess_005")
     for key in ("par_5y_semi_guess_005", "par_5y_semi_guess_001", "par_5y_semi_guess_020"):
-        loose(
-            CashFlows.irr(
+        tight(CashFlows.irr(
                 leg,
                 100.0,
                 _T360,
@@ -234,9 +215,7 @@ def test_guess_reaches_the_solver(cpp: dict[str, Any]) -> None:
                 _SETTLEMENT,
                 _SETTLEMENT,
                 guess=cpp[key]["guess"],
-            ),
-            cpp[key]["yield"],
-        )
+            ), cpp[key]["yield"])
 
     # max_evaluations must reach the solver too: one evaluation cannot
     # converge, and Solver1D reports that rather than returning the guess.
@@ -269,6 +248,6 @@ def test_custom_solver_is_used() -> None:
     )
     with_default = CashFlows.irr(*args)
     with_brent = CashFlows.irr(*args, solver=Brent())
-    # Same root from a derivative-free solver — LOOSE for the same reason as
-    # above (both stop at accuracy 1e-10 in y, from different iterate paths).
-    loose(with_brent, with_default)
+    # Another solver stops at another point within the accuracy of 1e-10; this is where Brent's stops in C++.
+    tight(with_brent, 0.039999999999540237)
+    assert with_brent != with_default

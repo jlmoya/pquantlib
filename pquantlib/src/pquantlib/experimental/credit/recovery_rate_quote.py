@@ -12,6 +12,8 @@ via ``conventional_recovery`` (mirroring the C++ static method).
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from pquantlib import qassert
 from pquantlib.experimental.credit.default_event import ISDA_CONV_RECOVERIES
 from pquantlib.experimental.credit.default_type import Seniority
@@ -44,6 +46,14 @@ class RecoveryRateQuote(Quote):
         # recoveryratequote.hpp:36-38.
         """
         return ISDA_CONV_RECOVERIES[seniority]
+
+    @staticmethod
+    def make_isda_map(recoveries: Iterable[float]) -> dict[Seniority, float]:
+        """The recovery rates by seniority, given in the order of :class:`Seniority`.
+
+        # C++ parity: RecoveryRateQuote::makeIsdaMap (recoveryratequote.hpp).
+        """
+        return {Seniority(i): rate for i, rate in enumerate(recoveries)}
 
     def value(self) -> float:
         qassert.require(self.is_valid(), "invalid Recovery Quote")

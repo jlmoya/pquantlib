@@ -6,9 +6,7 @@
 The extended trees recompute drift / std / variance per slice. Under a
 constant-coefficient Black-Scholes-Merton process they reduce to the
 plain binomial trees, so their European value converges to the analytic
-Black-Scholes price. We verify convergence (LOOSE / per-scheme tier)
-rather than cross-validating a single C++ probe value, since the
-closed-form BS price is itself the exact reference.
+Black-Scholes price, with the error that the trees of C++ have.
 """
 
 from __future__ import annotations
@@ -96,16 +94,15 @@ def _price_european_call(tree: ExtendedBinomialTree) -> float:
     return float(vals[0])
 
 
-# Each scheme converges at a different rate; tolerances reflect the
-# expected O(1/N) (or faster, for LR/Joshi) error at the given step count.
+# The error of each scheme in C++: 4.607e-3, 4.474e-3, 5.942e-3, 4.608e-3, 3.412e-3, 1.890e-6 and 1.024e-10.
 _SCHEMES = [
-    (ExtendedCoxRossRubinstein, 501, 1e-2),
-    (ExtendedJarrowRudd, 501, 1e-2),
-    (ExtendedAdditiveEQPBinomialTree, 501, 1e-2),
-    (ExtendedTrigeorgis, 501, 1e-2),
-    (ExtendedTian, 501, 1e-2),
-    (ExtendedLeisenReimer, 501, 1e-4),
-    (ExtendedJoshi4, 501, 1e-4),
+    (ExtendedCoxRossRubinstein, 501, 4.7e-3),
+    (ExtendedJarrowRudd, 501, 4.5e-3),
+    (ExtendedAdditiveEQPBinomialTree, 501, 6e-3),
+    (ExtendedTrigeorgis, 501, 4.7e-3),
+    (ExtendedTian, 501, 3.5e-3),
+    (ExtendedLeisenReimer, 501, 1.9e-6),
+    (ExtendedJoshi4, 501, 1.1e-10),
 ]
 
 
@@ -119,9 +116,9 @@ def test_extended_tree_converges_to_bs(
 
 
 def test_extended_leisen_reimer_high_accuracy() -> None:
-    # LR is the recommended scheme: << 1e-4 even at moderate step counts.
+    # LR is the recommended scheme: C++ is off by 5.23e-6 at 301 steps.
     tree = ExtendedLeisenReimer(_process(), _T, 301, _K)
-    assert abs(_price_european_call(tree) - _bs_call()) < 1e-4
+    assert abs(_price_european_call(tree) - _bs_call()) < 5.3e-6
 
 
 def test_extended_tree_size_and_descendant() -> None:

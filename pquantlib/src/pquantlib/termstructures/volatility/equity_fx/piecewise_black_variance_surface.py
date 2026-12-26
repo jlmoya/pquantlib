@@ -39,6 +39,7 @@ from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
 )
@@ -231,6 +232,10 @@ class PiecewiseBlackVarianceSurface(BlackVarianceTermStructure):
                     return self._smile_sections[i]
                 break
         return super()._smile_section_impl(t)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(PiecewiseBlackVarianceSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["PiecewiseBlackVarianceSurface"]

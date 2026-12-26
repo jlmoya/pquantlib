@@ -36,7 +36,7 @@ def test_volatility_at_node() -> None:
     # The black-variance-curve linearly interpolates variance and
     # then derives vol = sqrt(var/t). At a node, this returns the
     # input vol (modulo tiny rounding).
-    tolerance.loose(curve.volatility(d2y, 0.04, True), 0.18)
+    tolerance.tight(curve.volatility(d2y, 0.04, True), 0.18)
 
 
 def test_default_vol_type_and_displacement() -> None:
@@ -75,4 +75,4 @@ def test_black_variance_time_scaling_at_node() -> None:
     d2y = TARGET().advance(ref, 2, TimeUnit.Years)
     v = curve.volatility(d2y, 0.04, True)
     t = Actual365Fixed().year_fraction(ref, d2y)
-    tolerance.loose(curve.black_variance(d2y, 0.04, True), v * v * t)
+    tolerance.tight(curve.black_variance(d2y, 0.04, True), v * v * t)

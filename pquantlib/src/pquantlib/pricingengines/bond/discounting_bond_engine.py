@@ -1,6 +1,6 @@
 """DiscountingBondEngine — discounts bond cashflows to the settlement date.
 
-# C++ parity: ql/pricingengines/bond/discountingbondengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/bond/discountingbondengine.{hpp,cpp} (v1.44.1).
 
 The engine discounts every cashflow back to the valuation date via the
 supplied yield curve, then computes a second NPV at the settlement date
@@ -16,7 +16,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.instruments.bond import BondArguments, BondResults
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -45,7 +45,7 @@ class DiscountingBondEngine(GenericEngine[BondArguments, BondResults]):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructure | None,
+        discount_curve: YieldTermStructure | None = None,
         include_settlement_date_flows: bool | None = None,
     ) -> None:
         super().__init__(BondArguments(), BondResults())
@@ -55,6 +55,21 @@ class DiscountingBondEngine(GenericEngine[BondArguments, BondResults]):
 
     def discount_curve(self) -> YieldTermStructure | None:
         return self._discount_curve
+
+    def set_discount_curve(self, discount_curve: YieldTermStructure | None, follow: bool = True) -> None:
+        """Discount on another curve: what relinking the ``Handle`` of the engine does in C++.
+
+        ``follow=False`` is for a curve under construction, whose changes the engine does not hear.
+
+        # C++ parity: ``RelinkableHandle::linkTo`` (ql/handle.hpp), which does nothing when it is linked to that curve.
+        """
+        if discount_curve is self._discount_curve:
+            return
+        stop_observing(self, self._discount_curve)
+        self._discount_curve = discount_curve
+        if follow:
+            observe(self, discount_curve)
+        self.update()
 
     def calculate(self) -> None:
         """Compute NPV + settlement value via discounted cashflows.

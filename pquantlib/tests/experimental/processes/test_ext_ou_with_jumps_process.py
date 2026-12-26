@@ -1,14 +1,18 @@
 """Tests for ExtOUWithJumpsProcess + KlugeExtOUProcess.
 
 # C++ parity: ql/experimental/processes/extouwithjumpsprocess.hpp +
-# ql/experimental/processes/klugeextouprocess.hpp.
+# ql/experimental/processes/klugeextouprocess.hpp. The moments and steps are those of
+# migration-harness/cpp/probes/java/experimental/processes/kluge_moments_probe.cpp.
 """
 
 from __future__ import annotations
 
+import math
+from typing import Any
+
+import numpy as np
 import pytest
 
-from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
@@ -16,7 +20,12 @@ from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import
     ExtendedOrnsteinUhlenbeckProcess,
 )
 from pquantlib.experimental.processes.kluge_ext_ou_process import KlugeExtOUProcess
+from pquantlib.methods.montecarlo.gaussian_sequence_generator import make_pseudo_random_rsg
+from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.testing import tolerance
+from pquantlib.testing.reference_reader import load
+from pquantlib.time.time_grid import TimeGrid
+from tests.outcomes import check
 
 
 def _make_ext_ou() -> ExtendedOrnsteinUhlenbeckProcess:
@@ -37,27 +46,6 @@ def test_ext_ou_with_jumps_accessors() -> None:
     assert p.get_extended_ornstein_uhlenbeck_process() is ou
 
 
-@pytest.mark.parametrize(
-    ("y0", "beta", "lam", "eta"),
-    [
-        (0.0, -1.0, 1.0, 1.0),  # negative beta
-        (0.0, 1.0, -1.0, 1.0),  # negative lambda
-        (0.0, 1.0, 1.0, 0.0),  # zero eta
-        (0.0, 1.0, 1.0, -1.0),  # negative eta
-    ],
-)
-def test_ext_ou_with_jumps_rejects_invalid_params(
-    y0: float, beta: float, lam: float, eta: float
-) -> None:
-    """Invalid params raise.
-
-    # C++ parity: QL_REQUIRE.
-    """
-    ou = _make_ext_ou()
-    with pytest.raises(LibraryException):
-        ExtOUWithJumpsProcess(ou, y0, beta, lam, eta)
-
-
 def test_kluge_ext_ou_accessors() -> None:
     """KlugeExtOUProcess accessor round-trip.
 
@@ -72,14 +60,68 @@ def test_kluge_ext_ou_accessors() -> None:
     assert p.get_ext_ou_process() is ou_b
 
 
-@pytest.mark.parametrize("rho", [-1.5, 1.5, -1.0001, 1.0001])
-def test_kluge_ext_ou_rejects_invalid_rho(rho: float) -> None:
-    """rho must be in [-1, 1].
+_CASES: dict[str, dict[str, Any]] = {c["name"]: c for c in load("java/experimental/processes/kluge/moments")["cases"]}
 
-    # C++ parity: QL_REQUIRE (rho consistency).
-    """
-    ou_a = _make_ext_ou()
-    kluge = ExtOUWithJumpsProcess(ou_a, 0.0, 4.0, 2.0, 5.0)
-    ou_b = _make_ext_ou()
-    with pytest.raises(LibraryException):
-        KlugeExtOUProcess(rho, kluge, ou_b)
+
+def _level(t: float) -> float:
+    return 3.0 + 0.4 * t
+
+
+def _processes(inputs: dict[str, float]) -> tuple[ExtOUWithJumpsProcess, KlugeExtOUProcess]:
+    kluge = ExtOUWithJumpsProcess(
+        ExtendedOrnsteinUhlenbeckProcess(1.2, 0.6, 3.1, _level),
+        0.25,
+        inputs["beta"],
+        inputs["jump_intensity"],
+        inputs["eta"],
+    )
+    gas = ExtendedOrnsteinUhlenbeckProcess(0.8, 0.35, 2.7, _level, ExtendedOrnsteinUhlenbeckProcess.Discretization.Trapezodial)
+    return kluge, KlugeExtOUProcess(inputs["rho"], kluge, gas)
+
+
+@pytest.mark.parametrize("name", _CASES)
+def test_moments_and_steps(name: str) -> None:
+    """Drift, diffusion and steps with and without a jump are those of C++, which does not check the parameters."""
+    case = _CASES[name]
+    kluge, both = _processes(case["inputs"])
+    x = np.array(case["inputs"]["x"])
+    found = {
+        "size": [kluge.size(), both.size()],
+        "factors": [kluge.factors(), both.factors()],
+        "initial_values": [kluge.initial_values(), both.initial_values()],
+        "drift": [kluge.drift(0.75, x), both.drift(0.75, x)],
+        "diffusion": kluge.diffusion(0.75, x),
+        "steps": [
+            {
+                "dw": step["dw"],
+                "dt": step["dt"],
+                "kluge": kluge.evolve(0.75, x, step["dt"], np.array(step["dw"])),
+                "both": both.evolve(0.75, x, step["dt"], np.array(step["dw"])),
+            }
+            for step in case["expected"]["steps"]
+        ],
+    }
+    check(found, case["expected"])
+
+
+def test_diffusion_of_both_assets() -> None:
+    """The covariance over a short time is that of the steps without jumps: C++ writes these numbers behind its matrix."""
+    _, both = _processes({"beta": 5.0, "jump_intensity": 0.0, "eta": 2.5, "rho": 0.7})
+    x = np.array([3.4, 0.0, 2.2])
+    dt = 1e-8
+    centre = both.evolve(0.75, x, dt, np.zeros(4))
+    columns = [(both.evolve(0.75, x, dt, unit) - centre) / math.sqrt(dt) for unit in np.eye(4)]
+    check(both.diffusion(0.75, x), np.array(columns).T.tolist(), rel_tol=1e-6, abs_tol=1e-6)
+
+
+def test_paths_of_both_assets() -> None:
+    """The processes drive the multi path generator."""
+    _, both = _processes({"beta": 5.0, "jump_intensity": 4.0, "eta": 2.5, "rho": 0.7})
+    grid = TimeGrid.regular(1.0, 4)
+    generator = MultiPathGenerator(both, grid, make_pseudo_random_rsg(4 * 4, 42), False)
+    paths = generator.next().value
+    draws = make_pseudo_random_rsg(4 * 4, 42).next_sequence().value
+    state = both.initial_values()
+    for i in range(4):
+        state = both.evolve(grid[i], state, grid.dt(i), draws[4 * i : 4 * (i + 1)])
+        check([paths[j][i + 1] for j in range(3)], state.tolist())

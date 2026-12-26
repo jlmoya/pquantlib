@@ -27,9 +27,6 @@ def test_log_value_matches_cpp(cpp: dict[str, Any]) -> None:
     expected = [float(v) for v in block["log_value"]]
     g = GammaFunction()
     for x, ev in zip(xs, expected, strict=True):
-        # Lanczos approximation is bit-identical in pure-Python double
-        # arithmetic since we use the same operation order as C++.
-        # TIGHT tier: 1e-14 abs / 1e-12 rel.
         tolerance.tight(g.log_value(x), ev)
 
 
@@ -53,20 +50,12 @@ def test_log_value_rejects_non_positive() -> None:
 def test_gamma_at_integer_is_factorial() -> None:
     # Gamma(n+1) = n!
     g = GammaFunction()
-    # The Lanczos approximation accuracy is ~14-15 decimal digits, so
-    # n=10 (-> 9! = 362880) is comfortably within TIGHT (1e-12 rel).
+    # The Lanczos approximation has about 14 or 15 correct digits.
     tolerance.tight(g.value(1.0), 1.0)
     tolerance.tight(g.value(2.0), 1.0)
     tolerance.tight(g.value(3.0), 2.0)
     tolerance.tight(g.value(6.0), 120.0)
-    # Larger n drifts a few ULPs from the exact integer factorial
-    # (n=11 -> 10! = 3,628,800). LOOSE tier here documents the
-    # Lanczos truncation error.
-    tolerance.loose(
-        g.value(11.0),
-        3_628_800.0,
-        reason="Lanczos approximation truncation at large n",
-    )
+    tolerance.tight(g.value(11.0), 3_628_800.0)
 
 
 def test_gamma_at_half() -> None:

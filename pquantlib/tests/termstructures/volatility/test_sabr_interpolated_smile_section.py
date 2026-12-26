@@ -62,7 +62,7 @@ def test_round_trip_recovers_pillar_vols() -> None:
     """Synthetic input was generated from SABR — fit should recover it."""
     sec = _fixture()
     for k, v_in in zip(_SIS["strikes"], _SIS["input_vols"], strict=True):
-        tolerance.loose(sec.volatility(k), v_in)
+        tolerance.tight(sec.volatility(k), v_in)
 
 
 def test_rms_error_is_tiny() -> None:
@@ -78,22 +78,22 @@ def test_max_error_is_tiny() -> None:
 
 def test_fitted_alpha_close_to_truth() -> None:
     sec = _fixture()
-    tolerance.loose(sec.alpha(), _SIS["true_alpha"])
+    tolerance.tight(sec.alpha(), _SIS["true_alpha"])
 
 
 def test_fitted_beta_close_to_truth() -> None:
     sec = _fixture()
-    tolerance.loose(sec.beta(), _SIS["true_beta"])
+    tolerance.tight(sec.beta(), _SIS["true_beta"])
 
 
 def test_fitted_nu_close_to_truth() -> None:
     sec = _fixture()
-    tolerance.loose(sec.nu(), _SIS["true_nu"])
+    tolerance.tight(sec.nu(), _SIS["true_nu"])
 
 
 def test_fitted_rho_close_to_truth() -> None:
     sec = _fixture()
-    tolerance.loose(sec.rho(), _SIS["true_rho"])
+    tolerance.tight(sec.rho(), _SIS["true_rho"])
 
 
 # --- strike bounds + delegation --------------------------------------
@@ -110,9 +110,9 @@ def test_volatility_at_pillars_matches_probe() -> None:
     # The probe emits sabr_vol_at_5pct (atm), 3pct, 6pct as the
     # *closed-form* SABR vol at the truth params. Our fit recovers
     # these.
-    tolerance.loose(sec.volatility(0.05), _SIS["sabr_vol_at_5pct"])
-    tolerance.loose(sec.volatility(0.03), _SIS["sabr_vol_at_3pct"])
-    tolerance.loose(sec.volatility(0.06), _SIS["sabr_vol_at_6pct"])
+    tolerance.tight(sec.volatility(0.05), _SIS["sabr_vol_at_5pct"])
+    tolerance.tight(sec.volatility(0.03), _SIS["sabr_vol_at_3pct"])
+    tolerance.tight(sec.volatility(0.06), _SIS["sabr_vol_at_6pct"])
 
 
 def test_variance_at_atm() -> None:

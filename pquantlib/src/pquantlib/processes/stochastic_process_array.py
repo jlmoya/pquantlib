@@ -26,6 +26,7 @@ from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseud
 from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.time.date import Date
+from pquantlib.time.time_grid import TimeGrid
 
 
 class StochasticProcessArray(StochasticProcess):
@@ -158,7 +159,7 @@ class StochasticProcessArray(StochasticProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        """Covariance matrix = ``stdDev @ stdDev^T``.
+        """Covariance matrix = ``stdDev * stdDev^T``.
 
         # C++ parity: ``StochasticProcessArray::covariance`` —
         # ``stdDeviation(t0, x0, dt) * transpose(stdDeviation(...))``.
@@ -176,7 +177,7 @@ class StochasticProcessArray(StochasticProcess):
         """Evolve given a Brownian increment ``dw``.
 
         # C++ parity: ``StochasticProcessArray::evolve``. ``dw`` is the
-        # vector of independent normals; ``dz = sqrt_correlation @ dw``
+        # vector of independent normals; ``dz = sqrt_correlation * dw``
         # is the correlated noise, and component ``i`` is forwarded to
         # ``processes[i].evolve(t0, x0[i], dt, dz[i])``.
         """
@@ -185,6 +186,16 @@ class StochasticProcessArray(StochasticProcess):
         for i in range(self.size()):
             out[i] = self._processes[i].evolve_1d(t0, float(x0[i]), dt, float(dz[i]))
         return out
+
+    def evolve_path(self, time_grid: TimeGrid, dw: npt.NDArray[np.float64]) -> npt.NDArray[np.float64] | None:
+        dz = matrix_product(self._sqrt_correlation, dw.reshape(-1, self.size()).T)
+        paths: list[npt.NDArray[np.float64]] = []
+        for process, increments in zip(self._processes, dz, strict=True):
+            path = process.evolve_path(time_grid, increments)
+            if path is None:
+                return None
+            paths.append(path[0])
+        return np.array(paths)
 
     def apply(
         self,

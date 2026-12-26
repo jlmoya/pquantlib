@@ -48,7 +48,7 @@ from __future__ import annotations
 
 import bisect
 import math
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
@@ -67,6 +67,7 @@ from pquantlib.models.marketmodels.pathwisegreeks.rate_pseudo_root_jacobian impo
 if TYPE_CHECKING:
     from pquantlib.math.array import Array
     from pquantlib.math.matrix import Matrix
+    from pquantlib.models.marketmodels.accounting_engine import SequenceStatsLike
     from pquantlib.models.marketmodels.evolver import MarketModelEvolver
     from pquantlib.models.marketmodels.evolvers.lognormal_fwd_rate_euler import (
         LogNormalFwdRateEuler,
@@ -79,12 +80,6 @@ if TYPE_CHECKING:
 
 
 type Indices = npt.NDArray[np.intp]
-
-
-class SequenceStatsLike(Protocol):
-    """Minimal sequence-statistics protocol (C++ ``SequenceStatisticsInc``)."""
-
-    def add(self, values: list[float], weight: float, /) -> None: ...
 
 
 class _PathwiseEngine:

@@ -6,25 +6,12 @@
 Turns a ``MarketModelExerciseValue`` (the callability "what do I get if I
 exercise now" object) into a plain ``MarketModelMultiProduct`` that pays the
 exercise value at the (single) exercise time and then terminates.
-
-The ``MarketModelExerciseValue`` Protocol here is a forward-declaration of the
-W11-C callability interface; W11-C provides the concretes
-(``NothingExerciseValue``, ``SwapRateTrigger`` etc.). Its required shape:
-
-    number_of_exercises() -> int
-    evolution() -> EvolutionDescription
-    possible_cash_flow_times() -> list[float]
-    next_step(current_state: CurveState) -> None
-    reset() -> None
-    is_exercise_time() -> list[bool]
-    value(current_state: CurveState) -> CashFlow
-    clone() -> MarketModelExerciseValue
 """
 
 from __future__ import annotations
 
 import copy
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING
 
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -36,23 +23,8 @@ from pquantlib.models.marketmodels.products.multiproduct_multistep import (
     MultiProductMultiStep,
 )
 
-
-@runtime_checkable
-class MarketModelExerciseValue(Protocol):
-    """The callability exercise-value interface (W11-C provides concretes).
-
-    # C++ parity: ql/models/marketmodels/callability/exercisevalue.hpp
-    # MarketModelExerciseValue.
-    """
-
-    def number_of_exercises(self) -> int: ...
-    def evolution(self) -> EvolutionDescription: ...
-    def possible_cash_flow_times(self) -> list[float]: ...
-    def next_step(self, current_state: CurveState) -> None: ...
-    def reset(self) -> None: ...
-    def is_exercise_time(self) -> list[bool]: ...
-    def value(self, current_state: CurveState) -> CashFlow: ...
-    def clone(self) -> MarketModelExerciseValue: ...
+if TYPE_CHECKING:
+    from pquantlib.models.marketmodels.callability.exercise_value import MarketModelExerciseValue
 
 
 class ExerciseAdapter(MultiProductMultiStep):

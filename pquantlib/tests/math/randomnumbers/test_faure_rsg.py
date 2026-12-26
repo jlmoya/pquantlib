@@ -134,6 +134,6 @@ def test_base_is_the_smallest_prime_at_least_the_dimension(cpp: dict[str, Any]) 
     """
     by_dim = {c["dimension"]: c for c in cpp["faure_rsg"]}
     for value in by_dim[5]["sequences"][0]:
-        assert abs(value * 25.0 - round(value * 25.0)) < 1e-9
+        tolerance.tight(value * 25.0, round(value * 25.0))
     for value in by_dim[2]["sequences"][0]:
         assert abs(value * 16.0 - round(value * 16.0)) < 1e-12

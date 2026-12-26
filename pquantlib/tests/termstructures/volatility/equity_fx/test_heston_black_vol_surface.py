@@ -3,49 +3,41 @@
 Reference: migration-harness/references/v143/eqfx/hestonblackvol.json
 Probe:     migration-harness/cpp/probes/v143_eqfx_hestonblackvol/probe.cpp
 
-Tolerance — why this file derives a per-cell budget instead of naming a tier.
-
-The surface is an implied vol: a Heston price, inverted through Black. Both
-sides now compute that price the same way — ``AngledContour`` + 160-point
-Gauss-Laguerre — since ``HestonBlackVolSurface`` gained C++'s two engine
-arguments and ``AnalyticHestonEngine`` gained the contour it names. The prices
-therefore agree to round-off rather than to a quadrature budget, and over the
-informative cells below the observed vol difference is 2.0e-10 (feller_ok) and
-1.1e-8 (feller_violated).
-
-The per-cell budget is kept anyway, and kept at its original size, because the
-*structure* of the problem it was built for has not changed: an implied vol is
-a price divided by a vega, and vega vanishes exponentially in the wings, so no
-single tolerance can cover the grid however well the prices agree. Read
-``_PRICE_ABS_TOL`` as a deliberately generous ceiling on the price difference,
-not as a claim about the integrator. The derivation:
+Why each cell has its own limit: the surface is an implied vol, a Heston price
+inverted through Black, so an error of the price is divided by the vega:
 
     |d(vol)| = |d(price)| / vega
 
-which is flat at the money (vega ~ 20 for a 100-forward, so ~1e-9 in vol) and
-unbounded in the far wings, where vega vanishes exponentially. At
-``t = 0.05, K = 250`` vega is ~1e-30 and the two implementations do not even
-agree on whether the option has a positive price: one hits the
-``npv <= 0 -> sqrt(theta)`` fallback and the other does not. Naming a single
-tolerance would either fail on those cells or be so loose as to test nothing.
+which is small at the money (vega ~ 20 for a 100-forward) and
+unbounded in the far wings, where vega vanishes exponentially. In the wings
+the last bit of an input moves the volatility of C++ by up to 1.5e-10 at
+``t = 0.25, K = 160`` and by 1.6e-2 at ``K = 250``.
 
 So each cell gets its own budget, ``_PRICE_ABS_TOL / vega``, computed from the
 reference vol. Cells whose budget exceeds ``_UNINFORMATIVE`` (10% of the vol)
-are counted rather than asserted, and the test fails if too few cells remain
-informative — that is the guard against the budget quietly swallowing the
-whole grid.
+are counted rather than asserted.
 """
 
 from __future__ import annotations
 
 import math
+import re
+from functools import partial
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.models.equity.heston_model import HestonModel
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.black_formula import black_formula_vol_derivative
+from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
+    AnalyticHestonEngine,
+    ComplexLogFormula,
+    Integration,
+)
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.heston_black_vol_surface import (
@@ -66,16 +58,12 @@ _R = 0.04
 _Q = 0.02
 _SPOT = 100.0
 
-# Ceiling on the Heston price difference the per-cell vol budget is derived
-# from. Originally scipy.integrate.quad's default absolute accuracy, back when
-# the port integrated with quad; both sides now run the same 160-point
-# Gauss-Laguerre and agree far better than this. Kept as a generous constant
-# rather than retuned — see the module docstring.
-_PRICE_ABS_TOL = 1.49e-8
+# In the wings the last bit of an input moves the prices of C++ by up to 8.3e-15.
+_PRICE_ABS_TOL = 9e-15
 # A cell whose derived vol budget is worse than 10% of the vol tests nothing.
 _UNINFORMATIVE = 0.10
 # At least this many of the 35 cells per case must stay informative.
-_MIN_INFORMATIVE = 25
+_MIN_INFORMATIVE = 32
 
 _TIMES: list[tuple[str, float]] = [
     ("t0p05", 0.05),
@@ -101,7 +89,7 @@ _CASES: dict[str, tuple[float, float, float, float, float]] = {
 }
 
 
-def _surface(case: str) -> HestonBlackVolSurface:
+def _model(case: str) -> HestonModel:
     v0, kappa, theta, sigma, rho = _CASES[case]
     risk_free = FlatForward.from_rate(
         _REF_DATE, _R, _DC, Compounding.Continuous, Frequency.Annual
@@ -119,11 +107,15 @@ def _surface(case: str) -> HestonBlackVolSurface:
         sigma=sigma,
         rho=rho,
     )
-    return HestonBlackVolSurface(HestonModel(process))
+    return HestonModel(process)
+
+
+def _surface(case: str) -> HestonBlackVolSurface:
+    return HestonBlackVolSurface(_model(case))
 
 
 def _vol_budget(t: float, strike: float, reference_vol: float) -> float:
-    """Vol error a 1.49e-8 price error produces at this (t, K): |dp| / vega."""
+    """What an error of ``_PRICE_ABS_TOL`` in the price makes in the vol at this (t, K): |dp| / vega."""
     discount = math.exp(-_R * t)
     forward = _SPOT * math.exp(-_Q * t) / discount
     vega = black_formula_vol_derivative(
@@ -146,7 +138,7 @@ def test_accessors(case: str) -> None:
 
 @pytest.mark.parametrize("case", list(_CASES))
 def test_atm_level(case: str) -> None:
-    """The forward — pure discounting, so TIGHT applies with no caveats."""
+    """The forward — pure discounting."""
     surface = _surface(case)
     expected = _REF[case]["atm_level"]
     for t_label, t in _TIMES:
@@ -234,10 +226,58 @@ def test_option_type_switches_at_the_forward_not_the_spot() -> None:
     expected = _REF["feller_ok"]["vol"]
     for t_label, t in _TIMES:
         assert surface.atm_level(t) > _SPOT
-        tolerance.custom(
-            surface.black_vol_at_time(t, 100.0, extrapolate=True),
-            float(expected[f"{t_label}_k100"]),
-            abs_tol=1e-14,
-            rel_tol=1e-12,
-            reason="at the money vega is ~20, so a 1.5e-8 price error is ~1e-9 in vol",
-        )
+        tolerance.tight(surface.black_vol_at_time(t, 100.0, extrapolate=True), float(expected[f"{t_label}_k100"]))
+
+
+_AT_ZERO: dict[str, Any] = {
+    c["name"]: c
+    for c in reference_reader.load("java/termstructures/volatility/equityfx/heston/black/vol/surface")["cases"]
+}
+
+
+@pytest.mark.parametrize("name", list(_AT_ZERO))
+def test_at_time_zero(name: str) -> None:
+    """Zero divided by zero is not a number, as in C++, and the Black formula refuses it."""
+    given = _AT_ZERO[name]["inputs"]
+    reference_date = Date.from_ymd(3, Month.October, 2016)
+    process = HestonProcess(
+        risk_free_rate=FlatForward.from_rate(reference_date, 0.08, _DC),
+        dividend_yield=FlatForward.from_rate(reference_date, 0.03, _DC),
+        s0=SimpleQuote(100.0),
+        v0=0.06,
+        kappa=1.0,
+        theta=given["theta"],
+        sigma=0.4,
+        rho=-0.75,
+    )
+    model = HestonModel(process)
+    formula, rule = ComplexLogFormula[given["formula"]], Integration.gauss_laguerre(128)
+    surface = HestonBlackVolSurface(model, formula, rule)
+    engine = AnalyticHestonEngine.with_integration(model, formula, rule)
+    for strike, vol, price in _AT_ZERO[name]["expected"]:
+        payoff = PlainVanillaPayoff(OptionType.Call, strike)
+        for expected, actual in (
+            (vol, partial(surface.black_vol_at_time, 0.0, strike)),
+            (price, partial(engine.price_vanilla_payoff, payoff=payoff, maturity=0.0)),
+        ):
+            if isinstance(expected, str):
+                with pytest.raises(LibraryException, match=re.escape(expected)):
+                    actual()
+            else:
+                tolerance.tight(actual(), expected)
+
+
+@pytest.mark.parametrize(
+    ("formula", "rule"),
+    [
+        (ComplexLogFormula.AngledContour, Integration.gauss_laguerre(64)),
+        (ComplexLogFormula.AndersenPiterbarg, Integration.discrete_trapezoid(64)),
+        (ComplexLogFormula.Gatheral, Integration.gauss_laguerre(64)),
+    ],
+)
+def test_a_row_has_the_variances_of_its_strikes(formula: ComplexLogFormula, rule: Integration) -> None:
+    surface = HestonBlackVolSurface(_model("feller_violated"), formula, rule)
+    strikes = np.array([k for _, k in _STRIKES])
+    for t in (0.05, 1.0, 1.0, 3.0):
+        expected = [surface.black_variance_at_time(t, k, True) for k in strikes.tolist()]
+        assert surface.black_variances_at_time(t, strikes, True).tolist() == expected

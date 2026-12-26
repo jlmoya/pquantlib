@@ -302,7 +302,7 @@ class OneFactorCopula(LazyObject):
         # (onefactorcopula.hpp:214-230).
         """
         self.calculate()
-        dist = Distribution(f.n_buckets(), 0.0, f.maximum())
+        dist = Distribution(f.buckets(), 0.0, f.maximum())
         for i in range(self.steps()):
             conditional = self.conditional_probability_vec(probabilities, self.m(i))
             d = f(list(nominals), conditional)
@@ -379,6 +379,30 @@ class OneFactorGaussianCopula(OneFactorCopula):
     def inverse_cumulative_y(self, x: float) -> float:
         # # C++ parity: onefactorgaussiancopula.hpp:76.
         return InverseCumulativeNormal.standard_value(x)
+
+    def test_cumulative_y(self, y: float) -> float:
+        """The cumulative distribution of Y again, by a double sum: a check of :meth:`cumulative_y`.
+
+        # C++ parity: OneFactorGaussianCopula::testCumulativeY (onefactorgaussiancopula.cpp).
+        """
+        c = self._correlation.value()
+        if c in (0.0, 1.0):
+            return self._cumulative(y)
+        minimum = -10.0
+        maximum = 10.0
+        delta = (maximum - minimum) / 200
+        # the variable with the smaller weight is the outer one
+        outer, inner = (sqrt(c), sqrt(1.0 - c)) if c < 0.5 else (sqrt(1.0 - c), sqrt(c))
+        cumulated = 0.0
+        u = minimum
+        while u < maximum:
+            limit = (y - outer * u) / inner
+            v = minimum
+            while v < limit:
+                cumulated += self._density(u) * self._density(v)
+                v += delta
+            u += delta
+        return cumulated * (delta * delta)
 
     def _perform_calculations(self) -> None:
         # # C++ parity: onefactorgaussiancopula.hpp:57 — nothing to do.

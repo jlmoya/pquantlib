@@ -6,7 +6,6 @@ Probe:     migration-harness/cpp/probes/java/math/distributions/boost_special_fu
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 from typing import Any
 
@@ -25,8 +24,8 @@ _CASES: dict[str, dict[str, Any]] = {
 type _Function = Callable[[float], float]
 
 
-def _functions(inputs: dict[str, Any]) -> tuple[dict[str, tuple[str, _Function]], _Function]:
-    """The functions of a case by the name of their results, with their argument, and the density."""
+def _functions(inputs: dict[str, Any]) -> dict[str, tuple[str, _Function]]:
+    """The functions of a case by the name of their results, with their argument."""
     match inputs["kind"]:
         case "gamma":
             a = inputs["a"]
@@ -36,7 +35,7 @@ def _functions(inputs: dict[str, Any]) -> tuple[dict[str, tuple[str, _Function]]
                 "derivative": ("x", lambda x: boost_gamma.gamma_p_derivative(a, x)),
                 "p_inverse": ("u", lambda u: boost_gamma.gamma_p_inv(a, u)),
                 "q_inverse": ("u", lambda u: boost_gamma.gamma_q_inv(a, u)),
-            }, lambda x: boost_gamma.gamma_p_derivative(a, x)
+            }
         case "chi2":
             d = BoostNonCentralChiSquared(inputs["df"], inputs["ncp"])
             return {
@@ -44,33 +43,30 @@ def _functions(inputs: dict[str, Any]) -> tuple[dict[str, tuple[str, _Function]]
                 "complement": ("x", d.complement),
                 "pdf": ("x", d.pdf),
                 "quantile": ("u", d.quantile),
-            }, d.pdf
+            }
         case _:
             t = BoostStudentT(inputs["df"])
-            return {"cdf": ("x", t.cdf), "pdf": ("x", t.pdf), "quantile": ("u", t.quantile)}, t.pdf
+            return {"cdf": ("x", t.cdf), "pdf": ("x", t.pdf), "quantile": ("u", t.quantile)}
 
 
 @pytest.mark.parametrize("name", list(_CASES))
 def test_matches_boost(name: str) -> None:
     inputs, expected = _CASES[name]["inputs"], _CASES[name]["expected"]
-    functions, density = _functions(inputs)
+    functions = _functions(inputs)
     assert set(expected) - {"lgamma"} == set(functions)
     different: list[str] = []
 
-    def compare(what: str, x: float, actual: float, e: float, noise: float) -> None:
-        if not abs(actual - e) <= max(1.0e-12 * abs(e), noise):
+    def compare(what: str, x: float, actual: float, e: float) -> None:
+        # values below 1e-300 are close to the smallest double and have lost their digits
+        if not abs(actual - e) <= max(1.0e-12 * abs(e), 1.0e-300):
             different.append(f"{what} at {x}: {actual}, C++ {e}")
 
     if "lgamma" in expected:
-        compare("lgamma", inputs["a"], boost_gamma.lgamma(inputs["a"]), expected["lgamma"], 0.0)
+        compare("lgamma", inputs["a"], boost_gamma.lgamma(inputs["a"]), expected["lgamma"])
     for what, (argument, f) in functions.items():
         assert len(expected[what]) == len(inputs[argument]) > 0
         for x, e in zip(inputs[argument], expected[what], strict=True):
-            # Close to one a probability has few digits for its tail: when it changes in its last bit, C++'s own
-            # chi-squared quantiles move by 1 to 4 times ulp(p) / density, up to 1.2e-9 of their value for 1 - 1e-8.
-            # Values below 1e-300 are close to the smallest double and have lost their digits.
-            noise = math.ulp(x) / density(e) if what == "quantile" and x > 0.5 else 1.0e-300
-            compare(what, x, f(x), e, noise)
+            compare(what, x, f(x), e)
     assert not different, "\n".join(different)
 
 

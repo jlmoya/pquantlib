@@ -1,7 +1,7 @@
 """KlugeExtOUProcess — correlated Kluge + extended OU two-asset process.
 
 # C++ parity: ql/experimental/processes/klugeextouprocess.{hpp,cpp}
-# (v1.43).
+# (v1.44.1).
 
 Three-factor model with two correlated asset-spot processes
 (electricity ``P`` modelled as Kluge ``ExtOUWithJumps``; gas ``G``
@@ -13,15 +13,9 @@ modelled as ``ExtendedOU``):
     dU_t = -k U_t dt + sigma_u dW_t^u
     rho = corr(dW_t^x, dW_t^u)
 
-This W5-A port exposes only the accessors needed by
-``FdmKlugeExtOUOp``:
-
-* ``rho`` (correlation).
-* ``get_kluge_process()`` — the embedded ExtOUWithJumps.
-* ``get_ext_ou_process()`` — the embedded ExtendedOU.
-
-The multi-D ``initialValues`` / ``drift`` / ``diffusion`` / ``evolve``
-surface for Monte-Carlo sampling is deferred.
+The state is ``[x, y, u]``. A step of a path takes four normal draws: the
+three of the Kluge process, and one for the part of ``W^u`` that is
+independent of ``W^x``.
 """
 
 from __future__ import annotations
@@ -30,18 +24,20 @@ from typing import final
 
 import numpy as np
 
-from pquantlib import qassert
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
 from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
     ExtendedOrnsteinUhlenbeckProcess,
 )
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
+from pquantlib.math.matrix import Matrix
+from pquantlib.processes.stochastic_process import StochasticProcess
 
 
 @final
-class KlugeExtOUProcess:
+class KlugeExtOUProcess(StochasticProcess):
     """Two-asset Kluge + extended-OU correlated process.
 
     # C++ parity: ``class KlugeExtOUProcess : public StochasticProcess``
@@ -57,7 +53,7 @@ class KlugeExtOUProcess:
         ExtendedOU process for the gas factor ``G``.
     """
 
-    __slots__ = ("_ext_ou", "_kluge", "_rho")
+    __slots__ = ("_ext_ou", "_kluge", "_rho", "_sqrt_m_rho")
 
     def __init__(
         self,
@@ -65,10 +61,9 @@ class KlugeExtOUProcess:
         kluge: ExtOUWithJumpsProcess,
         ext_ou: ExtendedOrnsteinUhlenbeckProcess,
     ) -> None:
-        qassert.require(
-            -1.0 <= rho <= 1.0, f"correlation rho must be in [-1, 1]: {rho:g}"
-        )
+        super().__init__()
         self._rho: float = float(rho)
+        self._sqrt_m_rho: float = ieee.sqrt(1.0 - self._rho * self._rho)
         self._kluge: ExtOUWithJumpsProcess = kluge
         self._ext_ou: ExtendedOrnsteinUhlenbeckProcess = ext_ou
 
@@ -102,9 +97,30 @@ class KlugeExtOUProcess:
         # C++ parity: ``KlugeExtOUProcess::initialValues``
         # (klugeextouprocess.cpp:46-53).
         """
-        return np.append(
-            self._kluge.initial_values(), self._ext_ou.x0()
-        )
+        return np.append(self._kluge.initial_values(), self._ext_ou.x0())
+
+    def drift(self, t: float, x: Array) -> Array:
+        """# C++ parity: ``KlugeExtOUProcess::drift`` (klugeextouprocess.cpp:55-62)."""
+        return np.append(self._kluge.drift(t, x), self._ext_ou.drift_1d(t, float(x[-1])))
+
+    def diffusion(self, t: float, x: Array) -> Matrix:
+        """The Brownian part; the jumps are not in it.
+
+        # C++ parity: ``KlugeExtOUProcess::diffusion`` (klugeextouprocess.cpp:64-74). The entries of ``U`` are in the
+        # last row, and its own increment in the last column. C++ has ``size()`` and ``factors()`` as their indices,
+        # which are one too large: it writes them behind the end of the matrix, and the last row stays zero.
+        """
+        result = np.zeros((self.size(), self.factors()), dtype=np.float64)
+        volatility = self._ext_ou.diffusion_1d(t, float(x[-1]))
+        result[0, 0] = self._kluge.diffusion(t, x)[0, 0]
+        result[-1, 0] = self._rho * volatility
+        result[-1, -1] = self._sqrt_m_rho * volatility
+        return result
+
+    def evolve(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        """# C++ parity: ``KlugeExtOUProcess::evolve`` (klugeextouprocess.cpp:76-87)."""
+        dz = float(dw[-1]) * self._sqrt_m_rho + float(dw[0]) * self._rho
+        return np.append(self._kluge.evolve(t0, x0, dt, dw), self._ext_ou.evolve_1d(t0, float(x0[-1]), dt, dz))
 
     def get_ext_ou_process(self) -> ExtendedOrnsteinUhlenbeckProcess:
         # C++ parity: getExtOUProcess().

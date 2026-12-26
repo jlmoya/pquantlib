@@ -4,26 +4,22 @@
 # (v1.44.1).
 
 Like :class:`~pquantlib.termstructures.volatility.equity_fx.black_variance_surface.BlackVarianceSurface`,
-but the input volatilities are *live quotes* (:class:`Quote`) and the
-2-D interpolator over (time, strike) -> variance is selectable
-(default Bilinear).
+but the input volatilities are *live quotes* (:class:`Quote`). The
+variances are interpolated bilinearly; ``set_interpolation`` takes
+another interpolation.
 
 The (date, strike) pillars are converted to (t, variance) where
 ``variance[i][j] = t[j] * vol[i][j-1]^2`` with a ``t=0`` anchor column.
 ``update()`` re-reads every quote and refits, so a downstream quote
 change refreshes the surface.
 
-Divergences from C++:
-
-* **No ``Handle`` wrapper.** Quotes are held directly; the surface
-  registers as their observer.
-* **Selectable interpolator via ``interpolator=`` factory** (precedent:
-  L9-C ``CapFloorTermVolSurface``). Default Bilinear (C++ default).
+Divergence from C++: no ``Handle`` wrapper. Quotes are held directly; the
+surface registers as their observer.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from enum import IntEnum
 
 import numpy as np
@@ -31,8 +27,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
-from pquantlib.math.interpolations.bilinear import BilinearInterpolation
+from pquantlib.math.interpolations.bilinear import Bilinear
+from pquantlib.math.interpolations.interpolation_2d import Interpolation2D, Interpolator2D
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
@@ -40,10 +38,6 @@ from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure impo
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
-
-# Structural type for a 2-D interpolator factory (see L9-C
-# CapFloorTermVolSurface): ``(xs, ys, z) -> callable(x, y[, *, kw])``.
-_Interp2DFactory = Callable[[Array, Array, Matrix], Callable[..., float]]
 
 
 class Extrapolation(IntEnum):
@@ -57,7 +51,7 @@ class Extrapolation(IntEnum):
 
 
 class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
-    """Black variance surface modelled from Quote-backed vols (selectable interp)."""
+    """Black variance surface modelled from Quote-backed vols."""
 
     def __init__(
         self,
@@ -70,7 +64,6 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
         day_counter: DayCounter,
         lower_extrapolation: Extrapolation = Extrapolation.InterpolatorDefaultExtrapolation,
         upper_extrapolation: Extrapolation = Extrapolation.InterpolatorDefaultExtrapolation,
-        interpolator: _Interp2DFactory = BilinearInterpolation,
     ) -> None:
         super().__init__(
             business_day_convention=BusinessDayConvention.Following,
@@ -109,11 +102,11 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
         self._quote_grid: list[list[Quote]] = quote_grid
         self._n_dates: int = n_dates
         self._n_strikes: int = n_strikes
-        self._interpolator: _Interp2DFactory = interpolator
+        self._interpolator: Interpolator2D = Bilinear()
         self._variances: Matrix = np.zeros((n_strikes, n_dates + 1), dtype=np.float64)
 
         self._set_variances()
-        self._set_interpolation()
+        self._interpolate()
 
         # Register with every quote so the surface refreshes on changes.
         for row in self._quote_grid:
@@ -137,14 +130,20 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
                     "variance must be non-decreasing",
                 )
 
-    def _set_interpolation(self) -> None:
-        # Bilinear indexes z as ``[y, x]``; strikes on y-axis, times on
-        # x-axis matches the variances[strike_idx, time_idx] convention.
-        surface = self._interpolator(self._times, self._strikes, self._variances)
-        enable = getattr(surface, "enable_extrapolation", None)
-        if callable(enable):
-            enable(True)
-        self._variance_surface: Callable[..., float] = surface
+    def set_interpolation(self, interpolator: Interpolator2D | None = None) -> None:
+        """Interpolate the variances with ``interpolator``, e.g. ``Bicubic()``; the default is ``Bilinear()``.
+
+        # C++ parity: ``ExtendedBlackVarianceSurface::setInterpolation<Interpolator>`` (v1.44.1).
+        """
+        self._interpolator = interpolator or Bilinear()
+        self._interpolate()
+        self.notify_observers()
+
+    def _interpolate(self) -> None:
+        # The interpolations index z as ``[y, x]``: strikes on the y-axis, times on the x-axis.
+        self._variance_surface: Interpolation2D = self._interpolator.interpolate(
+            self._times, self._strikes, self._variances
+        )
 
     def update(self) -> None:
         """Observer.update — re-read quotes, refit, propagate.
@@ -152,7 +151,7 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
         # C++ parity: ExtendedBlackVarianceSurface::update.
         """
         self._set_variances()
-        self._set_interpolation()
+        self._interpolate()
         self.notify_observers()
 
     # --- TermStructure / VolatilityTermStructure ---------------------------
@@ -190,6 +189,10 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
             return self._variance_surface(t, k, allow_extrapolation=True)
         # t > times[-1]: flat-variance-per-time extrapolation.
         return self._variance_surface(t_max, k, allow_extrapolation=True) * t / t_max
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ExtendedBlackVarianceSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["ExtendedBlackVarianceSurface", "Extrapolation"]

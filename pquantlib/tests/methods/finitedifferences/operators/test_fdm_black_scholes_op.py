@@ -17,6 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math import elementwise
 from pquantlib.methods.finitedifferences.meshers.fdm_black_scholes_mesher import (
     FdmBlackScholesMesher,
 )
@@ -34,7 +35,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -60,8 +61,6 @@ def _build_op_and_mesher() -> tuple[FdmBlackScholesOp, FdmMesherComposite, float
 def test_apply_to_constant_is_minus_r_times_constant() -> None:
     """At interior nodes, L applied to f(x)=1 gives -r * 1 (since
     D_x[1] = 0 and D_xx[1] = 0).
-
-    TIGHT-tier: pure interior — no boundary upwinding interferes.
     """
     op, mesher, _ = _build_op_and_mesher()
     op.set_time(0.0, 1.0)
@@ -76,13 +75,12 @@ def test_apply_to_constant_is_minus_r_times_constant() -> None:
 
 def test_solve_splitting_is_inverse_of_implicit_step() -> None:
     """For any r, ``solve_splitting(0, r, -dt)`` returns x such that
-    ``(I - dt*L) x = r``. Round-trip: y = (I - dt L) x must equal r
-    (within LOOSE — depends on the operator condition number).
+    ``(I - dt*L) x = r``. Round-trip: y = (I - dt L) x must equal r.
     """
     op, mesher, _ = _build_op_and_mesher()
     op.set_time(0.0, 1.0)
     # Use a smooth-ish rhs (avoid sharp boundaries).
-    spots = np.exp(mesher.locations(0))
+    spots = elementwise.exp(mesher.locations(0))
     rhs = np.array([max(s - 100.0, 0.0) for s in spots], dtype=np.float64)
 
     dt = 0.01
@@ -90,7 +88,7 @@ def test_solve_splitting_is_inverse_of_implicit_step() -> None:
     # Apply (I - dt*L) to x and verify ≈ rhs.
     y = x - dt * op.apply(x)
     for a, b in zip(y, rhs, strict=True):
-        loose(float(a), float(b))
+        tight(float(a), float(b))
 
 
 def test_size_is_one() -> None:

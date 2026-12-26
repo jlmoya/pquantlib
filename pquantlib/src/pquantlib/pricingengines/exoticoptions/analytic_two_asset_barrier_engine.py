@@ -247,6 +247,8 @@ class AnalyticTwoAssetBarrierEngine(
                 value = self._vanilla_call() - self._a(+1.0, +1.0)
             else:
                 raise AssertionError(f"unknown barrier type {barrier_type}")
+        elif option_type != OptionType.Put:
+            qassert.fail("unknown type")
         elif barrier_type == BarrierType.DownOut:
             value = self._a(-1.0, -1.0)
         elif barrier_type == BarrierType.UpOut:

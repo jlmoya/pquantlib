@@ -30,6 +30,7 @@ from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonP
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
@@ -64,7 +65,9 @@ def _process(
     )
 
 
-def _option(option_type: OptionType, strike: float, exercise: Exercise, engine: PricingEngine) -> VanillaOption:
+def _option(
+    option_type: OptionType, strike: float, exercise: Exercise, engine: PricingEngine
+) -> VanillaOption:
     option = VanillaOption(PlainVanillaPayoff(option_type, strike), exercise)
     option.set_pricing_engine(engine)
     return option
@@ -101,6 +104,7 @@ def test_matches_cpp(engine: str, subtests: pytest.Subtests) -> None:
 @pytest.mark.parametrize("q", [0.0, 0.04])
 @pytest.mark.parametrize("r", [0.0, -1.0e-10, -0.05])
 def test_barone_adesi_whaley_values_at_non_positive_rate(r: float, q: float, spot: float) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testBaroneAdesiWhaleyValuesAtNonPositiveRate."""
     today = Date.from_ymd(19, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     process = _process(today, spot, q, r, 0.30, Actual360())
@@ -109,13 +113,14 @@ def test_barone_adesi_whaley_values_at_non_positive_rate(r: float, q: float, spo
     calculated = _option(
         _PUT, 100.0, AmericanExercise(today, maturity), BaroneAdesiWhaleyApproximationEngine(process)
     ).npv()
-    assert abs(calculated - expected) <= 1.0e-6
+    tolerance.tight(calculated, expected)
 
 
 @pytest.mark.parametrize("spot", [70.0, 85.0, 100.0, 115.0, 130.0])
 @pytest.mark.parametrize("q", [0.04, 0.0])
 @pytest.mark.parametrize("option_type", [_CALL, _PUT])
 def test_ju_values_at_zero_rate(option_type: OptionType, q: float, spot: float) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testJuValuesAtZeroRate."""
     today = Date.from_ymd(19, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     exercise = AmericanExercise(today, today + Period(1, TimeUnit.Years))
@@ -134,13 +139,16 @@ def test_ju_values_at_zero_rate(option_type: OptionType, q: float, spot: float) 
 def test_barone_adesi_whaley_and_ju_at_low_volatility(
     option_type: OptionType, spot: float, vol: float, engine: str
 ) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testBaroneAdesiWhaleyAndJuAtLowVolatility."""
     today = Date.from_ymd(15, Month.May, 2026)
     ObservableSettings().evaluation_date = today
     process = _process(today, spot, 0.02, 0.05, vol, Actual365Fixed())
     maturity = today + 180
     european = _option(option_type, 100.0, EuropeanExercise(maturity), AnalyticEuropeanEngine(process)).npv()
     floor = max(european, PlainVanillaPayoff(option_type, 100.0)(spot))
-    calculated = _option(option_type, 100.0, AmericanExercise(today, maturity), _ENGINES[engine](process)).npv()
+    calculated = _option(
+        option_type, 100.0, AmericanExercise(today, maturity), _ENGINES[engine](process)
+    ).npv()
     assert floor - 1.0e-6 <= calculated <= floor + 1.0e-2
 
 
@@ -155,14 +163,18 @@ def test_barone_adesi_whaley_and_ju_at_low_volatility(
 def test_ju_not_below_exercise_value(
     option_type: OptionType, strike: float, r: float, q: float, vol: float, years: int
 ) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testJuNotBelowExerciseValue."""
     today = Date.from_ymd(15, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     exercise = AmericanExercise(today, today + Period(years, TimeUnit.Years))
     engine = JuQuadraticApproximationEngine(_process(today, 100.0, q, r, vol, Actual365Fixed()))
-    assert _option(option_type, strike, exercise, engine).npv() >= PlainVanillaPayoff(option_type, strike)(100.0)
+    assert _option(option_type, strike, exercise, engine).npv() >= PlainVanillaPayoff(option_type, strike)(
+        100.0
+    )
 
 
 def test_barone_adesi_whaley_negative_rates() -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testBaroneAdesiWhaleyNegativeRates."""
     today = Date.from_ymd(16, Month.September, 2015)
     ObservableSettings().evaluation_date = today
     one_year = today + Period(1, TimeUnit.Years)
@@ -172,7 +184,7 @@ def test_barone_adesi_whaley_negative_rates() -> None:
     process = _process(today, 36.0, 0.0, -0.012, 0.20, Actual360())
     european = _option(_PUT, 40.0, EuropeanExercise(one_year), AnalyticEuropeanEngine(process)).npv()
     for engine in (BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine):
-        assert abs(_option(_PUT, 40.0, exercise, engine(process)).npv() - european) <= 1.0e-6
+        tolerance.tight(_option(_PUT, 40.0, exercise, engine(process)).npv(), european)
 
     process = _process(today, 36.0, 0.06, -0.012, 0.20, Actual360())
     call = _option(_CALL, 40.0, exercise, BaroneAdesiWhaleyApproximationEngine(process))
@@ -189,6 +201,7 @@ def test_barone_adesi_whaley_negative_rates() -> None:
 
 @pytest.mark.parametrize("option_type", [_CALL, _PUT])
 def test_bjerksund_stensland_at_unit_beta(option_type: OptionType) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testBjerksundStenslandAtUnitBeta."""
     today = Date.from_ymd(15, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     exercise = AmericanExercise(today, today + Period(5, TimeUnit.Years))
@@ -205,6 +218,7 @@ def test_bjerksund_stensland_at_unit_beta(option_type: OptionType) -> None:
 
 
 def test_bjerksund_stensland_at_the_kink_of_beta() -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testBjerksundStenslandAtUnitBeta."""
     today = Date.from_ymd(15, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     exercise = AmericanExercise(today, today + Period(5, TimeUnit.Years))
@@ -220,8 +234,11 @@ def test_bjerksund_stensland_at_the_kink_of_beta() -> None:
 def test_qd_engines_not_below_exercise_value(
     option_type: OptionType, strike: float, r: float, q: float, vol: float, engine: str
 ) -> None:
+    """# C++ parity: test-suite/americanoption.cpp, testQdEnginesNotBelowExerciseValue."""
     today = Date.from_ymd(15, Month.August, 2026)
     ObservableSettings().evaluation_date = today
     exercise = AmericanExercise(today, today + Period(10, TimeUnit.Years))
-    option = _option(option_type, strike, exercise, _ENGINES[engine](_process(today, 100.0, q, r, vol, Actual365Fixed())))
+    option = _option(
+        option_type, strike, exercise, _ENGINES[engine](_process(today, 100.0, q, r, vol, Actual365Fixed()))
+    )
     assert option.npv() >= PlainVanillaPayoff(option_type, strike)(100.0)

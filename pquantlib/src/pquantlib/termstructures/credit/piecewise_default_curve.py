@@ -15,6 +15,10 @@ InterpolatedHazardRate; DefaultDensity → InterpolatedDefaultDensity), and the
 bootstrap solves for the state variable directly (S(t) / h(t) / p(t)) at each
 pillar.
 
+The traits ``AffineHazardRate`` take a one-factor affine model as well; the
+curve holds the deterministic hazard rates that, added to those of the model,
+reproduce the market.
+
 The C++ ``Bootstrap`` template parameter is the ``bootstrap`` argument.
 """
 
@@ -27,12 +31,18 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.experimental.credit.interpolated_affine_hazard_rate_curve import (
+    AffineHazardRate,
+    InterpolatedAffineHazardRateCurve,
+)
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
+from pquantlib.models.shortrate.onefactor.one_factor_affine_model import OneFactorAffineModel
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
     BootstrapFactory,
@@ -77,7 +87,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
 
     Inputs:
     - ``traits``: ``SurvivalProbability`` / ``HazardRate`` /
-      ``DefaultDensity`` (class or instance).
+      ``DefaultDensity`` / ``AffineHazardRate`` (class or instance).
     - ``reference_date``: curve reference date.
     - ``instruments``: list of default-probability bootstrap helpers.
       # C++ parity: ``std::vector<ext::shared_ptr<typename Traits::helper> >``
@@ -90,13 +100,14 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     - ``calendar``: optional, defaults to None.
     - ``interpolator``: optional override; default depends on the
       traits (LogLinear for SurvivalProbability, BackwardFlat for
-      HazardRate, Linear for DefaultDensity).
+      HazardRate and AffineHazardRate, Linear for DefaultDensity).
     - ``accuracy``: tolerance of the root search. Default ``1e-12``.
     - ``jumps`` / ``jump_dates``: as for every default-probability curve.
     - ``settlement_days``: with ``calendar``, instead of ``reference_date``:
       the curve then moves with the evaluation date.
     - ``bootstrap``: a :class:`GlobalBootstrap`, or what makes the bootstrapper,
       for example ``functools.partial(IterativeBootstrap, max_attempts=5)``.
+    - ``model``: with ``AffineHazardRate``, and only with it.
 
     The bootstrap is lazy: it runs at the first question, and again after a
     helper, its quote or the evaluation date has changed.
@@ -116,6 +127,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         *,
         settlement_days: int | None = None,
         bootstrap: GlobalBootstrap | BootstrapFactory | None = None,
+        model: OneFactorAffineModel | None = None,
     ) -> None:
         qassert.require(
             (reference_date is None) != (settlement_days is None),
@@ -137,6 +149,11 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         self._instruments: list[BootstrapHelper[DefaultProbabilityTermStructure]] = list(
             instruments
         )
+        qassert.require(
+            (self._traits_class is AffineHazardRate) == (model is not None),
+            "the traits AffineHazardRate, and no other, need a model",
+        )
+        self._model: OneFactorAffineModel | None = model
         self._dc_stored: DayCounter = day_counter
         self._calendar_in: Calendar | None = calendar
         if interpolator is None:
@@ -146,6 +163,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             InterpolatedSurvivalProbabilityCurve
             | InterpolatedHazardRateCurve
             | InterpolatedDefaultDensityCurve
+            | InterpolatedAffineHazardRateCurve
             | None
         ) = None
         self._accuracy: float = accuracy
@@ -155,8 +173,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             bootstrap.setup(self)
         else:
             self._bootstrap = (bootstrap or IterativeBootstrap)(self, self._instruments, self._traits)
-        for helper in self._instruments:
-            helper.register_with(self)
+            for helper in self._instruments:
+                register_with_observables(self, helper)
 
     # ---- LazyObject and Observer ------------------------------------------
 
@@ -196,6 +214,16 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         self.calculate()
         return list(zip(self.dates(), self.data(), strict=True))
 
+    def conditional_survival_probability(
+        self, d_fwd: float | Date, d_tgt: float | Date, y_val: float, extrapolate: bool = False
+    ) -> float:
+        """Of a curve with a model: the survival until ``d_tgt`` given that until ``d_fwd`` and the hazard rate there."""
+        self.calculate()
+        u = self._underlying
+        if not isinstance(u, InterpolatedAffineHazardRateCurve):
+            qassert.fail("the traits AffineHazardRate, and no other, have conditional probabilities")
+        return u.conditional_survival_probability(d_fwd, d_tgt, y_val, extrapolate or self.allows_extrapolation())
+
     # ---- traits → underlying class plumbing -------------------------------
 
     def _underlying_class(self) -> type:
@@ -205,6 +233,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             return InterpolatedHazardRateCurve
         if self._traits_class is DefaultDensity:
             return InterpolatedDefaultDensityCurve
+        if self._traits_class is AffineHazardRate:
+            return InterpolatedAffineHazardRateCurve
         qassert.fail(
             f"PiecewiseDefaultCurve: unsupported traits {self._traits_class}",
         )
@@ -213,7 +243,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     def _underlying_data_kwarg(self) -> str:
         if self._traits_class is SurvivalProbability:
             return "probabilities"
-        if self._traits_class is HazardRate:
+        if self._traits_class in (HazardRate, AffineHazardRate):
             return "hazard_rates"
         if self._traits_class is DefaultDensity:
             return "densities"
@@ -233,7 +263,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
     def _default_interpolator(self) -> InterpolationFactory:
         if self._traits_class is SurvivalProbability:
             return LogLinearInterpolation
-        if self._traits_class is HazardRate:
+        if self._traits_class in (HazardRate, AffineHazardRate):
             return BackwardFlatInterpolation
         return LinearInterpolation  # DefaultDensity
 
@@ -292,6 +322,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             "calendar": self._calendar_in,
             "interpolator": self._interpolator,
         }
+        if self._model is not None:
+            kwargs["model"] = self._model
         self._underlying = underlying_cls(**kwargs)
         u: Any = self._underlying
         u._dates = list(dates)
@@ -317,7 +349,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
         return u._default_density_impl(t)
 
     def _hazard_rate_impl(self, t: float) -> float:
-        if self._traits_class is not HazardRate:
+        if self._traits_class not in (HazardRate, AffineHazardRate):
             # from the density and the survival probability of this curve, jumps included
             return super()._hazard_rate_impl(t)
         self.calculate()

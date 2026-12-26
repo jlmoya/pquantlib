@@ -10,25 +10,8 @@ driving a ``Garch11(0.2, 0.3, 0.4)``, test-suite/garch.cpp:89-99) and is
 carried IN the reference JSON, so both sides read identical doubles rather
 than having to reproduce the RNG.
 
-Tolerance tiers used here
--------------------------
-Everything that is pure arithmetic — ``to_r2``, the autocovariances, the
-static ``cost_function``, ``forecast``, ``calculate``, and the *initial
-guesses* — is asserted at TIGHT.
-
-The four fully-optimized ``alpha`` / ``beta`` / ``omega`` triples are not,
-and the bound used is derived rather than chosen: ``calibrate_r2`` runs
-``Simplex(0.001)`` under ``EndCriteria(10000, 500, 1e-8, 1e-8, 1e-8)``
-(garch.cpp:396-397), and ``Simplex::minimize`` stops when the mean Euclidean
-distance of the simplex vertices from their centroid falls below
-``root_epsilon`` — i.e. 1e-8 (simplex.cpp:145/196-198, mirrored in
-pquantlib/math/optimization/simplex.py). The converged point is therefore
-only pinned to a radius of 1e-8 in parameter space, and that is exactly what
-C++ itself shows on this series: its ``MomentMatchingGuess`` and
-``GammaGuess`` answers differ from each other by 4e-8 in ``alpha`` while
-agreeing on ``logLikelihood`` to 4e-16. So the parameters are checked at
-``abs_tol = 1e-8`` (the optimizer's own stated x-resolution) and the
-log-likelihood — the quantity that IS determined — stays at TIGHT.
+The calibrations compare at 1e-12 although ``Simplex`` stops at 1e-8: the port
+takes the same steps, so it stops at the same point.
 """
 
 from __future__ import annotations
@@ -56,15 +39,6 @@ from pquantlib.time.time_series import TimeSeries
 from pquantlib.volatility_model import VolatilityCompositor
 
 from .conftest import assert_series_matches
-
-# The Simplex x-convergence radius; see the module docstring for the derivation.
-_SIMPLEX_ROOT_EPSILON = 1e-8
-_SIMPLEX_REASON = (
-    "Simplex(0.001) stops when the mean vertex-to-centroid distance of the simplex "
-    "drops below EndCriteria.root_epsilon = tol_level = 1e-8 (garch.cpp:396-397, "
-    "simplex.cpp:145/196-198), so the converged parameters are only determined to "
-    "that radius; C++'s own two modes differ by 4e-8 in alpha on this same series."
-)
 
 
 class DummyOptimizationMethod(OptimizationMethod):
@@ -96,22 +70,11 @@ def series(garch: dict[str, Any], returns: list[float]) -> TimeSeries[float]:
     return TimeSeries[float].from_first_date(Date(garch["start_serial"]), returns)
 
 
-def _assert_calibration(actual: Garch11, expected: dict[str, Any], *, tier: str) -> None:
-    if tier == "tight":
-        tolerance.tight(actual.alpha(), expected["alpha"])
-        tolerance.tight(actual.beta(), expected["beta"])
-        tolerance.tight(actual.omega(), expected["omega"])
-        tolerance.tight(actual.lt_vol(), expected["lt_vol"])
-    else:
-        for got, want in (
-            (actual.alpha(), expected["alpha"]),
-            (actual.beta(), expected["beta"]),
-            (actual.omega(), expected["omega"]),
-            (actual.lt_vol(), expected["lt_vol"]),
-        ):
-            tolerance.custom(
-                got, want, abs_tol=_SIMPLEX_ROOT_EPSILON, rel_tol=0.0, reason=_SIMPLEX_REASON
-            )
+def _assert_calibration(actual: Garch11, expected: dict[str, Any]) -> None:
+    tolerance.tight(actual.alpha(), expected["alpha"])
+    tolerance.tight(actual.beta(), expected["beta"])
+    tolerance.tight(actual.omega(), expected["omega"])
+    tolerance.tight(actual.lt_vol(), expected["lt_vol"])
     tolerance.tight(actual.log_likelihood(), expected["log_likelihood"])
     assert int(actual.mode()) == expected["mode"]
 
@@ -309,12 +272,11 @@ def test_initial_guess_matches_cpp(
     # plus ``EndCriteria(3, 2, 0, 0, 0)`` leaves the optimizer's answer equal
     # to its starting point, so this pins ``initialGuess1`` /
     # ``initialGuess2`` (garch.cpp:230-369) including their non-linear
-    # least-squares refinement of the ACF fit. That whole path is
-    # deterministic, hence TIGHT.
+    # least-squares refinement of the ACF fit.
     """
     model = Garch11(series, mode)
     model.calibrate(series, DummyOptimizationMethod(), EndCriteria(3, 2, 0.0, 0.0, 0.0))
-    _assert_calibration(model, garch[guess_key], tier="tight")
+    _assert_calibration(model, garch[guess_key])
 
 
 @pytest.mark.parametrize(("mode", "_guess_key", "calibrated_key"), _MODES)
@@ -328,10 +290,9 @@ def test_calibration_matches_cpp(
     """Full ``Simplex(0.001)`` calibration from the constructor.
 
     # C++ parity: garch.hpp:60-63 (ctor) -> garch.hpp:81-84 (calibrate) ->
-    # garch.cpp:393-500. See the module docstring for why the parameters use
-    # the optimizer's own 1e-8 x-resolution while the log-likelihood is TIGHT.
+    # garch.cpp:393-500.
     """
-    _assert_calibration(Garch11(series, mode), garch[calibrated_key], tier="simplex")
+    _assert_calibration(Garch11(series, mode), garch[calibrated_key])
 
 
 def test_calibrate_after_construction_reproduces_the_constructor(
@@ -343,7 +304,7 @@ def test_calibrate_after_construction_reproduces_the_constructor(
     """
     model = Garch11(series, Garch11Mode.BestOfTwo)
     model.calibrate(series)
-    _assert_calibration(model, garch["calibrated_best_of_two"], tier="simplex")
+    _assert_calibration(model, garch["calibrated_best_of_two"])
 
 
 def test_calibrate_accepts_a_plain_sequence_of_returns(
@@ -363,14 +324,14 @@ def test_calibrate_accepts_a_plain_sequence_of_returns(
     tolerance.exact(from_values.beta(), from_series.beta())
     tolerance.exact(from_values.omega(), from_series.omega())
     tolerance.exact(from_values.log_likelihood(), from_series.log_likelihood())
-    _assert_calibration(from_values, garch["calibrated_best_of_two"], tier="simplex")
+    _assert_calibration(from_values, garch["calibrated_best_of_two"])
 
 
 def test_default_mode_is_best_of_two(garch: dict[str, Any], series: TimeSeries[float]) -> None:
     """# C++ parity: garch.hpp:60 — ``Mode mode = BestOfTwo``."""
     model = Garch11(series)
     assert model.mode() is Garch11Mode.BestOfTwo
-    _assert_calibration(model, garch["calibrated_best_of_two"], tier="simplex")
+    _assert_calibration(model, garch["calibrated_best_of_two"])
 
 
 def test_omega_round_trips_through_the_vl_division(series: TimeSeries[float]) -> None:
@@ -388,12 +349,7 @@ def test_omega_round_trips_through_the_vl_division(series: TimeSeries[float]) ->
 def test_calculate_with_calibrated_parameters_matches_cpp(
     garch: dict[str, Any], series: TimeSeries[float], returns: list[float]
 ) -> None:
-    """End-to-end: calibrate, then run ``calculate`` on the first 12 returns.
-
-    TIGHT is used because the BestOfTwo parameters this consumes reproduced
-    C++ to 6e-14 here (see ``test_calibration_matches_cpp``); the assertion
-    is therefore reporting the agreement actually observed, not a padded one.
-    """
+    """End-to-end: calibrate, then run ``calculate`` on the first 12 returns."""
     model = Garch11(series, Garch11Mode.BestOfTwo)
     head: TimeSeries[float] = TimeSeries[float].from_first_date(
         Date(garch["start_serial"]), returns[:12]
@@ -616,7 +572,7 @@ def test_a_failing_optimizer_falls_back_to_the_initial_guess(
     """
     model = Garch11(series, mode)
     model.calibrate(series, RaisingOptimizationMethod(), EndCriteria(3, 2, 0.0, 0.0, 0.0))
-    _assert_calibration(model, garch[guess_key], tier="tight")
+    _assert_calibration(model, garch[guess_key])
 
 
 def test_a_failing_optimizer_under_gamma_guess_falls_back_to_the_gamma_guess(
@@ -629,7 +585,7 @@ def test_a_failing_optimizer_under_gamma_guess_falls_back_to_the_gamma_guess(
     """
     model = Garch11(series, Garch11Mode.GammaGuess)
     model.calibrate(series, RaisingOptimizationMethod(), EndCriteria(3, 2, 0.0, 0.0, 0.0))
-    _assert_calibration(model, garch["guess_gamma"], tier="tight")
+    _assert_calibration(model, garch["guess_gamma"])
 
 
 def test_calibrate_with_an_explicit_initial_guess_bypasses_the_mode(

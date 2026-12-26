@@ -34,20 +34,10 @@ _CASES: Final[dict[str, Any]] = {
 _gamma = GammaFunction.value
 
 
-def _tight(calculated: float | complex, expected: float | list[float], steps: int = 0) -> None:
-    """Many steps make the weights differences of large powers, so then more than the last digits of ``pow`` are lost."""
+def _tight(calculated: float | complex, expected: float | list[float]) -> None:
     parts = [calculated.real, calculated.imag] if isinstance(calculated, complex) else [calculated]
     for part, reference in zip(parts, expected if isinstance(expected, list) else [expected], strict=True):
-        if steps < 100:
-            tolerance.tight(part, reference)
-        else:
-            tolerance.custom(
-                part,
-                reference,
-                abs_tol=1e-14,
-                rel_tol=1.2e-10,
-                reason="C++ moves by 1.1e-10 when half of its powers change in the last bit",
-            )
+        tolerance.tight(part, reference)
 
 
 def _nonlinear(t: float, y: float) -> float:
@@ -119,7 +109,7 @@ def test_fractional_adams_scheme() -> None:
     assert abs(z[-1] - z_expected) <= 1e-4
 
     for calculated, reference in zip(ends, _CASES["adams scheme"], strict=True):
-        _tight(calculated, reference, 400)
+        _tight(calculated, reference)
 
 
 def test_riemann_liouville_integral() -> None:
@@ -155,8 +145,8 @@ def test_riemann_liouville_weight_reuse() -> None:
 
                 case = next(references)
                 assert (case["steps"], case["dt"]) == (steps, dt)
-                _tight(calculated, case["real"], steps)
-                _tight(calculated_z, case["complex"], steps)
+                _tight(calculated, case["real"])
+                _tight(calculated_z, case["complex"])
                 assert reused.alpha() == case["order"] == alpha
 
     # The order 1 is the trapezoidal rule.
@@ -166,7 +156,7 @@ def test_riemann_liouville_weight_reuse() -> None:
     for v in y[1:steps]:
         trapezoid += v
     trapezoid *= dt
-    assert abs(RiemannLiouvilleWeights(1.0, steps).integrate(y, dt) - trapezoid) <= 1e-12 * trapezoid
+    tolerance.tight(RiemannLiouvilleWeights(1.0, steps).integrate(y, dt), trapezoid)
 
     for refused in (
         lambda: RiemannLiouvilleWeights(0.6, 0),

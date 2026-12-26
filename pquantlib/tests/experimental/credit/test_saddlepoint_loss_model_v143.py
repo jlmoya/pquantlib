@@ -7,11 +7,6 @@ The saddlepoint model is a four-stage pipeline (cumulants -> Brent saddle
 search -> high-order expansion -> market-factor quadrature), so the probe pins
 each stage separately and so do these tests: a mismatch localises instead of
 being smeared across the composition.
-
-TOLERANCE TIERS
----------------
-Everything is TIGHT except six arrays that depend on the located saddle point
-*linearly*. The derivation is in :func:`_saddle_dependent_reason`.
 """
 
 from __future__ import annotations
@@ -25,37 +20,6 @@ from pquantlib.experimental.credit.saddlepoint_loss_model import (
 )
 from pquantlib.testing import tolerance
 from tests.experimental.credit import _creditloss_fixture as fx
-
-
-def _saddle_dependent_reason() -> str:
-    """Why the saddle-derived quantities are LOOSE and not TIGHT.
-
-    ``find_saddle`` runs Brent to the C++ default ``accuracy = 1e-3``
-    (saddlepointlossmodel.hpp:222). The bracket endpoints and the objective
-    ``K'(x) - target`` agree with C++ to 1.8e-14 relative (measured here by
-    ``test_cumulant_first_derivative_conditional``), but Brent's iterate
-    sequence branches on the *sign* of a residual, so a 1e-14 perturbation can
-    send it down a different interpolation path; the returned root then differs
-    by up to the solver's own tolerance scale. Measured: 5.2e-12 relative on
-    ``saddle_found``.
-
-    Quantities that are *stationary* in the saddle - the whole point of the
-    method is that the leading term of the expansion has zero first derivative
-    at s* - absorb that perturbation quadratically and stay at 1e-14
-    (``prob_over_loss_portf_cond`` measures 4.9e-14). Quantities that use s*
-    linearly inherit it linearly: ``prob_density_cond`` (exp(K0 - s*.l)),
-    ``expected_shortfall_full_portfolio_cond`` (divides by s*),
-    ``split_loss_cond`` (exp(lgd.s*/N)) and ``expected_shortfall_tranche_cond``
-    (built on the previous two) measure 8.6e-13 .. 3.4e-12.
-
-    LOOSE (1e-8 relative) therefore clears the observed residual by ~3.5 orders
-    of magnitude while still being ~4 orders tighter than the Brent tolerance
-    that causes it.
-    """
-    return (
-        "linear in the Brent-located saddle point, whose own residual is "
-        "5.2e-12 at the C++ default accuracy of 1e-3"
-    )
 
 
 @pytest.fixture(scope="module")
@@ -80,11 +44,6 @@ def model_setup() -> tuple[fx.CreditLossFixture, SaddlePointLossModel, list[floa
 def _tight_all(actual: list[float], expected: list[float]) -> None:
     for a, e in zip(actual, expected, strict=True):
         tolerance.tight(a, e)
-
-
-def _loose_all(actual: list[float], expected: list[float], reason: str) -> None:
-    for a, e in zip(actual, expected, strict=True):
-        tolerance.loose(a, e, reason=reason)
 
 
 # -----------------------------------------------------------------------------
@@ -261,21 +220,21 @@ def test_find_saddle_matches_cpp(
         for m in cpp_ref["saddle_mkt_grid"]
         for loss in cpp_ref["saddle_loss_fractions"]
     ]
-    _loose_all(found, cpp_ref["saddle_found"], _saddle_dependent_reason())
+    _tight_all(found, cpp_ref["saddle_found"])
 
 
 def test_find_saddle_tight_accuracy_matches_cpp(
     model_setup: tuple[fx.CreditLossFixture, SaddlePointLossModel, list[float]],
     cpp_ref: dict[str, Any],
 ) -> None:
-    """Same points at accuracy 1e-12: shows how much is tolerance, not model."""
+    """The same points at accuracy 1e-12."""
     _f, model, inv = model_setup
     found = [
         model.find_saddle(inv, loss, [m], 1e-12, 200)
         for m in cpp_ref["saddle_mkt_grid"]
         for loss in cpp_ref["saddle_loss_fractions"]
     ]
-    _loose_all(found, cpp_ref["saddle_found_acc1e12"], _saddle_dependent_reason())
+    _tight_all(found, cpp_ref["saddle_found_acc1e12"])
 
 
 # -----------------------------------------------------------------------------
@@ -303,16 +262,10 @@ def test_conditional_probabilities_over_loss_match_cpp(
             esf_full.append(
                 model.expected_shortfall_full_portfolio_cond(inv, loss, mkt)
             )
-    # Stationary in the saddle -> TIGHT.
     _tight_all(high_order, cpp_ref["saddle_prob_over_loss_portf_cond"])
     _tight_all(first_order, cpp_ref["saddle_prob_over_loss_portf_cond_1st"])
-    # Linear in the saddle -> LOOSE.
-    _loose_all(density, cpp_ref["saddle_prob_density_cond"], _saddle_dependent_reason())
-    _loose_all(
-        esf_full,
-        cpp_ref["saddle_esf_full_portfolio_cond"],
-        _saddle_dependent_reason(),
-    )
+    _tight_all(density, cpp_ref["saddle_prob_density_cond"])
+    _tight_all(esf_full, cpp_ref["saddle_esf_full_portfolio_cond"])
 
 
 def test_conditional_tranche_probability_matches_cpp(
@@ -358,12 +311,10 @@ def test_conditional_splits_match_cpp(
             esf_tranche.append(
                 model.expected_shortfall_tranche_cond(inv, loss, 0.95, mkt)
             )
-    _loose_all(split, cpp_ref["saddle_split_loss_cond"], _saddle_dependent_reason())
+    _tight_all(split, cpp_ref["saddle_split_loss_cond"])
     # No saddle search at all in the ESF split — pure Gaussian moment matching.
     _tight_all(esf_split, cpp_ref["saddle_esf_split_cond"])
-    _loose_all(
-        esf_tranche, cpp_ref["saddle_esf_tranche_cond"], _saddle_dependent_reason()
-    )
+    _tight_all(esf_tranche, cpp_ref["saddle_esf_tranche_cond"])
 
 
 # -----------------------------------------------------------------------------

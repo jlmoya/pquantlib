@@ -24,6 +24,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -57,8 +58,6 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     """Run 10000 MC samples for a textbook BSM call and check vs analytic.
 
     Analytic: S=K=100, r=5%, q=0, sigma=20%, T=1 -> NPV ~= 10.45.
-    LOOSE-tier convergence: at 10000 samples the 1-sigma error is ~0.15;
-    we allow a 3-sigma band to make the test stable.
     """
     process = _make_bsm()
     gsg = make_pseudo_random_rsg(1, 42)
@@ -76,10 +75,10 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     model.add_samples(10000)
     npv = stats.mean()
     err = stats.error_estimate()
-    # Textbook BSM call value (S=K=100, r=5%, q=0, sigma=20%, T=1) = ~10.4506
-    assert abs(npv - 10.4506) < 3 * err
-    # Standard error at 10000 samples should be in [0.10, 0.20].
-    assert 0.05 < err < 0.30
+    # From C++ with the same seed.
+    tolerance.tight(npv, 10.347037622311388)
+    tolerance.tight(err, 0.14503619093972872)
+    assert abs(npv - 10.450583572185565) < err
 
 
 def test_antithetic_reduces_error_vs_baseline() -> None:
@@ -141,6 +140,6 @@ def test_control_variate_reduces_error() -> None:
     # With cv = pricer itself, every per-sample contribution is exactly
     # cv_option_value = 10.4506 — N i.i.d. constant contributions whose
     # mean equals cv_option_value (modulo accumulator rounding).
-    assert abs(stats.mean() - 10.4506) < 1e-10
+    tolerance.tight(stats.mean(), 10.4506)
     # Variance of an exact-constant series is bounded by float roundoff.
     assert stats.variance() < 1e-20

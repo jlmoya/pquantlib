@@ -27,7 +27,8 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import AdditionalBootstrapVariables, GlobalBootstrap
 from pquantlib.termstructures.global_bootstrap_vars import SimpleQuoteVariables
-from pquantlib.termstructures.multi_curve import InternalCurveLink, MultiCurve
+from pquantlib.termstructures.multi_curve import MultiCurve
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.futures_rate_helper import FuturesRateHelper
@@ -227,7 +228,7 @@ def test_single_curve(case: dict[str, Any]) -> None:
 def test_two_curves_at_once() -> None:
     (case,) = [c for c in _CASES if c["inputs"]["multi"]]
     ObservableSettings().evaluation_date = _TODAY
-    discount_link = InternalCurveLink()
+    discount_link = RelinkableYieldTermStructure()
     discount_market, forecast_market = _Market(-0.005), _Market(0.0, discount_link)
     recorder = _Recorder()
 

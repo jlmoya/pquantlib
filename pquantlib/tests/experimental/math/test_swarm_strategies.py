@@ -79,8 +79,7 @@ def ref() -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------
-# Recording objectives — mirror the probe's, including its plain (unfused)
-# arithmetic, so the objective itself contributes no divergence.
+# Recording objectives — the operations of the probe's, in the same order.
 # --------------------------------------------------------------------------
 
 
@@ -404,9 +403,7 @@ def test_adaptive_inertia_c0_schedule(
 def test_pso_constriction_factor_matches_the_source_arithmetic(
     ref: dict[str, Any],
 ) -> None:
-    """c0 = 2 / |2 - phi - sqrt(phi^2 - 4 phi)|, evaluated as written.
-
-    """
+    """c0 = 2 / |2 - phi - sqrt(phi^2 - 4 phi)|, evaluated as written."""
     pso = ParticleSwarmOptimization(4, GlobalTopology(), SimpleRandomInertia(0.5, 3), 2.05, 2.05)
     assert pso.constriction_factor == float(ref["F_pso_constriction_c0"])
 
@@ -459,9 +456,6 @@ def test_decreasing_inertia_loop_bound_is_uninitialised(ref: dict[str, Any]) -> 
     ``maxIterations_`` but never ``M_``, and ``M_`` has no default member
     initialiser, so ``setValues``'s loop runs to whatever was in memory. On
     the reference build it comes out 0 — the inertia is never applied at all.
-    Modelling the port's ``set_values`` as a no-op drops the trajectory
-    mismatch against C++ from 67/120 values to 10/120 (the rest being ordinary
-    FP contraction), which is how this was identified.
 
     The port assigns ``_m`` properly, so its dynamics are *deliberately* not
     those of the reference build: reproducing an uninitialised read is not

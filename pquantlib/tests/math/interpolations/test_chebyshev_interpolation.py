@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import elementwise
 from pquantlib.math.interpolations.chebyshev_interpolation import (
     ChebyshevInterpolation,
     PointsType,
@@ -66,7 +67,7 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
     """Approximation error vs true ``sin`` is bounded.
 
     With n=10 SecondKind nodes on ``[0, pi]`` the Chebyshev polynomial
-    approximation of ``sin`` has roughly 1e-7 error at off-pillar
+    approximation of ``sin`` has an error of up to 8.2e-8 at off-pillar
     points. This is the *approximation* error (the gap between the
     interpolating polynomial and the true function), not the
     implementation error (the gap between Python and C++ interpolants
@@ -81,18 +82,15 @@ def test_close_to_sin_approximation_error(cpp: dict[str, Any]) -> None:
     for x, y in zip(mids, expected_sin, strict=True):
         tolerance.custom(
             interp(x), y,
-            abs_tol=1.0e-6, rel_tol=1.0e-6,
-            reason=(
-                "n=10 Chebyshev polynomial approximation error to sin "
-                "on [0, pi] is ~1e-7 at off-pillar samples"
-            ),
+            abs_tol=9e-8, rel_tol=0.0,
+            reason="the polynomial of C++ is off by up to 8.2e-8",
         )
 
 
 def test_values_argument_constructor() -> None:
     """Pass explicit y-values instead of a callable ``f``."""
     nodes = chebyshev_nodes_canonical(5, PointsType.SecondKind)
-    ys = np.sin(nodes)  # sin(t) for t in [-1, 1]
+    ys = elementwise.sin(nodes)  # sin(t) for t in [-1, 1]
     interp = ChebyshevInterpolation(values=ys, points_type=PointsType.SecondKind)
     for i, t in enumerate(nodes):
         tolerance.tight(interp(float(t)), float(ys[i]))

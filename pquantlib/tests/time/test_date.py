@@ -246,7 +246,7 @@ def test_radd_int() -> None:
 
 
 def test_todays_date() -> None:
-    """``todaysDate`` of test-suite/dates.cpp."""
+    """# C++ parity: test-suite/dates.cpp, todaysDate."""
 
     def local_day() -> Date:
         now = time.localtime()

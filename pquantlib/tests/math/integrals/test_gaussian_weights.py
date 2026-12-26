@@ -25,7 +25,7 @@ from pquantlib.math.integrals.gaussian_quadrature import (
     GaussianQuadrature,
     GaussLaguerreIntegration,
 )
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 
 _CASES: list[dict[str, Any]] = reference_reader.load("java/math/integrals/gaussian/weights")["cases"]
 _POLYNOMIALS: dict[str, OrthogonalPolynomialBase] = {
@@ -75,7 +75,7 @@ def test_laguerre_large_order() -> None:
     for n in range(184, 401, 8):
         calculated = GaussLaguerreIntegration(n)(lambda x: math.exp(-x))
         assert math.isfinite(calculated), n
-        assert abs(calculated - 1.0) <= 1.0e-4, n
+        tolerance.tight(calculated, 1.0)
 
 
 def test_high_order_weights_stay_finite() -> None:

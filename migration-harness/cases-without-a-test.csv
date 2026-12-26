@@ -1,1 +1,9 @@
 file,case,reason
+calendars,testIntradayAddHolidays,"C++ compiles it only with QL_HIGH_RESOLUTION_DATE, which is off by default. A date has no time of day here, as in the default build."
+compiledboostversion,test,"It compares the version of Boost that the C++ library was built with to that of the C++ test suite. There is no Boost here."
+dates,intraday,"C++ compiles it only with QL_HIGH_RESOLUTION_DATE, which is off by default. A date has no time of day here, as in the default build."
+daycounters,testIntraday,"C++ compiles it only with QL_HIGH_RESOLUTION_DATE, which is off by default. A date has no time of day here, as in the default build."
+daycounters,testYearFractionToDateForLinearDayCounter,"C++ compiles it only with QL_HIGH_RESOLUTION_DATE, which is off by default. A date has no time of day here, as in the default build."
+piecewiseblackvariancesurface,testSmileSectionRequiresSharedPtr,"It checks the error for a C++ object on the stack. Every Python object is on the heap."
+quotes,testObservableHandle,"It relinks a Handle to another quote. There is no Handle here (see coverage-gaps.csv): who holds a quote holds the quote itself. That a quote notifies its observers is in testObservable."
+tracing,testOutput,"It checks what the QL_TRACE macros of C++ write, which the default build leaves out. There is no tracing here."

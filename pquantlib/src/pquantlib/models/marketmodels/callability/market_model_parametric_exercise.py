@@ -5,7 +5,7 @@
 # ql/methods/montecarlo/parametricexercise.hpp (v1.42.1).
 
 A ``MarketModelNodeDataProvider`` (supplying the exercise *variables* per node)
-that also exposes the ``ParametricExercise`` contract: the exercise decision is
+that is also a ``ParametricExercise``: the exercise decision is
 a parametric function ``exercise(exerciseNumber, parameters, variables)`` of the
 free parameters and the node variables. ``number_of_data() ==
 number_of_variables()``.
@@ -24,7 +24,7 @@ from pquantlib.models.marketmodels.callability.node_data_provider import (
 class MarketModelParametricExercise(MarketModelNodeDataProvider, ParametricExercise):
     """Abstract parametric exercise for the market model.
 
-    # C++ parity: marketmodelparametricexercise.hpp + parametricexercise.hpp.
+    # C++ parity: marketmodelparametricexercise.hpp:30-35 (v1.44.1).
     """
 
     def number_of_data(self) -> list[int]:

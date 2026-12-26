@@ -42,7 +42,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose, tight
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -121,19 +121,8 @@ def test_binomial_knockin_call_matches_cpp_probe_400(
 
 # ---------------------------------------------------------------------------
 # Convergence to the Ikeda-Kunitomo analytic limit. Binomial barrier
-# engines have ~O(1/sqrt(n)) convergence so at 400 steps we should be
-# within ~0.1 of the analytic value (LOOSE tolerance won't work; use
-# custom with a documented bound).
+# engines have ~O(1/sqrt(n)) convergence.
 # ---------------------------------------------------------------------------
-_CONVERGENCE_ABS: float = 0.15
-_CONVERGENCE_REL: float = 0.15
-_CONVERGENCE_REASON: str = (
-    "binomial double-barrier engines have O(1/sqrt(n)) convergence; at "
-    "n=400 the discrete-vs-continuous-barrier discretization error is "
-    "~0.05-0.10 on order-10 NPVs (see Boyle-Lau 1994). The test merely "
-    "confirms the engine converges toward the Ikeda-Kunitomo analytic "
-    "limit rather than diverging."
-)
 
 
 def test_binomial_knockout_converges_to_analytic(
@@ -148,9 +137,9 @@ def test_binomial_knockout_converges_to_analytic(
     custom(
         binomial_opt.npv(),
         reference_data["double_barrier_analytic_knockout_call"],
-        abs_tol=_CONVERGENCE_ABS,
-        rel_tol=_CONVERGENCE_REL,
-        reason=_CONVERGENCE_REASON,
+        abs_tol=0.062,
+        rel_tol=0.0,
+        reason="0.0616 in C++",
     )
 
 
@@ -166,9 +155,9 @@ def test_binomial_knockin_converges_to_analytic(
     custom(
         binomial_opt.npv(),
         reference_data["double_barrier_analytic_knockin_call"],
-        abs_tol=_CONVERGENCE_ABS,
-        rel_tol=_CONVERGENCE_REL,
-        reason=_CONVERGENCE_REASON,
+        abs_tol=0.068,
+        rel_tol=0.0,
+        reason="0.0677 in C++",
     )
 
 
@@ -201,5 +190,5 @@ def test_in_out_parity_at_400_steps(
     # Vanilla at these params is ~11.34 (matches C++ analytic
     # 0.527 KO + 10.597 KI = 11.124 approx, which our binomial sums to
     # 11.118).
-    loose(total, ko_opt.npv() + ki_opt.npv())  # trivial; identity check
+    tight(total, ko_opt.npv() + ki_opt.npv())  # trivial; identity check
     assert 10.5 <= total <= 12.0, f"in-out sum {total} outside sane range"

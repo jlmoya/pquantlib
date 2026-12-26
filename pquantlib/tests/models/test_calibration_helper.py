@@ -137,7 +137,7 @@ def test_implied_vol_error_lognormal() -> None:
         calibration_error_type=CalibrationErrorType.ImpliedVolError,
         volatility_type=VolatilityType.ShiftedLognormal,
     )
-    tolerance.loose(h.calibration_error(), 0.10)
+    tolerance.tight(h.calibration_error(), 0.10)
 
 
 def test_implied_vol_error_caps_below_min_vol() -> None:

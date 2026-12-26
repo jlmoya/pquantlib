@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from pquantlib.testing import tolerance
 from pquantlib_helpers.math.grid import (
     bounded_grid,
     bounded_log_grid,
@@ -43,7 +44,7 @@ class TestSampledCurve:
         # central first derivative at x=2: (9-1)/(3-1) = 4
         assert c.first_derivative_at_center() == 4.0
         # central second derivative ~ 2
-        assert math.isclose(c.second_derivative_at_center(), 2.0)
+        tolerance.tight(c.second_derivative_at_center(), 2.0)
 
     def test_clone_is_shallow_and_scale_grid_is_in_place(self) -> None:
         # Java parity: clone() shares the grid array; scale_grid mutates in place,

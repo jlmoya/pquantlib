@@ -55,7 +55,7 @@ def test_transformation_apply_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_reflection_vector_matches_cpp(cpp: dict[str, Any]) -> None:
-    """``reflectionVector`` matches C++ to TIGHT in all three branches."""
+    """``reflectionVector`` matches C++ in all three branches."""
     for case in cpp["householder_reflection"]:
         h = HouseholderReflection(np.asarray(case["e"], dtype=np.float64))
         actual = h.reflection_vector(np.asarray(case["a"], dtype=np.float64))
@@ -66,7 +66,7 @@ def test_reflection_vector_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_reflection_apply_matches_cpp(cpp: dict[str, Any]) -> None:
-    """``h(a)`` matches C++ to TIGHT."""
+    """``h(a)`` matches C++."""
     for case in cpp["householder_reflection"]:
         h = HouseholderReflection(np.asarray(case["e"], dtype=np.float64))
         actual = h(np.asarray(case["a"], dtype=np.float64))
@@ -88,11 +88,8 @@ def test_reflection_maps_a_onto_the_target_direction(cpp: dict[str, Any]) -> Non
 
     Holds in all three branches, including the anti-projected case
     (``a . e < 0``): the reflection about ``a - |a| e`` always sends ``a`` to
-    ``+|a| e``. Asserted at LOOSE because the series branch is an
-    approximation rather than an identity — its truncation error is
-    ``O(eps**5)``, which at ``eps ~ 7e-5`` (``series_edge_3``) is around
-    ``2e-21`` on a unit vector, so LOOSE is generous; the direct branch is
-    exact to rounding.
+    ``+|a| e``. The series branch is an approximation, whose truncation error
+    ``O(eps**5)`` is around ``2e-21`` at ``eps ~ 7e-5`` (``series_edge_3``).
     """
     for case in cpp["householder_reflection"]:
         e = np.asarray(case["e"], dtype=np.float64)
@@ -100,7 +97,7 @@ def test_reflection_maps_a_onto_the_target_direction(cpp: dict[str, Any]) -> Non
         h = HouseholderReflection(e)
         expected = float(np.linalg.norm(a)) * e
         for i, value in enumerate(h(a)):
-            tolerance.loose(float(value), float(expected[i]), reason=case["name"])
+            tolerance.tight(float(value), float(expected[i]))
 
 
 def test_zero_vector_raises() -> None:

@@ -27,7 +27,7 @@ from pquantlib.termstructures.volatility.swaption.gaussian1d_swaption_volatility
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -108,18 +108,13 @@ def test_svol_reference_date_matches_model_curve() -> None:
 def test_svol_smile_section_atm_matches_model_swap_rate(
     reference_data: dict[str, Any],
 ) -> None:
-    """Smile section ATM = model's swap_rate(expiry, tenor, y=0).
-
-    LOOSE: the C++ probe uses an explicit ``expiry`` Date built via
-    ``TARGET().advance(today, 5*Years)``, which lands on 17-May-2031
-    (TARGET-adjusted). Our path constructs the same date.
-    """
+    """Smile section ATM = model's swap_rate(expiry, tenor, y=0)."""
     ref = reference_data["gaussian1d_swaption_vol"]
     today = Date.from_ymd(15, Month.May, 2026)
     expiry = TARGET().advance_period(today, Period(5, TimeUnit.Years))
     svol = _build_svol()
     section = svol.smile_section(expiry, Period(10, TimeUnit.Years))
-    loose(section.atm_level(), ref["atm_rate"])
+    tight(section.atm_level(), ref["atm_rate"])
 
 
 def test_svol_atm_matches_model_swap_rate() -> None:
@@ -136,11 +131,7 @@ def test_svol_atm_matches_model_swap_rate() -> None:
 
 
 def test_svol_round_trip_constant_vol() -> None:
-    """If the back-out engine is BlackSwaptionEngine with vol=v, then implied vol = v.
-
-    TIGHT: the Newton-safe inversion of the Black formula over the
-    same Black engine is bit-true to ~1e-12.
-    """
+    """If the back-out engine is BlackSwaptionEngine with vol=v, then implied vol = v."""
     today = Date.from_ymd(15, Month.May, 2026)
     expiry = TARGET().advance_period(today, Period(5, TimeUnit.Years))
     expected_vol = 0.20
@@ -150,7 +141,7 @@ def test_svol_round_trip_constant_vol() -> None:
     atm = section.atm_level()
     strike = atm + 0.0050
     vol = svol.volatility(expiry, Period(10, TimeUnit.Years), strike, extrapolate=True)
-    loose(vol, expected_vol)
+    tight(vol, expected_vol)
 
 
 def test_svol_round_trip_lower_vol() -> None:
@@ -163,7 +154,7 @@ def test_svol_round_trip_lower_vol() -> None:
     atm = section.atm_level()
     strike = atm + 0.0010
     vol = svol.volatility(expiry, Period(10, TimeUnit.Years), strike, extrapolate=True)
-    loose(vol, expected_vol)
+    tight(vol, expected_vol)
 
 
 def test_svol_option_price_via_smile_section() -> None:
@@ -181,11 +172,7 @@ def test_svol_option_price_via_smile_section() -> None:
 
 
 def test_svol_invokes_gsr_swap_machinery(reference_data: dict[str, Any]) -> None:
-    """Annuity in the smile section matches the model's swap_annuity directly.
-
-    LOOSE — the call paths are slightly different but yield the same
-    annuity by construction.
-    """
+    """Annuity in the smile section matches the model's swap_annuity directly."""
     today = Date.from_ymd(15, Month.May, 2026)
     expiry = TARGET().advance_period(today, Period(5, TimeUnit.Years))
     gsr = _build_gsr()
@@ -195,16 +182,11 @@ def test_svol_invokes_gsr_swap_machinery(reference_data: dict[str, Any]) -> None
         expiry, Period(10, TimeUnit.Years), None, 0.0, swap_idx
     )
     ref_annuity = reference_data["gaussian1d_swaption_vol"]["annuity"]
-    loose(expected_annuity, ref_annuity)
+    tight(expected_annuity, ref_annuity)
 
 
 def test_svol_volatility_time_overload() -> None:
-    """The ``Time, Time`` overload converts to Date via calendar adjustment.
-
-    LOOSE: option_time = 5.0 in years; the smile section is built at
-    a calendar-adjusted date; the back-out vol should still equal the
-    engine's constant vol (round-trip property).
-    """
+    """The ``Time, Time`` overload converts to Date via calendar adjustment."""
     expected_vol = 0.20
     svol = _build_svol(vol=expected_vol)
     today = Date.from_ymd(15, Month.May, 2026)
@@ -214,7 +196,7 @@ def test_svol_volatility_time_overload() -> None:
     # Use a strike slightly OTM to avoid the ATM-inversion underflow.
     strike = atm + 0.0050
     vol = svol.volatility(5.0, 10.0, strike, extrapolate=True)
-    loose(vol, expected_vol)
+    tight(vol, expected_vol)
 
 
 def test_svol_smile_section_uses_swap_index_tenor() -> None:

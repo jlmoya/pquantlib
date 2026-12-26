@@ -139,7 +139,7 @@ def test_interplay() -> None:
         bond.set_pricing_engine(engine)
         value = bond.settlement_value()
         expected = 100.0 * v.curve.discount(v.year(4)) / v.curve.discount(bond.settlement_date())
-        assert abs(value - expected) <= 1e-2
+        tolerance.tight(value, expected)
         tolerance.tight(value, cpp)
 
 
@@ -173,8 +173,8 @@ def test_degenerate() -> None:
     for name, rights in (("without rights", []), ("out of the money", out_of_the_money)):
         prices[f"zero {name}"] = _clean(v.zero(rights), v.tree())
         prices[f"fixed {name}"] = _clean(v.fixed(rights), v.tree())
-        assert abs(prices[f"zero {name}"] - zero) <= 1e-4
-        assert abs(prices[f"fixed {name}"] - fixed) <= 1e-4
+        tolerance.tight(prices[f"zero {name}"], zero)
+        tolerance.tight(prices[f"fixed {name}"], fixed)
     check(prices, _CPP["degenerate"])
 
 
@@ -250,7 +250,7 @@ def test_implied_vol(kind: BondPriceType) -> None:
     volatility = bond.implied_volatility(BondPrice(78.50, kind), v.curve, 1e-8, 200, 1e-4, 1.0)
     bond.set_pricing_engine(BlackCallableFixedRateBondEngine(SimpleQuote(volatility), v.curve))
     price = bond.dirty_price() if kind == BondPriceType.Dirty else bond.clean_price()
-    assert abs(price - 78.50) <= 1e-4
+    tolerance.tight(price, 78.50)
     check({"volatility": volatility, "price": price}, _CPP["implied volatility"][kind.name.lower()])
 
 
@@ -260,7 +260,7 @@ def test_black_engine_deep_in_the_money() -> None:
     bond = v.fixed([_right(strike, CallabilityType.Call, call_date)], 0.0, 10000.0)
     price = _clean(bond, BlackCallableFixedRateBondEngine(SimpleQuote(1e-10), v.curve))
     expected = strike * v.curve.discount(call_date) / v.curve.discount(bond.settlement_date())
-    assert abs(price - expected) <= 1e-8
+    tolerance.tight(price, expected)
     tolerance.tight(price, _CPP["black engine, deep in the money"])
 
 

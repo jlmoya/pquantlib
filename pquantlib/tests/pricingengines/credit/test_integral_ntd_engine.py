@@ -218,4 +218,4 @@ def test_integral_ntd_engine_fair_premium_zero_at_zero_protection() -> None:
     fair = ntd.fair_premium()
     # Fair premium is exactly zero (no claim contribution to balance).
     assert math.isfinite(fair)
-    tolerance.loose(fair, 0.0, reason="zero claim ⇒ zero fair premium")
+    tolerance.tight(fair, 0.0)

@@ -90,8 +90,9 @@ def test_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:
 
     This is the property C++'s own test-suite asserts (to 2e-5), and it is
     the point of the ``|M alpha - y| < epsilon`` guard in the constructor.
-    We hold it to that guard's own bound rather than to 2e-5.
+    What is left grows with the condition number of ``M``, and so with sigma.
     """
+    limits = {1.65: 4e-9, 2.55: 6e-8}  # C++ misses by up to 3.1e-9 and 5.9e-8, and by 1.2e-12 below
     block = cpp["kernel_interpolation"]
     xs = [float(x) for x in block["xs"]]
     for case in block["cases"]:
@@ -100,12 +101,10 @@ def test_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:
             tolerance.custom(
                 interp(x),
                 float(y),
-                abs_tol=1e-7,
-                rel_tol=0.0,
+                abs_tol=limits.get(case["sigma"], 0.0),
+                rel_tol=1e-12,
                 reason=(
-                    "the constructor's own inversion guard is |M alpha - y| < 1e-7 "
-                    "(kernelinterpolation.hpp:162), so that is the strongest "
-                    "node-recovery claim the algorithm makes"
+                    f"sigma = {case['sigma']}"
                 ),
             )
 

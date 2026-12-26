@@ -127,9 +127,9 @@ _FDM_PARAMS = {
 }  # fmt: skip
 
 
-#: C++'s own leverage of this case moves by up to 2e-9 when kappa, theta or sigma changes in its last bit, its density
-#: by 2e-10. That is at most 6e-14 for the plain one.
-_REL_TOL = {"fdm_power": 1e-8}
+#: (density over its largest value, leverage): C++'s own values of this case move by up to 1.9e-10 and 2e-9 when kappa,
+#: theta or sigma changes in its last bit.
+_REL_TOL = {"fdm_power": (2e-10, 2e-9)}
 
 
 @pytest.mark.parametrize("name", sorted(_FDM_PARAMS))
@@ -150,12 +150,12 @@ def test_finite_difference_calibration_matches_cpp(name: str) -> None:
     assert len(log) == expected["nLogEntries"]
     last = log[-1]
     tolerance.tight(last.t, expected["lastTime"])
-    rel_tol = _REL_TOL.get(name, 1e-12)
+    density_tol, leverage_tol = _REL_TOL.get(name, (1e-12, 1e-12))
 
     largest = max(expected["lastProb"])
     density = [float(p) for p in last.prob[::37]]
     for calculated, p in zip(density, expected["lastProb"], strict=True):
-        tolerance.custom(calculated, p, abs_tol=rel_tol * largest, rel_tol=rel_tol, reason="tail")
+        tolerance.custom(calculated, p, abs_tol=density_tol * largest, rel_tol=0.0, reason="tail")
 
     leverage = model.leverage_function()
     for t, row in zip(_TIMES, expected["leverage"], strict=True):
@@ -164,6 +164,6 @@ def test_finite_difference_calibration_matches_cpp(name: str) -> None:
                 leverage.local_vol_at_time(t, strike, extrapolate=True),
                 value,
                 abs_tol=1e-14,
-                rel_tol=rel_tol,
+                rel_tol=leverage_tol,
                 reason=f"t={t}, strike={strike}",
             )
