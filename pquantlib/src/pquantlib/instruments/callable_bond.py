@@ -305,7 +305,7 @@ class CallableBond(Bond):
     ) -> float:
         """Clean price implied by a (conventional) OAS over ``engine_ts``.
 
-        # C++ parity: callablebond.cpp:314-336.
+        # C++ parity: callablebond.cpp:314-336 (v1.44.1).
         """
         settle = settlement_date if settlement_date not in (None, _NULL_DATE) else self.settlement_date()
         assert settle is not None
@@ -313,8 +313,8 @@ class CallableBond(Bond):
             oas, self, engine_ts, day_counter, compounding, frequency
         )
         npv_helper = self._npv_spread_helper()
-        p = npv_helper(oas_cont) * 100.0 / self.notional(settle) - self.accrued_amount(settle)
-        return p
+        dirty_price = ieee.divide(npv_helper(oas_cont) * 100.0, self.notional(settle))
+        return dirty_price - self.accrued_amount(settle)
 
     def effective_duration(
         self,

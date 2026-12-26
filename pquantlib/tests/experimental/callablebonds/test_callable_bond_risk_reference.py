@@ -166,6 +166,29 @@ def _one_year_zero(redemption: float = 100.0) -> tuple[CallableZeroCouponBond, F
     return bond, curve
 
 
+@pytest.mark.parametrize("days_after_maturity", [0, 1])
+def test_clean_price_oas_zero_settlement_notional(days_after_maturity: int) -> None:
+    bond, curve = _one_year_zero()
+    settlement = bond.maturity_date() + days_after_maturity
+    conventions = (curve, _ACT365, Compounding.Continuous, Frequency.Annual)
+    tolerance.exact(bond.notional(settlement), 0.0)
+    tolerance.exact(bond.clean_price_oas(0.0, *conventions, settlement), math.inf)
+
+
+def test_clean_price_oas_zero_value_and_zero_notional() -> None:
+    bond, curve = _one_year_zero(redemption=0.0)
+    settlement = bond.maturity_date() + 1
+    price = bond.clean_price_oas(0.0, curve, _ACT365, Compounding.Continuous, Frequency.Annual, settlement)
+    assert math.isnan(price)
+
+
+def test_clean_price_oas_validates_spread_before_zero_notional() -> None:
+    bond, curve = _one_year_zero()
+    settlement = bond.maturity_date() + 1
+    with pytest.raises(LibraryException, match=r"^positive compound factor required$"):
+        bond.clean_price_oas(-2.0, curve, _ACT365, Compounding.Simple, Frequency.Annual, settlement)
+
+
 def test_duration_zero_bump() -> None:
     bond, curve = _one_year_zero()
     tolerance.tight(bond.dirty_price(), 97.044553354850819)
