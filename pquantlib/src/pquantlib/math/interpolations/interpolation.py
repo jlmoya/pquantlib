@@ -28,13 +28,14 @@ C++ ``templateImpl::secondDerivative`` default. Concretes override.
 
 The C++ ``locate(x)`` helper uses ``upper_bound`` on the half-open
 sub-range ``[xBegin, xEnd-1)``. Replicated here in ``_locate`` via
-``numpy.searchsorted(side='right')`` minus one, with the boundary
+``bisect_right`` minus one, with the boundary
 clamps ``x < xs[0] -> 0`` and ``x > xs[-1] -> n-2``.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from bisect import bisect_right
 
 import numpy as np
 
@@ -174,10 +175,7 @@ class Interpolation(ABC):
             return n - 2
         # C++ ``upper_bound(xBegin, xEnd-1, x) - xBegin - 1``: search excludes
         # the last element, so for x == xs[-1] we still get n-2 (clamped above).
-        # numpy.searchsorted(side='right') returns the upper_bound index into
-        # the full array; subtract 1 for the C++ convention.
-        idx = int(np.searchsorted(xs[:-1], x, side="right")) - 1
-        return idx
+        return bisect_right(xs, x, 0, n - 1) - 1
 
     def _check_range(self, x: float, allow_extrapolation: bool) -> None:
         if allow_extrapolation or self._allow_extrapolation:

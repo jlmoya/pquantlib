@@ -51,6 +51,7 @@ rows are y, columns are x, so ``z`` is shaped ``(len(ys), len(xs))`` and
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Final
 
 import numpy as np
 
@@ -58,6 +59,8 @@ from pquantlib.math.array import Array
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
 from pquantlib.math.matrix import Matrix
+
+_KEPT_SECTIONS: Final = 16
 
 
 class BicubicSplineDerivatives(ABC):
@@ -104,11 +107,12 @@ class BicubicSpline(Interpolation2D, BicubicSplineDerivatives):
     # (bicubicsplineinterpolation.hpp:163-196), Impl at lines 45-153.
     """
 
-    __slots__ = ("_splines",)
+    __slots__ = ("_sections", "_splines")
 
     def __init__(self, xs: Array, ys: Array, z: Matrix) -> None:
         super().__init__(xs, ys, z, required_points=2)
         self._splines: list[CubicNaturalSpline] = []
+        self._sections: dict[float, CubicNaturalSpline] = {}
         # C++ parity: BicubicSplineImpl's ctor calls calculate().
         self.update()
 
@@ -122,13 +126,13 @@ class BicubicSpline(Interpolation2D, BicubicSplineDerivatives):
         self._splines = [
             CubicNaturalSpline(self._xs, self._z[i, :]) for i in range(self._z.shape[0])
         ]
+        self._sections = {}
 
     # ----- value ----------------------------------------------------------
 
     def _value(self, x: float, y: float) -> float:
         # C++ parity: bicubicsplineinterpolation.hpp:68-79.
-        section = self._section_at_x(x)
-        return CubicNaturalSpline(self._ys, section)(y, allow_extrapolation=True)
+        return self._spline_at_x(x)(y, allow_extrapolation=True)
 
     # ----- BicubicSplineDerivatives --------------------------------------
 
@@ -151,14 +155,14 @@ class BicubicSpline(Interpolation2D, BicubicSplineDerivatives):
 
         # C++ parity: ``derivativeY`` (bicubicsplineinterpolation.hpp:110-121).
         """
-        return CubicNaturalSpline(self._ys, self._section_at_x(x)).derivative(y)
+        return self._spline_at_x(x).derivative(y)
 
     def second_derivative_y(self, x: float, y: float) -> float:
         """d2/dy2 at ``(x, y)``.
 
         # C++ parity: ``secondDerivativeY`` (bicubicsplineinterpolation.hpp:123-135).
         """
-        return CubicNaturalSpline(self._ys, self._section_at_x(x)).second_derivative(y)
+        return self._spline_at_x(x).second_derivative(y)
 
     def derivative_xy(self, x: float, y: float) -> float:
         """d2/dxdy at ``(x, y)``.
@@ -172,15 +176,23 @@ class BicubicSpline(Interpolation2D, BicubicSplineDerivatives):
 
     # ----- helpers --------------------------------------------------------
 
-    def _section_at_x(self, x: float) -> Array:
-        """Every row spline evaluated at ``x`` — a column of ``len(ys)`` values.
+    def _spline_at_x(self, x: float) -> CubicNaturalSpline:
+        """The spline over ``ys`` through every row spline evaluated at ``x``.
 
         # C++ parity: the ``section[i] = splines_[i](x, true)`` loop that
         # appears in ``value``, ``derivativeY`` and ``secondDerivativeY``.
+
+        A surface is asked for many ``y`` at the same few ``x``, so the last
+        splines are kept; C++ builds them again each time.
         """
-        return np.array(
-            [s(x, allow_extrapolation=True) for s in self._splines], dtype=np.float64
-        )
+        spline = self._sections.get(x)
+        if spline is None:
+            section = np.array([s(x, allow_extrapolation=True) for s in self._splines], dtype=np.float64)
+            spline = CubicNaturalSpline(self._ys, section)
+            if len(self._sections) >= _KEPT_SECTIONS:
+                self._sections.clear()
+            self._sections[x] = spline
+        return spline
 
     def _x_section(self, y: float) -> Array:
         """``value(xs[i], y)`` across the x pillars — ``len(xs)`` values.
