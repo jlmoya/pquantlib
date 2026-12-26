@@ -202,10 +202,10 @@ class JumpDiffusionEngine(GenericEngine[OptionArguments, OneAssetOptionResults])
             results.value += weight * base_value
             results.delta += weight * base_delta
             results.gamma += weight * base_gamma
-            results.vega += weight * (ieee.sqrt(variance / t) / v) * base_vega
+            results.vega += weight * ieee.divide(ieee.sqrt(variance / t), v) * base_vega
             # theta modified
             theta_correction = (
-                base_vega * ((i * jump_square_vol) / (2.0 * v * t * t))
+                base_vega * ieee.divide(i * jump_square_vol, 2.0 * v * t * t)
                 + base_rho * i * mu_plus_half_square_vol / (t * t)
             )
             results.theta += weight * (base_theta + theta_correction + lambda_ * base_value)

@@ -28,8 +28,10 @@ from pquantlib.pricingengines.lookback.analytic_continuous_partial_fixed_lookbac
 from pquantlib.pricingengines.vanilla.analytic_digital_american_engine import AnalyticDigitalAmericanEngine
 from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
 from pquantlib.pricingengines.vanilla.cos_heston_engine import COSHestonEngine
+from pquantlib.pricingengines.vanilla.jump_diffusion_engine import JumpDiffusionEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.merton76_process import Merton76Process
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -149,3 +151,26 @@ def test_partial_fixed_lookback_refuses_zero_strike_put() -> None:
     option.set_pricing_engine(AnalyticContinuousPartialFixedLookbackEngine(_black()))
     with pytest.raises(LibraryException, match=r"^Strike must be positive$"):
         option.npv()
+
+
+@pytest.mark.parametrize(
+    ("vol", "intensity", "expected"),
+    [(0.0, 0.5, 6.9318790405300774), (0.0, 0.0, 2.9554466451491823), (0.2, 0.5, 11.133191880487988)],
+)
+def test_merton_diffusion_volatility(vol: float, intensity: float, expected: float) -> None:
+    process = _black(vol=vol)
+    merton = Merton76Process(
+        state_variable=process.state_variable(),
+        dividend_ts=process.dividend_yield(),
+        risk_free_ts=process.risk_free_rate(),
+        black_vol_ts=process.black_volatility(),
+        jump_int=SimpleQuote(intensity),
+        log_j_mean=SimpleQuote(-0.1),
+        log_j_vol=SimpleQuote(0.2),
+    )
+    option = VanillaOption(PlainVanillaPayoff(_CALL, 100.0), EuropeanExercise(_END))
+    option.set_pricing_engine(JumpDiffusionEngine(merton, 1e-12, 100))
+    tight(option.npv(), expected)
+    if vol == 0.0:
+        assert math.isnan(option.vega())
+        assert math.isnan(option.theta())
