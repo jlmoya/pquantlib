@@ -26,6 +26,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -73,6 +74,18 @@ def run_probe(binary: Path, runs: int, timeout: int) -> tuple[str, str | None]:
 JsonValue = dict[str, Any] | list[Any] | int | float | str | None
 
 
+def scaled_difference(old: int | float, new: int | float) -> float:
+    """Distance between finite values, scaled by their magnitude with a floor near zero."""
+    scale = max(abs(old), abs(new), 1e-2)
+    if type(old) is not type(new) and scale >= 2**53:
+        # Subtracting a float would first round the integer or overflow converting it.
+        return float(abs(Fraction(old) - Fraction(new)) / Fraction(scale))
+    delta = abs(old - new)
+    if delta == math.inf:
+        return abs(old / scale - new / scale)
+    return delta / scale
+
+
 def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tuple[str, float | None]]:
     """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
     if isinstance(old, dict) and isinstance(new, dict):
@@ -87,17 +100,17 @@ def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tupl
         else:
             for i, (a, b) in enumerate(zip(old, new, strict=True)):
                 yield from differences(a, b, f"{path}[{i}]")
-    elif (
-        isinstance(old, (int, float)) and not isinstance(old, bool)
-        and isinstance(new, (int, float)) and not isinstance(new, bool)
-    ):
+    elif isinstance(old, bool) or isinstance(new, bool):
+        if old is not new:
+            yield path, None
+    elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
         if old == new:
             return
         if (isinstance(old, float) and not math.isfinite(old)) or (isinstance(new, float) and not math.isfinite(new)):
             if not (isinstance(old, float) and isinstance(new, float) and math.isnan(old) and math.isnan(new)):
                 yield path, None
         else:
-            yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
+            yield path, scaled_difference(old, new)
     elif old != new:
         yield path, None
 

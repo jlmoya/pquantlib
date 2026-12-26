@@ -38,6 +38,22 @@ class PlatformReportTest(unittest.TestCase):
                     self.assertEqual(report["numeric_differences"], 0)
                     self.assertEqual(report["other_differences"], 1)
 
+    def test_extreme_finite_distances(self) -> None:
+        for old, new, size in ((10**400, 1, 1.0), (1.0, 10**400, 1.0), (-10**400, 10**400, 2.0),
+                               (-1.79e308, 1.79e308, 2.0), (2**60 + 1, float(2**60), 2**-60)):
+            with self.subTest(old=old, new=new):
+                self.assertEqual(list(regenerate.differences(old, new)), [("", size)])
+
+    def test_boolean_is_not_a_number(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "flags.json").write_text("[true, 0.0, true]")
+            new = "[1, false, true]"
+            report = regenerate.platform_report({"flags.json": new}, root)["flags.json"]
+            self.assertEqual(report["other_differences"], 2)
+            self.assertEqual(report["numeric_differences"], 0)
+            self.assertEqual(regenerate.for_linux("flags.json", new, root), new)
+
     def test_new_and_unchanged_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
