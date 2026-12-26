@@ -1,0 +1,224 @@
+{
+ "cases": [
+  {
+   "expected": [
+    {
+     "cap": null,
+     "floor": 0.01,
+     "kind": "capped"
+    },
+    {
+     "cap": 0.03,
+     "floor": null,
+     "kind": "capped"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "cap": 0.04,
+     "floor": 0.02,
+     "kind": "capped"
+    }
+   ],
+   "inputs": {},
+   "name": "Ibor leg"
+  },
+  {
+   "expected": [
+    {
+     "kind": "fixed",
+     "rate": 0.01
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    }
+   ],
+   "inputs": {},
+   "name": "Ibor leg, gearings of zero"
+  },
+  {
+   "expected": [
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    }
+   ],
+   "inputs": {},
+   "name": "Ibor leg, no cap for any"
+  },
+  {
+   "expected": [
+    {
+     "cap": null,
+     "floor": 0.01,
+     "kind": "capped"
+    },
+    {
+     "cap": 0.03,
+     "floor": null,
+     "kind": "capped"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "cap": 0.04,
+     "floor": 0.02,
+     "kind": "capped"
+    }
+   ],
+   "inputs": {},
+   "name": "CMS leg"
+  },
+  {
+   "expected": [
+    {
+     "kind": "fixed",
+     "rate": 0.01
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    }
+   ],
+   "inputs": {},
+   "name": "CMS leg, gearings of zero"
+  },
+  {
+   "expected": [
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    }
+   ],
+   "inputs": {},
+   "name": "CMS leg, no cap for any"
+  },
+  {
+   "expected": [
+    {
+     "cap": null,
+     "floor": 0.01,
+     "kind": "capped"
+    },
+    {
+     "cap": 0.03,
+     "floor": null,
+     "kind": "capped"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "cap": 0.04,
+     "floor": 0.02,
+     "kind": "capped"
+    }
+   ],
+   "inputs": {},
+   "name": "overnight leg"
+  },
+  {
+   "expected": [
+    {
+     "kind": "fixed",
+     "rate": 0.01
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "fixed",
+     "rate": 0.03
+    }
+   ],
+   "inputs": {},
+   "name": "overnight leg, gearings of zero"
+  },
+  {
+   "expected": [
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "plain"
+    }
+   ],
+   "inputs": {},
+   "name": "overnight leg, no cap for any"
+  },
+  {
+   "expected": [
+    {
+     "kind": "fixed",
+     "rate": 0.01
+    },
+    {
+     "kind": "fixed",
+     "rate": -0.03
+    },
+    {
+     "kind": "plain"
+    },
+    {
+     "kind": "fixed",
+     "rate": -0.01
+    },
+    {
+     "kind": "plain"
+    }
+   ],
+   "inputs": {},
+   "name": "CPI leg"
+  },
+  {
+   "expected": "caps/floors on CPI coupons not implemented.",
+   "inputs": {},
+   "name": "CPI leg, a cap for a rate that is not zero"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "cashflows/some_caps"
+}

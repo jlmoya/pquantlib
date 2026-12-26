@@ -368,8 +368,8 @@ class OvernightLeg:
         self._apply_observation_shift: bool = False
         self._compound_spread_daily: bool = False
         self._rounding_precision: int | None = None
-        self._caps: list[float] = []
-        self._floors: list[float] = []
+        self._caps: list[float | None] = []
+        self._floors: list[float | None] = []
         self._naked_option: bool = False
         self._daily_cap_floor: bool = False
         self._in_arrears: bool = True
@@ -457,14 +457,14 @@ class OvernightLeg:
         self._rounding_precision = rounding_precision
         return self
 
-    def with_caps(self, caps: float | Sequence[float]) -> OvernightLeg:
+    def with_caps(self, caps: float | Sequence[float | None]) -> OvernightLeg:
         """# C++ parity: ``withCaps`` (.cpp:507-515)."""
-        self._caps = cfv.as_float_list(caps)
+        self._caps = cfv.as_optional_list(caps)
         return self
 
-    def with_floors(self, floors: float | Sequence[float]) -> OvernightLeg:
+    def with_floors(self, floors: float | Sequence[float | None]) -> OvernightLeg:
         """# C++ parity: ``withFloors`` (.cpp:517-525)."""
-        self._floors = cfv.as_float_list(floors)
+        self._floors = cfv.as_optional_list(floors)
         return self
 
     def with_naked_option(self, naked_option: bool = True) -> OvernightLeg:

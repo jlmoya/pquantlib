@@ -259,8 +259,8 @@ class IborLeg:
         self._fixing_days: list[int] = []
         self._gearings: list[float] = []
         self._spreads: list[float] = []
-        self._caps: list[float] = []
-        self._floors: list[float] = []
+        self._caps: list[float | None] = []
+        self._floors: list[float | None] = []
         self._in_arrears: bool = False
         self._zero_payments: bool = False
         self._fixing_convention: BusinessDayConvention = BusinessDayConvention.Preceding
@@ -312,14 +312,14 @@ class IborLeg:
         self._spreads = cfv.as_float_list(spreads)
         return self
 
-    def with_caps(self, caps: float | Sequence[float]) -> IborLeg:
+    def with_caps(self, caps: float | Sequence[float | None]) -> IborLeg:
         """# C++ parity: ``withCaps`` (.cpp:227-235)."""
-        self._caps = cfv.as_float_list(caps)
+        self._caps = cfv.as_optional_list(caps)
         return self
 
-    def with_floors(self, floors: float | Sequence[float]) -> IborLeg:
+    def with_floors(self, floors: float | Sequence[float | None]) -> IborLeg:
         """# C++ parity: ``withFloors`` (.cpp:237-245)."""
-        self._floors = cfv.as_float_list(floors)
+        self._floors = cfv.as_optional_list(floors)
         return self
 
     def in_arrears(self, flag: bool = True) -> IborLeg:

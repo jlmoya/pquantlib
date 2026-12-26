@@ -354,8 +354,8 @@ class CPILeg:
         self._payment_calendar: Calendar = schedule.calendar
         self._observation_interpolation: InterpolationType = InterpolationType.Flat
         self._subtract_inflation_nominal: bool = True
-        self._caps: list[float] = []
-        self._floors: list[float] = []
+        self._caps: list[float | None] = []
+        self._floors: list[float | None] = []
         self._ex_coupon_period: Period | None = None
         self._ex_coupon_calendar: Calendar | None = None
         self._ex_coupon_adjustment: BusinessDayConvention = BusinessDayConvention.Following
@@ -408,19 +408,19 @@ class CPILeg:
         self._subtract_inflation_nominal = growth_only
         return self
 
-    def with_caps(self, caps: float | Sequence[float]) -> CPILeg:
+    def with_caps(self, caps: float | Sequence[float | None]) -> CPILeg:
         """# C++ parity: ``withCaps`` (.cpp:235-243).
 
         Only observable on zero-fixed-rate periods, which degenerate to a
         fixed coupon paying ``effectiveFixedRate({}, caps, floors, i)``. A
         cap on a non-zero-rate CPI coupon is a C++ ``QL_FAIL``.
         """
-        self._caps = cfv.as_float_list(caps)
+        self._caps = cfv.as_optional_list(caps)
         return self
 
-    def with_floors(self, floors: float | Sequence[float]) -> CPILeg:
+    def with_floors(self, floors: float | Sequence[float | None]) -> CPILeg:
         """# C++ parity: ``withFloors`` (.cpp:245-253) — see :meth:`with_caps`."""
-        self._floors = cfv.as_float_list(floors)
+        self._floors = cfv.as_optional_list(floors)
         return self
 
     def with_ex_coupon_period(
