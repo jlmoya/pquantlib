@@ -1,0 +1,45 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "exhaustion_probability": 0.0,
+    "expected_loss": 0.05,
+    "loss_probability": 0.1,
+    "settlement_value": 93.05810905487711,
+    "value": 92.99609099049228
+   },
+   "inputs": {
+    "end": 52931
+   },
+   "name": "events until"
+  },
+  {
+   "expected": {
+    "exhaustion_probability": 0.0,
+    "expected_loss": 0.0,
+    "loss_probability": 0.0,
+    "settlement_value": 97.95590426829169,
+    "value": 97.89062209525503
+   },
+   "inputs": {
+    "end": 39780
+   },
+   "name": "events until"
+  },
+  {
+   "expected": {
+    "exhaustion_probability": null,
+    "expected_loss": null,
+    "loss_probability": null,
+    "settlement_value": null,
+    "value": null
+   },
+   "inputs": {
+    "end": 39779
+   },
+   "name": "events until"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "instruments/cat_bond"
+}

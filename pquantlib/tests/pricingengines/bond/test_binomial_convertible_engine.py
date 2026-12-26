@@ -191,7 +191,7 @@ def test_american_callput_dividends(today: Date, ref: dict[str, Any]) -> None:
 def test_dividends_spanning_settlement_date() -> None:
     """Dividends before the settlement are dropped, and do not shift the values of the others.
 
-    # C++ parity: testDividendsSpanningSettlementDate (convertiblebonds.cpp, v1.44.1).
+    # C++ parity: test-suite/convertiblebonds.cpp, testDividendsSpanningSettlementDate.
     """
     today = Date.from_ymd(15, Month.January, 2024)
     ObservableSettings().evaluation_date = today
@@ -215,4 +215,6 @@ def test_dividends_spanning_settlement_date() -> None:
     )
 
     assert len(convertible.dividend_values) == 1
-    tight(float(convertible.dividend_values[0]), 10.0 * process.risk_free_rate().discount(after))
+    value, expected = float(convertible.dividend_values[0]), 10.0 * process.risk_free_rate().discount(after)
+    # BOOST_CHECK_CLOSE with 1e-12 percent
+    assert abs(value - expected) <= 1e-14 * min(value, expected)

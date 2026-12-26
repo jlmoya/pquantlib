@@ -59,8 +59,11 @@ def test_every_simulation_is_the_same() -> None:
     assert paths() == first
 
 
-def test_distribution() -> None:
-    # the bounds of C++ with libstdc++; with libc++ it allows 5% and 10% for the sizes
+def test_beta_risk() -> None:
+    """# C++ parity: test-suite/catbonds.cpp, testBetaRisk.
+
+    The bounds are those of C++ with libstdc++; with libc++ it allows 5% and 10% for the sizes.
+    """
     n = 1000000
     simulation = BetaRisk(100.0, 100.0, 10.0, 15.0).new_simulation(
         Date.from_ymd(2, Month.January, 2015), Date.from_ymd(2, Month.January, 2018)
@@ -83,4 +86,5 @@ def test_distribution() -> None:
         (mean, 3.0 * 10.0 / 100.0, 0.01),
         (squares / n - mean**2, 3.0 * (15.0**2 + 10.0**2) / 100.0, 0.01),
     ):
-        assert abs(actual - expected) <= bound * expected
+        # QL_CHECK_CLOSE: relative to both
+        assert abs(actual - expected) <= bound * min(actual, expected)

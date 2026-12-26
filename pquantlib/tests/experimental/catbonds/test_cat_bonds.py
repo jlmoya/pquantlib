@@ -15,12 +15,16 @@ Covers:
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 import pytest
 
+from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.actual_actual import ActualActual
+from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
 from pquantlib.indexes.ibor.usd_libor import USDLibor
 from pquantlib.instruments.cat_bond import FloatingCatBond
 from pquantlib.instruments.cat_risk import BetaRisk, BetaRiskSimulation, EventSet
@@ -38,6 +42,7 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
+from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -178,6 +183,57 @@ def test_monte_carlo_cat_bond_engine(cpp_ref: dict[str, Any]) -> None:
     tolerance.tight(cat_bond.exhaustion_probability(), float(cpp_ref["catbond_exhaustion_probability"]))
     tolerance.tight(cat_bond.expected_loss(), float(cpp_ref["catbond_expected_loss"]))
     tolerance.tight(npv, float(cpp_ref["catbond_npv"]))
+
+
+def _close_or_nan(actual: float, expected: float | None) -> None:
+    """JSON has null for the numbers that are not one."""
+    if expected is None:
+        assert math.isnan(actual)
+    else:
+        tolerance.tight(actual, expected)
+
+
+@pytest.mark.parametrize("case", reference_reader.load("java/instruments/cat/bond")["cases"])
+def test_years_in_the_catalogue(case: dict[str, Any]) -> None:
+    """The catalogue has ten times the years of the bond, just these, or too few: then there is no price.
+
+    Reference: migration-harness/cpp/probes/java/instruments/cat_bond_probe.cpp.
+    """
+    today = Date.from_ymd(22, Month.November, 2004)
+    ObservableSettings().evaluation_date = today
+    start, maturity = Date.from_ymd(30, Month.November, 2004), Date.from_ymd(30, Month.November, 2008)
+    convention = BusinessDayConvention.ModifiedFollowing
+    schedule = Schedule.from_rule(
+        start,
+        maturity,
+        Period.from_frequency(Frequency.Semiannual),
+        UnitedStates(UnitedStates.Market.GovernmentBond),
+        convention,
+        convention,
+        DateGeneration.Backward,
+        False,
+    )
+    bond = FloatingCatBond(
+        1,
+        100.0,
+        schedule,
+        USDLibor(Period(6, TimeUnit.Months), FlatForward.from_rate(today, 0.025, Actual360())),
+        ActualActual(ActualActualConvention.ISMA),
+        ProportionalNotionalRisk(NoOffset(), 500.0, 1500.0),
+        convention,
+        1,
+        issue_date=start,
+    )
+    risk = EventSet([(maturity, 1000.0)], start, Date(case["inputs"]["end"]))
+    bond.set_pricing_engine(
+        MonteCarloCatBondEngine(risk, FlatForward.from_rate(today, 0.03, Actual360()))
+    )
+    expected = case["expected"]
+    _close_or_nan(bond.npv(), expected["value"])
+    _close_or_nan(bond.settlement_value(), expected["settlement_value"])
+    _close_or_nan(bond.loss_probability(), expected["loss_probability"])
+    _close_or_nan(bond.exhaustion_probability(), expected["exhaustion_probability"])
+    _close_or_nan(bond.expected_loss(), expected["expected_loss"])
 
 
 # ----------------------------------------------------------------------
