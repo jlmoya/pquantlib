@@ -107,7 +107,7 @@ class FdmHestonGreensFct:
         z0 = v0 + kappa * (theta - v0) * t
         power_exponent = None
         if self._trafo_type == TransformationType.Power:
-            power_exponent = 1.0 - 2.0 * kappa * theta / (sigma * sigma)
+            power_exponent = 1.0 - ieee.divide(2.0 * kappa * theta, sigma * sigma)
 
         gaussian_norm = 0.0
         if algorithm == FdmHestonGreensFctAlgorithm.Gaussian:
