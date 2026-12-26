@@ -41,6 +41,7 @@ Python divergences from C++:
 from __future__ import annotations
 
 from abc import abstractmethod
+from functools import lru_cache
 from typing import Protocol, cast, runtime_checkable
 from warnings import deprecated
 
@@ -132,6 +133,12 @@ def inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     # index abstract already needs it for ``maturity_date()`` and we want
     # to avoid a circular import once curves land.
     """
+    return _inflation_period(d, f)
+
+
+# A bootstrap asks for the same periods again and again.
+@lru_cache(maxsize=8192)
+def _inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     month = d.month()
     year = d.year()
     f_int = int(f)
