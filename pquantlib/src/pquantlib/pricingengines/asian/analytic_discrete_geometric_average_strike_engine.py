@@ -137,9 +137,7 @@ class AnalyticDiscreteGeometricAverageStrikeAsianEngine(
         voldc = vol_ts.day_counter()
 
         # C++ indexes ``arguments_.fixingDates[0]`` without checking — an empty
-        # schedule is undefined behaviour there. Raising is the only sane
-        # translation, and it cannot mask a divergence: no reachable C++ input
-        # reaches this line with a defined result.
+        # schedule is undefined behaviour there.
         qassert.require(len(args.fixing_dates) > 0, "no fixing dates given")
         first_fixing = args.fixing_dates[0]
         # Times run from the FIRST FIXING, not from the curve reference date.

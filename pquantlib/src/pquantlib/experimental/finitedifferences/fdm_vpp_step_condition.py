@@ -194,11 +194,11 @@ class FdmVPPStepCondition(StepCondition):
         layout = self._mesher.layout()
         state_dim = layout.dim()[self._state_direction]
 
-        # Phase 1: add the per-hour profit term in place.
+        # First step: add the per-hour profit term in place.
         for iter_ in layout.iter():
             a[iter_.index] += self._evolve(iter_, t)
 
-        # Phase 2: apply the state-transition matrix at each grid point
+        # Second step: apply the state-transition matrix at each grid point
         # whose state-coordinate is 0 (the matrix touches every state
         # along the axis simultaneously).
         for iter_ in layout.iter():

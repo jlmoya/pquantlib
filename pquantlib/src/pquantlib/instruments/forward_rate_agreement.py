@@ -26,8 +26,8 @@ Two constructors:
   → useIndexedCoupon=FALSE; the par-coupon approximation forward rate
     is ``(df(valueDate) / df(maturityDate) - 1) / yearFraction``.
 
-PQuantLib follows the C++ closely but does NOT register the FRA as a
-Settings observer (no Settings singleton).
+It observes the index, the discount curve and, as every
+:class:`~pquantlib.instruments.instrument.Instrument`, the evaluation date.
 """
 
 from __future__ import annotations

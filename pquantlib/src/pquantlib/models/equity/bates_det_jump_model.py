@@ -24,11 +24,6 @@ vector grows from 8 to 10 slots::
     ]
 
 ``BatesDetJumpEngine`` uses them all; ``BatesEngine`` only the first eight.
-
-Divergences from C++:
-
-* None — the C++ class is a thin subclass that resizes ``arguments_``
-  to 10 and assigns 2 constants. Same Python.
 """
 
 from __future__ import annotations

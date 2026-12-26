@@ -10,7 +10,7 @@ not *empty* tag types: each carries a static factory
 that Monte Carlo engines branch on, and a mutable static
 ``icInstance`` that lets a caller swap in a configured inverse cumulative
 without touching the type. All three survive the port as real behaviour, so
-these are classes with class-level state rather than something to allowlist.
+these are classes with class-level state.
 
 The one thing that does not survive is the *typedef* surface: C++ exposes
 ``PseudoRandom::rsg_type`` etc. so that templates can name the generator type
