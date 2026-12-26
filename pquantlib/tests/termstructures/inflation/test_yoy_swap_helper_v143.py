@@ -307,10 +307,9 @@ def test_bootstrapped_curve_matches_cpp(key: str) -> None:
         tolerance.tight(got, expected)
     for d, expected in zip(_REF["read_dates"], want["yoy_rates"], strict=True):
         tolerance.tight(curve.yoy_rate(Date(d)), expected)
-    for helper, quote in zip(helpers, _REF["quotes"], strict=True):
-        tolerance.custom(
-            helper.implied_quote(), quote, abs_tol=1e-12, rel_tol=0.0, reason="accuracy of the solver, as in C++"
-        )
+    for helper, implied, quote in zip(helpers, want["implied_quotes"], _REF["quotes"], strict=True):
+        tolerance.tight(helper.implied_quote(), implied)
+        tolerance.custom(helper.implied_quote(), quote, abs_tol=6e-13, rel_tol=0.0, reason="C++ is off by up to 5.5e-13")
 
 
 def test_index_that_was_passed_in_does_not_learn_the_curve() -> None:

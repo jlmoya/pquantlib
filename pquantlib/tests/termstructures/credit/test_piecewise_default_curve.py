@@ -29,7 +29,7 @@ from pquantlib.termstructures.credit.probability_traits import (
     SurvivalProbability,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.compounding import Compounding
@@ -117,7 +117,7 @@ def test_piecewise_default_curve_survival_probability_traits_roundtrip(
     _ = curve.survival_probability(1.0, extrapolate=True)
     for h in helpers:
         implied = h.implied_quote()
-        loose(implied, 0.02)
+        custom(implied, 0.02, abs_tol=3e-14, rel_tol=0.0, reason="C++ is off by 2.2e-14")
 
 
 def test_piecewise_default_curve_data_after_bootstrap(

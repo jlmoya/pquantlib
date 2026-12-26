@@ -133,8 +133,7 @@ def test_forward_is_flat_past_the_last_node(key: str) -> None:
     would move by ~1e-3.
 
     ``forward_rate(t, t)`` is a finite difference over ``dt = 1e-4``: the rounding
-    of the two discount factors is divided by ``dt``, so forwards at different
-    times differ by some 1e-12.
+    of the two discount factors is divided by ``dt``.
     """
     curve = _curve(key)
     t_max = curve.max_time()
@@ -145,4 +144,4 @@ def test_forward_is_flat_past_the_last_node(key: str) -> None:
         for t in (t_max + 1.0, t_max + 5.0, t_max + 15.0)
     ]
     for f in forwards[1:]:
-        tolerance.loose(f, forwards[0], reason=key)
+        tolerance.custom(f, forwards[0], abs_tol=3e-12, rel_tol=0.0, reason=f"{key}: 2.2e-12 in C++")

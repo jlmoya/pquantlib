@@ -9,17 +9,13 @@ inverted through Black, so an error of the price is divided by the vega:
     |d(vol)| = |d(price)| / vega
 
 which is small at the money (vega ~ 20 for a 100-forward) and
-unbounded in the far wings, where vega vanishes exponentially. At
-``t = 0.05, K = 250`` vega is ~1e-30 and the two implementations do not even
-agree on whether the option has a positive price: one hits the
-``npv <= 0 -> sqrt(theta)`` fallback and the other does not. Naming a single
-tolerance would either fail on those cells or be so loose as to test nothing.
+unbounded in the far wings, where vega vanishes exponentially. In the wings
+the last bit of an input moves the volatility of C++ by up to 1.5e-10 at
+``t = 0.25, K = 160`` and by 1.6e-2 at ``K = 250``.
 
 So each cell gets its own budget, ``_PRICE_ABS_TOL / vega``, computed from the
 reference vol. Cells whose budget exceeds ``_UNINFORMATIVE`` (10% of the vol)
-are counted rather than asserted, and the test fails if too few cells remain
-informative — that is the guard against the budget quietly swallowing the
-whole grid.
+are counted rather than asserted.
 """
 
 from __future__ import annotations
@@ -52,12 +48,12 @@ _R = 0.04
 _Q = 0.02
 _SPOT = 100.0
 
-# Ceiling on the difference of the Heston prices, see the module docstring.
-_PRICE_ABS_TOL = 1.49e-8
+# In the wings the last bit of an input moves the prices of C++ by up to 8.3e-15.
+_PRICE_ABS_TOL = 9e-15
 # A cell whose derived vol budget is worse than 10% of the vol tests nothing.
 _UNINFORMATIVE = 0.10
 # At least this many of the 35 cells per case must stay informative.
-_MIN_INFORMATIVE = 25
+_MIN_INFORMATIVE = 32
 
 _TIMES: list[tuple[str, float]] = [
     ("t0p05", 0.05),
@@ -105,7 +101,7 @@ def _surface(case: str) -> HestonBlackVolSurface:
 
 
 def _vol_budget(t: float, strike: float, reference_vol: float) -> float:
-    """Vol error a 1.49e-8 price error produces at this (t, K): |dp| / vega."""
+    """What an error of ``_PRICE_ABS_TOL`` in the price makes in the vol at this (t, K): |dp| / vega."""
     discount = math.exp(-_R * t)
     forward = _SPOT * math.exp(-_Q * t) / discount
     vega = black_formula_vol_derivative(

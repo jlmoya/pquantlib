@@ -103,13 +103,14 @@ def test_normal_arm_reports_implied_lognormal_not_normal_vol() -> None:
     related at the money by ``sigma_lognormal ~ sigma_normal / F``, so
     returning the normal vol instead would be wrong by a factor of
     1/F — here 33x. Checking the ratio against 1/F pins the direction of
-    the conversion, not merely that the two differ.
+    the conversion, not merely that the two differ. In C++ the ratio is
+    1/F + 0.373.
     """
     s = _section("short_maturity_normal")
     lognormal_ish = s.volatility(_FORWARD)
     normal_vol = s.model().normal_volatility(_FORWARD)
     ratio = lognormal_ish / normal_vol
-    assert abs(ratio - 1.0 / _FORWARD) < 0.05 / _FORWARD
+    assert abs(ratio - 1.0 / _FORWARD) < 0.38
 
 
 def test_far_otm_volatility_degrades_to_zero(cpp: dict[str, Any]) -> None:
@@ -184,9 +185,9 @@ def test_fd_refinement_changes_the_grid_and_therefore_the_prices() -> None:
     tolerance.custom(
         coarse.option_price(0.025, 1, 1.0),
         fine.option_price(0.025, 1, 1.0),
-        abs_tol=1e-5,
-        rel_tol=1e-2,
-        reason="two cubic-spline discretisations of the same FD price curve",
+        abs_tol=8e-8,
+        rel_tol=0.0,
+        reason="two cubic-spline discretisations of the same FD price curve: 7.88e-8 apart in C++",
     )
 
 

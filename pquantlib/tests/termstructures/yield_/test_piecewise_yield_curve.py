@@ -26,7 +26,7 @@ from pquantlib.termstructures.yield_.yield_traits import (
     ForwardRate,
     ZeroYield,
 )
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -99,7 +99,7 @@ def test_piecewise_yield_curve_zero_yield_traits_roundtrip(
     expected_rates = [0.02, 0.025, 0.03]
     for h, expected in zip(helpers, expected_rates, strict=True):
         implied = h.implied_quote()
-        loose(implied, expected)
+        custom(implied, expected, abs_tol=3e-13, rel_tol=0.0, reason="C++ is off by 2.3e-13")
 
 
 def test_piecewise_yield_curve_forward_rate_traits_roundtrip(
@@ -112,7 +112,7 @@ def test_piecewise_yield_curve_forward_rate_traits_roundtrip(
     expected_rates = [0.02, 0.025, 0.03]
     for h, expected in zip(helpers, expected_rates, strict=True):
         implied = h.implied_quote()
-        loose(implied, expected)
+        custom(implied, expected, abs_tol=3e-13, rel_tol=0.0, reason="C++ is off by 2.3e-13")
 
 
 def test_piecewise_yield_curve_discount_factor_positive(

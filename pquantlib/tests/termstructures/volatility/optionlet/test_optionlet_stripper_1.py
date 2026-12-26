@@ -108,7 +108,7 @@ def test_caplet_vols_recover_input_flat_18pct() -> None:
     n = stripper.optionlet_maturities()
     for i in range(n):
         v = stripper.optionlet_volatilities(i)[1]  # column 1 = 0.04
-        tolerance.loose(v, 0.18)
+        tolerance.custom(v, 0.18, abs_tol=4e-12, rel_tol=0.0, reason="C++ is off by up to 3.94e-12")
 
 
 def test_volatility_type_and_displacement_round_trip() -> None:

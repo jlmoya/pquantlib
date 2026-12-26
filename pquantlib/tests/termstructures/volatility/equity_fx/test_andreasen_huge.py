@@ -324,7 +324,7 @@ def test_li_rs_rejects_a_non_positive_discount() -> None:
 
 
 def test_li_rs_honours_an_explicit_guess() -> None:
-    """A supplied guess bypasses the RS seed and reaches the same root."""
+    """A supplied guess bypasses the RS seed and reaches the root."""
     li = _REF["li_rs"]
     for i in range(0, len(li["input_forward"]), 7):
         forward, strike = li["input_forward"][i], li["input_strike"][i]
@@ -343,14 +343,10 @@ def test_li_rs_honours_an_explicit_guess() -> None:
         )
         tolerance.custom(
             got,
-            li["li_rs_std_dev"][i],
-            abs_tol=1e-6,
-            rel_tol=1e-5,
-            reason=(
-                "different seed, same root: both runs stop on their own "
-                "|v_{k+1}-v_k| criterion (1e-10 here, 1e-6 for the reference), "
-                "so the two answers differ by at most the looser of the two"
-            ),
+            li["input_std_dev"][i],
+            abs_tol=6e-11,
+            rel_tol=0.0,
+            reason="the accuracy is 1e-10: C++ is off by up to 5.1e-11",
         )
 
 
