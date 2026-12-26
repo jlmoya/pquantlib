@@ -1711,6 +1711,158 @@
     "input": "2015-09-10"
    },
    "name": "2015-09-10"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%Y",
+    "input": "1399-2015"
+   },
+   "name": "1399-2015"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%d-%d",
+    "input": "2015-32-16"
+   },
+   "name": "2015-32-16"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%e-%d",
+    "input": "2015-00-17"
+   },
+   "name": "2015-00-17"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j-%j",
+    "input": "2015-367-001"
+   },
+   "name": "2015-367-001"
+  },
+  {
+   "expected": 42063,
+   "inputs": {
+    "format": "%Y-%m-%d-%d",
+    "input": "2015-02-29-28"
+   },
+   "name": "2015-02-29-28"
+  },
+  {
+   "expected": "Date's serial number (0) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "1899-364"
+   },
+   "name": "1899-364"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%y",
+    "input": "1-infinity"
+   },
+   "name": "1-infinity"
+  },
+  {
+   "expected": 36223,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "min-03-04"
+   },
+   "name": "min-03-04"
+  },
+  {
+   "expected": 367,
+   "inputs": {
+    "format": "%Y-%m",
+    "input": "2015--INFINITY"
+   },
+   "name": "2015--INFINITY"
+  },
+  {
+   "expected": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%B",
+    "input": "2015-+Infinity"
+   },
+   "name": "2015-+Infinity"
+  },
+  {
+   "expected": 367,
+   "inputs": {
+    "format": "%a",
+    "input": "-Infinity!"
+   },
+   "name": "-Infinity!"
+  },
+  {
+   "expected": "Date's serial number (-182619) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-minimum-date-time"
+   },
+   "name": "2015-09-minimum-date-time"
+  },
+  {
+   "expected": "Date's serial number (2958465) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-maximum-date-time"
+   },
+   "name": "2015-maximum-date-time"
+  },
+  {
+   "expected": 42024,
+   "inputs": {
+    "format": "%Y-%m-%e",
+    "input": "2015-01-2 "
+   },
+   "name": "2015-01-2 "
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%e",
+    "input": "2015-01-  "
+   },
+   "name": "2015-01-  "
+  },
+  {
+   "expected": 42265,
+   "inputs": {
+    "format": "%Y--%m/%d",
+    "input": "2015é09/18"
+   },
+   "name": "2015é09/18"
+  },
+  {
+   "expected": 42266,
+   "inputs": {
+    "format": "%Yé%m/%d",
+    "input": "2015xy09/19"
+   },
+   "name": "2015xy09/19"
+  },
+  {
+   "expected": 42267,
+   "inputs": {
+    "format": "%Y----%m/%d",
+    "input": "2015🌐09/20"
+   },
+   "name": "2015🌐09/20"
+  },
+  {
+   "expected": 42268,
+   "inputs": {
+    "format": "%Y%é%m/%d",
+    "input": "2015/09/21"
+   },
+   "name": "2015/09/21"
   }
  ],
  "cpp_version": "1.44.1",

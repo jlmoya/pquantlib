@@ -63,10 +63,11 @@ _SPECIAL = {
 def _fields(fmt: str) -> tuple[str, ...] | None:
     """Each literal byte and %% consumes one byte without comparing it."""
     fields: list[str] = []
-    chars = iter(fmt)
+    # A conversion consumes just the first byte after %, even for multibyte text.
+    chars = map(chr, fmt.encode())
     for char in chars:
         if char != "%":
-            fields.extend("%" * len(char.encode()))
+            fields.append("%")
             continue
         field = next(chars, "")
         if field in _WIDTH or field in _NAMES or field == "%":

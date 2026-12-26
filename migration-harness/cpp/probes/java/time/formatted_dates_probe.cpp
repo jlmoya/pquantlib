@@ -93,5 +93,29 @@ int main() {
     check("12-31", "%m-%d");
     check("2015-13-09", "%Y-%m-%m");
     check("2015-09-10", "%Y-%m-%m");
+    // A later field cannot replace an out-of-range component.
+    check("1399-2015", "%Y-%Y");
+    check("2015-32-16", "%Y-%d-%d");
+    check("2015-00-17", "%Y-%e-%d");
+    check("2015-367-001", "%Y-%j-%j");
+    check("2015-02-29-28", "%Y-%m-%d-%d");
+    check("1899-364", "%Y-%j");
+
+    // Failed fields can consume a prefix or identify a special date.
+    check("1-infinity", "%y");
+    check("min-03-04", "%y-%m-%d");
+    check("2015--INFINITY", "%Y-%m");
+    check("2015-+Infinity", "%Y-%B");
+    check("-Infinity!", "%a");
+    check("2015-09-minimum-date-time", "%Y-%m-%d");
+    check("2015-maximum-date-time", "%Y-%j");
+    check("2015-01-2 ", "%Y-%m-%e");
+    check("2015-01-  ", "%Y-%m-%e");
+
+    // Literals consume stream bytes, even across a multibyte separator.
+    check("2015é09/18", "%Y--%m/%d");
+    check("2015xy09/19", "%Yé%m/%d");
+    check("2015🌐09/20", "%Y----%m/%d");
+    check("2015/09/21", "%Y%é%m/%d");
     out.write();
 }
