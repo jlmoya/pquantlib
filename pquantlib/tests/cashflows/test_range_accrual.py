@@ -5,15 +5,6 @@ RangeAccrualPricer / RangeAccrualPricerByBgm / RangeAccrualLeg.
 
 The market (zero curve, Euribor6M, schedules) is rebuilt here exactly as the
 probe builds it; every number below comes from running C++ v1.43.
-
-Tolerance tiers used:
-
-- TIGHT for everything structural (dates, accruals, times, triggers), for the
-  analytic digital price, and for the smile-corrected price — all short
-  arithmetic chains over identical inputs, measured at <= 4e-16 relative.
-- LOOSE only for ``callSpreadPrice``, where the digital is recovered by
-  dividing a difference of two nearly equal Black prices by
-  ``eps_ = 1e-8``; the derivation of that bound is inline at the call site.
 """
 
 from __future__ import annotations
@@ -368,8 +359,6 @@ def test_price_without_optionality(cpp: dict[str, Any], index: Euribor, leg_key:
     del index
     for coupon, cref in zip(leg, cpp[leg_key]["coupons"], strict=True):
         assert isinstance(coupon, RangeAccrualFloatersCoupon)
-        # TIGHT: accrualPeriod * (gearing * fixing + spread) * nominal * df —
-        # a short arithmetic chain over identical curve inputs, no solver.
         tolerance.tight(
             coupon.price_without_optionality(curve), cref["price_without_optionality"]
         )
@@ -377,72 +366,33 @@ def test_price_without_optionality(cpp: dict[str, Any], index: Euribor, leg_key:
 
 # --- BGM pricer -----------------------------------------------------------
 
-#: TIGHT paths.
-#:
-#: - ``*_nosmile_*``: ``with_smile`` is False, so ``digitalPriceWithoutSmile``
-#:   is the whole computation — closed form, no finite difference anywhere.
-#: - ``flat_smile_nocs``: ``smileCorrection`` runs, but a flat smile makes its
-#:   ``eps_ = 1e-8`` difference quotient exactly 0/1e-8, so the correction is
-#:   0.0 on both sides.
-#: - ``affine_smile_nocs``: ``smileCorrection`` runs on the affine fixture. Its
-#:   ``eps_`` step never amplifies here, because (vol(K+eps/2) - vol(K-eps/2))
-#:   is computed from the same operands and the same operations in both
-#:   languages, so the quotient agrees to the last bit; ``smileCorrection``
-#:   itself is closed form (no solver, despite the FD step). Measured C++ vs
-#:   Python: 3.4e-16 relative, four orders inside TIGHT. A *curved* smile
-#:   fixture would need LOOSE — the affine one deliberately does not.
-_TIGHT_PRICERS = [
-    "affine_nosmile_nocs",
-    "affine_nosmile_cs",
-    "affine_smile_nocs",
-    "flat_nosmile_nocs",
-]
-
-#: LOOSE paths — the call-spread replication, where 1e-8 genuinely amplifies.
-_LOOSE_PRICERS = ["affine_smile_cs", "flat_smile_cs"]
-
-
-def _check_priced_leg(
-    leg: list[Any], curve: InterpolatedZeroCurve, ref: dict[str, Any], *, tight: bool
-) -> None:
-    def check(actual: float, expected: float) -> None:
-        if tight:
-            tolerance.tight(actual, expected)
-        else:
-            # LOOSE: ``callSpreadPrice`` recovers the digital as
-            # (C(K-eps/2) - C(K+eps/2)) / eps with eps = 1e-8. Each Black price
-            # carries ~1e-16 relative rounding while the numerator is only
-            # ~1e-8 * dC/dK. The quotient therefore inherits roughly
-            # 1e-16 / 1e-8 * C/(dC/dK) ~ 1e-9 relative error. Measured worst
-            # case here: 1.2e-9, an order inside LOOSE. Pure conditioning of
-            # the replication, not a modelling difference; it cannot be
-            # tightened without changing the C++ eps_.
-            tolerance.loose(actual, expected)
-
+def _check_priced_leg(leg: list[Any], curve: InterpolatedZeroCurve, ref: dict[str, Any]) -> None:
     for coupon, rate, amount, price in zip(
         leg, ref["rates"], ref["amounts"], ref["prices"], strict=True
     ):
         assert isinstance(coupon, RangeAccrualFloatersCoupon)
-        check(coupon.rate(), rate)
-        check(coupon.amount(), amount)
-        check(coupon.price(curve), price)
-    check(CashFlows.npv_curve(leg, curve, False, EVAL_DATE), ref["npv"])
+        tolerance.tight(coupon.rate(), rate)
+        tolerance.tight(coupon.amount(), amount)
+        tolerance.tight(coupon.price(curve), price)
+    tolerance.tight(CashFlows.npv_curve(leg, curve, False, EVAL_DATE), ref["npv"])
 
 
-@pytest.mark.parametrize("name", _TIGHT_PRICERS)
-def test_leg_main_pricers_tight(cpp: dict[str, Any], name: str) -> None:
+@pytest.mark.parametrize(
+    "name",
+    [
+        "affine_nosmile_nocs",
+        "affine_nosmile_cs",
+        "affine_smile_nocs",
+        "affine_smile_cs",
+        "flat_nosmile_nocs",
+        "flat_smile_cs",
+    ],
+)
+def test_leg_main_pricers(cpp: dict[str, Any], name: str) -> None:
     curve = _curve()
     leg = _leg_main(_index(curve))
     set_coupon_pricer(leg, _pricer(name))
-    _check_priced_leg(leg, curve, cpp["leg_main_pricers"][name], tight=True)
-
-
-@pytest.mark.parametrize("name", _LOOSE_PRICERS)
-def test_leg_main_pricers_loose(cpp: dict[str, Any], name: str) -> None:
-    curve = _curve()
-    leg = _leg_main(_index(curve))
-    set_coupon_pricer(leg, _pricer(name))
-    _check_priced_leg(leg, curve, cpp["leg_main_pricers"][name], tight=False)
+    _check_priced_leg(leg, curve, cpp["leg_main_pricers"][name])
 
 
 def test_by_call_spread_is_inert_without_smile(cpp: dict[str, Any]) -> None:
@@ -484,7 +434,7 @@ def test_leg_vectors_priced(cpp: dict[str, Any]) -> None:
     curve = _curve()
     leg = _leg_vectors(_index(curve))
     set_coupon_pricer(leg, _pricer("affine_smile_cs"))
-    _check_priced_leg(leg, curve, cpp["leg_vectors_pricers"]["affine_smile_cs"], tight=False)
+    _check_priced_leg(leg, curve, cpp["leg_vectors_pricers"]["affine_smile_cs"])
 
 
 # --- builder arguments: each at a non-default value ------------------------

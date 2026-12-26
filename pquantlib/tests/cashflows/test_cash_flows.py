@@ -213,9 +213,8 @@ def test_irr_recovers_yield_5pct(
         settlement_date=settle,
         guess=0.04,
     )
-    tolerance.loose(irr, ref_bond["irr"])
-    # Also: irr should be ~ 5% within iterative tolerance.
-    tolerance.loose(irr, 0.05)
+    tolerance.tight(irr, ref_bond["irr"])
+    tolerance.tight(irr, 0.05)
 
 
 # --- empty / edge cases ---------------------------------------------------

@@ -6,9 +6,7 @@ Reference:    migration-harness/references/cluster/w12c.json
 The BMA coupon rate is the calendar-day-weighted average of the BMA fixings
 over the interest period. With a fully-known weekly-Wednesday fixing history
 the forward part never runs, so the result is deterministic. Cross-validated
-against C++ v1.42.1 (099987f0). Tolerance: LOOSE (the C++ probe averages a
-seeded ramp; the weighting is exact but cross-validation uses LOOSE per the
-W12-C plan).
+against C++ v1.42.1 (099987f0).
 """
 
 from __future__ import annotations
@@ -90,19 +88,19 @@ def test_bma_index_valid_fixing_wednesday() -> None:
 def test_bma_coupon_rate(bma_with_history: BMAIndex, ref: dict[str, float]) -> None:
     pay = _payment_date(bma_with_history)
     coupon = AverageBMACoupon(pay, 1_000_000.0, _START, _END, bma_with_history)
-    tolerance.loose(coupon.rate(), ref["bma_rate"])
+    tolerance.tight(coupon.rate(), ref["bma_rate"])
 
 
 def test_bma_coupon_amount(bma_with_history: BMAIndex, ref: dict[str, float]) -> None:
     pay = _payment_date(bma_with_history)
     coupon = AverageBMACoupon(pay, 1_000_000.0, _START, _END, bma_with_history)
-    tolerance.loose(coupon.amount(), ref["bma_amount"])
+    tolerance.tight(coupon.amount(), ref["bma_amount"])
 
 
 def test_bma_coupon_accrual_period(bma_with_history: BMAIndex, ref: dict[str, float]) -> None:
     pay = _payment_date(bma_with_history)
     coupon = AverageBMACoupon(pay, 1_000_000.0, _START, _END, bma_with_history)
-    tolerance.loose(coupon.accrual_period(), ref["bma_accrual_period"])
+    tolerance.tight(coupon.accrual_period(), ref["bma_accrual_period"])
 
 
 def test_bma_coupon_fixings(bma_with_history: BMAIndex, ref: dict[str, float]) -> None:
@@ -110,8 +108,8 @@ def test_bma_coupon_fixings(bma_with_history: BMAIndex, ref: dict[str, float]) -
     coupon = AverageBMACoupon(pay, 1_000_000.0, _START, _END, bma_with_history)
     fixings = coupon.index_fixings()
     assert len(fixings) == int(ref["bma_n_fixings"])
-    tolerance.loose(fixings[0], ref["bma_first_fixing"])
-    tolerance.loose(fixings[-1], ref["bma_last_fixing"])
+    tolerance.tight(fixings[0], ref["bma_first_fixing"])
+    tolerance.tight(fixings[-1], ref["bma_last_fixing"])
 
 
 def test_bma_coupon_single_fixing_raises(bma_with_history: BMAIndex) -> None:
@@ -133,7 +131,7 @@ def test_bma_coupon_gearing_spread(bma_with_history: BMAIndex, ref: dict[str, fl
     )
     # geared rate == 2 * (plain - spread=0) + 0.001  == 2*avg + 0.001
     avg = plain.rate()  # gearing 1, spread 0
-    tolerance.loose(geared.rate(), 2.0 * avg + 0.001)
+    tolerance.tight(geared.rate(), 2.0 * avg + 0.001)
 
 
 # --- average_bma_leg -------------------------------------------------------

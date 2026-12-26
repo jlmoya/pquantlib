@@ -31,7 +31,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -85,7 +85,7 @@ def _const_log_vol(v: float = 0.16) -> ConstantSwaptionVolatility:
 
 
 # ---------------------------------------------------------------------------
-# LognormalCmsSpreadPricer — CMS-spread coupon rate (LOOSE)
+# LognormalCmsSpreadPricer — CMS-spread coupon rate
 # ---------------------------------------------------------------------------
 
 
@@ -102,7 +102,7 @@ def _spread_coupon(curve: FlatForward) -> CmsSpreadCoupon:
 
 
 def test_cms_spread_fixings(reference_data: dict[str, Any]) -> None:
-    """The two underlying swap fixings (TIGHT — par swap rates)."""
+    """The two underlying swap fixings."""
     curve = _curve()
     s10 = _swap_index(Period(10, TimeUnit.Years), curve)
     s2 = _swap_index(Period(2, TimeUnit.Years), curve)
@@ -113,33 +113,25 @@ def test_cms_spread_fixings(reference_data: dict[str, Any]) -> None:
 
 
 def test_lognormal_cms_spread_rate(reference_data: dict[str, Any]) -> None:
-    """LognormalCmsSpreadPricer CMS-spread coupon rate vs C++.
-
-    LOOSE: bivariate-lognormal replication. The convexity-adjusted spread of
-    the 10Y and 2Y CMS rates.
-    """
+    """LognormalCmsSpreadPricer CMS-spread coupon rate vs C++."""
     curve = _curve()
     coupon = _spread_coupon(curve)
     vol = _const_log_vol(0.16)
     cms_pricer = AnalyticHaganPricer(vol, YieldCurveModel.Standard, SimpleQuote(0.0))
     pricer = LognormalCmsSpreadPricer(cms_pricer, SimpleQuote(0.5), curve, 16)
     coupon.set_pricer(pricer)
-    loose(coupon.rate(), reference_data["ssp_rate"])
+    tight(coupon.rate(), reference_data["ssp_rate"])
 
 
 def test_lognormal_cms_spread_rate_zero_corr(reference_data: dict[str, Any]) -> None:
-    """At zero correlation — the swaplet rate is correlation-independent.
-
-    LOOSE: the C++ swapletRate uses only the adjusted rates (no rho), so the
-    rate equals the corr=0.5 value. Cross-validated against C++.
-    """
+    """The correlation has no influence: C++'s swapletRate uses only the two adjusted rates."""
     curve = _curve()
     coupon = _spread_coupon(curve)
     vol = _const_log_vol(0.16)
     cms_pricer = AnalyticHaganPricer(vol, YieldCurveModel.Standard, SimpleQuote(0.0))
     pricer = LognormalCmsSpreadPricer(cms_pricer, SimpleQuote(0.0), curve, 16)
     coupon.set_pricer(pricer)
-    loose(coupon.rate(), reference_data["ssp_rate_corr0"])
+    tight(coupon.rate(), reference_data["ssp_rate_corr0"])
 
 
 # ---------------------------------------------------------------------------
