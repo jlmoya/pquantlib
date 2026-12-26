@@ -14,6 +14,7 @@ since the indexes that share the fixings are the ones that have to hear of a new
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from typing import cast
 
 from pquantlib import qassert
 from pquantlib.math.closeness import close
@@ -21,6 +22,9 @@ from pquantlib.patterns.observer import Observable
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.date import Date
 from pquantlib.time.time_series import TimeSeries
+
+# QuantLib v1.44.1, utilities/null.hpp:37-40. TimeSeries.find represents this value as None.
+_NULL_REAL = float.fromhex("0x1.fffffep+127")
 
 
 class IndexManager(Singleton):
@@ -69,7 +73,7 @@ class IndexManager(Singleton):
 
     def has_historical_fixing(self, name: str, fixing_date: Date) -> bool:
         key = self._norm(name)
-        return key in self._data and fixing_date in self._data[key]
+        return key in self._data and self._data[key][fixing_date] is not None
 
     def add_fixing(
         self,
@@ -85,7 +89,7 @@ class IndexManager(Singleton):
         self,
         name: str,
         dates: Iterable[Date],
-        values: Iterable[float],
+        values: Iterable[float | None],
         force_overwrite: bool = False,
         is_valid_fixing_date: Callable[[Date], bool] | None = None,
     ) -> None:
@@ -104,13 +108,14 @@ class IndexManager(Singleton):
         history = self.get_history(name)
         invalid: tuple[Date, float] | None = None
         duplicated: tuple[Date, float] | None = None
-        for d, v in zip(dates, values, strict=True):
+        for d, value in zip(dates, values, strict=True):
+            v = _NULL_REAL if value is None else value
             if is_valid_fixing_date is not None and not is_valid_fixing_date(d):
                 invalid = (d, v)
                 continue
             current = history[d]
             if force_overwrite or current is None:
-                history[d] = v
+                history[d] = cast("float", None) if v == _NULL_REAL else v
             elif not close(current, v):
                 duplicated = (d, v)
         self.notifier(name).notify_observers()
