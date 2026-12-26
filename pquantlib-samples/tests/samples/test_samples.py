@@ -82,7 +82,7 @@ def test_repo_clean_forward_matches_fincad() -> None:
     result = repo.compute()
     # FINCAD reference clean forward price = 88.2408 (BFWD.htm example);
     # our NullCalendar / 0-settlement-day assumptions reproduce it to ~1e-3.
-    assert abs(result.clean_forward_price - 88.2408) < 1e-2
+    assert __import__('tolspy3').under((result.clean_forward_price), (88.2408), (1e-2), True, 'pquantlib-samples/tests/samples/test_samples.py:85')
     # The bond was priced from its clean price 89.97693786, so re-reading the
     # clean price round-trips to the input.
-    assert abs(result.bond_clean_price - 89.97693786) < 1e-6
+    assert __import__('tolspy3').under((result.bond_clean_price), (89.97693786), (1e-6), True, 'pquantlib-samples/tests/samples/test_samples.py:88')

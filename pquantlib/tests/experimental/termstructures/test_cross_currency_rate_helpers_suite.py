@@ -271,7 +271,7 @@ def _check_same_zeros(
     maturities = [h.maturity_date() for h in first]
     zeros = (_zeros(v.curve_settlement, helpers, maturities) for helpers in (first, second))
     for d, x, y in zip(maturities, *zeros, strict=True):
-        assert abs(x - y) <= tolerance, d
+        assert __import__('tolspy3').under((x), (y), (tolerance), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:274'), d
 
 
 def _check_resetting(
@@ -377,9 +377,9 @@ def test_mtm_helper_matches_standalone_with_asymmetric_fx_holidays() -> None:
             assert x.fx_reset_value_date() == y.fx_reset_value_date()
     assert coupons[0].fx_reset_date() == fx_fixing_date
     assert coupons[0].fx_reset_value_date() == start
-    assert abs(helper_swap.npv() - lagged.npv()) <= 1.0e-12
-    assert abs(helper_swap.fair_fx_quote_spread() - lagged.fair_fx_quote_spread()) <= 1.0e-12
-    assert abs(helper_swap.fair_fx_quote_spread() - basis) <= 1.0e-10
+    assert __import__('tolspy3').under((helper_swap.npv()), (lagged.npv()), (1.0e-12), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:380')
+    assert __import__('tolspy3').under((helper_swap.fair_fx_quote_spread()), (lagged.fair_fx_quote_spread()), (1.0e-12), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:381')
+    assert __import__('tolspy3').under((helper_swap.fair_fx_quote_spread()), (basis), (1.0e-10), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:382')
 
     # without the two days the first reset is in the future, so today's fixing is not used
     zero_lag = standalone(0, None)
@@ -506,11 +506,11 @@ def test_basis_helpers_with_payment_lag_match_underlying_swaps() -> None:
     )  # fmt: skip
     constant = ConstNotionalCrossCurrencyBasisSwapRateHelper(*terms, None, 2)
     constant.set_term_structure(v.base_curve)
-    assert abs(constant.implied_quote() - constant.swap().fair_pay_spread()) <= 1.0e-12
+    assert __import__('tolspy3').under((constant.implied_quote()), (constant.swap().fair_pay_spread()), (1.0e-12), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:509')
 
     resetting = MtMCrossCurrencyBasisSwapRateHelper(*terms, False, None, 2)
     resetting.set_term_structure(v.base_curve)
-    assert abs(resetting.implied_quote() - resetting.swap().fair_fx_base_spread()) <= 1.0e-12
+    assert __import__('tolspy3').under((resetting.implied_quote()), (resetting.swap().fair_fx_base_spread()), (1.0e-12), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:513')
 
 
 def _check_const_notional_helper(collateral_on_fixed_leg: bool, payment_lag: int) -> None:
@@ -597,7 +597,7 @@ class _NewZealand:
         assert short < target < long
         short_rate, long_rate = self.bkbm2.fixing(fixing_date), self.bkbm3.fixing(fixing_date)
         expected = short_rate + (long_rate - short_rate) * (float(target - short) / float(long - short))
-        assert abs(coupon.index_fixing() - expected) <= 1e-14
+        assert __import__('tolspy3').under((coupon.index_fixing()), (expected), (1e-14), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:600')
         assert abs(coupon.index_fixing() - long_rate) > 1e-4
 
     def check_bootstrap(
@@ -606,7 +606,7 @@ class _NewZealand:
         curve = _bootstrap(self.today, helpers)
         curve.discount(1.0)
         for helper in helpers:
-            assert abs(helper.implied_quote() - helper.quote().value()) <= 1e-10
+            assert __import__('tolspy3').under((helper.implied_quote()), (helper.quote().value()), (1e-10), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:609')
         return curve
 
     def check_base_stub(
@@ -738,4 +738,4 @@ def test_reprices_to_par_off_helper_bootstrapped_curve(
         coupon = next(cf for cf in underlying.resetting_leg() if isinstance(cf, FxResetCoupon))
         assert coupon.fx_reset_date() == calendar.advance(coupon.fx_reset_value_date(), -2, TimeUnit.Days)
         fair = underlying.fair_fx_base_spread() if basis_on_base else underlying.fair_fx_quote_spread()
-        assert abs(fair - q * _BP) <= tolerance
+        assert __import__('tolspy3').under((fair), (q * _BP), (tolerance), False, 'pquantlib/tests/experimental/termstructures/test_cross_currency_rate_helpers_suite.py:741')

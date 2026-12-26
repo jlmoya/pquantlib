@@ -162,14 +162,14 @@ def test_pathwise_swaptions_numerical_next_step(ref: dict[str, Any]) -> None:
     for k, key in enumerate(
         ("pwswptnum_amt0_d1", "pwswptnum_amt0_d2", "pwswptnum_amt0_d3"), start=1
     ):
-        assert abs(gen[0][0].amount[k] - ref[key]) < 1e-5
+        assert __import__('tolspy3').under((gen[0][0].amount[k]), (ref[key]), (1e-5), True, 'pquantlib/tests/models/marketmodels/products/test_pathwise_products_next_step.py:165')
     # analytic deltas agree with the FD twin to within the FD truncation error.
     analytic = MarketModelPathwiseCoterminalSwaptionsDeflated(_RATE_TIMES, strikes)
     na, ga = _pw_buffers(analytic.number_of_products(), 1)
     analytic.reset()
     analytic.next_time_step(_flat_state(), na, ga)
     for k in range(1, 4):
-        assert abs(gen[0][0].amount[k] - ga[0][0].amount[k]) < 1e-6
+        assert __import__('tolspy3').under((gen[0][0].amount[k]), (ga[0][0].amount[k]), (1e-6), True, 'pquantlib/tests/models/marketmodels/products/test_pathwise_products_next_step.py:172')
 
 
 # --- MarketModelPathwiseInverseFloater ---------------------------------------

@@ -111,7 +111,7 @@ def test_distribution_is_roughly_standard_normal() -> None:
     mean = sum(draws) / n
     var = sum((v - mean) ** 2 for v in draws) / n
     assert abs(mean) < 0.011
-    assert abs(var - 1.0) < 0.016
+    assert __import__('tolspy3').under((var), (1.0), (0.016), True, 'pquantlib/tests/math/randomnumbers/test_ziggurat_gaussian_rng.py:114')
 
 
 def test_wedge_draw_is_accepted() -> None:
@@ -131,4 +131,4 @@ def test_wedge_draw_is_rejected() -> None:
     limit = (density - fi_plus1) / (fi - fi_plus1)
     for w, expected in ((limit * 1.000001, 3.5), (limit * 0.999999, 0.103504)):
         scripted = ScriptedRng([draw_for(1, 3.5 / 3.654152885361008796), draw_for(200, 0.1)], [w])
-        assert abs(ZigguratGaussianRng(scripted).next_real() - expected) < 1.0e-6
+        assert __import__('tolspy3').under((ZigguratGaussianRng(scripted).next_real()), (expected), (1.0e-6), True, 'pquantlib/tests/math/randomnumbers/test_ziggurat_gaussian_rng.py:134')

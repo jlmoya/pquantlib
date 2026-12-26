@@ -80,9 +80,9 @@ def test_american_path_pricer_rescales_by_strike() -> None:
     grid = TimeGrid.regular(1.0, 4)
     p = Path(grid, np.array([36.0, 35.0, 38.0, 40.0, 42.0], dtype=np.float64))
     # state(p, 0) = 36 / 40 = 0.9
-    assert abs(pp.state(p, 0) - 0.9) < 1e-12
+    assert __import__('tolspy3').under((pp.state(p, 0)), (0.9), (1e-12), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:83')
     # exercise(p, 0) = payoff(state * scaling*strike) = payoff(36) = max(40 - 36, 0) = 4
-    assert abs(pp(p, 0) - 4.0) < 1e-12
+    assert __import__('tolspy3').under((pp(p, 0)), (4.0), (1e-12), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:85')
     # exercise(p, 4) = payoff(42) = 0 (put OTM)
     assert pp(p, 4) == 0.0
 
@@ -137,11 +137,11 @@ def test_mc_american_put_lsm1998_within_paper_band(reference_data: dict[str, Any
     cpp_ref = float(reference_data["mc_american_put_lsm1998_monomial_o2"]["npv"])
     paper_ref = 4.478
     # Match the C++ probe within 3-sigma.
-    assert abs(npv - cpp_ref) < 5 * max(err, 0.05), (
+    assert __import__('tolspy3').under((npv), (cpp_ref), (5 * max(err, 0.05)), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:140'), (
         f"NPV={npv} vs C++ probe={cpp_ref} (err={err})"
     )
     # Within 0.05 of the 1998 paper value.
-    assert abs(npv - paper_ref) < 0.05, (
+    assert __import__('tolspy3').under((npv), (paper_ref), (0.05), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:144'), (
         f"NPV={npv} differs from Longstaff-Schwartz 1998 ref 4.478 by >0.05"
     )
 
@@ -171,7 +171,7 @@ def test_mc_american_put_lsm1998_laguerre_basis(
     # Match C++ probe within a generous LOOSE band (different basis →
     # different regression conditioning, but both should agree on the
     # American value within ~0.2 at this sample count).
-    assert abs(npv - cpp_ref) < 0.4, (
+    assert __import__('tolspy3').under((npv), (cpp_ref), (0.4), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:174'), (
         f"NPV={npv} vs Laguerre C++ probe={cpp_ref} (err={err})"
     )
 
@@ -227,7 +227,7 @@ def test_mc_american_deep_otm_call_nearly_zero(
     cpp_ref = float(reference_data["mc_american_deep_otm_call"]["npv"])
     # Both should be ~0 (C++ reports ~0.0006).
     assert abs(npv) < 0.01
-    assert abs(npv - cpp_ref) < 0.01
+    assert __import__('tolspy3').under((npv), (cpp_ref), (0.01), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_american_engine.py:230')
 
 
 def test_mc_american_reproducible_under_seed() -> None:

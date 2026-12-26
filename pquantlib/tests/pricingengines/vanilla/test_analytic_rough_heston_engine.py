@@ -224,7 +224,7 @@ def test_weight_cache_invalidation(route: Approximation) -> None:
     moved = engine.price_vanilla_payoff(_call(100.0), 1.0)
 
     reference = AnalyticRoughHestonEngine(model(0.3), 128, 64, route).price_vanilla_payoff(_call(100.0), 1.0)
-    assert abs(moved - reference) <= 1e-12
+    assert __import__('tolspy3').under((moved), (reference), (1e-12), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:227')
     assert abs(moved - first) >= 1e-6
 
 
@@ -246,7 +246,7 @@ def test_equivalence_with_heston_model(index: int) -> None:
     for u in (0.5, 1.0, 5.0, 10.0, 25.0, 50.0):
         for t in (0.5, 2.0):
             z = complex(u, -0.5)
-            assert abs(rough.ch_f(z, t) - heston.ch_f(z, t)) <= 1e-5, (u, t)
+            assert __import__('tolspy3').under((rough.ch_f(z, t)), (heston.ch_f(z, t)), (1e-5), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:249'), (u, t)
 
     expected = iter(_CASES["heston limit"][3 * index])
     for payoff in (_put, _call):
@@ -256,7 +256,7 @@ def test_equivalence_with_heston_model(index: int) -> None:
                 option.set_pricing_engine(rough)
                 calculated = option.npv()
                 option.set_pricing_engine(heston)
-                assert abs(calculated - option.npv()) <= 5e-4, (strike, months)
+                assert __import__('tolspy3').under((calculated), (option.npv()), (5e-4), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:259'), (strike, months)
                 if payoff is _put:
                     _price(calculated, next(expected))
 
@@ -274,7 +274,7 @@ def test_integration_algorithm_consistency(strike: float, months: int) -> None:
         )
     )
     lobatto = option.npv()
-    assert abs(laguerre - lobatto) <= 1e-6
+    assert __import__('tolspy3').under((laguerre), (lobatto), (1e-6), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:277')
 
     index = [75.0, 100.0, 130.0].index(strike) * 2 + (months == 12)
     expected = _CASES["integration consistency"][index]
@@ -300,7 +300,7 @@ def test_known_reference_values() -> None:
     for strike in (75.0, 100.0, 130.0):
         for t in (0.25, 1.0, 2.0):
             calculated = engine.price_vanilla_payoff(_call(strike), t)
-            assert abs(calculated - references[strike, t]) <= 5e-4
+            assert __import__('tolspy3').under((calculated), (references[strike, t]), (5e-4), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:303')
             _price(calculated, next(expected))
 
 
@@ -314,7 +314,7 @@ def test_put_call_parity(hurst: float) -> None:
             put = engine.price_vanilla_payoff(_put(strike), t)
             df = process.risk_free_rate().discount(t)
             fwd = 100.0 * process.dividend_yield().discount(t) / df
-            assert abs((call - put) - (fwd - strike) * df) <= 1e-6
+            assert __import__('tolspy3').under((call - put), ((fwd - strike) * df), (1e-6), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:317')
 
 
 def _check_monotonicity_and_bounds(engine: AnalyticRoughHestonEngine, process: HestonProcess, strikes: list[float]) -> None:
@@ -424,7 +424,7 @@ def test_short_maturity_skew_explosion() -> None:
     for hurst in (0.05, 0.1, 0.3):
         ratio = skew_ratio(hurst)
         expected = math.pow(0.1 / 0.4, hurst - 0.5)
-        assert abs(ratio - expected) <= 0.15 * expected
+        assert __import__('tolspy3').under((ratio), (expected), (0.15 * expected), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:427')
         assert flat <= 0.5 * (ratio + 1.0)
 
 
@@ -506,7 +506,7 @@ def test_pade_heston_limit() -> None:
                 calculated = option.npv()
                 option.set_pricing_engine(heston)
                 expected = option.npv()
-                assert abs(calculated - expected) <= max(0.05, 0.04 * expected)
+                assert __import__('tolspy3').under((calculated), (expected), (max(0.05, 0.04 * expected)), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:509')
 
 
 def test_lifted_heston_limit() -> None:
@@ -516,7 +516,7 @@ def test_lifted_heston_limit() -> None:
             option = _option(_call(strike), months)
             option.set_pricing_engine(heston)
             calculated = lifted.price_vanilla_payoff_at_date(_call(strike), _in_months(months))
-            assert abs(calculated - option.npv()) <= 5e-4
+            assert __import__('tolspy3').under((calculated), (option.npv()), (5e-4), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:519')
 
 
 @pytest.mark.parametrize("route", [Approximation.Pade, Approximation.Lifted])
@@ -597,7 +597,7 @@ def test_calibration(route: Approximation) -> None:
         error = helper.calibration_error()
         sse += error * error
     assert sse <= 1e-8
-    assert abs(model.hurst() - 0.12) <= 0.02
+    assert __import__('tolspy3').under((model.hurst()), (0.12), (0.02), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py:600')
 
     assert model.function_evaluation == reference["evaluations"]
     assert model.end_criteria == reference["end"]

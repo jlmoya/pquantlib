@@ -315,7 +315,7 @@ def test_zabr_swaption_vol_cube_atm_section_recovers_atm_input() -> None:
     atm_vol_true = atm.volatility(_OPTION_TENORS[0], _SWAP_TENORS[0], _ZABR_FORWARD)
     # 50 bp absolute (same threshold as the L9-C SABR cube test —
     # fit residual + tenor interpolation drift).
-    assert abs(atm_vol_section - atm_vol_true) < 0.005
+    assert __import__('tolspy3').under((atm_vol_section), (atm_vol_true), (0.005), True, 'pquantlib/tests/termstructures/volatility/swaption/test_xabr_swaption_volatility_cube.py:318')
 
 
 def test_zabr_swaption_vol_cube_strike_spread_offset_reproduces_fitted_vol() -> None:

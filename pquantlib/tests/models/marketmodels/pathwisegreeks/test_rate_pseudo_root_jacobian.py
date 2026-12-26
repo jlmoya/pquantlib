@@ -153,5 +153,5 @@ def test_analytic_vs_numerical_consistency(ref: dict[str, Any]) -> None:
         for j in range(N_RATES):
             fd = (float(o_up[0][j]) - float(o_dn[0][j])) / (2.0 * eps)
             analytic = float(b_an[i][j])
-            assert abs(fd - analytic) <= 1e-5 + 1e-4 * abs(analytic)
+            assert __import__('tolspy3').under((fd), (analytic), (1e-5 + 1e-4 * abs(analytic)), False, 'pquantlib/tests/models/marketmodels/pathwisegreeks/test_rate_pseudo_root_jacobian.py:156')
 

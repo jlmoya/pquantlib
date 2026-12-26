@@ -211,7 +211,7 @@ def test_tree_converges_to_the_discounting_engine() -> None:
     # exactly even at 40 steps — that is the whole point of HullWhite::tree's
     # slice-by-slice fit, and it is why C++'s 40-step number agrees with the
     # analytic one to 3e-12.
-    assert abs(CPP["tree_swap_payer_steps40"]["expected"]["npv"] / reference["npv"] - 1) < 1e-11
+    assert __import__('tolspy3').under((CPP["tree_swap_payer_steps40"]["expected"]["npv"] / reference["npv"]), (1), (1e-11), True, 'pquantlib/tests/pricingengines/swap/test_tree_swap_engine.py:214')
 
 
 # ---------------------------------------------------------------------------

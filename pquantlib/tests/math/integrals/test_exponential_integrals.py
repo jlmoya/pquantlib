@@ -268,7 +268,7 @@ def test_identities_against_cpp(cpp: dict[str, Any]) -> None:
     # Si(x) -> pi/2. The O(1/x) remainder is -cos(x)/x, ~9.4e-7 at x = 1e6.
     half_pi = _num(expected["half_pi"])
     _tight(si(1e6) - half_pi, _num(expected["si_1e6_minus_half_pi"]), reason="si_1e6")
-    assert abs(si(1e6) - half_pi) < 1e-6
+    assert __import__('tolspy3').under((si(1e6)), (half_pi), (1e-6), True, 'pquantlib/tests/math/integrals/test_exponential_integrals.py:271')
 
     # Ci has a log singularity at 0 and its first positive zero at 0.61650549.
     assert ci(0.0) == -math.inf

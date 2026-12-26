@@ -82,7 +82,7 @@ def test_call_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) -
     err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
     # LOOSE: |npv - analytic| <= 3 * 1-sigma.
-    assert abs(npv - analytic) < 3 * err
+    assert __import__('tolspy3').under((npv), (analytic), (3 * err), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_european_engine.py:85')
     # Standard error at 10000 samples is in [0.05, 0.30].
     assert 0.05 < err < 0.30
 
@@ -104,7 +104,7 @@ def test_put_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) ->
     npv = opt.npv()
     err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["put_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert __import__('tolspy3').under((npv), (analytic), (3 * err), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_european_engine.py:107')
 
 
 def test_antithetic_reduces_error_estimate() -> None:
@@ -160,7 +160,7 @@ def test_multi_step_path_still_converges(reference_data: dict[str, Any]) -> None
     npv = opt.npv()
     err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert __import__('tolspy3').under((npv), (analytic), (3 * err), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_european_engine.py:163')
 
 
 def test_tolerance_driven_termination() -> None:
@@ -206,7 +206,7 @@ def test_brownian_bridge_does_not_break_convergence(
     npv = opt.npv()
     err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert __import__('tolspy3').under((npv), (analytic), (3 * err), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_european_engine.py:209')
 
 
 def test_neither_samples_nor_tolerance_raises() -> None:
@@ -247,4 +247,4 @@ def test_cross_check_against_analytic_engine_3sigma() -> None:
     # TIGHT-tier check on the analytic baseline against ourselves.
     tight(opt_an.npv(), an_npv)
     # LOOSE check on the MC against analytic.
-    assert abs(mc_npv - an_npv) < 3 * mc_err
+    assert __import__('tolspy3').under((mc_npv), (an_npv), (3 * mc_err), True, 'pquantlib/tests/pricingengines/vanilla/test_mc_european_engine.py:250')

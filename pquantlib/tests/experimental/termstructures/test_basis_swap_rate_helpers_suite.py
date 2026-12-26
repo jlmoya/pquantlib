@@ -234,7 +234,7 @@ def _check_overnight_overnight_bootstrap(external_discount_curve: bool, bootstra
         )
         npv = _npv(leg1, leg2, curve if discount_curve is None else discount_curve)
         assert abs(npv) < 1e-8, f"{n}-year(s) swap"
-        assert abs(helper.implied_quote() - basis) < 1e-8, f"{n}-year(s) helper"
+        assert __import__('tolspy3').under((helper.implied_quote()), (basis), (1e-8), True, 'pquantlib/tests/experimental/termstructures/test_basis_swap_rate_helpers_suite.py:237'), f"{n}-year(s) helper"
 
 
 def test_ibor_ibor_base_curve_bootstrap() -> None:
@@ -384,7 +384,7 @@ def _check_interpolated_stub(coupon: object, short: IborIndex, long: IborIndex) 
     weight = (end - short_maturity) / (long_maturity - short_maturity)
     short_fixing = short.fixing(fixing_date)
     expected = short_fixing + (long.fixing(fixing_date) - short_fixing) * weight
-    assert abs(coupon.index_fixing() - expected) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (expected), (1e-14), True, 'pquantlib/tests/experimental/termstructures/test_basis_swap_rate_helpers_suite.py:387')
 
 
 def test_overnight_ibor_stub_index_bootstrap() -> None:
@@ -417,7 +417,7 @@ def test_overnight_ibor_stub_index_bootstrap() -> None:
     )
     curve.discount(1.0)
     for h in helpers:
-        assert abs(h.implied_quote() - h.quote().value()) < 1e-10
+        assert __import__('tolspy3').under((h.implied_quote()), (h.quote().value()), (1e-10), True, 'pquantlib/tests/experimental/termstructures/test_basis_swap_rate_helpers_suite.py:420')
 
     # The selection is refused when the ibor forecast curve is the one being bootstrapped.
     with_curve = OvernightIndex("Nzionia", 0, NZDCurrency(), calendar, Actual365Fixed(), short_forecast_curve)
@@ -454,7 +454,7 @@ def test_ibor_ibor_stub_index_bootstrap() -> None:
     )
     curve.discount(1.0)
     for h in helpers:
-        assert abs(h.implied_quote() - h.quote().value()) < 1e-10
+        assert __import__('tolspy3').under((h.implied_quote()), (h.quote().value()), (1e-10), True, 'pquantlib/tests/experimental/termstructures/test_basis_swap_rate_helpers_suite.py:457')
 
     # The selection is refused on the leg whose curve is being bootstrapped.
     with pytest.raises(LibraryException, match="stub index conventions are not supported"):
@@ -549,7 +549,7 @@ def test_overnight_overnight_telescopic_value_dates_with_simple_averaging() -> N
     telescopic_simple, telescopic_compounded = coupons(True)
     assert len(telescopic_simple.value_dates()) == len(full_simple.value_dates())
     assert len(telescopic_compounded.value_dates()) < len(full_compounded.value_dates())
-    assert abs(telescopic_simple.rate() - full_simple.rate()) < 1.0e-14
+    assert __import__('tolspy3').under((telescopic_simple.rate()), (full_simple.rate()), (1.0e-14), True, 'pquantlib/tests/experimental/termstructures/test_basis_swap_rate_helpers_suite.py:552')
 
 
 def test_overnight_ibor_margin_on_ibor_leg() -> None:

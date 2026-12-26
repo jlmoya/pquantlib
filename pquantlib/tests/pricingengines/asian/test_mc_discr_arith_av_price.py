@@ -132,7 +132,7 @@ def test_cv_npv_close_to_nocv_npv_within_tolerance() -> None:
     opt_cv.set_pricing_engine(cv)
     npv_cv = opt_cv.npv()
     # NPVs agree within ~3 sigma of the larger (no-CV) error estimate.
-    assert abs(npv_nocv - npv_cv) < 3 * err_nocv
+    assert __import__('tolspy3').under((npv_nocv), (npv_cv), (3 * err_nocv), True, 'pquantlib/tests/pricingengines/asian/test_mc_discr_arith_av_price.py:135')
 
 
 def test_required_tolerance_termination_with_cv() -> None:

@@ -219,7 +219,7 @@ def test_abcd_function_c_zero_branch() -> None:
     grid = np.linspace(0.0, 1.5, 200001)
     integrand = np.array([abcd(t_fix - t) * abcd(s - t) for t in grid])
     numeric = float(np.trapezoid(integrand, grid))
-    assert abs(analytic - numeric) < 1e-6
+    assert __import__('tolspy3').under((analytic), (numeric), (1e-6), True, 'pquantlib/tests/models/marketmodels/test_concrete_models.py:222')
 
 
 # --- rank_reduced_sqrt direct ----------------------------------------------
@@ -236,7 +236,7 @@ def test_rank_reduced_sqrt_full_rank_reconstructs() -> None:
     assert np.allclose(b @ b.T, m, atol=1e-12)
     # diagonal pinned exactly
     for i in range(5):
-        assert abs(float((b @ b.T)[i, i]) - float(m[i, i])) < 1e-13
+        assert __import__('tolspy3').under((float((b @ b.T)[i, i])), (float(m[i, i])), (1e-13), True, 'pquantlib/tests/models/marketmodels/test_concrete_models.py:239')
 
 
 def test_rank_reduced_sqrt_spectral_clips_negatives() -> None:
@@ -251,7 +251,7 @@ def test_rank_reduced_sqrt_spectral_clips_negatives() -> None:
     assert eig.min() >= -1e-12
     # diagonal still pinned to 1.0 by normalizePseudoRoot
     for i in range(3):
-        assert abs(float((b @ b.T)[i, i]) - 1.0) < 1e-13
+        assert __import__('tolspy3').under((float((b @ b.T)[i, i])), (1.0), (1e-13), True, 'pquantlib/tests/models/marketmodels/test_concrete_models.py:254')
 
 
 def test_rank_reduced_sqrt_none_rejects_negative() -> None:

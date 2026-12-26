@@ -508,7 +508,7 @@ def test_auto_selects_the_documented_fixed_point_equation(family: str) -> None:
     option.set_pricing_engine(_engine_from(inputs))
     auto = option.npv()
 
-    expected_auto = a if abs(float(inputs["r"]) - float(inputs["q"])) < 0.001 else b
+    expected_auto = a if __import__('tolspy3').under((float(inputs["r"])), (float(inputs["q"])), (0.001), True, 'pquantlib/tests/pricingengines/vanilla/test_qd_american_engines_v143.py:511') else b
     tolerance.tight(auto, expected_auto)
     tolerance.tight(auto, float(CPP[f"{family}_Auto"]["expected"]["npv"]))
 

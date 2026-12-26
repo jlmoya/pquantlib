@@ -57,7 +57,7 @@ def _case(source: str) -> dict[str, Any]:
 
 
 def _atm_call(case: dict[str, Any]) -> float:
-    return next(p["call"] for p in case["points"] if abs(p["strike"] - _F) < 1e-12)
+    return next(p["call"] for p in case["points"] if __import__('tolspy3').under((p["strike"]), (_F), (1e-12), True, 'pquantlib/tests/termstructures/volatility/test_kahale_core_smile.py:60'))
 
 
 # --- baseline: flat smile is repaired trivially -----------------------------

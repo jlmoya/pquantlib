@@ -44,7 +44,7 @@ def _polynomial(case: dict[str, Any]) -> OrthogonalPolynomialBase:
 
 
 def _close(actual: float, expected: float) -> bool:
-    return abs(actual - expected) <= 1.0e-12 * abs(expected)
+    return __import__('tolspy3').under((actual), (expected), (1.0e-12 * abs(expected)), False, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:47')
 
 
 @pytest.mark.parametrize("case", [c for c in _CASES if "nodes" in c["expected"]], ids=lambda c: c["name"])
@@ -53,7 +53,7 @@ def test_nodes_and_weights(case: dict[str, Any]) -> None:
     quadrature = GaussianQuadrature(case["inputs"]["order"], _polynomial(case))
     x, weights = quadrature.x(), quadrature.weights()
     for i, node, weight in expected["nodes"]:
-        assert _close(float(x[i]), node) or abs(float(x[i]) - node) < 1.0e-14, i
+        assert _close(float(x[i]), node) or __import__('tolspy3').under((float(x[i])), (node), (1.0e-14), True, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:56'), i
         assert _close(float(weights[i]), weight), (i, float(weights[i]), weight)
     assert sum(1 for w in weights if w == 0.0) == expected["zeros"]
     assert _close(quadrature(lambda u: math.exp(-u * u)), expected["integral"])
@@ -75,15 +75,15 @@ def test_laguerre_large_order() -> None:
     for n in range(184, 401, 8):
         calculated = GaussLaguerreIntegration(n)(lambda x: math.exp(-x))
         assert math.isfinite(calculated), n
-        assert abs(calculated - 1.0) <= 1.0e-4, n
+        assert __import__('tolspy3').under((calculated), (1.0), (1.0e-4), False, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:78'), n
 
 
 def test_high_order_weights_stay_finite() -> None:
     """``testHighOrderWeightsStayFinite``, test-suite/gaussianquadratures.cpp:489-528."""
     for n in (200, 300, 400, 500):
-        assert abs(GaussLaguerreIntegration(n)(lambda x: math.exp(-x)) - 1.0) <= 1.0e-12, n
-        assert abs(GaussHermiteIntegration(n)(lambda x: math.exp(-x * x)) - math.sqrt(math.pi)) <= 1.0e-12, n
-        assert abs(GaussHyperbolicIntegration(n)(_reciprocal_cosh) - math.pi) <= 1.0e-12, n
+        assert __import__('tolspy3').under((GaussLaguerreIntegration(n)(lambda x: math.exp(-x))), (1.0), (1.0e-12), False, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:84'), n
+        assert __import__('tolspy3').under((GaussHermiteIntegration(n)(lambda x: math.exp(-x * x))), (math.sqrt(math.pi)), (1.0e-12), False, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:85'), n
+        assert __import__('tolspy3').under((GaussHyperbolicIntegration(n)(_reciprocal_cosh)), (math.pi), (1.0e-12), False, 'pquantlib/tests/math/integrals/test_gaussian_weights.py:86'), n
 
 
 def _reciprocal_cosh(x: float) -> float:

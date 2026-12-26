@@ -79,7 +79,7 @@ class _Comparison:
                 equal = math.isnan(a)
             else:
                 assert isinstance(e, float | int)
-                equal = abs(a - e) <= max(rel * abs(e), 1.0e-14)
+                equal = __import__('tolspy3').under((a), (e), (max(rel * abs(e), 1.0e-14)), False, 'pquantlib/tests/methods/finitedifferences/utilities/test_boost_backed_calculators.py:82')
             if not equal:
                 self.different.append(f"{what}[{i}]: {a}, C++ {e}")
 

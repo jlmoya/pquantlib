@@ -86,8 +86,8 @@ def test_multiproduct_composite_union() -> None:
     standalone = _drive(MultiStepForwards(_RATE_TIMES, _ACCRUALS, _PAY_TIMES, _STRIKES))
     # first 3 products == standalone; next 3 == 2x standalone.
     for i in range(3):
-        assert abs(totals[i] - standalone[i]) < 1e-14
-        assert abs(totals[i + 3] - 2.0 * standalone[i]) < 1e-14
+        assert __import__('tolspy3').under((totals[i]), (standalone[i]), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:89')
+        assert __import__('tolspy3').under((totals[i + 3]), (2.0 * standalone[i]), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:90')
 
 
 def test_composite_requires_finalize() -> None:
@@ -108,7 +108,7 @@ def test_composite_clone_independent() -> None:
     assert clone.number_of_products() == comp.number_of_products()
     # driving the clone does not disturb the original.
     _drive(clone)
-    assert abs(_drive(comp)[0] - _drive(clone)[0]) < 1e-14
+    assert __import__('tolspy3').under((_drive(comp)[0]), (_drive(clone)[0]), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:111')
 
 
 # --- SingleProductComposite: collapse to one product -------------------------
@@ -121,7 +121,7 @@ def test_single_product_composite_collapses() -> None:
     # the single product's total == sum of the 3 forwards' totals.
     standalone = _drive(MultiStepForwards(_RATE_TIMES, _ACCRUALS, _PAY_TIMES, _STRIKES))
     total = _drive(comp)[0]
-    assert abs(total - sum(standalone)) < 1e-14
+    assert __import__('tolspy3').under((total), (sum(standalone)), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:124')
 
 
 # --- Stub ExerciseValue / ExerciseStrategy (the W11-C Protocol shapes) --------
@@ -220,7 +220,7 @@ def test_call_specified_not_exercised_pays_underlying() -> None:
     totals = _drive(callable_product)
     standalone = _drive(MultiStepForwards(_RATE_TIMES, _ACCRUALS, _PAY_TIMES, _STRIKES))
     for i in range(3):
-        assert abs(totals[i] - standalone[i]) < 1e-14
+        assert __import__('tolspy3').under((totals[i]), (standalone[i]), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:223')
 
 
 def test_call_specified_exercised_pays_rebate() -> None:
@@ -244,7 +244,7 @@ def test_call_specified_disable_callability() -> None:
     totals = _drive(callable_product)
     standalone = _drive(MultiStepForwards(_RATE_TIMES, _ACCRUALS, _PAY_TIMES, _STRIKES))
     for i in range(3):
-        assert abs(totals[i] - standalone[i]) < 1e-14
+        assert __import__('tolspy3').under((totals[i]), (standalone[i]), (1e-14), True, 'pquantlib/tests/models/marketmodels/products/test_composite_framework.py:247')
     callable_product.enable_callability()
 
 

@@ -72,7 +72,7 @@ def _check_spreads(traits: type, interpolator: Any) -> None:
             ProtectionSide.Buyer, 1.0, quote, schedule, convention, day_counter, True, True, protection_start
         )
         cds.set_pricing_engine(MidPointCdsEngine(curve, _RECOVERY, discount))
-        assert abs(cds.fair_spread() - quote) <= _TOLERANCE, n
+        assert __import__('tolspy3').under((cds.fair_spread()), (quote), (_TOLERANCE), False, 'pquantlib/tests/termstructures/credit/test_default_curve_consistency.py:75'), n
 
 
 def _check_upfronts(traits: type, interpolator: Any) -> None:
@@ -105,7 +105,7 @@ def _check_upfronts(traits: type, interpolator: Any) -> None:
             Actual360(include_last_day=True), True,
         )
         cds.set_pricing_engine(MidPointCdsEngine(curve, _RECOVERY, discount, True))
-        assert abs(cds.fair_upfront() - quote) <= _TOLERANCE, n
+        assert __import__('tolspy3').under((cds.fair_upfront()), (quote), (_TOLERANCE), False, 'pquantlib/tests/termstructures/credit/test_default_curve_consistency.py:108'), n
     settings.include_todays_cash_flows = saved
 
 

@@ -137,10 +137,10 @@ def test_interpolated_ibor_stub_coupon() -> None:
 
     assert bkbm2m.maturity_date(start) == Date.from_ymd(29, Month.July, 2026)
     assert bkbm3m.maturity_date(start) == Date.from_ymd(31, Month.August, 2026)
-    assert abs(coupon.index_fixing() - _between(coupon, bkbm2m, bkbm3m)) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (_between(coupon, bkbm2m, bkbm3m)), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:140')
 
     closest = _stub(_leg(schedule, bkbm3m, StubIndexSelection(_CLOSEST, [bkbm2m, bkbm3m]))[0])
-    assert abs(closest.index_fixing() - bkbm3m.fixing(coupon.fixing_date())) < 1e-14
+    assert __import__('tolspy3').under((closest.index_fixing()), (bkbm3m.fixing(coupon.fixing_date())), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:143')
 
     with pytest.raises(LibraryException):
         IborLeg(schedule, bkbm3m).with_notionals(1.0).with_indexed_coupons(False).with_stub_index_selection(
@@ -168,7 +168,7 @@ def test_ibor_stub_interpolation_endpoints_and_regular_schedule() -> None:
         end = endpoint.maturity_date(start)
         schedule = _irregular([start, end], endpoint.fixing_calendar(), [False], DateGeneration.Backward)
         coupon = _stub(_leg(schedule, bkbm3m, convention)[0])
-        assert abs(coupon.index_fixing() - endpoint.fixing(coupon.fixing_date())) < 1e-14
+        assert __import__('tolspy3').under((coupon.index_fixing()), (endpoint.fixing(coupon.fixing_date())), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:171')
 
     end = bkbm3m.maturity_date(start)
     regular = _irregular([start, end], bkbm3m.fixing_calendar(), [True], DateGeneration.Backward)
@@ -176,7 +176,7 @@ def test_ibor_stub_interpolation_endpoints_and_regular_schedule() -> None:
     assert not isinstance(configured, StubIborCoupon)
     assert isinstance(default, IborCoupon)
     assert isinstance(configured, IborCoupon)
-    assert abs(default.rate() - configured.rate()) < 1e-14
+    assert __import__('tolspy3').under((default.rate()), (configured.rate()), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:179')
 
 
 def test_final_and_long_ibor_stub_coupons() -> None:
@@ -191,11 +191,11 @@ def test_final_and_long_ibor_stub_coupons() -> None:
     leg = _leg(final, bkbm3m, StubIndexSelection(_INTERPOLATED, [bkbm1m, bkbm3m]))
     assert not isinstance(leg[0], StubIborCoupon)
     coupon = _stub(leg[-1])
-    assert abs(coupon.index_fixing() - _between(coupon, bkbm1m, bkbm3m)) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (_between(coupon, bkbm1m, bkbm3m)), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:194')
 
     long = _irregular([start, end], calendar, [False], DateGeneration.Backward)
     coupon = _stub(_leg(long, bkbm3m, StubIndexSelection(_INTERPOLATED, [bkbm3m, bkbm6m]))[0])
-    assert abs(coupon.index_fixing() - _between(coupon, bkbm3m, bkbm6m)) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (_between(coupon, bkbm3m, bkbm6m)), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:198')
 
 
 class _Flag:
@@ -227,7 +227,7 @@ def test_ibor_stub_coupon_historical_fixings_and_relinking() -> None:
     bkbm3m.add_fixing(fixing_date, 0.08)
     short_maturity, long_maturity = bkbm2m.maturity_date(start), bkbm3m.maturity_date(start)
     weight = (end - short_maturity) / (long_maturity - short_maturity)
-    assert abs(coupon.index_fixing() - (0.05 + (0.08 - 0.05) * weight)) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (0.05 + (0.08 - 0.05) * weight), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:230')
 
 
 def test_ibor_stub_coupon_has_fixed_uses_selected_indices() -> None:
@@ -247,7 +247,7 @@ def test_ibor_stub_coupon_has_fixed_uses_selected_indices() -> None:
 
     short_maturity, long_maturity = bkbm2m.maturity_date(start), bkbm3m.maturity_date(start)
     weight = (end - short_maturity) / (long_maturity - short_maturity)
-    assert abs(coupon.index_fixing() - (0.05 + (0.08 - 0.05) * weight)) < 1e-14
+    assert __import__('tolspy3').under((coupon.index_fixing()), (0.05 + (0.08 - 0.05) * weight), (1e-14), True, 'pquantlib/tests/cashflows/test_stub_ibor_coupon.py:250')
 
 
 # --- compared with C++ --------------------------------------------------------

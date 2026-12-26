@@ -213,7 +213,7 @@ def test_compounded_rate_with_holiday_maturity() -> None:
         1.0 + todays_fixing * dc.year_fraction(today, maturity_date)
     )
     expected_rate = (compound_factor - 1.0) / dc.year_fraction(value_date, maturity_date)
-    assert abs(future.npv() - 100.0 * (1.0 - expected_rate)) < 1.0e-12
+    assert __import__('tolspy3').under((future.npv()), (100.0 * (1.0 - expected_rate)), (1.0e-12), True, 'pquantlib/tests/instruments/test_overnight_index_future.py:216')
 
 
 def test_past_fixings_change_the_price(cpp: dict[str, Any]) -> None:

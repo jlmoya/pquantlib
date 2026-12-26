@@ -149,7 +149,7 @@ def test_black_formula_implied_std_dev_approximation_is_reasonable() -> None:
     approx = black_formula_implied_std_dev_approximation(
         OptionType.Call, 100.0, 100.0, price, 1.0
     )
-    assert abs(approx - target) < 0.05
+    assert __import__('tolspy3').under((approx), (target), (0.05), True, 'pquantlib/tests/pricingengines/test_black_formula.py:152')
 
 
 def test_black_formula_implied_std_dev_with_explicit_guess() -> None:
@@ -251,7 +251,7 @@ def test_itm_probabilities_with_zero_volatility(option_type: OptionType, strike:
         black_formula_asset_itm_probability,
         bachelier_black_formula_asset_itm_probability,
     ):
-        assert abs(function(option_type, strike, forward, 1.0e-8) - expected) <= 1.0e-12
+        assert __import__('tolspy3').under((function(option_type, strike, forward, 1.0e-8)), (expected), (1.0e-12), False, 'pquantlib/tests/pricingengines/test_black_formula.py:254')
         assert function(option_type, strike, forward, 0.0) == expected
 
 

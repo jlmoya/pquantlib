@@ -163,7 +163,7 @@ def test_vol_is_sampled_at_time_zero_not_at_maturity() -> None:
         )
         prices.append(option.npv())
     actual = five_year["expected"]["npv"]
-    assert abs(actual - prices[0]) < abs(actual - prices[1])
+    assert __import__('tolspy3').under((actual), (prices[0]), (abs(actual - prices[1])), True, 'pquantlib/tests/pricingengines/vanilla/test_analytic_european_vasicek_engine.py:166')
 
 
 def test_zero_rate_vol_collapses_to_black_scholes() -> None:
@@ -188,7 +188,7 @@ def test_zero_rate_vol_collapses_to_black_scholes() -> None:
     # requested to 1e-5 absolute, and sigma_r = 1e-12 rather than 0). Require the
     # Python pair to be at least as close as the C++ pair, with a decade of slack.
     cpp_gap = abs(expected["npv"] - expected["analytic_european_npv"])
-    assert abs(hybrid.npv() - plain.npv()) <= max(cpp_gap * 10.0, 1e-9)
+    assert __import__('tolspy3').under((hybrid.npv()), (plain.npv()), (max(cpp_gap * 10.0, 1e-9)), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_european_vasicek_engine.py:191')
 
 
 def test_no_greeks_provided() -> None:

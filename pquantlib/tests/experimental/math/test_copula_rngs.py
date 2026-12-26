@@ -50,7 +50,7 @@ def test_draws(name: str, theta: float, expected: Any) -> None:
         if isinstance(u2, str):
             assert str(sample.value[1]) == u2
         else:
-            assert abs(sample.value[1] - u2) <= 1.0e-12 * abs(u2), (theta, sample.value[1], u2)
+            assert __import__('tolspy3').under((sample.value[1]), (u2), (1.0e-12 * abs(u2)), False, 'pquantlib/tests/experimental/math/test_copula_rngs.py:53'), (theta, sample.value[1], u2)
         assert sample.weight == weight
 
 
@@ -61,13 +61,13 @@ def _check_samples(generator: _Generator, copula: Callable[[float, float], float
     assert bool(np.all((draws >= 0.0) & (draws <= 1.0)))
     # about four times the standard error of the empirical copula
     tolerance = 0.01
-    assert abs(float(draws[:, 0].mean()) - 0.5) <= tolerance
-    assert abs(float(draws[:, 1].mean()) - 0.5) <= tolerance
+    assert __import__('tolspy3').under((float(draws[:, 0].mean())), (0.5), (tolerance), False, 'pquantlib/tests/experimental/math/test_copula_rngs.py:64')
+    assert __import__('tolspy3').under((float(draws[:, 1].mean())), (0.5), (tolerance), False, 'pquantlib/tests/experimental/math/test_copula_rngs.py:65')
     for i in range(1, 5):
         for j in range(1, 5):
             x, y = 0.2 * i, 0.2 * j
             empirical = int(np.count_nonzero((draws[:, 0] <= x) & (draws[:, 1] <= y))) / samples
-            assert abs(empirical - copula(x, y)) <= tolerance, (x, y)
+            assert __import__('tolspy3').under((empirical), (copula(x, y)), (tolerance), False, 'pquantlib/tests/experimental/math/test_copula_rngs.py:70'), (x, y)
 
 
 @pytest.mark.parametrize("theta", [-1.0, -0.5, 0.0, 0.5, 1.0])

@@ -173,7 +173,7 @@ def test_euler_constrained_inactive_matches_euler(ref: dict[str, Any]) -> None:
         total_weight *= constrained.advance_step()
     f_con = list(constrained.current_state().forward_rates())
 
-    assert abs(total_weight - 1.0) < 1e-15
+    assert __import__('tolspy3').under((total_weight), (1.0), (1e-15), True, 'pquantlib/tests/models/marketmodels/evolvers/test_lmm_fwd_rate_evolvers.py:176')
     for i in range(5):
         tight(f_con[i], f_plain[i])
 

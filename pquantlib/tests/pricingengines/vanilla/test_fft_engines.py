@@ -186,4 +186,4 @@ def test_fft_vg_matches_analytic_vg_directly() -> None:
     fft_opt.set_pricing_engine(fft_engine)
     fft_engine.precalculate([fft_opt])
 
-    assert abs(fft_opt.npv() - an_value) < 0.01
+    assert __import__('tolspy3').under((fft_opt.npv()), (an_value), (0.01), True, 'pquantlib/tests/pricingengines/vanilla/test_fft_engines.py:189')

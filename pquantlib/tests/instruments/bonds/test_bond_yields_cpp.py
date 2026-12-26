@@ -40,7 +40,7 @@ _COMPOUNDED_THEN_SIMPLE = Compounding.CompoundedThenSimple
 
 def _close(calculated: float, expected: float, tolerance: float) -> None:
     """``ASSERT_CLOSE`` of bonds.cpp."""
-    assert abs(calculated - expected) <= tolerance, f"{calculated} != {expected}"
+    assert __import__('tolspy3').under((calculated), (expected), (tolerance), False, 'pquantlib/tests/instruments/bonds/test_bond_yields_cpp.py:43'), f"{calculated} != {expected}"
 
 
 def _clean(amount: float) -> BondPrice:

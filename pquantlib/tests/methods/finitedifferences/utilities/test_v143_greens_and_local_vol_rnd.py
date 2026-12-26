@@ -99,7 +99,7 @@ def bounds_of_cpp(monkeypatch: pytest.MonkeyPatch) -> None:
         (found,) = (
             c["bound"]
             for c in cases
-            if c["t"] == self._dt and abs(c["v"] - self._nu_t) <= 1e-14
+            if c["t"] == self._dt and __import__('tolspy3').under((c["v"]), (self._nu_t), (1e-14), False, 'pquantlib/tests/methods/finitedifferences/utilities/test_v143_greens_and_local_vol_rnd.py:102')
         )
         return found
 

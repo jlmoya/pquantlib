@@ -215,7 +215,7 @@ def test_usd_cof_style_bootstrap() -> None:
     for helper, (tenor, margin) in zip(helpers, quotes, strict=True):
         maturity = _US.advance(start, tenor.length, tenor.units, _MODIFIED_FOLLOWING, False)
         assert helper.pillar_date() == _US.advance(maturity, 2, TimeUnit.Days, _FOLLOWING)
-        assert abs(helper.implied_quote() - margin) <= 1.0e-11, str(tenor)
+        assert __import__('tolspy3').under((helper.implied_quote()), (margin), (1.0e-11), False, 'pquantlib/tests/experimental/termstructures/test_overnight_indexed_funding_rate_helper.py:218'), str(tenor)
 
 
 def test_lagged_cash_flows_and_dated_constructor() -> None:
@@ -245,7 +245,7 @@ def test_lagged_cash_flows_and_dated_constructor() -> None:
         overnight_npv += cf.amount() * discount
         annuity += cf.nominal() * cf.accrual_period() * discount
     exchanged = 100.0 * discount_curve.discount(expected_initial) - 100.0 * discount_curve.discount(expected_final)
-    assert abs(helper.implied_quote() - (exchanged - overnight_npv) / annuity) < 1.0e-13
+    assert __import__('tolspy3').under((helper.implied_quote()), ((exchanged - overnight_npv) / annuity), (1.0e-13), True, 'pquantlib/tests/experimental/termstructures/test_overnight_indexed_funding_rate_helper.py:248')
 
 
 def test_same_day_overnight_pillar() -> None:
@@ -262,4 +262,4 @@ def test_same_day_overnight_pillar() -> None:
     curve = PiecewiseYieldCurve(Discount, today, [helper], Actual365Fixed())
     assert helper.pillar_date() == Date.from_ymd(16, Month.July, 2026)
     curve.discount(helper.pillar_date())
-    assert abs(helper.implied_quote() - margin.value()) < 1.0e-11
+    assert __import__('tolspy3').under((helper.implied_quote()), (margin.value()), (1.0e-11), True, 'pquantlib/tests/experimental/termstructures/test_overnight_indexed_funding_rate_helper.py:265')

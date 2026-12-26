@@ -139,7 +139,7 @@ def test_interplay() -> None:
         bond.set_pricing_engine(engine)
         value = bond.settlement_value()
         expected = 100.0 * v.curve.discount(v.year(4)) / v.curve.discount(bond.settlement_date())
-        assert abs(value - expected) <= 1e-2
+        assert __import__('tolspy3').under((value), (expected), (1e-2), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:142')
         tolerance.tight(value, cpp)
 
 
@@ -173,8 +173,8 @@ def test_degenerate() -> None:
     for name, rights in (("without rights", []), ("out of the money", out_of_the_money)):
         prices[f"zero {name}"] = _clean(v.zero(rights), v.tree())
         prices[f"fixed {name}"] = _clean(v.fixed(rights), v.tree())
-        assert abs(prices[f"zero {name}"] - zero) <= 1e-4
-        assert abs(prices[f"fixed {name}"] - fixed) <= 1e-4
+        assert __import__('tolspy3').under((prices[f"zero {name}"]), (zero), (1e-4), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:176')
+        assert __import__('tolspy3').under((prices[f"fixed {name}"]), (fixed), (1e-4), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:177')
     check(prices, _CPP["degenerate"])
 
 
@@ -186,7 +186,7 @@ def test_cached() -> None:
         for name, rights in (("callable", calls), ("puttable", puts), ("both", [*calls, *puts]))
     }
     for name, stored in (("callable", 110.60975477), ("puttable", 115.16559362), ("both", 110.97509625)):
-        assert abs(prices[name] - stored) <= 1e-8, name
+        assert __import__('tolspy3').under((prices[name]), (stored), (1e-8), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:189'), name
     check(prices, _CPP["cached"])
 
 
@@ -225,7 +225,7 @@ def test_snapping_exercise_date_2_closest_coupon_date() -> None:
         bond.set_pricing_engine(TreeCallableFixedRateBondEngine(HullWhite(curve, 1e-12, 0.003), 40))
         plain = FixedRateBond(2, 100.0, schedule.until(call_date), coupons, accrual, following, 100.0, issue_date)
         plain.set_pricing_engine(DiscountingBondEngine(curve))
-        assert abs(bond.npv() - plain.npv()) <= 1e-10, call_date
+        assert __import__('tolspy3').under((bond.npv()), (plain.npv()), (1e-10), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:228'), call_date
         oas = bond.oas(bond.clean_price() - 2.0, curve, accrual, Compounding.Continuous, Frequency.Semiannual)
         assert previous_oas - oas >= 0.00005, call_date
         previous_oas = oas
@@ -239,7 +239,7 @@ def test_black_engine() -> None:
     v = _Globals(0.03, Date.from_ymd(20, Month.September, 2022), 3)
     bond = v.zero([_right(100.0, CallabilityType.Call, v.year(4))], face=10000.0)
     price = _clean(bond, BlackCallableZeroCouponBondEngine(SimpleQuote(0.3), v.curve))
-    assert abs(price - 74.54521578) <= 1e-4
+    assert __import__('tolspy3').under((price), (74.54521578), (1e-4), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:242')
     tolerance.tight(price, _CPP["black engine"])
 
 
@@ -250,7 +250,7 @@ def test_implied_vol(kind: BondPriceType) -> None:
     volatility = bond.implied_volatility(BondPrice(78.50, kind), v.curve, 1e-8, 200, 1e-4, 1.0)
     bond.set_pricing_engine(BlackCallableFixedRateBondEngine(SimpleQuote(volatility), v.curve))
     price = bond.dirty_price() if kind == BondPriceType.Dirty else bond.clean_price()
-    assert abs(price - 78.50) <= 1e-4
+    assert __import__('tolspy3').under((price), (78.50), (1e-4), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:253')
     check({"volatility": volatility, "price": price}, _CPP["implied volatility"][kind.name.lower()])
 
 
@@ -260,7 +260,7 @@ def test_black_engine_deep_in_the_money() -> None:
     bond = v.fixed([_right(strike, CallabilityType.Call, call_date)], 0.0, 10000.0)
     price = _clean(bond, BlackCallableFixedRateBondEngine(SimpleQuote(1e-10), v.curve))
     expected = strike * v.curve.discount(call_date) / v.curve.discount(bond.settlement_date())
-    assert abs(price - expected) <= 1e-8
+    assert __import__('tolspy3').under((price), (expected), (1e-8), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:263')
     tolerance.tight(price, _CPP["black engine, deep in the money"])
 
 
@@ -379,7 +379,7 @@ def test_unexercisable_callability(kind: CallabilityType) -> None:
     expected = price([on_coupon_date])
     for days in range(1, 8):
         early = Callability(BondPrice(unreachable, BondPriceType.Dirty), kind, coupon_date - days)
-        assert abs(price([early, on_coupon_date]) - expected) <= 1e-10, days
+        assert __import__('tolspy3').under((price([early, on_coupon_date])), (expected), (1e-10), False, 'pquantlib/tests/experimental/callablebonds/test_callable_bonds_cpp.py:382'), days
 
 
 def test_effective_duration_and_convexity() -> None:

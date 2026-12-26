@@ -144,14 +144,14 @@ def test_rounding_precision() -> None:
         assert isinstance(rounded, Coupon)
         assert isinstance(plain, Coupon)
         # the rate itself is not rounded, the amount is that of the rounded rate
-        assert abs(rounded.rate() - plain.rate()) <= 1.0e-15
+        assert __import__('tolspy3').under((rounded.rate()), (plain.rate()), (1.0e-15), False, 'pquantlib/tests/instruments/test_overnight_indexed_swap_cpp.py:147')
         expected = rounded.nominal() * round_(rounded.rate()) * rounded.accrual_period()
-        assert abs(rounded.amount() - expected) <= 1.0e-10
+        assert __import__('tolspy3').under((rounded.amount()), (expected), (1.0e-10), False, 'pquantlib/tests/instruments/test_overnight_indexed_swap_cpp.py:149')
         changed = changed or rounded.amount() != plain.amount()
     assert changed
 
     expected_npv = sum(cf.amount() * v.curve.discount(cf.date()) for cf in rounded_swap.overnight_leg())
-    assert abs(rounded_swap.overnight_leg_npv() - expected_npv) <= 1.0e-10
+    assert __import__('tolspy3').under((rounded_swap.overnight_leg_npv()), (expected_npv), (1.0e-10), False, 'pquantlib/tests/instruments/test_overnight_indexed_swap_cpp.py:154')
 
     # the fair rate is found with the same rounded coupons
     assert abs(v.make_swap(None, precision).npv()) <= 1.0e-10
@@ -268,5 +268,5 @@ def test_nonstandard_swap_conversion_preserves_observation_conventions() -> None
     engine = DiscountingSwapEngine(curve)
     for swap in (source, converted, simple_source, simple_converted):
         swap.set_pricing_engine(engine)
-    assert abs(converted.npv() - source.npv()) <= 1.0e-12
-    assert abs(simple_converted.npv() - simple_source.npv()) <= 1.0e-12
+    assert __import__('tolspy3').under((converted.npv()), (source.npv()), (1.0e-12), False, 'pquantlib/tests/instruments/test_overnight_indexed_swap_cpp.py:271')
+    assert __import__('tolspy3').under((simple_converted.npv()), (simple_source.npv()), (1.0e-12), False, 'pquantlib/tests/instruments/test_overnight_indexed_swap_cpp.py:272')

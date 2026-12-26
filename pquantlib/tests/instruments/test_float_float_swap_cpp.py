@@ -101,9 +101,9 @@ def test_payer_receiver_symmetry() -> None:
 def test_fair_spread_payer_receiver_consistency() -> None:
     v = _CommonVars()
     payer, receiver = (v.make_swap(t, 0.0, 0.002) for t in _TYPES)
-    assert abs(payer.fair_spread1() - receiver.fair_spread1()) <= _TOLERANCE
+    assert __import__('tolspy3').under((payer.fair_spread1()), (receiver.fair_spread1()), (_TOLERANCE), False, 'pquantlib/tests/instruments/test_float_float_swap_cpp.py:104')
     payer, receiver = (v.make_swap(t, 0.002, 0.0) for t in _TYPES)
-    assert abs(payer.fair_spread2() - receiver.fair_spread2()) <= _TOLERANCE
+    assert __import__('tolspy3').under((payer.fair_spread2()), (receiver.fair_spread2()), (_TOLERANCE), False, 'pquantlib/tests/instruments/test_float_float_swap_cpp.py:106')
 
 
 def test_zero_bps_fair_spread() -> None:

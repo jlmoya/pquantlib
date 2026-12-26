@@ -794,7 +794,7 @@ def test_operator_splitting_degenerate_branch_is_reached(cpp: dict[str, Any]) ->
     # within 1e-5 — which is what makes the two branches a continuation of one
     # another rather than two unrelated formulas.
     near = float(cpp["os_near_degenerate_call_Second"]["expected"]["npv"])
-    assert abs(near - npv) < 1e-5
+    assert __import__('tolspy3').under((near), (npv), (1e-5), True, 'pquantlib/tests/pricingengines/basket/test_pe_basket_v143.py:797')
 
 
 def test_operator_splitting_put_is_call_minus_forward(cpp: dict[str, Any]) -> None:
@@ -1284,7 +1284,7 @@ def test_pseudo_random_stream_matches_cpp(cpp: dict[str, Any]) -> None:
             drawn.extend(float(x) for x in generator.next_sequence().value)
         for got, want in zip(drawn, expected["gaussians"], strict=True):
             tolerance.tight(got, float(want), reason=name)
-            assert abs(got - float(want)) <= 64 * math.ulp(abs(float(want)))
+            assert __import__('tolspy3').under((got), (float(want)), (64 * math.ulp(abs(float(want)))), False, 'pquantlib/tests/pricingengines/basket/test_pe_basket_v143.py:1287')
 
 
 @pytest.mark.parametrize("n_assets", [2, 3])

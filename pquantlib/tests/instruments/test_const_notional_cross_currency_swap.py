@@ -91,7 +91,7 @@ def _pinned_evaluation_date():  # type: ignore[no-untyped-def]
 def _assert_close(what: str, expected: float, actual: float | None) -> None:
     assert actual is not None, what
     tol = max(_ABS_TOL, _REL_TOL * abs(expected))
-    assert abs(actual - expected) <= tol, (
+    assert __import__('tolspy3').under((actual), (expected), (tol), False, 'pquantlib/tests/instruments/test_const_notional_cross_currency_swap.py:94'), (
         f"{what}: expected {expected!r}, got {actual!r} (tol {tol!r})"
     )
 

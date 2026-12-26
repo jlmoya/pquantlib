@@ -116,7 +116,7 @@ def test_halley_finds_root(cpp: dict[str, Any]) -> None:
 def test_bisection_closed_form_root() -> None:
     """Bisection on (x-2)(x-5) over [3,7] should land on x=5 exactly enough."""
     root = Bisection().solve(_Quadratic(), 1e-12, 4.0, 3.0, 7.0)
-    assert abs(root - 5.0) < 1e-10
+    assert __import__('tolspy3').under((root), (5.0), (1e-10), True, 'pquantlib/tests/math/solvers1d/test_solvers.py:119')
 
 
 def test_set_max_evaluations_caps_iterations() -> None:
@@ -198,4 +198,4 @@ def test_halley_without_second_derivative_raises() -> None:
 def test_unbracketed_newton_finds_root_close_to_guess() -> None:
     """Newton's auto-bracket should successfully find x=5 when starting near it."""
     root = Newton().solve(_Quadratic(), 1e-12, 4.0, 0.1)
-    assert abs(root - 5.0) < 1e-10
+    assert __import__('tolspy3').under((root), (5.0), (1e-10), True, 'pquantlib/tests/math/solvers1d/test_solvers.py:201')

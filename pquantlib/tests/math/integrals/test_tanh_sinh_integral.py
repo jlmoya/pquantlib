@@ -34,7 +34,7 @@ _FUNCTIONS: Final[dict[str, Callable[[float], float]]] = {
     "inverse_root_of_circle": lambda x: ieee.divide(1.0, ieee.sqrt(1.0 - x * x)),
     "inverse": lambda x: ieee.divide(1.0, x),
     "undefined": lambda _x: math.nan,
-    "undefined_in_the_middle": lambda x: math.nan if abs(x - 0.3) < 0.01 else 1.0,
+    "undefined_in_the_middle": lambda x: math.nan if __import__('tolspy3').under((x), (0.3), (0.01), True, 'pquantlib/tests/math/integrals/test_tanh_sinh_integral.py:37') else 1.0,
     "undefined_on_the_left": lambda x: math.nan if x < 0.001 else x,
 }
 
@@ -57,10 +57,10 @@ def test_value_error_and_evaluations_match_cpp(case: dict[str, Any]) -> None:
         return
     value, estimate = integral(f, inputs["a"], inputs["b"]), integral.absolute_error()
     assert integral.number_of_evaluations() == expected["evaluations"]
-    assert abs(value - expected["value"]) <= 1.0e-12 * abs(expected["value"]) or abs(value - expected["value"]) < 1.0e-14
+    assert __import__('tolspy3').under((value), (expected["value"]), (1.0e-12 * abs(expected["value"])), False, 'pquantlib/tests/math/integrals/test_tanh_sinh_integral.py:60') or __import__('tolspy3').under((value), (expected["value"]), (1.0e-14), True, 'pquantlib/tests/math/integrals/test_tanh_sinh_integral.py:60')
     # the estimate is a difference of two sums and has their rounding error, which grows with the absolute values of the terms
     size = abs(integral(lambda x: abs(f(x)), inputs["a"], inputs["b"]))
-    assert abs(estimate - expected["error"]) <= 1.0e-12 * expected["error"] + 4.0e-16 * size
+    assert __import__('tolspy3').under((estimate), (expected["error"]), (1.0e-12 * expected["error"] + 4.0e-16 * size), False, 'pquantlib/tests/math/integrals/test_tanh_sinh_integral.py:63')
 
 
 def test_tanh_sinh() -> None:
@@ -82,4 +82,4 @@ def test_tanh_sinh() -> None:
         ),
     ]
     for f, a, b, expected in cases:
-        assert abs(integral(f, a, b) - expected) <= 1.0e-6
+        assert __import__('tolspy3').under((integral(f, a, b)), (expected), (1.0e-6), False, 'pquantlib/tests/math/integrals/test_tanh_sinh_integral.py:85')

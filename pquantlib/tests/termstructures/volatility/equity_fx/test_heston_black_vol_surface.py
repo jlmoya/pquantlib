@@ -175,7 +175,7 @@ def _check_surface_grid(case: str, kind: str) -> None:
             if vol_budget / max(reference_vol, 1e-300) > _UNINFORMATIVE:
                 continue
             informative += 1
-            assert abs(got - want) <= max(budget, 1e-14 + 1e-12 * scale), (
+            assert __import__('tolspy3').under((got), (want), (max(budget, 1e-14 + 1e-12 * scale)), False, 'pquantlib/tests/termstructures/volatility/equity_fx/test_heston_black_vol_surface.py:178'), (
                 f"{case}/{kind}/{key}: got {got!r}, want {want!r}, "
                 f"derived budget {budget!r}"
             )

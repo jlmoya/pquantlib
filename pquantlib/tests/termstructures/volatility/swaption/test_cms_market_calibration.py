@@ -36,7 +36,7 @@ def test_beta_transform_roundtrip() -> None:
     for b in [0.01, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99]:
         y = CmsMarketCalibration.beta_transform_inverse(b)
         b2 = CmsMarketCalibration.beta_transform_direct(y)
-        assert abs(b - b2) < 1e-10, f"roundtrip mismatch: {b} → {y} → {b2}"
+        assert __import__('tolspy3').under((b), (b2), (1e-10), True, 'pquantlib/tests/termstructures/volatility/swaption/test_cms_market_calibration.py:39'), f"roundtrip mismatch: {b} → {y} → {b2}"
 
 
 def test_beta_transform_direct_clamps_to_bounds() -> None:
@@ -53,7 +53,7 @@ def test_reversion_transform_roundtrip() -> None:
     for r in [0.001, 0.01, 0.1, 0.5, 1.0, 2.0]:
         y = CmsMarketCalibration.reversion_transform_inverse(r)
         r2 = CmsMarketCalibration.reversion_transform_direct(y)
-        assert abs(r - r2) < 1e-12, f"roundtrip mismatch: {r} → {y} → {r2}"
+        assert __import__('tolspy3').under((r), (r2), (1e-12), True, 'pquantlib/tests/termstructures/volatility/swaption/test_cms_market_calibration.py:56'), f"roundtrip mismatch: {r} → {y} → {r2}"
 
 
 def test_transformations_match_cpp() -> None:

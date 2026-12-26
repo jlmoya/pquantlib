@@ -110,7 +110,7 @@ def test_vasicek_ordinary_branch_is_unchanged() -> None:
     # A one-year zero on a 5% short rate sits just under exp(-0.05); the exact
     # value is pinned by test_vasicek.py against the C++ probe, so this only
     # asserts the ordinary branch still produces a sane, non-degenerate number.
-    assert abs(p - math.exp(-0.05)) < 1.0e-3
+    assert __import__('tolspy3').under((p), (math.exp(-0.05)), (1.0e-3), True, 'pquantlib/tests/models/shortrate/onefactor/test_short_rate_models_v143.py:113')
 
 
 class _Flag:

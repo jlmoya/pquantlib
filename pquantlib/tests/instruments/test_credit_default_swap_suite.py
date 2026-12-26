@@ -107,13 +107,13 @@ def test_cached_value() -> None:
     npv, fair_rate = 295.0153398, 0.007517539081
 
     cds.set_pricing_engine(MidPointCdsEngine(probability, 0.4, discount))
-    assert abs(cds.npv() - npv) <= 1.0e-7
-    assert abs(cds.fair_spread() - fair_rate) <= 1.0e-7
+    assert __import__('tolspy3').under((cds.npv()), (npv), (1.0e-7), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:110')
+    assert __import__('tolspy3').under((cds.fair_spread()), (fair_rate), (1.0e-7), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:111')
 
     for unit in (TimeUnit.Days, TimeUnit.Weeks):
         cds.set_pricing_engine(IntegralCdsEngine(Period(1, unit), probability, 0.4, discount))
-        assert abs(cds.npv() - npv) <= notional * 1.0e-5 * 10
-        assert abs(cds.fair_spread() - fair_rate) <= 1.0e-5
+        assert __import__('tolspy3').under((cds.npv()), (npv), (notional * 1.0e-5 * 10), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:115')
+        assert __import__('tolspy3').under((cds.fair_spread()), (fair_rate), (1.0e-5), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:116')
 
 
 def test_cached_market_value() -> None:
@@ -167,8 +167,8 @@ def test_cached_market_value() -> None:
         ProtectionSide.Seller, 100.0, 0.0224, schedule, _MODIFIED, Actual360(), True, True
     )
     cds.set_pricing_engine(MidPointCdsEngine(probability, 0.25, discount))
-    assert abs(cds.npv() - -1.364048777) <= 1e-9
-    assert abs(cds.fair_spread() - 0.0248429452) <= 1e-9
+    assert __import__('tolspy3').under((cds.npv()), (-1.364048777), (1e-9), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:170')
+    assert __import__('tolspy3').under((cds.fair_spread()), (0.0248429452), (1e-9), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:171')
 
 
 def test_implied_hazard_rate() -> None:
@@ -206,7 +206,7 @@ def test_implied_hazard_rate() -> None:
         cds2.set_pricing_engine(
             MidPointCdsEngine(FlatHazardRate.from_rate(today, flat_rate, day_counter), 0.4, discount)
         )
-        assert abs(npv - cds2.npv()) <= 1.0
+        assert __import__('tolspy3').under((npv), (cds2.npv()), (1.0), False, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:209')
 
 
 def _twentieth_imm_schedule(issue_date: Date, maturity: Date) -> Schedule:
@@ -426,7 +426,7 @@ def test_accrual_rebate_amounts(
     )
     rebate = cds.accrual_rebate()
     assert rebate is not None
-    assert abs(expected_accrual - rebate.amount()) < 0.01
+    assert __import__('tolspy3').under((expected_accrual), (rebate.amount()), (0.01), True, 'pquantlib/tests/instruments/test_credit_default_swap_suite.py:429')
 
 
 def test_isda_calculator_reconcile_single_quote() -> None:

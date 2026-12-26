@@ -108,7 +108,7 @@ def test_smile_section_rnd_quantile_range() -> None:
     rnd = SmileSectionRNDCalculator(_flat(volatility), 200, n_std)
     log_mean = math.log(100.0) - 0.5 * volatility * volatility
     for sign in (-1.0, 1.0):
-        assert abs(rnd.invcdf(_PHI(sign * 2.0 * n_std)) - (log_mean + sign * n_std * volatility)) <= 1.0e-6
+        assert __import__('tolspy3').under((rnd.invcdf(_PHI(sign * 2.0 * n_std))), (log_mean + sign * n_std * volatility), (1.0e-6), False, 'pquantlib/tests/methods/finitedifferences/utilities/test_smile_section_rnd_reference.py:111')
 
 
 def test_smile_section_rnd_low_vol_fat_wings() -> None:
@@ -118,7 +118,7 @@ def test_smile_section_rnd_low_vol_fat_wings() -> None:
     edge = rnd.invcdf(_PHI(-n_std))
     assert abs(InverseCumulativeNormal()(rnd.cdf(edge)) + n_std) <= 1.0e-3
     # beyond the range the quantile saturates
-    assert abs(rnd.invcdf(_PHI(-n_std - 1.0)) - edge) <= 1.0e-3
+    assert __import__('tolspy3').under((rnd.invcdf(_PHI(-n_std - 1.0))), (edge), (1.0e-3), False, 'pquantlib/tests/methods/finitedifferences/utilities/test_smile_section_rnd_reference.py:121')
 
 
 def test_smile_section_rnd_martingale() -> None:

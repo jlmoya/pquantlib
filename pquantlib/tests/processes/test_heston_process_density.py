@@ -54,7 +54,7 @@ def test_characteristic_function_and_density_of_the_integral(case: dict[str, Any
     for re, im, expected_re, expected_im in case["phi"]:
         actual = integral._phi(complex(re, im))
         size = abs(complex(expected_re, expected_im))
-        assert abs(actual - complex(expected_re, expected_im)) <= 1e-12 * size + 1e-14
+        assert __import__('tolspy3').under((actual), (complex(expected_re, expected_im)), (1e-12 * size + 1e-14), False, 'pquantlib/tests/processes/test_heston_process_density.py:57')
     for y, expected in case["density"]:
         tolerance.tight(integral.density(y), expected)
 
@@ -82,7 +82,7 @@ def test_joint_density_for_the_bound_of_cpp(
 def test_bound_is_within_the_rounding_of_cpp(case: dict[str, Any]) -> None:
     process = _process(case["parameters"])
     integral = _IntegratedVariance(process, process.v0, case["v"], case["t"])
-    assert abs(integral.cornish_fisher_eps(1e-3) - case["bound"]) <= case["bound_change"]
+    assert __import__('tolspy3').under((integral.cornish_fisher_eps(1e-3)), (case["bound"]), (case["bound_change"]), False, 'pquantlib/tests/processes/test_heston_process_density.py:85')
 
 
 def test_joint_density_for_a_negative_bound(monkeypatch: pytest.MonkeyPatch) -> None:

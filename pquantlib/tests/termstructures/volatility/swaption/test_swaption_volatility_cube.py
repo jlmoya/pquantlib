@@ -200,7 +200,7 @@ def test_sabr_swaption_vol_cube_smile_section_reproduces_fit_at_grid() -> None:
     # ATM vol on the underlying surface (target).
     atm_vol_true = atm.volatility(_OPTION_TENORS[0], _SWAP_TENORS[0], _FORWARD)
     # Tolerance: within 0.5% (50 bp absolute on vol).
-    assert abs(atm_vol_section - atm_vol_true) < 0.005
+    assert __import__('tolspy3').under((atm_vol_section), (atm_vol_true), (0.005), True, 'pquantlib/tests/termstructures/volatility/swaption/test_swaption_volatility_cube.py:203')
 
 
 def test_sabr_swaption_vol_cube_recalibrate_idempotent_for_static_quotes() -> None:

@@ -343,7 +343,7 @@ def test_mc_agrees_with_the_analytic_engine(cpp: dict[str, Any], is_cap: bool) -
     # 4095 antithetic-free samples: the MC mean must sit within 3 standard
     # errors of the analytic price. This is a sanity band on the C++ numbers
     # themselves, not the cross-validation (which is exact above).
-    assert abs(mc["npv"] - expected["npv"]) < 3.0 * mc["error_estimate"]
+    assert __import__('tolspy3').under((mc["npv"]), (expected["npv"]), (3.0 * mc["error_estimate"]), True, 'pquantlib/tests/pricingengines/capfloor/test_mc_hull_white_engine.py:346')
 
 
 # --------------------------------------------------------------------------

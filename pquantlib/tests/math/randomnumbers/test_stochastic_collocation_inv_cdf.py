@@ -134,7 +134,7 @@ def test_normal_fit_is_close_to_the_identity(cpp: dict[str, Any]) -> None:
     """
     case = next(c for c in cpp["stochastic_collocation_inv_cdf"] if c["label"] == "normal_order8")
     for x, value in zip(case["xs"], case["values"], strict=True):
-        assert abs(value - x) < 1e-7
+        assert __import__('tolspy3').under((value), (x), (1e-7), True, 'pquantlib/tests/math/randomnumbers/test_stochastic_collocation_inv_cdf.py:137')
 
 
 def test_pmax_changes_sigma(cpp: dict[str, Any]) -> None:

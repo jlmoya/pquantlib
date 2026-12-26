@@ -52,7 +52,7 @@ def test_extrapolation_beats_the_raw_evaluation(v143_tail: dict[str, Any]) -> No
         if case["f"] != "exp1h" or case["n"] != 1.0:
             continue
         raw = _FUNCS[case["f"]](case["delta_h"])
-        assert abs(case["v"] - exact) < abs(raw - exact)
+        assert __import__('tolspy3').under((case["v"]), (exact), (abs(raw - exact)), True, 'pquantlib/tests/math/test_richardson_extrapolation.py:55')
 
 
 def test_known_order_requires_an_order() -> None:

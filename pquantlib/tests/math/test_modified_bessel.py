@@ -83,8 +83,8 @@ def test_negative_real_argument_is_refused() -> None:
 def test_exact_values(nu: float, x: float, expected_i: float, expected_k: float) -> None:
     """The table of testModifiedBesselFunctions with its tolerance (functions.cpp)."""
     tolerance_ = 5e4 * 2.220446049250313e-16
-    assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * abs(expected_i)
-    assert abs(modified_bessel_k(nu, x) - expected_k) <= tolerance_ * max(expected_i, expected_k)
+    assert __import__('tolspy3').under((modified_bessel_i(nu, x)), (expected_i), (tolerance_ * abs(expected_i)), False, 'pquantlib/tests/math/test_modified_bessel.py:86')
+    assert __import__('tolspy3').under((modified_bessel_k(nu, x)), (expected_k), (tolerance_ * max(expected_i, expected_k)), False, 'pquantlib/tests/math/test_modified_bessel.py:87')
 
 
 _FAR: dict[str, Any] = reference_reader.load("v143/math/besseloverflow")
@@ -151,7 +151,7 @@ def _check_orders(
                 e = argument(value)
                 actual = function(nu, x)
                 if cmath.isfinite(e):
-                    assert abs(actual - e) <= max(1.0e-12, movement) * abs(e), f"{where}: {actual}, C++ {e}"
+                    assert __import__('tolspy3').under((actual), (e), (max(1.0e-12, movement) * abs(e)), False, 'pquantlib/tests/math/test_modified_bessel.py:154'), f"{where}: {actual}, C++ {e}"
                 else:
                     assert str(actual) == str(e), where
 
@@ -182,8 +182,8 @@ def test_modified_bessel_functions_regression_cases(
 ) -> None:
     """``testModifiedBesselFunctionsRegressionCases``, functions.cpp:266-318."""
     tolerance_ = 5e4 * 2.220446049250313e-16
-    assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * expected_i
-    assert abs(modified_bessel_k(nu, x) - expected_k) <= tolerance_ * expected_k
+    assert __import__('tolspy3').under((modified_bessel_i(nu, x)), (expected_i), (tolerance_ * expected_i), False, 'pquantlib/tests/math/test_modified_bessel.py:185')
+    assert __import__('tolspy3').under((modified_bessel_k(nu, x)), (expected_k), (tolerance_ * expected_k), False, 'pquantlib/tests/math/test_modified_bessel.py:186')
 
 
 def test_weighted_modified_bessel_functions() -> None:
@@ -200,7 +200,7 @@ def test_weighted_modified_bessel_functions() -> None:
             for weighted, plain in pairs:
                 expected = plain(nu, x) * math.exp(-x)
                 limit = max(epsilon, 1e3 * epsilon * abs(expected) * max(math.exp(x), 1.0))
-                assert abs(expected - weighted(nu, x)) <= limit, (nu, x)
+                assert __import__('tolspy3').under((expected), (weighted(nu, x)), (limit), False, 'pquantlib/tests/math/test_modified_bessel.py:203'), (nu, x)
             x += 0.5
         x = -5.0
         while x <= 5.0:

@@ -294,6 +294,6 @@ def test_implied_vols_reproduce_the_grzelak_table() -> None:
                     lo = mid
                 else:
                     hi = mid
-            assert abs(0.5 * (lo + hi) - expected_vol) < 1e-4, (
+            assert __import__('tolspy3').under((0.5 * (lo + hi)), (expected_vol), (1e-4), True, 'pquantlib/tests/pricingengines/vanilla/test_analytic_h1_hw_engine.py:297'), (
                 f"{prefix} K={strike}: implied {0.5 * (lo + hi)} vs thesis {expected_vol}"
             )

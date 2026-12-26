@@ -219,14 +219,11 @@ def test_rho_one_is_the_limit_of_rho_below_one() -> None:
     for rho in (0.9, 0.99, 0.999):
         near = BivariateCumulativeNormalDistribution(rho)(0.3, -0.7)
         limit = BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-        assert abs(near - limit) < 0.2
-    assert abs(
-        BivariateCumulativeNormalDistribution(0.999)(0.3, -0.7)
-        - BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-    ) < abs(
+        assert __import__('tolspy3').under((near), (limit), (0.2), True, 'pquantlib/tests/math/distributions/test_bivariate_normal_distribution.py:222')
+    assert __import__('tolspy3').under((BivariateCumulativeNormalDistribution(0.999)(0.3, -0.7)), (BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)), (abs(
         BivariateCumulativeNormalDistribution(0.9)(0.3, -0.7)
         - BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-    )
+    )), True, 'pquantlib/tests/math/distributions/test_bivariate_normal_distribution.py:223')
 
 
 @pytest.mark.parametrize("case", reference_reader.load("java/math/distributions/bivariate/normal/limits")["cases"], ids=lambda c: c["name"])

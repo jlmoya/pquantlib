@@ -109,7 +109,7 @@ def test_barone_adesi_whaley_values_at_non_positive_rate(r: float, q: float, spo
     calculated = _option(
         _PUT, 100.0, AmericanExercise(today, maturity), BaroneAdesiWhaleyApproximationEngine(process)
     ).npv()
-    assert abs(calculated - expected) <= 1.0e-6
+    assert __import__('tolspy3').under((calculated), (expected), (1.0e-6), False, 'pquantlib/tests/pricingengines/vanilla/test_american_edge_cases.py:112')
 
 
 @pytest.mark.parametrize("spot", [70.0, 85.0, 100.0, 115.0, 130.0])
@@ -124,7 +124,7 @@ def test_ju_values_at_zero_rate(option_type: OptionType, q: float, spot: float) 
         engine = JuQuadraticApproximationEngine(_process(today, spot, q, r, 0.30, Actual360()))
         return _option(option_type, 100.0, exercise, engine).npv()
 
-    assert abs(value(0.0) - value(1.0e-10)) <= 1.0e-6
+    assert __import__('tolspy3').under((value(0.0)), (value(1.0e-10)), (1.0e-6), False, 'pquantlib/tests/pricingengines/vanilla/test_american_edge_cases.py:127')
 
 
 @_QUADRATIC
@@ -172,7 +172,7 @@ def test_barone_adesi_whaley_negative_rates() -> None:
     process = _process(today, 36.0, 0.0, -0.012, 0.20, Actual360())
     european = _option(_PUT, 40.0, EuropeanExercise(one_year), AnalyticEuropeanEngine(process)).npv()
     for engine in (BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine):
-        assert abs(_option(_PUT, 40.0, exercise, engine(process)).npv() - european) <= 1.0e-6
+        assert __import__('tolspy3').under((_option(_PUT, 40.0, exercise, engine(process)).npv()), (european), (1.0e-6), False, 'pquantlib/tests/pricingengines/vanilla/test_american_edge_cases.py:175')
 
     process = _process(today, 36.0, 0.06, -0.012, 0.20, Actual360())
     call = _option(_CALL, 40.0, exercise, BaroneAdesiWhaleyApproximationEngine(process))
@@ -201,7 +201,7 @@ def test_bjerksund_stensland_at_unit_beta(option_type: OptionType) -> None:
     at_one, bumped = option(0.0), option(1.0e-6)
     for name in ("npv", "delta", "gamma", "rho", "dividend_rho", "vega"):
         calculated, expected = getattr(at_one, name)(), getattr(bumped, name)()
-        assert abs(calculated - expected) <= 1.0e-3 * max(1.0, abs(expected)), name
+        assert __import__('tolspy3').under((calculated), (expected), (1.0e-3 * max(1.0, abs(expected))), False, 'pquantlib/tests/pricingengines/vanilla/test_american_edge_cases.py:204'), name
 
 
 def test_bjerksund_stensland_at_the_kink_of_beta() -> None:

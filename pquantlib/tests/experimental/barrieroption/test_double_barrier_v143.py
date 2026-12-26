@@ -1840,11 +1840,11 @@ class TestPerturbativeBarrierOptionEngine:
 
     def test_perturbative_order0(self) -> None:
         """# C++ parity: testPerturbativeOrder0 (barrieroption.cpp, v1.44.1)."""
-        assert abs(_perturbative_barrier_option_value(0) - 0.897365) <= 1.0e-6
+        assert __import__('tolspy3').under((_perturbative_barrier_option_value(0)), (0.897365), (1.0e-6), False, 'pquantlib/tests/experimental/barrieroption/test_double_barrier_v143.py:1843')
 
     def test_perturbative_order1(self) -> None:
         """# C++ parity: testPerturbativeOrder1 (barrieroption.cpp, v1.44.1)."""
-        assert abs(_perturbative_barrier_option_value(1) - 0.894374) <= 1.0e-6
+        assert __import__('tolspy3').under((_perturbative_barrier_option_value(1)), (0.894374), (1.0e-6), False, 'pquantlib/tests/experimental/barrieroption/test_double_barrier_v143.py:1847')
 
     def test_perturbative_order2_fast(self, cpp: dict[str, Any]) -> None:
         """# C++ parity: testPerturbativeOrder2Fast (barrieroption.cpp, v1.44.1).
@@ -1854,9 +1854,9 @@ class TestPerturbativeBarrierOptionEngine:
         is recorded and compared with the same number.
         """
         value = _perturbative_barrier_option_value(2, 100, 10)
-        assert abs(value - 0.8943769) <= 1.0e-6
+        assert __import__('tolspy3').under((value), (0.8943769), (1.0e-6), False, 'pquantlib/tests/experimental/barrieroption/test_double_barrier_v143.py:1857')
         _assert_perturbative_price(value, cpp, "ref_o2_fast")
-        assert abs(cpp["pert_ref_o2_full_npv"] - 0.8943769) <= 1.0e-6
+        assert __import__('tolspy3').under((cpp["pert_ref_o2_full_npv"]), (0.8943769), (1.0e-6), False, 'pquantlib/tests/experimental/barrieroption/test_double_barrier_v143.py:1859')
 
 
 class TestPerturbativeInternals:

@@ -97,7 +97,7 @@ def test_everest_mc_npv_within_three_sigma(
     opt.set_pricing_engine(eng)
     py_npv = opt.npv()
     sigma = eng.error_estimate()
-    assert abs(py_npv - cpp_npv) < 3.0 * sigma, (
+    assert __import__('tolspy3').under((py_npv), (cpp_npv), (3.0 * sigma), True, 'pquantlib/tests/experimental/exoticoptions/test_everest_option.py:100'), (
         f"Everest NPV mismatch: py={py_npv}, cpp={cpp_npv}, sigma={sigma}"
     )
 
@@ -106,6 +106,6 @@ def test_everest_mc_npv_within_three_sigma(
     cpp_yield = ref["yield"]
     # yield = npv / (notional * discount) - 1 — same relative error.
     yield_sigma = sigma / (ref["notional"])  # discount factor ≈ 1, conservative
-    assert abs(py_yield - cpp_yield) < 3.0 * yield_sigma + 1e-3, (
+    assert __import__('tolspy3').under((py_yield), (cpp_yield), (3.0 * yield_sigma + 1e-3), True, 'pquantlib/tests/experimental/exoticoptions/test_everest_option.py:109'), (
         f"Everest yield mismatch: py={py_yield}, cpp={cpp_yield}"
     )

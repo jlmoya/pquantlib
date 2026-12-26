@@ -99,7 +99,7 @@ def test_calculate_with_required_samples_runs_to_target_count() -> None:
     err = engine.error_estimate()
     assert engine.sample_accumulator().samples() == 10000
     # Textbook BSM call ~= 10.4506; 3-sigma band at 10k.
-    assert abs(npv - 10.4506) < 3 * err
+    assert __import__('tolspy3').under((npv), (10.4506), (3 * err), True, 'pquantlib/tests/pricingengines/test_mc_simulation.py:102')
 
 
 def test_calculate_with_required_tolerance_converges() -> None:

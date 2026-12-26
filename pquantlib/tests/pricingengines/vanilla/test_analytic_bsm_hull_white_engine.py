@@ -253,7 +253,7 @@ def test_zero_hull_white_vol_collapses_to_black_scholes() -> None:
     # offset is ~1e-24 * t^3 but `eta * mu` still perturbs the last bits. Assert
     # the same closeness the C++ pair shows rather than a tighter one.
     cpp_gap = abs(expected["npv"] - expected["analytic_european_npv"])
-    assert abs(hybrid.npv() - plain.npv()) <= max(cpp_gap * 10.0, 1e-9)
+    assert __import__('tolspy3').under((hybrid.npv()), (plain.npv()), (max(cpp_gap * 10.0, 1e-9)), False, 'pquantlib/tests/pricingengines/vanilla/test_analytic_bsm_hull_white_engine.py:256')
 
 
 def test_zero_spot_throws() -> None:

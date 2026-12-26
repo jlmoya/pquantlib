@@ -117,7 +117,7 @@ def test_normal_arm_reports_implied_lognormal_not_normal_vol() -> None:
     lognormal_ish = s.volatility(_FORWARD)
     normal_vol = s.model().normal_volatility(_FORWARD)
     ratio = lognormal_ish / normal_vol
-    assert abs(ratio - 1.0 / _FORWARD) < 0.05 / _FORWARD
+    assert __import__('tolspy3').under((ratio), (1.0 / _FORWARD), (0.05 / _FORWARD), True, 'pquantlib/tests/termstructures/volatility/test_zabr_fd_smile_section.py:120')
 
 
 def test_far_otm_volatility_degrades_to_zero(cpp: dict[str, Any]) -> None:

@@ -141,7 +141,7 @@ def test_pillars_round_trip_to_quoted_vols(cpp_ref: dict[str, Any], tag: str) ->
     for k, quoted in zip(
         cpp_ref[f"{tag}_strikes"], cpp_ref[f"{tag}_vols"], strict=True
     ):
-        assert abs(f.value(k) - quoted) < bound
+        assert __import__('tolspy3').under((f.value(k)), (quoted), (bound), True, 'pquantlib/tests/experimental/barrieroption/test_vanna_volga_interpolation_v143.py:144')
 
 
 def test_requires_exactly_three_points(cpp_ref: dict[str, Any]) -> None:

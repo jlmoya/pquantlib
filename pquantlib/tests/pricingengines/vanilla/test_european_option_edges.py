@@ -59,7 +59,7 @@ def test_far_out_of_the_money_binomial_engines() -> None:
 
     expected = _option(OptionType.Put, 500.0, tomorrow, AnalyticEuropeanEngine(process)).npv()
     calculated = _option(OptionType.Put, 500.0, tomorrow, leisen_reimer).npv()
-    assert abs(calculated - expected) <= 1.0e-6 * expected
+    assert __import__('tolspy3').under((calculated), (expected), (1.0e-6 * expected), False, 'pquantlib/tests/pricingengines/vanilla/test_european_option_edges.py:62')
 
     # the up probability of Joshi is an asymptotic series and diverges this far from the money
     joshi = BinomialVanillaEngine(process, 801, TreeBuilder.Joshi4)
@@ -84,7 +84,7 @@ def test_large_drift_binomial_engines() -> None:
     # at ten steps 4 * variance is below 3 * drift^2, so the up step has no real solution
     with pytest.raises(LibraryException, match="more steps are needed"):
         calculated(10)
-    assert abs(calculated(501) - expected) <= 0.02 * expected
+    assert __import__('tolspy3').under((calculated(501)), (expected), (0.02 * expected), False, 'pquantlib/tests/pricingengines/vanilla/test_european_option_edges.py:87')
 
 
 def test_binomial_greeks_with_coincident_nodes() -> None:
@@ -96,7 +96,7 @@ def test_binomial_greeks_with_coincident_nodes() -> None:
         OptionType.Call, 20.0, maturity, BinomialVanillaEngine(process, 801, TreeBuilder.LeisenReimer)
     )
     expected = _option(OptionType.Call, 20.0, maturity, AnalyticEuropeanEngine(process)).npv()
-    assert abs(option.npv() - expected) <= 1.0e-10 * min(option.npv(), expected)
+    assert __import__('tolspy3').under((option.npv()), (expected), (1.0e-10 * min(option.npv(), expected)), False, 'pquantlib/tests/pricingengines/vanilla/test_european_option_edges.py:99')
     for name in ("delta", "gamma", "theta"):
         with pytest.raises(LibraryException, match=f"{name} not provided"):
             getattr(option, name)()

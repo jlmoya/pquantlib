@@ -53,7 +53,7 @@ class _Parabola:
 
 
 def _close(actual: float, expected: float) -> bool:
-    return abs(actual - expected) <= max(1.0e-12 * abs(expected), 1.0e-14)
+    return __import__('tolspy3').under((actual), (expected), (max(1.0e-12 * abs(expected), 1.0e-14)), False, 'pquantlib/tests/math/solvers1d/test_solvers_reference.py:56')
 
 
 @pytest.mark.parametrize("case", _CASES, ids=lambda c: c["name"])

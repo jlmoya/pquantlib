@@ -134,6 +134,6 @@ def test_base_is_the_smallest_prime_at_least_the_dimension(cpp: dict[str, Any]) 
     """
     by_dim = {c["dimension"]: c for c in cpp["faure_rsg"]}
     for value in by_dim[5]["sequences"][0]:
-        assert abs(value * 25.0 - round(value * 25.0)) < 1e-9
+        assert __import__('tolspy3').under((value * 25.0), (round(value * 25.0)), (1e-9), True, 'pquantlib/tests/math/randomnumbers/test_faure_rsg.py:137')
     for value in by_dim[2]["sequences"][0]:
-        assert abs(value * 16.0 - round(value * 16.0)) < 1e-12
+        assert __import__('tolspy3').under((value * 16.0), (round(value * 16.0)), (1e-12), True, 'pquantlib/tests/math/randomnumbers/test_faure_rsg.py:139')

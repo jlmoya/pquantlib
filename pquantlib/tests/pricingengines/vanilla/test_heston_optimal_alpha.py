@@ -105,4 +105,4 @@ def test_each_case_of_the_largest_moment(parameters: Sequence[float], expected: 
     ObservableSettings().evaluation_date = TODAY
     engine = AnalyticHestonEngine(_model(75.0, 0.0, 0.0, parameters))
     alpha, _ = AnalyticHestonEngine.OptimalAlpha(2.0, engine).alpha_greater_zero(100.0)
-    assert abs(alpha - expected) < 1e-4
+    assert __import__('tolspy3').under((alpha), (expected), (1e-4), True, 'pquantlib/tests/pricingengines/vanilla/test_heston_optimal_alpha.py:108')

@@ -124,5 +124,5 @@ def test_jumps() -> None:
     ):
         y, c = ratio(list(jumps), jump_dates, t)
         # 1e-10 percent, as BOOST_CHECK_CLOSE takes it
-        assert abs(y - expected) <= 1.0e-12 * min(y, expected)
-        assert abs(c - y) <= 1.0e-12 * min(c, y)
+        assert __import__('tolspy3').under((y), (expected), (1.0e-12 * min(y, expected)), False, 'pquantlib/tests/termstructures/test_jumps.py:127')
+        assert __import__('tolspy3').under((c), (y), (1.0e-12 * min(c, y)), False, 'pquantlib/tests/termstructures/test_jumps.py:128')

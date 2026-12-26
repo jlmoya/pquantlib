@@ -136,7 +136,7 @@ def test_required_point_is_exactly_on_the_grid() -> None:
     """That is the whole purpose of ``require_c_point``."""
     m = _mesher("cpoint_required")
     locations = [m.location(i) for i in range(m.size())]
-    assert any(abs(loc - 0.3) < 1e-14 for loc in locations)
+    assert any(__import__('tolspy3').under((loc), (0.3), (1e-14), True, 'pquantlib/tests/methods/finitedifferences/meshers/test_concentrating_1d_mesher.py:139') for loc in locations)
     # Without the flag it is generally not a node.
     plain = _mesher("cpoint_not_required")
     plain_locations = [plain.location(i) for i in range(plain.size())]

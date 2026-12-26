@@ -169,7 +169,7 @@ def test_reproduces_the_duan_2006_table(lambda_pct: int, days: int) -> None:
     for strike, want in zip(DUAN_STRIKES, expected, strict=True):
         name = f"gjrgarch_lam{lambda_pct}_d{days}_k{int(strike)}_call"
         got = _build(CPP[name]["inputs"]).npv()
-        assert abs(got - want) < 2.0 * 7.5e-2, f"{name}: {got} vs Duan {want}"
+        assert __import__('tolspy3').under((got), (want), (2.0 * 7.5e-2), True, 'pquantlib/tests/pricingengines/vanilla/test_analytic_gjr_garch_engine.py:172'), f"{name}: {got} vs Duan {want}"
 
 
 def test_put_call_parity_is_the_engines_own_identity() -> None:

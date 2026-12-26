@@ -200,12 +200,12 @@ def test_fx_reset_observation_dates_and_projection() -> None:
 
     # the date that the engine derives from the convention of the swap, given explicitly
     swap.set_pricing_engine(market.engine(spot_fx, None, None, settle_date))
-    assert abs(swap.npv() - automatically_dated_npv) <= 1.0e-10 * eur_nominal
+    assert __import__('tolspy3').under((swap.npv()), (automatically_dated_npv), (1.0e-10 * eur_nominal), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:203')
 
     # the same rate at the reference date, which overrides the convention
     reference_date_fx = spot_fx * usd_curve.discount(settle_date) / eur_curve.discount(settle_date)
     swap.set_pricing_engine(market.engine(reference_date_fx, None, None, today))
-    assert abs(swap.npv() - automatically_dated_npv) <= 1.0e-10 * eur_nominal
+    assert __import__('tolspy3').under((swap.npv()), (automatically_dated_npv), (1.0e-10 * eur_nominal), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:208')
 
 
 def test_reset_fixing_state_uses_evaluation_date() -> None:
@@ -338,7 +338,7 @@ def test_resettable_leg_cash_flows_match_leg_results() -> None:
         expected = usd_nominal * (1.0 / spot_fx) * usd_curve.discount(reset) / eur_curve.discount(reset)
         _close(coupon.nominal(), expected, 1.0e-8)
     npv = sum(cf.amount() * eur_curve.discount(cf.date()) for cf in leg)
-    assert abs(npv - leg_npv) <= 1.0e-8 * usd_nominal
+    assert __import__('tolspy3').under((npv), (leg_npv), (1.0e-8 * usd_nominal), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:341')
 
 
 def _add_fixings(swap: MtMCrossCurrencyBasisSwap, condition: Callable[[Date], bool], *fixings: float) -> None:
@@ -383,12 +383,12 @@ def test_fx_settlement_and_npv_date_consistency() -> None:
     settlement_fx = reference_spot * market.eur_curve.discount(fx_date) / market.usd_curve.discount(fx_date)
     tolerance = 1.0e-10 * usd_nominal
     settlement_swap = priced(market.engine(settlement_fx, None, None, fx_date))
-    assert abs(settlement_swap.npv() - reference_npv) <= tolerance
+    assert __import__('tolspy3').under((settlement_swap.npv()), (reference_npv), (tolerance), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:386')
 
     npv_date = _CALENDAR.advance(_SEPTEMBER, 9, TimeUnit.Months)
     forward_swap = priced(market.engine(reference_spot, None, npv_date))
     discount = market.usd_curve.discount(npv_date)
-    assert abs(forward_swap.npv() * discount - reference_npv) <= tolerance
+    assert __import__('tolspy3').under((forward_swap.npv() * discount), (reference_npv), (tolerance), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:391')
     _close(forward_swap.npv_date_discount(), discount, 1.0e-10)
 
 
@@ -442,7 +442,7 @@ def test_seasoned_triangulated_reset_matches_constant_notional() -> None:
             _USD, market.usd_curve, _EUR, market.eur_curve, SimpleQuote(spot_fx)
         )
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * usd_nominal
+    assert __import__('tolspy3').under((swap.npv()), (reference.npv()), (1.0e-6 * usd_nominal), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:445')
 
 
 def _check_seasoned(
@@ -472,7 +472,7 @@ def _check_seasoned(
     reference.set_pricing_engine(
         DiscountingConstNotionalCrossCurrencySwapEngine(ccy2, curve2, ccy1, curve1, spot)
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * n2
+    assert __import__('tolspy3').under((swap.npv()), (reference.npv()), (1.0e-6 * n2), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:475')
 
 
 def test_seasoned_eur_usd_market_exchange_rate() -> None:
@@ -524,7 +524,7 @@ def test_seasoned_overnight_legs_match_constant_notional() -> None:
     reference.set_pricing_engine(
         DiscountingConstNotionalCrossCurrencySwapEngine(_USD, usd_curve, _EUR, eur_curve, spot)
     )
-    assert abs(swap.npv() - reference.npv()) <= 1.0e-6 * usd_nominal
+    assert __import__('tolspy3').under((swap.npv()), (reference.npv()), (1.0e-6 * usd_nominal), False, 'pquantlib/tests/experimental/fx/test_mtm_cross_currency_basis_swap_suite.py:527')
 
     # only the overnight fixings so far compound into the accrued amount
     coupon = _reset_coupons(swap.resetting_leg())[-1]

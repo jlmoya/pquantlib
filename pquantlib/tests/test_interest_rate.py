@@ -154,18 +154,18 @@ def test_conversions() -> None:
         d2 = d1 + math.floor(t * 360 + 0.5)
 
         # the compound factor is the inverse of the discount factor
-        assert abs(ir.discount_factor_dates(d1, d2) - 1.0 / ir.compound_factor_dates(d1, d2)) <= 1e-15
+        assert __import__('tolspy3').under((ir.discount_factor_dates(d1, d2)), (1.0 / ir.compound_factor_dates(d1, d2)), (1e-15), False, 'pquantlib/tests/test_interest_rate.py:157')
 
         # the equivalent rate with the same conventions is the same rate
         same = ir.equivalent_rate_dates(dc, ir.compounding(), ir.frequency(), d1, d2)
-        assert abs(ir.rate() - same.rate()) <= 1e-15, f"{ir} {same}"
+        assert __import__('tolspy3').under((ir.rate()), (same.rate()), (1e-15), False, 'pquantlib/tests/test_interest_rate.py:161'), f"{ir} {same}"
         assert same.day_counter() == dc
         assert same.compounding() == ir.compounding()
         assert same.frequency() == ir.frequency()
 
         # with others it is the expected one
         other = ir.equivalent_rate_dates(dc, comp2, freq2, d1, d2)
-        assert abs(rounding(other.rate()) - expected) <= 1.0e-17, f"{ir} {other}"
+        assert __import__('tolspy3').under((rounding(other.rate())), (expected), (1.0e-17), False, 'pquantlib/tests/test_interest_rate.py:168'), f"{ir} {other}"
         expected_ir = InterestRate(expected, dc, comp2, freq2)
         assert other.day_counter() == dc
         assert other.compounding() == comp2

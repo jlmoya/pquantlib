@@ -83,4 +83,4 @@ def test_distribution() -> None:
         (mean, 3.0 * 10.0 / 100.0, 0.01),
         (squares / n - mean**2, 3.0 * (15.0**2 + 10.0**2) / 100.0, 0.01),
     ):
-        assert abs(actual - expected) <= bound * expected
+        assert __import__('tolspy3').under((actual), (expected), (bound * expected), False, 'pquantlib/tests/experimental/catbonds/test_beta_risk.py:86')

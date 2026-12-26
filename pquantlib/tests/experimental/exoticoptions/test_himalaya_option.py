@@ -105,6 +105,6 @@ def test_himalaya_mc_npv_within_three_sigma(
     opt.set_pricing_engine(eng)
     py_npv = opt.npv()
     sigma = eng.error_estimate()
-    assert abs(py_npv - cpp_npv) < 3.0 * sigma, (
+    assert __import__('tolspy3').under((py_npv), (cpp_npv), (3.0 * sigma), True, 'pquantlib/tests/experimental/exoticoptions/test_himalaya_option.py:108'), (
         f"Himalaya NPV mismatch: py={py_npv}, cpp={cpp_npv}, sigma={sigma}"
     )

@@ -225,8 +225,8 @@ def test_swaption_cube_fits_and_returns_noarb_smile() -> None:
     tolerance.exact(params[1], _BETA)
     tolerance.exact(params[3], _RHO)
     # alpha + nu recovered near the generating values (LOOSE — cube fit).
-    assert abs(params[0] - _ALPHA) < 1e-2
-    assert abs(params[2] - _NU) < 1e-1
+    assert __import__('tolspy3').under((params[0]), (_ALPHA), (1e-2), True, 'pquantlib/tests/experimental/volatility/test_no_arb_sabr_smile_section.py:228')
+    assert __import__('tolspy3').under((params[2]), (_NU), (1e-1), True, 'pquantlib/tests/experimental/volatility/test_no_arb_sabr_smile_section.py:229')
     section = cube.smile_section_impl(1.0, 5.0)
     assert isinstance(section, NoArbSabrSmileSection)
 

@@ -44,7 +44,7 @@ def _interpolated(level: float, volatility: float = _VOLATILITY) -> Interpolated
 @pytest.mark.parametrize("level", [1.0e2, 1.0e3, 1.0e6, 1.0e11])
 def test_digital_option_price_at_large_strikes(level: float) -> None:
     expected = CumulativeNormalDistribution()(-0.5 * _VOLATILITY)
-    assert abs(_interpolated(level).digital_option_price(level, 1, 1.0) - expected) <= 1.0e-4
+    assert __import__('tolspy3').under((_interpolated(level).digital_option_price(level, 1, 1.0)), (expected), (1.0e-4), False, 'pquantlib/tests/termstructures/volatility/test_smile_section_gaps.py:47')
 
 
 @pytest.mark.parametrize("level", [1.0e2, 2.5e3, 5.0e3, 3.8e4, 1.0e6, 1.0e11])

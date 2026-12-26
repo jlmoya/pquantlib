@@ -105,7 +105,7 @@ def _assert_close(actual: Any, expected: Any, label: str, *, abs_tol: float | No
         if abs_tol is None:
             tight(float(a), float(e), reason=f"{label}[{idx}]")
         else:
-            assert abs(float(a) - float(e)) <= abs_tol, f"{label}[{idx}]: {a} != {e}"
+            assert __import__('tolspy3').under((float(a)), (float(e)), (abs_tol), False, 'pquantlib/tests/legacy/libormarketmodels/test_lfm_covariance.py:108'), f"{label}[{idx}]: {a} != {e}"
 
 
 # --- LfmCovarianceProxy, analytic branch --------------------------------------

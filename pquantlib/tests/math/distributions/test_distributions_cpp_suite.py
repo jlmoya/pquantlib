@@ -73,7 +73,7 @@ def _check_value(f: Callable[[], float], expected: float | str, where: str = "",
     if math.isnan(e):
         assert math.isnan(actual), where
     else:
-        assert abs(actual - e) <= max(1.0e-12 * abs(e), absolute), f"{where}: {actual}, C++ {e}"
+        assert __import__('tolspy3').under((actual), (e), (max(1.0e-12 * abs(e), absolute)), False, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:76'), f"{where}: {actual}, C++ {e}"
 
 
 def _close(actual: float, expected: float, percent: float) -> None:
@@ -129,8 +129,8 @@ def test_moro_inverse_cumulative_normal() -> None:
         assert math.isfinite(moro(p))
         _close(moro(p), inverse(p), 1.0e-3)
         _close(moro(p), boost[p], 1.0e-3)
-    assert abs((moro(0.080001) - moro(0.08)) - (inverse(0.080001) - inverse(0.08))) < 1.0e-4
-    assert abs((moro(0.92) - moro(0.919999)) - (inverse(0.92) - inverse(0.919999))) < 1.0e-4
+    assert __import__('tolspy3').under((moro(0.080001) - moro(0.08)), (inverse(0.080001) - inverse(0.08)), (1.0e-4), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:132')
+    assert __import__('tolspy3').under((moro(0.92) - moro(0.919999)), (inverse(0.92) - inverse(0.919999)), (1.0e-4), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:133')
     for sigma in (-1.0, math.nan):
         with pytest.raises(LibraryException):
             MoroInverseCumulativeNormal(0.0, sigma)
@@ -169,7 +169,7 @@ def test_cumulative_normal() -> None:
             # the asymptotic expansion is less accurate than Boost
             _close(cumulative(x), expected, 1.0e-5)
         else:
-            assert abs(cumulative(x) - expected) < 1.0e-14
+            assert __import__('tolspy3').under((cumulative(x)), (expected), (1.0e-14), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:172')
     values = [cumulative(x) for x in (-20.0, -10.0, -6.0, -1.0, 0.0, 1.0, 6.0, 10.0, 20.0)]
     assert values == sorted(values)
     assert values[0] >= 0.0
@@ -252,9 +252,9 @@ def test_inverse_cumulative_student() -> None:
             expected = -1.0 / math.tan(math.pi * p)
         elif p > 0.5:
             expected = 1.0 / math.tan(math.pi * (1.0 - p))
-        assert abs(cauchy(p) - expected) <= 1.0e-10 * max(1.0, abs(expected))
+        assert __import__('tolspy3').under((cauchy(p)), (expected), (1.0e-10 * max(1.0, abs(expected))), False, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:255')
         expected = (2.0 * p - 1.0) / math.sqrt(2.0 * p * (1.0 - p))
-        assert abs(student2(p) - expected) <= 1.0e-12 * max(1.0, abs(expected))
+        assert __import__('tolspy3').under((student2(p)), (expected), (1.0e-12 * max(1.0, abs(expected))), False, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:257')
 
     inverse = InverseCumulativeStudent(4)
     assert inverse(0.0) == _QL_MIN_REAL
@@ -271,7 +271,7 @@ def test_inverse_cumulative_student() -> None:
             x = inverse(p)
             assert x > previous
             previous = x
-            assert abs(cdf(x) - p) <= 1.0e-8
+            assert __import__('tolspy3').under((cdf(x)), (p), (1.0e-8), False, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:274')
         for p in (1.0e-8, 1.0e-6, 1.0e-4, 0.001, 0.01, 0.10, 0.25):
             low, high = inverse(p), inverse(1.0 - p)
             assert abs(low + high) <= 1.0e-8 * max(1.0, abs(low), abs(high))
@@ -307,14 +307,14 @@ def test_bivariate_cumulative_student_boundary_continuity() -> None:
     points = (-2.0, -0.25, 0.0, 1.5)
     for x in points:
         for y in points:
-            assert abs(positive(x, y) - univariate(min(x, y))) < 1.0e-10
+            assert __import__('tolspy3').under((positive(x, y)), (univariate(min(x, y))), (1.0e-10), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:310')
             expected = 0.0 if x < -y else univariate(x) - univariate(-y)
-            assert abs(negative(x, y) - expected) < 1.0e-10
-    assert abs(symmetric(0.75, -1.25) - symmetric(-1.25, 0.75)) < 1.0e-10
+            assert __import__('tolspy3').under((negative(x, y)), (expected), (1.0e-10), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:312')
+    assert __import__('tolspy3').under((symmetric(0.75, -1.25)), (symmetric(-1.25, 0.75)), (1.0e-10), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:313')
     e = 1.0e-7
-    assert abs(positive(1.0, 1.0 + e) - positive(1.0, 1.0 - e)) < 1.0e-6
-    assert abs(negative(1.0, -1.0 + e) - negative(1.0, -1.0 + 2.0 * e)) < 1.0e-6
-    assert abs(negative(1.0, -1.0 - e) - negative(1.0, -1.0 - 2.0 * e)) < 1.0e-6
+    assert __import__('tolspy3').under((positive(1.0, 1.0 + e)), (positive(1.0, 1.0 - e)), (1.0e-6), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:315')
+    assert __import__('tolspy3').under((negative(1.0, -1.0 + e)), (negative(1.0, -1.0 + 2.0 * e)), (1.0e-6), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:316')
+    assert __import__('tolspy3').under((negative(1.0, -1.0 - e)), (negative(1.0, -1.0 - 2.0 * e)), (1.0e-6), True, 'pquantlib/tests/math/distributions/test_distributions_cpp_suite.py:317')
 
 
 def test_cumulative_normal_tail() -> None:

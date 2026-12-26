@@ -182,7 +182,7 @@ def test_sabr_normal_two_pass_uses_strike_spread_moneyness() -> None:
     dense = cube.vol_cube_atm_calibrated()
     actual = float(dense[_find_row(dense, target_time, target_length), 6])
     target_atm = atm.volatility(target_time, target_length, target_forward, True)
-    assert abs(actual - (target_atm + interpolated_spread(lambda f: f + target_strike_spread))) < 1.0e-12
+    assert __import__('tolspy3').under((actual), (target_atm + interpolated_spread(lambda f: f + target_strike_spread)), (1.0e-12), True, 'pquantlib/tests/termstructures/volatility/swaption/test_swaption_volatility_cube_cpp.py:185')
     ratio = target_atm + interpolated_spread(lambda f: f * target_strike / target_forward)
     assert abs(actual - ratio) > 1.0e-8
 
@@ -224,7 +224,7 @@ def test_sabr_atm_calibration_with_asymmetric_smile(
         for swap in _SWAPS:
             smile = cube.smile_section(option, swap)
             assert isinstance(smile, SabrSmileSection)
-            assert abs(smile.beta() - 0.5) < 1.0e-12
+            assert __import__('tolspy3').under((smile.beta()), (0.5), (1.0e-12), True, 'pquantlib/tests/termstructures/volatility/swaption/test_swaption_volatility_cube_cpp.py:227')
 
     parameters = cube.dense_xabr_parameters()
     market_vols = cube.vol_cube_atm_calibrated()
@@ -235,8 +235,8 @@ def test_sabr_atm_calibration_with_asymmetric_smile(
         smile = _sabr_smile(option_time, row, atm.shift(option_time, swap_length), volatility_type)
         errors = [smile.volatility(forward + x) - v for x, v in zip(_STRIKE_SPREADS, vols[2:], strict=True)]
         rms = ieee.sqrt(sum(e * e for e in errors) / (len(errors) - 1))
-        assert abs(rms_error - rms) < 1.0e-12
-        assert abs(max_error - max(abs(e) for e in errors)) < 1.0e-12
+        assert __import__('tolspy3').under((rms_error), (rms), (1.0e-12), True, 'pquantlib/tests/termstructures/volatility/swaption/test_swaption_volatility_cube_cpp.py:238')
+        assert __import__('tolspy3').under((max_error), (max(abs(e) for e in errors)), (1.0e-12), True, 'pquantlib/tests/termstructures/volatility/swaption/test_swaption_volatility_cube_cpp.py:239')
 
         atm_vol = atm.volatility(option_time, swap_length, forward, True)
         moves = [abs(v - atm_vol - s) for v, s in zip(vols[2:], smile_spreads, strict=True)]

@@ -121,9 +121,9 @@ def test_cash_at_hit_or_nothing_american_low_volatility(
     ds, dr = 1.0e-4, 1.0e-7
     delta = (price(spot=100.0 + ds) - price(spot=100.0 - ds)) / (2.0 * ds)
     rho = (price(shift=dr) - price(shift=-dr)) / (2.0 * dr)
-    assert abs(price() - expected) <= 1e-8
-    assert abs(option.delta() - delta) <= 1.0e-4 * max(1.0, abs(delta))
-    assert abs(option.rho() - rho) <= 1.0e-4 * max(1.0, abs(rho))
+    assert __import__('tolspy3').under((price()), (expected), (1e-8), False, 'pquantlib/tests/pricingengines/test_low_volatility_binaries.py:124')
+    assert __import__('tolspy3').under((option.delta()), (delta), (1.0e-4 * max(1.0, abs(delta))), False, 'pquantlib/tests/pricingengines/test_low_volatility_binaries.py:125')
+    assert __import__('tolspy3').under((option.rho()), (rho), (1.0e-4 * max(1.0, abs(rho))), False, 'pquantlib/tests/pricingengines/test_low_volatility_binaries.py:126')
 
 
 @pytest.mark.parametrize(
@@ -152,4 +152,4 @@ def test_cash_or_nothing_low_volatility(
         AmericanExercise(_TODAY, _TODAY + 360, payoff_at_expiry=True),
     )
     option.set_pricing_engine(AnalyticBinaryBarrierEngine(_process(q, r, vol, Actual360())))
-    assert abs(option.npv() - expected) <= 1e-8
+    assert __import__('tolspy3').under((option.npv()), (expected), (1e-8), False, 'pquantlib/tests/pricingengines/test_low_volatility_binaries.py:155')

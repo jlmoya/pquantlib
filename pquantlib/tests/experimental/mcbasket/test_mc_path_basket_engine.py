@@ -155,9 +155,9 @@ def test_single_asset_european_converges_to_bs() -> None:
     mc = opt.npv()
     bs = _bs_call(100.0, 100.0, 0.05, 0.0, 0.20, 1.0)
     # Within ~4 standard errors of the analytic price.
-    assert abs(mc - bs) < 4.0 * opt.error_estimate()
+    assert __import__('tolspy3').under((mc), (bs), (4.0 * opt.error_estimate()), True, 'pquantlib/tests/experimental/mcbasket/test_mc_path_basket_engine.py:158')
     # And within a loose absolute band as a backstop.
-    assert abs(mc - bs) < 0.2
+    assert __import__('tolspy3').under((mc), (bs), (0.2), True, 'pquantlib/tests/experimental/mcbasket/test_mc_path_basket_engine.py:160')
 
 
 def test_two_asset_basket_is_diversified() -> None:

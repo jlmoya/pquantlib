@@ -108,7 +108,7 @@ def test_fractional_adams_scheme() -> None:
         expected += (1.0 if k % 2 == 0 else -1.0) / _gamma(alpha * k + 1.0)
     w = FractionalAdams(alpha).solve(lambda _, x: -x, 1.0, 1.0, 400)
     ends.append(w[-1])
-    assert abs(w[-1] - expected) <= 1e-4
+    assert __import__('tolspy3').under((w[-1]), (expected), (1e-4), False, 'pquantlib/tests/math/ode/test_fractional.py:111')
 
     z_expected, term = 0j, 1 + 0j
     for k in range(100):
@@ -116,7 +116,7 @@ def test_fractional_adams_scheme() -> None:
         term *= 1.5j
     z = FractionalAdams(alpha).solve(lambda _, x: 1.5j * x, 1 + 0j, 1.0, 400)
     ends.append(z[-1])
-    assert abs(z[-1] - z_expected) <= 1e-4
+    assert __import__('tolspy3').under((z[-1]), (z_expected), (1e-4), False, 'pquantlib/tests/math/ode/test_fractional.py:119')
 
     for calculated, reference in zip(ends, _CASES["adams scheme"], strict=True):
         _tight(calculated, reference, 400)
@@ -134,8 +134,8 @@ def test_riemann_liouville_integral() -> None:
         for a in (0.0, 0.25, 0.6, 1.0):
             calculated = riemann_liouville_integral(y, a, dt)
             expected = _gamma(p + 1.0) / _gamma(p + 1.0 + a) * math.pow(t_max, p + a)
-            assert abs(calculated - expected) <= accuracy
-            assert abs(riemann_liouville_integral(z, a, dt) - (1 + 1j) * expected) <= accuracy
+            assert __import__('tolspy3').under((calculated), (expected), (accuracy), False, 'pquantlib/tests/math/ode/test_fractional.py:137')
+            assert __import__('tolspy3').under((riemann_liouville_integral(z, a, dt)), ((1 + 1j) * expected), (accuracy), False, 'pquantlib/tests/math/ode/test_fractional.py:138')
             tolerance.tight(calculated, next(references))
 
 
@@ -166,7 +166,7 @@ def test_riemann_liouville_weight_reuse() -> None:
     for v in y[1:steps]:
         trapezoid += v
     trapezoid *= dt
-    assert abs(RiemannLiouvilleWeights(1.0, steps).integrate(y, dt) - trapezoid) <= 1e-12 * trapezoid
+    assert __import__('tolspy3').under((RiemannLiouvilleWeights(1.0, steps).integrate(y, dt)), (trapezoid), (1e-12 * trapezoid), False, 'pquantlib/tests/math/ode/test_fractional.py:169')
 
     for refused in (
         lambda: RiemannLiouvilleWeights(0.6, 0),
@@ -221,11 +221,11 @@ def test_fractional_kernel_approximation() -> None:
     # For alpha = 1 the first interval holds the whole mass.
     classical = FractionalKernelApproximation(1.0, 20, t_max)
     accuracy = 10 * QL_EPSILON
-    assert abs(float(classical.weights()[0]) - 1.0) <= accuracy
+    assert __import__('tolspy3').under((float(classical.weights()[0])), (1.0), (accuracy), False, 'pquantlib/tests/math/ode/test_fractional.py:224')
     assert classical.rates()[0] == 0.0
     assert np.all(np.abs(classical.weights()[1:]) <= accuracy)
     for t in (0.1, 0.5, 1.0):
-        assert abs(classical(t) - 1.0) <= accuracy
+        assert __import__('tolspy3').under((classical(t)), (1.0), (accuracy), False, 'pquantlib/tests/math/ode/test_fractional.py:228')
 
 
 def _decay(_: float, x: float) -> float:

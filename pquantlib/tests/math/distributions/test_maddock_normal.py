@@ -26,7 +26,7 @@ def _different(f: _Normal, x: float, expected: float | str) -> str | None:
         return None
     e = float(expected)
     actual = f(x)
-    return None if abs(actual - e) <= max(1.0e-12 * abs(e), 1.0e-300) else f"{f} at {x}: {actual}, C++ {e}"
+    return None if __import__('tolspy3').under((actual), (e), (max(1.0e-12 * abs(e), 1.0e-300)), False, 'pquantlib/tests/math/distributions/test_maddock_normal.py:29') else f"{f} at {x}: {actual}, C++ {e}"
 
 
 @pytest.mark.parametrize(

@@ -248,7 +248,7 @@ def test_v143_local_vol_arm_is_not_the_constant_vol_arm(cpp: dict[str, Any]) -> 
     # ... and with a *constant* Black vol the derived local vol is that same
     # constant, so those two arms must agree instead. C++ agrees to 2.4e-15
     # relative; the two arms take different code paths to the same number.
-    assert abs(cpp["flat_plain_value_100"] - cpp["flat_lv_value_100"]) < 1e-12
+    assert __import__('tolspy3').under((cpp["flat_plain_value_100"]), (cpp["flat_lv_value_100"]), (1e-12), True, 'pquantlib/tests/methods/finitedifferences/operators/test_v143_fdm_black_scholes_op_branches.py:251')
 
 
 def test_v143_illegal_local_vol_overwrite(cpp: dict[str, Any]) -> None:

@@ -48,7 +48,7 @@ def test_inverse_cumulative_normal_rsg_gaussianizes() -> None:
     var = sum((x - mean) ** 2 for x in seq) / len(seq)
     # ~3-sigma band, sigma_mean ~= 1/sqrt(10000) = 0.01
     assert abs(mean) < 0.05
-    assert abs(math.sqrt(var) - 1.0) < 0.05
+    assert __import__('tolspy3').under((math.sqrt(var)), (1.0), (0.05), True, 'pquantlib/tests/methods/montecarlo/test_gaussian_sequence_generator.py:51')
 
 
 def test_make_pseudo_random_rsg_factory() -> None:

@@ -115,13 +115,13 @@ def test_extended_tree_converges_to_bs(
 ) -> None:
     tree = tree_cls(_process(), _T, steps, _K)
     price = _price_european_call(tree)
-    assert abs(price - _bs_call()) < tol
+    assert __import__('tolspy3').under((price), (_bs_call()), (tol), True, 'pquantlib/tests/experimental/lattices/test_extended_binomial_tree.py:118')
 
 
 def test_extended_leisen_reimer_high_accuracy() -> None:
     # LR is the recommended scheme: << 1e-4 even at moderate step counts.
     tree = ExtendedLeisenReimer(_process(), _T, 301, _K)
-    assert abs(_price_european_call(tree) - _bs_call()) < 1e-4
+    assert __import__('tolspy3').under((_price_european_call(tree)), (_bs_call()), (1e-4), True, 'pquantlib/tests/experimental/lattices/test_extended_binomial_tree.py:124')
 
 
 def test_extended_tree_size_and_descendant() -> None:
@@ -143,4 +143,4 @@ def test_extended_equal_probabilities_are_half() -> None:
 def test_extended_crr_probabilities_sum_to_one() -> None:
     tree = ExtendedCoxRossRubinstein(_process(), _T, 20, _K)
     # Time-dependent probability still sums to 1 at any slice.
-    assert abs(tree.probability(7, 3, 0) + tree.probability(7, 3, 1) - 1.0) < 1e-12
+    assert __import__('tolspy3').under((tree.probability(7, 3, 0) + tree.probability(7, 3, 1)), (1.0), (1e-12), True, 'pquantlib/tests/experimental/lattices/test_extended_binomial_tree.py:146')

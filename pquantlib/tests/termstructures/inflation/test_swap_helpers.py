@@ -187,7 +187,7 @@ def test_zero_term_structure() -> None:
         quoted = swap(end, rate)
         assert abs(quoted.npv()) < eps, end
         bumped = swap(end, rate + basis_point)
-        assert abs(quoted.fixed_leg_bps() - (bumped.leg_npv(0) - quoted.leg_npv(0))) < eps, end
+        assert __import__('tolspy3').under((quoted.fixed_leg_bps()), (bumped.leg_npv(0) - quoted.leg_npv(0)), (eps), True, 'pquantlib/tests/termstructures/inflation/test_swap_helpers.py:190'), end
 
     base = curve.base_date()
     base_fixing = index.fixing(base)
@@ -203,7 +203,7 @@ def test_zero_term_structure() -> None:
     for d in grid.dates:
         t = curve.day_counter().year_fraction(base, inflation_period(d, index.frequency())[0])
         expected = index.fixing(d, False) if t <= 0 else base_fixing * (1.0 + curve.zero_rate(d)) ** t
-        assert abs(expected - index.fixing(d, True)) <= eps, d
+        assert __import__('tolspy3').under((expected), (index.fixing(d, True)), (eps), False, 'pquantlib/tests/termstructures/inflation/test_swap_helpers.py:206'), d
 
     january = Date.from_ymd(31, Month.January, inflation_period(base, index.frequency())[1].year())
     curve.set_seasonality(MultiplicativePriceSeasonality(january, Frequency.Monthly, _SEASONALITY))

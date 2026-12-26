@@ -186,7 +186,7 @@ def _check_against_monte_carlo(curve: YieldTermStructure, swap: FixedVsFloatingS
     swaption.set_pricing_engine(Gaussian1dSwaptionEngine(_gsr(curve, volatility), 128, 8.0))
     calculated = swaption.npv()
     expected = _monte_carlo(curve, reversion, volatility, swap, expiry)
-    assert abs(calculated - expected) < 2.0e-6, (calculated, expected)
+    assert __import__('tolspy3').under((calculated), (expected), (2.0e-6), True, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:189'), (calculated, expected)
 
 
 def test_gsr_ibor_swaption_against_monte_carlo() -> None:
@@ -372,7 +372,7 @@ def test_sofr_swaption_observation_shift_normalization() -> None:
         )
         swaption.set_pricing_engine(engine)
         values.append(swaption.npv())
-    assert abs(values[0] - values[1] - forward.npv()) < 1.0e-5
+    assert __import__('tolspy3').under((values[0] - values[1]), (forward.npv()), (1.0e-5), True, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:375')
 
 
 def test_overnight_index_underlying_with_ibor_coupons() -> None:
@@ -404,7 +404,7 @@ def test_overnight_index_underlying_with_ibor_coupons() -> None:
         swaption = Swaption(swap, EuropeanExercise(expiry))
         swaption.set_pricing_engine(engine)
         values.append(swaption.npv())
-    assert abs(values[0] - values[1]) < 1.0e-10
+    assert __import__('tolspy3').under((values[0]), (values[1]), (1.0e-10), True, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:407')
 
 
 def test_sofr_swaption_payment_lag() -> None:
@@ -452,7 +452,7 @@ def test_sofr_swaption_payment_lag() -> None:
     converted = NonstandardSwap.from_swap(swap)
     converted.set_pricing_engine(discounting)
     assert converted.payment_lag() == 2
-    assert abs(converted.npv() - swap.npv()) < 1.0e-12
+    assert __import__('tolspy3').under((converted.npv()), (swap.npv()), (1.0e-12), True, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:455')
     _check_close(price(converted), gaussian, 0.2)
 
     coupons = range(len(schedule) - 1)
@@ -525,7 +525,7 @@ def test_gsr_model() -> None:
                 y = (x - mean) / deviation
                 expected = hull_white.discount_bond(w, t, x + 0.03)
                 for gsr in (model, stepped):
-                    assert abs(gsr.zerobond(t, w, y) - expected) <= 1.0e-8, (w, t, x)
+                    assert __import__('tolspy3').under((gsr.zerobond(t, w, y)), (expected), (1.0e-8), False, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:528'), (w, t, x)
             t += 2.5
 
     swaption = _ibor_swaption(curve)
@@ -533,13 +533,13 @@ def test_gsr_model() -> None:
     swaption.set_pricing_engine(JamshidianSwaptionEngine(hull_white, curve))
     expected = swaption.npv()
     nonstandard.set_pricing_engine(Gaussian1dNonstandardSwaptionEngine(model, 64, 7.0, True, False))
-    assert abs(nonstandard.npv() - expected) <= 0.00005
+    assert __import__('tolspy3').under((nonstandard.npv()), (expected), (0.00005), False, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:536')
     for engine in (
         Gaussian1dSwaptionEngine(model, 64, 7.0, True, False),
         Gaussian1dJamshidianSwaptionEngine(model),
     ):
         swaption.set_pricing_engine(engine)
-        assert abs(swaption.npv() - expected) <= 0.00005
+        assert __import__('tolspy3').under((swaption.npv()), (expected), (0.00005), False, 'pquantlib/tests/models/shortrate/onefactor/test_gsr_swaptions.py:542')
 
 
 def test_gsr_model_quote_update() -> None:

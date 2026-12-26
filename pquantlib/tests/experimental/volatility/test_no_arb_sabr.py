@@ -62,7 +62,7 @@ def test_d0_checkpoints_reproduce_absorption_counts(cpp: dict[str, Any]) -> None
         d0 = d()
         tolerance.tight(d0, float(row["d0"]))
         # Implied integer absorption count is exact.
-        assert abs(d0 * NSIM - float(row["absorptions"])) < 0.1
+        assert __import__('tolspy3').under((d0 * NSIM), (float(row["absorptions"])), (0.1), True, 'pquantlib/tests/experimental/volatility/test_no_arb_sabr.py:65')
 
 
 # --- model diagnostics + pricing ------------------------------------------
@@ -132,7 +132,7 @@ def test_consistency_with_hagan_near_zero_absorption(na: dict[str, Any]) -> None
         noarb = model.option_price(float(k))
         # C++ asserts |sabrPrice - noarbsabrPrice| < 1e-5 across the
         # strike range; assert the same agreement here.
-        assert abs(noarb - float(cpp_sabr_price)) < 1e-5
+        assert __import__('tolspy3').under((noarb), (float(cpp_sabr_price)), (1e-5), True, 'pquantlib/tests/experimental/volatility/test_no_arb_sabr.py:135')
 
 
 # --- bounds / error paths --------------------------------------------------

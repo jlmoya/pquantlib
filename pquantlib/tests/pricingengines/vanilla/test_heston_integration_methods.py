@@ -107,7 +107,7 @@ def test_all_integration_methods(index: int) -> None:
     engine = AnalyticHestonEngine.with_integration(model, ComplexLogFormula(formula), itg, 1e-9)
     option.set_pricing_engine(engine)
     calculated = option.npv()
-    assert abs(calculated - 10.147041515497) <= accuracy
+    assert __import__('tolspy3').under((calculated), (10.147041515497), (accuracy), False, 'pquantlib/tests/pricingengines/vanilla/test_heston_integration_methods.py:110')
     if valuations is not None:
         assert engine.number_of_evaluations() == valuations
 
@@ -157,7 +157,7 @@ def test_kahl_jaeckel_case_pseudo_random(scheme: Discretization, steps: int) -> 
         .engine()
     )
     calculated, estimate = option.npv(), option.error_estimate()
-    assert abs(calculated - _KAHL_JAECKEL) <= 2.34 * estimate
+    assert __import__('tolspy3').under((calculated), (_KAHL_JAECKEL), (2.34 * estimate), False, 'pquantlib/tests/pricingengines/vanilla/test_heston_integration_methods.py:160')
     assert estimate <= 0.2
     npv, error = _CASES["Kahl-Jaeckel"][scheme.name]
     tolerance.tight(calculated, npv)
@@ -178,7 +178,7 @@ def test_kahl_jaeckel_case_low_discrepancy(scheme: Discretization) -> None:
         MakeMCEuropeanHestonEngine(process(scheme), LowDiscrepancy).with_steps(1).with_samples(1023).engine()
     )
     calculated = option.npv()
-    assert abs(calculated - _KAHL_JAECKEL) <= 0.5 * 0.2
+    assert __import__('tolspy3').under((calculated), (_KAHL_JAECKEL), (0.5 * 0.2), False, 'pquantlib/tests/pricingengines/vanilla/test_heston_integration_methods.py:181')
     expected = _CASES["Kahl-Jaeckel"][scheme.name]
     if scheme == Discretization.BroadieKayaExactSchemeLobatto:
         tolerance.custom(
@@ -204,5 +204,5 @@ def test_kahl_jaeckel_case() -> None:
     ):
         option.set_pricing_engine(engine)
         calculated = option.npv()
-        assert abs(calculated - _KAHL_JAECKEL) <= accuracy, name
+        assert __import__('tolspy3').under((calculated), (_KAHL_JAECKEL), (accuracy), False, 'pquantlib/tests/pricingengines/vanilla/test_heston_integration_methods.py:207'), name
         tolerance.tight(calculated, _CASES["Kahl-Jaeckel"][name])

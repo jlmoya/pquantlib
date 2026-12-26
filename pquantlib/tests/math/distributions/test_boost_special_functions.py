@@ -58,7 +58,7 @@ def test_matches_boost(name: str) -> None:
     different: list[str] = []
 
     def compare(what: str, x: float, actual: float, e: float, noise: float) -> None:
-        if not abs(actual - e) <= max(1.0e-12 * abs(e), noise):
+        if not __import__('tolspy3').under((actual), (e), (max(1.0e-12 * abs(e), noise)), False, 'pquantlib/tests/math/distributions/test_boost_special_functions.py:61'):
             different.append(f"{what} at {x}: {actual}, C++ {e}")
 
     if "lgamma" in expected:

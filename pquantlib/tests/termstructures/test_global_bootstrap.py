@@ -853,5 +853,5 @@ def test_global_bootstrap_initial_guess_fn() -> None:
     nodes = curve.nodes()
     assert [d for d, _ in nodes] == [Date.from_ymd(d, Month(m), y) for (d, m, y), _ in expected]
     for (d, discount), (_, want) in zip(nodes, expected, strict=True):
-        assert abs(discount - want) < 1e-10, d
+        assert __import__('tolspy3').under((discount), (want), (1e-10), True, 'pquantlib/tests/termstructures/test_global_bootstrap.py:856'), d
     assert calls == 1

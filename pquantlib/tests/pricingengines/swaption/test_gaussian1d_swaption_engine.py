@@ -233,4 +233,4 @@ def test_integration_and_jamshidian_agree(cpp: dict[str, Any], name: str) -> Non
     # C++'s |difference| is between 4e-7 and 2.6e-6 on these markets; allow
     # a 10% slack on that bound rather than a fresh magic number.
     cpp_difference = expected["abs_difference"]
-    assert abs(integ.npv() - jam.npv()) <= cpp_difference * 1.1
+    assert __import__('tolspy3').under((integ.npv()), (jam.npv()), (cpp_difference * 1.1), False, 'pquantlib/tests/pricingengines/swaption/test_gaussian1d_swaption_engine.py:236')

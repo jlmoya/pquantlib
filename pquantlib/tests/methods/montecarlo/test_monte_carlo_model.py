@@ -77,7 +77,7 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     npv = stats.mean()
     err = stats.error_estimate()
     # Textbook BSM call value (S=K=100, r=5%, q=0, sigma=20%, T=1) = ~10.4506
-    assert abs(npv - 10.4506) < 3 * err
+    assert __import__('tolspy3').under((npv), (10.4506), (3 * err), True, 'pquantlib/tests/methods/montecarlo/test_monte_carlo_model.py:80')
     # Standard error at 10000 samples should be in [0.10, 0.20].
     assert 0.05 < err < 0.30
 
@@ -141,6 +141,6 @@ def test_control_variate_reduces_error() -> None:
     # With cv = pricer itself, every per-sample contribution is exactly
     # cv_option_value = 10.4506 — N i.i.d. constant contributions whose
     # mean equals cv_option_value (modulo accumulator rounding).
-    assert abs(stats.mean() - 10.4506) < 1e-10
+    assert __import__('tolspy3').under((stats.mean()), (10.4506), (1e-10), True, 'pquantlib/tests/methods/montecarlo/test_monte_carlo_model.py:144')
     # Variance of an exact-constant series is bounded by float roundoff.
     assert stats.variance() < 1e-20
