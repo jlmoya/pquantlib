@@ -6,16 +6,18 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
-from pquantlib.exercise import EuropeanExercise
+from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff
+from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtExpiry
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
 )
+from pquantlib.pricingengines.vanilla.analytic_digital_american_engine import AnalyticDigitalAmericanEngine
 from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
 from pquantlib.pricingengines.vanilla.cos_heston_engine import COSHestonEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
@@ -89,3 +91,17 @@ def test_correlation_refuses_zero_first_strike() -> None:
     option.set_pricing_engine(AnalyticTwoAssetCorrelationEngine(process, process, SimpleQuote(0.5)))
     with pytest.raises(LibraryException, match=r"^strike must be positive$"):
         option.npv()
+
+
+def test_american_payoff_at_expiry_zero_strike() -> None:
+    payoff = CashOrNothingPayoff(_CALL, 0.0, 10.0)
+    exact(AmericanPayoffAtExpiry(100.0, 1.0, 1.0, 0.04, payoff).value(), 10.0)
+
+
+@pytest.mark.parametrize("strike", [0.0, 1.0])
+def test_american_digital_at_expiry(strike: float) -> None:
+    today = Date.from_ymd(2, Month.January, 2026)
+    exercise = AmericanExercise(today, today + 365, True)
+    option = VanillaOption(CashOrNothingPayoff(_CALL, strike, 10.0), exercise)
+    option.set_pricing_engine(AnalyticDigitalAmericanEngine(_black(rate=0.0, today=today)))
+    exact(option.npv(), 10.0)

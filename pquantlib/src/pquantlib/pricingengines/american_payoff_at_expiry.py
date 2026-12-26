@@ -110,7 +110,7 @@ class AmericanPayoffAtExpiry:
             self._mu += 1.0
 
         self._log_h_s: float = ieee.log(self._strike / spot)
-        log_s_h = ieee.log(spot / self._strike)
+        log_s_h = ieee.log(_div(spot, self._strike))
 
         if option_type == OptionType.Call:
             # up-and-in (knock_in) / up-and-out cash-(at-expiry)-or-nothing
