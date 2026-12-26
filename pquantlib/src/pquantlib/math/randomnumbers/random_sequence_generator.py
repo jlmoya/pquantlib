@@ -94,7 +94,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
         # C++ parity: QuantLib v1.44.1 randomsequencegenerator.hpp:70-77.
         """
         if self._dim > _FEW and _can_batch(self._rng):
-            return self.next_sequences(1)[0]
+            return self._mt_sequences(self._rng, 1)[0]
         weight = 1.0
         seq = self._sequence
         for i in range(self._dim):
@@ -106,9 +106,13 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
 
     def next_sequences(self, count: int) -> list[SequenceSample]:
         """What ``count`` calls of ``next_sequence`` return."""
-        if not _can_batch(self._rng):
+        if type(self) is not RandomSequenceGenerator or not _can_batch(self._rng):
             return [self.next_sequence() for _ in range(count)]
-        draws = self._rng.next_reals(count * self._dim).reshape(count, self._dim)
+        return self._mt_sequences(self._rng, count)
+
+    def _mt_sequences(self, rng: MersenneTwisterUniformRng, count: int) -> list[SequenceSample]:
+        # A scalar override can call super().next_sequence() without re-entering batch dispatch.
+        draws = rng.next_reals(count * self._dim).reshape(count, self._dim)
         self._sequence = draws[-1].copy()
         self._weight = 1.0
         return [SequenceSample(value=x, weight=1.0) for x in draws]
