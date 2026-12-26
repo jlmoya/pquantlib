@@ -1,10 +1,6 @@
 """The C++ tests of the basis-swap rate helpers.
 
 # C++ parity: test-suite/basisswapratehelpers.cpp (v1.44.1), with its inputs and tolerances.
-
-``testOvernightIborBootstrapWithLateLinkedDiscountCurve`` and
-``testOvernightOvernightBootstrapWithLateLinkedDiscountCurve`` link the discount handle after the helpers were built. The
-port has no handles: a discount curve is given to a helper when it is built, so the two have no counterpart.
 """
 
 from __future__ import annotations
@@ -39,6 +35,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount, ZeroYield
@@ -157,9 +154,10 @@ def _check_overnight_ibor_bootstrap(
     payment_lag: int = 0,
     averaging_method: RateAveraging = RateAveraging.Compound,
     telescopic_value_dates: bool = False,
+    link_discount_after_construction: bool = False,
 ) -> None:
     known_forecast_curve = _flat(0.01)
-    discount_curve = _flat(0.005) if external_discount_curve else None
+    discount_curve = _discount_link(external_discount_curve, link_discount_after_construction)
     base_curve, other_curve = (None, known_forecast_curve) if bootstrap_base_curve else (known_forecast_curve, None)
     helpers = [
         OvernightIborBasisSwapRateHelper(
@@ -172,6 +170,10 @@ def _check_overnight_ibor_bootstrap(
     curve = PiecewiseYieldCurve(
         ZeroYield, None, helpers, Actual365Fixed(), _CALENDAR, LinearInterpolation, settlement_days=0
     )
+    if discount_curve is not None and link_discount_after_construction:
+        # Built once with the curve itself for discounting.
+        curve.discount(helpers[-1].pillar_date())
+        discount_curve.link_to(_flat(0.005))
     base_index = Sofr(curve if bootstrap_base_curve else known_forecast_curve)
     other_index = USDLibor(_months(6), known_forecast_curve if bootstrap_base_curve else curve)
     for n, basis in _QUOTES:
@@ -190,11 +192,13 @@ def _check_overnight_ibor_bootstrap(
         assert abs(npv) <= 1e-8, f"{n}-year(s) swap"
 
 
-def _check_overnight_overnight_bootstrap(external_discount_curve: bool, bootstrap_base_curve: bool) -> None:
+def _check_overnight_overnight_bootstrap(
+    external_discount_curve: bool, bootstrap_base_curve: bool, link_discount_after_construction: bool = False
+) -> None:
     payment_lag, frequency = 2, Frequency.Quarterly
     base_averaging, other_averaging = RateAveraging.Simple, RateAveraging.Compound
     known_forecast_curve = _flat(0.01)
-    discount_curve = _flat(0.005) if external_discount_curve else None
+    discount_curve = _discount_link(external_discount_curve, link_discount_after_construction)
     base_curve, other_curve = (None, known_forecast_curve) if bootstrap_base_curve else (known_forecast_curve, None)
     helpers = [
         OvernightOvernightBasisSwapRateHelper(
@@ -212,6 +216,10 @@ def _check_overnight_overnight_bootstrap(external_discount_curve: bool, bootstra
     curve = PiecewiseYieldCurve(
         ZeroYield, None, helpers, Actual365Fixed(), _CALENDAR, LinearInterpolation, settlement_days=0
     )
+    if discount_curve is not None and link_discount_after_construction:
+        # Built once with the curve itself for discounting.
+        curve.discount(helpers[-1].pillar_date())
+        discount_curve.link_to(_flat(0.005))
     base_index = FedFunds(curve if bootstrap_base_curve else known_forecast_curve)
     other_index = Sofr(known_forecast_curve if bootstrap_base_curve else curve)
     for helper, (n, basis) in zip(helpers, _ON_QUOTES, strict=True):
@@ -235,6 +243,12 @@ def _check_overnight_overnight_bootstrap(external_discount_curve: bool, bootstra
         npv = _npv(leg1, leg2, curve if discount_curve is None else discount_curve)
         assert abs(npv) < 1e-8, f"{n}-year(s) swap"
         assert abs(helper.implied_quote() - basis) < 1e-8, f"{n}-year(s) helper"
+
+
+def _discount_link(external_discount_curve: bool, link_after_construction: bool) -> RelinkableYieldTermStructure | None:
+    if not external_discount_curve:
+        return None
+    return RelinkableYieldTermStructure(None if link_after_construction else _flat(0.005))
 
 
 def test_ibor_ibor_base_curve_bootstrap() -> None:
@@ -359,6 +373,10 @@ def test_overnight_ibor_bootstrap_without_discount_curve() -> None:
 
 def test_overnight_ibor_bootstrap_with_discount_curve() -> None:
     _check_overnight_ibor_bootstrap(True)
+
+
+def test_overnight_ibor_bootstrap_with_late_linked_discount_curve() -> None:
+    _check_overnight_ibor_bootstrap(True, link_discount_after_construction=True)
 
 
 def test_overnight_ibor_base_curve_bootstrap_without_discount_curve() -> None:
@@ -500,6 +518,10 @@ def test_overnight_overnight_other_curve_bootstrap(external_discount_curve: bool
 @pytest.mark.parametrize("external_discount_curve", [False, True])
 def test_overnight_overnight_base_curve_bootstrap(external_discount_curve: bool) -> None:
     _check_overnight_overnight_bootstrap(external_discount_curve, True)
+
+
+def test_overnight_overnight_bootstrap_with_late_linked_discount_curve() -> None:
+    _check_overnight_overnight_bootstrap(True, False, link_discount_after_construction=True)
 
 
 def test_overnight_overnight_date_generation_rule() -> None:
