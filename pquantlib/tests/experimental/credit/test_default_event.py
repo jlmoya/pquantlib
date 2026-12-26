@@ -80,7 +80,7 @@ def test_default_event_accessors_match_cpp(cpp_ref: dict[str, Any]) -> None:
 def test_default_event_matches_default_key(cpp_ref: dict[str, Any]) -> None:
     usd = USDCurrency()
     key = make_north_america_corp_default_key(
-        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR  # type: ignore[attr-defined]
+        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR
     )
     credit_date = Date.from_ymd(15, Month.January, 2024)
     dt = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)
@@ -92,7 +92,7 @@ def test_default_event_eur_vs_usd_key_mismatch(cpp_ref: dict[str, Any]) -> None:
     usd = USDCurrency()
     eur = EURCurrency()
     key = make_north_america_corp_default_key(
-        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR  # type: ignore[attr-defined]
+        usd, Seniority.SnrFor, Period(30, TimeUnit.Days), 1.0e6, Restructuring.CR
     )
     credit_date = Date.from_ymd(15, Month.January, 2024)
     dt = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)

@@ -31,20 +31,20 @@ def test_seniority_enum_indices_match_cpp(cpp_ref: dict[str, Any]) -> None:
     # Probe uses SnrFor (=1) as seniority on the default event.
     assert int(Seniority.SnrFor) == cpp_ref["default_event"]["seniority_idx"]
     # Markit aliases must land on the canonical underlying value.
-    assert Seniority.SeniorSec == Seniority.SecDom  # type: ignore[attr-defined]
-    assert Seniority.SeniorUnSec == Seniority.SnrFor  # type: ignore[attr-defined]
-    assert Seniority.SubTier1 == Seniority.PrefT1  # type: ignore[attr-defined]
-    assert Seniority.SubUpperTier2 == Seniority.JrSubT2  # type: ignore[attr-defined]
-    assert Seniority.SubLoweTier2 == Seniority.SubLT2  # type: ignore[attr-defined]
+    assert Seniority.SeniorSec == Seniority.SecDom
+    assert Seniority.SeniorUnSec == Seniority.SnrFor
+    assert Seniority.SubTier1 == Seniority.PrefT1
+    assert Seniority.SubUpperTier2 == Seniority.JrSubT2
+    assert Seniority.SubLoweTier2 == Seniority.SubLT2
 
 
 def test_atomic_default_enum_indices_match_cpp(cpp_ref: dict[str, Any]) -> None:
     # Probe uses Bankruptcy (=1) as the default type on the event.
     assert int(AtomicDefault.Bankruptcy) == cpp_ref["default_event"]["default_type_idx"]
     # Synonyms.
-    assert AtomicDefault.ObligationAcceleration == AtomicDefault.Acceleration  # type: ignore[attr-defined]
-    assert AtomicDefault.ObligationDefault == AtomicDefault.Default  # type: ignore[attr-defined]
-    assert AtomicDefault.CrossDefault == AtomicDefault.Default  # type: ignore[attr-defined]
+    assert AtomicDefault.ObligationAcceleration == AtomicDefault.Acceleration
+    assert AtomicDefault.ObligationDefault == AtomicDefault.Default
+    assert AtomicDefault.CrossDefault == AtomicDefault.Default
 
 
 def test_restructuring_enum_indices_match_cpp(cpp_ref: dict[str, Any]) -> None:
@@ -54,10 +54,10 @@ def test_restructuring_enum_indices_match_cpp(cpp_ref: dict[str, Any]) -> None:
         == cpp_ref["default_event"]["restructuring_type_idx"]
     )
     # Markit aliases.
-    assert Restructuring.NoRestructuring == Restructuring.XR  # type: ignore[attr-defined]
-    assert Restructuring.ModifiedRestructuring == Restructuring.MR  # type: ignore[attr-defined]
-    assert Restructuring.ModifiedModifiedRestructuring == Restructuring.MM  # type: ignore[attr-defined]
-    assert Restructuring.FullRestructuring == Restructuring.CR  # type: ignore[attr-defined]
+    assert Restructuring.NoRestructuring == Restructuring.XR
+    assert Restructuring.ModifiedRestructuring == Restructuring.MR
+    assert Restructuring.ModifiedModifiedRestructuring == Restructuring.MM
+    assert Restructuring.FullRestructuring == Restructuring.CR
 
 
 def test_default_type_basics() -> None:
