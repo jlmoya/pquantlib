@@ -1,7 +1,6 @@
 """MakeYoYInflationCapFloor — chained builder for a standard YoY cap/floor.
 
-# C++ parity: ql/instruments/makeyoyinflationcapfloor.{hpp,cpp} +
-   ql/cashflows/yoyinflationcoupon.cpp (``yoyInflationLeg``) (v1.43).
+# C++ parity: ql/instruments/makeyoyinflationcapfloor.{hpp,cpp} (v1.43).
 
 The leg is a plain YoY swaplet leg (one ``YoYInflationCoupon`` per annual
 period) — the cap/floor option payoff is applied by the pricing engine, not by
@@ -30,8 +29,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
-from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
-from pquantlib.cashflows.yoy_inflation_coupon_pricer import YoYInflationCouponPricer
+from pquantlib.cashflows.yoy_inflation_leg import YoYInflationLeg
 from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.instruments.yoy_inflation_capfloor import (
@@ -47,7 +45,6 @@ from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
-    from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.inflation.cpi import InterpolationType
     from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
@@ -55,67 +52,6 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
-
-
-def yoy_inflation_leg(
-    schedule: Schedule,
-    calendar: Calendar,
-    index: YoYInflationIndex,
-    observation_lag: Period,
-    interpolation: InterpolationType,
-    *,
-    notional: float,
-    payment_day_counter: DayCounter,
-    payment_adjustment: BusinessDayConvention = BusinessDayConvention.ModifiedFollowing,
-    fixing_days: int = 0,
-    gearing: float = 1.0,
-    spread: float = 0.0,
-) -> list[CashFlow]:
-    """Build a YoY swaplet leg over ``schedule``.
-
-    # C++ parity: ``yoyInflationLeg::operator Leg()`` (yoyinflationcoupon.cpp,
-    # noOption swaplet branch). The cap/floor, gearing-zero-becomes-fixed-rate
-    # and per-period vector overloads of the C++ builder are not ported here —
-    # ``MakeYoYInflationCapFloor`` never reaches them, and the full builder
-    # belongs in ``cashflows/yoy_inflation_coupon.py`` when something needs it.
-    """
-    n = schedule.size() - 1
-    qassert.require(n > 0, "schedule too short for a YoY leg")
-    leg: list[CashFlow] = []
-    for i in range(n):
-        start = schedule.date(i)
-        end = schedule.date(i + 1)
-        payment_date = calendar.adjust(end, payment_adjustment)
-        ref_start, ref_end = start, end
-        if schedule.has_is_regular() and not schedule.is_regular_at(i + 1):
-            # a short or long first or last period refers to a full tenor
-            convention = schedule.business_day_convention
-            if i == 0:
-                ref_start = schedule.calendar.adjust(end - schedule.tenor, convention)
-            if i == n - 1:
-                ref_end = schedule.calendar.adjust(start + schedule.tenor, convention)
-        coupon = YoYInflationCoupon(
-            payment_date=payment_date,
-            nominal=notional,
-            accrual_start_date=start,
-            accrual_end_date=end,
-            fixing_days=fixing_days,
-            index=index,
-            observation_lag=observation_lag,
-            interpolation=interpolation,
-            day_counter=payment_day_counter,
-            gearing=gearing,
-            spread=spread,
-            ref_period_start=ref_start,
-            ref_period_end=ref_end,
-        )
-        leg.append(coupon)
-        # C++ parity: with no caps or floors the builder attaches a plain
-        # YoYInflationCouponPricer to the whole leg (yoyinflationcoupon.cpp,
-        # tail of ``operator Leg()``). Without it ``rate()`` — and therefore
-        # ``amount()`` and any atmRate over the leg — has no pricer to call.
-        coupon.set_pricer(YoYInflationCouponPricer())
-    return leg
 
 
 class MakeYoYInflationCapFloor:
@@ -271,17 +207,13 @@ class MakeYoYInflationCapFloor:
             DateGeneration.Forward,
             False,
         )
-        leg = yoy_inflation_leg(
-            schedule,
-            self._calendar,
-            self._index,
-            self._observation_lag,
-            self._interpolation,
-            notional=self._nominal,
-            payment_day_counter=self._day_counter,
-            payment_adjustment=self._roll,
-            # C++ does NOT forward fixingDays_ here — see the class docstring.
-            fixing_days=0,
+        # C++ does NOT forward fixingDays_ here — see the class docstring.
+        leg = (
+            YoYInflationLeg(schedule, self._calendar, self._index, self._observation_lag, self._interpolation)
+            .with_notionals(self._nominal)
+            .with_payment_day_counter(self._day_counter)
+            .with_payment_adjustment(self._roll)
+            .build()
         )
 
         if self._first_caplet_excluded:
@@ -360,5 +292,4 @@ def make_yoy_inflation_cap_floor(
 __all__ = [
     "MakeYoYInflationCapFloor",
     "make_yoy_inflation_cap_floor",
-    "yoy_inflation_leg",
 ]

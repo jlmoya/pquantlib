@@ -22,6 +22,7 @@ from typing import cast
 import pytest
 
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.cashflows.yoy_inflation_leg import YoYInflationLeg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.actual_actual import ActualActual
@@ -29,7 +30,6 @@ from pquantlib.daycounters.actual_actual import Convention as ActualActualConven
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
-from pquantlib.instruments.make_yoy_inflation_cap_floor import yoy_inflation_leg
 from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCap,
     YoYInflationCapFloorArguments,
@@ -107,14 +107,11 @@ def _build_yoy_leg(*, nominal: float, payment_day_counter: DayCounter) -> list[C
         DateGeneration.Backward,
         False,
     )
-    return yoy_inflation_leg(
-        schedule,
-        cal,
-        _yoy_index(),
-        Period(3, TimeUnit.Months),
-        InterpolationType.AsIndex,
-        notional=nominal,
-        payment_day_counter=payment_day_counter,
+    return (
+        YoYInflationLeg(schedule, cal, _yoy_index(), Period(3, TimeUnit.Months), InterpolationType.AsIndex)
+        .with_notionals(nominal)
+        .with_payment_day_counter(payment_day_counter)
+        .build()
     )
 
 

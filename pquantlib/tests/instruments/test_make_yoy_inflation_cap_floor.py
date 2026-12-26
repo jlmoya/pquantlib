@@ -21,6 +21,7 @@ from typing import Any, cast
 import pytest
 
 from pquantlib.cashflows.yoy_inflation_coupon import YoYInflationCoupon
+from pquantlib.cashflows.yoy_inflation_leg import YoYInflationLeg
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.actual_actual import ActualActual
@@ -31,7 +32,6 @@ from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
 from pquantlib.instruments.make_yoy_inflation_cap_floor import (
     MakeYoYInflationCapFloor,
     make_yoy_inflation_cap_floor,
-    yoy_inflation_leg,
 )
 from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloor,
@@ -418,14 +418,11 @@ def test_yoy_inflation_leg_direct() -> None:
         DateGeneration.Forward,
         False,
     )
-    leg = yoy_inflation_leg(
-        schedule,
-        cal,
-        _index(),
-        _LAG,
-        InterpolationType.AsIndex,
-        notional=1000.0,
-        payment_day_counter=Actual360(),
+    leg = (
+        YoYInflationLeg(schedule, cal, _index(), _LAG, InterpolationType.AsIndex)
+        .with_notionals(1000.0)
+        .with_payment_day_counter(Actual360())
+        .build()
     )
     assert len(leg) == 3
     assert all(isinstance(c, YoYInflationCoupon) and c.nominal() == 1000.0 for c in leg)
@@ -476,14 +473,11 @@ def test_yoy_inflation_leg_reference_periods_match_cpp(key: str) -> None:
         if maker is None
         else maker.build()
     )
-    leg = yoy_inflation_leg(
-        schedule,
-        TARGET(),
-        YYEUHICP(),
-        _LAG,
-        InterpolationType.Flat,
-        notional=1000.0,
-        payment_day_counter=ActualActual(ActualActualConvention.ISMA),
+    leg = (
+        YoYInflationLeg(schedule, TARGET(), YYEUHICP(), _LAG, InterpolationType.Flat)
+        .with_notionals(1000.0)
+        .with_payment_day_counter(ActualActual(ActualActualConvention.ISMA))
+        .build()
     )
     for coupon, want in zip(leg, reference_reader.load("v143/cf/yoyleg")[key], strict=True):
         assert isinstance(coupon, YoYInflationCoupon)
