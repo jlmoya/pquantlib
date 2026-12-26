@@ -14,6 +14,7 @@ import pytest
 
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.credit.base_correlation_loss_model import (
     BaseCorrelationLossModel,
     BaseModel,
@@ -215,3 +216,41 @@ def test_the_default_base_is_the_large_homogeneous_pool() -> None:
     basket = _basket()
     basket.set_loss_model(BaseCorrelationLossModel(surface, _RECOVERIES))
     tight(basket.expected_tranche_loss(_after(5)), _CASES["Gaussian large homogeneous pool"]["expected"][2])
+
+
+@pytest.mark.parametrize(
+    ("generator", "same_pool", "retry_loss", "retry_prob", "clean_loss", "clean_prob"),
+    [
+        ("defaults, Gaussian, Sobol", False, 29.82, 0.934, 29.88, 0.936),
+        ("defaults, Gaussian, Sobol", True, 26.46, 0.598, 26.52, 0.600),
+        ("losses, Gaussian, Box-Muller", False, 29.26796875, 0.920, 29.32796875, 0.922),
+        ("losses, Gaussian, Box-Muller", True, 24.680625, 0.574, 24.740625, 0.576),
+    ],
+)
+def test_retry_after_failed_default_time_inversion(
+    generator: str, same_pool: bool, retry_loss: float, retry_prob: float, clean_loss: float, clean_prob: float
+) -> None:
+    initial, zero = _basket(), _basket(0.0)
+    retry = (
+        Basket(_TODAY, initial.names(), initial.notionals(), initial.pool(), 0.03, 0.06)
+        if same_pool else _basket(4.0)
+    )
+    model = _random(generator, 500)
+    d = _after(5)
+    initial.set_loss_model(model)
+    initial.expected_tranche_loss(d)
+    model.update()
+    zero.set_loss_model(model)
+    with pytest.raises(LibraryException, match=r"^t < 0$"):
+        zero.expected_tranche_loss(d)
+
+    retry.set_loss_model(model)
+    tight(retry.expected_tranche_loss(d), retry_loss)
+    tight(retry.prob_at_least_n_events(2, d), retry_prob)
+    assert len(model.sims_buffer()) == 501
+    assert model.sims_buffer()[0] == []
+
+    model.update()
+    tight(retry.expected_tranche_loss(d), clean_loss)
+    tight(retry.prob_at_least_n_events(2, d), clean_prob)
+    assert len(model.sims_buffer()) == 500

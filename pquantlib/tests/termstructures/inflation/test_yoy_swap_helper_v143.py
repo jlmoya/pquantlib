@@ -9,6 +9,7 @@ Probe:     migration-harness/cpp/probes/v143_ts_yoyswaphelper/probe.cpp
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from typing import Any, cast
@@ -229,7 +230,6 @@ def _null_curve() -> None:
 
 
 def _evaluation_date_after_maturity() -> None:
-    # C++ throws while the date is being set, the port when the helper is used
     helper = _5Y.helper()
     ObservableSettings().evaluation_date = _d(14, Month.August, 2012)
     helper.implied_quote()
@@ -321,3 +321,24 @@ def test_index_that_was_passed_in_does_not_learn_the_curve() -> None:
     clone = helper.swap().yoy_inflation_index()
     assert clone is not index
     assert clone.yoy_inflation_term_structure() is curve
+
+
+def test_expired_yoy_curve_does_not_block_historical_valuation() -> None:
+    helper = _5Y.helper()
+    curve = PiecewiseYoYInflationCurve(
+        reference_date=_TODAY,
+        base_date=inflation_period(_TODAY - Period(1, TimeUnit.Months), Frequency.Monthly)[0],
+        base_yoy_rate=0.03,
+        frequency=Frequency.Monthly,
+        day_counter=Thirty360(Thirty360Convention.BondBasis),
+        instruments=[helper],
+    )
+    helper.set_term_structure(curve)
+    expired = weakref.ref(helper)
+    del helper, curve
+    ObservableSettings().evaluation_date = _d(14, Month.August, 2012)
+    assert expired() is None
+    ObservableSettings().evaluation_date = _TODAY
+    live = _5Y.helper()
+    live.set_term_structure(_yoy_curve())
+    _assert_helper(live, _REF["evaluation_date"][f"relative_{_TODAY.serial_number()}"])

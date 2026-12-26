@@ -10,7 +10,7 @@ Reference:    migration-harness/references/v143/experimental/creditlm.json
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from functools import cache
 from typing import Any, cast
 
@@ -75,6 +75,18 @@ _SEED = 2863311530
 _N_SIMS = 512
 _YEARS = (1, 3, 5)
 _NAMES = range(4)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _basket_market() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """Keep cached baskets within their market date and release them before earlier valuations."""
+    ObservableSettings().evaluation_date = _TODAY
+    yield
+    _default_model.cache_clear()
+    _constant_loss_model.cache_clear()
+    _constant_loss_basket.cache_clear()
+    _spot_model.cache_clear()
+    _simulated.cache_clear()
 
 
 def _horizon(years: int) -> Date:

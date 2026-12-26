@@ -11,7 +11,7 @@ Reference:    migration-harness/references/v143/experimental/lossmodels.json
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from functools import cache
 from typing import Any, NamedTuple, cast
 
@@ -84,6 +84,14 @@ _PORTFOLIOS = {
     "single": _Portfolio([0.04], [250.0], [0.3], 0.1, 0.4, [[0.45]]),
 }
 _OTHER = _MIXED._replace(notionals=[300.0, 50.0, 120.0, 60.0, 90.0])
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _basket_market() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """Keep cached baskets within their market date and release them before earlier valuations."""
+    ObservableSettings().evaluation_date = _TODAY
+    yield
+    _priced.cache_clear()
 
 
 def _horizon(years: int) -> Date:

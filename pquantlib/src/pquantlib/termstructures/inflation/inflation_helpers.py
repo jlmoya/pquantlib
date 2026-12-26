@@ -212,7 +212,7 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
     # ---- BootstrapHelper hooks ---------------------------------------
 
     def _initialize_dates(self) -> None:
-        self._swap = None  # on demand, for the reason given in the other helper
+        self._swap = None
 
     def set_term_structure(self, ts: ZeroInflationTermStructure) -> None:
         super().set_term_structure(ts)
@@ -283,7 +283,7 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
 
             self._forecast_index.register_with(self)
             _register(nominal_yts, self)
-            self._swap: YearOnYearInflationSwap | None = self._make_swap()
+            self._swap: YearOnYearInflationSwap = self._make_swap()
             self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
     def _make_swap(self) -> YearOnYearInflationSwap:
@@ -320,11 +320,10 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
     # ---- BootstrapHelper hooks ---------------------------------------
 
     def _initialize_dates(self) -> None:
-        # C++ builds the new swap here and throws if the evaluation date has
-        # passed the maturity. In this port that would also happen to helpers
-        # nobody uses any more: they and their curve refer to each other and
-        # live until the garbage collector finds them. So build it on demand.
-        self._swap = None
+        # QuantLib v1.44.1 bootstraphelper.hpp:145-150 records the attempted
+        # date even if the schedule fails. The old swap then remains in use.
+        self._eval_date_at_last_init = self._today()
+        self._swap = self._make_swap()
 
     def set_term_structure(self, ts: YoYInflationTermStructure) -> None:
         super().set_term_structure(ts)
@@ -342,8 +341,6 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         return self._index
 
     def swap(self) -> YearOnYearInflationSwap:
-        if self._swap is None:
-            self._swap = self._make_swap()
         return self._swap
 
 

@@ -11,9 +11,10 @@ from typing import Any
 import pytest
 
 from pquantlib.currencies.america import USDCurrency
+from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
-from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
+from pquantlib.experimental.credit.default_probability_key import DefaultProbKey, NorthAmericaCorpDefaultKey
 from pquantlib.experimental.credit.default_type import (
     AtomicDefault,
     DefaultType,
@@ -30,6 +31,7 @@ from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
 
 
 class _ConstantCopula:
@@ -159,3 +161,26 @@ def test_random_default_model_size_mismatch_rejected() -> None:
             accuracy=1.0e-6,
             seed=42,
         )
+
+
+def test_reset_after_pool_shrinks() -> None:
+    today = Date.from_ymd(19, Month.March, 2014)
+    key = NorthAmericaCorpDefaultKey(EURCurrency(), Seniority.SecDom, Period(), 1.0)
+    issuer = Issuer([(key, FlatHazardRate(today, 0.5, Actual365Fixed()))])
+    pool = Pool()
+    pool.add("A", issuer, key)
+    pool.add("B", issuer, key)
+    copula = _ConstantCopula(0.2)
+    model = GaussianRandomDefaultModel(pool, [key, key], copula, 1e-10, 42)
+    pool.clear()
+    pool.add("A", issuer, key)
+    model.reset()
+    fresh = GaussianRandomDefaultModel(pool, [key], copula, 1e-10, 42)
+    for generator in (model, fresh):
+        times: list[float] = []
+        for _ in range(500):
+            generator.next_sequence(10.0)
+            times.append(pool.get_time("A"))
+        tolerance.tight(times[0], 2.5843439410901907)
+        tolerance.tight(times[1], 1.2801400502800298)
+        tolerance.tight(sum(times), 1014.8770544074717)

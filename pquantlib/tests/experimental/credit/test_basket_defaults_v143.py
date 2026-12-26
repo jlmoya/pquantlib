@@ -262,15 +262,21 @@ def test_a_basket_that_does_not_exist_yet() -> None:
 
 
 def test_a_basket_set_back_before_its_inception() -> None:
-    """The change of the date goes through, the questions fail as in C++."""
     ObservableSettings().evaluation_date = _INCEPTION
     basket = _basket(0.0, 1.0)
     basket.set_loss_model(_MODELS["binomial"]())
-    ObservableSettings().evaluation_date = _INCEPTION - 1
-    for call in (basket.settled_loss, basket.live_list, basket.remaining_tranche_notional):
-        _compare(call, _REF["early"], "set back")
+    message = r"could not notify one or more observers: Target date lies before basket inception$"
+    with pytest.raises(LibraryException, match=message):
+        ObservableSettings().evaluation_date = _INCEPTION - 1
+    assert ObservableSettings().evaluation_date == _INCEPTION - 1
+    assert basket.settled_loss() == 0.0
+    assert basket.remaining_notional() == 500.0
+    assert basket.live_list() == [0, 1, 2, 3, 4]
+    _compare(lambda: basket.settled_loss(_INCEPTION - 1), _REF["early"], "explicit date")
+    _compare(basket.remaining_tranche_notional, _REF["early"], "set back")
     ObservableSettings().evaluation_date = _INCEPTION
     assert basket.live_list() == [0, 1, 2, 3, 4]
+    assert basket.remaining_tranche_notional() == 500.0
 
 
 @pytest.mark.parametrize("case", _REF["lhp"], ids=lambda c: f"{c['correlation']}-{c['recovery']}")

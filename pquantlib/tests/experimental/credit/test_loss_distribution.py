@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.credit.distribution import Distribution
 from pquantlib.experimental.credit.loss_distribution import (
     BinomialProbabilityOfAtLeastNEvents,
@@ -378,3 +379,23 @@ def test_v143_loss_dist_shape_accessors(v143_ref: dict[str, Any]) -> None:
     assert ldbk.buckets() == v143_ref["lossdist_buckets"]
     tolerance.tight(ldbk.maximum(), v143_ref["lossdist_maximum"])
     assert isinstance(ldbk, LossDist)
+
+
+def test_bucketing_rejects_nan_loss() -> None:
+    buckets = LossDistBucketing(10, 10.0)
+    with pytest.raises(LibraryException, match=r"^loss nan must be >= 0$"):
+        buckets([float("nan")], [0.25])
+
+    finite = buckets([1.0], [0.25])
+    assert finite.density(0) == 0.75
+    assert finite.cumulative(9) == 1.0
+
+
+def test_bucketing_checks_losses_only_for_positive_mass() -> None:
+    buckets = LossDistBucketing(10, 10.0)
+    empty = buckets([10.0, -1.0], [1.0, 0.25])
+    assert empty.density(0) == 0.0
+    assert empty.cumulative(9) == 0.0
+
+    with pytest.raises(LibraryException, match=r"^loss -1 must be >= 0$"):
+        buckets([10.0, -1.0], [0.99, 0.25])

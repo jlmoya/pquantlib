@@ -243,11 +243,14 @@ def test_a_basket_that_cannot_be_updated_keeps_nothing_of_its_callers_alive() ->
 
     def move_before_inception() -> weakref.ref[SimpleQuote]:
         unrelated = SimpleQuote(1.0)
-        ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2023)
+        message = r"could not notify one or more observers: Target date lies before basket inception$"
+        with pytest.raises(LibraryException, match=message):
+            ObservableSettings().evaluation_date = Date.from_ymd(15, Month.January, 2023)
         return weakref.ref(unrelated)
 
     unrelated = move_before_inception()
     gc.collect()
     assert unrelated() is None
     with pytest.raises(LibraryException, match=r"^Target date lies before basket inception$"):
-        basket.remaining_size()
+        basket.remaining_size(Date.from_ymd(15, Month.January, 2023))
+    assert basket.remaining_size() == 5
