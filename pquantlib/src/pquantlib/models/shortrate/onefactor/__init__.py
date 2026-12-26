@@ -12,8 +12,6 @@ Hierarchy:
   ``discount_bond(t, T, r) = A(t, T) * exp(-B(t, T) * r)``).
 - Concretes: ``vasicek.Vasicek``, ``hull_white.HullWhite``,
   ``cox_ingersoll_ross.CoxIngersollRoss``,
-  ``extended_cox_ingersoll_ross.ExtendedCoxIngersollRoss``.
-
-BlackKarasinski deferred per L4-B carve-out (requires the lattice/tree
-fitting infrastructure).
+  ``extended_cox_ingersoll_ross.ExtendedCoxIngersollRoss``,
+  ``black_karasinski.BlackKarasinski`` (without closed forms).
 """

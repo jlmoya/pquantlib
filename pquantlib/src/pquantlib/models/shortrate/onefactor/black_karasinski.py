@@ -1,6 +1,6 @@
 """Black-Karasinski log-normal short-rate model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/blackkarasinski.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodels/blackkarasinski.{hpp,cpp} (v1.44.1).
 
 Implements the SDE for the *log* short rate:
 
@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib.math import ieee
 from pquantlib.math.optimization.constraint import PositiveConstraint
+from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
 from pquantlib.models.parameter import (
@@ -44,10 +45,10 @@ from pquantlib.models.shortrate.onefactor.one_factor_model import (
 )
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
+from pquantlib.time.time_grid import TimeGrid
 
 if TYPE_CHECKING:
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-    from pquantlib.time.time_grid import TimeGrid
 
 
 class _BlackKarasinskiDynamics(ShortRateDynamics):
@@ -73,6 +74,30 @@ class _BlackKarasinskiDynamics(ShortRateDynamics):
     def short_rate(self, t: float, variable: float) -> float:
         # # C++ parity: blackkarasinski.hpp:88 — ``exp(x + fitting(t))``.
         return ieee.exp(variable + self._fitting(t))
+
+
+class _Helper:
+    """What a slice of the tree misses of a discount bond's price, as a function of ``phi`` there.
+
+    # C++ parity: ``class BlackKarasinski::Helper`` (blackkarasinski.cpp:27-56).
+    """
+
+    __slots__ = ("_discount_bond_price", "_dt", "_dx", "_state_prices", "_x_min")
+
+    def __init__(self, i: int, x_min: float, dx: float, discount_bond_price: float, tree: ShortRateTree) -> None:
+        self._dt: float = tree.time_grid().dt(i)
+        self._x_min: float = x_min
+        self._dx: float = dx
+        self._state_prices: list[float] = tree.state_prices(i).tolist()
+        self._discount_bond_price: float = discount_bond_price
+
+    def __call__(self, theta: float) -> float:
+        value = self._discount_bond_price
+        x = self._x_min
+        for state_price in self._state_prices:
+            value -= state_price * ieee.exp(-ieee.exp(theta + x) * self._dt)
+            x += self._dx
+        return value
 
 
 class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):
@@ -135,44 +160,37 @@ class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):
     # --- ShortRateModel surface ------------------------------------------
 
     def dynamics(self) -> ShortRateDynamics:
-        """Return a fresh dynamics object — invoked by the tree fitter.
+        """The dynamics, after ``phi`` was fitted on fifty steps up to the end of the curve.
 
-        # C++ parity: ``BlackKarasinski::dynamics`` (blackkarasinski.cpp:91-100).
+        # C++ parity: ``BlackKarasinski::dynamics`` (blackkarasinski.cpp:110-119).
 
-        The C++ source calibrates ``phi`` by building a 50-step lattice
-        before returning the dynamics; we keep the same idiom for
-        parity (the cached ``_phi`` already has the right fitter
-        type, so the call is cheap if no calibration is needed yet).
+        They know ``phi`` at these times only. They share it with the model, so that a later ``tree`` or ``dynamics``
+        replaces its times and values here too.
         """
+        self.tree(TimeGrid.regular(self.term_structure.max_time(), 50))
         return _BlackKarasinskiDynamics(self._phi, self.a(), self.sigma())
 
     def tree(self, grid: TimeGrid) -> ShortRateTree:
-        """Build a numerically-fitted trinomial tree for BK.
+        """Trinomial tree on ``grid``, with ``phi`` fitted to the curve slice by slice.
 
-        # C++ parity: ``BlackKarasinski::tree`` (blackkarasinski.cpp:70-89).
-
-        Overrides ``OneFactorModel.tree``: BK has no closed-form
-        discount bond, so the tree must numerically calibrate ``phi``
-        via Brent at each grid time.
+        # C++ parity: ``BlackKarasinski::tree`` (blackkarasinski.cpp:71-108).
         """
-        dyn = self.dynamics()
-        # C++ uses TrinomialTree(process, grid) — *not* the is_positive
-        # branch despite r > 0, because the *state* x = ln r is not
-        # constrained (only the short rate exp(x + phi) is).
-        trinomial = TrinomialTree(dyn.process, grid)
-        # Pull the NumericalImpl out of the held phi parameter so the
-        # tree can call ``set`` / ``change`` / ``reset`` on it.
+        dynamics = _BlackKarasinskiDynamics(self._phi, self.a(), self.sigma())
+        trinomial = TrinomialTree(dynamics.process, grid)
+        numeric_tree = ShortRateTree(trinomial, dynamics, grid)
+
         impl = self._phi.impl
-        assert isinstance(impl, TermStructureFittingParameterImpl), (
-            "BlackKarasinski.phi must hold a TermStructureFittingParameterImpl"
-        )
-        return ShortRateTree(
-            trinomial,
-            dyn,
-            grid,
-            phi=impl,
-            term_structure=self.term_structure,
-        )
+        assert isinstance(impl, TermStructureFittingParameterImpl)
+        impl.reset()
+        value = 1.0
+        for i in range(grid.size() - 1):
+            discount_bond = self.term_structure.discount(grid[i + 1])
+            finder = _Helper(i, trinomial.underlying(i, 0), trinomial.dx(i), discount_bond, numeric_tree)
+            solver = Brent()
+            solver.set_max_evaluations(1000)
+            value = solver.solve(finder, 1e-7, value, -50.0, 50.0)
+            impl.set(grid[i], value)
+        return numeric_tree
 
 
 __all__ = ["BlackKarasinski"]

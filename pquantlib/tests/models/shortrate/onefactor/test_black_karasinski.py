@@ -66,9 +66,7 @@ def test_black_karasinski_dynamics_round_trip() -> None:
     curve = _curve()
     bk = BlackKarasinski(curve, a=0.1, sigma=0.1)
     grid = TimeGrid.regular(end=1.0, steps=10)
-    bk.tree(grid)
-
-    dyn: ShortRateDynamics = bk.dynamics()
+    dyn: ShortRateDynamics = bk.tree(grid).dynamics
     # Round-trip at the populated grid times only.
     for i in (1, 5, 9):
         t = grid[i]
@@ -139,7 +137,7 @@ def test_black_karasinski_short_rate_is_positive() -> None:
     # Penultimate slice — phi is set at every grid[i] for i < size-1.
     penult = grid.size() - 2
     n_penult = tree.size(penult)
-    dyn = bk.dynamics()
+    dyn = tree.dynamics
     rs = [
         dyn.short_rate(grid[penult], tree.underlying(penult, j))
         for j in range(n_penult)

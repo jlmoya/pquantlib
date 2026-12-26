@@ -17,11 +17,6 @@ needs to MRO-multi-inherit from both ``OneFactorModel`` (CalibratedModel
 subclass) and ``AffineModel``, which Python only supports cleanly with
 a concrete (abstract) class.
 
-``ShortRateModel`` is added here in L4-B — it's the CalibratedModel
-subclass with the abstract ``tree(TimeGrid)`` method. The tree() impl
-itself is deferred per the cluster spec (TrinomialTree + lattice
-plumbing carry-overs).
-
 L4-A scope (this module): the three abstract bases required to define
 ``calibrate()`` semantics. Concrete models land in L4-B/C/D/E.
 
@@ -73,8 +68,10 @@ from pquantlib.patterns.observer import Observable
 if TYPE_CHECKING:
     from pquantlib.math.optimization.end_criteria import EndCriteria
     from pquantlib.math.optimization.optimization_method import OptimizationMethod
+    from pquantlib.methods.lattices.lattice import Lattice
     from pquantlib.payoffs import OptionType
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+    from pquantlib.time.time_grid import TimeGrid
 
 
 @runtime_checkable
@@ -698,16 +695,17 @@ class ShortRateModel(CalibratedModel):
     """Abstract one-/multi-factor short-rate model.
 
     # C++ parity: ``class ShortRateModel : public CalibratedModel`` in
-    # ql/models/model.hpp:141-145 (v1.42.1).
-
-    Has ``tree(TimeGrid) -> Lattice`` as the only added abstract — its
-    implementation depends on TrinomialTree / Lattice lattice machinery
-    that is deferred per the L1 carve-outs. Concrete short-rate models
-    in L4-B (Vasicek/HullWhite/CIR) declare the method but raise
-    ``LibraryException("tree not yet implemented")`` when called.
+    # ql/models/model.hpp:139-145 (v1.44.1).
     """
 
     def __init__(self, n_arguments: int) -> None:
         # C++ parity: model.cpp ShortRateModel ctor — forwards to
         # CalibratedModel(n_arguments).
         super().__init__(n_arguments)
+
+    @abstractmethod
+    def tree(self, grid: TimeGrid) -> Lattice:
+        """The lattice of this model on ``grid``.
+
+        # C++ parity: pure-virtual ``ShortRateModel::tree(const TimeGrid&)``.
+        """

@@ -36,11 +36,6 @@ concrete ``AffineModel`` base — its surface is captured by
 therefore inherits ``TwoFactorModel + TermStructureConsistentModel``
 only; ``discount`` / ``discount_bond`` / ``discount_bond_option`` are
 implemented directly on G2 to satisfy ``ShortRateModelProtocol``.
-
-Deferred from L4-D: the C++ ``tree(grid)`` override from TwoFactorModel
-is inherited but raises LibraryException (see two_factor_model.py for
-the deferral note). G2's calibration via ``calibrate`` (inherited from
-CalibratedModel) works once concrete SwaptionHelpers from L4-C land.
 """
 
 from __future__ import annotations
