@@ -14,10 +14,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import inner_product
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import (
     LMMDriftCalculator,
@@ -70,10 +69,13 @@ class LogNormalFwdRateBalland(MarketModelEvolver):
         self._generator = factory.create(self._number_of_factors, steps - initial_step)
         self._current_step = initial_step
 
+        # Of each step the rows of the matrix.
+        self._pseudo_roots: list[list[list[float]]] = []
         self._calculators: list[LMMDriftCalculator] = []
         self._fixed_drifts: list[list[float]] = []
         for j in range(steps):
             a = market_model.pseudo_root(j)
+            self._pseudo_roots.append(a.tolist())
             self._calculators.append(
                 LMMDriftCalculator(
                     a, self._displacements, self._rate_taus, numeraires[j], self._alive[j]
@@ -115,16 +117,15 @@ class LogNormalFwdRateBalland(MarketModelEvolver):
             self._drifts1[:] = self._initial_drifts
 
         weight = self._generator.next_step(self._brownians)
-        a = self._market_model.pseudo_root(self._current_step)
+        a = self._pseudo_roots[self._current_step]
         fixed_drift = self._fixed_drifts[self._current_step]
-        brownians = np.asarray(self._brownians, dtype=np.float64)
         initial_rates = self._market_model.initial_rates()
 
         alive = self._alive[self._current_step]
         n = self._number_of_rates
         for i in range(alive, n):
             self._log_forwards[i] += self._drifts1[i] + fixed_drift[i]
-            self._log_forwards[i] += float(a[i] @ brownians)
+            self._log_forwards[i] += inner_product(a[i], self._brownians)
             self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
 
         # Balland: replace predicted forwards by the geometric mean of the

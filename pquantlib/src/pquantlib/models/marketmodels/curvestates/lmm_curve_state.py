@@ -47,21 +47,16 @@ class LMMCurveState(CurveState):
         # C++ parity: lmmcurvestate.cpp setOnForwardRates.
         """
         n = self._number_of_rates
-        qassert.require(
-            len(rates) == n,
-            f"rates mismatch: {n} required, {len(rates)} provided",
-        )
-        qassert.require(
-            first_valid_index < n,
-            f"first valid index must be less than {n}: {first_valid_index} not allowed",
-        )
+        if len(rates) != n:
+            qassert.fail(f"rates mismatch: {n} required, {len(rates)} provided")
+        if first_valid_index >= n:
+            qassert.fail(f"first valid index must be less than {n}: {first_valid_index} not allowed")
         self._first = first_valid_index
+        self._forward_rates[self._first :] = rates[self._first :]
+        ratio = self._disc_ratios[self._first]
         for i in range(self._first, n):
-            self._forward_rates[i] = rates[i]
-        for i in range(self._first, n):
-            self._disc_ratios[i + 1] = self._disc_ratios[i] / (
-                1.0 + self._forward_rates[i] * self._rate_taus[i]
-            )
+            ratio /= 1.0 + rates[i] * self._rate_taus[i]
+            self._disc_ratios[i + 1] = ratio
         self._first_cot_annuity_comped = n
 
     def set_on_discount_ratios(
@@ -90,12 +85,13 @@ class LMMCurveState(CurveState):
         self._first_cot_annuity_comped = n
 
     def _check_initialized(self) -> None:
-        qassert.require(self._first < self._number_of_rates, "curve state not initialized yet")
+        if self._first >= self._number_of_rates:
+            qassert.fail("curve state not initialized yet")
 
     def discount_ratio(self, i: int, j: int) -> float:
         self._check_initialized()
-        qassert.require(min(i, j) >= self._first, "invalid index")
-        qassert.require(max(i, j) <= self._number_of_rates, "invalid index")
+        if min(i, j) < self._first or max(i, j) > self._number_of_rates:
+            qassert.fail("invalid index")
         return self._disc_ratios[i] / self._disc_ratios[j]
 
     def forward_rate(self, i: int) -> float:

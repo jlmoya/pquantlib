@@ -31,7 +31,7 @@ class is exported here.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 import numpy.typing as npt
@@ -57,6 +57,14 @@ def dot_product(v1: Array, v2: Array) -> float:
         return 0.0
     with np.errstate(all="ignore"):
         return float(np.cumsum(v1 * v2)[-1])
+
+
+def inner_product(a: Sequence[float], b: Sequence[float]) -> float:
+    """C++ ``std::inner_product`` from 0: ``dot_product`` of two lists, which is faster for short ones."""
+    result = 0.0
+    for x, y in zip(a, b, strict=True):
+        result += x * y
+    return result
 
 
 def total(values: Iterable[float]) -> float:

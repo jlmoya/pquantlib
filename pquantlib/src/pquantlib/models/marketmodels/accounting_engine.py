@@ -73,40 +73,35 @@ class AccountingEngine:
 
     def _single_path_values(self, values: list[float]) -> float:
         # C++ parity: accountingengine.cpp AccountingEngine::singlePathValues.
-        for i in range(self._number_products):
-            self._numeraires_held[i] = 0.0
-        weight = self._evolver.start_new_path()
-        self._product.reset()
+        evolver = self._evolver
+        product = self._product
+        held = self._numeraires_held
+        held[:] = [0.0] * self._number_products
+        weight = evolver.start_new_path()
+        product.reset()
         principal_in_numeraire_portfolio = 1.0
 
         done = False
         while not done:
-            this_step = self._evolver.current_step()
-            weight *= self._evolver.advance_step()
-            done = self._product.next_time_step(
-                self._evolver.current_state(),
-                self._number_cash_flows_this_step,
-                self._cash_flows_generated,
-            )
-            numeraire = self._evolver.numeraires()[this_step]
+            this_step = evolver.current_step()
+            weight *= evolver.advance_step()
+            state = evolver.current_state()
+            done = product.next_time_step(state, self._number_cash_flows_this_step, self._cash_flows_generated)
+            numeraire = evolver.numeraires()[this_step]
 
-            for i in range(self._number_products):
-                cashflows = self._cash_flows_generated[i]
-                for j in range(self._number_cash_flows_this_step[i]):
-                    discounter = self._discounters[cashflows[j].time_index]
-                    bonds = cashflows[j].amount * discounter.numeraire_bonds(
-                        self._evolver.current_state(), numeraire
-                    )
-                    self._numeraires_held[i] += bonds / principal_in_numeraire_portfolio
+            for i, number in enumerate(self._number_cash_flows_this_step):
+                if number == 0:
+                    continue
+                for cash_flow in self._cash_flows_generated[i][:number]:
+                    discounter = self._discounters[cash_flow.time_index]
+                    bonds = cash_flow.amount * discounter.numeraire_bonds(state, numeraire)
+                    held[i] += bonds / principal_in_numeraire_portfolio
 
             if not done:
-                next_numeraire = self._evolver.numeraires()[this_step + 1]
-                principal_in_numeraire_portfolio *= self._evolver.current_state().discount_ratio(
-                    numeraire, next_numeraire
-                )
+                next_numeraire = evolver.numeraires()[this_step + 1]
+                principal_in_numeraire_portfolio *= state.discount_ratio(numeraire, next_numeraire)
 
-        for i in range(len(self._numeraires_held)):
-            values[i] = self._numeraires_held[i] * self._initial_numeraire_value
+        values[:] = [bonds * self._initial_numeraire_value for bonds in held]
         return weight
 
     def multiple_path_values(
