@@ -21,7 +21,7 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import KeepsObservables, observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
@@ -76,7 +76,7 @@ class StubIborCoupon(IborCoupon):
     # C++ parity: ``StubIborCoupon`` (stubiborcoupon.hpp:72-166, stubiborcoupon.cpp:228-296).
     """
 
-    class WeightedIndex(IborIndex):
+    class WeightedIndex(IborIndex, KeepsObservables):
         """Linear combination of Ibor indices with fixed weights.
 
         It has neither fixings nor a forecast curve: both are those of its components. They differ only in their
@@ -180,17 +180,24 @@ class StubIborCoupon(IborCoupon):
         self._weighted_index: StubIborCoupon.WeightedIndex = _make_stub_index(
             stub_index_selection, accrual_start_date, accrual_end_date, fixing_days, is_in_arrears, fixing_convention
         )
-        super().__init__(
-            payment_date, nominal, accrual_start_date, accrual_end_date, fixing_days, self._weighted_index, gearing,
-            spread, ref_period_start, ref_period_end, day_counter, is_in_arrears, ex_coupon_date, fixing_convention,
-        )
-        # The coupon fixes by the calendar of the selected indices, which can differ from that of the first candidate.
-        for index, _ in self._weighted_index.components():
-            qassert.require(
-                index.value_date(self.fixing_date()) == accrual_start_date,
-                f"{index.name()} value date for the coupon fixing date {self.fixing_date()} does not match accrual "
-                f"start date {accrual_start_date}",
+        try:
+            super().__init__(
+                payment_date, nominal, accrual_start_date, accrual_end_date, fixing_days, self._weighted_index, gearing,
+                spread, ref_period_start, ref_period_end, day_counter, is_in_arrears, ex_coupon_date, fixing_convention,
             )
+            # The selected calendar can differ from the first candidate's calendar.
+            for index, _ in self._weighted_index.components():
+                qassert.require(
+                    index.value_date(self.fixing_date()) == accrual_start_date,
+                    f"{index.name()} value date for the coupon fixing date {self.fixing_date()} does not match accrual "
+                    f"start date {accrual_start_date}",
+                )
+        except BaseException:
+            # A traceback can keep both observers alive past C++ unwinding
+            # (v1.44.1 stubiborcoupon.cpp:238-269, observable.hpp:232-235).
+            self.unregister_with_all()
+            self._weighted_index.unregister_with_all()
+            raise
 
     def stub_index_selection(self) -> StubIndexSelection:
         return self._stub_index_selection

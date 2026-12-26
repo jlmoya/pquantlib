@@ -441,7 +441,7 @@ def test_rejected_weighted_index_leaves_no_observers_with_traceback_held() -> No
     assert [source.observers() for source in sources] == before
 
 
-def _two_calendars() -> object:
+def _two_calendars() -> StubIndexSelection:
     calendar = BespokeCalendar("other")
     calendar.add_weekend(Weekday.Saturday)
     calendar.add_weekend(Weekday.Sunday)
@@ -450,7 +450,37 @@ def _two_calendars() -> object:
         "Second", _months(3), 3, EURCurrency(), WeekendsOnly(), _MODIFIED_FOLLOWING, False, Actual360(),
         _flat(_TODAY, 0.01),
     )
-    return _coupon(StubIndexSelection(_CLOSEST, [_custom(calendar=calendar), second]), _START, _END)
+    return StubIndexSelection(_CLOSEST, [_custom(calendar=calendar), second])
+
+
+@pytest.mark.parametrize("name", ["coupon without a gearing", "fixing date by another calendar"])
+def test_rejected_stub_detaches_only_its_own_observers_with_traceback_held(name: str) -> None:
+    if name == "coupon without a gearing":
+        euribor = _Euribor()
+        selection = StubIndexSelection(_INTERPOLATED, [euribor.m1, euribor.m3])
+        live = StubIborCoupon(_END, 100.0, _START, _END, 2, selection)
+        gearing, spread = 0.0, 0.0
+    else:
+        selection = _two_calendars()
+        second = selection.indices()[1]
+        live = StubIborCoupon(_END, 100.0, _START, _END, 3, StubIndexSelection(_CLOSEST, [second]))
+        gearing, spread = 1.5, 0.001
+
+    # The live coupon shares components and both history notifiers with the rejected one.
+    index = live.ibor_index()
+    assert isinstance(index, StubIborCoupon.WeightedIndex)
+    sources = (
+        *selection.indices(), ObservableSettings(), IndexManager().notifier("Weighted3M Actual/360"),
+        IndexManager().notifier(index.name()), index,
+    )
+    before = [source.observers() for source in sources]
+
+    with pytest.raises(LibraryException) as refused:
+        StubIborCoupon(_END, 100.0, _START, _END, 2, selection, gearing, spread)
+
+    assert str(refused.value) == _CASES["refused: " + name]["expected"]
+    assert refused.value.__traceback__ is not None
+    assert [source.observers() for source in sources] == before
 
 
 def _refused() -> dict[str, Callable[[], object]]:
@@ -490,7 +520,7 @@ def _refused() -> dict[str, Callable[[], object]]:
         ),
         "end before the maturities": lambda: _coupon(both, _START, _START + 7),
         "end after the maturities": lambda: _coupon(both, _START, Date.from_ymd(29, Month.April, 2016)),
-        "fixing date by another calendar": _two_calendars,
+        "fixing date by another calendar": lambda: _coupon(_two_calendars(), _START, _END),
         "weighted index without components": weighted,
         "weighted index with other fixing days": lambda: weighted(m3, _custom(fixing_days=0)),
         "weighted index with another calendar": lambda: weighted(m3, _custom(calendar=NullCalendar())),
