@@ -137,8 +137,12 @@ def _arithmetic_coupon(index: Sofr, by_approx: bool, mean_reversion: float) -> O
     ("by_approx", "flat_rate", "expected"),
     [
         (False, 50_000.0, math.inf),
+        (True, 50_000.0, math.inf),
+        # Only the daily path divides the zero January 7 discount by the zero January 8 discount.
         (False, 55_000.0, math.nan),
+        (True, 55_000.0, math.inf),
         (False, 70_000.0, math.nan),
+        (True, 70_000.0, math.nan),
     ],
 )
 def test_arithmetic_zero_end_discount(by_approx: bool, flat_rate: float, expected: float) -> None:
