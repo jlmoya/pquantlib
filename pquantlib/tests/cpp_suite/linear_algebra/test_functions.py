@@ -10,11 +10,14 @@ from __future__ import annotations
 import cmath
 import math
 
-from pquantlib.math.constants import QL_EPSILON
+import pytest
+
+from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.math.expm1 import expm1, log1p
 from pquantlib.math.factorial import Factorial
 from pquantlib.math.modified_bessel import modified_bessel_i, modified_bessel_k
+from pquantlib.testing import tolerance
 
 from ._tools import Failures
 
@@ -140,6 +143,32 @@ def test_complex_log1p_at_minus_one() -> None:
 
 def test_complex_expm1_real_overflow() -> None:
     assert expm1(complex(710.0, 0.0)) == complex(math.inf, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("imag", "expected"),
+    [
+        (1.0, complex(math.inf, math.inf)),
+        (-1.0, complex(math.inf, -math.inf)),
+        (2.0, complex(-math.inf, math.inf)),
+        (-2.0, complex(-math.inf, -math.inf)),
+        (math.pi / 4.0, complex(math.inf, math.inf)),
+    ],
+)
+def test_complex_expm1_overflow_signs(imag: float, expected: complex) -> None:
+    assert expm1(complex(710.0, imag)) == expected
+
+
+def test_complex_expm1_overflow_boundary() -> None:
+    limit = 709.782712893384
+    value = expm1(complex(limit, 1.0))
+    tolerance.tight(value.real, 9.712977460094109e307)
+    tolerance.tight(value.imag, 1.5127066125749517e308)
+    assert expm1(complex(math.nextafter(limit, math.inf), 1.0)) == complex(math.inf, math.inf)
+
+
+def test_complex_expm1_overflow_before_modulus() -> None:
+    assert expm1(complex(QL_MAX_REAL, QL_MAX_REAL)) == complex(-math.inf, math.inf)
 
 
 def test_complex_real_axis_preserves_negative_imaginary_zero() -> None:

@@ -246,10 +246,12 @@ class IncrementalStatistics:
     def skewness(self) -> float:
         """Unbiased weighted skewness.
 
-        # C++ parity: incrementalstatistics.cpp:64-72, over boost's lazy
+        # C++ parity: v1.44.1 incrementalstatistics.cpp:64-72, over boost's lazy
         # ``weighted_skewness`` (weighted_skewness.hpp:60-68).
         """
         qassert.require(self._count > 2, "sample number <= 2, unsufficient")
+        if self._weight_sum == 0.0:
+            return math.nan
         m1 = self._lazy_mean()
         m2 = self._weighted_moment(2)
         m3 = self._weighted_moment(3)
@@ -264,10 +266,12 @@ class IncrementalStatistics:
     def kurtosis(self) -> float:
         """Unbiased weighted excess kurtosis.
 
-        # C++ parity: incrementalstatistics.cpp:74-88, over boost's lazy
+        # C++ parity: v1.44.1 incrementalstatistics.cpp:74-88, over boost's lazy
         # ``weighted_kurtosis`` (weighted_kurtosis.hpp:64-72).
         """
         qassert.require(self._count > 3, "sample number <= 3, unsufficient")
+        if self._weight_sum == 0.0:
+            return math.nan
         m1 = self._lazy_mean()
         m2 = self._weighted_moment(2)
         m3 = self._weighted_moment(3)
