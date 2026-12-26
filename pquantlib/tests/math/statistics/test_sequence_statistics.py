@@ -197,4 +197,4 @@ def test_reset_clears_the_quadratic_sum() -> None:
     stats.add([3.0, 4.0])
     covariance = stats.covariance()
     # (1,3) and (2,4): variance 2 in both components, covariance 2.
-    assert np.allclose(covariance, np.array([[2.0, 2.0], [2.0, 2.0]]))
+    assert np.array_equal(covariance, np.array([[2.0, 2.0], [2.0, 2.0]]))

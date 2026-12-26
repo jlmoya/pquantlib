@@ -142,7 +142,7 @@ def test_n_dim_2() -> None:
 def test_axis_inspectors() -> None:
     interp = _make_2d()
     axis0 = interp.axis(0)
-    np.testing.assert_array_almost_equal(axis0, [0.0, 1.0, 2.0, 3.0])
+    np.testing.assert_array_equal(axis0, [0.0, 1.0, 2.0, 3.0])
     rng = interp.axis_range(0)
     tolerance.exact(rng[0], 0.0)
     tolerance.exact(rng[1], 3.0)
