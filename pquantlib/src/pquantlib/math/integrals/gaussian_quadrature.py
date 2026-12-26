@@ -131,8 +131,8 @@ class GaussianQuadrature:
         # C++ parity: gaussianquadratures.hpp:58-65 — sum w_i f(x_i),
         # accumulated from the largest index down (matching C++ exactly).
         total = 0.0
-        for i in range(self.order() - 1, -1, -1):
-            total += float(self._w[i]) * float(f(float(self._x[i])))
+        for w, x in zip(self._w[::-1].tolist(), self._x[::-1].tolist(), strict=True):
+            total += w * float(f(x))
         return total
 
 

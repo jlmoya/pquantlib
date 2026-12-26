@@ -89,10 +89,10 @@ def _integrand3(c_inf: float, f: Callable[[float], float]) -> Callable[[float], 
     return g
 
 
-@lru_cache(maxsize=16)
-def _gauss_laguerre(order: int) -> GaussLaguerreIntegration:
+@lru_cache(maxsize=32)
+def _gauss_rule(rule: Callable[[int], GaussianQuadrature], order: int) -> GaussianQuadrature:
     """The rule does not depend on the model, and engines are built by the hundred for one forward-starting option."""
-    return GaussLaguerreIntegration(order)
+    return rule(order)
 
 
 class FourierIntegration:
@@ -130,7 +130,7 @@ class FourierIntegration:
         )
         return cls(
             _Algorithm.GaussLaguerre,
-            gaussian_quadrature=_gauss_laguerre(integration_order),
+            gaussian_quadrature=_gauss_rule(GaussLaguerreIntegration, integration_order),
         )
 
     @classmethod
@@ -138,7 +138,7 @@ class FourierIntegration:
         """# C++ parity: ``FourierIntegration::gaussLegendre`` (.cpp:157-160)."""
         return cls(
             _Algorithm.GaussLegendre,
-            gaussian_quadrature=GaussLegendreIntegration(integration_order),
+            gaussian_quadrature=_gauss_rule(GaussLegendreIntegration, integration_order),
         )
 
     @classmethod
@@ -146,7 +146,7 @@ class FourierIntegration:
         """# C++ parity: ``FourierIntegration::gaussChebyshev`` (.cpp:162-165)."""
         return cls(
             _Algorithm.GaussChebyshev,
-            gaussian_quadrature=GaussChebyshevIntegration(integration_order),
+            gaussian_quadrature=_gauss_rule(GaussChebyshevIntegration, integration_order),
         )
 
     @classmethod
@@ -154,7 +154,7 @@ class FourierIntegration:
         """# C++ parity: ``FourierIntegration::gaussChebyshev2nd`` (.cpp:167-170)."""
         return cls(
             _Algorithm.GaussChebyshev2nd,
-            gaussian_quadrature=GaussChebyshev2ndIntegration(integration_order),
+            gaussian_quadrature=_gauss_rule(GaussChebyshev2ndIntegration, integration_order),
         )
 
     # --- adaptive factories ------------------------------------------------
