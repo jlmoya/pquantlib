@@ -80,6 +80,32 @@ def test_extrapolation_allowed_by_default_in_value() -> None:
     _ = s(6.0, 0.02)  # no raise once enabled
 
 
+def test_column_mismatch_is_rejected_at_evaluation() -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:51-64 checks the sampled section.
+    grid = np.arange(4, dtype=np.float64)
+    s = Polynomial2DSpline(grid, grid, np.ones((4, 3)))
+    with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+        s(1.0, 1.0)
+
+
+def test_update_can_make_a_narrow_section_match_the_x_grid() -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 appends two columns per fit.
+    grid = np.arange(4, dtype=np.float64)
+    z = grid[:2] + 2.0 * grid[:, None]
+    s = Polynomial2DSpline(grid, grid, z)
+    with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+        s(1.0, 1.0)
+
+    z[1, 1] = 13.0
+    s.update()
+    tolerance.exact(s(1.0, 1.5), 14.0)
+    tolerance.tight(s(3.0, 1.5), 9.625000000000002)
+
+    s.update()
+    with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+        s(1.0, 1.0)
+
+
 def test_update_appends_columns_and_value_rejects_the_section() -> None:
     # QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 and interpolation2d.hpp:66,141-144,176-178.
     grid = np.arange(4, dtype=np.float64)

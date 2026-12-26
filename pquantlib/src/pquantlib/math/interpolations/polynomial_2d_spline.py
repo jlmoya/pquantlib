@@ -125,7 +125,7 @@ class Polynomial2DSplineImpl:
         """Append one ``Parabolic`` interpolation per z column (fixed x).
 
         QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 retains earlier
-        columns, so value() rejects the enlarged section after update().
+        columns, so value() checks the accumulated section against the x grid.
         """
         qassert.require(
             self._z.shape[0] == self._ys.shape[0],
@@ -172,6 +172,11 @@ class Polynomial2DSpline(Interpolation2D):
         self._impl: Polynomial2DSplineImpl = Polynomial2DSplineImpl(
             self._xs, self._ys, self._z
         )
+
+    def _check_sizes(self, xs: Array, ys: Array, z: Matrix) -> None:
+        """Leave the column count to value() (QuantLib v1.44.1 polynomial2Dspline.hpp:57-64)."""
+        if z.shape[0] != ys.shape[0]:
+            super()._check_sizes(xs, ys, z)
 
     @property
     def impl(self) -> Polynomial2DSplineImpl:
