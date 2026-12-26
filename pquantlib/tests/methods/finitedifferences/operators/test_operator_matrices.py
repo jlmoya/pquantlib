@@ -122,7 +122,7 @@ def test_matrices(name: str) -> None:
     check(_dense(total), _EXPECTED[name]["sum"], name)
     x = elementwise.sin(np.arange(_dense(total).shape[0], dtype=np.float64))
     # rows add up to about zero from terms of the size of 20
-    np.testing.assert_allclose(prod(total, x), composite.apply(x), rtol=1e-12, atol=1e-13)
+    np.testing.assert_allclose(prod(total, x), composite.apply(x), rtol=0.0, atol=1e-14)
 
 
 def test_messages() -> None:

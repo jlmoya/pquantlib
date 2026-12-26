@@ -141,7 +141,7 @@ def test_laplace_full_matrix_unchanged() -> None:
     m = np.array([[1.0, 2.0, 4.0], [6.0, 6.5, 7.0], [5.0, 3.0, 2.0]])
     original = m.copy()
     laplace_interpolation(m)
-    assert np.allclose(m, original)
+    assert np.array_equal(m, original)
 
 
 def test_laplace_1d_is_linear() -> None:
