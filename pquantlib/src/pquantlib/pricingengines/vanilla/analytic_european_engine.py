@@ -134,7 +134,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             "riskFreeDiscount": risk_free_discount_for_fwd,
             "forward": forward_price,
             "strike": payoff.strike(),
-            "volatility": ieee.sqrt(variance / tte) if tte > 0.0 else 0.0,
+            "volatility": ieee.sqrt(ieee.divide(variance, tte)),
             "timeToExpiry": tte,
         }
 

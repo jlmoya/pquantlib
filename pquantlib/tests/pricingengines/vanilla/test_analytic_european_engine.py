@@ -9,6 +9,7 @@ Cross-validates against ``analytic_european`` section of
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -306,3 +307,15 @@ def test_rho_uses_process_reference_date(shift: int, price: float, rho: float) -
     option.set_pricing_engine(AnalyticEuropeanEngine(_flat_process(today), discount))
     tight(option.npv(), price)
     tight(option.rho(), rho)
+
+
+def test_volatility_at_expiry() -> None:
+    # QuantLib v1.44.1, analyticeuropeanengine.cpp:107-114.
+    today = Date.from_ymd(2, Month.January, 2026)
+    settings = ObservableSettings()
+    settings.evaluation_date = today
+    settings.include_reference_date_events = True
+    option = VanillaOption(PlainVanillaPayoff(OptionType.Call, 90.0), EuropeanExercise(today))
+    option.set_pricing_engine(AnalyticEuropeanEngine(_flat_process(today)))
+    assert option.npv() == 10.0
+    assert math.isnan(option.result("volatility"))
