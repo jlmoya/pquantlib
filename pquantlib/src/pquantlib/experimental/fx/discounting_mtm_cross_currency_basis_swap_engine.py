@@ -33,6 +33,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
@@ -117,7 +118,8 @@ class DiscountingMtMCrossCurrencyBasisSwapEngine(MtMCrossCurrencyBasisSwapEngine
     def calculate(self) -> None:  # noqa: PLR0915
         """# C++ parity: ``calculate`` (discountingmtmcrosscurrencybasisswapengine.cpp:69-218)."""
         args, results = self._arguments, self._results
-        domestic_curve, foreign_curve = self._domestic_ccy_discount_curve, self._foreign_ccy_discount_curve
+        domestic_curve = linked(self._domestic_ccy_discount_curve)
+        foreign_curve = linked(self._foreign_ccy_discount_curve)
         spot_fx = self._spot_fx
         if domestic_curve is None or foreign_curve is None:
             qassert.fail("Discounting term structure handle is empty.")

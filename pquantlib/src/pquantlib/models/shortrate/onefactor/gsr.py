@@ -58,6 +58,7 @@ from pquantlib.models.shortrate.gaussian1d_model import Gaussian1dModel
 from pquantlib.processes.gsr_process import GsrProcess
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 
 if TYPE_CHECKING:
     from pquantlib.math.optimization.constraint import Constraint
@@ -135,6 +136,7 @@ class Gsr(Gaussian1dModel, CalibratedModel):
         reversion: float | Quote | Sequence[float] | Sequence[Quote],
         T: float = 60.0,  # noqa: N803 — math symbol
     ) -> None:
+        qassert.require(linked(term_structure) is not None, "yield term structure handle is empty")
         Gaussian1dModel.__init__(self, term_structure=term_structure)
         CalibratedModel.__init__(self, n_arguments=2)
 

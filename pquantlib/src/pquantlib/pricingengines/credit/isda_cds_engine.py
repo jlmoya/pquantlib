@@ -76,6 +76,7 @@ from pquantlib.termstructures.credit.interpolated_survival_probability_curve imp
     InterpolatedSurvivalProbabilityCurve,
 )
 from pquantlib.termstructures.credit.piecewise_default_curve import PiecewiseDefaultCurve
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.interpolated_discount_curve import InterpolatedDiscountCurve
 from pquantlib.termstructures.yield_.interpolated_forward_curve import InterpolatedForwardCurve
@@ -244,7 +245,7 @@ class IsdaCdsEngine(
             "forwards in coupon period must be Flat or Piecewise",
         )
 
-        discount_curve, probability = self._discount_curve, self._probability
+        discount_curve, probability = linked(self._discount_curve), self._probability
         qassert.require(discount_curve is not None, "no discount term structure set")
         qassert.require(probability is not None, "no probability term structure set")
         assert discount_curve is not None

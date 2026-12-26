@@ -25,6 +25,7 @@ from pquantlib.patterns.observer import Observable, observe, stop_observing
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.calendar import Calendar, EmptyCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -113,6 +114,7 @@ class DiscountingFxResetPricer(FxResetPricer):
         spot_fx_settle_date: Date | None = None,
     ) -> None:
         super().__init__()
+        constant_leg_curve, resettable_leg_curve = linked(constant_leg_curve), linked(resettable_leg_curve)
         if constant_leg_curve is None or resettable_leg_curve is None:
             qassert.fail("Discounting term structure handle is empty.")
         if spot_fx is None:

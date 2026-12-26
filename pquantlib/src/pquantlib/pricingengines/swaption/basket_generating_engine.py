@@ -55,6 +55,7 @@ from pquantlib.models.swaption_helper import SwaptionHelper
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.rebated_exercise import RebatedExercise
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -283,12 +284,12 @@ class BasketGeneratingEngine(ABC):
         # basketgeneratingengine.cpp:34-243 (v1.43).
         """
         qassert.require(
-            standard_swap_base.forwarding_term_structure() is not None,
+            linked(standard_swap_base.forwarding_term_structure()) is not None,
             "standard swap base forwarding term structure must not be empty.",
         )
         qassert.require(
             not standard_swap_base.exogenous_discount()
-            or standard_swap_base.discounting_term_structure() is not None,
+            or linked(standard_swap_base.discounting_term_structure()) is not None,
             "standard swap base discounting term structure must not be empty.",
         )
 

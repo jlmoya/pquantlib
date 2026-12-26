@@ -28,6 +28,7 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -68,7 +69,7 @@ class IntegralCdsEngine(
         """
         # In C++ a period of zero weeks, months or years equals the null period.
         qassert.require(self._integration_step.length != 0, "null period set")
-        discount_curve, probability = self._discount_curve, self._probability
+        discount_curve, probability = linked(self._discount_curve), self._probability
         qassert.require(discount_curve is not None, "no discount term structure set")
         qassert.require(probability is not None, "no probability term structure set")
         assert discount_curve is not None

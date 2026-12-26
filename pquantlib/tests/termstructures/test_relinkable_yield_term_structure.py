@@ -19,9 +19,15 @@ from pquantlib.indexes.ibor.cdi import Cdi
 from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.instruments.forward_rate_agreement import ForwardRateAgreement
 from pquantlib.instruments.make_ois import MakeOIS
 from pquantlib.instruments.make_swaption import MakeSwaption
 from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
+from pquantlib.models.shortrate.onefactor.gsr import Gsr
+from pquantlib.position import PositionType
+from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
+from pquantlib.processes.g2_forward_process import G2ForwardProcess
+from pquantlib.processes.g2_process import G2Process
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure, linked
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -163,3 +169,44 @@ def test_a_past_coupon_needs_no_curve() -> None:
     coupon = IborCoupon(end, 1.0, start, end, 2, index)
     coupon.set_pricer(BlackIborCouponPricer())
     assert coupon.rate() == 0.01
+
+
+def _agreement_value(curve: RelinkableYieldTermStructure | None) -> float:
+    index = Euribor6M(_flat(0.02))
+    start = index.fixing_calendar().advance(_TODAY, 6, TimeUnit.Months)
+    return ForwardRateAgreement(index, start, PositionType.Long, 0.01, 100.0, discount_curve=curve).npv()
+
+
+def _gsr_values(curve: RelinkableYieldTermStructure | None) -> list[float]:
+    model = Gsr(_flat(0.02), [], [0.01], 0.05, 30.0)
+    return [model.numeraire(1.0, 0.5, curve), model.zerobond(5.0, 1.0, 0.5, curve), model.zerobond(5.0, 0.0, 0.0, curve)]
+
+
+def _g2_values(curve: RelinkableYieldTermStructure | None) -> list[float]:
+    process = G2Process(0.1, 0.01, 0.2, 0.02, -0.5, curve)
+    forward = G2ForwardProcess(0.1, 0.01, 0.2, 0.02, -0.5, curve)
+    forward.set_forward_measure_time(10.0)
+    values = [process.x0()]
+    for each in (process, forward):
+        start = each.initial_values()
+        values += [*start, *each.drift(1.0, start), *each.expectation(1.0, start, 0.5)]
+    return values
+
+
+@pytest.mark.parametrize("values", [_agreement_value, _gsr_values, _g2_values])
+def test_an_empty_link_is_as_good_as_no_curve(
+    values: Callable[[RelinkableYieldTermStructure | None], float | list[float]],
+) -> None:
+    assert values(RelinkableYieldTermStructure()) == values(None)
+
+
+def test_a_swap_engine_says_that_its_curve_is_missing() -> None:
+    swap = MakeVanillaSwap(_FIVE_YEARS, Euribor6M(_flat(0.02)), 0.01).build()
+    swap.set_pricing_engine(DiscountingSwapEngine(RelinkableYieldTermStructure()))
+    with pytest.raises(LibraryException, match="discounting term structure handle is empty"):
+        swap.npv()
+
+
+def test_a_model_needs_a_curve_from_the_start() -> None:
+    with pytest.raises(LibraryException, match="yield term structure handle is empty"):
+        Gsr(RelinkableYieldTermStructure(), [], [0.01], 0.05, 30.0)

@@ -24,6 +24,7 @@ from pquantlib.instruments.swap import (
 )
 from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
@@ -66,7 +67,7 @@ class DiscountingSwapEngine(SwapEngine):
         """
         args = self._arguments
         results = self._results
-        curve = self._discount_curve
+        curve = linked(self._discount_curve)
         qassert.require(curve is not None, "discounting term structure handle is empty")
         assert curve is not None
 

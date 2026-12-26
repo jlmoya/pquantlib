@@ -57,6 +57,7 @@ from pquantlib.pricingengines.capfloor.black_capfloor_engine import (
     BlackStyleCapFloorEngine,
 )
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_surface import (
     CapFloorTermVolSurface,
 )
@@ -187,8 +188,9 @@ class OptionletStripper(StrippedOptionletBase):
         # each use site; the Python port hoists it here because both subclasses
         # make it identically.
         """
-        if self._discount_curve is not None:
-            return self._discount_curve
+        given = linked(self._discount_curve)
+        if given is not None:
+            return given
         ts = self._ibor_index.forecast_term_structure()
         qassert.require(
             ts is not None,

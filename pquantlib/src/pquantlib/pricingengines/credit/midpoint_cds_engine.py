@@ -38,6 +38,7 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.credit.default_probability_term_structure import (
     DefaultProbabilityTermStructure,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 _BASIS_POINT: float = 1.0e-4
@@ -71,7 +72,7 @@ class MidPointCdsEngine(
         Statement count is high due to the per-coupon NPV accumulation +
         side flipping + result population (matches C++ method length).
         """
-        discount_curve, probability = self._discount_curve, self._probability
+        discount_curve, probability = linked(self._discount_curve), self._probability
         qassert.require(discount_curve is not None, "no discount term structure set")
         qassert.require(probability is not None, "no probability term structure set")
         assert discount_curve is not None
