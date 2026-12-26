@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
 from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
@@ -36,6 +37,23 @@ def test_sobol(gray_code: bool) -> None:
     assert np.array_equal(found, expected)
     assert np.array_equal(together.last_sequence(), one_by_one.last_sequence())
     assert np.array_equal(together.next_sequence(), one_by_one.next_sequence())
+
+
+def test_sobol_gray_batches_honor_overridden_draws() -> None:
+    class MirroredSobol(SobolRsg):
+        def next_sequence(self) -> Array:
+            return 1.0 - super().next_sequence()
+
+    # QuantLib v1.44.1 sobolrsg.hpp:138-145 caches the unmodified scalar point.
+    generator = MirroredSobol(3, 42)
+    assert generator.next_sequences(3).tolist() == [
+        [0.5, 0.5, 0.5],
+        [0.25, 0.75, 0.25],
+        [0.75, 0.25, 0.75],
+    ]
+    assert generator.last_sequence().tolist() == [0.25, 0.75, 0.25]
+    assert generator.next_sequences(1).tolist() == [[0.625, 0.625, 0.375]]
+    assert generator.next_sequence().tolist() == [0.125, 0.125, 0.875]
 
 
 @pytest.mark.parametrize("gray_code", [True, False])
