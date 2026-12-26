@@ -40,11 +40,7 @@ class MTBrownianGenerator(BrownianGenerator):
         self._steps = steps
         self._last_step = 0
         # C++ parity: RandomSequenceGenerator<MersenneTwisterUniformRng>
-        # (factors*steps, MersenneTwisterUniformRng(seed)). Note: the C++
-        # MersenneTwisterUniformRng falls back to a clock-seeded
-        # SeedGenerator when seed == 0; pquantlib's MT raises on seed 0
-        # (the SeedGenerator clock fallback is not ported), so the default
-        # seed=0 here is retained only for signature parity.
+        # (factors*steps, MersenneTwisterUniformRng(seed)); seed 0 takes one from the clock.
         self._generator = UniformRandomSequenceGenerator(
             factors * steps, MersenneTwisterUniformRng(seed)
         )

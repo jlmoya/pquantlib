@@ -1,0 +1,190 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error estimate": 0.24803402803274904,
+    "value": 3.815305481630889
+   },
+   "inputs": {},
+   "name": "pseudo"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 3.528506677619632
+   },
+   "inputs": {},
+   "name": "low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 3.4207880093197622
+   },
+   "inputs": {},
+   "name": "low discrepancy, bridge"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 3.53314945704081
+   },
+   "inputs": {},
+   "name": "low discrepancy, antithetic"
+  },
+  {
+   "expected": {
+    "error estimate": 0.5631620213320297,
+    "value": 6.266799814978143
+   },
+   "inputs": {},
+   "name": "pseudo, in"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 6.298812745650308
+   },
+   "inputs": {},
+   "name": "low discrepancy, in"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 6.748515928880029
+   },
+   "inputs": {},
+   "name": "low discrepancy, bridge, in"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 6.289317618695329
+   },
+   "inputs": {},
+   "name": "low discrepancy, antithetic, in"
+  },
+  {
+   "expected": {
+    "error estimate": "sample number <=1, unsufficient",
+    "value": "sample number <=1, unsufficient"
+   },
+   "inputs": {},
+   "name": "one sample"
+  },
+  {
+   "expected": {
+    "error estimate": "error estimate not provided",
+    "value": 2.4336157796384774
+   },
+   "inputs": {},
+   "name": "one sample, low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": 0.048254431922489474,
+    "value": 3.4343563574704827
+   },
+   "inputs": {},
+   "name": "tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": "max number of samples (1500) reached, while error (0.100119) is still above tolerance (0.01)",
+    "value": "max number of samples (1500) reached, while error (0.100119) is still above tolerance (0.01)"
+   },
+   "inputs": {},
+   "name": "tolerance, few samples"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "chosen random generator policy does not allow an error estimate"
+   },
+   "inputs": {},
+   "name": "tolerance, low discrepancy"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "tolerance already set"
+   },
+   "inputs": {},
+   "name": "tolerance and samples"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "number of samples already set"
+   },
+   "inputs": {},
+   "name": "samples and tolerance"
+  },
+  {
+   "expected": {
+    "error estimate": "neither tolerance nor number of samples set",
+    "value": "neither tolerance nor number of samples set"
+   },
+   "inputs": {},
+   "name": "no samples"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "number of steps not given"
+   },
+   "inputs": {},
+   "name": "no steps"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "number of steps overspecified"
+   },
+   "inputs": {},
+   "name": "steps twice"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "timeSteps must be positive, 0 not allowed"
+   },
+   "inputs": {},
+   "name": "zero steps"
+  },
+  {
+   "expected": {
+    "error estimate": "null pricing engine",
+    "value": "timeStepsPerYear must be positive, 0 not allowed"
+   },
+   "inputs": {},
+   "name": "zero steps per year"
+  },
+  {
+   "expected": {
+    "error estimate": "barrier touched",
+    "value": "barrier touched"
+   },
+   "inputs": {},
+   "name": "barrier touched"
+  },
+  {
+   "expected": {
+    "error estimate": "negative or null underlying given",
+    "value": "negative or null underlying given"
+   },
+   "inputs": {},
+   "name": "no underlying"
+  },
+  {
+   "expected": {
+    "error estimate": "unknown barrier type",
+    "value": "unknown barrier type"
+   },
+   "inputs": {},
+   "name": "in and out"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/barrieroption/mc_double_barrier"
+}
