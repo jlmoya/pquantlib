@@ -20,6 +20,8 @@ to C++.
 
 from __future__ import annotations
 
+from itertools import islice
+
 import numpy as np
 
 from pquantlib import qassert
@@ -63,6 +65,7 @@ class FdmVPPStartLimitStepCondition(FdmVPPStepCondition):
             self._t_min_down > 0, "minimum down time must be greater than one"
         )
         self._n_starts: int | None = n_starts
+        self._batch = mesh.state_independent_prices and mesh.state_direction == len(mesh.mesher.layout().dim()) - 1
 
     @staticmethod
     def compute_n_states(
@@ -89,6 +92,43 @@ class FdmVPPStartLimitStepCondition(FdmVPPStepCondition):
         # C++ parity: ``maxValue`` — ``*max_element(states)``.
         """
         return float(states.max())
+
+    def apply_to(self, a: Array, t: float) -> None:
+        if not self._batch:
+            super().apply_to(a, t)
+            return
+
+        # With the state axis last, each row spans the same market scenarios.
+        # The plant's operating state changes cash flows but not the market prices.
+        up = self._t_min_up
+        cycle = 2 * up + self._t_min_down
+        values = a.reshape(-1, cycle, a.size // self._n_states)
+        count = values.shape[-1]
+        gas = np.empty(count)
+        spread = np.empty(count)
+        for point in islice(self._mesher.layout().iter(), count):
+            gas[point.index] = self._gas_price(point, t)
+            spread[point.index] = self._spark_spread_price(point, t)
+        cost = self._start_up_fix_cost + (gas + self._fuel_cost_addon) * self._start_up_fuel
+        margin = spread - self._heat_rate * self._fuel_cost_addon
+        values[:, :up] += self._p_min * margin
+        values[:, up : 2 * up] += self._p_max * margin
+
+        # Decide every transition before overwriting any of the old states.
+        result = np.empty_like(values)
+        result[:, : up - 1] = np.maximum(values[:, 1:up], values[:, up + 1 : 2 * up])
+        result[:, up - 1] = np.maximum(
+            values[:, 2 * up], np.maximum(values[:, up - 1], values[:, 2 * up - 1])
+        )
+        result[:, up : 2 * up] = result[:, :up]
+        result[:, 2 * up : -1] = values[:, 2 * up + 1 :]
+        start = np.maximum(values[:, 0], values[:, up]) - cost
+        if self._n_starts is None:
+            result[:, -1] = np.maximum(values[:, -1], start)
+        else:
+            result[0, -1] = values[0, -1]
+            result[1:, -1] = np.maximum(values[1:, -1], start[:-1])
+        values[:] = result
 
     def change_state(self, gas_price: float, state: Array, t: float) -> Array:
         """Bellman backward update over the state machine.
