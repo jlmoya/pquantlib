@@ -136,10 +136,10 @@ def test_interpolated_smile_recovers_slice(na: dict[str, Any]) -> None:
     tolerance.exact(sec.min_strike(), strikes[0])
     tolerance.exact(sec.max_strike(), strikes[-1])
     tolerance.exact(sec.atm_level(), f)
-    tolerance.loose(sec.alpha(), alpha)
-    tolerance.loose(sec.nu(), nu)
+    tolerance.custom(sec.alpha(), alpha, abs_tol=8e-13, rel_tol=0.0, reason="C++ is off by 7.5e-13")
+    tolerance.custom(sec.nu(), nu, abs_tol=2e-10, rel_tol=0.0, reason="C++ is off by 1.7e-10")
     for k, v in zip(strikes, vols, strict=True):
-        tolerance.loose(sec.volatility(k), v)
+        tolerance.custom(sec.volatility(k), v, abs_tol=3e-11, rel_tol=0.0, reason="C++ is off by up to 2.6e-11")
 
 
 # --- NoArbSabrSwaptionVolatilityCube --------------------------------------
@@ -224,9 +224,9 @@ def test_swaption_cube_fits_and_returns_noarb_smile() -> None:
     # beta + rho pinned.
     tolerance.exact(params[1], _BETA)
     tolerance.exact(params[3], _RHO)
-    # alpha + nu recovered near the generating values.
-    assert abs(params[0] - _ALPHA) < 1e-2
-    assert abs(params[2] - _NU) < 1e-1
+    # The smile of one year at the time of one year and 1/365: C++ is off by 2.80e-4 and 0.0377.
+    assert abs(params[0] - _ALPHA) < 2.9e-4
+    assert abs(params[2] - _NU) < 0.038
     section = cube.smile_section_impl(1.0, 5.0)
     assert isinstance(section, NoArbSabrSmileSection)
 

@@ -123,15 +123,6 @@ def test_binomial_knockin_call_matches_cpp_probe_400(
 # Convergence to the Ikeda-Kunitomo analytic limit. Binomial barrier
 # engines have ~O(1/sqrt(n)) convergence.
 # ---------------------------------------------------------------------------
-_CONVERGENCE_ABS: float = 0.15
-_CONVERGENCE_REL: float = 0.15
-_CONVERGENCE_REASON: str = (
-    "binomial double-barrier engines have O(1/sqrt(n)) convergence; at "
-    "n=400 the discrete-vs-continuous-barrier discretization error is "
-    "~0.05-0.10 on order-10 NPVs (see Boyle-Lau 1994). The test merely "
-    "confirms the engine converges toward the Ikeda-Kunitomo analytic "
-    "limit rather than diverging."
-)
 
 
 def test_binomial_knockout_converges_to_analytic(
@@ -146,9 +137,9 @@ def test_binomial_knockout_converges_to_analytic(
     custom(
         binomial_opt.npv(),
         reference_data["double_barrier_analytic_knockout_call"],
-        abs_tol=_CONVERGENCE_ABS,
-        rel_tol=_CONVERGENCE_REL,
-        reason=_CONVERGENCE_REASON,
+        abs_tol=0.062,
+        rel_tol=0.0,
+        reason="0.0616 in C++",
     )
 
 
@@ -164,9 +155,9 @@ def test_binomial_knockin_converges_to_analytic(
     custom(
         binomial_opt.npv(),
         reference_data["double_barrier_analytic_knockin_call"],
-        abs_tol=_CONVERGENCE_ABS,
-        rel_tol=_CONVERGENCE_REL,
-        reason=_CONVERGENCE_REASON,
+        abs_tol=0.068,
+        rel_tol=0.0,
+        reason="0.0677 in C++",
     )
 
 

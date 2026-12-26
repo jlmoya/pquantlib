@@ -99,13 +99,12 @@ def test_pillars_round_trip_to_quoted_vols(cpp_ref: dict[str, Any], tag: str) ->
     Two of the three ``log(x_i/k)`` numerators vanish at ``k == x_i``, the
     survivor equals ``vega(k)/vegas[i]``, so the reproduced premium is
     exactly ``premiaMKT[i]``. Inverting it gives back the quoted vol up to
-    the Brent accuracy of ``blackFormulaImpliedStdDev`` (1e-6 on the std
-    dev, i.e. 1e-6/sqrt(T) on the vol) — the C++ reference itself is only
-    that close to the quote.
+    the Brent accuracy of ``blackFormulaImpliedStdDev``, 1e-6 on the std
+    dev: the std devs of C++ are up to 4.6e-7 from the quotes.
     """
     f = _build(cpp_ref, tag)
     t = cpp_ref[f"{tag}_T"]
-    bound = 1e-6 / t**0.5
+    bound = 4.7e-7 / t**0.5
     for k, quoted in zip(
         cpp_ref[f"{tag}_strikes"], cpp_ref[f"{tag}_vols"], strict=True
     ):

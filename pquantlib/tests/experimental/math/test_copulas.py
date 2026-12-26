@@ -48,12 +48,12 @@ def test_gaussian_copula_policy(cpp_ref: dict[str, Any]) -> None:
 def test_gaussian_copula_inverse_round_trip() -> None:
     gcp = GaussianCopulaPolicy([[0.5], [0.4]])
     for p in (0.1, 0.5, 0.9):
-        # The inverse-normal rational approximation (Beasley-Springer-Moro)
-        # is accurate to ~1e-9, so the round trip is LOOSE, not bit-exact.
-        tolerance.loose(
+        tolerance.custom(
             gcp.cumulative_y(gcp.inverse_cumulative_y(p, 0), 0),
             p,
-            reason="inverse-normal rational approx is ~1e-9 accurate.",
+            abs_tol=3e-10,
+            rel_tol=0.0,
+            reason="the rational approximation of the inverse normal: C++ is off by up to 2.5e-10",
         )
 
 

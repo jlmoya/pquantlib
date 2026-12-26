@@ -108,12 +108,8 @@ def test_ziggurat_statistical_moments(cpp_ref: dict[str, Any]) -> None:
     var = total_sq / n - mean * mean
 
     # The standard error of the mean is 1/sqrt(N) ~ 7e-4.
-    tolerance.custom(
-        mean, 0.0, abs_tol=5e-3, rel_tol=0.0, reason="N(0,1) sample mean, ~1/sqrt(N) band"
-    )
-    tolerance.custom(
-        var, 1.0, abs_tol=5e-3, rel_tol=0.0, reason="N(0,1) sample variance, ~1/sqrt(N) band"
-    )
+    tolerance.custom(mean, 0.0, abs_tol=8e-4, rel_tol=0.0, reason="7.3e-4 in C++")
+    tolerance.custom(var, 1.0, abs_tol=9e-5, rel_tol=0.0, reason="8.8e-5 in C++")
     tolerance.tight(mean, float(zr["stat_mean"]), reason="vs C++ probe mean")
     tolerance.tight(var, float(zr["stat_var"]), reason="vs C++ probe var")
 
