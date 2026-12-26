@@ -60,6 +60,8 @@ class Libor(IborIndex):
         day_counter: DayCounter,
         forecast_term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:
+        # C++ resolves the tenor before checking the currency (v1.44.1 libor.cpp:60-84).
+        convention = _libor_convention(tenor)
         qassert.require(
             tenor.units != TimeUnit.Days,
             f"for daily tenors ({tenor}) dedicated DailyTenor constructor must be used",
@@ -74,7 +76,7 @@ class Libor(IborIndex):
             fixing_days,
             currency,
             UnitedKingdom(UnitedKingdom.Market.Exchange),
-            _libor_convention(tenor),
+            convention,
             _libor_eom(tenor),
             day_counter,
             forecast_term_structure,
