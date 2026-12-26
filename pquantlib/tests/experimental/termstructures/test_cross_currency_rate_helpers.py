@@ -2,8 +2,7 @@
 
 Cross-validates against ``migration-harness/references/cluster/w8d.json``.
 
-C++ parity: ql/experimental/termstructures/crosscurrencyratehelpers.{hpp,cpp}
-@ v1.42.1.
+C++ parity: ql/experimental/termstructures/crosscurrencyratehelpers.{hpp,cpp} (v1.44.1).
 """
 
 from __future__ import annotations
@@ -26,7 +25,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -80,7 +79,7 @@ def test_const_notional_basis_implied_quote(ref: dict[str, Any]) -> None:
         0,
     )
     cn.set_term_structure(eur_fwd)
-    loose(cn.implied_quote(), ref["xccy_const_implied_quote"])
+    tight(cn.implied_quote(), ref["xccy_const_implied_quote"])
 
 
 def test_mtm_basis_implied_quote(ref: dict[str, Any]) -> None:
@@ -103,7 +102,7 @@ def test_mtm_basis_implied_quote(ref: dict[str, Any]) -> None:
         0,
     )
     mtm.set_term_structure(eur_fwd)
-    loose(mtm.implied_quote(), ref["xccy_mtm_implied_quote"])
+    tight(mtm.implied_quote(), ref["xccy_mtm_implied_quote"])
 
 
 def test_fixed_float_par_implied_quote(ref: dict[str, Any]) -> None:
@@ -124,7 +123,7 @@ def test_fixed_float_par_implied_quote(ref: dict[str, Any]) -> None:
         0,
     )
     ff.set_term_structure(usd_fwd)
-    loose(ff.implied_quote(), ref["xccy_fixfloat_implied_quote"])
+    tight(ff.implied_quote(), ref["xccy_fixfloat_implied_quote"])
 
 
 def test_term_structure_required() -> None:

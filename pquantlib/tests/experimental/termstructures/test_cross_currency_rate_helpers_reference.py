@@ -100,6 +100,7 @@ def _make(
             collateral,
             collateral_on_base,
             lag,
+            float_payment_frequency=_frequency(inputs["frequency"]),
         )
     terms = (
         q,
@@ -243,5 +244,5 @@ def test_refused(case: dict[str, Any]) -> None:
 
 def test_the_reference_is_complete() -> None:
     kinds = ("dates", "quote", "curve", "observed", "error")
-    assert [len(_cases(kind)) for kind in kinds] == [15, 82, 5, 3, 13]
-    assert len(_CASES) == 118
+    assert [len(_cases(kind)) for kind in kinds] == [15, 82, 5, 3, 14]
+    assert len(_CASES) == 119
