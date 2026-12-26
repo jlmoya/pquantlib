@@ -39,7 +39,7 @@ from pquantlib.cashflows.cpi_coupon import CPICashFlow, CPICoupon, CPILeg
 from pquantlib.cashflows.digital_cms_coupon import DigitalCmsLeg
 from pquantlib.cashflows.digital_coupon import DigitalCoupon
 from pquantlib.cashflows.digital_ibor_coupon import DigitalIborLeg
-from pquantlib.cashflows.fixed_rate_coupon import FixedRateLeg
+from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon, FixedRateLeg
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.cashflows.overnight_indexed_coupon import (
@@ -1424,3 +1424,22 @@ def test_zero_and_in_arrears_are_incompatible() -> None:
             .with_zero_payments(True)
             .build()
         )
+
+
+@pytest.mark.parametrize("builder", [IborLeg, DigitalIborLeg])
+def test_zero_gearing_without_payment_day_counter(builder: type[IborLeg] | type[DigitalIborLeg]) -> None:
+    """QuantLib v1.44.1 cashflowvectors.hpp:134-140,282-289 and daycounter.hpp:117-131."""
+    leg = (
+        builder(_main_schedule(), _euribor6m())
+        .with_notionals(100.0)
+        .with_gearings(0.0)
+        .with_spreads(0.025)
+        .build()
+    )
+    assert len(leg) == 4
+    for coupon in leg:
+        assert isinstance(coupon, FixedRateCoupon)
+        tolerance.exact(coupon.rate(), 0.025)
+        for read in (coupon.accrual_period, coupon.amount, coupon.accrual_days, coupon.day_counter().name):
+            with pytest.raises(LibraryException, match=r"^no day counter implementation provided$"):
+                read()

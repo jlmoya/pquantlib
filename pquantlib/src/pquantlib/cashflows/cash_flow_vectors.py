@@ -1,6 +1,6 @@
 """cash_flow_vectors — the shared leg-building machinery.
 
-# C++ parity: ql/cashflows/cashflowvectors.{hpp,cpp} (v1.43).
+# C++ parity: ql/cashflows/cashflowvectors.{hpp,cpp} (v1.44.1).
 
 C++ builds every floating leg through two function templates,
 ``FloatingLeg<Index, Coupon, CappedFlooredCoupon>`` and
@@ -26,16 +26,31 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
+from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
-    from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.date import Date
     from pquantlib.time.schedule import Schedule
+
+
+class _EmptyDayCounter(DayCounter):
+    """A fixed coupon can store an empty counter (v1.44.1 daycounter.hpp:117-131)."""
+
+    def name(self) -> str:
+        qassert.fail("no day counter implementation provided")
+
+    def day_count(self, d1: Date, d2: Date) -> int:
+        qassert.fail("no day counter implementation provided")
+
+    def year_fraction(
+        self, d1: Date, d2: Date, ref_period_start: Date | None = None, ref_period_end: Date | None = None
+    ) -> float:
+        qassert.fail("no day counter implementation provided")
 
 
 def get[T](values: Sequence[T], i: int, default: T) -> T:
@@ -266,17 +281,12 @@ def floating_leg(
         if gearing == 0.0:
             # C++ parity: cashflowvectors.hpp:133-141 — a zero gearing
             # degenerates to a fixed coupon paying the clamped spread.
-            qassert.require(
-                payment_day_counter is not None,
-                "a payment day counter is required for zero-gearing periods",
-            )
-            assert payment_day_counter is not None
             leg.append(
                 FixedRateCoupon.from_rate(
                     payment_date,
                     nominal,
                     effective_fixed_rate(spreads, caps, floors, i),
-                    payment_day_counter,
+                    payment_day_counter if payment_day_counter is not None else _EmptyDayCounter(),
                     start,
                     end,
                     ref_start,
@@ -365,17 +375,12 @@ def floating_digital_leg(
         nominal = get(nominals, i, 1.0)
 
         if gearing == 0.0:
-            qassert.require(
-                payment_day_counter is not None,
-                "a payment day counter is required for zero-gearing periods",
-            )
-            assert payment_day_counter is not None
             leg.append(
                 FixedRateCoupon.from_rate(
                     payment_date,
                     nominal,
                     get(spreads, i, 1.0),
-                    payment_day_counter,
+                    payment_day_counter if payment_day_counter is not None else _EmptyDayCounter(),
                     start,
                     end,
                     ref_start,
