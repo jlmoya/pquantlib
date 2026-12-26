@@ -17,7 +17,10 @@ from pquantlib.experimental.math.gaussian_noncentral_chisquared_polynomial impor
     GaussNonCentralChiSquaredPolynomial,
 )
 from pquantlib.experimental.math.moore_penrose_inverse import moore_penrose_inverse
+from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.matrix import matrix_product
 from pquantlib.testing import reference_reader, tolerance
+from tests.outcomes import check, outcome
 
 
 @pytest.fixture(scope="module")
@@ -111,8 +114,30 @@ def test_moore_penrose_pseudoinverse_identity() -> None:
             tolerance.tight(float(recon[i, jcol]), float(a[i, jcol]))
 
 
-def test_moore_penrose_matches_numpy_pinv() -> None:
+_PSEUDO_INVERSES = {c["name"]: c for c in reference_reader.load("java/experimental/math/pseudo/inverse")["cases"]}
+
+
+@pytest.mark.parametrize("name", _PSEUDO_INVERSES)
+def test_moore_penrose_all_entries(name: str) -> None:
+    """Entries and error are those of ``cpp/probes/java/experimental/math/pseudo_inverse_probe.cpp``."""
+    case = _PSEUDO_INVERSES[name]
+    inputs = case["inputs"]
+    check(outcome(lambda: moore_penrose_inverse(inputs["a"], inputs["tol"])), case["expected"])
+
+
+def test_moore_penrose_inverse() -> None:
+    """The checks of ``testMoorePenroseInverse`` (test-suite/matrices.cpp)."""
     a = np.asarray(_MATLAB_A, dtype=float)
-    ours = moore_penrose_inverse(a)
-    ref = np.linalg.pinv(a)
-    assert np.allclose(ours, ref, atol=1e-12, rtol=1e-12)
+    x = matrix_product(moore_penrose_inverse(a), np.full(8, 260.0))
+    cached = [
+        1.153846153846152,
+        1.461538461538463,
+        1.384615384615384,
+        1.384615384615385,
+        1.461538461538462,
+        1.153846153846152,
+    ]
+    for value, expected in zip(x.tolist(), cached, strict=True):
+        assert abs(value - expected) <= 500.0 * QL_EPSILON
+    for value in matrix_product(a, x).tolist()[:6]:
+        assert abs(value - 260.0) <= 2000.0 * QL_EPSILON

@@ -1,6 +1,6 @@
 """Laguerre-cosine / Laguerre-sine Gaussian quadrature polynomials.
 
-# C++ parity: ql/math/integrals/gausslaguerrecosinepolynomial.hpp (v1.43).
+# C++ parity: ql/math/integrals/gausslaguerrecosinepolynomial.hpp (v1.44.1).
 
 These drive a 1-D quadrature for ``int_0^inf f(x) dx`` whose weight is
 
@@ -18,15 +18,18 @@ seeded with the two closed forms ``m0()`` / ``m1()`` that differ between the
 cosine and sine flavours; ``moment(n)`` then adds ``n!`` (the moment of the
 plain ``exp(-x)`` part) and divides by the normalisation.
 
-# C++ parity divergence: the C++ classes are templates ``<mp_real>``; this is
-# the ``mp_real == Real`` (double) instantiation only. See
-# :mod:`pquantlib.math.integrals.moment_based_gaussian_polynomial`.
+As in :mod:`pquantlib.math.integrals.moment_based_gaussian_polynomial` the
+moments are ``float`` or, with ``number=Fraction`` or ``number=Decimal``, of a
+type that loses no digits.
 """
 
 from __future__ import annotations
 
 from abc import abstractmethod
-from math import isnan, nan
+from collections.abc import Callable
+from decimal import Decimal
+from fractions import Fraction
+from typing import cast
 
 from pquantlib.math import ieee
 from pquantlib.math.integrals.moment_based_gaussian_polynomial import (
@@ -34,111 +37,102 @@ from pquantlib.math.integrals.moment_based_gaussian_polynomial import (
 )
 
 
-class GaussLaguerreTrigonometricBase(MomentBasedGaussianPolynomial):
+class GaussLaguerreTrigonometricBase[N: (float, Fraction, Decimal) = float](MomentBasedGaussianPolynomial[N]):
     """Shared moment recursion for the Laguerre trigonometric polynomials.
 
     # C++ parity: gausslaguerrecosinepolynomial.hpp:32-77.
     """
 
-    __slots__ = ("_fact_cache", "_moment_cache", "_u")
+    __slots__ = ("_factorials", "_m0_norm", "_moments", "_norm", "_number", "_real_u", "_u")
 
-    def __init__(self, u: float) -> None:
+    def __init__(self, u: float, m0: float, number: Callable[[float], N] | None = None) -> None:
         super().__init__()
-        self._u: float = u
-        self._moment_cache: list[float] = []
-        self._fact_cache: list[float] = []
+        self._number: Callable[[float], N] = cast("Callable[[float], N]", float) if number is None else number
+        self._real_u: float = u
+        self._u: N = self._number(u)
+        # C++ calculates the normalisation in double precision for every number type
+        self._m0_norm: float = m0
+        self._norm: N = self._number(m0)
+        self._moments: list[N] = []
+        self._factorials: list[N] = [self._number(1.0)]
 
     @abstractmethod
-    def _m0(self) -> float:
+    def _m0(self) -> N:
         """First seed of the moment recursion (C++ ``m0()``)."""
 
     @abstractmethod
-    def _m1(self) -> float:
+    def _m1(self) -> N:
         """Second seed of the moment recursion (C++ ``m1()``)."""
 
-    def _raw_moment(self, n: int) -> float:
+    def moment(self, i: int) -> N:
+        return (self._raw_moment(i) + self._fact(i)) / self._norm
+
+    def _raw_moment(self, n: int) -> N:
         """Trigonometric part of the ``n``-th moment.
 
         # C++ parity: gausslaguerrecosinepolynomial.hpp:41-56 (``moment_``).
         """
-        if len(self._moment_cache) <= n:
-            self._moment_cache.extend([nan] * (n + 1 - len(self._moment_cache)))
-
-        if isnan(self._moment_cache[n]):
-            if n == 0:
-                self._moment_cache[0] = self._m0()
-            elif n == 1:
-                self._moment_cache[1] = self._m1()
+        known = self._moments
+        while len(known) <= n:
+            i = len(known)
+            if i == 0:
+                known.append(self._m0())
+            elif i == 1:
+                known.append(self._m1())
             else:
-                self._moment_cache[n] = (
-                    2 * n * self._raw_moment(n - 1) - n * (n - 1) * self._raw_moment(n - 2)
-                ) / (1 + self._u * self._u)
+                known.append((2 * i * known[i - 1] - i * (i - 1) * known[i - 2]) / (1 + self._u * self._u))
+        return known[n]
 
-        return self._moment_cache[n]
-
-    def _fact(self, n: int) -> float:
-        """``n!`` with the same memoised recursion the C++ uses.
+    def _fact(self, n: int) -> N:
+        """``n!``.
 
         # C++ parity: gausslaguerrecosinepolynomial.hpp:57-69 (``fact``).
         """
-        if len(self._fact_cache) <= n:
-            self._fact_cache.extend([nan] * (n + 1 - len(self._fact_cache)))
-
-        if isnan(self._fact_cache[n]):
-            if n == 0:
-                self._fact_cache[0] = 1.0
-            else:
-                self._fact_cache[n] = n * self._fact(n - 1)
-        return self._fact_cache[n]
+        known = self._factorials
+        while len(known) <= n:
+            known.append(len(known) * known[-1])
+        return known[n]
 
 
-class GaussLaguerreCosinePolynomial(GaussLaguerreTrigonometricBase):
+class GaussLaguerreCosinePolynomial[N: (float, Fraction, Decimal) = float](GaussLaguerreTrigonometricBase[N]):
     """Gauss-Laguerre-cosine polynomial, weight ``exp(-x)(1+cos(u x))/m0``.
 
     # C++ parity: gausslaguerrecosinepolynomial.hpp:90-110.
     """
 
-    __slots__ = ("_m0_norm",)
+    __slots__ = ()
 
-    def __init__(self, u: float) -> None:
-        super().__init__(u)
-        self._m0_norm: float = 1.0 + 1.0 / (1.0 + u * u)
-
-    def moment(self, i: int) -> float:
-        return (self._raw_moment(i) + self._fact(i)) / self._m0_norm
+    def __init__(self, u: float, number: Callable[[float], N] | None = None) -> None:
+        super().__init__(u, 1.0 + 1.0 / (1.0 + u * u), number)
 
     def w(self, x: float) -> float:
-        return ieee.exp(-x) * (1 + ieee.cos(self._u * x)) / self._m0_norm
+        return ieee.exp(-x) * (1 + ieee.cos(self._real_u * x)) / self._m0_norm
 
-    def _m0(self) -> float:
+    def _m0(self) -> N:
         return 1 / (1 + self._u * self._u)
 
-    def _m1(self) -> float:
+    def _m1(self) -> N:
         return (1 - self._u * self._u) / ((1 + self._u * self._u) * (1 + self._u * self._u))
 
 
-class GaussLaguerreSinePolynomial(GaussLaguerreTrigonometricBase):
+class GaussLaguerreSinePolynomial[N: (float, Fraction, Decimal) = float](GaussLaguerreTrigonometricBase[N]):
     """Gauss-Laguerre-sine polynomial, weight ``exp(-x)(1+sin(u x))/m0``.
 
     # C++ parity: gausslaguerrecosinepolynomial.hpp:123-143.
     """
 
-    __slots__ = ("_m0_norm",)
+    __slots__ = ()
 
-    def __init__(self, u: float) -> None:
-        super().__init__(u)
-        self._m0_norm: float = 1.0 + u / (1.0 + u * u)
-
-    def moment(self, i: int) -> float:
-        return (self._raw_moment(i) + self._fact(i)) / self._m0_norm
+    def __init__(self, u: float, number: Callable[[float], N] | None = None) -> None:
+        super().__init__(u, 1.0 + u / (1.0 + u * u), number)
 
     def w(self, x: float) -> float:
-        return ieee.exp(-x) * (1 + ieee.sin(self._u * x)) / self._m0_norm
+        return ieee.exp(-x) * (1 + ieee.sin(self._real_u * x)) / self._m0_norm
 
-    def _m0(self) -> float:
+    def _m0(self) -> N:
         return self._u / (1 + self._u * self._u)
 
-    def _m1(self) -> float:
+    def _m1(self) -> N:
         return 2 * self._u / ((1 + self._u * self._u) * (1 + self._u * self._u))
 
 

@@ -5,6 +5,7 @@
 #include <ql/currencies/america.hpp>
 #include <ql/currencies/europe.hpp>
 #include <ql/currencies/exchangeratemanager.hpp>
+#include <ql/instruments/swap.hpp>
 #include <ql/experimental/commodities/commoditypricinghelpers.hpp>
 #include <ql/experimental/commodities/commoditysettings.hpp>
 #include <ql/experimental/commodities/energybasisswap.hpp>
@@ -85,6 +86,31 @@ namespace {
         for (const auto& i : p)
             result.push_back({i->startDate().serialNumber(), i->endDate().serialNumber(), i->paymentDate().serialNumber(), i->quantity().amount()});
         return result;
+    }
+
+    // an energy commodity that is priced by an engine
+    class Tank : public EnergyCommodity {
+      public:
+        Tank() : EnergyCommodity(NullCommodityType(), nullptr) {}
+        bool isExpired() const override { return false; }
+        Quantity quantity() const override { return Quantity(NullCommodityType(), BarrelUnitOfMeasure(), 3.0); }
+    };
+    template <class Base>
+    class TankEngine : public Base {
+        void calculate() const override {
+            this->results_.value = 12.5;
+            this->results_.errorEstimate = 0.25;
+            this->results_.additionalResults["level"] = Real(0.75);
+        }
+    };
+    struct OtherEngine : GenericEngine<EnergyCommodity::arguments, Instrument::results> {};
+    struct WrongEngine : GenericEngine<Swap::arguments, EnergyCommodity::results> {};
+
+    json stored(const ext::shared_ptr<PricingEngine>& engine) {
+        Tank tank;
+        if (engine)
+            tank.setPricingEngine(engine);
+        return outcome([&]() -> json { return {tank.NPV(), tank.errorEstimate(), tank.result<Real>("level")}; });
     }
 }
 
@@ -187,6 +213,11 @@ int main() {
                  {"weekly", created(EnergyCommodity::Weekly, EnergyCommodity::PerWeek)},
                  {"monthly per day", created(EnergyCommodity::Monthly, EnergyCommodity::PerDay)},
                  {"daily per month", created(EnergyCommodity::Daily, EnergyCommodity::PerMonth)}});
+    out.addCase("own engine", json::object(),
+                {{"priced", stored(ext::make_shared<TankEngine<EnergyCommodity::engine>>())},
+                 {"no engine", stored(nullptr)},
+                 {"other results", stored(ext::make_shared<TankEngine<OtherEngine>>())},
+                 {"other arguments", stored(ext::make_shared<TankEngine<WrongEngine>>())}});
     out.write();
     return 0;
 }

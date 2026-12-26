@@ -10,11 +10,9 @@ recorded past fixing; ``forward_price(date)`` reads the forward curve
 (scaled by a UOM conversion factor computed at construction).
 
 # C++ parity notes:
-# - The C++ ctor registers with ``Settings::instance().evaluationDate()``
-#   and the index notifier, then computes a UOM conversion factor between
-#   the forward curve's UOM and the index UOM (via CommodityPricingHelper).
-#   PQuantLib omits the Settings registration (no global eval-date
-#   observable is wired into Index here); the UOM factor is reproduced.
+# - The constructor registers with the evaluation date and with the notifier
+#   of the fixings, then computes the conversion factor between the units of
+#   the forward curve and of the index.
 # - ``fixing(date, forecastTodaysFixing)`` ignores the second flag and
 #   returns ``pastFixing(date)`` — identical to C++.
 # - ``isValidFixingDate`` delegates to the index calendar's business-day

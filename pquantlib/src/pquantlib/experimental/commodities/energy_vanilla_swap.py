@@ -19,9 +19,8 @@ net (``dDelta``) is accumulated into the NPV and emitted as a
 #   ``YieldTermStructure`` objects (no Handle smart-pointer in this port).
 # - Discounting only applies when ``paymentDate >= evalDate + 2`` (the C++
 #   2-settlement-day rule); otherwise all discount factors are 1.
-# - FX conversion factors are all 1 in the same-currency case (the
-#   cross-currency ExchangeRateManager path is deferred — see
-#   CommodityPricingHelper).
+# - Prices in other currencies are converted with the rates of
+#   ``ExchangeRateManager``.
 # - ``Settings::instance().evaluationDate()`` -> ``ObservableSettings()
 #   .evaluation_date_or_today()``.
 """
