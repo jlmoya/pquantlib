@@ -23,9 +23,11 @@ The ``Matrix`` type is numpy 2-D float64 throughout, matching the C++
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -127,6 +129,11 @@ class RatePseudoRootJacobianNumerical:
                 b_out[i][j] = val - new_rates[j]
 
 
+@lru_cache
+def _not_below_diagonal(size: int) -> npt.NDArray[np.bool_]:
+    return np.triu(np.ones((size, size), dtype=np.bool_))
+
+
 def _all_derivatives(
     pseudo_root: Matrix,
     alive: int,
@@ -154,7 +161,7 @@ def _all_derivatives(
     np.add.accumulate(ratios[:-1, np.newaxis] * pr[:-1], axis=0, out=e[1:])
 
     below = np.multiply.outer(new, ratios) * tau
-    below[np.triu_indices(len(tau))] = 0.0
+    below[_not_below_diagonal(len(tau))] = 0.0
     alive_rates = below[:, :, np.newaxis] * pr[:, np.newaxis, :]
 
     # GG don't seem to have the 2, this term is miniscule in any case
