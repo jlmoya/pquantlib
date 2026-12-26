@@ -99,7 +99,7 @@ def test_local_bootstrap(case: dict[str, Any]) -> None:
     if case.get("constructor"):
         with pytest.raises(LibraryException) as failure:
             _curve(case)
-        assert str(failure.value).startswith(case["throws"])
+        assert str(failure.value) == case["throws"]
         return
     curve = _curve(case)
     if "throws" in case:
@@ -107,7 +107,7 @@ def test_local_bootstrap(case: dict[str, Any]) -> None:
         for message in (case["throws"], case["second"]):
             with pytest.raises(LibraryException) as failure:
                 curve.discount(1.0)
-            assert str(failure.value).startswith(message)
+            assert str(failure.value) == message
         return
     assert [d.serial_number() for d in curve.dates()] == case["dates"]
     for name, values in (("times", curve.times()), ("data", curve.data())):

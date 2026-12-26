@@ -30,7 +30,7 @@ PY_ROOTS = [
 # class/struct Name, not a forward-decl (no trailing ';' immediately after the name),
 # optionally preceded by a template<...> on the same logical line is fine — we just
 # scan line-anchored declarations.
-# A class declaration the gate must see. Three forms this deliberately covers,
+# A class declaration the gate must see. Four forms this deliberately covers,
 # each of which the original pattern silently dropped from the DENOMINATOR —
 # which is the dangerous direction of error: a name the gate never sees can
 # never be reported missing, so the gate reads 0 while the class is absent.
@@ -38,12 +38,14 @@ PY_ROOTS = [
 #   template <class Curve> class GlobalBootstrap final : ...   one-line template
 #   class Foo final : ...                                       'final'
 #   class QL_DEPRECATED Foo : ...                                leading macro
+#   class [[deprecated("Use Bar instead")]] Foo : ...            leading attribute
 #
 # Forward declarations (`class Foo;`) stay excluded: the trailing group requires
 # ':' or '{' or end-of-line, and ';' is neither.
 CPP_DECL = re.compile(
     r"^\s*(?:template\s*<[^>\n]*>\s*)?"
     r"(?:class|struct)\s+"
+    r"(?:\[\[[^\n]*?\]\]\s*)?"
     r"(?:[A-Z_][A-Z0-9_]*\s+)?"
     r"([A-Z][A-Za-z0-9_]*)"
     r"(?:\s+final)?\s*(?:[:{]|$)",
@@ -718,6 +720,13 @@ ALLOWLIST: dict[str, str] = {
         "analyticroughhestonengine.hpp:195); it is the tuple that _lifted returns in pricingengines/vanilla/"
         "analytic_rough_heston_engine.py, tested against C++ by the lifted rows of "
         "tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py::test_routes_match_cpp",
+    "BootstrapError":
+        "deprecated `template <class Curve> class BootstrapError` (ql/termstructures/bootstraperror.hpp), which cannot "
+        "be compiled with a curve of C++: it reads the protected members data_ and interpolation_ of InterpolatedCurve, "
+        "and no curve has it as a friend. The bootstraps have local functions for it",
+    "PenaltyFunction":
+        "deprecated `template <class Curve> class PenaltyFunction` (ql/termstructures/localbootstrap.hpp), which cannot "
+        "be compiled with a curve of C++ for the same reason as BootstrapError. LocalBootstrap uses SimpleCostFunction",
 }
 
 

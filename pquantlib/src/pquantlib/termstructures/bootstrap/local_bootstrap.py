@@ -29,7 +29,6 @@ from pquantlib.math.optimization.cost_function import SimpleCostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.problem import Problem
-from pquantlib.termstructures.bootstrap.bootstrap_error import BootstrapError
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
     BootstrapCurveProtocol,
     BootstrapTraitsProtocol,
@@ -155,15 +154,10 @@ class LocalBootstrap[TS, Traits]:
             errors = self._errors_of_window(i, first, ys, interpolation)
             problem = Problem(SimpleCostFunction(errors), constraint, start)
             end_type = solver.minimize(problem, end_criteria)
-            if not EndCriteria.succeeded(end_type):
-                raise BootstrapError(
-                    f"Unable to strip yieldcurve to required accuracy: {end_type.name.rstrip('_')}",
-                    helper_index=i,
-                    helper=instruments[i],
-                    last_residual=float(np.max(np.abs(errors(problem.current_value)))),
-                    curve=self._curve,
-                    accuracy=accuracy,
-                )
+            qassert.require(
+                EndCriteria.succeeded(end_type),
+                f"Unable to strip yieldcurve to required accuracy: {end_type.name.rstrip('_')}",
+            )
 
     def _check_instruments(self) -> None:
         """Sort the helpers and look for two with one pillar and for missing quotes."""
