@@ -1,7 +1,7 @@
 """Inverse cumulative normal distribution — Acklam algorithm.
 
 # C++ parity: ql/math/distributions/normaldistribution.hpp +
-#             ql/math/distributions/normaldistribution.cpp (v1.42.1).
+#             ql/math/distributions/normaldistribution.cpp (v1.44.1).
 
 Implements Peter J. Acklam's rational approximation
 (https://home.online.no/~pjacklam/notes/invnorm/) used in the C++
@@ -211,13 +211,14 @@ class MaddockInverseCumulativeNormal:
     """Inverse normal CDF as Boost computes it.
 
     # C++ parity: ``class MaddockInverseCumulativeNormal`` —
-    # normaldistribution.hpp:237-246, normaldistribution.cpp:172-180.
+    # normaldistribution.hpp:262-271, normaldistribution.cpp:174-186.
     """
 
     average: float = 0.0
     sigma: float = 1.0
 
-    def __call__(self, x: float) -> float:
-        # Boost checks sigma on every call, the constructor accepts anything
+    def __post_init__(self) -> None:
         qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
+
+    def __call__(self, x: float) -> float:
         return -erfc_inv(2.0 * x) * (self.sigma * M_SQRT2) + self.average

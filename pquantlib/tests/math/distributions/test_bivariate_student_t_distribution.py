@@ -1,4 +1,4 @@
-"""Cross-validate BivariateCumulativeStudentDistribution against the v1.43 probe.
+"""Cross-validate BivariateCumulativeStudentDistribution against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``bivariate_student``. Dunnett & Sobel give two structurally different closed

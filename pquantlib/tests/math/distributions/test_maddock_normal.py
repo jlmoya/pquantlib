@@ -60,6 +60,5 @@ def test_every_branch_of_boost() -> None:
 @pytest.mark.parametrize("distribution", [MaddockCumulativeNormal, MaddockInverseCumulativeNormal])
 @pytest.mark.parametrize("sigma", [0.0, -1.0])
 def test_refuses_a_sigma_that_is_not_positive(distribution: type[_Normal], sigma: float) -> None:
-    f = distribution(0.0, sigma)
-    with pytest.raises(LibraryException):
-        f(0.3)
+    with pytest.raises(LibraryException, match=r"sigma must be greater than 0\.0"):
+        distribution(0.0, sigma)

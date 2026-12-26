@@ -1,7 +1,7 @@
 """Normal probability-density function.
 
 # C++ parity: ql/math/distributions/normaldistribution.hpp +
-#             ql/math/distributions/normaldistribution.cpp (v1.42.1).
+#             ql/math/distributions/normaldistribution.cpp (v1.44.1).
 
 The C++ class precomputes ``normalizationFactor_ = M_SQRT_2*M_1_SQRTPI/sigma``
 and ``denominator_ = 2 * sigma^2`` in the ctor and reuses them in
@@ -49,9 +49,11 @@ class NormalDistribution:
     def derivative(self, x: float) -> float:
         """First derivative of the pdf at ``x``.
 
-        Mirrors C++ ``derivative``: ``(*this)(x) * (average - x) / sigma^2``.
+        # C++ parity: normaldistribution.hpp:309-313. The density is zero in the
+        # far tails, also where ``average - x`` is infinite.
         """
-        return (self(x) * (self.average - x)) / self._der_normalization_factor
+        density = self(x)
+        return 0.0 if density == 0.0 else (density * (self.average - x)) / self._der_normalization_factor
 
 
 # Backward-compat alias used in C++ headers (``typedef NormalDistribution

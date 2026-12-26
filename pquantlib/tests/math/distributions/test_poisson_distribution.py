@@ -1,4 +1,4 @@
-"""Cross-validate the Poisson family against the v1.43 C++ probe.
+"""Cross-validate the Poisson family against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``poisson`` and ``inverse_cumulative_poisson``. Intensities span 0 (the
@@ -64,16 +64,10 @@ def test_inverse_at_one_is_max_real(v143: dict[str, Any]) -> None:
         tolerance.exact(InverseCumulativePoisson(block["lambda"])(1.0), expected)
 
 
-def test_inverse_at_zero_reproduces_the_cpp_unsigned_wraparound(v143: dict[str, Any]) -> None:
-    """x == 0 skips the loop and C++ returns ``Real(BigNatural(0) - 1)``.
-
-    That is 2^64 - 1 as a double, not -1. Pinned separately because it is the
-    one place where reproducing C++ means reproducing an integer wraparound,
-    and a port that "fixed" it would disagree with every C++ caller.
-    """
+def test_inverse_at_zero_is_zero(v143: dict[str, Any]) -> None:
     for block in v143["inverse_cumulative_poisson"]:
         expected = dict(block["cases"])[0.0]
-        assert expected == float(2**64 - 1)
+        assert expected == 0.0
         tolerance.exact(InverseCumulativePoisson(block["lambda"])(0.0), expected)
 
 

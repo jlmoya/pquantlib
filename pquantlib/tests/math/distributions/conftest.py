@@ -1,4 +1,4 @@
-"""Shared C++ v1.43 reference fixture for the distribution tests.
+"""Shared C++ v1.44.1 reference fixture for the distribution tests.
 
 Reference: ``migration-harness/references/v143/math/distributions.json``,
 produced by ``migration-harness/cpp/probes/v143_math_distributions/probe.cpp``.

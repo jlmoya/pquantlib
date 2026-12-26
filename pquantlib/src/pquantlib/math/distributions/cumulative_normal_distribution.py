@@ -1,7 +1,7 @@
 """Cumulative normal distribution function.
 
 # C++ parity: ql/math/distributions/normaldistribution.hpp +
-#             ql/math/distributions/normaldistribution.cpp (v1.42.1).
+#             ql/math/distributions/normaldistribution.cpp (v1.44.1).
 
 The C++ implementation uses ``errorFunction_(z*M_SQRT_2)`` and falls back to
 an Abramowitz-Stegun asymptotic expansion (26.2.12) when the principal
@@ -78,7 +78,7 @@ class MaddockCumulativeNormal:
     """Normal CDF as Boost computes it, without the asymptotic fallback.
 
     # C++ parity: ``class MaddockCumulativeNormal`` —
-    # normaldistribution.hpp:248-257, normaldistribution.cpp:182-188.
+    # normaldistribution.hpp:274-283, normaldistribution.cpp:188-200.
 
     Distinct from :class:`CumulativeNormalDistribution` above, which switches
     to an Abramowitz-Stegun asymptotic expansion once the principal result
@@ -89,9 +89,12 @@ class MaddockCumulativeNormal:
     average: float = 0.0
     sigma: float = 1.0
 
-    def __call__(self, x: float) -> float:
-        # Boost checks sigma on every call, the constructor accepts anything
+    def __post_init__(self) -> None:
         qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
+
+    def __call__(self, x: float) -> float:
+        # Boost refuses NaN
+        qassert.require(not math.isnan(x), "random variate x is NaN")
         if math.isinf(x):
             return 0.0 if x < 0.0 else 1.0
         return erfc(-((x - self.average) / (self.sigma * M_SQRT2))) / 2.0
