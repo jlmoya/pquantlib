@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import cmath
 import math
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
+from functools import lru_cache
 from typing import Any, Final
 
 import numpy as np
@@ -450,26 +451,40 @@ def test_pade_trivial_contour(hurst: float) -> None:
             assert abs(engine.riccati_solution(z, t)) <= 1e-10
 
 
-def _riccati_error(engine: AnalyticRoughHestonEngine, references: Iterable[tuple[complex, float, complex]]) -> float:
-    return max(abs(engine.riccati_solution(z, t) - ref) / abs(ref) for z, t, ref in references)
+def _riccati_model(hurst: float, rho: float) -> RoughHestonModel:
+    return RoughHestonModel(_process(rho=rho, r=0.0, q=0.0), hurst)
 
 
-@pytest.mark.parametrize("rho", [-0.7, 0.3])
-@pytest.mark.parametrize("hurst", [0.05, 0.1, 0.2])
-def test_pade_and_lifted_against_adams_riccati(hurst: float, rho: float) -> None:
-    """``testPadeAgainstAdamsRiccati`` and ``testLiftedAgainstAdamsRiccati``, which have the same reference values."""
-    model = RoughHestonModel(_process(rho=rho, r=0.0, q=0.0), hurst)
-    adams = AnalyticRoughHestonEngine(model, 128, 1024)
-    references = [
+@lru_cache
+def _adams_riccati(hurst: float, rho: float) -> list[tuple[complex, float, complex]]:
+    """The reference values of the next two tests."""
+    adams = AnalyticRoughHestonEngine(_riccati_model(hurst, rho), 128, 1024)
+    return [
         (z, t, adams.riccati_solution(z, t))
         for z in (complex(u, -0.5) for u in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0))
         for t in (0.25, 1.0, 2.0)
     ]
-    assert _riccati_error(AnalyticRoughHestonEngine(model, 128, 256, Approximation.Pade), references) <= 2e-2
 
+
+def _riccati_error(engine: AnalyticRoughHestonEngine, hurst: float, rho: float) -> float:
+    return max(abs(engine.riccati_solution(z, t) - ref) / abs(ref) for z, t, ref in _adams_riccati(hurst, rho))
+
+
+@pytest.mark.parametrize("rho", [-0.7, 0.3])
+@pytest.mark.parametrize("hurst", [0.05, 0.1, 0.2])
+def test_pade_against_adams_riccati(hurst: float, rho: float) -> None:
+    pade = AnalyticRoughHestonEngine(_riccati_model(hurst, rho), 128, 256, Approximation.Pade)
+    assert _riccati_error(pade, hurst, rho) <= 2e-2
+
+
+@pytest.mark.parametrize("rho", [-0.7, 0.3])
+@pytest.mark.parametrize("hurst", [0.05, 0.1, 0.2])
+def test_lifted_against_adams_riccati(hurst: float, rho: float) -> None:
+    model = _riccati_model(hurst, rho)
     previous = QL_MAX_REAL
     for n in (10, 40, 160):
-        error = _riccati_error(AnalyticRoughHestonEngine(model, 128, 512, Approximation.Lifted, n), references)
+        lifted = AnalyticRoughHestonEngine(model, 128, 512, Approximation.Lifted, n)
+        error = _riccati_error(lifted, hurst, rho)
         assert error <= previous / 6.0
         previous = error
     assert previous <= 5e-3
@@ -541,9 +556,7 @@ def test_lifted_against_adams_pricing(hurst: float, rho: float) -> None:
     assert previous <= 3e-3
 
 
-@pytest.mark.parametrize("route", _ROUTES)
-def test_calibration(route: Approximation) -> None:
-    """``testCalibration``, ``testPadeCalibration`` and ``testLiftedCalibration``."""
+def _check_calibration(route: Approximation) -> None:
     process = _process(0.0225, 0.6, 0.04, 0.35, -0.65, r=0.02, q=0.0)
     risk_free, dividend = process.risk_free_rate(), process.dividend_yield()
     true_engine = AnalyticRoughHestonEngine(RoughHestonModel(process, 0.12), 64, 256, route, 20)
@@ -600,3 +613,15 @@ def test_calibration(route: Approximation) -> None:
     limit = {Approximation.AdamsPredictorCorrector: 2e-9, Approximation.Pade: 5e-10, Approximation.Lifted: 3e-10}[route]
     for calculated, expected in zip(model.params().tolist(), reference["params"], strict=True):
         tolerance.custom(calculated, expected, abs_tol=0.0, rel_tol=limit, reason="C++ moves as much")
+
+
+def test_calibration() -> None:
+    _check_calibration(Approximation.AdamsPredictorCorrector)
+
+
+def test_pade_calibration() -> None:
+    _check_calibration(Approximation.Pade)
+
+
+def test_lifted_calibration() -> None:
+    _check_calibration(Approximation.Lifted)
