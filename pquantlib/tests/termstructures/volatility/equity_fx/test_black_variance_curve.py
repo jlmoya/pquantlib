@@ -9,6 +9,7 @@ import pytest
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.math.interpolations.cubic_interpolation import Cubic, DerivativeApprox
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -18,6 +19,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_vol_time_extrapolation 
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from tests.cpp_suite.utilities import Flag
 
 _REF = reference_reader.load("cluster/l2e")
 _BVC = _REF["black_variance_curve"]
@@ -169,3 +171,23 @@ def test_variances_inside_and_after_the_dates_match_cpp(case: dict[str, Any]) ->
                 curve.black_variance_at_time(t, 100.0, extrapolate=True)
         else:
             tolerance.tight(curve.black_variance_at_time(t, 100.0, extrapolate=True), expected)
+
+
+def test_another_interpolation_matches_cpp() -> None:
+    [case] = reference_reader.load("java/termstructures/volatility/equityfx/black/variance/curve/interpolation")[
+        "cases"
+    ]
+    inputs = case["inputs"]
+    today = Date.from_ymd(15, Month.January, 2026)
+    curve = BlackVarianceCurve(
+        reference_date=today,
+        dates=[today + d for d in inputs["days"]],
+        black_vol_curve=inputs["vols"],
+        day_counter=Actual365Fixed(),
+    )
+    flag = Flag()
+    curve.register_with(flag)
+    curve.set_interpolation(Cubic(DerivativeApprox.Spline))
+    assert flag.is_up()
+    for t, expected in zip(inputs["times"], case["expected"], strict=True):
+        tolerance.tight(curve.black_variance_at_time(t, 100.0, extrapolate=True), expected)
