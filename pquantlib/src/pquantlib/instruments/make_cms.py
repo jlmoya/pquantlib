@@ -27,6 +27,7 @@ from pquantlib.instruments.swap import Swap
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -319,11 +320,11 @@ class MakeCms:
         used_spread = self._ibor_spread
         if self._use_atm_spread:
             qassert.require(
-                self._ibor_index.forecast_term_structure() is not None,
+                linked(self._ibor_index.forecast_term_structure()) is not None,
                 f"null term structure set to this instance of {self._ibor_index.name()}",
             )
             qassert.require(
-                self._swap_index.forwarding_term_structure() is not None,
+                linked(self._swap_index.forwarding_term_structure()) is not None,
                 f"null term structure set to this instance of {self._swap_index.name()}",
             )
             qassert.require(self._coupon_pricer is not None, "no CmsCouponPricer set (yet)")

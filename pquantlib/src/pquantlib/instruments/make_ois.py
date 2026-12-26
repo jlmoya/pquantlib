@@ -27,6 +27,7 @@ from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -466,7 +467,7 @@ class MakeOIS:
             if self._engine is None:
                 discount = self._overnight_index.forecast_term_structure()
                 qassert.require(
-                    discount is not None,
+                    linked(discount) is not None,
                     f"null term structure set to this instance of {self._overnight_index.name()}",
                 )
                 assert discount is not None

@@ -1,7 +1,6 @@
 """Ibor coupons of irregular periods, which fix on a selection of indices.
 
-The first tests are those of C++ v1.44.1 (test-suite/cashflows.cpp:624-918). In place of a handle that is linked to
-another curve, the quote of a curve changes.
+# C++ parity: test-suite/cashflows.cpp:624-918 (v1.44.1) for the first tests.
 
 Reference: migration-harness/references/java/cashflows/stub/ibor/coupon.json
 Probe:     migration-harness/cpp/probes/java/cashflows/stub_ibor_coupon_probe.cpp
@@ -31,7 +30,7 @@ from pquantlib.indexes.ibor.bkbm import Bkbm1M, Bkbm2M, Bkbm3M, Bkbm6M
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import ConstantOptionletVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
@@ -208,9 +207,9 @@ class _Flag:
 def test_ibor_stub_coupon_historical_fixings_and_relinking() -> None:
     fixing_date = Date.from_ymd(29, Month.May, 2026)
     start, end = fixing_date, Date.from_ymd(28, Month.August, 2026)
-    two_months = SimpleQuote(0.02)
-    bkbm2m = Bkbm2M(FlatForward(fixing_date, two_months, Actual365Fixed()))
-    bkbm3m = Bkbm3M(_flat(fixing_date, 0.04))
+    two_month_curve = RelinkableYieldTermStructure(_flat(fixing_date, 0.02))
+    three_month_curve = RelinkableYieldTermStructure(_flat(fixing_date, 0.04))
+    bkbm2m, bkbm3m = Bkbm2M(two_month_curve), Bkbm3M(three_month_curve)
     schedule = _irregular([start, end], bkbm3m.fixing_calendar(), [False], DateGeneration.Backward)
     coupon = _stub(_leg(schedule, bkbm3m, StubIndexSelection(_INTERPOLATED, [bkbm2m, bkbm3m]))[0])
 
@@ -218,7 +217,7 @@ def test_ibor_stub_coupon_historical_fixings_and_relinking() -> None:
     initial_rate = coupon.rate()
     flag = _Flag()
     coupon.register_with(flag)
-    two_months.set_value(0.03)
+    two_month_curve.link_to(_flat(fixing_date, 0.03))
     assert flag.up
     assert abs(coupon.rate() - initial_rate) > 1e-6
 

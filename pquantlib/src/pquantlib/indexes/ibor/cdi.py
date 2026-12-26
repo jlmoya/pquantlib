@@ -16,6 +16,7 @@ from pquantlib.daycounters.business_252 import Business252
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.math.ieee import divide, power
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.calendars.brazil import Brazil
 from pquantlib.time.date import Date
 
@@ -35,7 +36,7 @@ class Cdi(OvernightIndex):
         yf = self._day_counter.year_fraction(start_date, end_date)
         qassert.require(yf > 0.0, f"year fraction ({yf:g}) must be positive")
         qassert.require(
-            self._term_structure is not None,
+            linked(self._term_structure) is not None,
             f"null term structure set to this instance of {self.name()}",
         )
         assert self._term_structure is not None

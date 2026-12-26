@@ -73,6 +73,7 @@ from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
     black_formula,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
@@ -271,7 +272,7 @@ def _local_forward_part(
     """
     curve = index.forecast_term_structure()
     qassert.require(
-        curve is not None,
+        linked(curve) is not None,
         f"null term structure set to this instance of {index.name()}",
     )
     assert curve is not None

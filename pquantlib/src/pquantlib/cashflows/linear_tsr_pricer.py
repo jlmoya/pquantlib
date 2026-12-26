@@ -63,6 +63,7 @@ from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.payoffs import OptionType
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
@@ -409,7 +410,7 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
         today = ObservableSettings().evaluation_date_or_today()
         self._today = today
 
-        cdc = self._coupon_discount_curve
+        cdc = linked(self._coupon_discount_curve)
         if cdc is not None and self._payment_date > cdc.reference_date():
             coupon_curve_payment_discount = cdc.discount(self._payment_date)
         else:

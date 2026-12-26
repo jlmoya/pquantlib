@@ -23,6 +23,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -100,12 +101,11 @@ class CPICouponPricer(InflationCouponPricer):
         # and the payment is after its reference date. Mark None == invalid
         # for prices (allows rate methods to work without a curve).
         self._discount = 1.0
-        if self._nominal_term_structure is None:
+        curve = linked(self._nominal_term_structure)
+        if curve is None:
             self._discount = None
-        else:
-            ref = self._nominal_term_structure.reference_date()
-            if self._payment_date > ref:
-                self._discount = self._nominal_term_structure.discount(self._payment_date)
+        elif self._payment_date > curve.reference_date():
+            self._discount = curve.discount(self._payment_date)
 
     # ---- InflationCouponPricer interface -----------------------------
 

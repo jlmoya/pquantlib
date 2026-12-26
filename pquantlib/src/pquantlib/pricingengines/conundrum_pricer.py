@@ -45,6 +45,7 @@ from pquantlib.pricingengines.black_formula import (
     black_formula,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.time.period import Period
 
@@ -674,7 +675,7 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
         self._fixing_date = coupon.fixing_date()
         self._payment_date = coupon.date()
         swap_index = coupon.swap_index()
-        disc_ts = swap_index.discounting_term_structure()
+        disc_ts = linked(swap_index.discounting_term_structure())
         self._rate_curve = disc_ts if disc_ts is not None else swap_index.forwarding_term_structure()
 
         today = ObservableSettings().evaluation_date_or_today()

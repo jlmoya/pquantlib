@@ -21,6 +21,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.patterns.observer import observe
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -83,7 +84,7 @@ class IborIndex(InterestRateIndex):
         underscore-prefixed.
         """
         qassert.require(
-            self._term_structure is not None,
+            linked(self._term_structure) is not None,
             f"null term structure set to this instance of {self.name()}",
         )
         assert self._term_structure is not None
