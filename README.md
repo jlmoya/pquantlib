@@ -29,7 +29,8 @@ QuantLib v1.44.1 is the reference for results and error messages. See [differenc
   result moves by when its inputs change in the last bit, and the measured number stands beside it.
 - **C++'s own tests.** The test suite of QuantLib is ported case by case (`pquantlib/tests/cpp_suite`).
 - **Completeness.** The migration checks check C++ classes, public method names, Python stubs and all 1,564 test cases. A missing counterpart requires a documented reason.
-- **Systems.** All of it runs on Linux and macOS for every change. The C libraries of the two systems round `exp`, `log` and `pow` differently, so C++ itself
+- **Systems.** The core tests run on Linux and macOS. Static checks, coverage, packaging and showcase tests run on Linux.
+  The C libraries of the two systems round `exp`, `log` and `pow` differently, so C++ itself
   gives slightly different numbers on them; `migration-harness/references-linux` has those of Linux where they differ.
 
 What is deliberately different, and why, is in [`docs/differences.md`](docs/differences.md).
@@ -73,8 +74,8 @@ The tests do not need C++. To build the C++ side, for new probes only: `git subm
 
 ## Sister project
 
-[JQuantLib](https://github.com/jlmoya/jquantlib) is the Java port of the same version of QuantLib. Both use the same method and the same probes, and a
-defect found in one is looked for in the other.
+[JQuantLib](https://github.com/jlmoya/jquantlib) is the Java port of the same version of QuantLib. The two ports share many C++ probes. Each also has
+its own fixtures and tests. A defect found in one port is checked in the other.
 
 ## License and thanks
 

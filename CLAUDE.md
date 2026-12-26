@@ -31,7 +31,7 @@ Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The
 - **Work:** v1.44.1 is ported; tests, limits and documents are being completed for the release, together with the Java port. **Branch:** `migration/v1.44` in both repos.
 - **Published:** `pquantlib 1.42.1` on PyPI. v1.43 was never released.
 - **Goal:** release 1.44.1 to PyPI and Maven Central, only when everything in the plan's "What green means" holds.
-- **CI:** `.github/workflows/ci.yml` runs on every push; `release.yml` cannot publish unless it passes.
+- **CI:** `.github/workflows/ci.yml` runs on pushes to `main` and `migration/**`, on pull requests to `main`, and when called by `release.yml`. Publication requires these checks to pass.
 - **Workspace:** uv-managed monorepo: `pquantlib` (the only published package), `-contrib`, `-helpers`, `-samples`, `-showcase`.
 - **Python:** 3.14. **Type checker:** pyright strict. **Lint+format:** ruff. **Test framework:** pytest 9+.
 

@@ -9,7 +9,7 @@ migration-harness/
 ├── cpp/
 │   ├── quantlib/          # git submodule → QuantLib, the pinned release
 │   ├── probes/            # one-off C++ probes emitting reference values
-│   │   └── java/          # probes of JQuantLib, unchanged; CMake finds them by itself
+│   │   └── java/          # probes shared with or adapted from JQuantLib, found by CMake
 │   ├── third_party/       # nlohmann/json, used by the probes in java/ and v143_trinomial_g2process
 │   └── build/             # cmake build directory (gitignored)
 ├── references/            # JSON reference value files (committed)
