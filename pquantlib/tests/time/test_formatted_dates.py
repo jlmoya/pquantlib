@@ -87,3 +87,9 @@ def test_special_date_before_time_directive(text: str) -> None:
         with pytest.raises(LibraryException) as error:
             parse_formatted(text, fmt)
         assert str(error.value) == expected
+
+
+@pytest.mark.parametrize("fmt", ["%Y-%m-%d %x", "%Y-%m-%d %c"])
+@pytest.mark.parametrize("text", ["2025-01-03", "2025-01-03 Fri"])
+def test_locale_directive_repeats_date_fields(text: str, fmt: str) -> None:
+    assert parse_formatted(text, fmt).serial == 45660

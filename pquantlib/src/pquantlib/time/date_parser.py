@@ -14,6 +14,7 @@ The C++ static class is flattened to a module of free functions:
 from __future__ import annotations
 
 import os
+import re
 from datetime import date, datetime
 from functools import lru_cache
 from struct import calcsize
@@ -94,7 +95,7 @@ _SPECIAL = {
 
 
 @lru_cache
-def _fields(fmt: str) -> tuple[tuple[str, ...], bool]:
+def _fields(fmt: str, *, extensions: bool = True) -> tuple[tuple[str, ...], bool]:
     """Each literal byte and %% consumes one byte without comparing it."""
     fields: list[str] = []
     # A conversion consumes just the first byte after %, even for multibyte text.
@@ -106,7 +107,7 @@ def _fields(fmt: str) -> tuple[tuple[str, ...], bool]:
         field = next(chars, "")
         if field in _WIDTH or field in _NAMES or field == "%":
             fields.append(field)
-        elif field in _PYTHON_FIELDS:
+        elif extensions and field in _PYTHON_FIELDS:
             return (*fields, field), True
         # The facet ignores unrecognized conversions and a final bare %.
     return tuple(fields), False
@@ -211,6 +212,10 @@ def parse_formatted(s: str, fmt: str) -> Date:
     if extended:
         try:
             dt = datetime.strptime(s, fmt)
+        except re.PatternError:
+            # Locale directives such as %x can repeat a named group from the date.
+            # No strptime format exists in that case. Boost ignores unknown directives.
+            fields, _ = _fields(fmt, extensions=False)
         except ValueError as exc:
             extension_error = exc
         else:
