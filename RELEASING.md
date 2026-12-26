@@ -46,7 +46,7 @@ reviewers under *Settings → Environments* if you want a manual approval gate b
    dependencies from PyPI and the exact candidate from TestPyPI. Run outside the checkout.
    ```bash
    work=$(mktemp -d)
-   uv venv --python 3.14 "$work/venv"
+   uv venv --python 3.15.3 "$work/venv"
    uv pip install --python "$work/venv/bin/python" 'numpy>=2.1' 'scipy>=1.13'
    uv pip install --python "$work/venv/bin/python" --no-deps --index-url https://test.pypi.org/simple/ pquantlib==1.44.1
    "$work/venv/bin/python" -I -c 'import pquantlib, importlib.metadata as m; assert m.version("pquantlib") == "1.44.1"'

@@ -17,7 +17,7 @@ Being Python, it is much slower than the C++ library and its official bindings.
 uv add pquantlib          # or: pip install pquantlib
 ```
 
-**Requires Python ≥ 3.14.** The dependencies are `numpy` and `scipy`. You can drop `mpmath` if only PQuantLib needed it.
+**Requires Python ≥ 3.14.** Development and CI use Python 3.15.3. The dependencies are `numpy` and `scipy`. You can drop `mpmath` if only PQuantLib needed it.
 
 When upgrading from 1.42.1, check positional bond and rate-helper arguments. Pass the option type explicitly.
 Earlier versions could interpret a missing option type as a put. Dates have whole-day precision.

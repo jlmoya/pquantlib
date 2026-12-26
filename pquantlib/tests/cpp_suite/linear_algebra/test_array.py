@@ -9,9 +9,10 @@ import math
 from collections.abc import Callable
 
 import numpy as np
+import pytest
 
 from pquantlib.math import elementwise
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, resize
 from pquantlib.math.constants import QL_EPSILON
 
 from ._tools import Failures
@@ -83,16 +84,23 @@ def test_array_resize() -> None:
 
     a: Array = 1.0 + 1.0 * np.arange(10, dtype=np.float64)
     check(a, 10, 10)
-    a.resize(5, refcheck=False)
+    a = resize(a, 5)
     check(a, 5, 5)
-    a.resize(15, refcheck=False)
+    prefix = a
+    a = resize(a, 15)
     check(a, 15, 5)
+    assert not np.shares_memory(a, prefix)
+    assert np.all(a[5:] == 0.0)
 
     address = a.ctypes.data
-    a.resize(a.size, refcheck=False)
+    a = resize(a, a.size)
     assert a.ctypes.data == address
-    a.resize(10, refcheck=False)
+    a = resize(a, 10)
     check(a, 10, 5)
+    assert a.ctypes.data == address
+    assert resize(a, 0).size == 0
+    with pytest.raises(ValueError, match="negative dimensions"):
+        resize(a, -1)
     failures.check()
 
 

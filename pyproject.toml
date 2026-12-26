@@ -54,7 +54,7 @@ extraPaths = [
     "pquantlib-samples/src",
 ]
 strict = ["pquantlib/src", "pquantlib-contrib/src", "pquantlib-helpers/src"]
-pythonVersion = "3.14"
+pythonVersion = "3.15"
 pythonPlatform = "All"
 typeCheckingMode = "strict"
 venvPath = "."
@@ -64,6 +64,7 @@ reportMissingTypeStubs = "warning"
 
 # === ruff (lint + format — analogue to checkstyle + spotless) ===
 [tool.ruff]
+# Keep source syntax compatible with the package minimum on Python 3.14.
 target-version = "py314"
 line-length = 110
 src = [

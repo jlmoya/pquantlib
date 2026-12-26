@@ -272,7 +272,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
             s_lower_bound, s_upper_bound, self._x_grid, (xm, self._x0_density), True
         )
 
-        x = np.asarray(mesher.locations(), dtype=np.float64).copy()
+        x = np.array(mesher.locations(), dtype=np.float64, copy=True)
         gaussian_pdf = NormalDistribution(xm, vol * ieee.sqrt(t))
         p = np.array([gaussian_pdf(float(xi)) for xi in x], dtype=np.float64)
         p = self._rescale_pdf(x, p)
@@ -332,7 +332,7 @@ class LocalVolRNDCalculator(RiskNeutralDensityCalculator, LazyObject):
                 )
 
                 p_spline = CubicNaturalSpline(x, p)
-                xn = np.asarray(mesher.locations(), dtype=np.float64).copy()
+                xn = np.array(mesher.locations(), dtype=np.float64, copy=True)
                 pn = np.zeros(xn.size, dtype=np.float64)
                 for j in range(xn.size):
                     if old_lower_bound <= float(xn[j]) <= old_upper_bound:

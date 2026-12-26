@@ -45,6 +45,24 @@ from pquantlib.math import ieee
 type Array = npt.NDArray[np.float64]
 
 
+def resize(values: Array, size: int) -> Array:
+    """Return the resized vector. Assign the result back to the original name.
+
+    QuantLib v1.44.1 array.hpp:523-532 keeps the prefix on shrink and
+    allocates new storage on growth. Initialize the added elements to zero
+    as NumPy's former in-place resize did.
+    """
+    if size < 0:
+        raise ValueError("negative dimensions are not allowed")
+    if size == values.size:
+        return values
+    if size < values.size:
+        return values[:size]
+    result = np.zeros(size, dtype=np.float64)
+    result[:values.size] = values
+    return result
+
+
 def dot_product(v1: Array, v2: Array) -> float:
     """C++ ``DotProduct``: a sum from the first element to the last.
 

@@ -24,7 +24,7 @@ pquantlib = { workspace = true }
 # Dev tooling (pytest, pyright, ruff) is provided by the workspace-root dev group.
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 110
 
 [tool.ruff.lint]

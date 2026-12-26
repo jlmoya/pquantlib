@@ -15,7 +15,7 @@ The price is speed. For heavy calculations the [official bindings](https://pypi.
 uv add pquantlib        # or: pip install pquantlib
 ```
 
-It needs Python 3.14 or later. The [package README](pquantlib/README.md) has a complete example and a list of what is covered.
+The workspace and CI use CPython 3.15.3. The library supports Python 3.14 or later. The [package README](pquantlib/README.md) has a complete example and a list of what is covered.
 
 Upgrading from 1.42.1? See the [release notes and API changes](docs/migration/v1.44-release-notes.md).
 

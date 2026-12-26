@@ -10,13 +10,13 @@ sections of ``migration-harness/references/cluster/l5d.json``.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.matrix import matrix_product
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.methods.finitedifferences.meshers.uniform_grid_mesher import (
     UniformGridMesher,
 )
@@ -146,7 +146,7 @@ def test_to_matrix_round_trip_apply() -> None:
     d2 = SecondDerivativeOp(0, mesh)
     r = np.linspace(1.0, 11.0, 11, dtype=np.float64)
     via_apply = d2.apply(r)
-    dense = np.asarray(d2.to_matrix().toarray(), dtype=np.float64)  # pyright: ignore[reportUnknownMemberType]
+    dense = np.asarray(cast(Matrix, d2.to_matrix().toarray()), dtype=np.float64)  # pyright: ignore[reportUnknownMemberType]
     via_matrix = matrix_product(dense, r)
     for a, b in zip(via_apply, via_matrix, strict=True):
         exact(float(a), float(b))

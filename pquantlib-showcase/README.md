@@ -18,7 +18,7 @@ uv sync                                            # sets up the whole workspace
 uv run streamlit run pquantlib-showcase/app.py     # opens http://localhost:8501
 ```
 
-Requires Python 3.14 (same as PQuantLib). The core `pquantlib` *library* package does
+Use Python 3.15.3 with the workspace lockfile. The core `pquantlib` *library* package does
 not depend on this app — only the dev workspace env pulls in streamlit/plotly/pandas.
 
 ## A look at it
