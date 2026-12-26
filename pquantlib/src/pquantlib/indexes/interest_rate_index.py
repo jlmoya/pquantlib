@@ -21,6 +21,7 @@ from abc import abstractmethod
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.index import Index
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -103,18 +104,16 @@ class InterestRateIndex(Index):
         if fixing_date > today or (fixing_date == today and forecast_todays_fixing):
             return self.forecast_fixing(fixing_date)
 
-        stored = self._past_fixing_or_none(fixing_date)
-        if stored is not None:
+        if fixing_date < today or settings.enforces_todays_historic_fixings:
+            stored = self.past_fixing(fixing_date)
+            if stored is None:
+                qassert.fail(f"Missing {self.name()} fixing for {fixing_date}")
             return stored
-        qassert.require(
-            fixing_date == today and not settings.enforces_todays_historic_fixings,
-            f"Missing {self.name()} fixing for {fixing_date}",
-        )
-        return self.forecast_fixing(fixing_date)
-
-    def _past_fixing_or_none(self, fixing_date: Date) -> float | None:
-        """``past_fixing``, with ``None`` for the null value C++ returns when there is none."""
-        return self.past_fixing(fixing_date) if self.has_historical_fixing(fixing_date) else None
+        try:
+            stored = self.past_fixing(fixing_date)
+        except LibraryException:
+            stored = None
+        return self.forecast_fixing(fixing_date) if stored is None else stored
 
     # --- inspectors ------------------------------------------------------------
 

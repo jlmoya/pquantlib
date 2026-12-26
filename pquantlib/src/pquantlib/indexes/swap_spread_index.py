@@ -17,8 +17,6 @@ via ``QL_REQUIRE`` in the constructor).
 
 from __future__ import annotations
 
-import math
-
 from pquantlib import qassert
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.indexes.swap_index import SwapIndex
@@ -111,32 +109,16 @@ class SwapSpreadIndex(InterestRateIndex):
             self._gearing2 * self._swap_index2.fixing(fixing_date, False)
         )
 
-    def past_fixing(self, fixing_date: Date) -> float:
-        """C++ parity: swapspreadindex.hpp lines 71-81.
+    def past_fixing(self, fixing_date: Date) -> float | None:
+        """The spread of the stored fixings, or ``None`` if one of them is missing.
 
-        Returns NaN (the float ``Null<Real>()`` analogue) when *either*
-        sub-index has no past fixing, signalling a missing spread fixing.
-
-        # C++ parity divergence: C++ ``SwapIndex::pastFixing`` returns
-        # ``Null<Real>()`` for a missing fixing, whereas PQuantLib's
-        # ``Index.past_fixing`` *raises*. To preserve the C++ "missing => Null"
-        # contract we probe ``has_historical_fixing`` first and short-circuit
-        # to NaN, matching swapspreadindex.hpp's null-propagation.
+        # C++ parity: swapspreadindex.hpp:71-81.
         """
-        if not (
-            self._swap_index1.has_historical_fixing(fixing_date)
-            and self._swap_index2.has_historical_fixing(fixing_date)
-        ):
-            return math.nan
         f1 = self._swap_index1.past_fixing(fixing_date)
         f2 = self._swap_index2.past_fixing(fixing_date)
-        if math.isnan(f1) or math.isnan(f2):
-            return math.nan
+        if f1 is None or f2 is None:
+            return None
         return self._gearing1 * f1 + self._gearing2 * f2
-
-    def _past_fixing_or_none(self, fixing_date: Date) -> float | None:
-        fixing = self.past_fixing(fixing_date)
-        return None if math.isnan(fixing) else fixing
 
     def allows_native_fixings(self) -> bool:
         """C++ parity: spread indexes forbid native fixings."""

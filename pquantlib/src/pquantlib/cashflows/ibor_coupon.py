@@ -227,10 +227,10 @@ class IborCoupon(FloatingRateCoupon):
 
         period = self.fixing_period()  # as in C++, there is no fixing without a pricer
         if self.has_fixed():
-            qassert.require(
-                idx.has_historical_fixing(fixing_date), f"Missing {idx.name()} fixing for {fixing_date}"
-            )
-            return idx.past_fixing(fixing_date)
+            stored = idx.past_fixing(fixing_date)
+            if stored is None:
+                qassert.fail(f"Missing {idx.name()} fixing for {fixing_date}")
+            return stored
 
         # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.
         curve = idx.forecast_term_structure()

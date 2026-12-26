@@ -70,11 +70,8 @@ def test_past_fixing_rejects_invalid_date() -> None:
         idx.past_fixing(d)
 
 
-def test_past_fixing_raises_when_no_history() -> None:
-    idx = _StubIndex()
-    d = Date.from_ymd(15, Month.June, 2026)
-    with pytest.raises(LibraryException, match="no past fixing"):
-        idx.past_fixing(d)
+def test_past_fixing_without_history() -> None:
+    assert _StubIndex().past_fixing(Date.from_ymd(15, Month.June, 2026)) is None
 
 
 def test_clear_fixings_removes_index_history() -> None:

@@ -230,16 +230,21 @@ def _local_past_part(
     i = 0
     while i < n and fixing_dates[min(i, n_cutoff)] < today:
         d = fixing_dates[min(i, n_cutoff)]
-        qassert.require(index.has_historical_fixing(d), f"Missing {index.name()} fixing for {d}")
-        fixing = index.past_fixing(d) + (spread if compound_spread_daily else 0.0)
-        accumulated, accumulated_raw = absorb(i, fixing)
+        fixing = index.past_fixing(d)
+        if fixing is None:
+            qassert.fail(f"Missing {index.name()} fixing for {d}")
+        accumulated, accumulated_raw = absorb(i, fixing + (spread if compound_spread_daily else 0.0))
         i += 1
 
     # Today is a border case: use the fixing only if it has been published.
-    if i < n and fixing_dates[min(i, n_cutoff)] == today and index.has_historical_fixing(today):
-        fixing = index.past_fixing(today) + (spread if compound_spread_daily else 0.0)
-        accumulated, accumulated_raw = absorb(i, fixing)
-        i += 1
+    if i < n and fixing_dates[min(i, n_cutoff)] == today:
+        try:
+            published = index.past_fixing(today)
+        except LibraryException:
+            published = None
+        if published is not None:
+            accumulated, accumulated_raw = absorb(i, published + (spread if compound_spread_daily else 0.0))
+            i += 1
 
     return accumulated, accumulated_raw, i
 

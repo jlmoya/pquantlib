@@ -55,6 +55,7 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
         OptionletVolatilityStructure,
     )
+    from pquantlib.time.time_series import TimeSeries
 
 
 def _divide(x: float, y: float) -> float:
@@ -206,20 +207,23 @@ class OvernightIndexedCouponPricer(CouponPricer):
         """
         coupon = self._coupon_required()
         index = coupon.overnight_index()
-        stored = getattr(index, "has_historical_fixing", None)
-        past_fixing = getattr(index, "past_fixing", None)
-        if stored is None or past_fixing is None:
+        time_series = getattr(index, "time_series", None)
+        if time_series is None:
             return []
+        # Not past_fixing: C++ looks into the history even if the index has another source of past fixings.
+        history: TimeSeries[float] = time_series()
         today = ObservableSettings().evaluation_date_or_today()
         fixings: list[float] = []
         for d in coupon.fixing_dates()[:n]:
-            if d < today:
-                qassert.require(stored(d), f"Missing {index.name()} fixing for {d}")
-                fixings.append(past_fixing(d))
-                continue
-            if d == today and stored(d):
-                fixings.append(past_fixing(d))
-            break
+            if d > today:
+                break
+            fixing = history[d]
+            if fixing is not None:
+                fixings.append(fixing)
+            elif d < today:
+                qassert.fail(f"Missing {index.name()} fixing for {d}")
+            if d == today:
+                break
         return fixings
 
     def _forecast_fixing(self, i: int) -> float:
