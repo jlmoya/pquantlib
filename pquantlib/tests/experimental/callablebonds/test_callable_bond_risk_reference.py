@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import pytest
@@ -15,7 +15,9 @@ from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.instruments.bond import BondPrice, BondPriceType
 from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.callable_bond import (
+    CallableBond,
     CallableFixedRateBond,
+    CallableZeroCouponBond,
 )
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -25,8 +27,10 @@ from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.target import TARGET
+from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
@@ -100,6 +104,50 @@ def _fixed(
         ex_coupon_period,
         NullCalendar(),
     )
+
+
+def _zero() -> CallableZeroCouponBond:
+    return CallableZeroCouponBond(
+        3,
+        100.0,
+        TARGET(),
+        _MATURITY,
+        _BOND_BASIS,
+        _MODIFIED,
+        100.0,
+        _ISSUE,
+        [_right(90.0, _CLEAN, _CALL, _COUPON)],
+    )
+
+
+_BONDS: dict[str, Callable[[], CallableBond]] = {
+    "callable/face 100": lambda: _fixed([_right(100.0, _CLEAN, _CALL, _COUPON)]),
+    "puttable/face 100": lambda: _fixed([_right(100.0, _CLEAN, _PUT, _COUPON)]),
+    "callable/face 25": lambda: _fixed([_right(100.0, _CLEAN, _CALL, _COUPON)], 25.0),
+    "puttable/face 25": lambda: _fixed([_right(100.0, _CLEAN, _PUT, _COUPON)], 25.0),
+    "ex-coupon period": lambda: _fixed(
+        [_right(100.0, _CLEAN, _CALL, _COUPON)], ex_coupon_period=Period(14, TimeUnit.Days)
+    ),
+    "zero coupon": _zero,
+    "worthless": lambda: _fixed([], rate=0.0, redemption=0.0),
+}
+
+
+@pytest.mark.parametrize("name", _BONDS)
+def test_duration_and_convexity(name: str) -> None:
+    bond = _BONDS[name]()
+    bond.set_pricing_engine(_engine())
+    expected = _CASES[f"risk/{name}"]
+    tolerance.tight(bond.accrued_amount(), expected["accrued"])
+    values = iter(expected["values"])
+    curve = _curve()
+    conventions = (curve, _ACT365, Compounding.Compounded, Frequency.Semiannual)
+    for oas in (-0.01, 0.0, 0.02):
+        for bump in (2.0e-4, 1.0e-3):
+            price, duration, convexity = next(values)
+            tolerance.exact(bond.clean_price_oas(oas, *conventions), price)
+            tolerance.exact(bond.effective_duration(oas, *conventions, bump), duration)
+            tolerance.exact(bond.effective_convexity(oas, *conventions, bump), convexity)
 
 
 def _price(rights: Sequence[Callability], face: float = 100.0) -> float:

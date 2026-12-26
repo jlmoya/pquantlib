@@ -18,13 +18,17 @@ from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.bond.tree_callable_bond_engine import TreeCallableFixedRateBondEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
+from pquantlib.time.calendars.united_states import UnitedStates
+from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
-from pquantlib.time.schedule import MakeSchedule
+from pquantlib.time.period import Period
+from pquantlib.time.schedule import MakeSchedule, Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 
@@ -72,3 +76,52 @@ def test_unexercisable_callability(kind: CallabilityType) -> None:
     for days in range(1, 8):
         early = Callability(BondPrice(unreachable, BondPriceType.Dirty), kind, coupon_date - days)
         assert abs(price([early, on_coupon_date]) - expected) <= 1e-10, days
+
+
+def test_effective_duration_and_convexity() -> None:
+    settlement_date = Date.from_ymd(30, Month.November, 2023)
+    ObservableSettings().evaluation_date = settlement_date
+    effective_date = Date.from_ymd(20, Month.May, 2021)
+    maturity_date = Date.from_ymd(1, Month.June, 2029)
+    calendar = UnitedStates(UnitedStates.Market.GovernmentBond)
+    day_count = Thirty360(Convention.ISDA)
+    unadjusted = BusinessDayConvention.Unadjusted
+    schedule = Schedule.from_rule(
+        effective_date,
+        maturity_date,
+        Period(6, TimeUnit.Months),
+        calendar,
+        unadjusted,
+        unadjusted,
+        DateGeneration.Backward,
+        True,
+        Date.from_ymd(1, Month.December, 2021),
+    )
+    calls = [
+        Callability(
+            BondPrice(price, BondPriceType.Clean), CallabilityType.Call, Date.from_ymd(1, Month.June, year)
+        )
+        for price, year in ((102.438, 2024), (101.219, 2025), (100.0, 2026), (100.0, 2029))
+    ]
+    settlement_days = 2
+    bond = CallableFixedRateBond(
+        settlement_days, 100.0, schedule, [0.04875], day_count, unadjusted, 100.0, effective_date, calls
+    )
+    curve = FlatForward.from_rate(None, 0.05, day_count, settlement_days=settlement_days, calendar=calendar)
+    grid_steps = (maturity_date - settlement_date) // 30
+    bond.set_pricing_engine(TreeCallableFixedRateBondEngine(HullWhite(curve, 0.03, 0.012), grid_steps))
+
+    conventions = (curve, day_count, Compounding.Compounded, Frequency.Semiannual)
+    oas = bond.oas(70.926, *conventions, settlement_date)
+    shift = 0.001
+    duration = bond.effective_duration(oas, *conventions, shift)
+    convexity = bond.effective_convexity(oas, *conventions, shift)
+
+    accrued = bond.accrued_amount(settlement_date)
+    p0 = bond.clean_price_oas(oas, *conventions, settlement_date) + accrued
+    p_up = bond.clean_price_oas(oas + shift, *conventions, settlement_date) + accrued
+    p_down = bond.clean_price_oas(oas - shift, *conventions, settlement_date) + accrued
+    tolerance.tight(duration, (p_down - p_up) / (2.0 * p0 * shift))
+    tolerance.tight(convexity, (p_down + p_up - 2.0 * p0) / (p0 * shift * shift))
+    with_clean_price = (p_down - p_up) / (2.0 * (p0 - accrued) * shift)
+    assert abs(duration - with_clean_price) > 0.01
