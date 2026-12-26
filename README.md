@@ -39,10 +39,22 @@ What is deliberately different, and why, is in [`docs/differences.md`](docs/diff
 |---|---|
 | `pquantlib/` | the library, the only package that is published |
 | `pquantlib-contrib/`, `pquantlib-helpers/` | additions of the Java port that C++ QuantLib does not have, and classes that it no longer has |
-| `pquantlib-samples/` | C++'s example programs in Python: `uv run python -m pquantlib_samples.<name>` |
+| [`pquantlib-samples/`](pquantlib-samples/README.md) | All 20 QuantLib examples and 8 more programs from JQuantLib |
 | `pquantlib-showcase/` | an interactive demo: `uv run streamlit run pquantlib-showcase/app.py` |
 | `migration-harness/` | the pinned C++ library (a git submodule), the probes, their results and the checks |
 | `docs/migration/` | plans and notes; [`history.md`](docs/migration/history.md) tells how the port was built |
+
+## Run a sample
+
+From a checkout, try a credit curve, a swap valuation or a swaption calibration.
+
+```bash
+uv run python -m pquantlib_samples.cds
+uv run python -m pquantlib_samples.swap
+uv run python -m pquantlib_samples.gaussian1d_models
+```
+
+The [sample catalog](pquantlib-samples/README.md) lists every module and shows how to run the longer simulations with fewer paths.
 
 ## Working on it
 
