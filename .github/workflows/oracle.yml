@@ -37,15 +37,24 @@ jobs:
           echo "BOOST_ROOT=$RUNNER_TEMP/$BOOST" >> "$GITHUB_ENV"
       - id: pin
         run: echo "sha=$(git rev-parse HEAD:migration-harness/cpp/quantlib)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
+      - id: quantlib
+        uses: actions/cache/restore@v6
         with:
           path: migration-harness/cpp/build/quantlib
           key: quantlib-${{ runner.os }}-${{ steps.pin.outputs.sha }}-boost-1.92.0-${{ hashFiles('migration-harness/build-cpp.sh') }}
       - run: ./migration-harness/build-cpp.sh > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A3 'error:' "$RUNNER_TEMP/build.log" | head -200; tail -60 "$RUNNER_TEMP/build.log"; exit 1; }
+      # Saved here and not at the end, so that a probe that fails does not cost the next run the build.
+      - if: steps.quantlib.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: migration-harness/cpp/build/quantlib
+          key: quantlib-${{ runner.os }}-${{ steps.pin.outputs.sha }}-boost-1.92.0-${{ hashFiles('migration-harness/build-cpp.sh') }}
       - name: Make the references for Linux
         shell: bash
         run: python3 migration-harness/regenerate.py --runs 2 --write | tee report.txt | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      # Also when a probe fails: the report names it, and the others are good.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ runner.os == 'macOS' && 'references-macos' || 'references-linux' }}
           path: |
