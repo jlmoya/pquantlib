@@ -310,14 +310,10 @@ class TestFDAmericanGreeksSanity:
         option = _make_american()
         target = option.npv()
         option2 = _make_american()
-        iv = option2.implied_volatility(target)
-        tolerance.custom(
-            iv,
-            _VOLATILITY,
-            abs_tol=1.2e-7,
-            rel_tol=0.0,
-            reason="the solver stops at 1e-4 and is off by 1.157e-7. C++'s, with its own engine, is off by 3.04e-6",
-        )
+        # At the default 1e-4 accuracy Java stops about 5.17e-6 below the input.
+        # Compare that solve with Java and ask for full accuracy for the round trip.
+        tolerance.tight(option2.implied_volatility(target), float(_JAVA["fd_american_implied_volatility"]))
+        tolerance.tight(option2.implied_volatility(target, accuracy=1e-14), _VOLATILITY)
 
 
 # ---------------------------------------------------------------------------

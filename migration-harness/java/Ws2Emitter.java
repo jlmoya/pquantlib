@@ -1,26 +1,10 @@
 /**
- * Ws2Emitter — emit reference values for W-S2 (dividend-option compat layer).
+ * Prices dividend options with the binomial and finite-difference helpers in JQuantLib.
+ * The legacy helper APIs have no direct equivalent in the current C++ library.
  *
- * Harness artifact: not a port, not shipped in pquantlib.
- *
- * This is the PRIMARY cross-validation gate for W-S2. It prices the exact
- * test scenario from CRRDividendOptionTest / FDDividendOptionTest using the
- * JQuantLib helper classes (which internally drive
- * BinomialDividendVanillaEngine / FDDividend*Engine), and emits NPV + greeks
- * as JSON. The Python compat layer must reproduce these CRR values
- * step-for-step (TIGHT / EXACT), since pquantlib-helpers' own
- * BinomialDividendVanillaEngine is the line-for-line port of the Java one.
- *
- * The FD values are emitted for completeness (W-S3 builds FD helpers); the
- * W-S2 Python test only asserts the CRR (binomial) values against this file.
- *
- * Build (paths relative to migration-harness/java/):
- *   cd /Users/josemoya/eclipse-workspace/jquantlib/jquantlib-helpers
- *   mvn -q -o dependency:build-classpath -Dmdep.outputFile=/tmp/ws2_cp.txt
- *   JQ=/Users/josemoya/eclipse-workspace/jquantlib
- *   CP="$(cat /tmp/ws2_cp.txt):$JQ/jquantlib/target/classes:$JQ/jquantlib-helpers/target/classes"
- *   javac -cp "$CP" -d /tmp/ws2 migration-harness/java/Ws2Emitter.java
- *   java  -cp "$CP:/tmp/ws2" Ws2Emitter > migration-harness/references/cluster/ws2_java.json
+ * Run with the compiled JQuantLib core and helpers and slf4j-api on the class path.
+ * Each engine starts on the valuation date below. The American implied volatility
+ * uses the default solver accuracy so the Python tests can check the same stopping point.
  *
  * Scenario (identical to the JQuantLib helper test suite):
  *   type=Put, S=36, K=40, r=0.06, q=0.00, vol=0.20,
@@ -122,7 +106,7 @@ public class Ws2Emitter {
             emit(sb, "crr_american", opt.NPV(), opt.delta(), opt.gamma(), opt.theta(), true);
         }
 
-        // --- FD European (for W-S3; emitted for completeness) ---
+        // --- FD European ---
         new Settings().setEvaluationDate(today);
         {
             final FDEuropeanDividendOptionHelper opt = new FDEuropeanDividendOptionHelper(
@@ -131,13 +115,14 @@ public class Ws2Emitter {
             emit(sb, "fd_european", opt.NPV(), opt.delta(), opt.gamma(), opt.theta(), true);
         }
 
-        // --- FD American (for W-S3; emitted for completeness) ---
+        // --- FD American ---
         new Settings().setEvaluationDate(today);
         {
             final FDAmericanDividendOptionHelper opt = new FDAmericanDividendOptionHelper(
                     type, underlying, strike, riskFreeRate, dividendYield, volatility,
                     settlementDate, maturityDate, divDates, divAmounts, calendar, dc);
-            emit(sb, "fd_american", opt.NPV(), opt.delta(), opt.gamma(), opt.theta(), false);
+            emit(sb, "fd_american", opt.NPV(), opt.delta(), opt.gamma(), opt.theta(), true);
+            sb.append("  \"fd_american_implied_volatility\": ").append(opt.impliedVolatility(opt.NPV())).append("\n");
         }
 
         sb.append("}\n");
