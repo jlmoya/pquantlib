@@ -1,8 +1,7 @@
 """VolatilityTermStructures sample — explores the volatility term structures.
 
-Port of ``org.jquantlib.samples.VolatilityTermStructures`` (Java AllSamples kept
-it in ``complete``). Exercises the equity/FX volatility term structures pquantlib
-ships:
+Port of ``org.jquantlib.samples.VolatilityTermStructures``. Exercises the equity/FX
+volatility term structures pquantlib ships:
 
 * :class:`BlackConstantVol`     — constant Black vol;
 * :class:`BlackVarianceCurve`   — term structure of Black vols (linear variance);

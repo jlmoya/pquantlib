@@ -93,7 +93,7 @@ Per-phase scoping follows JQuantLib's L1–L5 layer sequencing, then adds opt-in
 
 **Current tip on `main`:** **Phase 12 complete — `pquantlib-siblings-complete`.** The three JQuantLib sibling packages (`pquantlib-contrib`, `pquantlib-helpers`, `pquantlib-samples`) are now populated; core remains functional 1:1 with C++ QuantLib v1.42.1 (Phase 11, `pquantlib-100-complete` / `pquantlib-final`). The ConvertibleBond carve-out is closed in core; period-specific retired-API dividend/FD classes are hosted in `pquantlib-helpers` per the API-era reconciliation. **4237 passed + 3 skipped** (the 3 PENDING samples). See [`docs/migration/phase12-completion.md`](docs/migration/phase12-completion.md) for the sibling-migration closure summary + [`docs/migration/phase11-completion.md`](docs/migration/phase11-completion.md) for the 12-wave core closure + [`docs/carve-outs.md`](docs/carve-outs.md) Statistics.
 
-**Sample programs**: Run `uv run python -m pquantlib_samples.{vanilla_swap_pricing,heston_calibration,american_option_mc,double_barrier_analytic}` for end-to-end demos.
+**Sample programs**: `uv run python -m pquantlib_samples.<name>` runs one, for example `bonds` or `equity_options`. `pquantlib_samples.all_samples` lists them. Eight are examples of C++ and print what these print.
 
 ## What's available today (detailed catalog of the L1–L5 foundation — Phases 1–5; later phases are summarized in the migration table above)
 
