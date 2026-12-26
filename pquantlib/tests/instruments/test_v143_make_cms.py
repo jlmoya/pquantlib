@@ -1,8 +1,8 @@
-"""Cross-validate ``MakeCms`` against C++ QuantLib v1.43.
+"""Cross-validate ``MakeCms`` against C++ QuantLib v1.44.1.
 
 Probe: ``v143/inst/makeoptions`` (``cms_*`` keys).
 
-``MakeCms`` has twenty-four chained setters over two independently-scheduled
+``MakeCms`` has twenty-six chained setters over two independently-scheduled
 legs, so each test moves exactly one off its default and compares **both**
 complete leg listings against C++. Where a setter needs a particular date to
 bite (a calendar disagreement, a month-end roll, a non-business termination, a
@@ -186,9 +186,26 @@ def test_constructor_without_ibor_index(cpp: dict[str, Any]) -> None:
     _check(mk.build(), cpp["cms_ctor_without_ibor_index"])
 
 
+def test_forward_start_of_the_constructor(cpp: dict[str, Any]) -> None:
+    mk = MakeCms(_5Y, _swap_index(), _ibor_index(), _SPREAD, Period(10, TimeUnit.Days))
+    _check(mk.with_cms_coupon_pricer(_pricer()).build(), cpp["cms_ctor_forward_start"])
+
+
 # ---------------------------------------------------------------------------
 # Top-level setters
 # ---------------------------------------------------------------------------
+
+
+def test_with_ibor_spread(cpp: dict[str, Any]) -> None:
+    mk = MakeCms(_5Y, _swap_index()).with_ibor_spread(0.0020).with_cms_coupon_pricer(_pricer())
+    _check(mk.build(), cpp["cms_with_ibor_spread"])
+
+
+def test_with_forward_start(cpp: dict[str, Any]) -> None:
+    mk = MakeCms(_5Y, _swap_index(), _ibor_index()).with_ibor_spread(_SPREAD)
+    mk.with_forward_start(Period(10, TimeUnit.Days)).with_cms_coupon_pricer(_pricer())
+    _check(mk.build(), cpp["cms_with_forward_start"])
+    assert cpp["cms_with_forward_start"] == cpp["cms_ctor_forward_start"]
 
 
 def test_receive_cms(cpp: dict[str, Any]) -> None:
@@ -210,6 +227,12 @@ def test_with_effective_date(cpp: dict[str, Any]) -> None:
     swap = _make().with_effective_date(Date.from_ymd(20, Month.March, 2024)).build()
     assert _coupons(swap.leg(0))[0].accrual_start_date() == Date.from_ymd(20, Month.March, 2024)
     _check(swap, cpp["cms_effective_date"])
+
+
+def test_with_effective_date_taken_back(cpp: dict[str, Any]) -> None:
+    mk = MakeCms(_5Y, _swap_index(), _ibor_index()).with_cms_coupon_pricer(_pricer())
+    mk.with_effective_date(Date.from_ymd(20, Month.March, 2024)).with_effective_date(Date())
+    _check(mk.build(), cpp["cms_effective_date_taken_back"])
 
 
 # ---------------------------------------------------------------------------
@@ -429,6 +452,8 @@ def test_setters_are_chainable() -> None:
     mk = _make()
     assert mk.receive_cms(False) is mk
     assert mk.with_nominal(1.0) is mk
+    assert mk.with_ibor_spread(_SPREAD) is mk
+    assert mk.with_forward_start(Period(0, TimeUnit.Days)) is mk
     assert mk.with_effective_date(_17JAN) is mk
     assert mk.with_cms_leg_tenor(_6M) is mk
     assert mk.with_cms_leg_calendar(TARGET()) is mk

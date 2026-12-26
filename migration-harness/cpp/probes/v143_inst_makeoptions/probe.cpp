@@ -367,6 +367,32 @@ void emitMakeCapFloor() {
         mk.withPricingEngine(blackCapEngine());
         emitCapFloor("capfloor_floor", mk, true);
     }
+    // the constructor without strike and forward start, and their setters
+    {
+        MakeCapFloor mk(CapFloor::Cap, 5 * Years, euribor6m());
+        mk.withStrike(0.035).withPricingEngine(blackCapEngine());
+        emitCapFloor("capfloor_with_strike", mk, true);
+    }
+    {
+        MakeCapFloor mk(CapFloor::Cap, 5 * Years, euribor6m());
+        mk.withStrike(k).withForwardStart(1 * Years).withPricingEngine(blackCapEngine());
+        emitCapFloor("capfloor_with_forward_start", mk, true);
+    }
+    {
+        // the second forward start brings the exclusion of the first caplet back
+        MakeCapFloor mk(CapFloor::Cap, 5 * Years, euribor6m());
+        mk.withStrike(k).withForwardStart(1 * Years).withForwardStart(0 * Days).withPricingEngine(blackCapEngine());
+        emitCapFloor("capfloor_with_forward_start_taken_back", mk, true);
+    }
+    {
+        // the last setter decides on the first caplet
+        MakeCapFloor mk(CapFloor::Cap, 5 * Years, euribor6m());
+        mk.withStrike(k)
+            .withEffectiveDate(Date(20, March, 2024), true)
+            .withForwardStart(1 * Years)
+            .withPricingEngine(blackCapEngine());
+        emitCapFloor("capfloor_effective_date_then_forward_start", mk, true);
+    }
     // withNominal — every amount scales, NPV scales.
     {
         MakeCapFloor mk(CapFloor::Cap, 5 * Years, euribor6m(), k);
@@ -691,6 +717,27 @@ void emitMakeCms() {
         MakeCms mk(5 * Years, swapIndex10y(), s);
         mk.withCmsCouponPricer(haganPricer());
         emitCmsSwap("cms_ctor_without_ibor_index", mk, true);
+    }
+    // the constructor without spread and forward start, and their setters
+    {
+        MakeCms mk(5 * Years, swapIndex10y());
+        mk.withIborSpread(0.0020).withCmsCouponPricer(haganPricer());
+        emitCmsSwap("cms_with_ibor_spread", mk, true);
+    }
+    {
+        MakeCms mk(5 * Years, swapIndex10y(), euribor3m());
+        mk.withIborSpread(s).withForwardStart(10 * Days).withCmsCouponPricer(haganPricer());
+        emitCmsSwap("cms_with_forward_start", mk, true);
+    }
+    {
+        MakeCms mk(5 * Years, swapIndex10y(), euribor3m(), s, 10 * Days);
+        mk.withCmsCouponPricer(haganPricer());
+        emitCmsSwap("cms_ctor_forward_start", mk, true);
+    }
+    {
+        MakeCms mk(5 * Years, swapIndex10y(), euribor3m());
+        mk.withEffectiveDate(Date(20, March, 2024)).withEffectiveDate(Date()).withCmsCouponPricer(haganPricer());
+        emitCmsSwap("cms_effective_date_taken_back", mk, true);
     }
     // receiveCms — legs swap order.
     {
