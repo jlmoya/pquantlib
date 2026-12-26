@@ -80,6 +80,5 @@ def test_max_date_serial(curve: InterpolatedZeroCurve, cpp_ref: dict[str, Any]) 
 
 
 def test_zero_curve_type_alias_is_interpolated_zero_curve() -> None:
-    # PEP 695 ``type X = Y`` produces a TypeAliasType; ``.__value__`` is the
-    # aliased type — runtime equivalent of the C++ ``typedef``.
+    # as with the C++ ``typedef``, a curve can be made with the name
     assert ZeroCurve is InterpolatedZeroCurve
