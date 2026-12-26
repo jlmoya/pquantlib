@@ -51,6 +51,36 @@
    "name": "partial, rebate"
   },
   {
+   "expected": null,
+   "inputs": {},
+   "name": "partial, barrier of zero, start"
+  },
+  {
+   "expected": null,
+   "inputs": {},
+   "name": "partial, barrier of zero, end B1"
+  },
+  {
+   "expected": "case of strike>barrier is not implemented for OutEnd B2 type",
+   "inputs": {},
+   "name": "partial, barrier of zero, end B2"
+  },
+  {
+   "expected": null,
+   "inputs": {},
+   "name": "partial, barrier of zero, up and out, end B1"
+  },
+  {
+   "expected": null,
+   "inputs": {},
+   "name": "partial, barrier of zero, up and out put, start"
+  },
+  {
+   "expected": "case not handled",
+   "inputs": {},
+   "name": "partial, barrier of zero, up and out put, end B1"
+  },
+  {
    "expected": 9.77170972138267,
    "inputs": {},
    "name": "soft, two barriers"
@@ -69,6 +99,51 @@
    "expected": "Upper barrier must be greater than or equal to lower barrier",
    "inputs": {},
    "name": "soft, barriers the other way round"
+  },
+  {
+   "expected": "no low barrier given",
+   "inputs": {},
+   "name": "soft, no low barrier"
+  },
+  {
+   "expected": "no high barrier given",
+   "inputs": {},
+   "name": "soft, no high barrier"
+  },
+  {
+   "expected": 8.173624573996687,
+   "inputs": {},
+   "name": "soft, one barrier, down and out"
+  },
+  {
+   "expected": 3.0487876412894686,
+   "inputs": {},
+   "name": "soft, one barrier, down and in"
+  },
+  {
+   "expected": 5.501442090435251,
+   "inputs": {},
+   "name": "soft, one barrier, up and out put"
+  },
+  {
+   "expected": 8.253011469188259,
+   "inputs": {},
+   "name": "soft, rates alike, down and out"
+  },
+  {
+   "expected": 1.2210692079533132,
+   "inputs": {},
+   "name": "soft, rates alike, down and in"
+  },
+  {
+   "expected": 1.6836555290039472,
+   "inputs": {},
+   "name": "soft, rates alike, up and in put"
+  },
+  {
+   "expected": "non-plain payoff given",
+   "inputs": {},
+   "name": "soft, other payoff"
   },
   {
    "expected": 19.00417840603545,

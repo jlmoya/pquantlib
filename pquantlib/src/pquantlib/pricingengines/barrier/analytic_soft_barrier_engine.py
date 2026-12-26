@@ -34,6 +34,7 @@ Special cases handled:
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.experimental.barrieroption.soft_barrier_option import (
     SoftBarrierOptionArguments,
 )
@@ -52,6 +53,10 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
 
@@ -89,11 +94,7 @@ class AnalyticSoftBarrierEngine(
         sigma = self._volatility()
 
         # Barrier band
-        assert args.barrier_hi is not None
-        assert args.barrier_lo is not None
         assert args.barrier_type is not None
-        U = args.barrier_hi
-        L = args.barrier_lo
         barrier_type = args.barrier_type
 
         # Stability tweak for r/q to avoid the mu = 0.5 singularity at
@@ -112,14 +113,14 @@ class AnalyticSoftBarrierEngine(
         eta = 1 if option_type == OptionType.Call else -1
         b = r - q  # cost of carry
 
-        self._validate_inputs(
+        U, L = self._validate_inputs(
             S=S,
             X=X,
             r=r,
             q=q,
             T=T,
-            U=U,
-            L=L,
+            U=args.barrier_hi,
+            L=args.barrier_lo,
             option_type=option_type,
             barrier_type=barrier_type,
             sigma=sigma,
@@ -152,6 +153,7 @@ class AnalyticSoftBarrierEngine(
         w = self._knock_in_value(
             S=S,
             X=X,
+            r=r,
             sigma=sigma,
             T=T,
             U=U,
@@ -173,6 +175,7 @@ class AnalyticSoftBarrierEngine(
         *,
         S: float,
         X: float,
+        r: float,
         sigma: float,
         T: float,
         U: float,
@@ -213,8 +216,6 @@ class AnalyticSoftBarrierEngine(
         Ne2 = N(eta * e2)
         Ne3 = N(eta * e3)
         Ne4 = N(eta * e4)
-
-        r = self._risk_free_rate()
 
         # term 1
         term1 = (
@@ -259,13 +260,16 @@ class AnalyticSoftBarrierEngine(
         r: float,
         q: float,
         T: float,
-        U: float,
-        L: float,
+        U: float | None,
+        L: float | None,
         option_type: OptionType,
         barrier_type: BarrierType,
         sigma: float,
-    ) -> None:
-        """# C++ parity: ``validateInputs`` (.cpp:165-189)."""
+    ) -> tuple[float, float]:
+        """The barriers, high and low, if all numbers are reasonable.
+
+        # C++ parity: ``validateInputs`` (.cpp:165-189).
+        """
         qassert.require(S > 0.0, "Spot price must be > 0")
         qassert.require(X > 0.0, "Strike price must be > 0")
         qassert.require(T > 0.0, "Option must have time to maturity > 0")
@@ -290,10 +294,15 @@ class AnalyticSoftBarrierEngine(
             ),
             "Invalid barrier type",
         )
+        qassert.require(L is not None, "no low barrier given")
+        qassert.require(U is not None, "no high barrier given")
+        assert L is not None
+        assert U is not None
         qassert.require(U > 0.0 and L > 0.0, "Barrier levels must be positive")
         qassert.require(
             U >= L, "Upper barrier must be greater than or equal to lower barrier"
         )
+        return U, L
 
     def _vanilla_equivalent(self) -> float:
         """Vanilla NPV via BlackCalculator on the BSM forward.
@@ -321,7 +330,9 @@ class AnalyticSoftBarrierEngine(
 
         # C++ parity: ``standardBarrierEquivalent`` (.cpp:250-281).
         Uses the standard ``BarrierOption`` + ``AnalyticBarrierEngine``
-        with ``barrier=U`` and ``rebate=0``.
+        with ``barrier=U`` and ``rebate=0``, on a process of its own: rates
+        and volatility are constant, and time runs by Actual/360 from the
+        evaluation date.
         """
         args = self._arguments
         assert args.payoff is not None
@@ -341,8 +352,20 @@ class AnalyticSoftBarrierEngine(
             payoff=args.payoff,
             exercise=args.exercise,
         )
-        opt.set_pricing_engine(AnalyticBarrierEngine(self._process))
+        process = GeneralizedBlackScholesProcess(
+            x0=SimpleQuote(self._underlying()),
+            dividend_ts=self._flat_curve(self._dividend_yield()),
+            risk_free_ts=self._flat_curve(self._risk_free_rate()),
+            black_vol_ts=BlackConstantVol(
+                settlement_days=0, calendar=TARGET(), day_counter=Actual360(), volatility=self._volatility()
+            ),
+        )
+        opt.set_pricing_engine(AnalyticBarrierEngine(process))
         return max(opt.npv(), 0.0)
+
+    @staticmethod
+    def _flat_curve(rate: float) -> FlatForward:
+        return FlatForward.from_rate(None, rate, Actual360(), settlement_days=0, calendar=TARGET())
 
     # ------------------------------------------------------------------
     # Process accessors
@@ -354,7 +377,7 @@ class AnalyticSoftBarrierEngine(
         args = self._arguments
         assert args.payoff is not None
         qassert.require(
-            isinstance(args.payoff, PlainVanillaPayoff), "non-plain payoff"
+            isinstance(args.payoff, PlainVanillaPayoff), "non-plain payoff given"
         )
         assert isinstance(args.payoff, PlainVanillaPayoff)
         return args.payoff.strike()

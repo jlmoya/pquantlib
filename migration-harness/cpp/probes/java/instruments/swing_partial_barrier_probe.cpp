@@ -42,10 +42,10 @@ int main() {
 
     const auto partial = [&](const std::string& name, PartialBarrier::Range range, Real barrier, Real rebate, const Date& cover,
                              Real strike = 100.0, const Date& expiry = Date(16, September, 2016),
-                             Barrier::Type type = Barrier::DownOut) {
+                             Barrier::Type type = Barrier::DownOut, Option::Type side = Option::Call) {
         add("partial, " + name, [&]() -> json {
             PartialTimeBarrierOption option(type, range, barrier, rebate, cover,
-                                            ext::make_shared<PlainVanillaPayoff>(Option::Call, strike),
+                                            ext::make_shared<PlainVanillaPayoff>(side, strike),
                                             ext::make_shared<EuropeanExercise>(expiry));
             option.setPricingEngine(ext::make_shared<AnalyticPartialTimeBarrierOptionEngine>(process));
             return option.NPV();
@@ -62,6 +62,14 @@ int main() {
     partial("negative barrier", PartialBarrier::Start, -1.0, 0.0, middle);
     partial("negative rebate", PartialBarrier::Start, 90.0, -2.0, middle);
     partial("rebate", PartialBarrier::Start, 90.0, 2.0, middle);
+    partial("barrier of zero, start", PartialBarrier::Start, 0.0, 0.0, middle);
+    partial("barrier of zero, end B1", PartialBarrier::EndB1, 0.0, 0.0, middle);
+    partial("barrier of zero, end B2", PartialBarrier::EndB2, 0.0, 0.0, middle);
+    partial("barrier of zero, up and out, end B1", PartialBarrier::EndB1, 0.0, 0.0, middle, 100.0, end, Barrier::UpOut);
+    partial("barrier of zero, up and out put, start", PartialBarrier::Start, 0.0, 0.0, middle, 100.0, end, Barrier::UpOut,
+            Option::Put);
+    partial("barrier of zero, up and out put, end B1", PartialBarrier::EndB1, 0.0, 0.0, middle, 100.0, end, Barrier::UpOut,
+            Option::Put);
 
     const auto soft = [&](const std::string& name, Real low, Real high) {
         add("soft, " + name, [&]() -> json {
@@ -75,6 +83,34 @@ int main() {
     soft("low barrier of zero", 0.0, 90.0);
     soft("negative high barrier", 80.0, -90.0);
     soft("barriers the other way round", 90.0, 80.0);
+    soft("no low barrier", Null<Real>(), 90.0);
+    soft("no high barrier", 80.0, Null<Real>());
+
+    // one barrier: the engine makes a process of its own, with rates and a volatility by Actual360 from today
+    const auto softly = [&](const std::string& name, Barrier::Type type, Real low, Real high, Rate dividend,
+                            const ext::shared_ptr<StrikedTypePayoff>& payoff) {
+        add("soft, " + name, [&]() -> json {
+            const auto other = ext::make_shared<BlackScholesMertonProcess>(
+                Handle<Quote>(ext::make_shared<SimpleQuote>(100.0)),
+                Handle<YieldTermStructure>(ext::make_shared<FlatForward>(today, dividend, Actual365Fixed())),
+                Handle<YieldTermStructure>(ext::make_shared<FlatForward>(today, 0.05, Actual365Fixed())),
+                Handle<BlackVolTermStructure>(
+                    ext::make_shared<BlackConstantVol>(today, NullCalendar(), 0.25, Actual365Fixed())));
+            SoftBarrierOption option(type, low, high, payoff, ext::make_shared<EuropeanExercise>(end));
+            option.setPricingEngine(ext::make_shared<AnalyticSoftBarrierEngine>(other));
+            return option.NPV();
+        });
+    };
+    const auto call = ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0);
+    const auto put = ext::make_shared<PlainVanillaPayoff>(Option::Put, 100.0);
+    softly("one barrier, down and out", Barrier::DownOut, 90.0, 90.0, 0.02, call);
+    softly("one barrier, down and in", Barrier::DownIn, 90.0, 90.0, 0.02, call);
+    softly("one barrier, up and out put", Barrier::UpOut, 110.0, 110.0, 0.02, put);
+    softly("rates alike, down and out", Barrier::DownOut, 80.0, 90.0, 0.05, call);
+    softly("rates alike, down and in", Barrier::DownIn, 80.0, 90.0, 0.05, call);
+    softly("rates alike, up and in put", Barrier::UpIn, 110.0, 120.0, 0.05, put);
+    softly("other payoff", Barrier::DownOut, 80.0, 90.0, 0.02,
+           ext::make_shared<CashOrNothingPayoff>(Option::Call, 100.0, 1.0));
 
     const auto plain = ext::make_shared<PlainVanillaPayoff>(Option::Put, 105.0);
     const std::vector<Date> dates = {Date(16, December, 2015), Date(16, March, 2016), Date(16, June, 2016)};

@@ -114,7 +114,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
                 * self._calculate_call(
                     _flip_barrier_type(args.barrier_type),
                     args.barrier_range,
-                    spot_sq / args.barrier,
+                    ieee.divide(spot_sq, args.barrier),
                     spot_sq / payoff.strike(),
                     risk_free_rate=dividend_yield,
                     dividend_yield=risk_free_rate,
@@ -461,7 +461,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
         """# C++ parity: ``e1(barrier, strike, b)`` (.cpp:321-325)."""
         T1 = self._cover_event_time()
         vol = self._volatility(T1, strike)
-        return ieee.divide(ieee.log(self._underlying() / barrier)
+        return ieee.divide(ieee.log(ieee.divide(self._underlying(), barrier))
             + (b + vol * vol / 2.0) * T1, ieee.sqrt(T1) * vol)
 
     def _e2(self, barrier: float, strike: float, b: float) -> float:
@@ -489,7 +489,7 @@ class AnalyticPartialTimeBarrierOptionEngine(
         """# C++ parity: ``g1(barrier, strike, b)`` (.cpp:344-348)."""
         T2 = self._residual_time()
         vol = self._volatility(T2, strike)
-        return ieee.divide(ieee.log(self._underlying() / barrier)
+        return ieee.divide(ieee.log(ieee.divide(self._underlying(), barrier))
             + (b + vol * vol / 2.0) * T2, ieee.sqrt(T2) * vol)
 
     def _g2(self, barrier: float, strike: float, b: float) -> float:

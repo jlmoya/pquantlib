@@ -18,6 +18,7 @@ are deferred — the L2-E pilot ports only the fixed-reference-date mode.
 
 from __future__ import annotations
 
+from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.quotes.quote import Quote
@@ -36,14 +37,24 @@ class BlackConstantVol(BlackVolatilityTermStructure):
     def __init__(
         self,
         *,
-        reference_date: Date,
+        reference_date: Date | None = None,
+        settlement_days: int | None = None,
         calendar: Calendar,
         day_counter: DayCounter,
         volatility: float | Quote,
     ) -> None:
+        """A constant volatility from a date, or from a number of settlement days after the evaluation date.
+
+        # C++ parity: the constructors with ``const Date&`` and with ``Natural settlementDays``.
+        """
+        qassert.require(
+            (reference_date is None) != (settlement_days is None),
+            "give exactly one of reference_date or settlement_days",
+        )
         super().__init__(
             business_day_convention=BusinessDayConvention.Following,
             reference_date=reference_date,
+            settlement_days=settlement_days,
             calendar=calendar,
             day_counter=day_counter,
         )

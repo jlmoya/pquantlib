@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import pytest
+
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -113,3 +119,19 @@ def test_quote_change_notifies_term_structure_observers() -> None:
     bcv.register_with(obs)
     q.set_value(0.30)
     assert counts[0] == 1
+
+
+def test_settlement_days_move_the_reference_date_with_the_evaluation_date() -> None:
+    settings = ObservableSettings()
+    settings.evaluation_date = Date.from_ymd(16, Month.September, 2015)
+    day_counter = Actual365Fixed()
+    vol = BlackConstantVol(settlement_days=2, calendar=TARGET(), day_counter=day_counter, volatility=0.25)
+    curve = FlatForward.from_rate(None, 0.02, day_counter, settlement_days=2, calendar=TARGET())
+    assert vol.reference_date() == curve.reference_date() == Date.from_ymd(18, Month.September, 2015)
+    settings.evaluation_date = Date.from_ymd(17, Month.September, 2015)
+    assert vol.reference_date() == curve.reference_date() == Date.from_ymd(21, Month.September, 2015)
+
+
+def test_wants_either_a_date_or_settlement_days() -> None:
+    with pytest.raises(LibraryException, match="exactly one of reference_date or settlement_days"):
+        BlackConstantVol(calendar=TARGET(), day_counter=Actual365Fixed(), volatility=0.25)
