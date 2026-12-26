@@ -253,9 +253,9 @@ class MappingFunction:
         return self._data
 
     def __call__(self, t: float, x: float) -> float:
-        # C++ parity: normalclvmodel.cpp:119-132.
+        # C++ parity: v1.44.1 normalclvmodel.cpp:119-132.
         expectation, std_dev = self._prepare(t)
-        r = self._sigma * (x - expectation) / std_dev
+        r = ieee.divide(self._sigma * (x - expectation), std_dev)
         return self._data.lagrange_interpl.updated_value(self._y, r)
 
     def at_points(self, t: float, x: Array) -> Array:

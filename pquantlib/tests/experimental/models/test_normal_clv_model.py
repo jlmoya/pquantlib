@@ -158,3 +158,8 @@ def test_median_probability_bound(p_max: float | None, p_min: float | None) -> N
     # QuantLib v1.44.1 normalclvmodel.cpp:46-48,88 maps every finite node to the median.
     for value in model.collocation_points_y(maturity):
         tight(float(value), 101.00501670841587)
+
+
+def test_mapping_at_zero_kernel_deviation() -> None:
+    model, _ = _flat_clv()
+    assert np.isnan(model.g()(0.0, 0.0))
