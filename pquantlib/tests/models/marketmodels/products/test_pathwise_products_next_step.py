@@ -147,29 +147,20 @@ def test_pathwise_swaptions_numerical_next_step(ref: dict[str, Any]) -> None:
     p = MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(_RATE_TIMES, strikes, 1e-6)
     n, gen = _pw_buffers(p.number_of_products(), 1)
     p.reset()
-    p.next_time_step(_flat_state(), n, gen)
-    # The un-bumped value is exact (TIGHT). The derivatives are central finite
-    # differences (bumpSize 1e-6): each is a (upValue-downValue)/(2*bump) of two
-    # bumped swap-rate/annuity re-prices, so it carries ~bump^2 truncation error
-    # AND ~eps/bump rounding noise. Comparing this FD output to the C++ FD output
-    # is only meaningful to FD precision (~1e-6 absolute here, since the
-    # operation ordering of coterminalSwapRate/Annuity differs between the
-    # numpy-backed LMMCurveState and C++). We therefore (1) pin the value TIGHT,
-    # (2) compare each FD derivative to its C++ counterpart at a coarse FD
-    # tolerance, and (3) below, confirm the FD deltas reproduce the TIGHT
-    # analytic deltas to FD precision -- which is the substantive invariant.
+    state = _flat_state()
+    p.next_time_step(state, n, gen)
+    assert state.forward_rates() == [_FLAT] * _RATES
     tight(gen[0][0].amount[0], ref["pwswptnum_amt0_val"])
-    for k, key in enumerate(
-        ("pwswptnum_amt0_d1", "pwswptnum_amt0_d2", "pwswptnum_amt0_d3"), start=1
-    ):
-        assert abs(gen[0][0].amount[k] - ref[key]) < 1e-5
-    # analytic deltas agree with the FD twin to within the FD truncation error.
+    for k in range(1, 4):
+        tight(gen[0][0].amount[k], ref[f"pwswptnum_amt0_d{k}"])
+
     analytic = MarketModelPathwiseCoterminalSwaptionsDeflated(_RATE_TIMES, strikes)
     na, ga = _pw_buffers(analytic.number_of_products(), 1)
     analytic.reset()
     analytic.next_time_step(_flat_state(), na, ga)
     for k in range(1, 4):
-        assert abs(gen[0][0].amount[k] - ga[0][0].amount[k]) < 1e-6
+        # The rounding of the prices divided by the bump of 1e-6: up to 5.6e-11 in C++.
+        assert abs(gen[0][0].amount[k] - ga[0][0].amount[k]) < 6e-11
 
 
 # --- MarketModelPathwiseInverseFloater ---------------------------------------

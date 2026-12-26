@@ -192,7 +192,7 @@ class MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(
                 cf.amount[i] = 0.0
 
             for k in range(ci, self._number_rates):
-                self._forwards = current_state.forward_rates()
+                self._forwards = list(current_state.forward_rates())
                 self._forwards[k] += self._bump_size
                 self._up.set_on_forward_rates(self._forwards)
 
