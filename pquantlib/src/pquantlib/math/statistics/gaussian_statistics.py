@@ -86,7 +86,7 @@ class GenericGaussianStatistics:
         second_term = m - target
         beta = variance * g(target)
         result = alfa * first_term - beta * second_term
-        return result / alfa
+        return ieee.divide(result, alfa)
 
     def gaussian_percentile(self, percentile: float) -> float:
         """Gaussian-assumption ``percentile``-th percentile.
@@ -169,7 +169,7 @@ class GenericGaussianStatistics:
         std = self.standard_deviation()
         g_integral = CumulativeNormalDistribution(m, std)
         g = NormalDistribution(m, std)
-        return (target - m) + std * std * g(target) / g_integral(target)
+        return (target - m) + ieee.divide(std * std * g(target), g_integral(target))
 
 
 class StatsHolder:

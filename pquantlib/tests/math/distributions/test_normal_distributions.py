@@ -88,3 +88,11 @@ def test_inverse_cumulative_normal_rejects_negative() -> None:
 def test_normal_distribution_rejects_zero_sigma() -> None:
     with pytest.raises(LibraryException):
         NormalDistribution(average=0.0, sigma=0.0)
+
+
+def test_normal_pdf_with_underflowing_variance() -> None:
+    pdf = NormalDistribution(0.0, 1e-200)
+    assert pdf(1.0) == 0.0
+    assert pdf.derivative(1.0) == 0.0
+    assert math.isnan(pdf(0.0))
+    assert math.isnan(pdf.derivative(0.0))

@@ -132,3 +132,17 @@ def test_log1p() -> None:
     assert abs(cmath.log(1.0 + z) - log1p(z)) < 10 * QL_EPSILON
     # scipy reference value
     _check_fraction(log1p(complex(5e-6, 5e-5)), complex(5.0012374875401984e-06, 4.999974995958395e-05))
+
+
+def test_complex_log1p_at_minus_one() -> None:
+    assert log1p(complex(-1.0, 0.0)) == complex(-math.inf, 0.0)
+
+
+def test_complex_expm1_real_overflow() -> None:
+    assert expm1(complex(710.0, 0.0)) == complex(math.inf, 0.0)
+
+
+def test_complex_real_axis_preserves_negative_imaginary_zero() -> None:
+    for value in (log1p(complex(-1.0, -0.0)), expm1(complex(710.0, -0.0))):
+        assert value.imag == 0.0
+        assert math.copysign(1.0, value.imag) == -1.0

@@ -39,7 +39,9 @@ class NormalDistribution:
 
     def __call__(self, x: float) -> float:
         deltax = x - self.average
-        exponent = -(deltax * deltax) / self._denominator
+        numerator = -(deltax * deltax)
+        denominator = self._denominator
+        exponent = numerator / denominator if denominator else ieee.divide(numerator, denominator)
         # C++ guards against very negative exponents to dodge denormal slowdown
         # on a now-extinct Debian Alpha box. Preserved for parity.
         if exponent <= -690.0:
@@ -53,7 +55,9 @@ class NormalDistribution:
         # far tails, also where ``average - x`` is infinite.
         """
         density = self(x)
-        return 0.0 if density == 0.0 else (density * (self.average - x)) / self._der_normalization_factor
+        if density == 0.0:
+            return 0.0
+        return ieee.divide(density * (self.average - x), self._der_normalization_factor)
 
 
 # Backward-compat alias used in C++ headers (``typedef NormalDistribution

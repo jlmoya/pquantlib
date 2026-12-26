@@ -64,13 +64,15 @@ class NonCentralCumulativeChiSquareSankaranApprox:
         # C++ parity: chisquaredistribution.cpp:93-103.
         df = self._df
         ncp = self._ncp
-        h = 1 - 2 * (df + ncp) * (df + 3 * ncp) / (3 * ieee.power(df + 2 * ncp, 2.0))
-        p = (df + 2 * ncp) / ieee.power(df + ncp, 2.0)
+        mean = df + ncp
+        half_variance = df + 2 * ncp
+        h = 1 - ieee.divide(2 * mean * (df + 3 * ncp), 3 * (half_variance * half_variance))
+        p = ieee.divide(half_variance, mean * mean)
         m = (h - 1) * (1 - 3 * h)
 
-        u = (ieee.power(x / (df + ncp), h) - (1 + h * p * (h - 1 - 0.5 * (2 - h) * m * p))) / (
-            h * ieee.sqrt(2 * p) * (1 + 0.5 * m * p)
-        )
+        transformed = ieee.power(ieee.divide(x, mean), h)
+        correction = 1 + h * p * (h - 1 - 0.5 * (2 - h) * m * p)
+        u = ieee.divide(transformed - correction, h * ieee.sqrt(2 * p) * (1 + 0.5 * m * p))
 
         return CumulativeNormalDistribution()(u)
 

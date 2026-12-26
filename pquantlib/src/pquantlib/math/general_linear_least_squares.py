@@ -78,9 +78,11 @@ class GeneralLinearLeastSquares:
         for i in range(m):
             if float(w[i]) > threshold:
                 u = dot_product(u_matrix[:, i], y_arr) / float(w[i])
+                squared_weight = float(w[i]) * float(w[i])
                 for j in range(m):
-                    a[j] += u * float(v_matrix[j, i])
-                    err[j] += ieee.power(float(v_matrix[j, i]), 2.0) / (ieee.power(float(w[i]), 2.0))
+                    component = float(v_matrix[j, i])
+                    a[j] += u * component
+                    err[j] += ieee.divide(component * component, squared_weight)
 
         self._a: Array = a
         self._err: Array = np.sqrt(err)
@@ -88,7 +90,9 @@ class GeneralLinearLeastSquares:
 
         chi_sq = dot_product(self._residuals, self._residuals)
         multiplier = ieee.sqrt(ieee.divide(chi_sq, n - 2))
-        self._standard_errors: Array = self._err * multiplier
+        # A perfect fit can multiply infinite uncertainty by zero.
+        with np.errstate(invalid="ignore"):
+            self._standard_errors: Array = self._err * multiplier
 
     @staticmethod
     def coefficients_for(design: Array, responses: Array) -> Array:

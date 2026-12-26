@@ -254,9 +254,8 @@ class IncrementalStatistics:
         m2 = self._weighted_moment(2)
         m3 = self._weighted_moment(3)
         central2 = m2 - m1 * m1
-        weighted_skewness = (m3 - 3.0 * m2 * m1 + 2.0 * m1 * m1 * m1) / (
-            central2 * ieee.sqrt(central2)
-        )
+        central3 = m3 - 3.0 * m2 * m1 + 2.0 * m1 * m1 * m1
+        weighted_skewness = ieee.divide(central3, central2 * ieee.sqrt(central2))
         n = float(self._count)
         r1 = n / (n - 2.0)
         r2 = (n - 1.0) / (n - 2.0)
@@ -274,9 +273,8 @@ class IncrementalStatistics:
         m3 = self._weighted_moment(3)
         m4 = self._weighted_moment(4)
         central2 = m2 - m1 * m1
-        weighted_kurtosis = (
-            m4 - 4.0 * m3 * m1 + 6.0 * m2 * m1 * m1 - 3.0 * m1 * m1 * m1 * m1
-        ) / (central2 * central2) - 3.0
+        central4 = m4 - 4.0 * m3 * m1 + 6.0 * m2 * m1 * m1 - 3.0 * m1 * m1 * m1 * m1
+        weighted_kurtosis = ieee.divide(central4, central2 * central2) - 3.0
         n = float(self._count)
         r1 = (n - 1.0) / (n - 2.0)
         r2 = (n + 1.0) / (n - 3.0)

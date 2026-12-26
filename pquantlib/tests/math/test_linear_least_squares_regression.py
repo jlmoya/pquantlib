@@ -15,6 +15,7 @@ cut off somewhere else.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -138,3 +139,25 @@ def test_several_responses_match_individual_fits(v143_tail: dict[str, Any]) -> N
         for j, response in enumerate(responses.T):
             expected = GeneralLinearLeastSquares(x, response.tolist(), basis).coefficients()
             np.testing.assert_array_equal(coefficients[:, j], expected)
+
+
+def test_tiny_constant_basis_retains_coefficient() -> None:
+    fit = GeneralLinearLeastSquares([1.0, 2.0, 3.0], [1.0] * 3, [lambda _: 1e-180])
+    tolerance.tight(float(fit.coefficients()[0]), 1e180)
+    assert fit.error()[0] == math.inf
+    assert math.isnan(fit.standard_errors()[0])
+
+
+def test_tiny_basis_with_infinite_uncertainty() -> None:
+    x = [float(i) for i in range(10)]
+    fit = GeneralLinearLeastSquares(x, [2.0 + 3.0 * i for i in x], [lambda _: 1e-170])
+    tolerance.tight(float(fit.coefficients()[0]), 1.5500000000000002e171)
+    assert fit.error()[0] == math.inf
+    assert fit.standard_errors()[0] == math.inf
+    expected = (
+        13.500000000000002, 10.500000000000002, 7.500000000000002, 4.500000000000002,
+        1.5000000000000018, -1.4999999999999982, -4.499999999999998, -7.499999999999998,
+        -10.499999999999998, -13.499999999999998,
+    )
+    for residual, value in zip(fit.residuals(), expected, strict=True):
+        tolerance.tight(float(residual), value)

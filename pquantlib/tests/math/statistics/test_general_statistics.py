@@ -13,12 +13,14 @@ boundary; the ``weighted`` block has tied values carrying different weights.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.statistics.general_statistics import NULL_REAL, GeneralStatistics
+from pquantlib.math.statistics.incremental_statistics import IncrementalStatistics
 from pquantlib.math.statistics.statistics import Statistics
 from pquantlib.testing import reference_reader, tolerance
 
@@ -173,3 +175,29 @@ def test_negative_weight_rejected() -> None:
     stats = GeneralStatistics()
     with pytest.raises(LibraryException):
         stats.add(1.0, weight=-1.0)
+
+
+@pytest.mark.parametrize("factory", [GeneralStatistics, IncrementalStatistics])
+@pytest.mark.parametrize("moment", ["skewness", "kurtosis"])
+def test_constant_sample_moments(
+    factory: type[GeneralStatistics] | type[IncrementalStatistics], moment: str
+) -> None:
+    stats = factory()
+    for _ in range(4):
+        stats.add(1.0)
+    value = stats.skewness() if moment == "skewness" else stats.kurtosis()
+    assert math.isnan(value)
+    assert stats.samples() == 4
+    assert stats.weight_sum() == 4.0
+
+
+def test_zero_weight_is_a_nonempty_sample() -> None:
+    stats = GeneralStatistics()
+    stats.add(1.0, 0.0)
+    assert math.isnan(stats.mean())
+    value, count = stats.expectation_value(lambda x: x)
+    assert math.isnan(value)
+    assert count == stats.samples() == 1
+    assert stats.data() == [(1.0, 0.0)]
+    with pytest.raises(LibraryException, match="empty sample set"):
+        stats.percentile(0.5)

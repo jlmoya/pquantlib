@@ -10,6 +10,7 @@ template, so the port's mixin has to work for all three.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -216,3 +217,13 @@ def test_potential_upside_and_var_ranges() -> None:
         stats.gaussian_value_at_risk(1.0)
     with pytest.raises(LibraryException):
         stats.gaussian_expected_shortfall(0.89)
+
+
+@pytest.mark.parametrize("measure", ["regret", "average_shortfall"])
+def test_gaussian_tail_with_zero_probability(measure: str) -> None:
+    stats = GaussianStatistics()
+    stats.add(-1.0)
+    stats.add(1.0)
+    value = stats.gaussian_regret(-60.0) if measure == "regret" else stats.gaussian_average_shortfall(-60.0)
+    assert math.isnan(value)
+    assert stats.samples() == 2

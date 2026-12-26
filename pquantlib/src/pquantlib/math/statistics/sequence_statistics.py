@@ -181,17 +181,14 @@ class GenericSequenceStatistics[S: SequenceElementStatistics]:
         variances = np.diagonal(correlation).copy()
         for i in range(self._dimension):
             for j in range(self._dimension):
-                if i == j:
-                    if variances[i] == 0.0:
-                        correlation[i, j] = 1.0
-                    else:
-                        correlation[i, j] *= 1.0 / ieee.sqrt(variances[i] * variances[j])
-                elif variances[i] == 0.0 and variances[j] == 0.0:
+                if variances[i] == 0.0 and variances[j] == 0.0:
                     correlation[i, j] = 1.0
                 elif variances[i] == 0.0 or variances[j] == 0.0:
                     correlation[i, j] = 0.0
                 else:
-                    correlation[i, j] *= 1.0 / ieee.sqrt(variances[i] * variances[j])
+                    product = float(variances[i]) * float(variances[j])
+                    scale = ieee.divide(1.0, ieee.sqrt(product))
+                    correlation[i, j] = float(correlation[i, j]) * scale
         return correlation
 
     # --- modifiers ------------------------------------------------------
