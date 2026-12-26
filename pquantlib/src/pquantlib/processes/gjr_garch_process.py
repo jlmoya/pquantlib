@@ -47,7 +47,7 @@ from enum import IntEnum
 import numpy as np
 import numpy.typing as npt
 
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -357,15 +357,29 @@ class GJRGARCHProcess(StochasticProcess):
 
         Overriding matters: the inherited
         ``apply(expectation(t0, x0, dt), stdDeviation(t0, x0, dt) * dw)`` is a
-        plain Euler step, and C++ does not simulate GJR-GARCH that way. Note in
-        particular that ``rho1`` / ``rho2`` here carry NO ``vol^2`` factor --
-        unlike their namesakes in :meth:`diffusion`, where the factor is folded
-        in -- because ``evolve`` multiplies by ``vol*vol`` at the call site.
+        plain Euler step, and C++ does not simulate GJR-GARCH that way.
         """
-        s0 = float(x0[0])
-        v0 = float(x0[1])
-        dw0 = float(dw[0])
-        dw1 = float(dw[1])
+        with np.errstate(all="ignore"):
+            return self.evolve_paths(t0, np.reshape(x0, (2, 1)), dt, np.reshape(dw, (2, 1)))[:, 0]
+
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(
+        self,
+        t0: float,
+        x0: npt.NDArray[np.float64],
+        dt: float,
+        dw: npt.NDArray[np.float64],
+    ) -> npt.NDArray[np.float64]:
+        """:meth:`evolve` for many paths; each column is a path.
+
+        ``rho1`` / ``rho2`` carry NO ``vol^2`` factor here -- unlike their
+        namesakes in :meth:`diffusion`, where the factor is folded in --
+        because the step multiplies by ``vol*vol`` itself.
+        """
+        s0, v0 = x0
+        dw0, dw1 = dw
         sdt = ieee.sqrt(dt)
 
         n_cdf, n_pdf, q2, q3 = self._moment_constants()
@@ -395,10 +409,7 @@ class GJRGARCHProcess(StochasticProcess):
         )
 
         scheme = self._disc_scheme
-        if scheme == Discretization.Reflection:
-            vol = ieee.sqrt(abs(v0))
-        else:
-            vol = ieee.sqrt(v0) if v0 > 0.0 else 0.0
+        vol = np.sqrt(np.abs(v0) if scheme == Discretization.Reflection else np.where(v0 > 0.0, v0, 0.0))
 
         mu = self._forward_rate_spread(t0, dt) - 0.5 * vol * vol
         # PartialTruncation keeps the raw (possibly negative) variance in the
@@ -408,7 +419,7 @@ class GJRGARCHProcess(StochasticProcess):
             self._beta + alpha * q2 + gamma * q3 - 1.0
         ) * v_for_nu
 
-        s1 = s0 * ieee.exp(mu * dt + vol * dw0 * sdt)
+        s1 = s0 * elementwise.exp(mu * dt + vol * dw0 * sdt)
         base = vol * vol if scheme == Discretization.Reflection else v0
         v1 = base + nu * dt + sdt * vol * vol * (rho1 * dw0 + rho2 * dw1)
         return np.array([s1, v1], dtype=np.float64)
