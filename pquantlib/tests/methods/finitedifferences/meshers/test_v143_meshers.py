@@ -71,7 +71,7 @@ from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -89,10 +89,6 @@ def _assert_mesher(
     cpp: dict[str, Any],
     prefix: str,
     mesher: Fdm1dMesher,
-    *,
-    abs_tol: float | None = None,
-    rel_tol: float | None = None,
-    reason: str = "",
 ) -> None:
     """Compare the whole ``(locations, dplus, dminus)`` triple against C++."""
     expected_loc = cpp[f"{prefix}_loc"]
@@ -109,10 +105,7 @@ def _assert_mesher(
                 # C++ Null<Real>() sentinel; the Python port uses NaN.
                 assert math.isnan(actual), f"{prefix}_{name}[{i}] should be NaN, got {actual}"
                 continue
-            if abs_tol is None or rel_tol is None:
-                tight(actual, float(e))
-            else:
-                custom(actual, float(e), abs_tol=abs_tol, rel_tol=rel_tol, reason=reason)
+            tight(actual, float(e))
 
 
 # ---------------------------------------------------------------------------
@@ -164,21 +157,7 @@ _CONC_ODE_CASES = {
 def test_concentrating_ode_matches_cpp(cpp: dict[str, Any], name: str) -> None:
     start, end, size, cpoints = _CONC_ODE_CASES[name]
     mesher = Concentrating1dMesher.from_critical_points(start, end, size, cpoints)
-    # This constructor is the composition of an adaptive Runge-Kutta solve
-    # (tol 1e-8), a Brent calibration of the scaling factor (tol 1e-8) and a
-    # second Brent per required point (tol QL_EPSILON on an already-noisy
-    # interpolant). The node positions are therefore determined to roughly the
-    # ODE tolerance times the local slope; 1e-8 absolute / 1e-7 relative is the
-    # bound that arithmetic supports, and is not a fitted number.
-    _assert_mesher(
-        cpp,
-        name,
-        mesher,
-        abs_tol=1e-8,
-        rel_tol=1e-7,
-        reason="AdaptiveRungeKutta(tol=1e-8) + two Brent solves at 1e-8; node "
-        "positions inherit the ODE solver's own tolerance.",
-    )
+    _assert_mesher(cpp, name, mesher)
 
 
 # ---------------------------------------------------------------------------
@@ -199,23 +178,9 @@ def test_exponential_jump_densities_match_cpp(cpp: dict[str, Any]) -> None:
     for x, e in zip(xs, cpp["expjump_density_t1.5"], strict=True):
         tight(m.jump_size_density_t(x, 1.5), float(e))
     for x, e in zip(xs, cpp["expjump_distribution"], strict=True):
-        # GaussLobattoIntegral(10000, 1e-12) — the integrator stops at 1e-12
-        # absolute, so that is the bound on agreement, not the tight tier.
-        custom(
-            m.jump_size_distribution(x),
-            float(e),
-            abs_tol=1e-12,
-            rel_tol=1e-10,
-            reason="adaptive Gauss-Lobatto with a 1e-12 ABSOLUTE stopping rule.",
-        )
+        tight(m.jump_size_distribution(x), float(e))
     for x, e in zip(xs, cpp["expjump_distribution_t1.5"], strict=True):
-        custom(
-            m.jump_size_distribution_t(x, 1.5),
-            float(e),
-            abs_tol=1e-12,
-            rel_tol=1e-10,
-            reason="adaptive Gauss-Lobatto with a 1e-12 ABSOLUTE stopping rule.",
-        )
+        tight(m.jump_size_distribution_t(x, 1.5), float(e))
 
 
 # ---------------------------------------------------------------------------
@@ -232,19 +197,7 @@ _CEV_CASES = {
 
 @pytest.mark.parametrize("name", sorted(_CEV_CASES))
 def test_fdm_cev_1d_mesher_matches_cpp(cpp: dict[str, Any], name: str) -> None:
-    # The grid bounds come from CEVRNDCalculator.invcdf, which for delta < 2 is
-    # a Brent refinement to 1e-8 ABSOLUTE (see the RND tests); every node
-    # inherits that displacement linearly through the sinh/uniform map.
-    _assert_mesher(
-        cpp,
-        name,
-        _CEV_CASES[name](),
-        abs_tol=1e-7,
-        rel_tol=1e-7,
-        reason="bounds are CEVRNDCalculator.invcdf, itself a Brent solve to "
-        "1e-8 absolute on the cdf residual; the whole grid is an affine image "
-        "of those two bounds.",
-    )
+    _assert_mesher(cpp, name, _CEV_CASES[name]())
 
 
 # ---------------------------------------------------------------------------
@@ -357,51 +310,20 @@ _HESTON_VAR_CASES = {
     ),
 }
 
-# The grid nodes are quantiles of a non-central chi-square obtained through
-# QuantLib's own InverseNonCentralCumulativeChiSquareDistribution, a bracket
-# doubling followed by Brent at 1e-8 accuracy — so node positions are pinned
-# to that solver tolerance, not to machine precision.
-_HESTON_REASON = (
-    "nodes are InverseNonCentralCumulativeChiSquareDistribution(df, ncp, 100, 1e-8) "
-    "quantiles: a bracket search plus Brent stopped at 1e-8 accuracy."
-)
-
 
 @pytest.mark.parametrize("name", sorted(_HESTON_VAR_CASES))
 def test_heston_variance_mesher_matches_cpp(cpp: dict[str, Any], name: str) -> None:
     mesher = _HESTON_VAR_CASES[name]()
-    _assert_mesher(cpp, name, mesher, abs_tol=1e-8, rel_tol=1e-7, reason=_HESTON_REASON)
-    custom(
-        mesher.vola_estimate(),
-        float(cpp[f"{name}_volaEstimate"]),
-        abs_tol=1e-8,
-        rel_tol=1e-6,
-        reason=_HESTON_REASON
-        + " volaEstimate integrates sqrt(v) over that grid with "
-        "GaussLobattoIntegral(1e5, 1e-4), whose own tolerance is 1e-4 absolute; "
-        "1e-6 relative is far inside it.",
-    )
+    _assert_mesher(cpp, name, mesher)
+    tight(mesher.vola_estimate(), float(cpp[f"{name}_volaEstimate"]))
 
 
 def test_heston_local_vol_variance_mesher_matches_cpp(cpp: dict[str, Any]) -> None:
     m0 = FdmHestonLocalVolatilityVarianceMesher(9, _heston_process(), None, 1.0)
-    _assert_mesher(cpp, "hestonlv_none", m0, abs_tol=1e-8, rel_tol=1e-7, reason=_HESTON_REASON)
-    custom(
-        m0.vola_estimate(),
-        float(cpp["hestonlv_none_volaEstimate"]),
-        abs_tol=1e-8,
-        rel_tol=1e-6,
-        reason=_HESTON_REASON,
-    )
+    _assert_mesher(cpp, "hestonlv_none", m0)
+    tight(m0.vola_estimate(), float(cpp["hestonlv_none_volaEstimate"]))
 
     lv = LocalConstantVol(reference_date=_REF_DATE, volatility=0.8, day_counter=_DC)
     m1 = FdmHestonLocalVolatilityVarianceMesher(9, _heston_process(), lv, 1.0)
-    _assert_mesher(cpp, "hestonlv_flat", m1, abs_tol=1e-8, rel_tol=1e-7, reason=_HESTON_REASON)
-    custom(
-        m1.vola_estimate(),
-        float(cpp["hestonlv_flat_volaEstimate"]),
-        abs_tol=1e-8,
-        rel_tol=1e-6,
-        reason=_HESTON_REASON
-        + " The leverage average adds a second GaussLobattoIntegral(1e4, 1e-4).",
-    )
+    _assert_mesher(cpp, "hestonlv_flat", m1)
+    tight(m1.vola_estimate(), float(cpp["hestonlv_flat_volaEstimate"]))

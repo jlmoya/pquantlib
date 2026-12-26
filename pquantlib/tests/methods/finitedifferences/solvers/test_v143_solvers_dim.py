@@ -44,7 +44,6 @@ from ._v143_fixtures import (
     SCHEMES,
     bs_1d_setup,
     bs_process,
-    check_cancelling,
     check_tight,
     heston_hull_white_setup,
     heston_process,
@@ -114,7 +113,7 @@ def test_v143_fdm1dimsolver(scheme: str) -> None:
     check_tight(p + "value_node", solver.interpolate_at(reference()["a_node_x"]))
     check_tight(p + "dx_100", solver.derivative_x(LOG_100))
     check_tight(p + "dxx_100", solver.derivative_xx(LOG_100))
-    check_cancelling(p + "theta_100", solver.theta_at(LOG_100))
+    check_tight(p + "theta_100", solver.theta_at(LOG_100))
 
 
 def test_v143_fdm1dimsolver_scheme_dispatch_reproduces_the_cpp_degeneracy() -> None:
@@ -214,7 +213,7 @@ def test_v143_fdm2dimsolver(scheme: str) -> None:
     check_tight(p + "dxx", solver.derivative_xx(LOG_100, 0.04))
     check_tight(p + "dyy", solver.derivative_yy(LOG_100, 0.04))
     check_tight(p + "dxy", solver.derivative_xy(LOG_100, 0.04))
-    check_cancelling(p + "theta_100_004", solver.theta_at(LOG_100, 0.04))
+    check_tight(p + "theta_100_004", solver.theta_at(LOG_100, 0.04))
 
 
 # --- Block K: Fdm3DimSolver ------------------------------------------------
@@ -254,7 +253,7 @@ def test_v143_fdm3dimsolver(scheme: str) -> None:
     p = f"k3_{scheme}_"
     check_tight(p + "value", solver.interpolate_at(LOG_100, 0.04, 0.05))
     check_tight(p + "value_2", solver.interpolate_at(LOG_90, 0.10, 0.02))
-    check_cancelling(p + "theta", solver.theta_at(LOG_100, 0.04, 0.05))
+    check_tight(p + "theta", solver.theta_at(LOG_100, 0.04, 0.05))
 
 
 # --- Block L: FdmNdimSolver ------------------------------------------------
@@ -278,7 +277,7 @@ def test_v143_fdmndimsolver(scheme: str) -> None:
     p = f"l_{scheme}_"
     check_tight(p + "value_100_004", solver.interpolate_at([LOG_100, 0.04]))
     check_tight(p + "value_90_01", solver.interpolate_at([LOG_90, 0.10]))
-    check_cancelling(p + "theta_100_004", solver.theta_at([LOG_100, 0.04]))
+    check_tight(p + "theta_100_004", solver.theta_at([LOG_100, 0.04]))
 
 
 def test_v143_fdmndimsolver_rejects_wrong_rank() -> None:

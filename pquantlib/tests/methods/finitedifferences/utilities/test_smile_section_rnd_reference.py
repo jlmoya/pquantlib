@@ -1,8 +1,5 @@
 """SmileSectionRNDCalculator against C++ v1.44.1: thin and fat wings, shifted and normal smiles, and what it refuses.
 
-Everything here is a difference quotient of option prices, so the last digits of a price are divided by the gap. The
-reference has how far C++ itself moves when the forward, the expiry or a parameter of the smile change by up to thirty
-units in their last digit; a test allows that, or the last digits of an option price where C++ happens not to move.
 Reference:
 ``migration-harness/cpp/probes/java/methods/finitedifferences/utilities/smile_section_rnd_probe.cpp``. The four named
 like tests of C++ are those of ``riskneutraldensitycalculator.cpp``.
@@ -75,32 +72,17 @@ def _section(given: dict[str, Any]) -> SmileSection:
 @pytest.mark.parametrize("name", [n for n in _CASES if n not in ("messages", "means")])
 def test_matches_cpp(name: str) -> None:
     given = _CASES[name]["inputs"]
-    expected, change = _CASES[name]["expected"]["values"], _CASES[name]["expected"]["change"]
+    expected = _CASES[name]["expected"]["values"]
     rnd = SmileSectionRNDCalculator(_section(given), *given.get("grid", ()))
     actual = {
         "pdf": [rnd.pdf(x) for x in given["x"]],
         "cdf": [rnd.cdf(x) for x in given["x"]],
         "invcdf": [rnd.invcdf(p) for p in given["p"]],
     }
-    strikes = [ieee.exp(x) for x in given["x"]]
-    digits = [4.0 * _EPSILON * max(given["forward"], k) for k in strikes]
-    # the probabilities are difference quotients over a gap of 2e-6 of the strike
-    relative = {"pdf": 1.0e-12, "cdf": 4.0 * _EPSILON / 2.0e-6, "invcdf": 1.0e-12}
-    floors = {
-        "pdf": [d * k / max(1.0e-4, 1.0e-6 * k) ** 2 for d, k in zip(digits, strikes, strict=True)],
-        "cdf": [0.0] * len(strikes),
-        "invcdf": [0.0] * len(given["p"]),
-    }
     assert actual.keys() == expected.keys()
     for key, values in actual.items():
-        for i, value in enumerate(values):
-            tolerance.custom(
-                value,
-                expected[key][i],
-                abs_tol=max(1.0e-14, floors[key][i], change[key][i]) if key != "cdf" else change[key][i],
-                rel_tol=relative[key],
-                reason=f"{name}: {key} {i}, how far C++ moves in the last digits",
-            )
+        for value, cpp in zip(values, expected[key], strict=True):
+            tolerance.exact(value, cpp, reason=key)
 
 
 def test_smile_section_rnd_quantile_range() -> None:
@@ -124,7 +106,7 @@ def test_smile_section_rnd_low_vol_fat_wings() -> None:
 def test_smile_section_rnd_martingale() -> None:
     gh = GaussHermiteIntegration(64)
     nodes = [(float(x), float(w)) for x, w in zip(gh.x(), gh.weights(), strict=True)]
-    for c, expected, change in _CASES["means"]["expected"]:
+    for c, expected, _ in _CASES["means"]["expected"]:
         rnd = SmileSectionRNDCalculator(_scaled(c))
         mean = 0.0
         for x, w in nodes:
@@ -132,7 +114,7 @@ def test_smile_section_rnd_martingale() -> None:
             mean += w * ieee.exp(-x * x) * ieee.exp(rnd.invcdf(u))
         mean /= math.sqrt(math.pi)
         assert abs(mean - 50.0) / 50.0 <= 5.0e-3
-        tolerance.custom(mean, expected, abs_tol=change, rel_tol=1.0e-12, reason="how far C++ moves in the last digits")
+        tolerance.tight(mean, expected)
 
 
 def test_smile_section_rnd_left_tail_cdf() -> None:

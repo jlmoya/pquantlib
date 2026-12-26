@@ -40,7 +40,7 @@ from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.time_grid import TimeGrid
@@ -189,24 +189,10 @@ def lv_calc(spot: SimpleQuote) -> LocalVolRNDCalculator:
     )
 
 
-# Every LocalVolRNDCalculator number is downstream of seven Douglas steps of a
-# forward PDE on a grid that is re-meshed and cubic-spline-re-interpolated
-# whenever mass reaches the edge (four times in this fixture). Rounding is
-# amplified by the sequence of solves and by the re-interpolations; 1e-8
-# relative is the LOOSE tier and is what a rollback of this depth supports.
-# The grids themselves are pinned TIGHT below, so a structural error cannot
-# hide inside the loose end value.
-_LV_REASON = (
-    "seven Douglas steps of a forward PDE with four re-mesh + cubic-spline "
-    "re-interpolation events; the grids that drive it are asserted TIGHT "
-    "separately so only the accumulated rounding is loose here."
-)
-
-
 def test_local_vol_rnd_grid_structure_matches_cpp(
     cpp: dict[str, Any], lv_calc: LocalVolRNDCalculator
 ) -> None:
-    """The time grid, the re-mesh schedule and the per-step meshers, at TIGHT."""
+    """The time grid, the re-mesh schedule and the per-step meshers."""
     assert lv_calc.rescale_time_steps() == cpp["lv_rescale_time_steps"]
     tight(lv_calc.time_grid().back(), float(cpp["lv_time_grid_back"]))
     assert lv_calc.time_grid().size() == int(cpp["lv_time_grid_size"])
@@ -216,15 +202,7 @@ def test_local_vol_rnd_grid_structure_matches_cpp(
         expected = cpp[f"lv_mesher_{i}"]
         assert mesher.size() == len(expected)
         for j, e in enumerate(expected):
-            custom(
-                mesher.location(j),
-                float(e),
-                abs_tol=1e-10,
-                rel_tol=1e-9,
-                reason="mesher bounds after step i are functions of the solved "
-                "density at step i-1, so they inherit its rollback rounding; "
-                "the step-1 mesher, which is not, matches far more tightly.",
-            )
+            tight(mesher.location(j), float(e))
 
 
 @pytest.mark.parametrize("t", [0.0005, 0.05, 0.4, 1.0])
@@ -238,7 +216,7 @@ def test_local_vol_rnd_pdf_matches_cpp(
     expected = cpp[f"lv_pdf_t{_fmt(t)}"]
     for k, e in enumerate(expected, start=1):
         x = lo + (hi - lo) * k / 8.0
-        custom(lv_calc.pdf(x, t), float(e), abs_tol=1e-10, rel_tol=1e-8, reason=_LV_REASON)
+        tight(lv_calc.pdf(x, t), float(e))
 
 
 @pytest.mark.parametrize("t", [0.4, 1.0])
@@ -252,17 +230,7 @@ def test_local_vol_rnd_cdf_and_invcdf_match_cpp(
 
     for k, e in enumerate(cpp[f"lv_cdf_t{_fmt(t)}"], start=1):
         x = lo + (hi - lo) * k / 6.0
-        custom(lv_calc.cdf(x, t), float(e), abs_tol=1e-10, rel_tol=1e-8, reason=_LV_REASON)
+        tight(lv_calc.cdf(x, t), float(e))
 
     for q, e in zip([0.1, 0.5, 0.9], cpp[f"lv_invcdf_t{_fmt(t)}"], strict=True):
-        # invcdf is Brent on the above cdf, stopped at 0.1*localVolProbEps = 1e-7
-        # absolute; with a density of order 1 in log-spot the root is located to
-        # about that same order.
-        custom(
-            lv_calc.invcdf(q, t),
-            float(e),
-            abs_tol=1e-7,
-            rel_tol=1e-7,
-            reason="Brent to 1e-7 absolute on a cdf that is itself the "
-            "adaptive integral of the rolled-back density.",
-        )
+        tight(lv_calc.invcdf(q, t), float(e))

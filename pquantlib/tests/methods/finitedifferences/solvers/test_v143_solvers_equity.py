@@ -27,7 +27,6 @@ from ._v143_fixtures import (
     bs_1d_damped_setup,
     bs_1d_setup,
     bs_process,
-    check_cancelling,
     check_tight,
     second_asset_process,
     simple_2d_bs_setup,
@@ -51,7 +50,7 @@ def test_v143_fdm_black_scholes_solver(scheme: str) -> None:
     check_tight(p + "value_110", solver.value_at(110.0))
     check_tight(p + "delta_100", solver.delta_at(100.0))
     check_tight(p + "gamma_100", solver.gamma_at(100.0))
-    check_cancelling(p + "theta_100", solver.theta_at(100.0))
+    check_tight(p + "theta_100", solver.theta_at(100.0))
 
 
 def test_v143_fdm_black_scholes_solver_damping_steps() -> None:
@@ -95,9 +94,9 @@ def test_v143_fdm_simple_2d_bs_solver(scheme: str) -> None:
     p = f"f_{scheme}_"
     check_tight(p + "value_100_100", solver.value_at(100.0, 100.0))
     check_tight(p + "value_90_110", solver.value_at(90.0, 110.0))
-    check_cancelling(p + "delta", solver.delta_at(100.0, 100.0, 0.5))
-    check_cancelling(p + "gamma", solver.gamma_at(100.0, 100.0, 0.5))
-    check_cancelling(p + "theta", solver.theta_at(100.0, 100.0))
+    check_tight(p + "delta", solver.delta_at(100.0, 100.0, 0.5))
+    check_tight(p + "gamma", solver.gamma_at(100.0, 100.0, 0.5))
+    check_tight(p + "theta", solver.theta_at(100.0, 100.0))
 
 
 # --- Block G: Fdm2dBlackScholesSolver -------------------------------------
@@ -139,4 +138,4 @@ def test_v143_fdm_2d_black_scholes_solver(scheme: str) -> None:
     check_tight(p + "gamma_x", solver.gamma_x_at(100.0, 95.0))
     check_tight(p + "gamma_y", solver.gamma_y_at(100.0, 95.0))
     check_tight(p + "gamma_xy", solver.gamma_xy_at(100.0, 95.0))
-    check_cancelling(p + "theta", solver.theta_at(100.0, 95.0))
+    check_tight(p + "theta", solver.theta_at(100.0, 95.0))

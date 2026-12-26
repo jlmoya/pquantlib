@@ -6,34 +6,7 @@
 Every expected value in the sibling ``test_v143_solvers_*`` modules comes
 from running that probe against C++ QuantLib v1.43. This module only
 rebuilds the *inputs* — curves, processes, meshers, solver descriptions —
-bit-identically on the Python side, and provides the tolerance helpers.
-
-**Tolerance tiers used by this cluster.**
-
-``TIGHT`` (abs 1e-14 / rel 1e-12) covers the mesher locations, the maturity
-inner values, one operator ``apply``, and everything the solvers read
-straight off their interpolation: values and analytic first/second
-derivatives. Those agree with C++ to 1e-14 relative or better even after a
-100-to-400-step rollback, because each step is a handful of BLAS-level
-operations whose rounding does not accumulate coherently.
-
-Two families need a looser bound, and the reason is cancellation, not
-sloppiness:
-
-* ``theta_at`` differences the solution at ``t = 0.99/365`` against the one
-  at ``t = 0`` and divides by that 2.7e-3 step. Two values of order 9 that
-  differ by ~1.3e-2 lose three digits in the subtraction and another 2.6
-  in the division, so a 1e-15 relative error on each end value lands at
-  ~1e-12 relative on theta.
-* ``FdmSimple2dBSSolver`` and ``FdmHestonHullWhiteSolver`` build their
-  greeks by bumping their own ``value_at``. The gamma numerator
-  ``V(s+e) + V(s-e) - 2 V(s)`` is ~4.7e-3 formed out of three values of
-  order 9.9 — a 2000:1 cancellation, which turns 1e-15 into ~2e-12.
-
-Both families therefore assert at ``rel 1e-10 / abs 1e-12``: roughly two
-orders of magnitude above the derived error bound and two to three above
-what is actually observed (1.3e-13 for theta, 7.6e-13 for the bumped
-gamma), yet still four orders tighter than the LOOSE tier.
+bit-identically on the Python side, and provides the comparison helper.
 """
 
 from __future__ import annotations
@@ -67,7 +40,7 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -99,25 +72,6 @@ def reference() -> dict[str, float]:
 def check_tight(key: str, actual: float) -> None:
     """Assert ``actual`` matches reference ``key`` at the TIGHT tier."""
     tight(actual, reference()[key])
-
-
-def check_cancelling(key: str, actual: float) -> None:
-    """Assert a cancellation-dominated quantity (theta, bumped greeks).
-
-    See the module docstring for the derivation of the bound.
-    """
-    custom(
-        actual,
-        reference()[key],
-        abs_tol=1e-12,
-        rel_tol=1e-10,
-        reason=(
-            "cancellation-dominated: theta divides a ~1e-2 difference of two "
-            "order-9 solution values by a 2.7e-3 time step, and the bumped "
-            "gamma forms a ~4.7e-3 numerator out of three order-9.9 values; "
-            "either turns a 1e-15 rounding into ~1e-12 relative"
-        ),
-    )
 
 
 # --- market data (mirrors probe.cpp ``makeMarket``) ------------------------

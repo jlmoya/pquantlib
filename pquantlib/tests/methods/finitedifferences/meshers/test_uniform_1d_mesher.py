@@ -19,7 +19,7 @@ from pquantlib.methods.finitedifferences.meshers.uniform_1d_mesher import (
     Uniform1dMesher,
 )
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import tight
+from pquantlib.testing.tolerance import exact, tight
 
 
 @pytest.fixture
@@ -37,13 +37,8 @@ def test_locations_match_reference(reference_data: dict[str, Any]) -> None:
     locs = m.locations()
     expected = reference_data["uniform_1d_mesher"]["locations"]
     assert len(locs) == len(expected)
-    # TIGHT (not EXACT): C++ at -O3 fuses ``start + i*dx`` into an
-    # FMA (one rounding); Python does two roundings. That produces a
-    # 1-ULP difference at some indices (e.g. idx=3 -> bfe...998 vs
-    # bfe...999). All other arithmetic is identical; TIGHT tier is
-    # sufficient and matches the C++/Python parity for this stub.
     for actual_v, expected_v in zip(locs, expected, strict=True):
-        tight(float(actual_v), float(expected_v))
+        exact(float(actual_v), float(expected_v))
 
 
 def test_dplus_at_5(reference_data: dict[str, Any]) -> None:
