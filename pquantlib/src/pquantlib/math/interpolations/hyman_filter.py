@@ -21,14 +21,10 @@ monotonicity-preserving cubics through the same knots, which is why a
 pillar-only test cannot tell them apart; between the pillars they are
 different functions.
 
-Since the whole ``CubicInterpolation`` matrix is now transcribed in
-:mod:`pquantlib.math.interpolations.cubic_interpolation`, this module is
-the named entry point for that one cell rather than a second copy of the
-arithmetic: :class:`HymanFilteredCubic` is
-``CubicInterpolation(Spline, monotonic=True, natural, natural)``, i.e.
-exactly what :class:`~pquantlib.math.interpolations.cubic_interpolation.MonotonicCubicNaturalSpline`
-is. Keeping the name keeps the existing call sites and the regression
-test that pins the PCHIP defect from coming back.
+:class:`HymanFilteredCubic` is
+``CubicInterpolation(Spline, monotonic=True, natural, natural)``, i.e. a second
+name for :class:`~pquantlib.math.interpolations.cubic_interpolation.MonotonicCubicNaturalSpline`,
+which is that of C++.
 
 The Hyman criterion is described in:
 

@@ -137,7 +137,7 @@ class InterpolatedPiecewiseForwardSpreadedTermStructure(RelativeDerivedYieldTerm
 class PiecewiseForwardSpreadedTermStructure(
     InterpolatedPiecewiseForwardSpreadedTermStructure
 ):
-    """Linear-interpolated forward-spreaded curve (the C++ Linear typedef)."""
+    """Linear-interpolated forward-spreaded curve."""
 
     def __init__(
         self,

@@ -3,7 +3,7 @@
 # C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.44.1) —
    ``YoYInflationTermStructure`` class.
 
-Concrete subclasses (L7-B InterpolatedYoYInflationCurve /
+Concrete subclasses (InterpolatedYoYInflationCurve /
 PiecewiseYoYInflationCurve) implement ``_yoy_rate_impl(t)`` and
 ``max_date()``.
 """

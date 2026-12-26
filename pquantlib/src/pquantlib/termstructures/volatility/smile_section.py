@@ -8,9 +8,7 @@ default, the section *floats* by registering with
 ``Settings::instance().evaluationDate()``) and *time-anchored*
 construction (a raw ``Time`` exercise).
 
-PQuantLib L2-E ported both modes, but kept the floating variant
-disabled pending L3-A's Settings.evaluation_date observable wiring.
-Floating mode now works: construct with ``exercise_date`` AND
+Floating mode: construct with ``exercise_date`` AND
 ``day_counter`` but leave ``reference_date=None``; the section
 registers with ``ObservableSettings()`` so its reference date and
 exercise time re-snap on every eval-date change.

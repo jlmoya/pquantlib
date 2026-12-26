@@ -7,10 +7,6 @@ The C++ class is templated on the value type and on the underlying
 over ``T`` via PEP 695 and uses a plain ``dict[Date, T]`` underneath
 (Python 3.7+ preserves insertion order, but the public API exposes
 date-sorted access).
-
-Note: ``Series`` is not a C++ class in v1.42.1 — only ``TimeSeries`` exists.
-The L1-A plan's mention of a separate Series class was a jquantlib-port
-artifact; no Series module is created here. Documented divergence.
 """
 
 from __future__ import annotations

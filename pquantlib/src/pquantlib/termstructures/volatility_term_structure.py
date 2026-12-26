@@ -4,9 +4,7 @@
 
 C++ defines three construction modes (delegated, fixed reference date,
 moving reference date with settlement-days offset from the global
-evaluation date). PQuantLib ports modes 1 and 2 only — mode 3 needs an
-``ObservableSettings.evaluation_date`` observer wiring that's deferred
-along with the same mode in the L2-A base ``TermStructure``.
+evaluation date), and so has ``TermStructure`` here.
 
 Subclasses MUST override:
 

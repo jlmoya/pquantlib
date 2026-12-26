@@ -41,7 +41,7 @@ InterpolatorFactory = Callable[[Array, Array], Any]
 
 
 def _default_interpolator(strikes: Array, vols: Array) -> CubicNaturalSpline:
-    """Default factory — natural cubic spline from L9-A."""
+    """Default factory — natural cubic spline."""
     return CubicNaturalSpline(strikes, vols)
 
 

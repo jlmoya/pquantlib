@@ -127,14 +127,12 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             zabr_evaluation=zabr_evaluation,
         )
 
-    # --- typed back-compat accessor ---------------------------------------
-
     def zabr_parameters(
         self, j: int, k: int
     ) -> tuple[float, float, float, float, float]:
         """Return ``(alpha, beta, nu, rho, gamma)`` at grid cell ``(j, k)``.
 
-        Thin typed alias of :meth:`XabrSwaptionVolatilityCube.xabr_parameters`.
+        See :meth:`XabrSwaptionVolatilityCube.xabr_parameters`.
         """
         a, b, n, r, g = self.xabr_parameters(j, k)
         return a, b, n, r, g

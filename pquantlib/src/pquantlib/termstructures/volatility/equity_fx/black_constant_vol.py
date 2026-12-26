@@ -12,8 +12,8 @@ Two constructors:
 ``min_strike`` / ``max_strike`` are ``-inf`` / ``+inf`` (the curve is
 strike-independent).
 
-C++ also has constructors that take ``settlementDays`` (mode 3); those
-are deferred — the L2-E pilot ports only the fixed-reference-date mode.
+With ``settlement_days`` instead of ``reference_date`` the structure moves with the
+evaluation date.
 """
 
 from __future__ import annotations

@@ -103,8 +103,7 @@ class PiecewiseYieldCurve(YieldTermStructure, LazyObject, MultiCurveBootstrapPro
       with such a method ``interpolate`` like :class:`ConvexMonotone`. Default
       :class:`LinearInterpolation` for ``ZeroYield`` / ``ForwardRate``
       and :class:`LogLinearInterpolation` for ``Discount``. Pass an
-      explicit factory to override (e.g. a CubicNaturalSpline from
-      L9-A).
+      explicit factory to override (e.g. a CubicNaturalSpline).
     - ``accuracy``: of the bootstrap, unless that has its own.
       Default ``1e-12``.
     - ``jumps`` / ``jump_dates``: factors on the discount factors after

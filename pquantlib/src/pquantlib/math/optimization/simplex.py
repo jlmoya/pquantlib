@@ -74,9 +74,7 @@ class Simplex(OptimizationMethod):
 
     ``lambda_`` is the characteristic length scale of the problem: the
     initial simplex is ``x0`` plus ``lambda * e_i`` for each coordinate.
-    C++ has no default for it (``Simplex(Real lambda)``); the Python port
-    keeps the historical ``lambda_ = 1.0`` default for backwards
-    compatibility with existing pquantlib callers.
+    C++ has no default for it (``Simplex(Real lambda)``); here it is 1.
     """
 
     __slots__ = ("_lambda", "_sum", "_values", "_vertices")

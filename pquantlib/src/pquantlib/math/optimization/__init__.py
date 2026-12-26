@@ -2,8 +2,8 @@
 
 # C++ parity: ql/math/optimization/* (v1.43).
 
-Scaffolding
------------
+Problem
+-------
 - ``Constraint`` base + ``NoConstraint``, ``PositiveConstraint``,
   ``BoundaryConstraint``, ``NonhomogeneousBoundaryConstraint``,
   ``CompositeConstraint``, plus ``Constraint.update``

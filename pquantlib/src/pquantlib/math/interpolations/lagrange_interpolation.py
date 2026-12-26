@@ -87,7 +87,7 @@ class LagrangeInterpolation(Interpolation, UpdatedYInterpolation):
         return self._interpolate(ys, x)
 
     def value_with(self, y: Array, x: float) -> float:
-        """Alias for :meth:`updated_value`, kept for existing callers."""
+        """A second name for :meth:`updated_value`."""
         return self.updated_value(y, x)
 
     def _interpolate(self, ys: Array, x: float) -> float:

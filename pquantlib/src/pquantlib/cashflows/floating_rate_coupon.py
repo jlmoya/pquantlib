@@ -7,7 +7,7 @@ gearing / spread / isInArrears / fixingConvention; ``rate()`` delegates
 to a CouponPricer set via ``setPricer``.
 
 Python port:
-- ``index`` is typed as ``IborIndexProtocol`` (cross-cluster Protocol).
+- ``index`` is typed as ``IborIndexProtocol``.
   Concrete OvernightIndexedCoupon narrows this to ``OvernightIndexProtocol``.
   We use a runtime check + a Union of the two Protocols to keep typing
   loose enough to accommodate both.

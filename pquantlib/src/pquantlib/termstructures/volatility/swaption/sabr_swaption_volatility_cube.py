@@ -6,17 +6,11 @@
 # SABR instantiation. (v1.43).
 
 Thin wrapper around :class:`XabrSwaptionVolatilityCube` that fixes
-``model_kind`` to :attr:`XabrModelKind.SABR`. Originally a standalone
-class (Phase 9-C); refactored in Phase 11 W2-A as part of the SABR/ZABR
-generalisation so SABR + ZABR share the same infrastructure.
+``model_kind`` to :attr:`XabrModelKind.SABR`.
 
-Public API preserved for back-compat:
-
-* :meth:`sabr_parameters` — kept as a thin alias of the generalised
-  :meth:`XabrSwaptionVolatilityCube.xabr_parameters`, but typed as
-  ``tuple[float, float, float, float]`` (4-tuple).
-* :meth:`fitted_forward` / :meth:`recalibrate` / :meth:`smile_section_impl`
-  — inherited unchanged.
+:meth:`sabr_parameters` is
+:meth:`XabrSwaptionVolatilityCube.xabr_parameters` with the type
+``tuple[float, float, float, float]``.
 """
 
 from __future__ import annotations
@@ -114,13 +108,10 @@ class SabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             single_pass_calibration=single_pass_calibration,
         )
 
-    # --- typed back-compat accessor ---------------------------------------
-
     def sabr_parameters(self, j: int, k: int) -> tuple[float, float, float, float]:
         """Return ``(alpha, beta, nu, rho)`` at grid cell ``(j, k)``.
 
-        Thin typed alias of :meth:`XabrSwaptionVolatilityCube.xabr_parameters`
-        — preserved for back-compat with L9-C call sites.
+        See :meth:`XabrSwaptionVolatilityCube.xabr_parameters`.
         """
         a, b, n, r = self.xabr_parameters(j, k)
         return a, b, n, r

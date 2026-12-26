@@ -114,12 +114,11 @@ class LinearRegression(GeneralLinearLeastSquares):
 
 
 class LinearLeastSquaresRegression(GeneralLinearLeastSquares):
-    """Explicit-basis regression; kept for backward compatibility.
+    """Regression on given functions.
 
     # C++ parity: ``class LinearLeastSquaresRegression`` —
-    # linearleastsquaresregression.hpp:107-118. The C++ comment says to use
-    # ``GeneralLinearLeastSquares`` directly; the name is kept because the
-    # published API has it.
+    # linearleastsquaresregression.hpp:107-118. C++ says to use
+    # ``GeneralLinearLeastSquares`` directly.
     """
 
     __slots__ = ()

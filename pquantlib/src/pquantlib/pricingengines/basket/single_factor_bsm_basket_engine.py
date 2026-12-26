@@ -25,11 +25,7 @@ Two classes live here, mirroring the single C++ header:
   drives directly), not a private helper.
 * :class:`SingleFactorBsmBasketEngine` — the engine.
 
-Both are pinned against C++ v1.43 by
-``migration-harness/cpp/probes/v143_pe_basket/probe.cpp``. The evaluation
-counters are pinned per strategy because they are the only observable that
-distinguishes "runs QuantLib's own Brent/Newton/Ridder/Halley" from "delegates
-to scipy and happens to land on the same root".
+The tests compare the numbers of evaluations of each strategy with C++ too.
 """
 
 from __future__ import annotations

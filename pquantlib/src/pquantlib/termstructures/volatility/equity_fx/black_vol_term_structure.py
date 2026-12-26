@@ -21,11 +21,7 @@ Three abstract classes in this module:
 All three classes default the business-day convention to ``Following``
 (the C++ default).
 
-Construction modes 1 (delegated) and 2 (fixed reference date) are
-ported; mode 3 (moving via settlement days) is deferred — see the
-note in VolatilityTermStructure.
-
-v1.43 added a smile view: ``atm_level(t)``, ``smile_section(date | time)``
+The smile view: ``atm_level(t)``, ``smile_section(date | time)``
 and the ``_smile_section_impl(t)`` hook. The default implementation wraps the
 surface in a :class:`SmileSection` adapter that reads back through
 ``black_vol``, so any existing surface gains a smile without changes; a

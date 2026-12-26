@@ -124,8 +124,7 @@ def inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     # C++ parity: ql/termstructures/inflationtermstructure.cpp —
     # ``inflationPeriod(const Date&, Frequency)``. We host the helper here
     # (rather than under termstructures/inflation/) because the inflation
-    # index abstract already needs it for ``maturity_date()`` and we want
-    # to avoid a circular import once curves land.
+    # index needs it for ``maturity_date()`` and the curves import the index.
     """
     month = d.month()
     year = d.year()

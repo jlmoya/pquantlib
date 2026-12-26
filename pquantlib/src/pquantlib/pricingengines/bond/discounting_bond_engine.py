@@ -35,12 +35,7 @@ class DiscountingBondEngine(GenericEngine[BondArguments, BondResults]):
     # C++ parity divergence — type widening:
     # the C++ engine takes ``Handle<YieldTermStructure>``. The Python
     # port takes the abstract base ``YieldTermStructure`` directly
-    # (Python has no ``Handle`` wrapper). The earlier draft used
-    # ``YieldTermStructureProtocol`` but that Protocol's narrower
-    # ``zero_rate`` return type (float) breaks structural typing of
-    # FlatForward (whose ``zero_rate`` returns ``InterestRate``). The
-    # engine only ever calls ``discount`` and ``reference_date``, so
-    # widening to the abstract base is the smallest fix.
+    # (Python has no ``Handle`` wrapper).
     """
 
     def __init__(

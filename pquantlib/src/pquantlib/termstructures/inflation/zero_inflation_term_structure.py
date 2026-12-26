@@ -3,7 +3,7 @@
 # C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.44.1) —
    ``ZeroInflationTermStructure`` class.
 
-Concrete subclasses (L7-B InterpolatedZeroInflationCurve /
+Concrete subclasses (InterpolatedZeroInflationCurve /
 PiecewiseZeroInflationCurve) implement ``_zero_rate_impl(t)`` and
 ``max_date()``. The public ``zero_rate(d, extrapolate)`` enforces the
 inflation-period bucketing rule (the zero rate is constant within a

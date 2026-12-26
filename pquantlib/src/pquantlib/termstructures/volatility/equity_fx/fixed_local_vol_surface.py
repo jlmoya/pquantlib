@@ -9,8 +9,7 @@ local-vol values: one interpolation in strike per time slice, linear unless
 Heston-SLV calibration pipelines (``HestonSLVFDMModel`` /
 ``HestonSLVMCModel``).
 
-Two behaviours here are easy to get wrong and are worth stating, because an
-earlier version of this port had both wrong:
+Two behaviours of C++ that one may not expect:
 
 * ``min_strike()`` / ``max_strike()`` come from the LAST time slice only
   (``strikes_.back()->front()`` / ``->back()``), not from the union of all

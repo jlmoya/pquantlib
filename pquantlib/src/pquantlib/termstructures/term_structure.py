@@ -14,7 +14,7 @@ C++ defines three construction modes:
    the term structure registers as an observer so it invalidates when
    the evaluation date moves.
 
-All three modes are now supported. Moving mode requires both
+Moving mode requires both
 ``settlement_days`` and ``calendar``. The TS registers with
 ``ObservableSettings()`` so it auto-invalidates on eval-date changes;
 ``reference_date()`` is then computed lazily on first call after each

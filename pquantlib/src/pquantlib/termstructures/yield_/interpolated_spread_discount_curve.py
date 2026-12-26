@@ -8,10 +8,8 @@ factor at each time. The spread is given as a sequence of (date,
 discount-spread) pairs; the first spread must equal 1.0 (anchoring at
 the reference date). Flat-forward extrapolation past the last knot.
 
-The cluster scope describes this as "DiscountSpreadedTermStructure" —
-there is no such class in C++; this is the canonical C++ equivalent and
-``DiscountSpreadedTermStructure`` is a type alias under
-``pquantlib.termstructures.yield_.discount_spreaded_term_structure``.
+``pquantlib.termstructures.yield_.discount_spreaded_term_structure`` has
+``SpreadDiscountCurve``.
 """
 
 from __future__ import annotations
