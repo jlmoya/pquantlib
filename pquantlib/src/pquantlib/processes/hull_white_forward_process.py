@@ -21,6 +21,7 @@ Divergences from C++:
 from __future__ import annotations
 
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess1D
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
@@ -148,6 +149,20 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
     def variance_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: hullwhiteprocess.cpp:120-122.
         return self._process.variance_1d(t0, x0, dt)
+
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(self, t0: float, x0: Array, dt: float, dw: Array) -> Array:
+        level = self._process.level()
+        expectation = (
+            level
+            + (x0 - level) * ieee.exp(-self._process.speed() * dt)
+            + self.alpha(t0 + dt)
+            - self.alpha(t0) * ieee.exp(-self._a * dt)
+            - self.M_T(t0, t0 + dt, self._T)
+        )
+        return expectation + self.std_deviation_1d(t0, 0.0, dt) * dw
 
 
 __all__ = ["HullWhiteForwardProcess"]

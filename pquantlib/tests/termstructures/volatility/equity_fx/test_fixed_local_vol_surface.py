@@ -121,3 +121,23 @@ def test_set_column_updates_surface(surface: FixedLocalVolSurface) -> None:
     surface.set_column(2, [70.0, 100.0, 130.0], new_col)
     exact(surface.min_strike(), 70.0)
     exact(surface.max_strike(), 130.0)
+
+
+@pytest.mark.parametrize("lower", FixedLocalVolSurface.Extrapolation)
+@pytest.mark.parametrize("upper", FixedLocalVolSurface.Extrapolation)
+def test_many_levels_are_the_same_as_one_by_one(
+    lower: FixedLocalVolSurface.Extrapolation, upper: FixedLocalVolSurface.Extrapolation
+) -> None:
+    surface = FixedLocalVolSurface(
+        reference_date=Date.from_ymd(15, Month.June, 2026),
+        times=[0.0, 0.5, 1.0],
+        strikes=[[100.0, 100.0, 100.0], [80.0, 95.0, 120.0], [70.0, 105.0, 140.0]],
+        local_vol_matrix=np.array([[0.31, 0.27, 0.35], [0.22, 0.24, 0.21], [0.19, 0.26, 0.23]]),
+        day_counter=Actual365Fixed(),
+        lower_extrapolation=lower,
+        upper_extrapolation=upper,
+    )
+    levels = np.array([50.0, 70.0, 80.0, 93.7, 95.0, 100.0, 119.0, 120.0, 131.0, 170.0])
+    for t in (0.0, 0.2, 0.5, 0.8, 1.0, 1.3):
+        expected = [surface.local_vol_at_time(t, level, True) for level in levels.tolist()]
+        assert surface.local_vols_at_time(t, levels, True).tolist() == expected

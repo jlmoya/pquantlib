@@ -7,6 +7,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.experimental.processes.extended_black_scholes_process import ExtendedBlackScholesMertonProcess
+from pquantlib.math.randomnumbers.sobol_brownian_bridge_rsg import SobolBrownianBridgeRsg
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import SequenceSample
 from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
@@ -14,11 +15,17 @@ from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
 from pquantlib.processes.heston_process import Discretization, HestonProcess
+from pquantlib.processes.heston_slv_process import HestonSLVProcess
+from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
+from pquantlib.processes.hybrid_heston_hull_white_process import Discretization as HybridDiscretization
+from pquantlib.processes.hybrid_heston_hull_white_process import HybridHestonHullWhiteProcess
+from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import BlackVarianceCurve
 from pquantlib.termstructures.volatility.equity_fx.black_variance_surface import BlackVarianceSurface
+from pquantlib.termstructures.volatility.equity_fx.fixed_local_vol_surface import FixedLocalVolSurface
 from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import LocalConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
@@ -198,3 +205,59 @@ def test_other_schemes_and_jumps_are_taken_one_by_one() -> None:
         discretization=Discretization.QuadraticExponential,
     )
     assert bates.evolve_path(_GRID, dw) is None
+
+
+def test_ornstein_uhlenbeck_paths_with_a_sobol_bridge_are_the_same_as_step_by_step() -> None:
+    process = OrnsteinUhlenbeckProcess(-0.8, 0.15, 100.0, 90.0)
+    numbers = SobolBrownianBridgeRsg(1, len(_GRID) - 1)
+    generator = PathGenerator.with_time_grid(process, _GRID, numbers)
+    for _ in range(3):
+        dw = numbers.next_sequence()
+        for sign, sample in ((1.0, generator.next), (-1.0, generator.antithetic)):
+            values = [process.x0()]
+            for i in range(len(_GRID) - 1):
+                values.append(process.evolve_1d(_GRID[i], values[-1], _GRID.dt(i), sign * float(dw[i])))
+            assert sample().value.values.tolist() == values
+
+
+@pytest.mark.parametrize("scheme", HybridDiscretization)
+def test_hybrid_paths_with_a_sobol_bridge_are_the_same_as_step_by_step(scheme: HybridDiscretization) -> None:
+    hull_white = HullWhiteForwardProcess(_zero_curve(), 0.05, 0.02)
+    hull_white.set_forward_measure_time(2.0)
+    heston = _heston(SimpleQuote(100.0), Discretization.QuadraticExponentialMartingale, 1.5)
+    process = HybridHestonHullWhiteProcess(heston, hull_white, -0.4, scheme)
+    numbers = SobolBrownianBridgeRsg(3, len(_GRID) - 1)
+    generator = MultiPathGenerator(process, _GRID, numbers)
+    for _ in range(3):
+        dw = numbers.next_sequence().reshape(-1, 3)
+        for sign, sample in ((1.0, generator.next), (-1.0, generator.antithetic)):
+            x = process.initial_values()
+            states = [x]
+            for i in range(len(_GRID) - 1):
+                x = process.evolve(_GRID[i], x, _GRID.dt(i), sign * dw[i])
+                states.append(x)
+            multi_path = sample().value
+            assert [multi_path[j].values.tolist() for j in range(3)] == np.array(states).T.tolist()
+
+
+@pytest.mark.parametrize("sigma", [0.3, 1.8])
+def test_slv_paths_are_the_same_as_step_by_step(sigma: float) -> None:
+    leverage = FixedLocalVolSurface(
+        reference_date=_TODAY,
+        times=[0.0, 0.5, 1.5],
+        strikes=[80.0, 100.0, 130.0],
+        local_vol_matrix=np.array([[1.4, 1.3, 1.1], [1.0, 1.1, 0.9], [0.7, 0.8, 0.9]]),
+        day_counter=_DC,
+    )
+    process = HestonSLVProcess(_heston(SimpleQuote(100.0), Discretization.QuadraticExponential, sigma), leverage, 0.8)
+    numbers = SobolBrownianBridgeRsg(2, len(_GRID) - 1)
+    generator = MultiPathGenerator(process, _GRID, numbers)
+    for _ in range(20):
+        dw = numbers.next_sequence().reshape(-1, 2)
+        x = process.initial_values()
+        states = [x]
+        for i in range(len(_GRID) - 1):
+            x = process.evolve(_GRID[i], x, _GRID.dt(i), dw[i])
+            states.append(x)
+        multi_path = generator.next().value
+        assert [multi_path[j].values.tolist() for j in range(2)] == np.array(states).T.tolist()

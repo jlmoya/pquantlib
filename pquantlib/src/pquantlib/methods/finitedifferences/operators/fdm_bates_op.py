@@ -82,34 +82,42 @@ class IntegroIntegrand:
     # (fdmbatesop.hpp:58-69, fdmbatesop.cpp:61-85). C++ makes it a private
     # nested class; Python declares it at module scope so it can be
     # tested (and named) directly.
+
+    ``x`` holds all points of a row. The numbers are the same as for one point after the other.
     """
 
     def __init__(
         self,
         interpl: LinearInterpolation,
         bc_set: Sequence[object],
-        x: float,
+        x: Array,
         delta: float,
         nu: float,
     ) -> None:
         # C++ parity: fdmbatesop.cpp:61-66.
-        self._x: float = x
+        self._x: Array = x
         self._delta: float = delta
         self._nu: float = nu
         self._bc_set: Sequence[object] = bc_set
         self._interpl: LinearInterpolation = interpl
 
-    def __call__(self, y: float) -> float:
+    def __call__(self, y: float) -> Array:
         """# C++ parity: fdmbatesop.cpp:68-85."""
         x = self._x + _M_SQRT2 * self._delta * y + self._nu
-        value_of_derivative = self._interpl(x, allow_extrapolation=True)
+        value_of_derivative = self._interpl.at_points(x, allow_extrapolation=True)
 
         for bc in self._bc_set:
             # C++ dynamic_pointer_casts each boundary condition to
             # FdmDirichletBoundary and QL_REQUIREs the cast succeeded.
             if not isinstance(bc, _FdmDirichletBoundaryLike):
                 qassert.fail("FdmBatesOp can only deal with Dirichlet boundary conditions.")
-            value_of_derivative = bc.apply_after_applying_value(x, value_of_derivative)
+            value_of_derivative = np.array(
+                [
+                    bc.apply_after_applying_value(point, value)
+                    for point, value in zip(x.tolist(), value_of_derivative.tolist(), strict=True)
+                ],
+                dtype=np.float64,
+            )
 
         return ieee.exp(-y * y) * value_of_derivative
 
@@ -167,26 +175,19 @@ class FdmBatesOp(MatrixDecomposition):
         dim = layout.dim()
         qassert.require(len(dim) == 2, "invalid layout dimension")
 
-        x: Array = np.zeros(dim[0], dtype=np.float64)
-        f: list[Array] = [np.zeros(dim[0], dtype=np.float64) for _ in range(dim[1])]
+        # the first direction runs fastest
+        x = self._mesher.locations(0)[: dim[0]]
+        # as the sum of a Gaussian quadrature, from the last node to the first
+        nodes = self._gauss_hermite_integration.x()[::-1].tolist()
+        weights = self._gauss_hermite_integration.weights()[::-1].tolist()
 
-        for iter_ in layout.iter():
-            i = iter_.coordinates[0]
-            j = iter_.coordinates[1]
-            x[i] = self._mesher.location(iter_, 0)
-            f[j][i] = r[iter_.index]
+        integral: Array = np.zeros((dim[1], dim[0]), dtype=np.float64)
+        for j, row in enumerate(r.reshape(dim[1], dim[0])):
+            integrand = IntegroIntegrand(LinearInterpolation(x, row), self._bc_set, x, self._delta, self._nu)
+            for y, weight in zip(nodes, weights, strict=True):
+                integral[j] += weight * integrand(y)
 
-        interpl = [LinearInterpolation(x, row) for row in f]
-
-        integral: Array = np.zeros(r.size, dtype=np.float64)
-        for iter_ in layout.iter():
-            i = iter_.coordinates[0]
-            j = iter_.coordinates[1]
-            integral[iter_.index] = _M_1_SQRTPI * self._gauss_hermite_integration(
-                IntegroIntegrand(interpl[j], self._bc_set, float(x[i]), self._delta, self._nu)
-            )
-
-        return self._lambda * (integral - r)
+        return self._lambda * (_M_1_SQRTPI * integral.ravel() - r)
 
     # --- FdmLinearOpComposite surface ------------------------------------
 

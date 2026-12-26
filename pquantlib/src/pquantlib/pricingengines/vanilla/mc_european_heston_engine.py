@@ -32,6 +32,7 @@ from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.vanilla.mc_vanilla_engine import MCVanillaEngine, RngTraits
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.heston_slv_process import HestonSLVProcess
 
 
 class EuropeanHestonPathPricer(PathPricer[MultiPath]):
@@ -69,7 +70,7 @@ class MCEuropeanHestonEngine(MCVanillaEngine[MultiPath]):
 
     def __init__(
         self,
-        process: HestonProcess,
+        process: HestonProcess | HestonSLVProcess,
         *,
         time_steps: int | None = None,
         time_steps_per_year: int | None = None,
@@ -103,8 +104,8 @@ class MCEuropeanHestonEngine(MCVanillaEngine[MultiPath]):
         assert isinstance(payoff, PlainVanillaPayoff)
 
         process = self._process
-        qassert.require(isinstance(process, HestonProcess), "Heston like process required")
-        assert isinstance(process, HestonProcess)
+        qassert.require(isinstance(process, HestonProcess | HestonSLVProcess), "Heston like process required")
+        assert isinstance(process, HestonProcess | HestonSLVProcess)
 
         # C++ discounts at ``this->timeGrid().back()``.
         discount = process.risk_free_rate().discount(self.time_grid().back())
@@ -133,9 +134,9 @@ class MakeMCEuropeanHestonEngine:
     )
 
     def __init__(
-        self, process: HestonProcess, rng_traits: RngTraits = PseudoRandom
+        self, process: HestonProcess | HestonSLVProcess, rng_traits: RngTraits = PseudoRandom
     ) -> None:
-        self._process: HestonProcess = process
+        self._process: HestonProcess | HestonSLVProcess = process
         self._rng_traits: RngTraits = rng_traits
         self._antithetic: bool = False
         self._steps: int | None = None

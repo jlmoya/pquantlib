@@ -19,10 +19,14 @@ C++ ``std::sqrt(QL_EPSILON)`` branch).
 
 from __future__ import annotations
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
+from pquantlib.time.time_grid import TimeGrid
 
 
 class OrnsteinUhlenbeckProcess(StochasticProcess1D):
@@ -32,7 +36,7 @@ class OrnsteinUhlenbeckProcess(StochasticProcess1D):
     # in ornsteinuhlenbeckprocess.hpp:41-63 (v1.42.1).
     """
 
-    __slots__ = ("_level", "_speed", "_volatility", "_x0")
+    __slots__ = ("_level", "_path_grid", "_path_steps", "_speed", "_volatility", "_x0")
 
     def __init__(
         self,
@@ -55,6 +59,8 @@ class OrnsteinUhlenbeckProcess(StochasticProcess1D):
         self._speed: float = float(speed)
         self._level: float = float(level)
         self._volatility: float = float(vol)
+        self._path_grid: TimeGrid | None = None
+        self._path_steps: list[tuple[float, float]] = []
 
     # --- inspectors -----------------------------------------------------
 
@@ -99,3 +105,20 @@ class OrnsteinUhlenbeckProcess(StochasticProcess1D):
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         # C++ parity: ornsteinuhlenbeckprocess.hpp:96-99 (inline).
         return ieee.sqrt(self.variance_1d(t0, x0, dt))
+
+    def evolve_path(self, time_grid: TimeGrid, dw: Array) -> Array | None:
+        if type(self).evolve_1d is not StochasticProcess1D.evolve_1d:
+            return None
+        if self._path_grid is not time_grid:
+            steps = [time_grid.dt(i) for i in range(len(time_grid) - 1)]
+            self._path_steps = [
+                (ieee.exp(-self._speed * dt), self.std_deviation_1d(0.0, 0.0, dt)) for dt in steps
+            ]
+            self._path_grid = time_grid
+        level = self._level
+        x = self._x0
+        values = [x]
+        for (decay, std_deviation), w in zip(self._path_steps, dw.tolist(), strict=True):
+            x = level + (x - level) * decay + std_deviation * w
+            values.append(x)
+        return np.array([values])

@@ -17,8 +17,9 @@ preserves that behavior.
 from __future__ import annotations
 
 import copy
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Final, TypeGuard
+from typing import Final, Protocol, runtime_checkable
 
 import numpy as np
 import numpy.typing as npt
@@ -26,8 +27,7 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.array import Array
-from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
-from pquantlib.math.randomnumbers.random_number_generator import SequenceSample, UniformSequenceGenerator
+from pquantlib.math.randomnumbers.random_number_generator import SequenceValue, sequence_parts
 from pquantlib.methods.montecarlo.multi_path import MultiPath
 from pquantlib.methods.montecarlo.path_generator import GaussianSequenceGeneratorProtocol
 from pquantlib.processes.stochastic_process import StochasticProcess
@@ -38,10 +38,11 @@ _FIRST_PATHS_AT_ONCE: Final[int] = 16
 _PATHS_AT_ONCE: Final[int] = 256
 
 
-def _draws_many_sequences(
-    generator: GaussianSequenceGeneratorProtocol,
-) -> TypeGuard[InverseCumulativeRsg[UniformSequenceGenerator]]:
-    return isinstance(generator, InverseCumulativeRsg)
+@runtime_checkable
+class _DrawsManySequences(Protocol):
+    def next_sequences(self, count: int) -> Iterable[SequenceValue]: ...
+
+    def last_sequence(self) -> SequenceValue: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,7 +111,7 @@ class MultiPathGenerator:
         )
         # The sequences drawn for many paths, and the paths made of them by asset, path and time.
         self._paths_at_once: int = _FIRST_PATHS_AT_ONCE
-        self._sequences: list[SequenceSample] = []
+        self._sequences: list[tuple[Array, float]] = []
         self._current: int = -1
         self._paths: Array | None = None
         self._antithetic_paths: Array | None = None
@@ -129,10 +130,10 @@ class MultiPathGenerator:
             # C++ parity: ``QL_FAIL("Brownian bridge not supported")``.
             raise LibraryException("Brownian bridge not supported")
 
-        if self._process.evolves_many_paths() and _draws_many_sequences(self._generator):
+        if self._process.evolves_many_paths() and isinstance(self._generator, _DrawsManySequences):
             return self._next_of_many(self._generator, antithetic=antithetic)
 
-        seq = (
+        sequence, weight = sequence_parts(
             self._generator.last_sequence()
             if antithetic
             else self._generator.next_sequence()
@@ -142,19 +143,19 @@ class MultiPathGenerator:
         n = self._n_factors
         path = self._multi_path
 
-        increments = np.asarray(seq.value, dtype=np.float64)
+        increments = np.asarray(sequence, dtype=np.float64)
         whole = self._process.evolve_path(self._time_grid, -increments if antithetic else increments)
         if whole is not None:
             for j in range(m):
                 path[j].values[:] = whole[j]
-            return MultiPathSample(value=path, weight=seq.weight)
+            return MultiPathSample(value=path, weight=weight)
 
         # Set initial values across all assets.
         asset: npt.NDArray[np.float64] = self._process.initial_values()
         for j in range(m):
             path[j].values[0] = float(asset[j])
 
-        values = np.array(seq.value, dtype=np.float64)
+        values = np.array(sequence, dtype=np.float64)
         if antithetic:
             values = -values
         for i in range(1, path.path_size()):
@@ -165,18 +166,16 @@ class MultiPathGenerator:
             asset = self._process.evolve(t, asset, dt, increments)
             for j in range(m):
                 path[j].values[i] = float(asset[j])
-        return MultiPathSample(value=path, weight=seq.weight)
+        return MultiPathSample(value=path, weight=weight)
 
-    def _next_of_many(
-        self, generator: InverseCumulativeRsg[UniformSequenceGenerator], *, antithetic: bool
-    ) -> MultiPathSample:
+    def _next_of_many(self, generator: _DrawsManySequences, *, antithetic: bool) -> MultiPathSample:
         if not self._sequences and antithetic:
-            self._sequences = [generator.last_sequence()]
+            self._sequences = [sequence_parts(generator.last_sequence())]
             self._current = 0
         elif not antithetic:
             self._current += 1
             if self._current >= len(self._sequences):
-                self._sequences = generator.next_sequences(self._paths_at_once)
+                self._sequences = [sequence_parts(s) for s in generator.next_sequences(self._paths_at_once)]
                 self._paths_at_once = min(2 * self._paths_at_once, _PATHS_AT_ONCE)
                 self._current = 0
                 self._paths = None
@@ -191,12 +190,12 @@ class MultiPathGenerator:
             paths = self._paths
         for j in range(self._n_assets):
             self._multi_path[j].values[:] = paths[j, self._current]
-        return MultiPathSample(value=self._multi_path, weight=self._sequences[self._current].weight)
+        return MultiPathSample(value=self._multi_path, weight=self._sequences[self._current][1])
 
     def _evolve_paths(self, sign: float) -> Array:
         # by time, factor and path
         steps = len(self._time_grid) - 1
-        values = sign * np.array([sequence.value for sequence in self._sequences], dtype=np.float64)
+        values = sign * np.array([sequence for sequence, _ in self._sequences], dtype=np.float64)
         increments = values.T.reshape(steps, self._n_factors, len(self._sequences))
         result = np.empty((steps + 1, self._n_assets, len(self._sequences)))
         result[0] = self._process.initial_values()[:, np.newaxis]
