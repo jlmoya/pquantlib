@@ -1,6 +1,6 @@
 """Invert a day counter: find the date at a given year fraction.
 
-# C++ parity: ql/time/daycounters/yearfractiontodate.{hpp,cpp} (v1.43).
+# C++ parity: ql/time/daycounters/yearfractiontodate.{hpp,cpp} (v1.44.1).
 
 ``year_fraction_to_date(dc, reference_date, t)`` returns the date ``d`` for
 which ``dc.year_fraction(reference_date, d)`` is closest to ``t``. Day
@@ -9,9 +9,9 @@ with its period conventions), so C++ does a two-step guess at 365.25 days per
 year followed by a coarse-to-fine search over years, then months, then days,
 and finally picks whichever of the two bracketing dates is nearer.
 
-The search is reproduced step for step, including the
-``t += direction * 100 * QL_EPSILON`` nudge that keeps the loop from stalling
-on a day counter whose year fraction is exactly ``t`` at the guess.
+The search is reproduced step for step. It compares with a time that is
+``500 * QL_EPSILON`` further than ``t`` in its direction, so that it does not
+stop one day early because of rounding.
 """
 
 from __future__ import annotations
@@ -31,6 +31,11 @@ def _round_half_away(x: float) -> int:
     return math.floor(x + 0.5) if x >= 0.0 else math.ceil(x - 0.5)
 
 
+def round_to_day_start(d: Date) -> Date:
+    """``d`` itself: dates have no time of day, as in the default build of C++."""
+    return d
+
+
 def year_fraction_to_date(
     day_counter: DayCounter, reference_date: Date, t: float
 ) -> Date:
@@ -48,26 +53,22 @@ def year_fraction_to_date(
 
     search_direction = int(math.copysign(1.0, t - guess_time))
 
-    t += search_direction * 100 * QL_EPSILON
+    comp_t = t + search_direction * 500 * QL_EPSILON
 
     for unit in (TimeUnit.Years, TimeUnit.Months, TimeUnit.Days):
         while True:
             next_date = guess_date + Period(search_direction, unit)
-            if (
-                search_direction
-                * (day_counter.year_fraction(reference_date, next_date) - t)
-                >= 0.0
-            ):
+            if search_direction * (day_counter.year_fraction(reference_date, next_date) - comp_t) >= 0.0:
                 break
             guess_date = next_date
 
     guess_time = day_counter.year_fraction(reference_date, guess_date)
     neighbour = guess_date + Period(search_direction, TimeUnit.Days)
     if close_enough(guess_time, t) or abs(
-        day_counter.year_fraction(reference_date, neighbour) - t
-    ) > abs(guess_time - t):
+        day_counter.year_fraction(reference_date, neighbour) - comp_t
+    ) > abs(guess_time - comp_t):
         return guess_date
     return neighbour
 
 
-__all__ = ["year_fraction_to_date"]
+__all__ = ["round_to_day_start", "year_fraction_to_date"]
