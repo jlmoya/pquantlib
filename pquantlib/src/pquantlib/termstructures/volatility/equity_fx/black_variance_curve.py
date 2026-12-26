@@ -13,20 +13,19 @@ Past the last pillar the curve hands off to
 :class:`BlackVolTimeExtrapolation`, selected by the
 ``time_extrapolation_type`` constructor argument (C++ default:
 ``FlatVolatility``).
-
-PQuantLib still defers one C++ feature: custom interpolators via
-``setInterpolation<Interpolator>``. This port pins Linear.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -41,7 +40,7 @@ from pquantlib.time.date import Date
 
 
 class BlackVarianceCurve(BlackVarianceTermStructure):
-    """Black volatility curve modelled as a variance curve (linear interp)."""
+    """Black volatility curve modelled as a variance curve."""
 
     def __init__(
         self,
@@ -94,11 +93,8 @@ class BlackVarianceCurve(BlackVarianceTermStructure):
         self._time_extrapolation_type: BlackVolTimeExtrapolation.Type = (
             time_extrapolation_type
         )
-        # default: linear interpolation on (times, variances)
-        self._variance_curve: LinearInterpolation = LinearInterpolation(
-            np.asarray(times, dtype=np.float64),
-            np.asarray(variances, dtype=np.float64),
-        )
+        self._variance_curve: Interpolation
+        self.set_interpolation()
 
     def max_date(self) -> Date:
         return self._max_date
@@ -108,6 +104,17 @@ class BlackVarianceCurve(BlackVarianceTermStructure):
 
     def max_strike(self) -> float:
         return QL_MAX_REAL
+
+    def set_interpolation(self, interpolator: Callable[[Array, Array], Interpolation] = LinearInterpolation) -> None:
+        """Interpolate the variances in another way.
+
+        # C++ parity: ``BlackVarianceCurve::setInterpolation``.
+        """
+        self._variance_curve = interpolator(
+            np.asarray(self._times, dtype=np.float64),
+            np.asarray(self._variances, dtype=np.float64),
+        )
+        self.notify_observers()
 
     def _black_variance_impl(self, t: float, strike: float) -> float:
         _ = strike  # the curve is strike-independent
