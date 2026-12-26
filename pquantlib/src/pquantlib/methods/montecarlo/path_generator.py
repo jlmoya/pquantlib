@@ -35,8 +35,8 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.randomnumbers.random_number_generator import SequenceValue, sequence_parts
 from pquantlib.methods.montecarlo.brownian_bridge import BrownianBridge
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import SequenceSample
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.time.time_grid import TimeGrid
@@ -45,9 +45,9 @@ from pquantlib.time.time_grid import TimeGrid
 class GaussianSequenceGeneratorProtocol(Protocol):
     """Structural type for Gaussian sequence generators (length-dim ndarray)."""
 
-    def next_sequence(self) -> SequenceSample: ...
+    def next_sequence(self) -> SequenceValue: ...
 
-    def last_sequence(self) -> SequenceSample: ...
+    def last_sequence(self) -> SequenceValue: ...
 
     def dimension(self) -> int: ...
 
@@ -173,22 +173,22 @@ class PathGenerator:
 
     def _next(self, *, antithetic: bool) -> PathSample:
         # C++ parity: ``PathGenerator::next(bool)`` (pathgenerator.hpp:122-154).
-        seq = (
+        values, weight = sequence_parts(
             self._generator.last_sequence()
             if antithetic
             else self._generator.next_sequence()
         )
 
         if self._brownian_bridge:
-            self._temp[:] = self._bb.transform(seq.value)
+            self._temp[:] = self._bb.transform(values)
         else:
-            self._temp[:] = seq.value
+            self._temp[:] = values
 
         path = self._path
         whole = self._process_1d.evolve_path(self._time_grid, -self._temp if antithetic else self._temp)
         if whole is not None:
             path.values[:] = whole[0]
-            return PathSample(value=path, weight=seq.weight)
+            return PathSample(value=path, weight=weight)
         path.values[0] = self._process_1d.x0()
         for i in range(1, path.length()):
             t = self._time_grid[i - 1]
@@ -200,7 +200,7 @@ class PathGenerator:
                 dt,
                 float(dw),
             )
-        return PathSample(value=path, weight=seq.weight)
+        return PathSample(value=path, weight=weight)
 
 
 __all__ = ["GaussianSequenceGeneratorProtocol", "PathGenerator", "PathSample"]

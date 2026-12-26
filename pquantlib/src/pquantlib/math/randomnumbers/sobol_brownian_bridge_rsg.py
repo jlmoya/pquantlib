@@ -45,12 +45,7 @@ def _fill(gen: SobolBrownianGeneratorBase, seq: Array) -> None:
     # C++ parity: the anonymous-namespace ``setNextSequence``
     # (sobolbrownianbridgersg.cpp:30-38).
     """
-    gen.next_path()
-    factors = gen.number_of_factors()
-    output = [0.0] * factors
-    for i in range(gen.number_of_steps()):
-        gen.next_step(output)
-        seq[i * factors : (i + 1) * factors] = output
+    seq[:] = np.array(gen.next_whole_path(), dtype=np.float64).ravel()
 
 
 class SobolBrownianBridgeRsg:
@@ -86,6 +81,10 @@ class SobolBrownianBridgeRsg:
         """
         _fill(self._gen, self._seq)
         return self._seq.copy()
+
+    def next_sequences(self, count: int) -> Array:
+        """What ``count`` calls of ``next_sequence`` return, one in each row."""
+        return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
 
     def last_sequence(self) -> Array:
         """Most recent path.
@@ -133,6 +132,10 @@ class Burley2020SobolBrownianBridgeRsg:
         """
         _fill(self._gen, self._seq)
         return self._seq.copy()
+
+    def next_sequences(self, count: int) -> Array:
+        """What ``count`` calls of ``next_sequence`` return, one in each row."""
+        return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
 
     def last_sequence(self) -> Array:
         """Most recent path.
