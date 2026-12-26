@@ -1,7 +1,7 @@
 """Jamshidian decomposition swaption engine.
 
 # C++ parity: ql/pricingengines/swaption/jamshidianswaptionengine.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Jamshidian's decomposition prices a European swaption analytically
 under any one-factor affine short-rate model whose ``discount_bond``
@@ -9,11 +9,11 @@ function is monotonic in the state variable (Vasicek, HullWhite,
 ExtendedCIR). The technique reduces the swaption price to a portfolio
 of zero-coupon bond options.
 
-Algorithm (matches C++ jamshidianswaptionengine.cpp:57-128):
+Algorithm (matches C++ jamshidianswaptionengine.cpp:93-162):
 
 1. Solve for the critical short-rate ``r*`` such that the swap value
-   at expiry equals zero (Brent solver over the model's discount-bond
-   function).
+   at expiry equals zero (Brent solver over ratios of discount bonds, see
+   :class:`_RStarFinder`).
 2. For each fixed coupon, compute its strike = ``discountBond(maturity,
    payTime, r*) / discountBond(maturity, valueTime, r*)``.
 3. Sum the discount-bond option values across coupons, weighted by
@@ -34,6 +34,7 @@ from pquantlib.instruments.swaption import (
     SwaptionArguments,
     SwaptionResults,
 )
+from pquantlib.math import ieee
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
@@ -55,13 +56,56 @@ class TermStructureConsistentModelLike(Protocol):
     def term_structure(self) -> YieldTermStructureProtocol: ...
 
 
+class _RStarFinder:
+    """The value of the swap at exercise as a function of the short rate.
+
+    # C++ parity: ``rStarFinder`` (jamshidianswaptionengine.cpp:26-91). The
+    # discount bonds of an affine model are ``A(T) exp(-B(T) r)``, so that the
+    # ratio of two of them is ``c exp(d r)``. The bonds at the rates 0 and 1
+    # give ``c`` and ``d`` of each payment once and for all.
+    """
+
+    def __init__(
+        self,
+        model: OneFactorAffineModel,
+        nominal: float,
+        maturity: float,
+        value_time: float,
+        fixed_pay_times: list[float],
+        amounts: list[float],
+    ) -> None:
+        self._strike = nominal
+        self._amounts = amounts
+        self._discount_ratios: list[float] = []
+        self._rate_coefficients: list[float] = []
+        value_discount0 = model.discount_bond(maturity, value_time, 0.0)
+        value_discount1 = model.discount_bond(maturity, value_time, 1.0)
+        for t in fixed_pay_times:
+            discount0 = model.discount_bond(maturity, t, 0.0)
+            discount1 = model.discount_bond(maturity, t, 1.0)
+            ratio = ieee.divide(discount0, value_discount0)
+            self._discount_ratios.append(ratio)
+            self._rate_coefficients.append(
+                ieee.log(ieee.divide(ieee.divide(discount1, value_discount1), ratio))
+            )
+
+    def discount_bond_ratio(self, i: int, x: float) -> float:
+        return self._discount_ratios[i] * ieee.exp(self._rate_coefficients[i] * x)
+
+    def __call__(self, x: float) -> float:
+        value = self._strike
+        for i, amount in enumerate(self._amounts):
+            value -= amount * self.discount_bond_ratio(i, x)
+        return value
+
+
 class JamshidianSwaptionEngine(
     GenericModelEngine["OneFactorAffineModel", SwaptionArguments, SwaptionResults]
 ):
     """Analytic European swaption via Jamshidian's decomposition.
 
     # C++ parity: ``class JamshidianSwaptionEngine`` in
-    # jamshidianswaptionengine.hpp:44-65 (v1.42.1).
+    # jamshidianswaptionengine.hpp:44-65 (v1.44.1).
     """
 
     def __init__(
@@ -77,7 +121,7 @@ class JamshidianSwaptionEngine(
             register(self)
 
     def calculate(self) -> None:
-        # # C++ parity: jamshidianswaptionengine.cpp:57-128 (v1.42.1).
+        # # C++ parity: jamshidianswaptionengine.cpp:93-162 (v1.44.1).
         args = self._arguments
         results = self._results
         results.reset()
@@ -135,34 +179,23 @@ class JamshidianSwaptionEngine(
             assert isinstance(d, Date)
             fixed_pay_times.append(dc.year_fraction(ref_date, d))
 
-        # The "rStarFinder" — find the critical short-rate r* such
-        # that the swap value at exercise equals the strike (=nominal).
-        strike_value = args.nominal
-
-        def r_star(x: float) -> float:
-            # # C++ parity: jamshidianswaptionengine.cpp:38-48.
-            value = strike_value
-            b = model.discount_bond(maturity, value_time, x)
-            for i, t in enumerate(fixed_pay_times):
-                db = model.discount_bond(maturity, t, x) / b
-                value -= amounts[i] * db
-            return value
-
+        finder = _RStarFinder(
+            model, args.nominal, maturity, value_time, fixed_pay_times, amounts
+        )
         solver = Brent()
         min_strike = -10.0
         max_strike = 10.0
         solver.set_max_evaluations(10000)
         solver.set_lower_bound(min_strike)
         solver.set_upper_bound(max_strike)
-        r_star_value = solver.solve(r_star, 1e-8, 0.05, min_strike, max_strike)
+        r_star_value = solver.solve(finder, 1e-8, 0.05, min_strike, max_strike)
 
         # Sign for the discount-bond option: Put for Payer, Call for Receiver.
         w = OptionType.Put if args.swap_type == SwapType.Payer else OptionType.Call
 
-        b = model.discount_bond(maturity, value_time, r_star_value)
         value = 0.0
         for i, t in enumerate(fixed_pay_times):
-            strike = model.discount_bond(maturity, t, r_star_value) / b
+            strike = finder.discount_bond_ratio(i, r_star_value)
             dbo_value = model.discount_bond_option_3args(w, strike, maturity, value_time, t)
             value += amounts[i] * dbo_value
 
