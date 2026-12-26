@@ -1,6 +1,6 @@
 """Bond — abstract base class for bond instruments.
 
-# C++ parity: ql/instruments/bond.hpp + ql/instruments/bond.cpp (v1.42.1).
+# C++ parity: ql/instruments/bond.hpp + ql/instruments/bond.cpp (v1.44.1).
 
 A Bond owns a sorted ``Leg`` of coupon cashflows + redemption flows. The
 default discount-based valuation (clean / dirty / accrued / yield) is
@@ -37,6 +37,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from enum import IntEnum
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
@@ -45,8 +46,7 @@ from pquantlib.cashflows.coupon import Coupon
 from pquantlib.cashflows.simple_cash_flow import AmortizingPayment, Redemption
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
-from pquantlib.interest_rate import InterestRate
-from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.math.closeness import close
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
@@ -57,6 +57,9 @@ from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.time_unit import TimeUnit
+
+if TYPE_CHECKING:
+    from pquantlib.pricingengines.bond.bond_functions import BondFunctions
 
 _NULL_DATE: Date = Date()
 
@@ -138,6 +141,13 @@ _DEFAULT_YIELD_MAX_ITER: int = 100
 _DEFAULT_YIELD_GUESS: float = 0.05
 
 
+def _functions() -> type[BondFunctions]:
+    """``BondFunctions``, whose module needs this one."""
+    from pquantlib.pricingengines.bond.bond_functions import BondFunctions  # noqa: PLC0415
+
+    return BondFunctions
+
+
 class Bond(Instrument):
     """Abstract base bond.
 
@@ -182,6 +192,8 @@ class Bond(Instrument):
         self._settlement_value: float | None = None
 
         if self._cashflows:
+            # C++ parity: bond.cpp:52, the last of the coupons as they were given
+            self._maturity_date = self._cashflows[-1].date()
             self._cashflows.sort(key=lambda cf: cf.date())
             if self._issue_date != _NULL_DATE:
                 qassert.require(
@@ -189,7 +201,6 @@ class Bond(Instrument):
                     f"issue date ({self._issue_date}) must be earlier than first "
                     f"payment date ({self._cashflows[0].date()})",
                 )
-            self._maturity_date = self._cashflows[-1].date()
             self._add_redemptions_to_cashflows()
 
         ObservableSettings().register_with(self)
@@ -448,14 +459,9 @@ class Bond(Instrument):
 
         # C++ parity: bond.cpp:218-224 + bondfunctions.cpp:312-320.
         """
-        settle = (
-            settlement_date
-            if settlement_date is not None and settlement_date != _NULL_DATE
-            else self.settlement_date()
+        return _functions().clean_price_from_rate(
+            self, yield_rate, day_counter, compounding, frequency, settlement_date
         )
-        return self.dirty_price_from_yield(
-            yield_rate, day_counter, compounding, frequency, settle
-        ) - self.accrued_amount(settle)
 
     def dirty_price_from_yield(
         self,
@@ -469,17 +475,11 @@ class Bond(Instrument):
 
         # C++ parity: bond.cpp:226-237 + bondfunctions.cpp:322-336.
         """
-        settle = (
-            settlement_date
-            if settlement_date is not None and settlement_date != _NULL_DATE
-            else self.settlement_date()
-        )
-        current = self.notional(settle)
-        if current == 0.0:
+        if self.notional(settlement_date) == 0.0:
             return 0.0
-        ir = InterestRate(yield_rate, day_counter, compounding, frequency)
-        npv = CashFlows.npv_yield(self._cashflows, ir, False, settle, settle)
-        return npv * 100.0 / current
+        return self.clean_price_from_yield(
+            yield_rate, day_counter, compounding, frequency, settlement_date
+        ) + self.accrued_amount(settlement_date)
 
     def yield_rate(
         self,
@@ -523,31 +523,12 @@ class Bond(Instrument):
         """Solve for the yield that reproduces the supplied ``price``.
 
         # C++ parity: bond.cpp:239-254 + bondfunctions.cpp:373-387.
-        # The C++ uses NewtonSafe; we use Brent (already ported) since
-        # we don't have NewtonSafe yet and Brent is robust enough for
-        # the LOOSE-tier yield-solver tolerance documented in the spec.
         """
-        settle = (
-            settlement_date
-            if settlement_date is not None and settlement_date != _NULL_DATE
-            else self.settlement_date()
-        )
-        current = self.notional(settle)
-        if current == 0.0:
+        if self.notional(settlement_date) == 0.0:
             return 0.0
-        # Convert price to a target NPV.
-        dirty_price = price.amount() + (
-            self.accrued_amount(settle) if price.type() == BondPriceType.Clean else 0.0
+        return _functions().bond_yield(
+            self, price, day_counter, compounding, frequency, settlement_date, accuracy, max_evaluations, guess
         )
-        target_npv = dirty_price / 100.0 * current
-
-        def objective(y: float) -> float:
-            ir = InterestRate(y, day_counter, compounding, frequency)
-            return CashFlows.npv_yield(self._cashflows, ir, False, settle, settle) - target_npv
-
-        solver = Brent()
-        solver.set_max_evaluations(max_evaluations)
-        return solver.solve(objective, accuracy, guess, accuracy)
 
     # ------------------------------------------------------------------
     # Engine plumbing
@@ -602,7 +583,7 @@ class Bond(Instrument):
             if not self._notionals:
                 self._notionals.append(notional)
                 last_payment_date = cf.date()
-            elif not _close(notional, self._notionals[-1]):
+            elif not close(notional, self._notionals[-1]):
                 self._notionals.append(notional)
                 self._notional_schedule.append(last_payment_date)
                 last_payment_date = cf.date()
@@ -661,20 +642,6 @@ class Bond(Instrument):
         self._notional_schedule = [_NULL_DATE, redemption_cf.date()]
         self._redemptions = [redemption_cf]
         self._cashflows.append(redemption_cf)
-
-
-def _close(a: float, b: float, n: int = 42) -> bool:
-    """C++ parity: comparison helper close(x, y) used by Bond.
-
-    The C++ ``close`` defaults to checking within 42 ulps (Boost's
-    standard). For notional-equality we want a tight check; matching
-    that scale via abs+rel.
-    """
-    del n  # signature parity placeholder; tolerance is fixed.
-    diff = abs(a - b)
-    if diff == 0.0:
-        return True
-    return diff <= max(abs(a), abs(b)) * 1e-14
 
 
 __all__ = [

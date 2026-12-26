@@ -188,7 +188,7 @@ def test_fixed_rate_bond_notional_at_settle(
 
 
 def test_fixed_rate_bond_yield_solver(pinned_eval_date: Any, ref: dict[str, Any]) -> None:
-    """Iterative yield solver — LOOSE tier since Brent has wider tol."""
+    """The yield of the theoretical price."""
     bond = _build_bond()
     curve = FlatForward.from_rate(
         Date.from_ymd(15, Month.January, 2025),
@@ -203,13 +203,13 @@ def test_fixed_rate_bond_yield_solver(pinned_eval_date: Any, ref: dict[str, Any]
         Compounding.Compounded,
         Frequency.Semiannual,
     )
-    tolerance.loose(y, ref["yield"])
+    tolerance.tight(y, ref["yield"])
 
 
 def test_fixed_rate_bond_price_from_yield(
     pinned_eval_date: Any, ref: dict[str, Any],
 ) -> None:
-    """clean_price(yield) round-trip — LOOSE tier (yield itself loose)."""
+    """The clean price of a yield."""
     bond = _build_bond()
     curve = FlatForward.from_rate(
         Date.from_ymd(15, Month.January, 2025),
@@ -226,7 +226,7 @@ def test_fixed_rate_bond_price_from_yield(
         Compounding.Compounded,
         Frequency.Semiannual,
     )
-    tolerance.loose(clean, ref["clean_price_from_yield"])
+    tolerance.tight(clean, ref["clean_price_from_yield"])
 
 
 def test_fixed_rate_bond_yield_from_price() -> None:

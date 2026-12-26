@@ -1,4 +1,4 @@
-"""Cross-validate the Italian government-bond family against C++ v1.43.
+"""Cross-validate the Italian government-bond family against C++ v1.44.1.
 
 Probe: ``v143/inst/bondsbtp`` (see
 ``migration-harness/cpp/probes/v143_inst_bondsbtp/probe.cpp`` for what is
@@ -12,15 +12,6 @@ These classes are pure wiring over ``FloatingRateBond`` / ``FixedRateBond`` /
 a headline NPV — an NPV can match while two convention errors cancel. Every
 optional constructor argument gets a test at a NON-default value asserting an
 observable consequence.
-
-Tolerance tiers:
-
-* TIGHT for cashflow amounts / accruals / rates / NPV / prices / swap fair
-  rates — short arithmetic chains over identical inputs.
-* LOOSE for anything downstream of a yield solve: C++ ``BondFunctions::yield``
-  uses ``NewtonSafe`` while :meth:`Bond.yield_from_price` uses ``Brent``, so the
-  two roots agree only to the requested solver accuracy (1e-10 here). Observed
-  worst case is 7.7e-12 absolute.
 """
 
 from __future__ import annotations
@@ -228,7 +219,7 @@ def test_ccteu_matches_cpp(market: Market, cpp: dict[str, Any]) -> None:
 
 def test_ccteu_yield(market: Market, cpp: dict[str, Any]) -> None:
     bond = _priced(_ccteu(market), market)
-    tolerance.loose(
+    tolerance.tight(
         bond.yield_rate(ActualActual(AAConvention.ISMA), Compounding.Compounded, Frequency.Annual),
         cpp["ccteu"]["yield"],
     )
@@ -327,7 +318,7 @@ def test_btp_accrued_amount_is_rounded_to_five_decimals(market: Market, cpp: dic
 def test_btp_engine_yield(market: Market, cpp: dict[str, Any]) -> None:
     """The inherited ``Bond::yield`` overload (C++ reaches it by qualification)."""
     bond = _priced(_btp(market), market)
-    tolerance.loose(
+    tolerance.tight(
         bond.yield_rate(ActualActual(AAConvention.ISMA), Compounding.Compounded, Frequency.Annual),
         cpp["btp"]["yield_engine"],
     )
@@ -335,8 +326,8 @@ def test_btp_engine_yield(market: Market, cpp: dict[str, Any]) -> None:
 
 def test_btp_yield_from_clean_price(market: Market, cpp: dict[str, Any]) -> None:
     bond = _btp(market)
-    tolerance.loose(bond.yield_(101.75), cpp["btp"]["btp_yield_default"])
-    tolerance.loose(bond.yield_(97.25), cpp["btp"]["btp_yield_other_price"])
+    tolerance.tight(bond.yield_(101.75), cpp["btp"]["btp_yield_default"])
+    tolerance.tight(bond.yield_(97.25), cpp["btp"]["btp_yield_other_price"])
 
 
 def test_btp_yield_settlement_date_is_not_dropped(market: Market, cpp: dict[str, Any]) -> None:
@@ -348,7 +339,7 @@ def test_btp_yield_settlement_date_is_not_dropped(market: Market, cpp: dict[str,
         1.0e-12,  # non-default accuracy
         200,  # non-default max_evaluations
     )
-    tolerance.loose(at_date, cpp["btp"]["btp_yield_at_date"])
+    tolerance.tight(at_date, cpp["btp"]["btp_yield_at_date"])
     # A different settlement date really is a different yield.
     assert abs(at_date - cpp["btp"]["btp_yield_default"]) > 1e-6
 
@@ -379,7 +370,7 @@ def test_btp_redemption_is_not_dropped(market: Market, cpp: dict[str, Any]) -> N
     )
     _check_core(bond, cpp["btp_redemption"])
     tolerance.exact(bond.redemption().amount(), BTP_REDEMPTION)
-    tolerance.loose(bond.yield_(93.50), cpp["btp_redemption"]["btp_yield_default"])
+    tolerance.tight(bond.yield_(93.50), cpp["btp_redemption"]["btp_yield_default"])
 
 
 # =========================================================================
@@ -448,14 +439,12 @@ def test_rendistato_basket_rejects_negative_outstanding(cpp: dict[str, Any], mar
 # =========================================================================
 
 
-def _check_vector(got: list[float], want: list[float | None], loose: bool) -> None:
+def _check_vector(got: list[float], want: list[float | None]) -> None:
     """Compare a calculator vector; ``None`` in the reference is C++ Null<Real>."""
     assert len(got) == len(want)
     for g, w in zip(got, want, strict=True):
         if w is None:
             assert math.isnan(g), f"expected the Null<Real> tail, got {g!r}"
-        elif loose:
-            tolerance.loose(g, w)
         else:
             tolerance.tight(g, w)
 
@@ -465,20 +454,20 @@ def test_rendistato_calculator(cpp: dict[str, Any], market: Market) -> None:
     calc = RendistatoCalculator(basket, market.euribor, market.discount)
     ref = cpp["rendistato"]
 
-    tolerance.loose(calc.yield_(), ref["yield"])
-    tolerance.loose(calc.duration(), ref["duration"])
-    tolerance.loose(calc.equivalent_swap_length(), ref["equivalent_swap_length"])
-    tolerance.loose(calc.equivalent_swap_spread(), ref["equivalent_swap_spread"])
+    tolerance.tight(calc.yield_(), ref["yield"])
+    tolerance.tight(calc.duration(), ref["duration"])
+    tolerance.tight(calc.equivalent_swap_length(), ref["equivalent_swap_length"])
+    tolerance.tight(calc.equivalent_swap_spread(), ref["equivalent_swap_spread"])
     tolerance.tight(calc.equivalent_swap_rate(), ref["equivalent_swap_rate"])
-    tolerance.loose(calc.equivalent_swap_yield(), ref["equivalent_swap_yield"])
-    tolerance.loose(calc.equivalent_swap_duration(), ref["equivalent_swap_duration"])
+    tolerance.tight(calc.equivalent_swap_yield(), ref["equivalent_swap_yield"])
+    tolerance.tight(calc.equivalent_swap_duration(), ref["equivalent_swap_duration"])
 
-    _check_vector(calc.yields(), ref["yields"], loose=True)
-    _check_vector(calc.durations(), ref["durations"], loose=True)
-    _check_vector(calc.swap_lengths(), ref["swap_lengths"], loose=False)
-    _check_vector(calc.swap_rates(), ref["swap_rates"], loose=False)
-    _check_vector(calc.swap_yields(), ref["swap_yields"], loose=True)
-    _check_vector(calc.swap_durations(), ref["swap_durations"], loose=True)
+    _check_vector(calc.yields(), ref["yields"])
+    _check_vector(calc.durations(), ref["durations"])
+    _check_vector(calc.swap_lengths(), ref["swap_lengths"])
+    _check_vector(calc.swap_rates(), ref["swap_rates"])
+    _check_vector(calc.swap_yields(), ref["swap_yields"])
+    _check_vector(calc.swap_durations(), ref["swap_durations"])
 
 
 def test_rendistato_equivalent_swap(cpp: dict[str, Any], market: Market) -> None:
@@ -496,15 +485,15 @@ def test_rendistato_calculator_recalculates_on_quote_change(cpp: dict[str, Any],
     basket, quotes = _basket()
     calc = RendistatoCalculator(basket, market.euribor, market.discount)
     before = calc.yield_()
-    tolerance.loose(before, cpp["rendistato"]["yield"])
+    tolerance.tight(before, cpp["rendistato"]["yield"])
 
     quotes[0].set_value(95.00)
     quotes[3].set_value(88.00)
 
     ref = cpp["rendistato_after_bump"]
-    tolerance.loose(calc.yield_(), ref["yield"])
-    tolerance.loose(calc.duration(), ref["duration"])
-    _check_vector(calc.yields(), ref["yields"], loose=True)
+    tolerance.tight(calc.yield_(), ref["yield"])
+    tolerance.tight(calc.duration(), ref["duration"])
+    _check_vector(calc.yields(), ref["yields"])
     assert calc.yield_() != before
 
 
@@ -541,15 +530,15 @@ def test_rendistato_quotes(cpp: dict[str, Any], market: Market) -> None:
     before = cpp["quotes_before"]
     assert length_quote.is_valid() is before["length_is_valid"]
     assert spread_quote.is_valid() is before["spread_is_valid"]
-    tolerance.loose(length_quote.value(), before["length_value"])
-    tolerance.loose(spread_quote.value(), before["spread_value"])
+    tolerance.tight(length_quote.value(), before["length_value"])
+    tolerance.tight(spread_quote.value(), before["spread_value"])
 
     quotes[0].set_value(95.00)
     quotes[3].set_value(88.00)
 
     after = cpp["quotes_after"]
-    tolerance.loose(length_quote.value(), after["length_value"])
-    tolerance.loose(spread_quote.value(), after["spread_value"])
+    tolerance.tight(length_quote.value(), after["length_value"])
+    tolerance.tight(spread_quote.value(), after["spread_value"])
     assert spread_quote.value() != before["spread_value"]
 
 
