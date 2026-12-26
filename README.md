@@ -28,7 +28,7 @@ QuantLib v1.44.1 is the reference for results and error messages. See [differenc
 - **Limits.** A comparison is exact, or within 1e-12 relative or 1e-14 absolute. Where that is impossible, the limit is no wider than what C++'s own
   result moves by when its inputs change in the last bit, and the measured number stands beside it.
 - **C++'s own tests.** The test suite of QuantLib is ported case by case (`pquantlib/tests/cpp_suite`).
-- **Completeness.** The migration checks account for each C++ class and all 1,564 test cases. A missing counterpart requires a documented reason.
+- **Completeness.** The migration checks check C++ classes, public method names, Python stubs and all 1,564 test cases. A missing counterpart requires a documented reason.
 - **Systems.** All of it runs on Linux and macOS for every change. The C libraries of the two systems round `exp`, `log` and `pow` differently, so C++ itself
   gives slightly different numbers on them; `migration-harness/references-linux` has those of Linux where they differ.
 
