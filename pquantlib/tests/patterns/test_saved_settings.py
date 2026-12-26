@@ -13,6 +13,7 @@ The probe sets ``Settings::instance().evaluationDate()`` in ``emitSavedSettings`
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from typing import Any
 
 import pytest
@@ -185,3 +186,33 @@ def test_anchor_and_reset_evaluation_date() -> None:
     assert settings.evaluation_date is None
     settings.anchor_evaluation_date()
     assert settings.evaluation_date == Date.todays_date()
+
+
+@pytest.mark.parametrize("body_fails", [False, True])
+def test_failed_date_restore_stops_without_masking_the_body(body_fails: bool) -> None:
+    settings = ObservableSettings()
+    saved = Date.from_ymd(4, Month.January, 2025)
+    settings.evaluation_date = saved
+    settings.include_reference_date_events = False
+
+    class RefusesRestore:
+        calls = 0
+
+        def update(self) -> None:
+            self.calls += 1
+            raise ValueError("refused")
+
+    observer = RefusesRestore()
+    expected = pytest.raises(LookupError, match=r"^body$") if body_fails else nullcontext()
+    try:
+        with expected, SavedSettings():
+            settings.evaluation_date = saved - 1
+            settings.include_reference_date_events = True
+            settings.register_with(observer)
+            if body_fails:
+                raise LookupError("body")
+    finally:
+        settings.unregister_with(observer)
+    assert observer.calls == 1
+    assert settings.evaluation_date == saved
+    assert settings.include_reference_date_events is True

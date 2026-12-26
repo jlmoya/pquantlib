@@ -28,6 +28,9 @@ term structures invalidate their cached reference dates.
 
 from __future__ import annotations
 
+from contextlib import suppress
+
+from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observer import Observable, Updates
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.time.date import Date
@@ -206,7 +209,9 @@ class SavedSettings:
         return self
 
     def __exit__(self, *exc_info: object) -> None:
-        self.restore()
+        # v1.44.1 settings.cpp:70-82 stops at the first failure during destruction.
+        with suppress(LibraryException):
+            self.restore()
 
 
 __all__ = ["ObservableSettings", "SavedSettings", "date_or_evaluation_date"]
