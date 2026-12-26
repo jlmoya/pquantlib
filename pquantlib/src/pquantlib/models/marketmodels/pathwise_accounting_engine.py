@@ -78,7 +78,7 @@ if TYPE_CHECKING:
 class SequenceStatsLike(Protocol):
     """Minimal sequence-statistics protocol (C++ ``SequenceStatisticsInc``)."""
 
-    def add(self, values: list[float], weight: float) -> None: ...
+    def add(self, values: list[float], weight: float, /) -> None: ...
 
 
 class PathwiseAccountingEngine:
