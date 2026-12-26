@@ -45,6 +45,7 @@ from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_volatility_int
 from pquantlib.termstructures.volatility.equity_fx.heston_black_vol_surface import HestonBlackVolSurface
 from pquantlib.termstructures.yield_.interpolated_zero_curve import InterpolatedZeroCurve
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+from pquantlib.testing import tolerance
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
@@ -71,6 +72,7 @@ class _CalibrationResults(NamedTuple):
     avg_error: float
     lv_max_error: float
     lv_avg_error: float
+    cpp_lv_avg_error: float | None = None
 
 
 # the example market data of the original paper: Andreasen J., Huge B., 2010. Volatility Interpolation,
@@ -136,8 +138,7 @@ def _andreasen_huge_example_data() -> _CalibrationData:
 def _interpolation_failures(data: _CalibrationData, expected: _CalibrationResults) -> list[str]:
     """``testAndreasenHugeVolatilityInterpolation``.
 
-    C++ calculates the average error of the local volatility, but then it compares that of the calibration once more.
-    So does this: in C++ too the former is 0.00049 for the piecewise constant interpolation, above its limit.
+    Keep the calibration average check at v1.44.1 line 253 and check the local volatility average separately.
     """
     spot, r_ts, q_ts, calibration_set = data
     dc = r_ts.day_counter()
@@ -187,6 +188,14 @@ def _interpolation_failures(data: _CalibrationData, expected: _CalibrationResult
 
     if not (lv_max_error <= expected.lv_max_error and avg_error <= expected.lv_avg_error):
         failures.append(f"local volatility errors {lv_max_error} and {lv_avg_error}, expected {expected}")
+    if expected.cpp_lv_avg_error is None:
+        if not lv_avg_error <= expected.lv_avg_error:
+            failures.append(f"average local volatility error {lv_avg_error}, expected at most {expected.lv_avg_error}")
+    else:
+        tolerance.custom(
+            lv_avg_error, expected.cpp_lv_avg_error, rel_tol=0.0, abs_tol=1e-8,
+            reason="one ulp below spot 2772.7 moves the C++ piecewise constant average by 3.302e-8",
+        )
     return failures
 
 
@@ -281,7 +290,9 @@ def test_linear_interpolation() -> None:
 
 def test_piecewise_constant_interpolation() -> None:
     expected = _CalibrationResults(
-        CalibrationType.CallPut, InterpolationType.PiecewiseConstant, 0.0025, 0.00025, 0.0040, 0.00035
+        CalibrationType.CallPut, InterpolationType.PiecewiseConstant, 0.0025, 0.00025, 0.0040, 0.00035,
+        # The actual C++ average exceeds the limit it applies to the calibration average.
+        cpp_lv_avg_error=0.00048919470947925159,
     )
     failures = _interpolation_failures(_andreasen_huge_example_data(), expected)
     assert not failures, "\n".join(failures)

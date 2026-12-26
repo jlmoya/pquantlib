@@ -1,6 +1,6 @@
 """The outputs of MarkovFunctional, calibrated to swaptions and to caplets, against C++.
 
-# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp (v1.44.1, lines 639-641, 760, 1355-1356).
+# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp (v1.44.1, lines 337-408, 620-696, 750-765).
 """
 
 from __future__ import annotations
