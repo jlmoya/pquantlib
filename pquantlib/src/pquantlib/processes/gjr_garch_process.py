@@ -255,18 +255,8 @@ class GJRGARCHProcess(StochasticProcess):
         else:
             vol = 0.0
 
-        # C++ uses forward_rate(t, t, Continuous). Our forward_rate is
-        # well-defined at t=t (returns the discount-derived value
-        # via implied_rate(1.0, ...)), but has a known edge-case at
-        # t1==t2 when called with NoFrequency. Use a small forward
-        # window — mirrors the L4-C HestonProcess workaround.
-        dt = 0.0001
-        r = self._risk_free_rate.forward_rate(
-            t, t + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
-        q = self._dividend_yield.forward_rate(
-            t, t + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
+        r = self._risk_free_rate.forward_rate(t, t, Compounding.Continuous, Frequency.Annual).rate()
+        q = self._dividend_yield.forward_rate(t, t, Compounding.Continuous, Frequency.Annual).rate()
 
         v_for_drift = (
             v if self._disc_scheme == Discretization.PartialTruncation else vol * vol
@@ -428,15 +418,10 @@ class GJRGARCHProcess(StochasticProcess):
 
         # C++ parity: the ``riskFreeRate_->forwardRate(t0, t0+dt, Continuous)
         # - dividendYield_->forwardRate(t0, t0+dt, Continuous)`` pair in every
-        # branch of ``GJRGARCHProcess::evolve``. Unlike :meth:`drift`, this
-        # uses the actual step, so it needs no zero-window workaround.
+        # branch of ``GJRGARCHProcess::evolve``.
         """
-        r = self._risk_free_rate.forward_rate(
-            t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
-        q = self._dividend_yield.forward_rate(
-            t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
+        r = self._risk_free_rate.forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.Annual).rate()
+        q = self._dividend_yield.forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.Annual).rate()
         return r - q
 
     def time(self, date: Date) -> float:
