@@ -106,6 +106,27 @@ def test_rejects_negative_or_nonfinite_non_centrality(ncp: float, value: str) ->
     )
 
 
+@pytest.mark.parametrize(
+    ("df", "ncp", "value"),
+    [
+        (0.0, -1.0, "0"),
+        (-0.0, 1.0, "-0"),
+        (-0.1, 1.0, "-0.10000000000000001"),
+        (-math.inf, 1.0, "-inf"),
+        (math.inf, math.inf, "inf"),
+        (math.nan, 1.0, "nan"),
+    ],
+)
+def test_non_central_chi_squared_checks_degrees_of_freedom_first(df: float, ncp: float, value: str) -> None:
+    with pytest.raises(LibraryException) as error:
+        BoostNonCentralChiSquared(df, ncp)
+    assert str(error.value) == (
+        "Error in function boost::math::non_central_chi_squared_distribution<double>::"
+        "non_central_chi_squared_distribution(double,double): "
+        f"Degrees of freedom argument is {value}, but must be > 0 !"
+    )
+
+
 def test_arguments_must_be_in_range() -> None:
     calls: list[Callable[[], object]] = [
         lambda: boost_gamma.gamma_p(0.0, 1.0),
