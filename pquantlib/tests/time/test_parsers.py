@@ -3,8 +3,7 @@
 Probe source: migration-harness/cpp/probes/time/parsers_probe.cpp
 Reference:    migration-harness/references/time/parsers.json
 
-The C++ ``DateParser.parseFormatted`` is not cross-validated — see the
-date_parser module docstring for the documented divergence.
+Formatted dates have a separate probe and reader in test_formatted_dates.py.
 """
 
 from __future__ import annotations
@@ -81,7 +80,7 @@ def test_date_parse_iso_odd_texts_match_cpp(cpp: dict[str, Any]) -> None:
             assert date_parser.parse_iso(case["input"]).serial == case["serial"], case
 
 
-# --- DateParser.parse_formatted (Python-native, no probe) -------------------
+# --- DateParser.parse_formatted -------------------
 
 
 def test_date_parse_formatted_iso() -> None:
