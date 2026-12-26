@@ -50,6 +50,7 @@ class CumulativeBehrensFisher:
         "_degrees_freedom",
         "_factors",
         "_poly_convolved",
+        "_sine_terms",
     )
 
     def __init__(
@@ -89,6 +90,11 @@ class CumulativeBehrensFisher:
         while poly_convolved and poly_convolved[-1] == 0.0:
             poly_convolved.pop()
         self._poly_convolved = poly_convolved
+        # exponent and coefficient of the terms of the cumulative from the third on
+        self._sine_terms = [
+            (float(exponent), poly_convolved[exponent] * Factorial.get(exponent - 1))
+            for exponent in range(2, len(poly_convolved))
+        ]
 
         # cache 'a' (the exponential exponent) and its square:
         a = 0.0
@@ -153,13 +159,8 @@ class CumulativeBehrensFisher:
         atan2xa = math.atan2(-x, self._a)
         if len(pc) > 1:
             integral += pc[1] * x / squared
-        for exponent in range(2, len(pc)):
-            integral -= (
-                pc[exponent]
-                * Factorial.get(exponent - 1)
-                * ieee.sin(exponent * atan2xa)
-                / rootsqr**float(exponent)
-            )
+        for exponent, coefficient in self._sine_terms:
+            integral -= coefficient * math.sin(exponent * atan2xa) / rootsqr**exponent
         return 0.5 + integral / math.pi
 
     def density(self, x: float) -> float:
