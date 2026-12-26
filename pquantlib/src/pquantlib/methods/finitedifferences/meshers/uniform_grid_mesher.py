@@ -41,7 +41,7 @@ class UniformGridMesher(FdmMesher):
         dim = layout.dim()
         qassert.require(
             len(boundaries) == len(dim),
-            f"inconsistent boundaries given (got {len(boundaries)}, expected {len(dim)})",
+            "inconsistent boundaries given",
         )
 
         self._dx: list[float] = []

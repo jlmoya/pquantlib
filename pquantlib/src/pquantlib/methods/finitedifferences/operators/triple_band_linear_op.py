@@ -212,7 +212,7 @@ class TripleBandLinearOp(FdmLinearOp):
         """
         qassert.require(
             r.size == self._mesher.layout().size(),
-            f"inconsistent length of r (got {r.size}, expected {self._mesher.layout().size()})",
+            "inconsistent length of r",
         )
         return r[self._i0] * self._lower + r * self._diag + r[self._i2] * self._upper
 
@@ -256,7 +256,7 @@ class TripleBandLinearOp(FdmLinearOp):
         """
         qassert.require(
             r.size == self._mesher.layout().size(),
-            f"inconsistent size of rhs (got {r.size}, expected {self._mesher.layout().size()})",
+            "inconsistent size of rhs",
         )
 
         n = r.size

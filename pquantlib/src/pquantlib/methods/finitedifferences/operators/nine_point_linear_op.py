@@ -108,7 +108,7 @@ class NinePointLinearOp(FdmLinearOp):
         """
         qassert.require(
             r.size == self._mesher.layout().size(),
-            f"inconsistent length of r (got {r.size}, expected {self._mesher.layout().size()})",
+            f"inconsistent length of r {r.size} vs {self._mesher.layout().size()}",
         )
         return (
             self._a00 * r[self._i00]
