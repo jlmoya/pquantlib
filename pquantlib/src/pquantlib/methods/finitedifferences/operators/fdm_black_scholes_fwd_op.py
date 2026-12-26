@@ -30,7 +30,6 @@ from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnkn
     csr_matrix,
 )
 
-from pquantlib.exceptions import LibraryException
 from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
@@ -103,18 +102,10 @@ class FdmBlackScholesFwdOp(MatrixDecomposition):
 
         local_vol = self._local_vol
         if local_vol is not None:
-            size = self._mesher.layout().size()
-            v = np.empty(size, dtype=np.float64)
             t_mid = 0.5 * (t1 + t2)
-            for i in range(size):
-                if self._illegal_local_vol_overwrite < 0.0:
-                    lv = local_vol.local_vol_at_time(t_mid, float(self._x[i]), True)
-                else:
-                    try:
-                        lv = local_vol.local_vol_at_time(t_mid, float(self._x[i]), True)
-                    except LibraryException:
-                        lv = self._illegal_local_vol_overwrite
-                v[i] = lv * lv
+            overwrite = self._illegal_local_vol_overwrite
+            lv = local_vol.local_vols_at_time(t_mid, self._x, True, None if overwrite < 0.0 else overwrite)
+            v = lv * lv
             # C++: mapT_.axpyb(Array(1, 1.0), dxMap_.multR(-r + q + 0.5*v),
             #                  dxxMap_.multR(0.5*v), Array(1, 0.0));
             self._map_t.axpyb(

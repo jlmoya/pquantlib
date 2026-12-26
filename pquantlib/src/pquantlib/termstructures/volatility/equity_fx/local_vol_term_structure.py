@@ -16,7 +16,11 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+import numpy as np
+
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -51,6 +55,18 @@ class LocalVolTermStructure(VolatilityTermStructure):
         the call as if extrapolation is required.
         """
 
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        """``_local_vol_impl`` at every level. A subclass may calculate all of them at once."""
+        vols = np.empty(underlying_levels.size, dtype=np.float64)
+        for i, level in enumerate(underlying_levels.tolist()):
+            try:
+                vols[i] = self._local_vol_impl(t, level)
+            except LibraryException:
+                if illegal is None:
+                    raise
+                vols[i] = illegal
+        return vols
+
     # --- public API --------------------------------------------------------
 
     def local_vol(
@@ -68,3 +84,15 @@ class LocalVolTermStructure(VolatilityTermStructure):
         self.check_time_range(t, extrapolate)
         self.check_strike(underlying_level, extrapolate)
         return self._local_vol_impl(t, underlying_level)
+
+    def local_vols_at_time(
+        self, t: float, underlying_levels: Array, extrapolate: bool = False, illegal: float | None = None
+    ) -> Array:
+        """:meth:`local_vol_at_time` at every level, which is what a finite-difference operator asks for.
+
+        ``illegal`` is the value for the levels where there is no volatility; without it the first of them raises.
+        """
+        self.check_time_range(t, extrapolate)
+        for level in (float(underlying_levels.min()), float(underlying_levels.max())):
+            self.check_strike(level, extrapolate)
+        return self._local_vols_impl(t, underlying_levels, illegal)

@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import math
 from enum import IntEnum
+from itertools import pairwise
 from typing import final
 
 import numpy as np
@@ -61,6 +62,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.ieee import divide
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.matrix import Matrix, inverse, matrix_product
@@ -71,6 +73,9 @@ from pquantlib.math.matrix import Matrix, inverse, matrix_product
 # not ``inf``.
 _QL_MAX_REAL: float = 1.7976931348623157e308
 _QL_MIN_REAL: float = -_QL_MAX_REAL
+
+# From about this number of pillars on it is faster to calculate the coefficients of all of them at once.
+_MANY_PILLARS: int = 60
 
 
 class DerivativeApprox(IntEnum):
@@ -121,6 +126,10 @@ class BoundaryCondition(IntEnum):
     """Match the end slope to the cubic through the four nearest data."""
 
 
+# ``close(x, 0.0)``
+_PRACTICALLY_ZERO: float = (42 * QL_EPSILON) * (42 * QL_EPSILON)
+
+
 def _solve_tridiagonal(
     lower: list[float],
     diagonal: list[float],
@@ -149,16 +158,31 @@ def _solve_tridiagonal(
         not close(bet, 0.0),
         f"diagonal's first element ({bet:g}) cannot be close to zero",
     )
-    result[0] = rhs[0] / bet
+    x = rhs[0] / bet
+    result[0] = x
     for j in range(1, n):
-        temp[j] = upper[j - 1] / bet
-        bet = diagonal[j] - lower[j - 1] * temp[j]
-        qassert.require(not close(bet, 0.0), "division by zero")
-        result[j] = (rhs[j] - lower[j - 1] * result[j - 1]) / bet
+        low = lower[j - 1]
+        factor = upper[j - 1] / bet
+        temp[j] = factor
+        bet = diagonal[j] - low * factor
+        if math.fabs(bet) < _PRACTICALLY_ZERO:
+            qassert.fail("division by zero")
+        x = (rhs[j] - low * x) / bet
+        result[j] = x
     for j in range(n - 2, 0, -1):
         result[j] -= temp[j + 1] * result[j + 1]
     result[0] -= temp[1] * result[1]
     return result
+
+
+def _smaller(a: Array, b: Array) -> Array:
+    """``min(a, b)``, which keeps ``a`` if one of them is not a number."""
+    return np.where(b < a, b, a)
+
+
+def _larger(a: Array, b: Array) -> Array:
+    """``max(a, b)``, which keeps ``a`` if one of them is not a number."""
+    return np.where(b > a, b, a)
 
 
 def _cubic_interpolating_polynomial_derivative(
@@ -341,13 +365,9 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
     def update(self) -> None:
         """Recompute the pillar slopes and the per-interval cubic coefficients."""
         n = self._n
-        xs = self._xs
-        ys = self._ys
-        dx: list[float] = [0.0] * (n - 1)
-        s: list[float] = [0.0] * (n - 1)
-        for i in range(n - 1):
-            dx[i] = float(xs[i + 1]) - float(xs[i])
-            s[i] = divide(float(ys[i + 1]) - float(ys[i]), dx[i])
+        ys: list[float] = self._ys.tolist()
+        dx: list[float] = [right - left for left, right in pairwise(self._xs.tolist())]
+        s: list[float] = [divide(right - left, d) for (left, right), d in zip(pairwise(ys), dx, strict=True)]
 
         if self._da == DerivativeApprox.Spline:
             tmp = self._spline_derivatives(dx, s)
@@ -358,7 +378,13 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
 
         self._monotonicity_adjustments = [False] * n
         if self._monotonic:
-            self._apply_hyman_filter(tmp, dx, s)
+            if n >= _MANY_PILLARS:
+                self._apply_hyman_filter_to_all(tmp, np.array(dx), np.array(s))
+            else:
+                self._apply_hyman_filter(tmp, dx, s)
+        if n >= _MANY_PILLARS:
+            self._set_coefficients_at_once(np.array(tmp), np.array(dx), np.array(s))
+            return
 
         # cubic coefficients (cubicinterpolation.hpp:764-768)
         for i in range(n - 1):
@@ -370,13 +396,25 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         self._primitive_const[0] = 0.0
         for i in range(1, n - 1):
             self._primitive_const[i] = self._primitive_const[i - 1] + dx[i - 1] * (
-                float(ys[i - 1])
+                ys[i - 1]
                 + dx[i - 1]
                 * (
                     self._a[i - 1] / 2.0
                     + dx[i - 1] * (self._b[i - 1] / 3.0 + dx[i - 1] * self._c[i - 1] / 4.0)
                 )
             )
+
+    @np.errstate(all="ignore")
+    def _set_coefficients_at_once(self, tmp: Array, dx: Array, s: Array) -> None:
+        """The coefficients and the primitive constants of ``update`` for many pillars, with the same operations."""
+        a = tmp[:-1]
+        b = (3.0 * s - tmp[1:] - 2.0 * a) / dx
+        c = (tmp[1:] + a - 2.0 * s) / (dx * dx)
+        self._a = a.tolist()
+        self._b = b.tolist()
+        self._c = c.tolist()
+        areas = dx * (self._ys[:-1] + dx * (a / 2.0 + dx * (b / 3.0 + dx * c / 4.0)))
+        self._primitive_const = np.add.accumulate(np.concatenate(([0.0], areas[:-1]))).tolist()
 
     def _spline_derivatives(  # noqa: PLR0915 — one-for-one with the C++ body
         self, dx: list[float], s: list[float]
@@ -395,11 +433,13 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
 
         # setMidRow(i, dx[i], 2*(dx[i]+dx[i-1]), dx[i-1]) writes
         # lowerDiagonal_[i-1], diagonal_[i], upperDiagonal_[i].
-        for i in range(1, n - 1):
-            lower[i - 1] = dx[i]
-            diag[i] = 2.0 * (dx[i] + dx[i - 1])
-            upper[i] = dx[i - 1]
-            rhs[i] = 3.0 * (dx[i] * s[i - 1] + dx[i - 1] * s[i])
+        lower[: n - 2] = dx[1:]
+        upper[1:] = dx[:-1]
+        diag[1 : n - 1] = [2.0 * (right + left) for left, right in pairwise(dx)]
+        rhs[1 : n - 1] = [
+            3.0 * (right * s_left + left * s_right)
+            for left, right, s_left, s_right in zip(dx[:-1], dx[1:], s[:-1], s[1:], strict=True)
+        ]
 
         # left boundary condition
         if self._left_type == BoundaryCondition.NotAKnot:
@@ -696,12 +736,51 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
                     tmp[i] = correction
                     adjustments[i] = True
 
+    @np.errstate(all="ignore")
+    def _apply_hyman_filter_to_all(self, tmp: list[float], dx: Array, s: Array) -> None:
+        """:meth:`_apply_hyman_filter` for many pillars at once, with the same operations for each of them."""
+        slopes = np.array(tmp)
+        size = np.abs(s)
+        steps = s[1:] - s[:-1]
+        left, right = dx[:-1], dx[1:]
+        # one entry for each inner pillar
+        pm = (s[:-1] * right + s[1:] * left) / (left + right)
+        bound = np.empty_like(slopes)
+        bound[0], bound[-1] = abs(3.0 * s[0]), abs(3.0 * s[-1])
+        inner = 3.0 * _smaller(_smaller(size[:-1], size[1:]), np.abs(pm))
+        # the same change of slope at two pillars; the first of them is on the left in pd and on the right in pu
+        monotonic_change = steps[:-1] * steps[1:] > 0.0
+        pd = (s[1:-1] * (2.0 * dx[1:-1] + dx[:-2]) - s[:-2] * dx[1:-1]) / (dx[:-2] + dx[1:-1])
+        at = pm[1:]
+        applies = monotonic_change & (at * pd > 0.0) & (at * steps[:-1] > 0.0)
+        inner[1:] = np.where(applies, _larger(inner[1:], 1.5 * _smaller(np.abs(at), np.abs(pd))), inner[1:])
+        pu = (s[1:-1] * (2.0 * dx[1:-1] + dx[2:]) - s[2:] * dx[1:-1]) / (dx[1:-1] + dx[2:])
+        at = pm[:-1]
+        applies = monotonic_change & (at * pu > 0.0) & (-at * steps[:-1] > 0.0)
+        inner[:-1] = np.where(applies, _larger(inner[:-1], 1.5 * _smaller(np.abs(at), np.abs(pu))), inner[:-1])
+        bound[1:-1] = inner
+
+        direction = np.concatenate((s[:1], pm, s[-1:]))
+        correction = np.where(
+            slopes * direction > 0.0, slopes / np.abs(slopes) * _smaller(np.abs(slopes), bound), 0.0
+        )
+        changed = correction != slopes
+        tmp[:] = np.where(changed, correction, slopes).tolist()
+        self._monotonicity_adjustments = changed.tolist()
+
     # ----- evaluators (cubicinterpolation.hpp:780-801) --------------------
 
     def _value(self, x: float) -> float:
         j = self._locate(x)
         h = x - float(self._xs[j])
         return float(self._ys[j]) + h * (self._a[j] + h * (self._b[j] + h * self._c[j]))
+
+    @np.errstate(over="ignore", invalid="ignore")
+    def _values(self, x: Array) -> Array:
+        j = self._locate_points(x)
+        a, b, c = (np.array(coefficients) for coefficients in (self._a, self._b, self._c))
+        h = x - self._xs[j]
+        return self._ys[j] + h * (a[j] + h * (b[j] + h * c[j]))
 
     def _primitive(self, x: float) -> float:
         j = self._locate(x)
