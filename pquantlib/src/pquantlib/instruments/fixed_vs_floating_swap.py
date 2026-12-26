@@ -190,8 +190,6 @@ class FixedVsFloatingSwap(Swap):
             payment_calendar=pay_cal,
             payment_lag=self._payment_lag,
         )
-        for cf in self._legs[0]:
-            cf.register_with(self)
 
         # Subclass populates self._legs[1]; we wire payer signs.
         if swap_type == SwapType.Payer:

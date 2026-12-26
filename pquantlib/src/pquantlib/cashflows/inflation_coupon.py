@@ -15,9 +15,6 @@ Python divergences from C++:
   IborCoupon → IborIndexProtocol pattern from L2-D. Concrete subclasses
   (``CPICoupon``, ``YoYInflationCoupon``) further narrow at construction
   time via ``isinstance``/runtime checks.
-- The C++ ``LazyObject::performCalculations`` deferred-execution cache
-  is replaced by recomputing on every ``rate()`` call (matches the
-  Phase-2 ``FloatingRateCoupon`` choice).
 - ``Visitor`` accept() machinery is omitted (carve-out from L2-D).
 - The C++ ``price(handle<YieldTermStructure>)`` helper is kept on the
   abstract for parity but uses the cross-cluster
@@ -81,6 +78,7 @@ class InflationCoupon(Coupon):
         self._day_counter: DayCounter = day_counter
         self._fixing_days: int = fixing_days
         self._pricer: InflationCouponPricer | None = None
+        self._rate: float = 0.0
         observe(self, index)
         ObservableSettings().register_with(self)
 
@@ -158,17 +156,18 @@ class InflationCoupon(Coupon):
     # ---- Coupon interface ---------------------------------------------
 
     def rate(self) -> float:
-        """Inflation rate, as set by the pricer's ``swaplet_rate``.
+        """Inflation rate, the pricer's ``swaplet_rate``.
 
-        # C++ parity: ql/cashflows/inflationcoupon.cpp:64-66. The C++
-        # version routes through ``LazyObject::calculate`` and caches the
-        # rate; we recompute every call (consistent with our
-        # ``FloatingRateCoupon`` choice).
+        # C++ parity: ql/cashflows/inflationcoupon.cpp:64-75.
         """
+        self.calculate()
+        return self._rate
+
+    def _perform_calculations(self) -> None:
         qassert.require(self._pricer is not None, "pricer not set")
         assert self._pricer is not None
         self._pricer.initialize(self)
-        return self._pricer.swaplet_rate()
+        self._rate = self._pricer.swaplet_rate()
 
     def amount(self) -> float:
         """C++ parity: ``InflationCoupon::amount`` inline at hpp:62 ==

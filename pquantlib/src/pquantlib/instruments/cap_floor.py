@@ -28,7 +28,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
+from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.math import ieee
 from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -261,7 +261,8 @@ class CapFloor(Instrument):
 
         # C++ parity: CapFloor::deepUpdate (capfloor.cpp:271-276).
         """
-        deep_update_flows(self._floating_leg)
+        for flow in self._floating_leg:
+            flow.deep_update()
         self.update()
 
     # --- inspectors -------------------------------------------------------

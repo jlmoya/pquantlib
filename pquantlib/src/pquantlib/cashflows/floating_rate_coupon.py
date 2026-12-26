@@ -11,10 +11,8 @@ Python port:
   Concrete OvernightIndexedCoupon narrows this to ``OvernightIndexProtocol``.
   We use a runtime check + a Union of the two Protocols to keep typing
   loose enough to accommodate both.
-- ``rate()`` is implemented to use ``pricer.swaplet_rate()`` (set via
-  ``set_pricer``); the C++ ``performCalculations()`` deferred-execution
-  cache is replaced by recomputing on every call (Python perf is
-  adequate at L2-D scale).
+- ``rate()`` is the ``swaplet_rate()`` of the pricer set via ``set_pricer``. It
+  is kept until the index, the pricer or the evaluation date changes.
 - ``adjusted_fixing``, ``convexity_adjustment`` are concrete here mirroring
   the inline definitions in ql/cashflows/floatingratecoupon.hpp:132-148.
 """
@@ -85,6 +83,7 @@ class FloatingRateCoupon(Coupon):
         self._is_in_arrears: bool = is_in_arrears
         self._fixing_convention: BusinessDayConvention = fixing_convention
         self._pricer: FloatingRateCouponPricer | None = None
+        self._rate: float = 0.0
         observe(self, index)
         ObservableSettings().register_with(self)
 
@@ -154,12 +153,16 @@ class FloatingRateCoupon(Coupon):
     def rate(self) -> float:
         """Floating rate as set by the pricer.
 
-        C++ parity: ql/cashflows/floatingratecoupon.cpp:88-91.
+        C++ parity: ql/cashflows/floatingratecoupon.cpp:88-97.
         """
+        self.calculate()
+        return self._rate
+
+    def _perform_calculations(self) -> None:
         qassert.require(self._pricer is not None, "pricer not set")
         assert self._pricer is not None
         self._pricer.initialize(self)
-        return self._pricer.swaplet_rate()
+        self._rate = self._pricer.swaplet_rate()
 
     def amount(self) -> float:
         """amount = nominal * rate * accrual_period.

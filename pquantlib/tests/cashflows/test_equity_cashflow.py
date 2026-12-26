@@ -347,12 +347,16 @@ class _Flag:
 
 
 def test_market_data_change_propagates_through_the_pricer() -> None:
-    """The pricer's four inputs are registered with, not just stored."""
+    """The pricer observes its inputs, and the flow observes the pricer.
+
+    A flow with a pricer never calculates, so it passes the change on to nobody
+    (``test_lazy_cash_flows.py`` has the counts of C++).
+    """
     market = _Market()
     pricer = market.quanto_pricer()
-    cf = market.cash_flow(pricer=pricer)
+    market.cash_flow(pricer=pricer)
     flag = _Flag()
-    cf.register_with(flag)
+    pricer.register_with(flag)
     assert flag.up is False
     market.correlation.set_value(0.9)
     assert flag.up is True

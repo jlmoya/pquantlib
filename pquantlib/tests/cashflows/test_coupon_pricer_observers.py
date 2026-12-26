@@ -195,9 +195,6 @@ def test_coupon_follows_its_pricer(name: str) -> None:
         pricer.register_with(counter)
         steps[step["step"]]()
         assert counter.count == step["notified"], step["step"]
-        if name == "linear_tsr" and step["step"] == "mean_reversion":
-            # C++ keeps the rate it had before, as nobody told the coupon; here each call computes it
-            continue
         tolerance.tight(coupon.rate(), step["rate"], reason=step["step"])
 
 

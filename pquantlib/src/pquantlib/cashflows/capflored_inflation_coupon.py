@@ -235,6 +235,18 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
         )
         return swaplet + floor_rate - cap_rate
 
+    # ---- Observer interface ------------------------------------------
+
+    def update(self) -> None:
+        """Pass on every change, and keep the swaplet rate if there is no underlying coupon.
+
+        A coupon on its own never drops the swaplet rate that it has worked out once: C++ replaces
+        ``LazyObject::update`` by this.
+
+        # C++ parity: ql/cashflows/capflooredinflationcoupon.cpp:136-138.
+        """
+        self.notify_observers()
+
     # ---- pricer wiring -----------------------------------------------
 
     def set_pricer(self, pricer: InflationCouponPricer | None) -> None:

@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
-from pquantlib.instruments.instrument import Instrument, InstrumentResults, deep_update_flows
+from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.math.ieee import divide
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
@@ -243,7 +243,8 @@ class Swap(Instrument):
         # C++ parity: Swap::deepUpdate (swap.cpp:162-169).
         """
         for leg in self._legs:
-            deep_update_flows(leg)
+            for flow in leg:
+                flow.deep_update()
         self.update()
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
