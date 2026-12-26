@@ -88,7 +88,8 @@ def _pinned_evaluation_date():  # type: ignore[no-untyped-def]
     settings.evaluation_date = saved
 
 
-def _assert_close(what: str, expected: float, actual: float) -> None:
+def _assert_close(what: str, expected: float, actual: float | None) -> None:
+    assert actual is not None, what
     tol = max(_ABS_TOL, _REL_TOL * abs(expected))
     assert abs(actual - expected) <= tol, (
         f"{what}: expected {expected!r}, got {actual!r} (tol {tol!r})"

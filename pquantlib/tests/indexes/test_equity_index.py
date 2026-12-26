@@ -119,9 +119,9 @@ def test_default_optional_arguments_are_empty() -> None:
 def test_past_fixing_round_trip(cpp: dict[str, Any]) -> None:
     index = _Market().index
     assert index.has_historical_fixing(_BASE_DATE) is cpp["has_historical_fixing_base"]
-    tolerance.exact(index.past_fixing(_BASE_DATE), cpp["past_fixing_base"])
+    assert index.past_fixing(_BASE_DATE) == cpp["past_fixing_base"]
     tolerance.exact(index.fixing(_BASE_DATE), cpp["fixing_base_date"])
-    tolerance.exact(index.past_fixing(_TODAY), cpp["past_fixing_today"])
+    assert index.past_fixing(_TODAY) == cpp["past_fixing_today"]
     tolerance.exact(index.fixing(_TODAY), cpp["fixing_today"])
 
 
