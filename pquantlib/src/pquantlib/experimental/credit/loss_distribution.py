@@ -35,7 +35,11 @@ Two C++ defects are reproduced verbatim; see
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from typing import Final
+
+import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.distribution import Distribution
@@ -414,60 +418,90 @@ class LossDistBucketing(LossDist):
     def maximum(self) -> float:
         return self._maximum
 
-    def _locate_target_bucket(self, loss: float, i0: int = 0) -> int:
-        # # C++ parity: lossdistribution.cpp:292-298.
-        qassert.require(loss >= 0.0, f"loss {loss:g} must be >= 0")
-        dx = self._maximum / self._n_buckets
-        for i in range(i0, self._n_buckets):
-            if dx * i > loss + self._epsilon:
-                return i - 1
-        return self._n_buckets
+    def _target_buckets(self, losses: npt.NDArray[np.floating]) -> npt.NDArray[np.intp]:
+        """The bucket of each loss, from the one of its column on; ``buckets()`` is beyond the last.
+
+        # C++ parity: lossdistribution.cpp:292-298.
+        """
+        edges = self._maximum / self._n_buckets * np.arange(self._n_buckets)
+        first_above = np.searchsorted(edges, losses + self._epsilon, side="right")
+        first_above = np.maximum(first_above, np.arange(self._n_buckets))
+        return np.where(first_above == self._n_buckets, self._n_buckets, first_above - 1)
 
     def __call__(
         self, volumes: list[float], probabilities: list[float]
     ) -> Distribution:
+        return self.distributions(volumes, [probabilities])[0]
+
+    def distributions(
+        self, volumes: Sequence[float], probabilities: Sequence[Sequence[float]]
+    ) -> list[Distribution]:
+        """The distribution for each of several vectors of probabilities of the same names.
+
+        # C++ parity: lossdistribution.cpp:230-290. C++ goes through the buckets from the last to
+        the first and moves a part of the probability ``p`` of each to a bucket further up. So the
+        source still has the values of the name before, and the target has already given its own
+        part away. If several buckets have the same target, the last of them comes first: its
+        target is the closest.
+        """
+        n = self._n_buckets
+        dx = self._maximum / n
+        columns = np.arange(n)
+        lower = dx * columns
+        upper = dx * (columns + 1)
+        by_name = np.asarray(probabilities, dtype=np.float64)
         qassert.require(
-            len(volumes) == len(probabilities),
-            f"sizes differ: {len(volumes)} vs {len(probabilities)}",
+            len(volumes) == by_name.shape[1],
+            f"sizes differ: {len(volumes)} vs {by_name.shape[1]}",
         )
 
-        p = [0.0] * self._n_buckets
-        a = [0.0] * self._n_buckets
+        p = np.zeros((len(probabilities), n))
+        p[:, 0] = 1.0
+        a = np.tile(lower + dx / 2.0, (len(probabilities), 1))
+        a[:, 0] = 0.0
+        for i, volume in enumerate(volumes):
+            probability = by_name[:, i : i + 1]
+            live = p > 0.0
+            moved = a + volume
+            if volume < 0.0:
+                lowest = float(moved[live].min())
+                qassert.require(lowest >= 0.0, f"loss {lowest:g} must be >= 0")
+            target = self._target_buckets(moved)
+            wrong = live & (target < columns)
+            if wrong.any():
+                k = int(np.nonzero(wrong)[1].max())
+                qassert.fail(f"u={k - 1}<k={k} at i={i}")
+            offset = np.where(live, target - columns, 0)
+            old_p, dp = p, p * probability
+            a = np.where(live & (offset == 0), a + probability * volume, a)
+            wrong = ~((a + self._epsilon >= lower) & (a < upper))
+            if wrong.any():
+                qassert.fail(f"a out of range at k={int(np.nonzero(wrong)[1].max())}, contract {i}")
+            p = np.where(offset > 0, p - dp, p)
 
-        p[0] = 1.0
-        a[0] = 0.0
-        dx = self._maximum / self._n_buckets
-        for k in range(1, self._n_buckets):
-            a[k] = dx * k + dx / 2.0
+            inside = np.where(target < n, offset, 0)
+            for s in range(1, int(inside.max()) + 1):
+                chosen = inside[:, : n - s] == s
+                if not chosen.any():
+                    continue
+                share = np.where(chosen, dp[:, : n - s], 0.0)
+                moves = share > 0.0
+                ratio = np.zeros_like(share)
+                with np.errstate(over="ignore"):
+                    np.divide(p[:, s:], old_p[:, : n - s], out=ratio, where=moves)
+                    np.divide(ratio, probability, out=ratio, where=moves)
+                f = 1.0 / (1.0 + ratio)
+                a[:, s:] = np.where(moves, (1.0 - f) * a[:, s:] + f * moved[:, : n - s], a[:, s:])
+                p[:, s:] += share
 
-        for i in range(len(volumes)):
-            L = volumes[i]  # noqa: N806
-            P = probabilities[i]  # noqa: N806
-            for k in range(self._n_buckets - 1, -1, -1):
-                if p[k] > 0:
-                    u = self._locate_target_bucket(a[k] + L, k)
-                    qassert.require(u >= 0, f"u={u} at i={i} k={k}")
-                    qassert.require(u >= k, f"u={u}<k={k} at i={i}")
-                    dp = p[k] * P
-                    if u == k:
-                        a[k] += P * L
-                    else:
-                        if u < self._n_buckets:
-                            if dp > 0.0:
-                                f = 1.0 / (1.0 + (p[u] / p[k]) / P)
-                                a[u] = (1.0 - f) * a[u] + f * (a[k] + L)
-                            p[u] += dp
-                        p[k] -= dp
-                qassert.require(
-                    a[k] + self._epsilon >= dx * k and a[k] < dx * (k + 1),
-                    f"a out of range at k={k}, contract {i}",
-                )
-
-        dist = Distribution(self._n_buckets, 0.0, self._maximum)
-        for i in range(self._n_buckets):
-            dist.add_density(i, p[i] / dx)
-            dist.add_average(i, a[i])
-        return dist
+        result: list[Distribution] = []
+        for densities, averages in zip((p / dx).tolist(), a.tolist(), strict=True):
+            dist = Distribution(n, 0.0, self._maximum)
+            for k in range(n):
+                dist.add_density(k, densities[k])
+                dist.add_average(k, averages[k])
+            result.append(dist)
+        return result
 
 
 class LossDistMonteCarlo(LossDist):

@@ -193,22 +193,26 @@ class InhomogeneousPoolLossModel(DefaultLossModel):
         # integrate locally (1 factor).
         dist = Distribution(self._n_buckets, 0.0, self._detach_amount)
         mkft = [self._min + self._delta / 2.0]
+        densities: list[float] = []
+        conditional_probs: list[list[float]] = []
         for _ in range(self._n_steps):
-            conditional_probs = [
-                self._copula.conditional_default_probability_inv_p(
-                    prob[i_name], i_name, mkft
-                )
-                for i_name in range(len(self._notionals))
-            ]
-            bld = buckt_l_dist_buff(lgd, conditional_probs)
+            conditional_probs.append(
+                [
+                    self._copula.conditional_default_probability_inv_p(
+                        prob[i_name], i_name, mkft
+                    )
+                    for i_name in range(len(self._notionals))
+                ]
+            )
             # # C++ parity: ``copula_->density(mkft)`` is
             # ``LatentModel::density`` (latentmodel.hpp:296-303), a straight
             # passthrough to the copula policy. The PQuantLib ``LatentModel``
             # has no such passthrough, so the policy is asked directly.
-            densitydm = self._delta * self._copula.copula().density(mkft)
+            densities.append(self._delta * self._copula.copula().density(mkft))
+            mkft[0] += self._delta
+        for densitydm, bld in zip(densities, buckt_l_dist_buff.distributions(lgd, conditional_probs), strict=True):
             for j in range(self._n_buckets):
                 dist.add_density(j, bld.density(j) * densitydm)
-            mkft[0] += self._delta
         return dist
 
     def expected_tranche_loss(self, d: Date) -> float:
