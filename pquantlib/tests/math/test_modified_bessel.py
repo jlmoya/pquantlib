@@ -116,51 +116,77 @@ def test_complex_argument_whose_exponential_overflows(case: dict[str, Any]) -> N
 
 
 _ORDERS: list[dict[str, Any]] = reference_reader.load("java/math/modified/bessel")["cases"]
-_MOVED: dict[str, list[float]] = {
+_NATIVE_ORDERS = [r["cases"] for r in reference_reader.load_every_system("java/math/modified/bessel")]
+_I_MOVED: dict[str, list[float]] = {
     case["name"]: [max(moved) for moved in zip(*(c["expected"]["moved"] for c in same_case), strict=True)]
-    for same_case in zip(
-        *(r["cases"] for r in reference_reader.load_every_system("java/math/modified/bessel")), strict=True
-    )
+    for same_case in zip(*_NATIVE_ORDERS, strict=True)
     for case in same_case[:1]
 }
 
+# At 1+i the subtraction before division by sin(pi*nu) magnifies rounding
+# (modifiedbessel.cpp:199-201). Require one complete native pair, without mixing components.
+_CANCELLED = (1.000000002, 1 + 1j)
+_K_PAIRS = {
+    (complex(*row[2]), complex(*row[4]))
+    for cases in _NATIVE_ORDERS
+    for case in cases
+    for row in case["expected"]["complex"]
+    if (case["inputs"]["nu"], complex(*row[0])) == _CANCELLED
+}
 
-def _is_noise_in_cpp(nu: float, x: complex) -> bool:
-    """The orders just outside 1e-9 of an integer, where C++ divides a cancelled difference by sin(nu*pi)."""
-    distance = abs(abs(nu) - round(abs(nu)))
-    return 1.0e-9 <= distance < 1.0e-5 and abs(x) < 13.0
+# Relative changes in each v1.44.1 result for a one-ULP step in either
+# component, rounded down. At -20+i the native Linux/macOS spread is larger
+# (8.143037e-9 for each of these three results), so use that measurement.
+_OTHER_MOVED = {
+    ("i_weighted", 12, 12 + 5.1j): 2.58605e-12,
+    ("i_weighted", 30, 12 + 5.1j): 6.145e-11,
+    ("i_weighted", 30, 15 - 3j): 4.26e-10,
+    ("i_weighted", 30, -20 + 1j): 8.143037e-9,
+    ("i_weighted", 30, 25j): 2.348824e-9,
+    ("k", 30, -20 + 1j): 8.143037e-9,
+    ("k", 30, 25j): 4.762559e-11,
+    ("k_weighted", 30, -20 + 1j): 8.143037e-9,
+    ("k_weighted", 30, 25j): 4.762675e-11,
+}
 
 
 def _check_orders(
     case: dict[str, Any],
     rows: list[list[Any]],
     argument: Callable[[Any], complex],
-    moved: list[float] | None = None,
+    i_moved: list[float] | None = None,
 ) -> None:
-    """Each row against C++, to 1e-12 or to what C++ itself moves at a last bit of the argument, on macOS or on Linux."""
+    """The probe perturbs only unweighted I, so its measured movement applies only to that column."""
     nu = case["inputs"]["nu"]
-    for (text, *expected), movement in zip(rows, moved or [0.0] * len(rows), strict=True):
+    for (text, *expected), movement in zip(rows, i_moved or [0.0] * len(rows), strict=True):
         x = argument(text)
+        k_pair: list[complex] = []
         for name, value in zip(("i", "k", "i_weighted", "k_weighted"), expected, strict=True):
             function, where = _FUNCTIONS[name], f"{name} of order {nu} at {x}"
             if isinstance(value, str) and value.startswith("error: "):
                 with pytest.raises(LibraryException) as caught:
                     function(nu, x)
                 assert str(caught.value) == value.removeprefix("error: "), where
-            elif not (name.startswith("k") and _is_noise_in_cpp(nu, x)):
+            else:
                 e = argument(value)
                 actual = function(nu, x)
-                if cmath.isfinite(e):
-                    assert abs(actual - e) <= max(1.0e-12, movement) * abs(e), f"{where}: {actual}, C++ {e}"
+                if (nu, x) == _CANCELLED and name in ("k", "k_weighted"):
+                    k_pair.append(actual)
+                elif cmath.isfinite(e):
+                    change = movement if name == "i" else _OTHER_MOVED.get((name, nu, x), 0.0)
+                    limit = max(1.0e-12, change)
+                    assert abs(actual - e) <= limit * abs(e), f"{where}: {actual}, C++ {e}"
                 else:
                     assert str(actual) == str(e), where
+        if (nu, x) == _CANCELLED:
+            assert tuple(k_pair) in _K_PAIRS
 
 
 @pytest.mark.parametrize("case", _ORDERS, ids=lambda c: c["name"])
 def test_orders_at_and_next_to_integers(case: dict[str, Any]) -> None:
     _check_orders(case, case["expected"]["real"], float)
     _check_orders(
-        case, case["expected"]["complex"], lambda z: complex(float(z[0]), float(z[1])), _MOVED[case["name"]]
+        case, case["expected"]["complex"], lambda z: complex(float(z[0]), float(z[1])), _I_MOVED[case["name"]]
     )
 
 

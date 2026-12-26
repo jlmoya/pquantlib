@@ -107,12 +107,11 @@ class ConvergenceStatistics:
             attributes, slots = state if isinstance(state, tuple) else (state, {})
             for name, value in {**(attributes or {}), **slots}.items():
                 setattr(self, name, value)
+        else:
+            super().__init__(*args, **kwargs)
 
         self._sampling_rule = DoublingConvergenceSteps() if sampling_rule is None else deepcopy(sampling_rule)
         self._table = []
-        # IncrementalStatistics calls self.reset() during construction.
-        if stats is None:
-            super().__init__(*args, **kwargs)
         self.reset()
 
     def add(self, value: float, weight: float = 1.0) -> None:
@@ -146,6 +145,9 @@ class ConvergenceStatistics:
         # C++ parity: convergencestatistics.hpp:115-120.
         """
         super().reset()  # type: ignore[misc]  # supplied by the mixed-in class
+        # IncrementalStatistics calls self.reset() before the sampling rule is constructed.
+        if not hasattr(self, "_sampling_rule"):
+            return
         self._next_sample_size = self._sampling_rule.initial_samples()
         self._table.clear()
 

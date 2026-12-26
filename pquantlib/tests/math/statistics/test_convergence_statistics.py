@@ -123,6 +123,28 @@ def test_custom_sampling_rule_is_honoured() -> None:
     assert [row[0] for row in stats.convergence_table()] == [3, 6, 9]
 
 
+def test_stateful_rule_advances_once_per_reset() -> None:
+    class Steps:
+        def __init__(self) -> None:
+            self.count = 0
+
+        def initial_samples(self) -> int:
+            self.count += 1
+            return self.count
+
+        def next_samples(self, current: int) -> int:
+            return 2 * current + 1
+
+    rule = Steps()
+    stats = ConvergingIncrementalStatistics(sampling_rule=rule)
+    stats.add_sequence(range(1, 9))
+    assert stats.convergence_table() == [(1, 1.0), (3, 2.0), (7, 4.0)]
+    stats.reset()
+    stats.add_sequence(range(1, 9))
+    assert stats.convergence_table() == [(2, 1.5), (5, 3.0)]
+    assert rule.count == 0
+
+
 def test_decorated_statistics_keeps_the_underlying_surface() -> None:
     """The decorator is transparent: the underlying inspectors still work."""
     stats = ConvergingStatistics()
