@@ -22,6 +22,7 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
@@ -208,7 +209,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._swap.deep_update()
         floating_leg_npv = self._swap.floating_leg_npv()
         spread_npv = self._swap.floating_leg_bps() / _BASIS_POINT * self.spread()
-        return -(floating_leg_npv + spread_npv) / (self._swap.fixed_leg_bps() / _BASIS_POINT)
+        return divide(-(floating_leg_npv + spread_npv), self._swap.fixed_leg_bps() / _BASIS_POINT)
 
     # --- inspectors ----------------------------------------------------------
 

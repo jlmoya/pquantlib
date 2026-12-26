@@ -19,11 +19,12 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.instruments.swap import BASIS_POINT, Swap
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure, linked
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.period import Period
@@ -95,6 +96,7 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
         self._telescopic_value_dates: bool = telescopic_value_dates
         self._rule: DateGeneration = rule
         self._pillar_choice: PillarChoice = pillar
+        self._discount = RelinkableYieldTermStructure()
         self._swap: Swap
         observe(self, overnight_index)
 
@@ -197,7 +199,9 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
             overnight_leg,
             [SimpleCashFlow(100.0, initial_payment_date), SimpleCashFlow(-100.0, final_payment_date)],
         )
-        self._set_engine()
+        self._swap.set_pricing_engine(
+            DiscountingSwapEngine(self._discount, include_settlement_date_flows=True)
+        )
 
     def _set_pillar_date(self, earliest: Date, maturity: Date, latest_relevant: Date) -> None:
         if self._pillar_choice == PillarChoice.MaturityDate:
@@ -216,17 +220,11 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
             qassert.fail(f"unknown Pillar::Choice({int(self._pillar_choice)})")
         self._latest_date = self._pillar_date
 
-    def _set_engine(self) -> None:
-        with unobserved(self._term_structure):
-            self._swap.set_pricing_engine(
-                DiscountingSwapEngine(self._term_structure, include_settlement_date_flows=True)
-            )
-
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        relinked = ts is not self._term_structure
+        # All swaps, including those returned before a date roll, share the link.
+        # C++ parity: overnightindexedfundingratehelper.cpp:153-162 (v1.44.1).
+        link_curves(ts, self._discount)
         super().set_term_structure(ts)
-        if relinked:
-            self._set_engine()
 
     def implied_quote(self) -> float:
         """The margin (in absolute rate) that makes the swap worth nothing."""

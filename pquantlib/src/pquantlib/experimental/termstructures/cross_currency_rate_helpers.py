@@ -31,8 +31,7 @@ Each helper exposes its ``swap()``: unit notionals, zero spreads and a spot FX o
 constant-notional basis swap solves for the basis from the NPV and BPS of each
 leg instead (the NPV includes the notional exchanges at both ends).
 
-C++ links a handle to the curve being bootstrapped; here the swap gets another
-engine when the helper gets another curve.
+Swaps built on different evaluation dates share the same link to the curve being bootstrapped.
 """
 
 from __future__ import annotations
@@ -56,7 +55,7 @@ from pquantlib.instruments.const_notional_cross_currency_fixed_vs_floating_swap 
     ConstNotionalCrossCurrencyFixedVsFloatingSwap,
 )
 from pquantlib.instruments.swap import SwapType
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_const_notional_cross_currency_swap_engine import (
     DiscountingConstNotionalCrossCurrencySwapEngine,
@@ -66,7 +65,8 @@ from pquantlib.termstructures.bootstrap_helper import (
     PillarChoice,
     RelativeDateBootstrapHelper,
 )
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure, linked
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar, EmptyCalendar
 from pquantlib.time.frequency import Frequency
@@ -211,6 +211,7 @@ class CrossCurrencySwapRateHelperBase(
         self._end_of_month: bool = end_of_month
         self._payment_lag: int = payment_lag
         self._payment_lag_on_notional_exchanges: bool = payment_lag_on_notional_exchanges
+        self._discount = RelinkableYieldTermStructure()
         self._collateral_handle: YieldTermStructureProtocol | None = collateral_curve
         self._initial_notional_exchange_date: Date
         self._final_notional_exchange_date: Date
@@ -221,21 +222,19 @@ class CrossCurrencySwapRateHelperBase(
         """Give the swap an engine on the curves that the helper has now."""
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        relinked = ts is not self._term_structure
+        # C++ parity: crosscurrencyratehelpers.cpp:151-159 (v1.44.1).
+        link_curves(ts, self._discount)
         super().set_term_structure(ts)
-        if relinked:
-            with unobserved(ts):
-                self._set_engine()
 
     def _curves(
         self, collateral_first: bool
     ) -> tuple[YieldTermStructureProtocol | None, YieldTermStructureProtocol | None]:
         """The discount curves of the first (base or fixed) and of the second leg."""
-        curve, collateral = self._term_structure, self._collateral_handle
+        curve, collateral = self._discount, self._collateral_handle
         return (collateral, curve) if collateral_first else (curve, collateral)
 
     def _require_curves(self) -> None:
-        qassert.require(self._term_structure is not None, "term structure not set")
+        qassert.require(not self._discount.empty(), "term structure not set")
         qassert.require(linked(self._collateral_handle) is not None, "collateral term structure not set")
 
     def _initialize_dates_from_legs(
@@ -344,8 +343,7 @@ class CrossCurrencyBasisSwapRateHelperBase(CrossCurrencySwapRateHelperBase):
         )
         self._initialize_dates_from_legs(self._base_ccy_ibor_leg, self._quote_ccy_ibor_leg)
         self._build_swap()
-        with unobserved(self._term_structure):
-            self._set_engine()
+        self._set_engine()
 
     @abstractmethod
     def _build_swap(self) -> None:
@@ -578,8 +576,7 @@ class ConstNotionalCrossCurrencySwapRateHelper(CrossCurrencySwapRateHelperBase):
             use_indexed_coupons=self._use_indexed_coupons,
             float_stub_index_selection=self._float_stubs,
         )
-        with unobserved(self._term_structure):
-            self._set_engine()
+        self._set_engine()
         self._initialize_dates_from_legs(self._swap.leg(0), self._swap.leg(1))
 
     def _set_engine(self) -> None:

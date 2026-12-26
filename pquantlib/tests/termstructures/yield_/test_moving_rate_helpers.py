@@ -6,6 +6,7 @@ on later evaluation dates, each time on a new curve.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -295,3 +296,22 @@ def test_what_is_refused(name: str) -> None:
     with pytest.raises(LibraryException) as error:
         _REFUSED[name]()
     assert f"error: {error.value}" == _REFERENCE["refused"][name]
+
+
+@pytest.mark.parametrize("offset", [-730, 7])
+def test_dated_swap_quote_at_zero_and_nonzero_fixed_leg_bps(offset: int) -> None:
+    today = Date.from_ymd(29, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    start = today + offset
+    helper = SwapRateHelper(
+        0.04, None, TARGET(), Frequency.Annual, _MODIFIED, Actual365Fixed(), Euribor3M(),
+        start_date=start, end_date=start + 365,
+    )
+    helper.set_term_structure(FlatForward(today, 0.03, Actual365Fixed()))
+    quote = helper.implied_quote()
+    if offset < 0:
+        assert helper.swap().fixed_leg_bps() == 0.0
+        assert math.isnan(quote)
+    else:
+        tolerance.tight(helper.swap().fixed_leg_bps(), -9.6988735560949024e-05)
+        tolerance.tight(quote, 0.03045453395351699)

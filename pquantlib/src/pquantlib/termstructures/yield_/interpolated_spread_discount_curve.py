@@ -46,7 +46,7 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
         self._dates: list[Date] = list(dates)
         self._data: list[float] = list(dfs)
         self._interpolator: InterpolationFactory = interpolator
-        self._times: list[float] = []
+        self._times: list[float]
         self._interpolation: Interpolation | None = None
         # Validation mirrors the C++ initializer-list:
         check_nodes(self._dates, self._data, self._interpolator)
@@ -58,6 +58,9 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
             qassert.require(self._data[i] > 0.0, "negative discount")
         if linked(base_curve) is not None:
             self._update_interpolation()
+        else:
+            # C++ parity: times_.resize before the first link (spreaddiscountcurve.hpp:99-103, v1.44.1).
+            self._times = [0.0] * len(self._dates)
 
     def _update_interpolation(self) -> None:
         # C++ parity: ``updateInterpolation``. We rebuild on every update

@@ -22,9 +22,11 @@ import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.interpolated_discount_curve import (
@@ -259,3 +261,45 @@ def test_spread_curve_reprices_its_helpers(evaluation_date: Date) -> None:
     curve.data()  # force the bootstrap
     for h in helpers:
         assert abs(h.quote_error()) < 1e-10
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_spread_curve_base_link_and_reset(late: bool) -> None:
+    """QuantLib v1.44.1, log-linear discount spreads over a relinkable base."""
+    today = Date.from_ymd(29, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    dc = Actual365Fixed()
+    first = FlatForward(today, 0.03, dc)
+    first.enable_extrapolation()
+    base = RelinkableYieldTermStructure(None if late else first)
+    deposit = DepositRateHelper(
+        0.04, Period(6, TimeUnit.Months), 2, TARGET(), BusinessDayConvention.ModifiedFollowing, True, dc,
+    )
+    curve = PiecewiseSpreadYieldCurve(base, [deposit])
+    assert curve.base_curve() is base
+    if late:
+        with pytest.raises(LibraryException, match=r"^empty Handle cannot be dereferenced$"):
+            curve.day_counter()
+        with pytest.raises(LibraryException, match=r"^empty Handle cannot be dereferenced$"):
+            curve.discount(today + 120)
+        base.link_to(first)
+    assert curve.allows_extrapolation() == (not late)
+    tight(curve.discount(today + 120), 0.98706246044780199)
+    assert base.observers() == [curve]
+    base.reset()
+    with pytest.raises(LibraryException, match=r"^empty Handle cannot be dereferenced$"):
+        curve.discount(today + 120)
+    base.link_to(FlatForward(today, 0.07, dc))
+    tight(curve.discount(today + 120), 0.98706246044780155)
+    assert curve.allows_extrapolation() == (not late)
+
+    ObservableSettings().evaluation_date = today + 1
+    base.link_to(FlatForward(today + 1, 0.07, dc))
+    assert curve.reference_date() == today + 1
+    # Only the non-extrapolating curve has to retry with a new grid when
+    # the deposit moves past the old last pillar (iterativebootstrap.hpp:321-333).
+    tight(curve.discount(today + 121), 0.98706315326115812 if late else 0.98706315326113447)
+    assert curve.max_date().serial == (45873 if late else 45869)
+    base.link_to(FlatForward(today + 1, 0.07, Actual360()))
+    assert curve.day_counter() == Actual360()
+    tight(curve.time_from_reference(today + 121), 120 / 360)
