@@ -39,6 +39,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_nonstandard_swaption_engine im
 from pquantlib.pricingengines.swaption.gaussian1d_roll_back import Probabilities
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.rebated_exercise import RebatedExercise
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
     ConstantSwaptionVolatility,
 )
@@ -353,6 +354,9 @@ def test_basket_needs_the_curves_of_the_standard_swap() -> None:
         _refused_basket(_BERMUDAN, EuriborSwapIsdaFixA(ten))
         == _CASES["basket/no forward curve"]["error"]
     )
+    # None selects the forwarding curve for discounting. An empty external curve must fail.
+    base = EuriborSwapIsdaFixA(ten, _CURVE, RelinkableYieldTermStructure())
+    assert _refused_basket(_BERMUDAN, base) == _CASES["basket/no discount curve"]["error"]
 
 
 def test_basket_needs_something_to_exercise_into() -> None:
