@@ -24,6 +24,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from pquantlib.math import elementwise
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -40,7 +42,7 @@ class TransformedGrid:
         """Build from ``grid``, optionally transformed elementwise by ``f``.
 
         ``f`` is a vectorised transform applied to the whole grid (e.g.
-        ``numpy.log`` for the log-grid). When omitted the grid is used as-is.
+        ``elementwise.log`` for the log-grid). When omitted the grid is used as-is.
         """
         self._grid: Array = np.array(grid, dtype=np.float64)
         base: Array = np.array(grid, dtype=np.float64)
@@ -98,7 +100,7 @@ class LogGrid(TransformedGrid):
 
     def __init__(self, grid: Array) -> None:
         """Build a log-transformed grid from ``grid``."""
-        super().__init__(grid, np.log)
+        super().__init__(grid, elementwise.log)
 
     def log_grid_array(self) -> Array:
         """The log-transformed grid."""

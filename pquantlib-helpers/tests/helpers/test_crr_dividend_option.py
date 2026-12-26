@@ -16,9 +16,7 @@ The Python helpers are built on the same
 :class:`~pquantlib_helpers.pricingengines.vanilla.binomial_dividend_vanilla_engine.BinomialDividendVanillaEngine`
 that W-S2 proved bit-faithful to Java, so:
 
-* NPV / delta / gamma — ``tight`` (abs 1e-14 / rel 1e-12).
-* theta — ``custom(abs_tol=1e-8)`` — BSM PDE amplifies gamma's last-bit
-  rounding by ~25.9x; same documented W-S2 precedent.
+* NPV / delta / gamma / theta — ``tight`` (abs 1e-14 / rel 1e-12).
 
 vega / rho / implied_vol — sanity gates only (bump-and-revalue; economic sign
 and magnitude are checked, not exact bit reproduction).
@@ -150,21 +148,8 @@ class TestCRREuropeanDividendOption:
         )
 
     def test_theta(self) -> None:
-        # BSM PDE amplifies gamma's last-bit libm rounding by ~25.9x;
-        # same documented W-S2 precedent.  See W-S2 test for full justification.
         option = _make_european()
-        tolerance.custom(
-            option.theta(),
-            float(_JAVA["crr_european"]["theta"]),
-            abs_tol=1e-8,
-            rel_tol=0.0,
-            reason=(
-                "theta = BSM-PDE(value, delta, gamma); "
-                "the -0.5*sigma^2*S0^2*gamma term amplifies gamma's last-bit "
-                "libm rounding by ~25.9x, yielding a ~1e-11 JVM<->CPython gap. "
-                "NPV/delta/gamma reach TIGHT."
-            ),
-        )
+        tolerance.tight(option.theta(), float(_JAVA["crr_european"]["theta"]))
 
 
 class TestCRRAmericanDividendOption:
@@ -193,18 +178,7 @@ class TestCRRAmericanDividendOption:
 
     def test_theta(self) -> None:
         option = _make_american()
-        tolerance.custom(
-            option.theta(),
-            float(_JAVA["crr_american"]["theta"]),
-            abs_tol=1e-8,
-            rel_tol=0.0,
-            reason=(
-                "theta = BSM-PDE(value, delta, gamma); "
-                "the -0.5*sigma^2*S0^2*gamma term amplifies gamma's last-bit "
-                "libm rounding by ~25.9x, yielding a ~1e-11 JVM<->CPython gap. "
-                "NPV/delta/gamma reach TIGHT."
-            ),
-        )
+        tolerance.tight(option.theta(), float(_JAVA["crr_american"]["theta"]))
 
 
 # ---------------------------------------------------------------------------
@@ -255,13 +229,9 @@ class TestCRREuropeanGreeksSanity:
         tolerance.custom(
             iv,
             _VOLATILITY,
-            abs_tol=1e-3,
+            abs_tol=1.4e-5,
             rel_tol=0.0,
-            reason=(
-                "round-trip implied vol at accuracy=1e-4; LOOSE-tier because "
-                "the CRR engine converges only to O(1/N) vs Black-Scholes closed "
-                "form, so the Brent solve is limited by tree discretization error."
-            ),
+            reason="the solver stops at 1e-4: C++'s, with C++'s tree, is off by 1.348e-5",
         )
 
 

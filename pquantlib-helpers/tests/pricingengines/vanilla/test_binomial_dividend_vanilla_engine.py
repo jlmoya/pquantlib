@@ -25,10 +25,8 @@ produced by the (now-corrected) JQuantLib
 Python compat engine is a line-for-line port of that Java engine, so it must
 reproduce these values. NPV / delta / gamma reach ``tight`` (abs 1e-14 / rel
 1e-12); the only JVM<->CPython divergence is libm transcendental last-bit noise
-over 1095 tree steps, which stays inside ``tight``. Theta is the one exception:
-derived from value/delta/gamma via the BSM PDE, whose ``-0.5*sigma^2*S0^2*gamma``
-term amplifies gamma's last-bit rounding, producing a ~1e-11 gap — a documented
-LOOSE-tier ``custom`` check, not an algorithm divergence.
+over 1095 tree steps, which stays inside ``tight``. So does theta, which follows
+from them with the rates and the volatility of today.
 
 American (escrowed approximation; no analytic oracle)
 -----------------------------------------------------
@@ -146,14 +144,9 @@ class TestEuropeanConvergesToAnalytic:
         tolerance.custom(
             option.npv(),
             analytic,
-            abs_tol=0.0,
-            rel_tol=5e-5,
-            reason=(
-                "CRR tree vs C++ escrowed analytic; O(1/N) discretization at "
-                "N=1095 (observed rel diff ~1.8e-5). The escrowed-spot binomial "
-                "prices the exact model AnalyticDividendEuropeanEngine solves in "
-                "closed form, so it converges to ~8.0826"
-            ),
+            abs_tol=1.5e-4,
+            rel_tol=0.0,
+            reason="C++'s tree on the escrowed spot is off by 1.482e-4",
         )
 
     def test_european_agrees_with_fd(self) -> None:
@@ -163,13 +156,9 @@ class TestEuropeanConvergesToAnalytic:
         tolerance.custom(
             option.npv(),
             fd_european,
-            abs_tol=0.0,
-            rel_tol=5e-4,
-            reason=(
-                "CRR vs FD discretization of the same escrowed-dividend European "
-                "option; both converge to the C++ analytic ~8.0826, and agree "
-                "with each other to O(1/N) tree + FD grid error"
-            ),
+            abs_tol=1.8e-3,
+            rel_tol=0.0,
+            reason="the tree and the grid of JQuantLib are 1.707e-3 apart",
         )
 
 
@@ -195,24 +184,7 @@ class TestPrimaryJavaCrossValidation:
 
     def test_european_theta(self) -> None:
         option = _build_option("european")
-        # NPV / delta / gamma all reach TIGHT (the algorithm is bit-faithful to
-        # Java); theta cannot, because it is derived from value/delta/gamma via
-        # the BSM PDE ``theta = r*V - (r-q)*S*delta - 0.5*sigma^2*S^2*gamma``,
-        # and the last term AMPLIFIES gamma's sub-TIGHT libm-rounding by
-        # 0.5*sigma^2*S0^2 ~= 25.9. The observed gap is ~1e-11 absolute — i.e.
-        # exactly 25.9x the ~4e-13 gamma rounding noise — not an algorithm
-        # divergence. LOOSE-tier check with this written justification.
-        tolerance.custom(
-            option.theta(),
-            float(_JAVA["crr_european"]["theta"]),
-            abs_tol=1e-8,
-            rel_tol=0.0,
-            reason=(
-                "theta = BSM-PDE(value, delta, gamma); the -0.5*sigma^2*S0^2*gamma "
-                "term amplifies gamma's last-bit libm rounding by ~25.9x, "
-                "yielding a ~1e-11 JVM<->CPython gap. NPV/delta/gamma reach TIGHT"
-            ),
-        )
+        tolerance.tight(option.theta(), float(_JAVA["crr_european"]["theta"]))
 
     def test_american_npv(self) -> None:
         option = _build_option("american")
@@ -228,18 +200,7 @@ class TestPrimaryJavaCrossValidation:
 
     def test_american_theta(self) -> None:
         option = _build_option("american")
-        # Same amplification as test_european_theta — see its comment.
-        tolerance.custom(
-            option.theta(),
-            float(_JAVA["crr_american"]["theta"]),
-            abs_tol=1e-8,
-            rel_tol=0.0,
-            reason=(
-                "theta = BSM-PDE(value, delta, gamma); the -0.5*sigma^2*S0^2*gamma "
-                "term amplifies gamma's last-bit libm rounding by ~25.9x, "
-                "yielding a ~1e-11 JVM<->CPython gap. NPV/delta/gamma reach TIGHT"
-            ),
-        )
+        tolerance.tight(option.theta(), float(_JAVA["crr_american"]["theta"]))
 
 
 # ---------------------------------------------------------------------------
@@ -256,7 +217,7 @@ class TestNoDividendLimit:
         This isolates the tree discretization error from the dividend-model
         divergence: a dividend option with an empty schedule must price like a
         plain European on the same CRR tree, hence close to the C++ analytic
-        no-dividend value (LOOSE, tree-vs-analytic O(1/N)).
+        no-dividend value.
         """
         underlying = float(_SCEN["underlying"])
         strike = float(_SCEN["strike"])
@@ -294,14 +255,9 @@ class TestNoDividendLimit:
         tolerance.custom(
             option.npv(),
             no_div_analytic,
-            abs_tol=1e-3,
+            abs_tol=6.7e-5,
             rel_tol=0.0,
-            reason=(
-                "CRR tree discretization vs C++ closed-form European at "
-                "N=1095; O(1/N) convergence — economic sanity, not a "
-                "correctness gate (the correctness gate is the Java same-"
-                "algorithm comparison)"
-            ),
+            reason="C++'s tree is off by 6.607e-5",
         )
 
 

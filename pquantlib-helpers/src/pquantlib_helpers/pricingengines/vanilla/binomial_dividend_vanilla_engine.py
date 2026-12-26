@@ -46,6 +46,7 @@ from pquantlib.methods.lattices.binomial_tree import (
 from pquantlib.methods.lattices.discretized_asset import DiscretizedAsset
 from pquantlib.payoffs import PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.greeks import black_scholes_theta
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
@@ -299,34 +300,7 @@ class BinomialDividendVanillaEngine(
         results.value = p0
         results.delta = delta0
         results.gamma = 2.0 * (delta1 - delta0) / (s2 - s_root)
-        results.theta = _black_scholes_theta(
-            value=p0,
-            delta=delta0,
-            gamma=results.gamma,
-            s0=s0,  # BSM PDE theta uses the observable spot; escrowed-scale delta/gamma are the observable-spot greeks (dS'/dS=1)
-            r=r_rate,
-            q=q_rate,
-            sigma=v,
-        )
-
-
-# duplicated from BinomialVanillaEngine._black_scholes_theta (binomial_engine.py)
-def _black_scholes_theta(
-    *,
-    value: float,
-    delta: float,
-    gamma: float,
-    s0: float,
-    r: float,
-    q: float,
-    sigma: float,
-) -> float:
-    """Theta from value/delta/gamma via the BSM PDE.
-
-    Java parity: ``Greeks.blackScholesTheta`` —
-    ``theta = r*V - (r-q)*S*delta - 0.5*sigma^2*S^2*gamma``.
-    """
-    return r * value - (r - q) * s0 * delta - 0.5 * sigma * sigma * s0 * s0 * gamma
+        results.theta = black_scholes_theta(process, p0, delta0, results.gamma)
 
 
 __all__ = [
