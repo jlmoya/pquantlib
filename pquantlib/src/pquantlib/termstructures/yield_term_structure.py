@@ -16,16 +16,8 @@ core functionality:
 Subclasses implement ``_discount_impl(t)``. Three modes (delegated /
 fixed / moving) are inherited from ``TermStructure``.
 
-Divergences from C++:
-
-- ``forward_rate`` overloaded variants — the C++ ``forwardRate(date,
-  Period, ...)`` helper that wraps ``d + p`` is omitted; callers
-  construct ``d2 = d + p`` themselves. Period arithmetic is already
-  available on ``pquantlib.time.date.Date``.
-- The Protocol surface (``pquantlib.termstructures.protocols``) exposes
-  simplified ``zero_rate(t)`` / ``forward_rate(t1, t2)`` that return
-  plain floats; this class returns ``InterestRate`` for parity with
-  the C++ richer API. Both surfaces coexist.
+The second argument of ``forward_rate`` can also be a period from the
+first date on.
 """
 
 from __future__ import annotations
@@ -44,6 +36,7 @@ from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
 from pquantlib.utilities.data_formatters import ordinal
 
 # C++ parity: yieldtermstructure.cpp anonymous namespace: ``const Time dt = 0.0001;``.
@@ -180,19 +173,21 @@ class YieldTermStructure(TermStructure):
     def forward_rate(
         self,
         t1: float | Date,
-        t2: float | Date,
+        t2: float | Date | Period,
         compounding: Compounding,
         frequency: Frequency = Frequency.Annual,
         extrapolate: bool = False,
         result_day_counter: DayCounter | None = None,
     ) -> InterestRate:
-        """Forward interest rate between two times or two dates.
+        """Forward interest rate between two times or two dates, or from a date over a period.
 
         # C++ parity: ``YieldTermStructure::forwardRate(...)``.
 
         If both args are equal the instantaneous forward rate is returned
         (computed by finite-difference around ``t``).
         """
+        if isinstance(t1, Date) and isinstance(t2, Period):
+            t2 = t1 + t2
         if isinstance(t1, Date) and isinstance(t2, Date):
             dc = result_day_counter if result_day_counter is not None else self.day_counter()
             d1, d2 = t1, t2
@@ -207,25 +202,15 @@ class YieldTermStructure(TermStructure):
             return InterestRate.implied_rate_dates(compound, dc, compounding, frequency, d1, d2)
         # Time overload
         assert not isinstance(t1, Date), "forward_rate: mixed Date/float args not allowed"
-        assert not isinstance(t2, Date), "forward_rate: mixed Date/float args not allowed"
+        assert not isinstance(t2, Date | Period), "forward_rate: mixed Date/float args not allowed"
         if t2 == t1:
             self.check_time_range(t1, extrapolate)
             t1_adj = max(t1 - _DT / 2.0, 0.0)
             t2_adj = t1_adj + _DT
             compound = self.discount(t1_adj, True) / self.discount(t2_adj, True)
-            # ALIGN(termstructures): C++ parity fix — a previous comment here
-            # claimed that after the reassignment ``t2 - t1`` "evaluates to
-            # ``dt``" and passed ``_DT`` instead.  That premise is false in
-            # floating point: for ``t1 = 59.75`` the adjusted pair differs by
-            # 1.0000000000033197e-04, a relative 3.3e-11 away from ``_DT``,
-            # because ``max(t - dt/2, 0) + dt`` rounds at the ULP of ``t``.
-            # C++ (yieldtermstructure.cpp:169-171) really does pass the
-            # reassigned ``t2 - t1``, so the instantaneous forward it returns
-            # carries that same rounding.  The 3.3e-11 gap is visible at
-            # TIGHT tolerance in anything that divides by a near-cancelling
-            # combination of instantaneous forwards (e.g. the perpetual-futures
-            # tail factor).  Note the Date overload above correctly passes
-            # ``_DT`` — C++ passes ``dt`` there (yieldtermstructure.cpp:144).
+            # C++ parity: the difference of the two times, which is not exactly
+            # ``_DT`` (yieldtermstructure.cpp:169-171). Between dates C++ takes
+            # ``dt`` itself.
             t_for_rate = t2_adj - t1_adj
         else:
             qassert.require(t2 > t1, f"t2 ({t2:g}) < t1 ({t1:g})")

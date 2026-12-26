@@ -32,6 +32,7 @@ Documented divergences from the C++ source:
 from __future__ import annotations
 
 from typing import Protocol, final
+from warnings import deprecated
 
 import numpy as np
 
@@ -226,6 +227,18 @@ class LogCubic:
         )
 
 
+@deprecated("Use KrugerLog instead")
+@final
+class DefaultLogCubic(LogCubic):
+    """``LogCubic(Kruger)``: monotonic, unlike :class:`KrugerLog`.
+
+    # C++ parity: ``DefaultLogCubic`` (loginterpolation.hpp:132-136).
+    """
+
+    def __init__(self) -> None:
+        super().__init__(DerivativeApprox.Kruger)
+
+
 @final
 class MonotonicLogCubic(LogCubic):
     """``LogCubic(Spline, monotonic, natural, natural)``.
@@ -248,9 +261,7 @@ class MonotonicLogCubic(LogCubic):
 class KrugerLog(LogCubic):
     """``LogCubic(Kruger, non-monotonic, natural, natural)``.
 
-    # C++ parity: ``KrugerLog`` (loginterpolation.hpp:146-152). Replaces the
-    # deprecated ``DefaultLogCubic``, which differed: it left ``monotonic``
-    # at the ``LogCubic`` default of ``true``.
+    # C++ parity: ``KrugerLog`` (loginterpolation.hpp:146-152).
     """
 
     def __init__(self) -> None:
@@ -472,6 +483,22 @@ class LogMixedLinearCubic:
         )
 
 
+@deprecated("Use KrugerLogMixedLinearCubic instead")
+@final
+class DefaultLogMixedLinearCubic(LogMixedLinearCubic):
+    """``LogMixedLinearCubic(n, behavior, Kruger)``: monotonic, unlike :class:`KrugerLogMixedLinearCubic`.
+
+    # C++ parity: ``DefaultLogMixedLinearCubic`` (loginterpolation.hpp:315-323).
+    """
+
+    def __init__(
+        self,
+        n: int,
+        behavior: MixedInterpolation.Behavior = MixedInterpolation.Behavior.ShareRanges,
+    ) -> None:
+        super().__init__(n, behavior, DerivativeApprox.Kruger)
+
+
 @final
 class MonotonicLogMixedLinearCubic(LogMixedLinearCubic):
     """# C++ parity: ``MonotonicLogMixedLinearCubic`` (loginterpolation.hpp:325-334)."""
@@ -542,6 +569,8 @@ class LogMixedLinearCubicNaturalSpline(LogMixedLinearCubicInterpolation):
 # ``Linear`` is re-exported so callers can build the C++ ``LogLinear``
 # equivalent (``LogInterpolation(x, y, Linear())``) without a second import.
 __all__ = [
+    "DefaultLogCubic",
+    "DefaultLogMixedLinearCubic",
     "FritschButlandLogCubic",
     "HarmonicLogCubic",
     "Interpolator",

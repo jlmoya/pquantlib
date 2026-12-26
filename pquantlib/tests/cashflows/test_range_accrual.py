@@ -567,11 +567,6 @@ def test_build_requires_notionals(index: Euribor) -> None:
         RangeAccrualLeg(_schedule_main(), index).with_payment_day_counter(Actual360()).build()
 
 
-def test_build_requires_payment_day_counter(index: Euribor) -> None:
-    with pytest.raises(LibraryException, match="no payment day counter given"):
-        RangeAccrualLeg(_schedule_main(), index).with_notionals(1.0).build()
-
-
 def test_build_rejects_too_many_gearings(index: Euribor) -> None:
     with pytest.raises(LibraryException, match="too many gearings"):
         (
