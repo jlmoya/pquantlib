@@ -1159,12 +1159,12 @@
   {
    "expected": {
     "point": [
-     0.4779530989463534,
-     0.41306683938517014,
-     0.3689446693682783
+     0.4166536736329771,
+     0.47626376725200664,
+     0.4263772538050958
     ],
-    "type": 1,
-    "value": -0.016355778076537212
+    "type": 0,
+    "value": 0.011182160199185345
    },
    "inputs": {
     "optimization": "GaussianSimulatedAnnealing"
@@ -1189,19 +1189,34 @@
   {
    "expected": {
     "point": [
-     0.4700780938178213,
-     0.42707611097044373,
-     0.39583889253029636
+     0.40148801408537904,
+     0.33356447285324353,
+     0.4435869726384124
     ],
-    "type": 1,
-    "value": -0.019113393535308533
+    "type": 0,
+    "value": 0.04262587673550022
    },
    "inputs": {
     "optimization": "VeryFastSimulatedReAnnealing"
    },
    "name": "VeryFastSimulatedReAnnealing"
+  },
+  {
+   "expected": {
+    "evaluations": 122,
+    "point": [
+     0.03068961249277022,
+     0.0002869299850460916
+    ],
+    "type": 0,
+    "value": 0.0009419346437727164
+   },
+   "inputs": {
+    "optimization": "SphereUntilCold"
+   },
+   "name": "SphereUntilCold"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/math/annealing_functors"
 }
