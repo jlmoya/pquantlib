@@ -127,7 +127,7 @@ def _phid(z: float) -> float:
         p = 0.0
     else:
         # every divisor is positive and the exponent is negative
-        expntl = math.exp(-zabs * zabs / 2)
+        expntl = ieee.exp(-zabs * zabs / 2)
         if zabs < cutoff:
             p = (
                 expntl
@@ -208,8 +208,8 @@ def _nd2(a: float, b: float, rho: float) -> float:  # noqa: PLR0915 — translit
             hs = (h * h + k * k) / 2
             asr = ieee.asin(r)
             for weight, node in _NODES[ng]:
-                sn = math.sin(asr * node / 2)
-                bvn = bvn + weight * math.exp((sn * hk - hs) / (1.0 - sn * sn))
+                sn = ieee.sin(asr * node / 2)
+                bvn = bvn + weight * ieee.exp((sn * hk - hs) / (1.0 - sn * sn))
             bvn = ieee.divide(bvn * asr, 2 * _TWO_PI)
         bvn = bvn + _phid(-h) * _phid(-k)
     else:
@@ -550,7 +550,7 @@ def _sincs(x: float) -> tuple[float, float]:
         sx = _sign(1 - ee * (1 - ee / 12) / 2, x)
         cs = ee * (1 - ee * (1 - 2 * ee / 15) / 3)
     else:
-        sx = math.sin(x)
+        sx = ieee.sin(x)
         cs = 1 - sx * sx
     return sx, cs
 
@@ -575,7 +575,7 @@ def _pntgnd(
     result = 0.0
     dt = rr * (rr - (ra - rb) * (ra - rb) - 2 * ra * rb * (1 - r))
     if dt > 0:
-        bt = (bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb)) / math.sqrt(dt)
+        bt = (bc * rr + ba * (r * rb - ra) + bb * (r * ra - rb)) / ieee.sqrt(dt)
         ft = _fdiv(ieee.sqrt(ba - r * bb), rr) + bb * bb
         if nuc < 1:
             if bt > -10 and ft < 100:
