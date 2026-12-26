@@ -1,7 +1,7 @@
-"""Default curves give back the quotes they were made from: C++ ``defaultprobabilitycurves.cpp`` (v1.44.1).
+"""Default curves give back the quotes they were made from.
 
-# C++ parity: testFlatHazardConsistency, testFlatDensityConsistency, testLinearDensityConsistency,
-# testLogLinearSurvivalConsistency and testUpfrontBootstrap (:153-398). The tolerance of C++ is 1e-6; 1e-12 holds.
+# C++ parity: test-suite/defaultprobabilitycurves.cpp (v1.44.1), testFlatHazardConsistency, testFlatDensityConsistency,
+# testLinearDensityConsistency, testLogLinearSurvivalConsistency and testUpfrontBootstrap. The tolerance of C++ is 1e-6; 1e-12 holds.
 """
 
 from __future__ import annotations
