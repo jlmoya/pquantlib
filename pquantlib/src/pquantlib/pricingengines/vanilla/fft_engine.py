@@ -43,7 +43,7 @@ from pquantlib import qassert
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.instruments.vanilla_option import VanillaOption
-from pquantlib.math import complex_functions, ieee
+from pquantlib.math import ieee
 from pquantlib.math.fast_fourier_transform import FastFourierTransform
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.option import OptionArguments
@@ -223,8 +223,8 @@ class FFTEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
                     / 3.0
                 )
                 psi = df * self.complex_fourier_transform(v_j - (alpha + 1.0) * i1)
-                psi = complex_functions.divide(
-                    psi, alpha * alpha + alpha - v_j * v_j + i1 * (2.0 * alpha + 1.0) * v_j
+                psi = psi / (
+                    alpha * alpha + alpha - v_j * v_j + i1 * (2.0 * alpha + 1.0) * v_j
                 )
                 fti.append(cmath.exp(i1 * b * v_j) * sw * psi)
 

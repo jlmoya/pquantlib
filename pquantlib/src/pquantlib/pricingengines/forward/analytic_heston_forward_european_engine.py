@@ -22,7 +22,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.forward_vanilla_option import ForwardOptionArguments
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import complex_functions, ieee
+from pquantlib.math import ieee
 from pquantlib.math.ieee import divide, power
 from pquantlib.math.integrals.gaussian_quadrature import GaussLegendreIntegration
 from pquantlib.math.modified_bessel import modified_bessel_i
@@ -49,7 +49,7 @@ def _p12_integrand(
             0.5
             * phi_right_limit
             * (
-                complex_functions.divide(cmath.exp(-phi_dash * log_k * _I), phi_dash * _I)
+                (cmath.exp(-phi_dash * log_k * _I) / (phi_dash * _I))
                 * engine.ch_f(phi_dash + adj, tenor)
             ).real
         )

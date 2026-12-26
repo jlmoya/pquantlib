@@ -77,7 +77,9 @@ def test_prices_and_additional_results_match_cpp(name: str, reset: int) -> None:
         if case["npv"] is None:
             assert math.isnan(option.npv()), where
         else:
-            tolerance.tight(option.npv(), case["npv"], reason=where)
+            # The difference of two terms of the size of the spot, 100. The smallest price, 0.0094, moves by 1.7e-14 in C++
+            # when an input changes in the last bit.
+            tolerance.custom(option.npv(), case["npv"], abs_tol=2e-14, rel_tol=1e-12, reason=where)
         results = option.additional_results()
         for key, expected in case["results"].items():
             _check(results[key], expected, f"{where}, {key}")

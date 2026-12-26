@@ -23,9 +23,8 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import complex_functions, elementwise, ieee
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
-from pquantlib.math.complex_functions import divide
 from pquantlib.math.distributions.gamma_function import GammaFunction
 from pquantlib.math.integrals.fourier_integration import FourierIntegration
 from pquantlib.math.ode.fractional_adams import FractionalAdams, RiemannLiouvilleWeights
@@ -165,16 +164,10 @@ def _pade_values(coefficients: Sequence[_PadeCoefficients], y: Array) -> Array:
 
     # C++ parity: ``evaluatePade`` (analyticroughhestonengine.cpp:488-494).
     """
-    y = y[:, np.newaxis, np.newaxis]
-    p1, p2, p3 = (_pairs([getattr(c, name) for c in coefficients]) for name in ("p1", "p2", "p3"))
-    q1, q2, q3 = (_pairs([getattr(c, name) for c in coefficients]) for name in ("q1", "q2", "q3"))
-    numerator = y * (p1 + y * (p2 + y * p3))
-    denominator = y * (q1 + y * (q2 + y * q3))
-    denominator[:, 0] += 1.0
-    return np.stack(
-        complex_functions.divide_arrays(numerator[:, 0], numerator[:, 1], denominator[:, 0], denominator[:, 1]),
-        axis=1,
-    )
+    y = y[:, np.newaxis]
+    p1, p2, p3, q1, q2, q3 = np.array([(c.p1, c.p2, c.p3, c.q1, c.q2, c.q3) for c in coefficients]).T
+    h = y * (p1 + y * (p2 + y * p3)) / (1.0 + y * (q1 + y * (q2 + y * q3)))
+    return np.stack([h.real, h.imag], axis=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,8 +230,7 @@ class _APHelper:
         # above 1 and falls exponentially.
         if not cmath.isfinite(phi) or phi.real * phi.real + phi.imag * phi.imag > 1.0:
             phi = 0j
-        amplitude = _exp(complex(0.0, u * self._freq)) * (phi_bs - phi)
-        return complex_functions.divide(amplitude, z * z_prime).real * self._s_alpha
+        return (_exp(complex(0.0, u * self._freq)) * (phi_bs - phi) / (z * z_prime)).real * self._s_alpha
 
     def control_variate_value(self) -> float:
         return BlackCalculator.from_type_strike(
@@ -447,15 +439,15 @@ class AnalyticRoughHestonEngine(GenericModelEngine[RoughHestonModel, OptionArgum
             beta3 = b3 / (sigma * sigma * sigma)
 
             w = kappa / sigma - 1j * (rho * v)
-            root = complex_functions.sqrt(v * (v + 1j) + w * w)
+            root = cmath.sqrt(v * (v + 1j) + w * w)
             name = f"({v.real:g},{v.imag:g})"
             qassert.require(
                 abs(root) > 1e-8,
                 f"Pade approximation is singular at z = {name}; use the Adams predictor-corrector engine for this contour point",
             )
             gamma0 = (w - root) / sigma
-            gamma1 = divide(-gamma0 * s1, root)
-            gamma2 = divide(gamma0 * s2, root * root) + divide(0.5 * sigma * gamma1 * gamma1, root)
+            gamma1 = -gamma0 * s1 / root
+            gamma2 = gamma0 * s2 / (root * root) + 0.5 * sigma * gamma1 * gamma1 / root
 
             det = _det3(gamma0, gamma1, gamma2, -beta1, gamma0, gamma1, -beta2, -beta1, gamma0)
             qassert.require(
@@ -463,9 +455,9 @@ class AnalyticRoughHestonEngine(GenericModelEngine[RoughHestonModel, OptionArgum
                 f"Pade denominator system is ill-conditioned at z = {name}; "
                 "use the Adams predictor-corrector engine for this contour point",
             )
-            q1 = divide(_det3(beta1, gamma1, gamma2, beta2, gamma0, gamma1, beta3, -beta1, gamma0), det)
-            q2 = divide(_det3(gamma0, beta1, gamma2, -beta1, beta2, gamma1, -beta2, beta3, gamma0), det)
-            q3 = divide(_det3(gamma0, gamma1, beta1, -beta1, gamma0, beta2, -beta2, -beta1, beta3), det)
+            q1 = _det3(beta1, gamma1, gamma2, beta2, gamma0, gamma1, beta3, -beta1, gamma0) / det
+            q2 = _det3(gamma0, beta1, gamma2, -beta1, beta2, gamma1, -beta2, beta3, gamma0) / det
+            q3 = _det3(gamma0, gamma1, beta1, -beta1, gamma0, beta2, -beta2, -beta1, beta3) / det
             result.append(
                 _PadeCoefficients(beta1, beta2 + beta1 * q1, beta3 + beta2 * q1 + beta1 * q2, q1, q2, q3)
             )

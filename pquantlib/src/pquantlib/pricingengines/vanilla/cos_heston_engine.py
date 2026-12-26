@@ -47,7 +47,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import complex_functions, ieee
+from pquantlib.math import ieee
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
@@ -129,22 +129,16 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         v0 = self._v0
         sigma2 = sigma * sigma
 
-        d = complex_functions.sqrt(
+        d = cmath.sqrt(
             complex(kappa, -rho * sigma * u) ** 2 + complex(u * u, u) * sigma2
         )
         g = complex(kappa, -rho * sigma * u)
-        big_g = complex_functions.divide(g - d, g + d)
+        big_g = (g - d) / (g + d)
         ex = cmath.exp(-d * t)
 
         return cmath.exp(
-            complex_functions.divide(v0 / sigma2 * (1.0 - ex), 1.0 - big_g * ex) * (g - d)
-            + kappa
-            * theta
-            / sigma2
-            * (
-                (g - d) * t
-                - 2.0 * complex_functions.log(complex_functions.divide(1.0 - big_g * ex, 1.0 - big_g))
-            )
+            v0 / sigma2 * (1.0 - ex) / (1.0 - big_g * ex) * (g - d)
+            + kappa * theta / sigma2 * ((g - d) * t - 2.0 * cmath.log((1.0 - big_g * ex) / (1.0 - big_g)))
         )
 
     # --- cumulants and moments ---------------------------------------------
