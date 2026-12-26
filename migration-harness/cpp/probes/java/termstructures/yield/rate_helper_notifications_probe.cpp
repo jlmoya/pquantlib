@@ -41,7 +41,8 @@ namespace {
 
     struct Flag : public Observer {
         bool up = false;
-        void update() override { up = true; }
+        Size count = 0;
+        void update() override { up = true; ++count; }
         bool lower() {
             bool was = up;
             up = false;
@@ -53,7 +54,7 @@ namespace {
         ext::shared_ptr<SimpleQuote> rate = ext::make_shared<SimpleQuote>(0.02);
         ext::shared_ptr<YieldTermStructure> curve =
             ext::make_shared<FlatForward>(today, Handle<Quote>(rate), Actual365Fixed());
-        Handle<YieldTermStructure> handle{curve};
+        RelinkableHandle<YieldTermStructure> handle{curve};
     };
 
     struct Market {
@@ -290,6 +291,71 @@ int main() {
             events["fixing"] = notified([&] { index->addFixing(fixingDate, 0.02); });
         events["evaluation_date"] = notified([&] { Settings::instance().evaluationDate() = today + 1; });
         out.addCase("instrument of " + entry.first, json::object(), json{{"notified", events}, {"values", values}});
+    }
+    add("overnight_ibor_base", [&](const Market& m) {
+        return ext::make_shared<OvernightIborBasisSwapRateHelper>(m.quote, 5 * Years, 2, target, Following, false,
+                                                                  estr(m), euribor3(m), Handle<YieldTermStructure>(), true);
+    }, es);
+    add("overnight_overnight_base", [&](const Market& m) {
+        return ext::make_shared<OvernightOvernightBasisSwapRateHelper>(
+            m.quote, 5 * Years, 2, target, Following, false, ext::make_shared<Eonia>(m.otherForwarding.handle), estr(m),
+            Handle<YieldTermStructure>(), true);
+    }, es);
+
+    // Keep the original instrument through a date roll. A new relative-date
+    // swap shares its links with the old swap; a dated swap stays in place.
+    for (const auto& name : {"swap", "swap_without_discount", "swap_dates", "swap_index", "ois", "ois_dates",
+                             "multiple_resets", "overnight_future", "bma_swap", "ibor_ibor_base", "ibor_ibor_other",
+                             "ibor_ibor_stub", "overnight_ibor", "overnight_overnight", "overnight_ibor_base",
+                             "overnight_overnight_base"}) {
+        IndexManager::instance().clearHistories();
+        Settings::instance().evaluationDate() = today;
+        l3->addFixing(today - 1, 0.02);
+        l3->addFixing(today, 0.02);
+        bma->addFixing(today, 0.015);
+        e3->addFixing(today, 0.02);
+        e6->addFixing(today, 0.02);
+        Market m;
+        Curve first, second;
+        second.rate->setValue(0.035);
+        const auto helper = helpers.at(name).first(m);
+        const auto original = instrumentOf(helper);
+        Flag ofHelper, ofOriginal;
+        ofHelper.registerWith(helper);
+        ofOriginal.registerWith(original);
+        json steps;
+        const ext::shared_ptr<Observable> dates = Settings::instance().evaluationDate();
+        const auto step = [&](const std::string& event, const auto& change) {
+            const auto previous = instrumentOf(helper);
+            const auto before = dates.use_count();
+            ofHelper.count = ofOriginal.count = 0;
+            change();
+            const auto current = instrumentOf(helper);
+            auto& row = steps[event];
+            row["same"] = current == previous;
+            row["original"] = current == original;
+            row["helper_updates"] = ofHelper.count;
+            row["original_updates"] = ofOriginal.count;
+            if (current == previous)
+                row["date_observers_added"] = dates.use_count() - before;
+            row["before_quote"] = current->NPV();
+            row["implied_quote"] = helper->impliedQuote();
+            row["after_quote"] = current->NPV();
+            original->deepUpdate();
+            row["original_npv"] = original->NPV();
+        };
+        const auto linkFirst = [&] { helper->setTermStructure(first.curve.get()); };
+        const auto linkSecond = [&] { helper->setTermStructure(second.curve.get()); };
+        step("first", linkFirst);
+        step("again", linkFirst);
+        step("second", linkSecond);
+        step("rate", [&] { second.rate->setValue(0.04); });
+        step("date", [&] { Settings::instance().evaluationDate() = today + 1; });
+        step("back", linkFirst);
+        step("repeat", linkFirst);
+        step("discount", [&] { m.discount.handle.linkTo(second.curve); });
+        step("refresh", linkFirst);
+        out.addCase(std::string("relink ") + name, json::object(), steps);
     }
     out.write();
     return 0;

@@ -11,9 +11,6 @@ bootstrapped. The other index must have a forecast curve.
   being bootstrapped, unless they are given another one.
 
 ``implied_quote`` is the basis (in absolute rate, e.g. 0.0010) that zeroes the swap NPV.
-
-C++ links a handle to the curve being bootstrapped; here the swap is built again on that curve, as in
-``SwapRateHelper``.
 """
 
 from __future__ import annotations
@@ -31,11 +28,12 @@ from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.swap import BASIS_POINT, Leg, Swap
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
@@ -90,7 +88,6 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         convention: BusinessDayConvention,
         end_of_month: bool,
         discount_handle: YieldTermStructureProtocol | None,
-        bootstrap_base_curve: bool,
         payment_lag: int,
         rule: DateGeneration,
     ) -> None:
@@ -101,20 +98,15 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         self._convention: BusinessDayConvention = convention
         self._end_of_month: bool = end_of_month
         self._discount_handle: YieldTermStructureProtocol | None = discount_handle
-        self._bootstrap_base_curve: bool = bootstrap_base_curve
         self._payment_lag: int = payment_lag
         self._rule: DateGeneration = rule
         self._swap: Swap
-        self._swap_discount_curve: YieldTermStructureProtocol | None = None
+        self._forecast = RelinkableYieldTermStructure()
+        self._discount: RelinkableYieldTermStructure | None = None
 
     @abstractmethod
     def _make_legs(self) -> tuple[Leg, Leg]:
         """The base leg and the other leg."""
-
-    def _discount_curve(self) -> YieldTermStructureProtocol | None:
-        """The curve for both legs. There is none before the helper is given the curve being bootstrapped."""
-        given = linked(self._discount_handle)
-        return self._term_structure if self._term_structure is None or given is None else given
 
     def _observe_all(self, indices: Iterable[IborIndex]) -> None:
         for index in indices:
@@ -159,22 +151,18 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
             .build()
         )
 
-    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
-        """The curves that do not notify the swap."""
-        return (self._term_structure,)
-
     def _make_swap(self) -> Swap:
         swap = Swap.from_legs(*self._make_legs())
-        self._swap_discount_curve = self._discount_curve()
-        swap.set_pricing_engine(DiscountingSwapEngine(self._swap_discount_curve))
+        # Ibor-ibor uses the external discount handle directly (basisswapratehelpers.cpp:129).
+        discount = self._discount_handle if self._discount is None else self._discount
+        swap.set_pricing_engine(DiscountingSwapEngine(discount))
         return swap
 
     def _initialize_dates(self) -> None:
         self._earliest_date = self._calendar.advance(
             self._today(), self._settlement_days, TimeUnit.Days, BusinessDayConvention.Following
         )
-        with unobserved(*self._unobserved_curves()):
-            self._swap = self._make_swap()
+        self._swap = self._make_swap()
         last_coupons = [leg[-1] for leg in self._swap.legs()]
         self._maturity_date = max(_accrual_end(c) for c in last_coupons)
         self._latest_relevant_date = max(
@@ -183,11 +171,8 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         self._apply_pillar_choice(PillarChoice.LastRelevantDate)
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked or self._discount_curve() is not self._swap_discount_curve:
-            with unobserved(*self._unobserved_curves()):
-                self._swap = self._make_swap()
+        link_curves(ts, self._forecast, self._discount, self._discount_handle)
 
     def implied_quote(self) -> float:
         # The curve may have changed without a notification.
@@ -236,30 +221,23 @@ class IborIborBasisSwapRateHelper(_BasisSwapRateHelper):
         assert other_index is not None
         _require_no_stubs(base_stubs if bootstrap_base_curve else other_stubs)
         super().__init__(
-            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, bootstrap_base_curve,
-            payment_lag, rule,
+            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, payment_lag, rule,
         )
         self._use_indexed_coupons: bool | None = use_indexed_coupons
         self._base_stubs: StubIndexSelection = base_stubs
         self._other_stubs: StubIndexSelection = other_stubs
 
         # The index whose curve is bootstrapped must not bring one of its own.
-        self._base_index: IborIndex = base_index.clone(None) if bootstrap_base_curve else base_index
-        self._other_index: IborIndex = other_index if bootstrap_base_curve else other_index.clone(None)
+        self._base_index: IborIndex = base_index.clone(self._forecast) if bootstrap_base_curve else base_index
+        self._other_index: IborIndex = other_index if bootstrap_base_curve else other_index.clone(self._forecast)
+        self._forecast.unregister_with(self._base_index if bootstrap_base_curve else self._other_index)
         self._observe_all(
             (self._base_index, self._other_index, *self._base_stubs.indices(), *self._other_stubs.indices())
         )
         self._initialize_dates_at_construction()
 
-    def _discount_curve(self) -> YieldTermStructureProtocol | None:
-        return self._discount_handle
-
     def _make_legs(self) -> tuple[Leg, Leg]:
         base_index, other_index = self._base_index, self._other_index
-        if self._bootstrap_base_curve:
-            base_index = base_index.clone(self._term_structure)
-        else:
-            other_index = other_index.clone(self._term_structure)
         return (
             self._ibor_leg(base_index, self._use_indexed_coupons, self._base_stubs),
             self._ibor_leg(other_index, self._use_indexed_coupons, self._other_stubs),
@@ -314,8 +292,7 @@ class OvernightIborBasisSwapRateHelper(_BasisSwapRateHelper):
         if not bootstrap_base_curve:
             _require_no_stubs(ibor_stubs)
         super().__init__(
-            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, bootstrap_base_curve,
-            payment_lag, rule,
+            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, payment_lag, rule,
         )
         self._overnight_payment_frequency: Frequency | None = overnight_payment_frequency
         self._use_indexed_coupons: bool | None = use_indexed_coupons
@@ -325,27 +302,21 @@ class OvernightIborBasisSwapRateHelper(_BasisSwapRateHelper):
         self._ibor_stubs: StubIndexSelection = ibor_stubs
 
         # The index whose curve is bootstrapped must not bring one of its own.
-        self._base_index: OvernightIndex = base_index.clone(None) if bootstrap_base_curve else base_index
-        self._other_index: IborIndex = other_index if bootstrap_base_curve else other_index.clone(None)
+        self._discount = RelinkableYieldTermStructure()
+        self._base_index: OvernightIndex = base_index.clone(self._forecast) if bootstrap_base_curve else base_index
+        self._other_index: IborIndex = other_index if bootstrap_base_curve else other_index.clone(self._forecast)
+        self._forecast.unregister_with(self._base_index if bootstrap_base_curve else self._other_index)
         self._observe_all((self._base_index, self._other_index, *self._ibor_stubs.indices()))
         self._initialize_dates_at_construction()
 
     def _make_legs(self) -> tuple[Leg, Leg]:
         base_index, other_index = self._base_index, self._other_index
-        if self._bootstrap_base_curve:
-            base_index = base_index.clone(self._term_structure)
-        else:
-            other_index = other_index.clone(self._term_structure)
         frequency = self._overnight_payment_frequency
         tenor = other_index.tenor() if frequency is None else Period.from_frequency(frequency)
         return (
             self._overnight_leg(tenor, base_index, self._averaging_method, self._telescopic_value_dates),
             self._ibor_leg(other_index, self._use_indexed_coupons, self._ibor_stubs),
         )
-
-    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
-        """# C++ parity: ``setTermStructure`` (basisswapratehelpers.cpp:274-288) links the discount curve unobserved."""
-        return self._term_structure, self._discount_handle
 
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(OvernightIborBasisSwapRateHelper, self, visitor):
@@ -386,8 +357,7 @@ class OvernightOvernightBasisSwapRateHelper(_BasisSwapRateHelper):
         assert base_index is not None
         assert other_index is not None
         super().__init__(
-            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, bootstrap_base_curve,
-            payment_lag, rule,
+            basis, tenor, settlement_days, calendar, convention, end_of_month, discount_handle, payment_lag, rule,
         )
         self._payment_frequency: Frequency = payment_frequency
         self._base_averaging_method: RateAveraging = base_averaging_method
@@ -395,27 +365,21 @@ class OvernightOvernightBasisSwapRateHelper(_BasisSwapRateHelper):
         self._telescopic_value_dates: bool = telescopic_value_dates
 
         # The index whose curve is bootstrapped must not bring one of its own.
-        self._base_index: OvernightIndex = base_index.clone(None) if bootstrap_base_curve else base_index
-        self._other_index: OvernightIndex = other_index if bootstrap_base_curve else other_index.clone(None)
+        self._discount = RelinkableYieldTermStructure()
+        self._base_index: OvernightIndex = base_index.clone(self._forecast) if bootstrap_base_curve else base_index
+        self._other_index: OvernightIndex = other_index if bootstrap_base_curve else other_index.clone(self._forecast)
+        self._forecast.unregister_with(self._base_index if bootstrap_base_curve else self._other_index)
         self._observe_all((self._base_index, self._other_index))
         self._initialize_dates_at_construction()
 
     def _make_legs(self) -> tuple[Leg, Leg]:
         base_index, other_index = self._base_index, self._other_index
-        if self._bootstrap_base_curve:
-            base_index = base_index.clone(self._term_structure)
-        else:
-            other_index = other_index.clone(self._term_structure)
         tenor = Period.from_frequency(self._payment_frequency)
         telescopic = self._telescopic_value_dates
         return (
             self._overnight_leg(tenor, base_index, self._base_averaging_method, telescopic),
             self._overnight_leg(tenor, other_index, self._other_averaging_method, telescopic),
         )
-
-    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
-        """# C++ parity: ``setTermStructure`` (basisswapratehelpers.cpp:406-420) links the discount curve unobserved."""
-        return self._term_structure, self._discount_handle
 
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(OvernightOvernightBasisSwapRateHelper, self, visitor):

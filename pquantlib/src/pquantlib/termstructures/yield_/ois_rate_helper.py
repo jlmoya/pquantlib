@@ -4,9 +4,6 @@
 
 The second C++ constructor, with a start and an end date instead of settlement
 days and a tenor, is :meth:`OISRateHelper.from_dates`.
-
-Python divergence from C++: this port has no relinkable ``Handle``, so the swap
-is built again when the helper is given another curve.
 """
 
 from __future__ import annotations
@@ -18,13 +15,13 @@ from pquantlib.cashflows.coupon_pricer import set_coupon_pricer
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observer import unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -94,9 +91,10 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._start_date: Date | None = start_date
         self._end_date: Date | None = end_date
         self._evaluation_date: Date | None = evaluation_date
-        # On no curve: the curve under construction must not notify the helper.
-        self._overnight_index: OvernightIndex = overnight_index.clone(None)
-        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
+        self._forecast = RelinkableYieldTermStructure()
+        self._discount = RelinkableYieldTermStructure()
+        self._overnight_index: OvernightIndex = overnight_index.clone(self._forecast)
+        self._forecast.unregister_with(self._overnight_index)
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._telescopic_value_dates: bool = telescopic_value_dates
         self._payment_lag: int = payment_lag
@@ -200,11 +198,6 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     # --- swap and dates --------------------------------------------------------
 
-    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
-        """The curve given for discounting if there is one, else the curve being bootstrapped."""
-        given = linked(self._discount_curve)
-        return self._term_structure if given is None else given
-
     def _make_swap(self) -> OvernightIndexedSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
 
@@ -217,10 +210,9 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             simplify_notification_graph,
         )
 
-        curve = self._term_structure
         # The spread is left out: it may be a quote, and change.
         builder = (
-            MakeOIS(self._tenor, self._overnight_index.clone(curve), 0.0, self._forward_start)
+            MakeOIS(self._tenor, self._overnight_index, 0.0, self._forward_start)
             .with_telescopic_value_dates(self._telescopic_value_dates)
             .with_payment_lag(self._payment_lag)
             .with_payment_adjustment(self._payment_convention)
@@ -233,9 +225,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             .with_termination_date_convention(self._convention)
             .with_observation_shift(self._apply_observation_shift)
         )
-        self._swap_discounting_curve = discount = self._discounting_curve()
-        if discount is not None:
-            builder.with_discounting_term_structure(discount)
+        builder.with_discounting_term_structure(self._discount)
         if self._payment_calendar is not None:
             builder.with_payment_calendar(self._payment_calendar)
         if self._end_of_month is not None:
@@ -264,8 +254,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (oisratehelper.cpp:128-209)."""
-        with unobserved(self._term_structure, self._discount_curve):
-            self._swap = self._make_swap()
+        self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -302,11 +291,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
         """# C++ parity: ``setTermStructure`` (oisratehelper.cpp:211-225)."""
-        relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
-            with unobserved(self._term_structure, self._discount_curve):
-                self._swap = self._make_swap()
+        link_curves(ts, self._forecast, self._discount, self._discount_curve)
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.

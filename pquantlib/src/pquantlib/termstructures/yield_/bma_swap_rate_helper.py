@@ -15,9 +15,6 @@ a maturity that already falls on a Wednesday jumps a full week.
 **Two curves are in play.** The BMA leg forecasts on the curve being
 bootstrapped; the Libor leg forecasts on, and the swap discounts on, the
 forwarding curve of the Ibor index.
-
-C++ links a handle to the curve being bootstrapped; here the swap is built
-again on that curve, as in ``SwapRateHelper``.
 """
 
 from __future__ import annotations
@@ -26,10 +23,12 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.indexes.bma_index import BMAIndex
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.schedule import MakeSchedule
 from pquantlib.time.time_unit import TimeUnit
@@ -76,6 +75,7 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._bma_day_count: DayCounter = bma_day_count
         self._bma_index: BMAIndex = bma_index
         self._ibor_index: IborIndex = ibor_index
+        self._forecast = RelinkableYieldTermStructure()
         self._swap: BMASwap
 
         observe(self, ibor_index)
@@ -130,7 +130,7 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
             ibor_index,
             ibor_index.day_counter(),
             bma_schedule,
-            BMAIndex(self._term_structure),  # type: ignore[arg-type]
+            BMAIndex(self._forecast),
             self._bma_day_count,
         )
         swap.set_pricing_engine(DiscountingSwapEngine(ibor_index.forecast_term_structure()))
@@ -146,8 +146,7 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._earliest_date = self._calendar.advance(
             self._today(), self._settlement_days, TimeUnit.Days, BusinessDayConvention.Following
         )
-        with unobserved(self._term_structure):
-            self._swap = self._make_swap()
+        self._swap = self._make_swap()
         d = self._calendar.adjust(self._swap.maturity_date(), BusinessDayConvention.Following)
         w = int(d.weekday())
         next_wednesday = d + (11 - w) if w >= 4 else d + (4 - w)
@@ -157,11 +156,8 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
     # --- BootstrapHelper interface ----------------------------------------
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked:
-            with unobserved(self._term_structure):
-                self._swap = self._make_swap()
+        link_curves(ts, self._forecast)
 
     def implied_quote(self) -> float:
         """Fair Libor fraction of the swap.
