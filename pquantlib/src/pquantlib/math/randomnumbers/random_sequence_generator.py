@@ -106,6 +106,8 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
 
     def next_sequences(self, count: int) -> list[SequenceSample]:
         """What ``count`` calls of ``next_sequence`` return."""
+        if count == 0:
+            return []
         if type(self) is not RandomSequenceGenerator or not _can_batch(self._rng):
             return [self.next_sequence() for _ in range(count)]
         return self._mt_sequences(self._rng, count)

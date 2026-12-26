@@ -78,6 +78,8 @@ class InverseCumulativeRsg[
 
     def next_sequences(self, count: int) -> list[SequenceSample]:
         """What ``count`` calls of ``next_sequence`` return."""
+        if count == 0:
+            return []
         if type(self) is not InverseCumulativeRsg:
             return [self.next_sequence() for _ in range(count)]
         usg = self._usg

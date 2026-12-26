@@ -84,6 +84,8 @@ class SobolBrownianBridgeRsg:
 
     def next_sequences(self, count: int) -> Array:
         """What ``count`` calls of ``next_sequence`` return, one in each row."""
+        if count == 0:
+            return np.empty((0, self._seq.size), dtype=np.float64)
         return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
 
     def last_sequence(self) -> Array:
@@ -135,6 +137,8 @@ class Burley2020SobolBrownianBridgeRsg:
 
     def next_sequences(self, count: int) -> Array:
         """What ``count`` calls of ``next_sequence`` return, one in each row."""
+        if count == 0:
+            return np.empty((0, self._seq.size), dtype=np.float64)
         return np.array([self.next_sequence() for _ in range(count)], dtype=np.float64)
 
     def last_sequence(self) -> Array:
