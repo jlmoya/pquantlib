@@ -129,6 +129,6 @@ class IndexManager(Singleton):
         if duplicated is not None:
             qassert.fail(
                 f"At least one duplicated fixing provided: "
-                f"{duplicated[0]}, {duplicated[1]:g} while {history[duplicated[0]]} "
+                f"{duplicated[0]}, {duplicated[1]:g} while {history[duplicated[0]]:g} "
                 f"value is already present",
             )

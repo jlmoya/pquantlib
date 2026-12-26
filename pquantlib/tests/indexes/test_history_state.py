@@ -62,3 +62,18 @@ def test_rejection_records_a_null_date_before_notification() -> None:
     assert history.last_date() == saturday
     assert history[saturday] is None
     assert history[_FRIDAY] == 0.0123456789
+
+
+def test_duplicate_reports_the_existing_rate_at_stream_precision() -> None:
+    index = Euribor6M()
+    index.add_fixing(_FRIDAY, 0.0123456789)
+    counter = _Counter()
+    index.register_with(counter)
+    with pytest.raises(LibraryException) as error:
+        index.add_fixing(_FRIDAY, 0.05)
+    assert str(error.value) == (
+        "At least one duplicated fixing provided: January 3rd, 2025, 0.05 "
+        "while 0.0123457 value is already present"
+    )
+    assert counter.count == 1
+    assert index.past_fixing(_FRIDAY) == 0.0123456789
