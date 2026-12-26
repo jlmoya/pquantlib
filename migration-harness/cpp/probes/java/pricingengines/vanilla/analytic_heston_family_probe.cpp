@@ -62,6 +62,9 @@ int main() {
         std::vector<Named> engines = {
             {"heston/default", ext::make_shared<AnalyticHestonEngine>(heston)},
             {"heston/order", ext::make_shared<AnalyticHestonEngine>(heston, 64)},
+            {"heston/order_1", ext::make_shared<AnalyticHestonEngine>(heston, 1)},
+            {"heston/order_4", ext::make_shared<AnalyticHestonEngine>(heston, 4)},
+            {"heston/order_16", ext::make_shared<AnalyticHestonEngine>(heston, 16)},
             {"heston/tolerance", ext::make_shared<AnalyticHestonEngine>(heston, 1e-8, 100000)},
             {"bates/default", ext::make_shared<BatesEngine>(bates)},
             {"bates/tolerance", ext::make_shared<BatesEngine>(bates, 1e-8, 100000)},

@@ -37,6 +37,57 @@
   {
    "expected": [
     {
+     "evaluations": 1,
+     "npv": 5.4216446906252385
+    },
+    {
+     "evaluations": 1,
+     "npv": 1.8021093089170785
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/order_1"
+   },
+   "name": "heston/order_1/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 4,
+     "npv": 4.406944486828106
+    },
+    {
+     "evaluations": 4,
+     "npv": 2.2834744529140036
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/order_4"
+   },
+   "name": "heston/order_4/plain"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 16,
+     "npv": 4.336550196152892
+    },
+    {
+     "evaluations": 16,
+     "npv": 2.2903876275106674
+    }
+   ],
+   "inputs": {
+    "changed": false,
+    "engine": "heston/order_16"
+   },
+   "name": "heston/order_16/plain"
+  },
+  {
+   "expected": [
+    {
      "evaluations": 440,
      "npv": 4.336551533799394
     },
@@ -1138,6 +1189,57 @@
     "engine": "heston/order"
    },
    "name": "heston/order/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 1,
+     "npv": 6.439911388830618
+    },
+    {
+     "evaluations": 1,
+     "npv": 2.4081407820682514
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/order_1"
+   },
+   "name": "heston/order_1/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 4,
+     "npv": 6.006436834631947
+    },
+    {
+     "evaluations": 4,
+     "npv": 2.639533879230406
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/order_4"
+   },
+   "name": "heston/order_4/changed"
+  },
+  {
+   "expected": [
+    {
+     "evaluations": 16,
+     "npv": 6.004752605559218
+    },
+    {
+     "evaluations": 16,
+     "npv": 2.6396486330053324
+    }
+   ],
+   "inputs": {
+    "changed": true,
+    "engine": "heston/order_16"
+   },
+   "name": "heston/order_16/changed"
   },
   {
    "expected": [
