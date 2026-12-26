@@ -95,7 +95,8 @@ class InverseCumulativeRsg[
 
     def _mapped(self, uniforms: Array) -> Array:
         icd = self._icd
-        if uniforms.size > _FEW and isinstance(icd, InverseCumulativeNormal):
+        # Subclasses can override the scalar quantile called by QuantLib v1.44.1 inversecumulativersg.hpp:90.
+        if uniforms.size > _FEW and type(icd) is InverseCumulativeNormal:
             return icd.average + icd.sigma * InverseCumulativeNormal.standard_values(uniforms)
         values = [icd(u) for u in uniforms.ravel().tolist()]
         return np.array(values, dtype=np.float64).reshape(uniforms.shape)
