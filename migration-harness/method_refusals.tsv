@@ -1,0 +1,200 @@
+# File, method and exact diagnostic or empty body	C++ refusal or language-specific reason
+pquantlib/cashflows/average_bma_coupon.py AverageBMACouponPricer.caplet_price not available	cashflows/averagebmacoupon.cpp:84
+pquantlib/cashflows/average_bma_coupon.py AverageBMACouponPricer.caplet_rate not available	cashflows/averagebmacoupon.cpp:85
+pquantlib/cashflows/average_bma_coupon.py AverageBMACouponPricer.floorlet_price not available	cashflows/averagebmacoupon.cpp:86
+pquantlib/cashflows/average_bma_coupon.py AverageBMACouponPricer.floorlet_rate not available	cashflows/averagebmacoupon.cpp:87
+pquantlib/cashflows/average_bma_coupon.py AverageBMACouponPricer.swaplet_price not available	cashflows/averagebmacoupon.cpp:83
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackAveragingOvernightIndexedCouponPricer.caplet_price BlackAveragingOvernightIndexedCouponPricer::capletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:515
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackAveragingOvernightIndexedCouponPricer.floorlet_price BlackAveragingOvernightIndexedCouponPricer::floorletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:519
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackAveragingOvernightIndexedCouponPricer.swaplet_price BlackAveragingOvernightIndexedCouponPricer::swapletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:511
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackCompoundingOvernightIndexedCouponPricer.caplet_price BlackCompoundingOvernightIndexedCouponPricer::capletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:271
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackCompoundingOvernightIndexedCouponPricer.floorlet_price BlackCompoundingOvernightIndexedCouponPricer::floorletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:274
+pquantlib/cashflows/black_overnight_indexed_coupon_pricer.py BlackCompoundingOvernightIndexedCouponPricer.swaplet_price BlackCompoundingOvernightIndexedCouponPricer::swapletPrice() not provided	cashflows/blackovernightindexedcouponpricer.cpp:268
+pquantlib/cashflows/cash_flow.py CashFlow._perform_calculations empty	cashflow.hpp:58 empty C++ implementation
+pquantlib/cashflows/cpi_coupon.py CPILeg.build caps/floors on CPI coupons not implemented.	cashflows/cpicoupon.cpp:334
+pquantlib/cashflows/digital_coupon.py DigitalCoupon._apply_replication_gaps unsupported replication type	cashflows/digitalcoupon.cpp:172
+pquantlib/cashflows/ibor_coupon.py IborLeg._apply_stub_index_selection stub index conventions are not supported for capped/floored Ibor legs	cashflows/iborcoupon.cpp:295
+pquantlib/cashflows/ibor_coupon.py IborLeg._apply_stub_index_selection stub index conventions are not supported for in-arrears Ibor legs	cashflows/iborcoupon.cpp:297
+pquantlib/cashflows/multiple_resets_coupon.py MultipleResetsPricer.caplet_price MultipleResetsPricer::capletPrice not implemented	cashflows/multipleresetscoupon.cpp:107
+pquantlib/cashflows/multiple_resets_coupon.py MultipleResetsPricer.caplet_rate MultipleResetsPricer::capletRate not implemented	cashflows/multipleresetscoupon.cpp:111
+pquantlib/cashflows/multiple_resets_coupon.py MultipleResetsPricer.floorlet_price MultipleResetsPricer::floorletPrice not implemented	cashflows/multipleresetscoupon.cpp:115
+pquantlib/cashflows/multiple_resets_coupon.py MultipleResetsPricer.floorlet_rate MultipleResetsPricer::floorletRate not implemented	cashflows/multipleresetscoupon.cpp:119
+pquantlib/cashflows/multiple_resets_coupon.py MultipleResetsPricer.swaplet_price MultipleResetsPricer::swapletPrice not implemented	cashflows/multipleresetscoupon.cpp:103
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py ArithmeticAveragedOvernightIndexedCouponPricer.caplet_price capletPrice not available	cashflows/overnightindexedcouponpricer.hpp:156
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py ArithmeticAveragedOvernightIndexedCouponPricer.caplet_rate ArithmeticAveragedOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented	cashflows/overnightindexedcouponpricer.hpp:162
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py ArithmeticAveragedOvernightIndexedCouponPricer.floorlet_price floorletPrice not available	cashflows/overnightindexedcouponpricer.hpp:158
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py ArithmeticAveragedOvernightIndexedCouponPricer.floorlet_rate ArithmeticAveragedOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented	cashflows/overnightindexedcouponpricer.hpp:165
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py ArithmeticAveragedOvernightIndexedCouponPricer.swaplet_price swapletPrice not available	cashflows/overnightindexedcouponpricer.hpp:155
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py CompoundingOvernightIndexedCouponPricer.caplet_price capletPrice not available	cashflows/overnightindexedcouponpricer.hpp:114
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py CompoundingOvernightIndexedCouponPricer.caplet_rate CompoundingOvernightIndexedCouponPricer::capletRate(Rate, bool) not implemented	cashflows/overnightindexedcouponpricer.hpp:120
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py CompoundingOvernightIndexedCouponPricer.floorlet_price floorletPrice not available	cashflows/overnightindexedcouponpricer.hpp:116
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py CompoundingOvernightIndexedCouponPricer.floorlet_rate CompoundingOvernightIndexedCouponPricer::floorletRate(Rate, bool) not implemented	cashflows/overnightindexedcouponpricer.hpp:123
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py CompoundingOvernightIndexedCouponPricer.swaplet_price swapletPrice not available	cashflows/overnightindexedcouponpricer.hpp:113
+pquantlib/cashflows/overnight_indexed_coupon_pricer.py OvernightIndexedCouponPricer.initialize OvernightIndexedCouponPricer: unsupported coupon type	cashflows/overnightindexedcouponpricer.cpp:55
+pquantlib/cashflows/range_accrual.py RangeAccrualPricer.caplet_price RangeAccrualPricer::capletPrice not implemented	cashflows/rangeaccrual.cpp:155
+pquantlib/cashflows/range_accrual.py RangeAccrualPricer.caplet_rate RangeAccrualPricer::capletRate not implemented	cashflows/rangeaccrual.cpp:159
+pquantlib/cashflows/range_accrual.py RangeAccrualPricer.floorlet_price RangeAccrualPricer::floorletPrice not implemented	cashflows/rangeaccrual.cpp:163
+pquantlib/cashflows/range_accrual.py RangeAccrualPricer.floorlet_rate RangeAccrualPricer::floorletRate not implemented	cashflows/rangeaccrual.cpp:167
+pquantlib/cashflows/stub_ibor_coupon.py ._make_stub_index stub index selection is not supported for in-arrears coupons	cashflows/stubiborcoupon.cpp:212
+pquantlib/experimental/barrieroption/discretized_double_barrier_option.py DiscretizedDermanKaniDoubleBarrierOption._adjust_barrier unsupported barrier type	experimental/barrieroption/discretizeddoublebarrieroption.cpp:227
+pquantlib/experimental/barrieroption/vanna_volga_interpolation.py VannaVolgaInterpolation.derivative Vanna Volga derivative not implemented	experimental/barrieroption/vannavolgainterpolation.hpp:127
+pquantlib/experimental/barrieroption/vanna_volga_interpolation.py VannaVolgaInterpolation.primitive Vanna Volga primitive not implemented	experimental/barrieroption/vannavolgainterpolation.hpp:124
+pquantlib/experimental/barrieroption/vanna_volga_interpolation.py VannaVolgaInterpolation.second_derivative Vanna Volga secondDerivative not implemented	experimental/barrieroption/vannavolgainterpolation.hpp:130
+pquantlib/experimental/commodities/energy_commodity.py EnergyCommodity.quantity NotImplementedError	experimental/commodities/energycommodity.hpp:92 pure virtual quantity
+pquantlib/experimental/commodities/energy_commodity.py EnergyCommodityArguments.validate empty	experimental/commodities/energycommodity.hpp:121 empty C++ implementation
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.default_correlation defaultCorrelation Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:120
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.density_tranche_loss densityTrancheLoss Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:105
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.expected_recovery expected recovery Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:132
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.expected_shortfall eSF Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:85
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.expected_tranche_loss expectedTrancheLoss Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:67
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.loss_distribution lossDistribution Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:100
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.percentile percentile Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:81
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.prob_at_least_n_events probAtLeastNEvents Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:126
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.prob_over_loss probOverLoss Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:77
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.probs_being_nth_event probsBeingNthEvent Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:115
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.split_esf_level splitESFLevel Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:93
+pquantlib/experimental/credit/default_loss_model.py DefaultLossModel.split_var_level splitVaRLevel Not implemented for this model.	experimental/credit/defaultlossmodel.hpp:89
+pquantlib/experimental/credit/gaussian_lhp_loss_model.py GaussianLHPLossModel.reset_model empty	experimental/credit/gaussianlhplossmodel.hpp:88 empty C++ implementation
+pquantlib/experimental/credit/homogeneous_pool.py HomogeneousPoolLossModel.__init__ Inhomogeneous model not implemented for multifactor	experimental/credit/homogeneouspooldef.hpp:60
+pquantlib/experimental/credit/inhomogeneous_pool.py InhomogeneousPoolLossModel.__init__ Inhomogeneous model not implemented for multifactor	experimental/credit/inhomogeneouspooldef.hpp:67
+pquantlib/experimental/credit/one_factor_copula.py OneFactorCopula._perform_calculations empty	experimental/credit/onefactorcopula.hpp Gaussian base needs no tabulation. Student copula rebuilds the table.
+pquantlib/experimental/finitedifferences/fdm_dupire_1d_op.py FdmDupire1dOp.set_time empty	experimental/finitedifferences/fdmdupire1dop.cpp:32 empty C++ implementation
+pquantlib/experimental/finitedifferences/fdm_ext_ou_jump_op.py FdmExtOUJumpOp.to_matrix_decomp boundary conditions are not supported	experimental/finitedifferences/fdmextoujumpop.cpp:153
+pquantlib/experimental/finitedifferences/fdm_vpp_step_condition_factory.py FdmVPPStepConditionFactory.__init__ start and running hour limt together is not supported	experimental/finitedifferences/fdmvppstepconditionfactory.cpp:34
+pquantlib/experimental/finitedifferences/fdm_vpp_step_condition_factory.py FdmVPPStepConditionFactory.build vpp type is not supported	experimental/finitedifferences/fdmvppstepconditionfactory.cpp:87
+pquantlib/experimental/finitedifferences/fdm_vpp_step_condition_factory.py FdmVPPStepConditionFactory.state_mesher vpp type is not supported	experimental/finitedifferences/fdmvppstepconditionfactory.cpp:60
+pquantlib/experimental/finitedifferences/fdm_zabr_op.py FdmZabrUnderlyingPart.set_time empty	experimental/finitedifferences/fdmzabrop.cpp:36 empty C++ implementation
+pquantlib/experimental/finitedifferences/fdm_zabr_op.py FdmZabrVolatilityPart.set_time empty	experimental/finitedifferences/fdmzabrop.cpp:51 empty C++ implementation
+pquantlib/experimental/inflation/piecewise_yoy_optionlet_volatility.py PiecewiseYoYOptionletVolatilityCurve.set_max_date empty	experimental/inflation/yoyinflationoptionletvolatilitystructure2.hpp:73-76 maxDate reads xMax, ignoring the bootstrap limit
+pquantlib/experimental/math/hybrid_simulated_annealing_functors.py ReannealingTrivial.__call__ empty	experimental/math/hybridsimulatedannealingfunctors.hpp:345-348 trivial reannealing leaves steps unchanged
+pquantlib/experimental/math/hybrid_simulated_annealing_functors.py ReannealingTrivial.set_problem empty	experimental/math/hybridsimulatedannealingfunctors.hpp:345-348 trivial reannealing leaves steps unchanged
+pquantlib/experimental/math/levy_flight_distribution.py LevyFlightDistribution.reset empty	experimental/math/levyflightdistribution.hpp:115 inverse transform retains no state
+pquantlib/experimental/termstructures/basis_swap_rate_helpers.py ._require_no_stubs stub index conventions are not supported on the leg whose forecast curve is being bootstrapped	experimental/termstructures/basisswapratehelpers.cpp:60,189
+pquantlib/experimental/variancegamma/variance_gamma_process.py VarianceGammaProcess.diffusion_1d not implemented yet	experimental/variancegamma/variancegammaprocess.cpp:54
+pquantlib/experimental/variancegamma/variance_gamma_process.py VarianceGammaProcess.drift_1d not implemented yet	experimental/variancegamma/variancegammaprocess.cpp:49
+pquantlib/experimental/volatility/no_arb_sabr_interpolation.py NoArbSabrInterpolation.__init__ NoArbSabrInterpolation for non zero shift not implemented	experimental/volatility/noarbsabrinterpolation.hpp:212
+pquantlib/experimental/volatility/no_arb_sabr_smile_section.py NoArbSabrSmileSection.__init__ ) must be zero, other shifts are not implemented yet	experimental/volatility/noarbsabrsmilesection.cpp:53
+pquantlib/indexes/inflation/inflation_index.py ._inflation_period Frequency not handled:	termstructures/inflationtermstructure.cpp:278
+pquantlib/instruments/credit_default_swap.py .cds_maturity A tenor of 0M is not supported for OldCDS.	instruments/creditdefaultswap.cpp:488
+pquantlib/instruments/instrument.py Instrument.setup_arguments Instrument::setupArguments() not implemented	instrument.cpp:46
+pquantlib/instruments/yoy_inflation_capfloor.py YoYInflationCapFloor.implied_volatility not implemented yet	instruments/inflationcapfloor.hpp:169
+pquantlib/interest_rate.py ._unsupported is not supported for direct calculations: use the CashFlow methods	interestrate.cpp:57,77,97,129
+pquantlib/legacy/libormarketmodels/libor_forward_model.py LiborForwardModel.generate_arguments empty	models/model.hpp:125 default for models with no derived arguments
+pquantlib/legacy/libormarketmodels/lm_const_wrapper_corr_model.py LmConstWrapperCorrelationModel._generate_arguments empty	legacy/libormarketmodels/lmconstwrappercorrmodel.hpp:54 empty C++ implementation
+pquantlib/legacy/libormarketmodels/lm_const_wrapper_vol_model.py LmConstWrapperVolatilityModel._generate_arguments empty	legacy/libormarketmodels/lmconstwrappervolmodel.hpp:56 empty C++ implementation
+pquantlib/legacy/libormarketmodels/lm_fixed_vol_model.py LmFixedVolatilityModel._generate_arguments empty	legacy/libormarketmodels/lmfixedvolmodel.cpp:69 empty C++ implementation
+pquantlib/legacy/libormarketmodels/lm_lin_exp_vol_model.py LmLinearExponentialVolatilityModel._generate_arguments empty	legacy/libormarketmodels/lmlinexpvolmodel.cpp:93 empty C++ implementation
+pquantlib/legacy/libormarketmodels/lm_vol_model.py LmVolatilityModel.integrated_variance integratedVariance() method is not supported	legacy/libormarketmodels/lmvolmodel.cpp:41
+pquantlib/math/distributions/bivariate_normal_distribution.py BivariateCumulativeNormalDistributionDr78.__call__ case not handled	math/distributions/bivariatenormaldistribution.cpp:107
+pquantlib/math/integrals/tabulated_gauss_legendre.py TabulatedGaussLegendre.set_order not supported	math/integrals/gaussianquadratures.cpp:175
+pquantlib/math/interpolations/abcd_interpolation.py AbcdInterpolation._derivative Abcd derivative not implemented	math/interpolations/abcdinterpolation.hpp:132
+pquantlib/math/interpolations/abcd_interpolation.py AbcdInterpolation._primitive Abcd primitive not implemented	math/interpolations/abcdinterpolation.hpp:131
+pquantlib/math/interpolations/abcd_interpolation.py AbcdInterpolation._second_derivative Abcd secondDerivative not implemented	math/interpolations/abcdinterpolation.hpp:134
+pquantlib/math/interpolations/convex_monotone_interpolation.py ConvexMonotoneInterpolation.__init__ Single point provided, not supported by convex monotone method as first point is ignored	math/interpolations/convexmonotoneinterpolation.hpp:206-207
+pquantlib/math/interpolations/convex_monotone_interpolation.py ConvexMonotoneInterpolation._derivative Convex-monotone spline derivative not implemented	math/interpolations/convexmonotoneinterpolation.hpp:217
+pquantlib/math/interpolations/convex_monotone_interpolation.py ConvexMonotoneInterpolation._second_derivative Convex-monotone spline second derivative not implemented	math/interpolations/convexmonotoneinterpolation.hpp:220-221
+pquantlib/math/interpolations/cubic_interpolation.py CubicInterpolation._local_derivatives FourthOrder not implemented yet	math/interpolations/cubicinterpolation.hpp:583
+pquantlib/math/interpolations/cubic_interpolation.py CubicInterpolation._spline_derivatives this end condition is not implemented yet	math/interpolations/cubicinterpolation.hpp:442
+pquantlib/math/interpolations/cubic_interpolation.py CubicInterpolation._spline_derivatives this end condition is not implemented yet #2	math/interpolations/cubicinterpolation.hpp:474
+pquantlib/math/interpolations/interpolation.py Interpolation._derivative NotImplementedError	math/interpolation.hpp:70 pure virtual derivative, Python overrides in concrete interpolations
+pquantlib/math/interpolations/interpolation.py Interpolation._derivative derivative not implemented for this interpolation	math/interpolation.hpp:70 pure virtual derivative, Python overrides in concrete interpolations
+pquantlib/math/interpolations/interpolation.py Interpolation._primitive NotImplementedError	math/interpolation.hpp:69 pure virtual primitive, Python overrides in concrete interpolations
+pquantlib/math/interpolations/interpolation.py Interpolation._primitive primitive not implemented for this interpolation	math/interpolation.hpp:69 pure virtual primitive, Python overrides in concrete interpolations
+pquantlib/math/interpolations/interpolation.py Interpolation.update empty	math/interpolation.hpp:62 Python base has no coefficients, concrete interpolations update their own caches
+pquantlib/math/interpolations/interpolation_2d.py Interpolation2D.update empty	math/interpolations/interpolation2d.hpp:176 Python base has no coefficients, concrete interpolations update their own caches
+pquantlib/math/interpolations/kernel_interpolation.py KernelInterpolation._derivative First derivative calculation not implemented for kernel interpolation	math/interpolations/kernelinterpolation.hpp:68-69
+pquantlib/math/interpolations/kernel_interpolation.py KernelInterpolation._primitive Primitive calculation not implemented for kernel interpolation	math/interpolations/kernelinterpolation.hpp:63-64
+pquantlib/math/interpolations/kernel_interpolation.py KernelInterpolation._second_derivative Second derivative calculation not implemented for kernel interpolation	math/interpolations/kernelinterpolation.hpp:73-74
+pquantlib/math/interpolations/lagrange_interpolation.py LagrangeInterpolation._primitive LagrangeInterpolation primitive is not implemented	math/interpolations/lagrangeinterpolation.hpp:100
+pquantlib/math/interpolations/lagrange_interpolation.py LagrangeInterpolation._second_derivative LagrangeInterpolation secondDerivative is not implemented	math/interpolations/lagrangeinterpolation.hpp:104-105
+pquantlib/math/interpolations/log_interpolation.py LogInterpolation._primitive LogInterpolation primitive not implemented	math/interpolations/loginterpolation.hpp:390
+pquantlib/math/interpolations/xabr_interpolation.py XabrInterpolation._derivative XABR derivative not implemented	math/interpolations/xabrinterpolation.hpp:241
+pquantlib/math/interpolations/xabr_interpolation.py XabrInterpolation._primitive XABR primitive not implemented	math/interpolations/xabrinterpolation.hpp:240
+pquantlib/math/interpolations/xabr_interpolation.py XabrInterpolation._second_derivative XABR secondDerivative not implemented	math/interpolations/xabrinterpolation.hpp:242
+pquantlib/math/matrixutilities/pseudo_sqrt.py _DistanceToTarget.values values method not implemented	math/matrixutilities/pseudosqrt.cpp:90
+pquantlib/methods/finitedifferences/operators/fdm_bates_op.py FdmBatesOp.to_matrix_decomp not implemented	methods/finitedifferences/operators/fdmbatesop.cpp:121
+pquantlib/methods/finitedifferences/operators/fdm_linear_op_composite.py MatrixDecomposition.to_matrix_decomp ublas representation is not implemented	methods/finitedifferences/operators/fdmlinearopcomposite.hpp:49
+pquantlib/methods/finitedifferences/operators/fdm_square_root_fwd_op.py FdmSquareRootFwdOp.set_time empty	methods/finitedifferences/operators/fdmsquarerootfwdop.cpp:247 empty C++ implementation
+pquantlib/methods/finitedifferences/step_conditions/fdm_step_condition_composite.py FdmStepConditionComposite.vanilla_composite exercise type is not supported	methods/finitedifferences/stepconditions/fdmstepconditioncomposite.cpp:125
+pquantlib/methods/finitedifferences/utilities/fdm_dirichlet_boundary.py FdmDirichletBoundary.apply_before_applying empty	methods/finitedifferences/utilities/fdmdirichletboundary.cpp:51 empty C++ implementation
+pquantlib/methods/finitedifferences/utilities/fdm_dirichlet_boundary.py FdmDirichletBoundary.apply_before_solving empty	methods/finitedifferences/utilities/fdmdirichletboundary.cpp:60 empty C++ implementation
+pquantlib/methods/finitedifferences/utilities/fdm_dirichlet_boundary.py FdmDirichletBoundary.set_time empty	methods/finitedifferences/utilities/fdmdirichletboundary.hpp:52 empty C++ implementation
+pquantlib/methods/finitedifferences/utilities/fdm_time_dep_dirichlet_boundary.py FdmTimeDepDirichletBoundary.apply_before_applying empty	methods/finitedifferences/utilities/fdmtimedepdirichletboundary.hpp:55 empty C++ implementation
+pquantlib/methods/finitedifferences/utilities/fdm_time_dep_dirichlet_boundary.py FdmTimeDepDirichletBoundary.apply_before_solving empty	methods/finitedifferences/utilities/fdmtimedepdirichletboundary.hpp:56 empty C++ implementation
+pquantlib/methods/lattices/discretized_asset.py DiscretizedAsset._post_adjust_values_impl empty	discretizedasset.hpp default empty postAdjustValuesImpl extension point
+pquantlib/methods/lattices/discretized_asset.py DiscretizedAsset._pre_adjust_values_impl empty	discretizedasset.hpp default empty preAdjustValuesImpl extension point
+pquantlib/methods/lattices/discretized_swap.py DiscretizedSwap._add_floating_coupon non-constant nominals are not supported yet	pricingengines/swap/discretizedswap.cpp:205
+pquantlib/methods/lattices/tree_lattice_2d.py TreeLattice2D.grid not implemented	methods/lattices/lattice2d.hpp:52
+pquantlib/methods/lattices/tree_lattice_2d.py TreeLattice2D.underlying not implemented	methods/lattices/lattice2d.hpp:52 C++ has no 1D underlying. Python Tree requires the hook, refused as for grid.
+pquantlib/methods/montecarlo/multi_path_generator.py MultiPathGenerator._next Brownian bridge not supported	methods/montecarlo/multipathgenerator.hpp:108
+pquantlib/methods/montecarlo/parametric_exercise.py _ValueEstimate.values values method not implemented	methods/montecarlo/parametricexercise.cpp:35
+pquantlib/models/equity/heston_model_helper.py HestonModelHelper.add_times_to empty	models/equity/hestonmodelhelper.hpp:56 empty C++ implementation
+pquantlib/models/equity/heston_slv_fdm_model.py ._variance_mesher transformation type is not implemented	models/equity/hestonslvfdmmodel.cpp:119
+pquantlib/models/marketmodels/browniangenerators/sobol_brownian_generator.py SobolBrownianGeneratorBase._next_sequences NotImplementedError	models/marketmodels/browniangenerators/sobolbrowniangenerator.hpp:67 pure virtual nextSequence
+pquantlib/models/marketmodels/pathwise_accounting_engine.py _PathwiseEngine._after_backward_step empty	Python shared traversal hook. Only the specialized pathwise engines accumulate this sensitivity.
+pquantlib/models/marketmodels/pathwise_accounting_engine.py _PathwiseEngine._after_cash_flow empty	Python shared traversal hook. Only the specialized pathwise engines accumulate this sensitivity.
+pquantlib/models/marketmodels/pathwise_accounting_engine.py _PathwiseEngine._after_step empty	Python shared traversal hook. Only the specialized pathwise engines accumulate this sensitivity.
+pquantlib/models/marketmodels/pathwise_accounting_engine.py _PathwiseVegasEngine._vegas NotImplementedError	Python internal template method. Both concrete engines implement it in pathwise_accounting_engine.py:420,488
+pquantlib/models/marketmodels/products/cash_rebate.py MarketModelCashRebate.suggested_numeraires not implemented (yet?)	models/marketmodels/products/multistep/cashrebate.cpp:71
+pquantlib/models/marketmodels/products/onestep_coinitial_swaps.py OneStepCoinitialSwaps.reset empty	models/marketmodels/products/onestep/onestepcoinitialswaps.hpp single-step reset has no state to restore
+pquantlib/models/marketmodels/products/onestep_coterminal_swaps.py OneStepCoterminalSwaps.reset empty	models/marketmodels/products/onestep/onestepcoterminalswaps.hpp single-step reset has no state to restore
+pquantlib/models/marketmodels/products/onestep_forwards.py OneStepForwards.reset empty	models/marketmodels/products/onestep/onestepforwards.hpp single-step reset has no state to restore
+pquantlib/models/marketmodels/products/onestep_optionlets.py OneStepOptionlets.reset empty	models/marketmodels/products/onestep/onestepoptionlets.hpp single-step reset has no state to restore
+pquantlib/models/marketmodels/products/pathwise_product_cashrebate.py MarketModelPathwiseCashRebate.suggested_numeraires not implemented (yet?)	models/marketmodels/products/pathwise/pathwiseproductcashrebate.cpp:80
+pquantlib/models/model.py Model.generate_arguments empty	models/model.hpp:125 default empty generateArguments hook
+pquantlib/models/shortrate/onefactor/markov_functional.py MarkovFunctional._sabr_section MarkovFunctional: SABR calibration to normal input volatilities is not supported	models/shortrate/onefactormodels/markovfunctional.cpp:368-369
+pquantlib/models/shortrate/twofactor/g2.py G2.swaption non-constant nominals are not supported yet	models/shortrate/twofactormodels/g2.cpp:222
+pquantlib/models/volatility/constant_estimator.py ConstantEstimator.calibrate empty	models/volatility/constantestimator.hpp:42 empty C++ implementation
+pquantlib/payoffs.py FloatingTypePayoff.__call__ floating payoff not handled	instruments/payoffs.cpp:62
+pquantlib/pricingengines/asian/analytic_continuous_geometric_average_price_engine.py AnalyticContinuousGeometricAveragePriceAsianEngine.calculate seasoned continuous geometric Asian options not yet supported - requires adjustment of forward price and variance based on accumulated geometric average. This feature needs mathematical review and implementation.	pricingengines/asian/analytic_cont_geom_av_price.cpp:45-47
+pquantlib/pricingengines/asian/continuous_arithmetic_asian_vecer_engine.py ContinuousArithmeticAsianVecerEngine.calculate Seasoned Asian not yet implemented	experimental/exoticoptions/continuousarithmeticasianvecerengine.cpp:83
+pquantlib/pricingengines/asian/mc_discr_arith_av_strike.py MCDiscreteArithmeticASEngine.path_pricer extra time steps are not supported when includeExerciseDate is enabled	pricingengines/asian/mc_discr_arith_av_strike.hpp:133-134
+pquantlib/pricingengines/bachelier_calculator.py BachelierCalculator._dispatch unsupported payoff type:	pricingengines/bacheliercalculator.cpp:125
+pquantlib/pricingengines/barrier/analytic_binary_barrier_engine.py AnalyticBinaryBarrierEngine.calculate American option with window exercise not handled yet	pricingengines/barrier/analyticbinarybarrierengine.cpp:84
+pquantlib/pricingengines/barrier/analytic_double_barrier_binary_engine.py AnalyticDoubleBarrierBinaryEngine.calculate American option with window exercise not handled yet	pricingengines/barrier/analyticdoublebarrierbinaryengine.cpp:190
+pquantlib/pricingengines/barrier/analytic_double_barrier_binary_engine.py AnalyticDoubleBarrierBinaryEngine.calculate Unsupported barrier type	pricingengines/barrier/analyticdoublebarrierbinaryengine.cpp:221
+pquantlib/pricingengines/barrier/analytic_double_barrier_engine.py AnalyticDoubleBarrierEngine.calculate unsupported double-barrier type:	pricingengines/barrier/analyticdoublebarrierengine.cpp:69,pricingengines/barrier/analyticdoublebarrierengine.cpp:86
+pquantlib/pricingengines/barrier/analytic_partial_time_barrier_option_engine.py AnalyticPartialTimeBarrierOptionEngine._CoB2 case of strike>barrier is not implemented for OutEnd B2 type	pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp:184
+pquantlib/pricingengines/barrier/analytic_partial_time_barrier_option_engine.py AnalyticPartialTimeBarrierOptionEngine._calculate_call Down-and-in partial-time end barrier is not implemented	pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp:66
+pquantlib/pricingengines/barrier/analytic_partial_time_barrier_option_engine.py AnalyticPartialTimeBarrierOptionEngine._calculate_call Up-and-in partial-time end barrier is not implemented	pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp:91
+pquantlib/pricingengines/basket/mc_american_basket_engine.py MCAmericanBasketEngine.lsm_path_pricer payoff at expiry not handled	pricingengines/basket/mcamericanbasketengine.hpp:175
+pquantlib/pricingengines/black_calculator.py BlackCalculator._dispatch_payoff unsupported payoff type:	pricingengines/blackcalculator.cpp:152
+pquantlib/pricingengines/bond/tree_callable_bond_engine.py TreeCallableFixedRateBondEngine.calculate Spread is not supported for trees other than OneFactorModel	experimental/callablebonds/treecallablebondengine.cpp:72
+pquantlib/pricingengines/exoticoptions/mc_himalaya_engine.py MCHimalayaEngine.time_grid seasoned options are not handled	experimental/exoticoptions/mchimalayaengine.hpp:148
+pquantlib/pricingengines/exoticoptions/mc_pagoda_engine.py MCPagodaEngine.time_grid seasoned options are not handled	experimental/exoticoptions/mcpagodaengine.hpp:149
+pquantlib/pricingengines/lookback/mc_lookback_engine.py ._arguments_for unsupported lookback instrument type	pricingengines/lookback/mclookbackengine.hpp Python runtime dispatch rejects instruments outside the template specializations
+pquantlib/pricingengines/lookback/mc_lookback_engine.py .mc_lookback_path_pricer unsupported lookback arguments type	pricingengines/lookback/mclookbackengine.hpp Python runtime dispatch rejects arguments outside the template specializations
+pquantlib/pricingengines/swap/cva_swap_engine.py CounterpartyAdjSwapEngine.calculate non-constant nominals are not supported yet	pricingengines/swap/cvaswapengine.cpp:119
+pquantlib/pricingengines/swaption/black_swaption_engine.py BlackStyleSwaptionEngine.calculate ) not supported in Black swaption engine	pricingengines/swaption/blackswaptionengine.hpp:240
+pquantlib/pricingengines/swaption/gaussian1d_jamshidian_swaption_engine.py Gaussian1dJamshidianSwaptionEngine.calculate non-constant nominals are not supported yet	pricingengines/swaption/gaussian1djamshidianswaptionengine.cpp:76
+pquantlib/pricingengines/swaption/gaussian1d_swaption_engine.py Gaussian1dSwaptionEngine.calculate non-constant nominals are not supported yet	pricingengines/swaption/gaussian1dswaptionengine.cpp:35
+pquantlib/pricingengines/swaption/jamshidian_swaption_engine.py JamshidianSwaptionEngine.calculate non-constant nominals are not supported yet	pricingengines/swaption/jamshidianswaptionengine.cpp:104
+pquantlib/pricingengines/vanilla/analytic_digital_american_engine.py AnalyticDigitalAmericanEngine.calculate American option with window exercise not handled yet	pricingengines/vanilla/analyticdigitalamericanengine.cpp:43
+pquantlib/pricingengines/vanilla/barone_adesi_whaley_engine.py BaroneAdesiWhaleyApproximationEngine.calculate payoff at expiry not handled	pricingengines/vanilla/baroneadesiwhaleyengine.cpp:155
+pquantlib/pricingengines/vanilla/bjerksund_stensland_engine.py BjerksundStenslandApproximationEngine.calculate payoff at expiry not handled	pricingengines/vanilla/bjerksundstenslandengine.cpp:457
+pquantlib/pricingengines/vanilla/exponential_fitting_heston_engine.py ExponentialFittingHestonEngine.calculate Gatheral and Branch-Correction are not supported as control-variate	pricingengines/vanilla/exponentialfittinghestonengine.cpp:242
+pquantlib/pricingengines/vanilla/fd_black_scholes_vanilla_engine.py FdBlackScholesVanillaEngine.calculate Escrowed dividend model is not supported for Quanto-Options	pricingengines/vanilla/fdblackscholesvanillaengine.cpp:133
+pquantlib/pricingengines/vanilla/ju_quadratic_engine.py JuQuadraticApproximationEngine.calculate payoff at expiry not handled	pricingengines/vanilla/juquadraticengine.cpp:55
+pquantlib/pricingengines/vanilla/mc_american_engine.py MCAmericanEngine.lsm_path_pricer payoff at expiry not handled	pricingengines/vanilla/mcamericanengine.hpp:198
+pquantlib/processes/generalized_black_scholes_process.py GeneralizedBlackScholesProcess.expectation_1d not implemented	processes/blackscholesprocess.cpp:104
+pquantlib/processes/merton76_process.py Merton76Process.apply_1d Merton76Process does not implement apply	processes/merton76process.hpp:52
+pquantlib/processes/merton76_process.py Merton76Process.diffusion_1d Merton76Process does not implement diffusion	processes/merton76process.hpp:51
+pquantlib/processes/merton76_process.py Merton76Process.drift_1d Merton76Process does not implement drift	processes/merton76process.hpp:50
+pquantlib/processes/stochastic_process.py StochasticProcess.time date/time conversion not supported	stochasticprocess.cpp:65
+pquantlib/termstructures/credit/piecewise_default_curve.py PiecewiseDefaultCurve._underlying_class PiecewiseDefaultCurve: unsupported traits	Python dispatch rejects unknown template traits outside the supported C++ PiecewiseDefaultCurve instantiations
+pquantlib/termstructures/credit/piecewise_default_curve.py PiecewiseDefaultCurve._underlying_data_kwarg PiecewiseDefaultCurve: unsupported traits	Python dispatch rejects unknown template traits outside the supported C++ PiecewiseDefaultCurve instantiations
+pquantlib/termstructures/credit/piecewise_default_curve.py PiecewiseDefaultCurve.set_max_date empty	termstructures/credit/interpolatedsurvivalprobabilitycurve.hpp maxDate derives from dates.back(), not the bootstrap limit
+pquantlib/termstructures/term_structure.py TermStructure.reference_date reference date not provided — subclass must override reference_date()	termstructure.cpp referenceDate requires a fixed date, settlement days or subclass override
+pquantlib/termstructures/volatility/smile_section.py SmileSection.vega vega for normal smilesection not yet implemented	termstructures/volatility/smilesection.cpp:128
+pquantlib/termstructures/volatility/swaption/swaption_volatility_structure.py SwaptionVolatilityStructure.smile_section_impl NotImplementedError	termstructures/volatility/swaption/swaptionvolstructure.hpp:202 pure virtual smileSectionImpl(Time,Time)
+pquantlib/termstructures/yield_/piecewise_yield_curve.py PiecewiseYieldCurve._underlying_class PiecewiseYieldCurve: unsupported traits	Python dispatch rejects unknown template traits outside the supported C++ PiecewiseYieldCurve instantiations
+pquantlib/termstructures/yield_/piecewise_yield_curve.py PiecewiseYieldCurve._underlying_data_kwarg PiecewiseYieldCurve: unsupported traits	Python dispatch rejects unknown template traits outside the supported C++ PiecewiseYieldCurve instantiations
+pquantlib/termstructures/yield_/swap_rate_helper.py SwapRateHelper.__init__ fixedFrequency == Once is not supported when passing explicit startDate and endDate	termstructures/yield/ratehelpers.cpp:525-526
+pquantlib_helpers/helpers/fd_dividend_option_helper.py FDDividendOptionHelper._build_engine NotImplementedError	Python helper extension point for European and American concrete FD engines
+pquantlib_helpers/methods/finitedifferences/boundary_condition.py DirichletBC.apply_after_solving empty	methods/finitedifferences/boundarycondition.cpp DirichletBC applies before the solve
+pquantlib_helpers/methods/finitedifferences/boundary_condition.py DirichletBC.set_time empty	methods/finitedifferences/boundarycondition.hpp constant Dirichlet boundary
+pquantlib_helpers/methods/finitedifferences/boundary_condition.py NeumannBC.apply_after_solving empty	methods/finitedifferences/boundarycondition.cpp:71 NeumannBC applies before the solve
+pquantlib_helpers/methods/finitedifferences/boundary_condition.py NeumannBC.set_time empty	methods/finitedifferences/boundarycondition.hpp constant Neumann boundary
+pquantlib_helpers/methods/finitedifferences/step_condition.py NullCondition.apply_to empty	methods/finitedifferences/stepcondition.hpp NullCondition leaves the array unchanged
+pquantlib_helpers/pricingengines/vanilla/finitedifferences/fd_vanilla_engine.py FDVanillaEngine.calculate FDVanillaEngine.calculate: subclass must override this hook	Python legacy helper base requires the derived engine to calculate, outside the pinned ql library
+pquantlib_helpers/pricingengines/vanilla/finitedifferences/fd_vanilla_engine.py FDVanillaEngine.calculate NotImplementedError	Python legacy helper base requires the derived engine to calculate, outside the pinned ql library
