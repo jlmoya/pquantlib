@@ -54,7 +54,7 @@ def test_sabr_interpolation_recovers_known_params_default_init() -> None:
     tolerance.tight(fit.nu(), nu_true)
     tolerance.custom(fit.rho(), rho_true, abs_tol=3e-12, rel_tol=0.0, reason="the fit of C++ ends at 2.9e-12")
     tolerance.tight(fit.beta(), beta_true)
-    assert fit.rms_error() < 1e-6
+    assert fit.rms_error() < 4e-13  # 7.6e-14 in C++, up to 3.4e-13 when the last bit of an input changes
 
 
 def test_sabr_interpolation_reproduces_input_vols_on_pillars() -> None:
@@ -133,7 +133,7 @@ def test_sabr_interpolation_vega_weighting_off_matches_uniform() -> None:
         beta_is_fixed=True,
         vega_weighted=False,
     )
-    assert fit.rms_error() < 1e-5
+    assert fit.rms_error() < 2e-15  # 1.05e-15 in C++
 
 
 def test_sabr_interpolation_vega_weighted_arm_runs() -> None:
@@ -148,8 +148,7 @@ def test_sabr_interpolation_vega_weighted_arm_runs() -> None:
         beta_is_fixed=True,
         vega_weighted=True,
     )
-    # Vega-weighted residual is much smaller (weights sum to 1).
-    assert fit.rms_error() < 1e-5
+    assert fit.rms_error() < 2e-15  # 1.3e-15 in C++
 
 
 # --- evaluation --------------------------------------------------------
