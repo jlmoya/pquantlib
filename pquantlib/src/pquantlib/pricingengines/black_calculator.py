@@ -356,14 +356,14 @@ class BlackCalculator:
     def theta(self, spot: float, maturity: float) -> float:
         """Spot theta.
 
-        # C++ parity: ``BlackCalculator::theta``.
+        # C++ parity: v1.44.1 blackcalculator.cpp:360-368.
         """
         qassert.require(maturity >= 0.0, f"maturity ({maturity:g}) must be non-negative")
         if close(maturity, 0.0):
             return 0.0
         return -(
             ieee.log(self._discount) * self.value()
-            + ieee.log(self._forward / spot) * spot * self.delta(spot)
+            + ieee.log(divide(self._forward, spot)) * spot * self.delta(spot)
             + 0.5 * self._variance * spot * spot * self.gamma(spot)
         ) / maturity
 
