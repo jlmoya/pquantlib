@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from pquantlib.math.randomnumbers.inverse_cumulative_rsg import InverseCumulativeRsg
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import Sample
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
@@ -84,3 +85,22 @@ def test_weighted_batch() -> None:
         tolerance.exact(sample.weight, 0.125)
     tolerance.exact(generator.last_sequence().weight, 0.125)
     assert generator.last_sequence().value.tolist() == case["sequences"][-1]["value"]
+
+
+class _Quantile:
+    def __init__(self) -> None:
+        self.width = 1.0
+
+    def __call__(self, u: float) -> float:
+        return self.width * u
+
+
+def test_explicit_inverse_is_copied() -> None:
+    # QuantLib v1.44.1 inversecumulativersg.hpp:78-91 stores ICD_ by value.
+    quantile = _Quantile()
+    uniforms = RandomSequenceGenerator(3, MersenneTwisterUniformRng(42))
+    generator = InverseCumulativeRsg(uniforms, quantile)
+    quantile.width = 2.0
+    sample = generator.next_sequence()
+    tolerance.exact(sample.value[0], 0.37454011442605406)
+    tolerance.exact(sample.weight, 1.0)
