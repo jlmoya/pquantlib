@@ -63,6 +63,16 @@ class ShiftStrategy(Enum):
     CLOSE_EIGEN_VALUE = "CloseEigenValue"
 
 
+def _off_diag_is_zero(d: list[float], e: list[float], k: int) -> bool:
+    """``True`` once ``e[k]`` is negligible against ``d[k-1]`` and ``d[k]``.
+
+    # C++ parity: ``TqrEigenDecomposition::offDiagIsZero`` (tqreigendecomposition.cpp:144-147). See NR for the
+    # abort assumption: it is not part of the original Wilkinson algorithm, and it is an exact equality on purpose.
+    """
+    base = abs(d[k - 1]) + abs(d[k])
+    return base == base + abs(e[k])
+
+
 class TqrEigenDecomposition:
     """Eigen-decomposition of a symmetric tridiagonal matrix.
 
@@ -86,9 +96,8 @@ class TqrEigenDecomposition:
         strategy: ShiftStrategy = ShiftStrategy.CLOSE_EIGEN_VALUE,
     ) -> None:
         # C++ parity: tqreigendecomposition.cpp:29-140.
-        d: Array = np.asarray(diag, dtype=np.float64).astype(np.float64, copy=True)
         sub_arr: Array = np.asarray(sub, dtype=np.float64)
-        n = int(d.shape[0])
+        n = len(diag)
 
         qassert.require(n == int(sub_arr.shape[0]) + 1, "Wrong dimensions")
 
@@ -98,43 +107,33 @@ class TqrEigenDecomposition:
             ev_rows = 0
         else:
             ev_rows = 1
-        ev: Matrix = np.zeros((ev_rows, n), dtype=np.float64)
 
         self._iter: int = 0
-        self._d: Array = d
-        self._ev: Matrix = ev
-
-        e: Array = np.zeros(n, dtype=np.float64)
-        e[1:] = sub_arr
-        for i in range(ev_rows):
-            ev[i, i] = 1.0
+        # The loop works on Python's floats, which is much faster than on single elements of an array.
+        d: list[float] = np.asarray(diag, dtype=np.float64).tolist()
+        e: list[float] = [0.0, *sub_arr.tolist()]
+        first_row: list[float] = [1.0] + [0.0] * (n - 1)
+        # by eigenvector, so that a rotation takes two rows
+        ev: Matrix | None = np.eye(n, dtype=np.float64) if ev_rows > 1 else None
 
         for k in range(n - 1, 0, -1):
-            while not self._off_diag_is_zero(k, e):
-                u_index = k
-                while True:
-                    u_index -= 1
-                    if u_index <= 0 or self._off_diag_is_zero(u_index, e):
-                        break
-                lo = u_index
+            while not _off_diag_is_zero(d, e, k):
+                lo = k - 1
+                while lo > 0 and not _off_diag_is_zero(d, e, lo):
+                    lo -= 1
                 self._iter += 1
 
-                q = float(d[lo])
+                q = d[lo]
                 if strategy != ShiftStrategy.NO_SHIFT:
                     # calculated eigenvalue of the 2x2 sub matrix of
                     # [ d[k-1] e[k] ]
                     # [  e[k]  d[k] ]
                     # which is closer to d[k+1].
                     t1 = ieee.sqrt(
-                        0.25 * (float(d[k]) * float(d[k]) + float(d[k - 1]) * float(d[k - 1]))
-                        - 0.5 * float(d[k - 1]) * float(d[k])
-                        + float(e[k]) * float(e[k])
+                        0.25 * (d[k] * d[k] + d[k - 1] * d[k - 1]) - 0.5 * d[k - 1] * d[k] + e[k] * e[k]
                     )
-                    t2 = 0.5 * (float(d[k]) + float(d[k - 1]))
-
-                    lambda_ = (
-                        t2 + t1 if abs(t2 + t1 - float(d[k])) < abs(t2 - t1 - float(d[k])) else t2 - t1
-                    )
+                    t2 = 0.5 * (d[k] + d[k - 1])
+                    lambda_ = t2 + t1 if abs(t2 + t1 - d[k]) < abs(t2 - t1 - d[k]) else t2 - t1
 
                     if strategy == ShiftStrategy.CLOSE_EIGEN_VALUE:
                         q -= lambda_
@@ -145,37 +144,36 @@ class TqrEigenDecomposition:
                 sine = 1.0
                 cosine = 1.0
                 u = 0.0
+                for i in range(lo + 1, k + 1):
+                    h = cosine * e[i]
+                    p = sine * e[i]
 
-                recover_underflow = False
-                i = lo + 1
-                while i <= k and not recover_underflow:
-                    h = cosine * float(e[i])
-                    p = sine * float(e[i])
-
-                    e[i - 1] = ieee.sqrt(p * p + q * q)
-                    if float(e[i - 1]) != 0.0:
-                        sine = p / float(e[i - 1])
-                        cosine = q / float(e[i - 1])
-
-                        g = float(d[i - 1]) - u
-                        t = (float(d[i]) - g) * sine + 2.0 * cosine * h
-
-                        u = sine * t
-                        d[i - 1] = g + u
-                        q = cosine * t - h
-
-                        for j in range(ev_rows):
-                            tmp = float(ev[j, i - 1])
-                            ev[j, i - 1] = sine * float(ev[j, i]) + cosine * tmp
-                            ev[j, i] = cosine * float(ev[j, i]) - sine * tmp
-                    else:
+                    r = ieee.sqrt(p * p + q * q)
+                    e[i - 1] = r
+                    if r == 0.0:
                         # recover from underflow
                         d[i - 1] -= u
                         e[lo] = 0.0
-                        recover_underflow = True
-                    i += 1
+                        break
+                    sine = p / r
+                    cosine = q / r
 
-                if not recover_underflow:
+                    g = d[i - 1] - u
+                    t = (d[i] - g) * sine + 2.0 * cosine * h
+
+                    u = sine * t
+                    d[i - 1] = g + u
+                    q = cosine * t - h
+
+                    if ev is not None:
+                        tmp = ev[i - 1].copy()
+                        ev[i - 1] = sine * ev[i] + cosine * tmp
+                        ev[i] = cosine * ev[i] - sine * tmp
+                    else:
+                        x, y = first_row[i - 1], first_row[i]
+                        first_row[i - 1] = sine * y + cosine * x
+                        first_row[i] = cosine * y - sine * x
+                else:
                     d[k] -= u
                     e[k] = q
                     e[lo] = 0.0
@@ -183,33 +181,15 @@ class TqrEigenDecomposition:
         # sort (eigenvalues, eigenvectors), code taken from
         # symmetricSchureDecomposition.cpp. ``std::sort`` with
         # ``std::greater<>`` over ``pair<Real, vector<Real>>`` is the same
-        # lexicographic descending order as Python's ``sort(reverse=True)``
-        # over ``(float, tuple[float, ...])``.
+        # lexicographic descending order as Python's ``sort(reverse=True)``.
         # C++ parity: tqreigendecomposition.cpp:119-139.
-        temp: list[tuple[float, tuple[float, ...]]] = [
-            (float(d[i]), tuple(float(v) for v in ev[:, i])) for i in range(n)
-        ]
-        temp.sort(reverse=True)
-        # first element is positive
-        for i in range(n):
-            d[i] = temp[i][0]
-            sign = -1.0 if ev_rows > 0 and temp[i][1][0] < 0.0 else 1.0
-            for j in range(ev_rows):
-                ev[j, i] = sign * temp[i][1][j]
-
-    def _off_diag_is_zero(self, k: int, e: Array) -> bool:
-        """``True`` once ``e[k]`` is negligible against ``d[k-1]`` and ``d[k]``.
-
-        # C++ parity: ``TqrEigenDecomposition::offDiagIsZero``
-        # (tqreigendecomposition.cpp:144-147). See NR for the abort assumption:
-        # it is not part of the original Wilkinson algorithm, and it is an
-        # *exact* equality test, deliberately.
-        """
-        d = self._d
-        # ``fabs(d[k-1]) + fabs(d[k])`` is the same rounded value on both sides
-        # of the C++ comparison, so binding it once is an exact transcription.
-        base = abs(float(d[k - 1])) + abs(float(d[k]))
-        return base == base + abs(float(e[k]))
+        columns: list[list[float]] = [[v] for v in first_row] if ev is None else ev.tolist()
+        temp = sorted(zip(d, columns, strict=True), reverse=True) if ev_rows > 0 else []
+        self._d: Array = np.array([v for v, _ in temp] if temp else sorted(d, reverse=True), dtype=np.float64)
+        self._ev: Matrix = np.zeros((ev_rows, n), dtype=np.float64)
+        for i, (_, column) in enumerate(temp):
+            # first element is positive
+            self._ev[:, i] = (-1.0 if column[0] < 0.0 else 1.0) * np.array(column, dtype=np.float64)
 
     def eigenvalues(self) -> Array:
         """Eigenvalues in decreasing order.

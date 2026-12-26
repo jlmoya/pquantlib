@@ -1,7 +1,7 @@
 """AnalyticHestonEngine.OptimalAlpha against C++.
 
-Reference: migration-harness/references/java/pricingengines/vanilla/heston/optimal/alpha.json, and the two tests of
-the C++ test suite (test-suite/hestonmodel.cpp, testOptimalAlphaKmin and testOptimalAlphaKmax).
+Reference: migration-harness/references/java/pricingengines/vanilla/heston/optimal/alpha.json, and two cases of
+test-suite/hestonmodel.cpp (v1.44.1).
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.models.equity.heston_model import HestonModel
@@ -22,16 +23,23 @@ from pquantlib.pricingengines.vanilla.exponential_fitting_heston_engine import (
 )
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
-from tests.pricingengines.vanilla._heston_family import TODAY, flat
+from pquantlib.time.date import Date
+from pquantlib.time.month import Month
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
+from tests.pricingengines.vanilla._heston_family import TODAY
 
 
-def _model(spot: float, r: float, q: float, parameters: Sequence[float]) -> HestonModel:
+def _model(
+    spot: float, r: float, q: float, parameters: Sequence[float], today: Date = TODAY
+) -> HestonModel:
     v0, kappa, theta, sigma, rho = parameters
     return HestonModel(
         HestonProcess(
-            risk_free_rate=flat(r),
-            dividend_yield=flat(q),
+            risk_free_rate=FlatForward.from_rate(today, r, Actual365Fixed()),
+            dividend_yield=FlatForward.from_rate(today, q, Actual365Fixed()),
             s0=SimpleQuote(spot),
             v0=v0,
             kappa=kappa,
@@ -69,9 +77,14 @@ def test_alphas_and_evaluations_match_cpp(case: dict[str, Any]) -> None:
     assert alpha.number_of_evaluations() == expected["evaluations"]
 
 
-def test_figure_3_of_andersen_and_lake() -> None:
-    ObservableSettings().evaluation_date = TODAY
-    model = _model(150.0, 0.0, 0.0, (0.01, 0.1, 0.01, 2.0, 0.8))
+def test_optimal_alpha_kmin() -> None:
+    """Figure 3 of L. Andersen and M. Lake (2018), "Robust High-Precision Option Pricing by Fourier Transforms".
+
+    # C++ parity: test-suite/hestonmodel.cpp, testOptimalAlphaKmin.
+    """
+    today = Date.from_ymd(1, Month.January, 2023)
+    ObservableSettings().evaluation_date = today
+    model = _model(150.0, 0.0, 0.0, (0.01, 0.1, 0.01, 2.0, 0.8), today)
     strike = 100.0
     gatheral = AnalyticHestonEngine.with_integration(
         model, AnalyticHestonEngine.Gatheral, Integration.gauss_lobatto(None, 1e-12, 100000)
@@ -79,7 +92,9 @@ def test_figure_3_of_andersen_and_lake() -> None:
     alpha, _ = AnalyticHestonEngine.OptimalAlpha(1.0, gatheral).alpha_smaller_minus_one(strike)
     assert abs(alpha + 3.71) < 0.0051
 
-    option = VanillaOption(PlainVanillaPayoff(OptionType.Call, strike), EuropeanExercise(TODAY + 455))
+    option = VanillaOption(
+        PlainVanillaPayoff(OptionType.Call, strike), EuropeanExercise(today + Period(15, TimeUnit.Months))
+    )
     option.set_pricing_engine(gatheral)
     expected = option.npv()
     option.set_pricing_engine(
@@ -87,9 +102,9 @@ def test_figure_3_of_andersen_and_lake() -> None:
             model, AnalyticHestonEngine.AngledContour, Integration.gauss_lobatto(None, 1e-12, 5000)
         )
     )
-    assert abs(option.npv() - expected) / expected < 1e-10
-    option.set_pricing_engine(ExponentialFittingHestonEngine(model))
-    assert abs(option.npv() - expected) / expected < 1e-8
+    assert abs(option.npv() - expected) / expected <= 1e-10
+    option.set_pricing_engine(ExponentialFittingHestonEngine(model, AnalyticHestonEngine.OptimalCV))
+    assert abs(option.npv() - expected) / expected <= 1e-8
 
 
 @pytest.mark.parametrize(
@@ -101,8 +116,10 @@ def test_figure_3_of_andersen_and_lake() -> None:
         pytest.param((0.1, 1.0, 0.2, 2.0, 0.5), 0.28006, id="kappa equal to sigma*rho"),
     ],
 )
-def test_each_case_of_the_largest_moment(parameters: Sequence[float], expected: float) -> None:
-    ObservableSettings().evaluation_date = TODAY
-    engine = AnalyticHestonEngine(_model(75.0, 0.0, 0.0, parameters))
+def test_optimal_alpha_kmax(parameters: Sequence[float], expected: float) -> None:
+    """# C++ parity: test-suite/hestonmodel.cpp, testOptimalAlphaKmax."""
+    today = Date.from_ymd(1, Month.January, 2022)
+    ObservableSettings().evaluation_date = today
+    engine = AnalyticHestonEngine(_model(75.0, 0.0, 0.0, parameters, today))
     alpha, _ = AnalyticHestonEngine.OptimalAlpha(2.0, engine).alpha_greater_zero(100.0)
     assert abs(alpha - expected) < 1e-4

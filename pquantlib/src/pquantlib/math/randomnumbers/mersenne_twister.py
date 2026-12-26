@@ -96,6 +96,15 @@ class MersenneTwisterUniformRng:
         self._tempered = np.zeros(_N, dtype=np.uint32)
         self._numbers: list[int] = [0] * _N
 
+    def __deepcopy__(self, memo: dict[int, object]) -> MersenneTwisterUniformRng:
+        """The path generators copy their generator. Only the state changes in place, so the copies share the rest."""
+        other = type(self).__new__(type(self))
+        other._mt = self._mt.copy()
+        other._mti = self._mti
+        other._tempered = self._tempered
+        other._numbers = self._numbers
+        return other
+
     @staticmethod
     def _seeded_state(seed: int) -> list[int]:
         # C++ parity: mt19937uniformrng.cpp:86-100.
