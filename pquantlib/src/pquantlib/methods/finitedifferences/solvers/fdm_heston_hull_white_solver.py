@@ -13,12 +13,10 @@ bump size is part of the API. As on
 :class:`~pquantlib.methods.finitedifferences.solvers.fdm_heston_solver.FdmHestonSolver`
 these are spot greeks, not the model-implied ones.
 
-**Divergence — ``HullWhiteProcess``.** C++ takes a
-``Handle<HullWhiteProcess>``. That process is not ported; the operator
-module already expresses the dependency structurally (it needs only ``a()``
-and ``sigma()``), and this module does the same, so
-``HullWhiteForwardProcess`` — or any object with those two accessors —
-satisfies it.
+Of the Hull-White process only ``a()`` and ``sigma()`` are used. C++ takes a
+``Handle<HullWhiteProcess>``; here any object with these two methods will do,
+:class:`~pquantlib.processes.hull_white_process.HullWhiteProcess` or
+``HullWhiteForwardProcess``.
 """
 
 from __future__ import annotations

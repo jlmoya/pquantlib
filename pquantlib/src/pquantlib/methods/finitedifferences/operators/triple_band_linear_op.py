@@ -9,9 +9,8 @@ A triple-band operator stores three per-node coefficients
 ``apply`` does ``out[i] = lower[i]*r[i0[i]] + diag[i]*r[i] +
 upper[i]*r[i2[i]]``.
 
-For the **1-D** case (the only case exercised in L5-D), neighbour
-indices are ``i0[i] = max(0, i-1)`` and ``i2[i] = min(N-1, i+1)``;
-the reverse-index permutation is the identity.
+In one dimension the neighbour indices are ``i0[i] = max(0, i-1)`` and
+``i2[i] = min(N-1, i+1)``; the reverse-index permutation is the identity.
 
 The Python implementation is built directly on numpy / scipy.sparse:
 ``apply`` uses numpy fancy-indexing, and ``solve_splitting`` uses the

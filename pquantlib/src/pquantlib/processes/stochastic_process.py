@@ -11,8 +11,7 @@ covariance over a finite interval.
 Python divergences vs C++:
 
 * C++ uses ``Array`` (1-D real) and ``Matrix`` (2-D real); the Python
-  port uses ``numpy.ndarray[float64]`` directly (no separate Array /
-  Matrix classes — those are deferred per L1 carve-out). For 1-D
+  port uses ``numpy.ndarray[float64]`` directly. For 1-D
   callers the array helper is constructed via ``np.array([x])``.
 * The C++ nested ``StochasticProcess::discretization`` is a pure
   virtual abstract class with three methods (drift / diffusion /

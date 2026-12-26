@@ -10,11 +10,9 @@ sequence-statistics accumulator.
 
 Divergences from C++:
 
-- C++ takes ``SequenceStatisticsInc&`` (boost-accumulator sequence stats);
-  pquantlib has no ``SequenceStatistics`` port yet, so ``multiple_path_values``
-  accepts any object exposing ``add(values, weight)`` (the exact C++ call
-  site). A minimal in-test shim supplies one; a full ``SequenceStatistics``
-  port lands when a consumer needs it.
+- C++ takes a ``SequenceStatisticsInc&``; here any object with
+  ``add(values, weight)`` will do, such as
+  :class:`~pquantlib.math.statistics.sequence_statistics.SequenceStatisticsInc`.
 - C++ ``Clone<MarketModelMultiProduct>`` deep-copies the product; the Python
   port calls ``product.clone()`` for the same single-ownership semantics.
 """

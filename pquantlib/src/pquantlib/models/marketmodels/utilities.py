@@ -2,7 +2,7 @@
 
 # C++ parity: ql/models/marketmodels/utilities.{hpp,cpp} (v1.42.1).
 
-Free functions shared across the marketmodels cluster:
+Free functions of the market models:
 
 - ``merge_times(times)`` — merge a list of strictly-increasing time
   vectors into one sorted-unique grid, returning the merged grid plus a

@@ -16,13 +16,6 @@ with ``daysPerYear`` annualization and lambda the market price of risk
 folded into the moment constants. See gjrgarchprocess.hpp for the
 moment derivations.
 
-L11-W1-D scope: ports the `FullTruncation` semantics needed by
-`AnalyticGJRGARCHEngine`. The `PartialTruncation` / `Reflection`
-discretization branches are kept as enum members; their `evolve`
-behaviour for MC paths is implemented since the `evolve` override is
-needed by the test infrastructure (though the analytic engine doesn't
-use it).
-
 Reference:
 - Glosten, L., Jagannathan, R., Runkle, D., 1993. Relationship between
   the expected value and the volatility of the nominal excess return

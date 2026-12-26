@@ -9,9 +9,7 @@ When the operator has a single direction that is the tridiagonal
 ``solve_splitting``. When it has more than one, C++ does **not** call
 ``solve_splitting(0, ...)`` — it runs a Krylov solve (BiCGstab by default,
 GMRES on request) against the full ``I - theta*dt*L`` with
-``map->preconditioner`` as preconditioner. The earlier Python port took the
-``solve_splitting(0, ...)`` branch unconditionally, which silently solves a
-different system for any 2-D or 3-D operator; that is fixed here.
+``map->preconditioner`` as preconditioner.
 """
 
 from __future__ import annotations

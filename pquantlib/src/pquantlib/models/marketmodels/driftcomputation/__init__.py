@@ -2,7 +2,7 @@
 
 # C++ parity: ql/models/marketmodels/driftcomputation/ (v1.42.1).
 
-W9-B scope — the per-step drift ``mu * dt`` calculators for the various
+The per-step drift ``mu * dt`` calculators for the various
 market-model parameterizations (Joshi 2003, *Rapid Computation of Drifts in
 a Reduced Factor Libor Market Model*; Joshi-Liesch for the swap variants):
 

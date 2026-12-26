@@ -8,8 +8,7 @@ value (path includes its starting point).
 
 Python divergences:
 
-* C++ ``Array`` becomes ``numpy.ndarray[float64]`` (consistent with
-  L1 carve-out — no separate Array / Matrix classes).
+* C++ ``Array`` becomes ``numpy.ndarray[float64]``.
 * The C++ ``operator[]`` / ``at`` / ``value`` / ``front`` / ``back``
   / ``time`` / ``length`` accessors all collapse into Pythonic
   equivalents: ``__getitem__``, ``__len__``, ``front()``, ``back()``,

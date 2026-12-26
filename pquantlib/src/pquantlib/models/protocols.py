@@ -1,16 +1,7 @@
-"""Cross-cluster runtime-checkable Protocols for models.
+"""Protocols for models and calibration helpers.
 
-# C++ parity: none — this module is the pquantlib structural-typing
-# surface that L4-B/C/D/E can target without dragging the full
-# CalibratedModel / BlackCalibrationHelper class trees as imports.
-
-The intent is to keep the L4 sub-clusters loosely coupled: a concrete
-SwaptionHelper in L4-C only needs to know about
-``CalibrationHelperProtocol``, not the full ``CalibrationHelper`` ABC;
-likewise a Vasicek implementation in L4-B types its yield-curve hooks
-against ``ShortRateModelProtocol`` without depending on the eventual
-``ShortRateModel`` class (which itself only crystalizes once concrete
-short-rate-model needs are pinned down).
+# C++ parity: none — a module can name these types without importing
+# CalibratedModel or BlackCalibrationHelper.
 
 Each Protocol below is ``runtime_checkable`` so ``isinstance(x,
 Protocol)`` works for assertions in tests.
@@ -95,7 +86,7 @@ class ShortRateModelProtocol(Protocol):
 
     A short-rate model exposes (at minimum) the analytic discount-bond
     pricing surface; concrete classes (Vasicek, HullWhite, BlackKarasinski)
-    in L4-B will satisfy this Protocol.
+    satisfy this Protocol.
     """
 
     def discount(self, t: float) -> float:

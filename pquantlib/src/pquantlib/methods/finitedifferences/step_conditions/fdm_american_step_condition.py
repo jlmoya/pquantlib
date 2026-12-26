@@ -11,14 +11,7 @@ backward-induction sweep.
 
 The immediate-exercise value comes from an
 :class:`~pquantlib.methods.finitedifferences.step_conditions.inner_value_calculator_protocol.FdmInnerValueCalculatorLike`,
-exactly as in C++. An earlier revision of this port took a bare
-``Payoff`` and hard-coded ``payoff(exp(location(iter, 0)))``; that is only
-correct for a plain single-asset log-spot grid and silently mispriced
-every engine whose exercise value is *not* that expression — the escrowed
-cash-dividend model (``FdmEscrowedLogInnerValueCalculator``), the shout
-engine (``FdmShoutLogInnerValueCalculator``), and every multi-dimensional
-grid (CIR, 2-D basket, n-dim basket), where direction 0 is not the only
-axis.
+exactly as in C++.
 """
 
 from __future__ import annotations

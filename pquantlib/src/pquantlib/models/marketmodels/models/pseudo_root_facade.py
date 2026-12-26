@@ -11,12 +11,10 @@ The C++ class has two constructors:
 
 1. ``PseudoRootFacade(calibrator)`` taking a ``CTSMMCapletCalibration`` — pulls
    the swap pseudo-roots, coterminal swap rates, displacements and rate times
-   out of the calibrator's curve state. ``CTSMMCapletCalibration`` is a W10-C
-   class, so this overload is provided as a thin classmethod
-   (``from_calibrator``) that the W10-C calibration cluster wires up; until then
-   it raises ``NotImplementedError`` if no calibrator object is supplied.
+   out of the calibrator's curve state. Here it is the classmethod
+   ``from_calibrator``.
 2. ``PseudoRootFacade(covariancePseudoRoots, rateTimes, initialRates,
-   displacements)`` — the direct constructor, fully ported here.
+   displacements)`` — the direct constructor.
 """
 
 from __future__ import annotations
@@ -38,12 +36,7 @@ if TYPE_CHECKING:
 
 
 class _CalibratorLike(Protocol):
-    """Structural interface for the W10-C ``CTSMMCapletCalibration``.
-
-    # C++ parity: the subset of CTSMMCapletCalibration that
-    PseudoRootFacade(calibrator) reads. Defined here as a Protocol so the
-    cross-cluster wiring point stays statically typed before W10-C lands.
-    """
+    """What ``from_calibrator`` reads of a ``CTSMMCapletCalibration``."""
 
     def swap_pseudo_roots(self) -> Sequence[Matrix]: ...
     def curve_state(self) -> CurveState: ...
@@ -114,16 +107,9 @@ class PseudoRootFacade(MarketModel):
 
     @classmethod
     def from_calibrator(cls, calibrator: _CalibratorLike) -> PseudoRootFacade:
-        """Build a facade from a ``CTSMMCapletCalibration`` (W10-C).
+        """Build a facade from a ``CTSMMCapletCalibration``.
 
         # C++ parity: PseudoRootFacade(ext::shared_ptr<CTSMMCapletCalibration>).
-
-        ``CTSMMCapletCalibration`` is a W10-C class; this classmethod is the
-        wiring point for that cluster. It reads ``swap_pseudo_roots()`` +
-        ``curve_state().coterminal_swap_rates()`` + ``displacements()`` +
-        ``curve_state().rate_times()`` off the calibrator (typed via the
-        ``_CalibratorLike`` Protocol so this stays statically checkable until
-        the concrete class lands in W10-C).
         """
         curve_state = calibrator.curve_state()
         return cls(

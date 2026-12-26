@@ -23,9 +23,7 @@ vector grows from 8 to 10 slots::
         thetaLambda,                      # index 9 — OU long-term mean (Positive)
     ]
 
-``BatesDetJumpEngine`` will eventually consume these slots via the CF
-add-on hook (W1-C scope below). For now ``BatesEngine`` would only
-see slots 0..7 and miss the deterministic-intensity correction.
+``BatesDetJumpEngine`` uses them all; ``BatesEngine`` only the first eight.
 
 Divergences from C++:
 

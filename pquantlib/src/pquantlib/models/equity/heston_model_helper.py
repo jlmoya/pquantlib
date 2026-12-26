@@ -107,7 +107,7 @@ class HestonModelHelper(BlackCalibrationHelper):
         # Will be populated by ``_perform_calculations`` on first call.
         self._exercise_date: Date | None = None
         self._tau: float = float("nan")
-        self._type: OptionType = OptionType.Call  # placeholder
+        self._type: OptionType = OptionType.Call  # set by the calculation
         self._option: VanillaOption | None = None
 
         # C++ parity: hestonmodelhelper.cpp:59-61 — observer registration.

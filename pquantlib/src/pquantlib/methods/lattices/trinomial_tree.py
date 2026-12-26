@@ -285,12 +285,10 @@ class TrinomialTree(Tree[float]):
 
                 # In the unfloored regime with a naturally-rounded centre the
                 # weights are non-negative by construction (|e| <= dx/2 gives
-                # v^2 >= |e|*(dx - |e|)); this guards against future drift on
-                # that safe path. When is_positive bumps the centre upward,
-                # |e| can exceed dx/2 and the resulting signed weights were
-                # accepted before this change (the CIR family relies on it),
-                # so the check is skipped there — and in the floored regime
-                # the limitation is documented and accepted uniformly.
+                # v^2 >= |e|*(dx - |e|)). When is_positive bumps the centre
+                # upward, |e| can exceed dx/2 and weights can be negative; the
+                # CIR family relies on it, so nothing is checked then, nor in
+                # the floored regime.
                 if not dx_is_floored and not temp_bumped:
                     qassert.require(
                         p1 >= 0.0 and p2 >= 0.0 and p3 >= 0.0,

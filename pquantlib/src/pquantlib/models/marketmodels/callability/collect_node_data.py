@@ -15,8 +15,7 @@ basis functions, producing the per-exercise basis coefficients consumed by
 
 The regression mirrors the C++ ``genericLongstaffSchwartzRegression`` exactly:
 the normal-equations matrix ``C`` and target are built from the basis/cash-flow
-covariance + means, and solved via SVD least squares (here ``numpy.linalg.lstsq``
-— the closest direct analogue of the C++ ``SVD(C).solveFor(target)``).
+covariance + means, and solved with ``SVD(C).solve_for(target)``.
 """
 
 from __future__ import annotations

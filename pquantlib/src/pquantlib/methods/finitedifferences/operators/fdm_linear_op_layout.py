@@ -13,9 +13,6 @@ Two helpers are exposed:
 * ``index(coords)`` — flat index from coordinates.
 * ``iter()`` — yields ``FdmLinearOpIterator`` instances over the
   layout in C++ row-major order (``i0`` varies fastest).
-
-The 1-D case is the only one exercised by L5-D; the layout is kept
-fully multi-D so multi-asset FD can reuse it in Phase 6 unchanged.
 """
 
 from __future__ import annotations

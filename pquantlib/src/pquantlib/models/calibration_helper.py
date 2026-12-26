@@ -10,8 +10,8 @@ C++ defines two layers:
   Black76 market instrument semantics: holds a vol Quote, a
   ``CalibrationErrorType`` (PriceError / RelativePriceError /
   ImpliedVolError), a ``VolatilityType`` (ShiftedLognormal / Normal),
-  and a shift. Concrete subclasses (SwaptionHelper / CapHelper /
-  HestonModelHelper) land in L4-C/E.
+  and a shift. Concrete subclasses are ``SwaptionHelper``, ``CapHelper`` and
+  ``HestonModelHelper``.
 
 The pquantlib port mirrors this hierarchy verbatim. Both classes
 remain abstract — concrete fields (``modelValue``, ``blackPrice``,
@@ -88,8 +88,7 @@ class BlackCalibrationHelper(LazyObject, CalibrationHelper):
     # C++ parity: ``class BlackCalibrationHelper`` in
     # ql/models/calibrationhelper.hpp:48-106 (v1.42.1).
 
-    Concrete subclasses (Swaption / Cap / Heston model helpers) land
-    in L4-C/E. They implement ``model_value`` (price under the model),
+    Concrete subclasses implement ``model_value`` (price under the model),
     ``black_price(vol)`` (Black-or-Bachelier price for a given vol),
     and ``add_times_to(times)`` (which calibration times the model
     needs to evaluate at).

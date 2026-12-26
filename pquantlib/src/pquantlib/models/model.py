@@ -10,15 +10,7 @@ C++ defines four bases:
   CalibrationFunction over CalibrationHelper instruments)
 - ``ShortRateModel`` (CalibratedModel + tree(TimeGrid))
 
-The pquantlib port mirrors the same hierarchy. ``AffineModel`` was
-originally sketched only as a ``Protocol`` in ``protocols.py`` (L4-A
-stage 5); L4-B introduces a proper abstract base because OneFactorAffineModel
-needs to MRO-multi-inherit from both ``OneFactorModel`` (CalibratedModel
-subclass) and ``AffineModel``, which Python only supports cleanly with
-a concrete (abstract) class.
-
-L4-A scope (this module): the three abstract bases required to define
-``calibrate()`` semantics. Concrete models land in L4-B/C/D/E.
+The hierarchy is the same here.
 
 Calibrate() orchestration:
 
@@ -72,12 +64,9 @@ if TYPE_CHECKING:
 
 @runtime_checkable
 class _CalibrationHelperLike(Protocol):
-    """Structural type for the ``calibrate()`` orchestration.
+    """What ``calibrate()`` needs of a ``CalibrationHelper``.
 
-    The Stage 4 ``CalibrationHelper`` ABC implements this Protocol;
-    Stage 5 ``CalibrationHelperProtocol`` widens it. Keeping a
-    minimal Protocol here keeps ``model.py`` self-contained without
-    forcing a circular import on ``calibration_helper.py``.
+    Importing that class here would close an import cycle.
     """
 
     def calibration_error(self) -> float: ...
@@ -202,7 +191,7 @@ class TermStructureConsistentModel(Observable):
     Python notes:
 
     1. This class deliberately does NOT declare ``__slots__`` so
-       subclasses (e.g. HullWhite, ExtendedCoxIngersollRoss in L4-B)
+       subclasses (e.g. HullWhite, ExtendedCoxIngersollRoss)
        can multi-inherit from both this class and a CalibratedModel /
        OneFactorAffineModel chain — Python forbids multiple-inheritance
        layout conflicts between two slotted classes that both add new
@@ -484,7 +473,7 @@ class CalibratedModel(Model):
 
 
 # ---------------------------------------------------------------------
-# L4-B abstract bases — AffineModel + ShortRateModel
+# AffineModel and ShortRateModel
 # ---------------------------------------------------------------------
 
 
