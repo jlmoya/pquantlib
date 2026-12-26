@@ -1,17 +1,13 @@
-"""Python equivalents of the two short-rate tests C++ QuantLib added in v1.43.
+"""Python equivalents of the short-rate tests C++ QuantLib added in v1.43 and v1.44.
 
-C++ source: ``test-suite/shortratemodels.cpp`` @ v1.43 —
-``testHullWhiteUpdatesR0WhenTermStructureRelinks`` and
-``testVasicekDiscountFactorForSmallMeanReversion``.
-
-Neither pins *new* v1.43 behaviour: the Hull-White one pins behaviour C++ has
-had since the class existed, and the Vasicek one pins the analytic limit that
-v1.43 substituted for a hard-coded ``0.0``. Both caught a real divergence in
-this port, which is why they are worth having rather than assuming.
+C++ source: ``test-suite/shortratemodels.cpp`` @ v1.44.1 —
+``testHullWhiteUpdatesR0WhenTermStructureRelinks``,
+``testVasicekDiscountFactorForSmallMeanReversion`` and
+``testExtendedCoxIngersollRossUpdatesWhenTermStructureRelinks``.
 
 No probe reference is needed: the Hull-White expectation is read back off the
-curve under test, and the Vasicek expectation is the closed-form limit written
-out in ``vasicek.cpp`` itself.
+curve under test, the Vasicek expectation is the closed-form limit written
+out in ``vasicek.cpp`` itself, and the last one is about a notification.
 """
 
 from __future__ import annotations
@@ -19,6 +15,7 @@ from __future__ import annotations
 import math
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.models.shortrate.onefactor.extended_cox_ingersoll_ross import ExtendedCoxIngersollRoss
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -114,3 +111,22 @@ def test_vasicek_ordinary_branch_is_unchanged() -> None:
     # value is pinned by test_vasicek.py against the C++ probe, so this only
     # asserts the ordinary branch still produces a sane, non-degenerate number.
     assert abs(p - math.exp(-0.05)) < 1.0e-3
+
+
+class _Flag:
+    def __init__(self) -> None:
+        self.up = False
+
+    def update(self) -> None:
+        self.up = True
+
+
+def test_extended_cox_ingersoll_ross_updates_when_term_structure_relinks() -> None:
+    """The observers of the model hear of a change of its curve."""
+    today = Date.from_ymd(19, Month.May, 2026)
+    forward = SimpleQuote(0.02)
+    model = ExtendedCoxIngersollRoss(FlatForward(today, forward, Actual365Fixed()), 0.02, 1.0, 1e-4, 0.02)
+    flag = _Flag()
+    model.register_with(flag)
+    forward.set_value(0.05)
+    assert flag.up

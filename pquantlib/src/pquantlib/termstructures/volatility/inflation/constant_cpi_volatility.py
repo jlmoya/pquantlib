@@ -1,7 +1,7 @@
 """ConstantCPIVolatility — constant zero-CPI vol surface (no T or K dependence).
 
 # C++ parity: ql/termstructures/volatility/inflation/constantcpivolatility.{hpp,cpp}
-   (v1.42.1).
+   (v1.44.1).
 
 Two C++ constructors (raw ``Volatility`` and ``Handle<Quote>``); PQuantLib
 collapses both into a single one accepting ``float | Quote`` and wraps
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.inflation.cpi_volatility_surface import (
@@ -54,6 +55,7 @@ class ConstantCPIVolatility(CPIVolatilitySurface):
         # # C++ parity: stores ``Handle<Quote>``. Python wraps raw floats
         # # in a SimpleQuote so observer wiring is consistent.
         self._vol: Quote = vol if isinstance(vol, Quote) else SimpleQuote(float(vol))
+        observe(self, self._vol)
 
     # ---- vol surface API ----------------------------------------------
 

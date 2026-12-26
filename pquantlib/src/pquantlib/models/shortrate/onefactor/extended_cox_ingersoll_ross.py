@@ -48,6 +48,7 @@ from pquantlib.models.shortrate.onefactor.one_factor_model import (
     ShortRateDynamics,
 )
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.processes.cox_ingersoll_ross_process import CoxIngersollRossProcess
 from pquantlib.time.compounding import Compounding
@@ -184,8 +185,8 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         self._phi: Parameter = _ECIRFittingParameter(
             term_structure, self.theta(), self.k(), self.sigma(), self.x0()
         )
-        # C++ parity: the model does not register with the curve. It reads the
-        # curve again each time, but its observers do not hear of a change.
+        # C++ parity: extendedcoxingersollross.cpp:35 (v1.44.1).
+        observe(self, term_structure)
 
     # --- generated arguments hook ---------------------------------------
 

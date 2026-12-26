@@ -1,7 +1,7 @@
 """ExtendedBlackVarianceSurface — Quote-backed Black variance surface.
 
 # C++ parity: ql/experimental/volatility/extendedblackvariancesurface.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Like :class:`~pquantlib.termstructures.volatility.equity_fx.black_variance_surface.BlackVarianceSurface`,
 but the input volatilities are *live quotes* (:class:`Quote`) and the
@@ -15,16 +15,6 @@ change refreshes the surface.
 
 Divergences from C++:
 
-* **C++ v1.42.1 ``ExtendedBlackVarianceSurface`` is broken.** Its
-  ``setVariances()`` loops ``times_.size()+1`` columns into a matrix with
-  only ``dates+1`` columns and indexes the flat quote vector as
-  ``i*times_.size()+j-1`` instead of ``i*nDates+(j-1)``, so the C++ class
-  reads out of bounds and aborts on construction. It also stores the
-  quote vector as ``const std::vector<Handle<Quote>>&`` (a reference to a
-  ``std::move``'d temporary — a dangling-reference bug). PQuantLib ports
-  the *documented correct* behaviour: ``variance[strike_i][date_j] =
-  t[j] * vol[strike_i][date_j-1]^2`` with a Bilinear interpolation, the
-  same z-grid convention as the working core ``BlackVarianceSurface``.
 * **No ``Handle`` wrapper.** Quotes are held directly; the surface
   registers as their observer.
 * **Selectable interpolator via ``interpolator=`` factory** (precedent:
@@ -135,12 +125,11 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
     def _set_variances(self) -> None:
         """Recompute the (strike x time) variance grid from quote values.
 
-        # C++ parity (corrected): ``variance[i][j] = t[j]*vol[i][j-1]^2``,
-        # anchor column 0 = 0. See the module docstring on the C++ bug.
+        # C++ parity: ``setVariances`` (extendedblackvariancesurface.cpp:65-86, v1.44.1).
         """
-        for i in range(self._n_strikes):
-            self._variances[i, 0] = 0.0
-            for j in range(1, self._n_dates + 1):
+        self._variances[:, 0] = 0.0
+        for j in range(1, self._n_dates + 1):
+            for i in range(self._n_strikes):
                 sigma = self._quote_grid[i][j - 1].value()
                 self._variances[i, j] = float(self._times[j]) * sigma * sigma
                 qassert.require(
