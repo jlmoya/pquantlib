@@ -1559,16 +1559,17 @@ def test_lsm_calibration_seed_is_null_size(cpp: dict[str, Any]) -> None:
                 reason=f"coeff_{k}: C++ moves by 7.5e-11 when an input changes in the last bit",
             )
 
-    accumulator = GeneralStatistics()
     pricing = MonteCarloModel[MultiPath](
         path_generator=MultiPathGenerator(
             array, grid, make_pseudo_random_rsg(dimension, int(inputs["seed"]))
         ),
         path_pricer=lsm,
-        sample_accumulator=accumulator,
+        sample_accumulator=GeneralStatistics(),
         antithetic_variate=False,
     )
     pricing.add_samples(2048)
+    accumulator = pricing.sample_accumulator()
+    assert accumulator.samples() == 2048
 
     tolerance.tight(accumulator.mean(), float(expected["hand_npv"]), reason="hand npv")
     tolerance.tight(

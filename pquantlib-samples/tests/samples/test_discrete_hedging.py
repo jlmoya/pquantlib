@@ -42,6 +42,7 @@ def test_profit_and_loss(trades: int, capsys: pytest.CaptureFixture[str]) -> Non
     expected = case["expected"]
     tight(error.theoretical_standard_deviation(trades), expected["formula"])
     s = error.simulate(trades, case["inputs"]["samples"], case["inputs"]["seed"])
+    assert s.samples() == case["inputs"]["samples"]
     tight(s.standard_deviation(), expected["standard deviation"])
     tight(s.mean(), expected["mean"])
     tight(s.skewness(), expected["skewness"])

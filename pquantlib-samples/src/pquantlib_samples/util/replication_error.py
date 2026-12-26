@@ -83,9 +83,10 @@ class ReplicationError:
         path_pricer = ReplicationPathPricer(
             self._payoff.option_type(), self._payoff.strike(), self._r, self._maturity, self._sigma
         )
-        statistics = Statistics()
-        model: MonteCarloModel[Path] = MonteCarloModel(path_generator, path_pricer, statistics, False)
+        model: MonteCarloModel[Path] = MonteCarloModel(path_generator, path_pricer, Statistics(), False)
         model.add_samples(n_samples)
+        statistics = model.sample_accumulator()
+        assert isinstance(statistics, Statistics)
         return statistics
 
     def compute(self, n_time_steps: int, n_samples: int) -> None:
