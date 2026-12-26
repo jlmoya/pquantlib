@@ -34,6 +34,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.testing import reference_reader, tolerance
+from tests.outcomes import check, outcome
 
 
 def test_we04dp_matches_cpp_tight(v143: dict[str, Any]) -> None:
@@ -226,3 +227,20 @@ def test_rho_one_is_the_limit_of_rho_below_one() -> None:
         BivariateCumulativeNormalDistribution(0.9)(0.3, -0.7)
         - BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
     )
+
+
+@pytest.mark.parametrize("case", reference_reader.load("java/math/distributions/bivariate/normal/limits")["cases"], ids=lambda c: c["name"])
+def test_limits_match_cpp(case: dict[str, Any]) -> None:
+    """Correlations of plus and minus one, and points next to an axis, where Drezner's formula arrives at them."""
+
+    def text(x: Any) -> Any:
+        return str(x) if isinstance(x, float) and not math.isfinite(x) else x
+
+    rho = case["inputs"]["rho"]
+    for name, distribution in (
+        ("drezner", BivariateCumulativeNormalDistributionDr78),
+        ("west", BivariateCumulativeNormalDistributionWe04DP),
+    ):
+        for a, b, expected in case["expected"][name]:
+            actual = text(outcome(lambda d=distribution, a=a, b=b: d(rho)(a, b)))
+            check(actual, expected, f"{name}({rho})({a}, {b})")
