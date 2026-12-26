@@ -18,6 +18,7 @@ from pquantlib.instruments.bond import BondPrice, BondPriceType
 from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.callable_bond import (
     CallableBond,
+    CallableBondArguments,
     CallableFixedRateBond,
     CallableZeroCouponBond,
 )
@@ -166,6 +167,25 @@ def _one_year_zero(redemption: float = 100.0) -> tuple[CallableZeroCouponBond, F
     return bond, curve
 
 
+@pytest.mark.parametrize(("redemption", "expected"), [(100.0, math.inf), (0.0, 0.0)])
+@pytest.mark.parametrize(("days_after_maturity", "price"), [(0, 99.0), (1, 0.0)])
+def test_oas_zero_settlement_notional(
+    days_after_maturity: int, price: float, redemption: float, expected: float
+) -> None:
+    bond, curve = _one_year_zero(redemption)
+    settlement = bond.maturity_date() + days_after_maturity
+    tolerance.exact(bond.notional(settlement), 0.0)
+    spread = bond.oas(price, curve, _ACT365, Compounding.Continuous, Frequency.Annual, settlement)
+    tolerance.exact(spread, expected)
+
+
+def test_oas_zero_notional_still_requires_positive_accuracy() -> None:
+    bond, curve = _one_year_zero()
+    settlement = bond.maturity_date() + 1
+    with pytest.raises(LibraryException, match=r"^accuracy \(0\) must be positive$"):
+        bond.oas(0.0, curve, _ACT365, Compounding.Continuous, Frequency.Annual, settlement, accuracy=0.0)
+
+
 @pytest.mark.parametrize("days_after_maturity", [0, 1])
 def test_clean_price_oas_zero_settlement_notional(days_after_maturity: int) -> None:
     bond, curve = _one_year_zero()
@@ -224,6 +244,20 @@ def _price(rights: Sequence[Callability], face: float = 100.0) -> float:
     bond = _fixed(rights, face)
     bond.set_pricing_engine(_engine())
     return bond.clean_price()
+
+
+@pytest.mark.parametrize("quote", [_CLEAN, _DIRTY])
+def test_call_price_zero_notional(quote: BondPriceType) -> None:
+    bond = _fixed([_right(100.0, quote, _CALL, _COUPON)], face=0.0)
+    tolerance.exact(bond.notional(_COUPON), 0.0)
+    args = CallableBondArguments()
+    bond.setup_arguments(args)
+    args.validate()
+    (price,) = args.callability_prices
+    if quote == _CLEAN:
+        assert math.isnan(price)
+    else:
+        tolerance.exact(price, 100.0)
 
 
 @pytest.mark.parametrize("quote", [_CLEAN, _DIRTY])

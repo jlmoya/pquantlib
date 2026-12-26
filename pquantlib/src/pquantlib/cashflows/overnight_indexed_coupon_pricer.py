@@ -254,7 +254,7 @@ class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
     def _compute(self, date: Date) -> tuple[float, float, float]:
         """``(swaplet rate, effective spread, effective index fixing)`` up to ``date``.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:109-259.
+        # C++ parity: overnightindexedcouponpricer.cpp:101-225 (v1.44.1).
         """
         coupon = self._coupon_required()
         index = coupon.overnight_index()
@@ -299,7 +299,7 @@ class CompoundingOvernightIndexedCouponPricer(OvernightIndexedCouponPricer):
                 if start < end:
                     for k in range(i, start):
                         compound(k, self._forecast_fixing(k))
-                    ratio = curve.discount(value_dates[start]) / curve.discount(value_dates[end])
+                    ratio = ieee.divide(curve.discount(value_dates[start]), curve.discount(value_dates[end]))
                     factor *= ratio
                     factor_without_spread *= ratio
                     i = end
