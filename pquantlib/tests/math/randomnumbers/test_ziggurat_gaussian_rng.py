@@ -1,4 +1,4 @@
-"""Cross-validate ZigguratGaussianRng against the v1.43 C++ probe.
+"""Cross-validate ZigguratGaussianRng against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/randomnumbers.json``,
 section ``ziggurat_gaussian_rng``.
@@ -19,7 +19,8 @@ would hide.
 
 from __future__ import annotations
 
-from typing import Any
+import math
+from typing import Any, final
 
 import pytest
 
@@ -28,6 +29,30 @@ from pquantlib.math.randomnumbers.xoshiro256_starstar import (
 )
 from pquantlib.math.randomnumbers.ziggurat_gaussian_rng import ZigguratGaussianRng
 from pquantlib.testing import reference_reader, tolerance
+
+
+@final
+class ScriptedRng:
+    """A uniform source that gives the numbers it was made with."""
+
+    def __init__(self, ints: list[int], reals: list[float]) -> None:
+        self._ints = iter(ints)
+        self._reals = iter(reals)
+
+    def next_int64(self) -> int:
+        return next(self._ints)
+
+    def next_real(self) -> float:
+        return next(self._reals)
+
+
+def draw_for(layer: int, u: float) -> int:
+    """The 64 bits from which ``next_real`` takes this layer and this u."""
+    assert 0 <= layer <= 0xFF
+    assert -1.0 <= u < 1.0
+    bucket = round((u + 1.0) / 2.0 * math.ldexp(1.0, 53) - 0.5)
+    assert bucket < 1 << 53
+    return (bucket << 11) | layer
 
 
 @pytest.fixture(scope="module")
@@ -87,3 +112,23 @@ def test_distribution_is_roughly_standard_normal() -> None:
     var = sum((v - mean) ** 2 for v in draws) / n
     assert abs(mean) < 0.011
     assert abs(var - 1.0) < 0.016
+
+
+def test_wedge_draw_is_accepted() -> None:
+    """``testWedgeDrawIsAccepted``, test-suite/zigguratgaussian.cpp:127-172.
+
+    Layer 1 runs from 3.654 down to 3.449, so x = 3.5 has to pass the test of the wedge: with u = 0.5 the height is
+    0.00193 and the density is 0.00219. Only after a rejection the second draw, 0.1035 from layer 200, is used.
+    """
+    wedge_x = 3.5
+    scripted = ScriptedRng([draw_for(1, wedge_x / 3.654152885361008796), draw_for(200, 0.1)], [0.5])
+    tolerance.tight(ZigguratGaussianRng(scripted).next().value, wedge_x)
+
+
+def test_wedge_draw_is_rejected() -> None:
+    """The same draw with a height just above the density gives the following one."""
+    fi, fi_plus1, density = 0.001260285930498598, 0.002609072746106363, math.exp(-3.5 * 3.5 / 2.0)
+    limit = (density - fi_plus1) / (fi - fi_plus1)
+    for w, expected in ((limit * 1.000001, 3.5), (limit * 0.999999, 0.103504)):
+        scripted = ScriptedRng([draw_for(1, 3.5 / 3.654152885361008796), draw_for(200, 0.1)], [w])
+        assert abs(ZigguratGaussianRng(scripted).next_real() - expected) < 1.0e-6
