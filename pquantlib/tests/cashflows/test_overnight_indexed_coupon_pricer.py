@@ -133,6 +133,26 @@ def _arithmetic_coupon(index: Sofr, by_approx: bool, mean_reversion: float) -> O
     return coupon
 
 
+@pytest.mark.parametrize(
+    ("by_approx", "flat_rate", "expected"),
+    [
+        (False, 50_000.0, math.inf),
+        (False, 55_000.0, math.nan),
+        (False, 70_000.0, math.nan),
+    ],
+)
+def test_arithmetic_zero_end_discount(by_approx: bool, flat_rate: float, expected: float) -> None:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, flat_rate, Actual365Fixed())
+    coupon = _arithmetic_coupon(Sofr(curve), by_approx, 0.03)
+    tolerance.exact(curve.discount(coupon.accrual_end_date()), 0.0)
+    if math.isnan(expected):
+        assert math.isnan(coupon.rate())
+    else:
+        tolerance.exact(coupon.rate(), expected)
+
+
 @pytest.mark.parametrize("by_approx", [False, True], ids=["daily", "approx"])
 @pytest.mark.parametrize("mean_reversion", [0.0, 1e-120], ids=["zero", "cube-underflow"])
 def test_arithmetic_zero_adjustment_denominator(by_approx: bool, mean_reversion: float) -> None:
