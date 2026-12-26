@@ -37,12 +37,14 @@ jobs:
       - run: python3 migration-harness/check_probe_registration.py
 
   tests:
-    name: pytest (${{ matrix.shard.name }})
-    runs-on: ubuntu-latest
+    name: pytest (${{ matrix.os }}, ${{ matrix.shard.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # The port calls the C library of the system. The macOS references were made with the library of this machine.
+        os: [ubuntu-latest, xcode-27]
         # The first four shards together are exactly the root testpaths; the
         # shard-completeness job fails if a new test directory is left out.
         shard:
