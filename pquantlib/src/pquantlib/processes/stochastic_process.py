@@ -37,8 +37,10 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrix import matrix_product
 from pquantlib.patterns.observer import Observable
 from pquantlib.time.date import Date
+from pquantlib.time.time_grid import TimeGrid
 
 
 class StochasticProcessDiscretization(ABC):
@@ -197,7 +199,15 @@ class StochasticProcess(Observable, ABC):
         # ``apply(expectation(t0, x0, dt), stdDeviation(t0, x0, dt) * dw)``.
         """
         std = self.std_deviation(t0, x0, dt)
-        return self.apply(self.expectation(t0, x0, dt), std @ dw)
+        return self.apply(self.expectation(t0, x0, dt), matrix_product(std, dw))
+
+    def evolve_path(self, time_grid: TimeGrid, dw: npt.NDArray[np.float64]) -> npt.NDArray[np.float64] | None:
+        """A whole path at once, one row for each asset, or ``None`` if only :meth:`evolve` can give it.
+
+        Not in C++: the numbers are those of :meth:`evolve` for one step after the other, but in Python they take much
+        longer that way. ``dw`` has the increments of all factors for the first step, then those for the second, ...
+        """
+        return None
 
     def apply(
         self,

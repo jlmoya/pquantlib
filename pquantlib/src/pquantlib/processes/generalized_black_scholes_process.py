@@ -30,11 +30,12 @@ Python divergences vs C++:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import numpy as np
+import numpy.typing as npt
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
 from pquantlib.processes.euler_discretization import EulerDiscretization
 from pquantlib.processes.stochastic_process_1d import (
     StochasticProcess1D,
@@ -66,9 +67,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
-
-if TYPE_CHECKING:
-    pass
+from pquantlib.time.time_grid import TimeGrid
 
 
 class GeneralizedBlackScholesProcess(StochasticProcess1D):
@@ -105,6 +104,8 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
         self._updated: bool = False
         self._is_strike_independent: bool = False
         self._local_vol_cached: LocalVolTermStructure | None = None
+        self._path_grid: TimeGrid | None = None
+        self._path_steps: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]] | None = None
         # Register so updates propagate.
         x0.register_with(self)
         risk_free_ts.register_with(self)
@@ -224,6 +225,46 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
         euler_drift = self._discretization_1d.drift(self, t0, x0, dt)
         return self.apply_1d(x0, euler_drift + self.std_deviation_1d(t0, x0, dt) * dw)
 
+    def evolve_path(self, time_grid: TimeGrid, dw: npt.NDArray[np.float64]) -> npt.NDArray[np.float64] | None:
+        if self._path_grid is not time_grid or not self._updated:
+            self.local_volatility()
+            self._path_steps = self._steps_along(time_grid)
+            self._path_grid = time_grid
+        if self._path_steps is None:
+            return None
+        std_dev, drift = self._path_steps
+        with np.errstate(all="ignore"):
+            growth = elementwise.exp(std_dev * dw + drift)
+            return np.multiply.accumulate(np.concatenate(([self.x0()], growth))).reshape(1, -1)
+
+    def _steps_along(
+        self, time_grid: TimeGrid
+    ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]] | None:
+        """Standard deviation and drift for each step, if they do not depend on the underlying."""
+        this = type(self)
+        base = GeneralizedBlackScholesProcess
+        if (
+            not self._is_strike_independent
+            or self._force_discretization
+            or this.evolve_1d is not base.evolve_1d
+            or this.variance_1d is not base.variance_1d
+            or this.apply_1d is not base.apply_1d
+        ):
+            return None
+        std_dev: list[float] = []
+        drift: list[float] = []
+        for i in range(len(time_grid) - 1):
+            t0 = time_grid[i]
+            dt = time_grid.dt(i)
+            var = self.variance_1d(t0, 0.0, dt)
+            r, q = (
+                curve.forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True).rate()
+                for curve in (self._risk_free_ts, self._dividend_ts)
+            )
+            std_dev.append(ieee.sqrt(var))
+            drift.append((r - q) * dt - 0.5 * var)
+        return np.array(std_dev), np.array(drift)
+
     # --- utilities -------------------------------------------------------
 
     def time(self, date: Date) -> float:
@@ -312,6 +353,7 @@ class GeneralizedBlackScholesProcess(StochasticProcess1D):
         # C++ parity: ``GeneralizedBlackScholesProcess::update``.
         """
         self._updated = False
+        self._path_grid = None
         super().update()
 
 

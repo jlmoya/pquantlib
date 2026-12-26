@@ -184,6 +184,10 @@ class PathGenerator:
             self._temp[:] = seq.value
 
         path = self._path
+        whole = self._process_1d.evolve_path(self._time_grid, -self._temp if antithetic else self._temp)
+        if whole is not None:
+            path.values[:] = whole[0]
+            return PathSample(value=path, weight=seq.weight)
         path.values[0] = self._process_1d.x0()
         for i in range(1, path.length()):
             t = self._time_grid[i - 1]
