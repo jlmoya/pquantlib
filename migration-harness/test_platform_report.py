@@ -54,6 +54,34 @@ class PlatformReportTest(unittest.TestCase):
             self.assertEqual(report["numeric_differences"], 0)
             self.assertEqual(regenerate.for_linux("flags.json", new, root), new)
 
+    def test_faure_integer_move_keeps_its_size_and_requires_an_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            name = "v143/math/randomnumbers.json"
+            (root / name).parent.mkdir(parents=True)
+            (root / name).write_text('{"int_sequences": [[4611686018427387904]]}')
+            new = '{"int_sequences": [[4611686018427387905]]}'
+            report = regenerate.platform_report({name: new}, root)[name]
+            self.assertEqual(report["max_scaled_difference"], 2**-62)
+            self.assertEqual(report["largest_at"], "/int_sequences[0][0]")
+            self.assertEqual(regenerate.for_linux(name, new, root), new)
+
+    def test_signed_zero_and_native_float_thresholds(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("java/experimental/math/isotropic/walk.json", "ordinary.json"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("[0.0]")
+                for new in ("[-0.0]", "[-0]"):
+                    with self.subTest(name=name, new=new):
+                        self.assertEqual(regenerate.for_linux(name, new, root), new)
+                        report = regenerate.platform_report({name: new}, root)[name]
+                        self.assertEqual(report["other_differences"], 1)
+                self.assertIsNone(regenerate.for_linux(name, "[0]", root))
+                expected = "[1e-17]" if name.startswith("java/") else None
+                self.assertEqual(regenerate.for_linux(name, "[1e-17]", root), expected)
+                self.assertEqual(regenerate.for_linux(name, "[2e-15]", root), "[2e-15]")
+
     def test_new_and_unchanged_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
