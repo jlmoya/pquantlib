@@ -168,7 +168,7 @@ def test_quotes_and_curves_observable(process: HestonProcess) -> None:
     exact(float(iv[0]), 105.0)
 
 
-def _qe_process(sigma: float, kappa: float = 1.0) -> HestonProcess:
+def _qe_process(sigma: float, kappa: float = 1.0, rho: float = -0.5) -> HestonProcess:
     today = Date.from_ymd(2, Month.January, 2025)
     dc = Actual365Fixed()
     return HestonProcess(
@@ -179,7 +179,7 @@ def _qe_process(sigma: float, kappa: float = 1.0) -> HestonProcess:
         kappa=kappa,
         theta=0.04,
         sigma=sigma,
-        rho=-0.5,
+        rho=rho,
     )
 
 
@@ -194,6 +194,18 @@ def test_qe_one_year_zero_shocks() -> None:
     state = process.evolve(0.0, process.initial_values(), 1.0, np.zeros(2))
     tight(float(state[0]), 104.21866495286709)
     tight(float(state[1]), 0.028667084869462244)
+
+
+def test_qe_zero_sigma() -> None:
+    process = _qe_process(0.0)
+    state = process.evolve(0.0, process.initial_values(), 1.0, np.zeros(2))
+    assert np.isnan(state).all()
+
+
+def test_qe_zero_sigma_positive_rho_rejected() -> None:
+    process = _qe_process(0.0, rho=0.5)
+    with pytest.raises(LibraryException, match=r"^illegal value$"):
+        process.evolve(0.0, process.initial_values(), 1.0, np.zeros(2))
 
 
 def test_qe_zero_time_step() -> None:
