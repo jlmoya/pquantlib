@@ -1,6 +1,6 @@
 """OvernightIndexFutureRateHelper / SofrFutureRateHelper.
 
-# C++ parity: ql/termstructures/yield/overnightindexfutureratehelper.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/yield/overnightindexfutureratehelper.{hpp,cpp} (v1.44.1)
 
 Bootstrap helper quoted as a futures PRICE (100 - rate), wrapping an
 :class:`~pquantlib.instruments.overnight_index_future.OvernightIndexFuture`.
@@ -16,6 +16,8 @@ year / frequency:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.indexes.ibor.sofr import Sofr
@@ -30,6 +32,9 @@ from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.weekday import Weekday
+
+if TYPE_CHECKING:
+    from pquantlib.instruments.overnight_index_future import OvernightIndexFuture
 
 
 def _sofr_start(month: Month, year: int, freq: Frequency) -> Date:
@@ -86,7 +91,7 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
         self._earliest_date = value_date
         self._latest_date = maturity_date
 
-        # C++ parity: overnightindexfutureratehelper.cpp:63-83. C++ writes
+        # C++ parity: overnightindexfutureratehelper.cpp:64-84. C++ writes
         # MaturityDate and LastRelevantDate as separate cases assigning
         # maturityDate_ and latestDate_ respectively; here they are the same
         # date by construction, so the two are folded.
@@ -117,7 +122,6 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
         # C++ parity: ``setTermStructure`` relinks a handle the cloned index
         # already holds; without handles the index and future are rebuilt.
         """
-        relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         from pquantlib.instruments.overnight_index_future import (  # noqa: PLC0415
             OvernightIndexFuture,
@@ -130,8 +134,6 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             self._convexity_adjustment,
             self._averaging_method,
         )
-        if relinked:
-            self.notify_observers()
 
     def implied_quote(self) -> float:
         # C++ parity: ``impliedQuote`` forces a recalculation, then reads NPV.
@@ -143,7 +145,8 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
     def convexity_adjustment(self) -> float:
         return self._future.convexity_adjustment()
 
-    def future(self) -> object:
+    def future(self) -> OvernightIndexFuture:
+        """The underlying future."""
         return self._future
 
 
