@@ -1,6 +1,6 @@
 """Utility class to manage a cycle of mutually dependent curves.
 
-# C++ parity: ql/termstructures/multicurve.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/multicurve.{hpp,cpp} (v1.44.1)
 
 A "multi curve" is a set of yield curves that cannot be built one after
 another because each needs the others: a 3M forwarding curve whose swap
@@ -62,6 +62,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
 from pquantlib import qassert
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.termstructures.global_bootstrap import (
     MultiCurveBootstrap,
     MultiCurveBootstrapContributor,
@@ -118,6 +119,7 @@ class InternalCurveLink(YieldTermStructure):
     def link_to(self, target: YieldTermStructure) -> None:
         """C++ ``internalHandle.linkTo(curve, false)`` — multicurve.cpp:58."""
         self._target = target
+        self.notify_observers()
 
     def empty(self) -> bool:
         """C++ ``Handle::empty()`` — multicurve.cpp:35."""
@@ -185,8 +187,6 @@ class MultiCurve:
         # C++ ``curves_`` (multicurve.hpp:103) — strong references to every
         # member, which is what keeps the cycle alive.
         self._curves: list[Any] = []
-        # Re-entrancy latch, see ``update``.
-        self._updating: bool = False
 
     # -- registration ------------------------------------------------------
 
@@ -249,12 +249,10 @@ class MultiCurve:
         if internal_link is not None:
             internal_link.link_to(curve)
 
-        # C++ parity: multicurve.cpp:68 — ``registerWithObservables(curve)``,
-        # i.e. the MultiCurve observes the member so that a quote change on
-        # any member is fanned out to all of them by ``update``.
-        register_with = getattr(curve, "register_with", None)
-        if callable(register_with):
-            register_with(self)
+        # C++ parity: multicurve.cpp:68. A change of a quote that one member
+        # observes reaches all of them by ``update``; the members themselves
+        # are not observed, so their notifications do not come back here.
+        register_with_observables(self, curve)
 
         # C++ parity: multicurve.cpp:69 — ``curves_.push_back(curve)``.
         self._curves.append(curve)
@@ -263,8 +261,8 @@ class MultiCurve:
         # CO-OWNS the MultiCurve (multicurve.cpp:60-67); that is what
         # guarantees "all member curves are kept alive until none of the
         # curves and the MultiCurve itself is referenced" (multicurve.hpp:74).
-        # pquantlib's Observable holds its observers weakly
-        # (patterns/observer.py:27), so registration alone would NOT keep the
+        # pquantlib's Observable does not keep its observers alive
+        # (patterns/observer.py), so registration alone would NOT keep the
         # MultiCurve alive. A back-reference on the curve reproduces the C++
         # co-ownership: holding any member keeps the MultiCurve alive, which
         # keeps every other member alive. Python's cycle collector reclaims
@@ -282,19 +280,9 @@ class MultiCurve:
         """Fan a notification out to every member of the cycle.
 
         # C++ parity: ``MultiCurve::update``, multicurve.cpp:73-76.
-
-        C++ observes what the members observe and not the members, so it does
-        not hear from them: neither here nor when the solve refreshes one that
-        is not bootstrapped. Here it does, and has to ignore them.
         """
-        if self._updating or self._multi_curve_bootstrap.is_running():
-            return
-        self._updating = True
-        try:
-            for c in self._curves:
-                c.update()
-        finally:
-            self._updating = False
+        for c in self._curves:
+            c.update()
 
     # -- inspectors --------------------------------------------------------
 

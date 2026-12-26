@@ -122,20 +122,16 @@ class Observable:
 
 
 class KeepsObservables:
-    """An observer that says what it observes, and can stop observing all of it.
+    """An observer that can stop observing all that it observes.
 
-    # C++ parity: ``Observer::observables_`` and ``unregisterWithAll`` (ql/patterns/observable.hpp, v1.44.1), which every
-    # observer of C++ has. In the port only those have them that are asked for them, which are the cash flows.
+    # C++ parity: ``Observer::unregisterWithAll`` (ql/patterns/observable.hpp, v1.44.1), which every observer of C++ has.
+    # In the port only those have it that are asked for it, which are the cash flows.
     """
-
-    def observables(self) -> list[Observable]:
-        assert isinstance(self, Observer)
-        return list(_watched_by(self).values())
 
     def unregister_with_all(self) -> None:
         """Observe nothing any more; what was calculated stays until ``update`` is called."""
         assert isinstance(self, Observer)
-        for observable in self.observables():
+        for observable in list(_watched_by(self).values()):
             observable.unregister_with(self)
 
 

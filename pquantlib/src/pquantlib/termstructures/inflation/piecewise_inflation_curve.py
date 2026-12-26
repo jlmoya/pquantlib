@@ -12,6 +12,7 @@ from typing import Any
 
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
     BootstrapFactory,
     Bootstrapper,
@@ -60,7 +61,7 @@ class PiecewiseInflationCurve[TS](InflationTermStructure, LazyObject):
             make: BootstrapFactory = bootstrap or IterativeBootstrap
             self._bootstrap = make(self, self._instruments, traits)
             for helper in self._instruments:
-                helper.register_with(self)
+                register_with_observables(self, helper)
 
     # ---- LazyObject and Observer -----------------------------------------
 
