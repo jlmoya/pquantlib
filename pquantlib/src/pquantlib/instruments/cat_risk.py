@@ -13,35 +13,37 @@ Two concrete risks:
   windows of the requested length across the catalogue period
   (deterministic; this is the cross-validated path).
 - ``BetaRisk`` — synthesises Poisson-arrival events with Beta-distributed
-  severities (Monte Carlo; statistical-property validation only).
+  severities. Every simulation starts with the same random numbers, as in C++.
 
-# C++ parity divergence — RNG:
-# The C++ ``BetaRiskSimulation`` draws from ``std::mt19937`` +
-# ``std::exponential_distribution`` + ``std::gamma_distribution``.  The
-# Python port uses ``numpy.random.Generator`` (PCG64) with the equivalent
-# exponential / gamma draws and the same Beta = G(a)/(G(a)+G(b)) ratio
-# construction.  Exact draw-by-draw reproduction of the C++ stream is not
-# possible across RNG engines; BetaRisk is therefore validated only on its
-# distributional moments, while the deterministic EventSet path is
-# cross-validated against C++ exactly.
+What is not the same as in C++: the sizes of the events. C++ draws them with
+``std::gamma_distribution``, whose algorithm each library of C++ chooses for
+itself, so that they differ there as well from one compiler to the next. Only
+their distribution is the same. The generator (``std::mt19937`` with its
+default seed) and the times between the events (``std::exponential_distribution``)
+are those of C++, so a simulation agrees with C++ up to its first event.
 """
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.actual_actual import ActualActual
 from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
+from pquantlib.math import ieee
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+# std::mt19937::default_seed
+_DEFAULT_SEED = 5489
 
 # An (event_date, loss) pair.
 EventPath = list[tuple[Date, float]]
@@ -186,7 +188,6 @@ class BetaRiskSimulation(CatSimulation):
         lambda_: float,
         alpha: float,
         beta: float,
-        rng: np.random.Generator | None = None,
     ) -> None:
         super().__init__(start, end)
         self._max_loss: float = max_loss
@@ -196,26 +197,36 @@ class BetaRiskSimulation(CatSimulation):
         dc = ActualActual(ActualActualConvention.ISDA)
         self._day_count: int = dc.day_count(start, end)
         self._year_fraction: float = dc.year_fraction(start, end)
-        self._rng: np.random.Generator = rng if rng is not None else np.random.default_rng()
+        self._engine = np.random.MT19937()
+        self._engine.state = cast(Any, np.random.RandomState(_DEFAULT_SEED).get_state(legacy=False))
+        # numpy promises that the numbers of RandomState never change
+        self._random = np.random.RandomState(self._engine)
+
+    def _next_event(self) -> float:
+        """``std::exponential_distribution``: two numbers of the generator make one of 64 bits."""
+        low, high = self._engine.random_raw(), self._engine.random_raw()
+        return ieee.divide(-ieee.log(1.0 - (low + high * 2.0**32) * 2.0**-64), self._lambda)
 
     def _generate_beta(self) -> float:
         # C++ parity: catrisk.cpp:92-97 — X / (X+Y) scaled by maxLoss.
-        x = self._rng.gamma(self._alpha, 1.0)
-        y = self._rng.gamma(self._beta, 1.0)
-        return x * self._max_loss / (x + y)
+        x = self._random.standard_gamma(self._alpha)
+        y = self._random.standard_gamma(self._beta)
+        return ieee.divide(x * self._max_loss, x + y)
 
     def next_path(self, path: EventPath) -> bool:
         # C++ parity: catrisk.cpp:99-116.
         path.clear()
-        event_fraction = self._rng.exponential(1.0 / self._lambda)
+        event_fraction = self._next_event()
         while event_fraction <= self._year_fraction:
-            days = round(event_fraction * self._day_count / self._year_fraction)
-            event_date = self._start + int(days)
+            days = event_fraction * self._day_count / self._year_fraction
+            # std::lround
+            whole = math.floor(days)
+            event_date = self._start + (whole + 1 if days - whole >= 0.5 else whole)
             if event_date <= self._end:
                 path.append((event_date, self._generate_beta()))
             else:
                 break
-            event_fraction = self._rng.exponential(1.0 / self._lambda)
+            event_fraction = self._next_event()
         return True
 
 
@@ -231,7 +242,7 @@ class BetaRisk(CatRisk):
 
     def __init__(self, max_loss: float, years: float, mean: float, std_dev: float) -> None:
         self._max_loss: float = max_loss
-        self._lambda: float = 1.0 / years
+        self._lambda: float = ieee.divide(1.0, years)
         # C++ parity: catrisk.cpp:118-130 (method-of-moments mapping).
         qassert.require(
             mean < max_loss,
@@ -244,7 +255,7 @@ class BetaRisk(CatRisk):
             f"Standard deviation of {std_dev:g} is impossible to achieve in gamma "
             f"distribution with mean {mean:g}",
         )
-        nu = normalized_mean * (1.0 - normalized_mean) / normalized_var - 1.0
+        nu = ieee.divide(normalized_mean * (1.0 - normalized_mean), normalized_var) - 1.0
         self._alpha: float = normalized_mean * nu
         self._beta: float = (1.0 - normalized_mean) * nu
 
