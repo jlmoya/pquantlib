@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import pytest
+
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
+    AnalyticTwoAssetCorrelationEngine,
+)
 from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
 from pquantlib.pricingengines.vanilla.cos_heston_engine import COSHestonEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
@@ -16,7 +23,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import exact
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -66,3 +73,19 @@ def test_black_vasicek_zero_strike() -> None:
     option = VanillaOption(PlainVanillaPayoff(_CALL, 0.0), EuropeanExercise(_END))
     option.set_pricing_engine(AnalyticBlackVasicekEngine(_black(), Vasicek(), 0.0))
     exact(option.npv(), 100.0)
+
+
+def test_correlation_zero_second_strike() -> None:
+    process = _black()
+    engine = AnalyticTwoAssetCorrelationEngine(process, process, SimpleQuote(0.5))
+    option = TwoAssetCorrelationOption(_CALL, 100.0, 0.0, EuropeanExercise(_END))
+    option.set_pricing_engine(engine)
+    tight(option.npv(), 55.961769237024271)
+
+
+def test_correlation_refuses_zero_first_strike() -> None:
+    process = _black()
+    option = TwoAssetCorrelationOption(_CALL, 0.0, 100.0, EuropeanExercise(_END))
+    option.set_pricing_engine(AnalyticTwoAssetCorrelationEngine(process, process, SimpleQuote(0.5)))
+    with pytest.raises(LibraryException, match=r"^strike must be positive$"):
+        option.npv()
