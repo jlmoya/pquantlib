@@ -139,7 +139,7 @@ class AmericanPathPricer(EarlyExercisePathPricer[Path, float]):
         return self._payoff_at_state(state)
 
 
-class MCAmericanEngine(MCLongstaffSchwartzEngine):
+class MCAmericanEngine(MCLongstaffSchwartzEngine[Path, float, OneAssetOptionResults]):
     """Monte Carlo pricing engine for American vanilla options.
 
     # C++ parity: ``MCAmericanEngine<RNG, S, RNG_Calibration>``
@@ -178,6 +178,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine):
     ) -> None:
         super().__init__(
             process,
+            OneAssetOptionResults(),
             time_steps=time_steps,
             time_steps_per_year=time_steps_per_year,
             brownian_bridge=brownian_bridge,

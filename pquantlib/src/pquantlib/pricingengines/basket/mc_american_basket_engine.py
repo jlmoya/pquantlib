@@ -24,15 +24,6 @@ learned exercise rule.
   the basis values at a fixed state for orders 1, 2 and 3;
 * only ``Monomial / Laguerre / Hermite / Hyperbolic / Chebyshev2nd`` are
   accepted.
-
-The C++ engine derives from
-``MCLongstaffSchwartzEngine<BasketOption::engine, MultiVariate, RNG>``.
-PQuantLib's :class:`MCLongstaffSchwartzEngine` is bound to ``Path`` /
-``StochasticProcess1D`` / ``OneAssetOptionResults``, so it cannot be reused
-here; the same calibration-then-pricing sequence is reproduced below over
-``MultiPath``, including the 2048-sample calibration default and the
-calibration seed C++ *actually* uses (see
-``_NULL_SIZE_AS_CALIBRATION_SEED`` — it is not ``seed + 1768237423``).
 """
 
 from __future__ import annotations
@@ -47,7 +38,6 @@ from pquantlib.exercise import EarlyExercise
 from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
 from pquantlib.math.array import Array
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
-from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.methods.montecarlo.early_exercise_path_pricer import (
     EarlyExercisePathPricer,
 )
@@ -55,49 +45,15 @@ from pquantlib.methods.montecarlo.longstaff_schwartz_path_pricer import (
     LongstaffSchwartzPathPricer,
 )
 from pquantlib.methods.montecarlo.lsm_basis_system import LsmBasisSystem, PolynomialType
-from pquantlib.methods.montecarlo.monte_carlo_model import (
-    MonteCarloModel,
-    PathGeneratorTypeProtocol,
-)
 from pquantlib.methods.montecarlo.multi_path import MultiPath
-from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
-from pquantlib.methods.montecarlo.path_pricer import PathPricer
-from pquantlib.option import OptionArguments
 from pquantlib.payoffs import Payoff, StrikedTypePayoff
-from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_longstaff_schwartz_engine import MCLongstaffSchwartzEngine
 from pquantlib.pricingengines.mc_rng_traits import RngTraits
-from pquantlib.pricingengines.mc_simulation import McSimulation
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
-from pquantlib.time.time_grid import TimeGrid
-
-# C++ parity: nCalibrationSamples == Null<Size>() ? 2048 : nCalibrationSamples
-# (mclongstaffschwartzengine.hpp:141).
-_DEFAULT_CALIBRATION_SAMPLES = 2048
-
-# The calibration seed actually used by C++.
-#
-# ``MCLongstaffSchwartzEngine`` writes
-#     seedCalibration_ = (seedCalibration != Null<Real>())
-#                            ? seedCalibration
-#                            : (seed == 0 ? 0 : seed + 1768237423L);
-# (mclongstaffschwartzengine.hpp:147-148). The condition is *always* true:
-# ``seedCalibration`` is a ``BigNatural`` and ``Null<Real>()`` is ``FLT_MAX``
-# (3.40282e38), so the two can never compare equal. The ``seed + 1768237423``
-# branch is therefore dead code, and what reaches the calibration path
-# generator is the constructor parameter's own default, ``Null<Size>()`` —
-# which for an integral ``T`` is ``numeric_limits<int>::max()``, i.e.
-# 2147483647, independent of the pricing seed.
-#
-# This is reproduced rather than "fixed": diverging would make the two
-# libraries price differently. Pinned by ``mcab_lsm_internals`` in
-# ``migration-harness/references/v143/pe/basket.json``, whose ``hand_npv``
-# (built with 2147483647) equals the engine's NPV to 16 digits, while the
-# ``seed + 1768237423`` reading gives 3.5591 against C++'s 3.7504.
-_NULL_SIZE_AS_CALIBRATION_SEED = 2147483647
 
 
 class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
@@ -191,15 +147,11 @@ class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
         return self._payoff(value / self._scaling_value)
 
 
-class MCAmericanBasketEngine(
-    GenericEngine[OptionArguments, BasketOptionResults],
-    McSimulation[MultiPath],
-):
+class MCAmericanBasketEngine(MCLongstaffSchwartzEngine[MultiPath, Array, BasketOptionResults]):
     """Longstaff-Schwartz Monte Carlo engine for American basket options.
 
     # C++ parity: ``MCAmericanBasketEngine<RNG>``
-    # (mcamericanbasketengine.hpp:46-69, 127-188) composed with
-    # ``MCLongstaffSchwartzEngine`` (mclongstaffschwartzengine.hpp:178-256).
+    # (mcamericanbasketengine.hpp:46-69, 127-188).
 
     .. warning:: The method is intrinsically weak for out-of-the-money options
        (C++ carries the same warning).
@@ -220,147 +172,27 @@ class MCAmericanBasketEngine(
         calibration_samples: int | None = None,
         polynomial_order: int = 2,
         polynomial_type: PolynomialType = PolynomialType.Monomial,
-        brownian_bridge_calibration: bool | None = None,
-        antithetic_variate_calibration: bool | None = None,
-        seed_calibration: int | None = None,
         rng_traits: RngTraits = PseudoRandom,
     ) -> None:
-        GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
-            self, OptionArguments(), BasketOptionResults()
+        super().__init__(
+            processes,
+            BasketOptionResults(),
+            time_steps=time_steps,
+            time_steps_per_year=time_steps_per_year,
+            brownian_bridge=brownian_bridge,
+            antithetic_variate=antithetic_variate,
+            control_variate=False,
+            required_samples=required_samples,
+            required_tolerance=required_tolerance,
+            max_samples=max_samples,
+            seed=seed,
+            calibration_samples=calibration_samples,
+            rng_traits=rng_traits,
+            multi_variate=True,
         )
-        McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
-            self, antithetic_variate=antithetic_variate, control_variate=False
-        )
-        # C++ parity: mclongstaffschwartzengine.hpp:149-162.
-        qassert.require(
-            (time_steps is not None) or (time_steps_per_year is not None),
-            "no time steps provided",
-        )
-        qassert.require(
-            (time_steps is None) or (time_steps_per_year is None),
-            "both time steps and time steps per year were provided",
-        )
-        if time_steps is not None:
-            qassert.require(
-                time_steps > 0, f"timeSteps must be positive, {time_steps} not allowed"
-            )
-        if time_steps_per_year is not None:
-            qassert.require(
-                time_steps_per_year > 0,
-                f"timeStepsPerYear must be positive, {time_steps_per_year} not allowed",
-            )
-
         self._processes: StochasticProcessArray = processes
-        self._time_steps: int | None = time_steps
-        self._time_steps_per_year: int | None = time_steps_per_year
-        self._brownian_bridge: bool = brownian_bridge
-        self._required_samples: int | None = required_samples
-        self._required_tolerance: float | None = required_tolerance
-        self._max_samples: int | None = max_samples
-        self._seed: int = seed
-        self._rng_traits: RngTraits = rng_traits
-        self._calibration_samples: int = (
-            _DEFAULT_CALIBRATION_SAMPLES
-            if calibration_samples is None
-            else calibration_samples
-        )
         self._polynomial_order: int = polynomial_order
         self._polynomial_type: PolynomialType = polynomial_type
-        self._brownian_bridge_calibration: bool = (
-            brownian_bridge
-            if brownian_bridge_calibration is None
-            else brownian_bridge_calibration
-        )
-        self._antithetic_variate_calibration: bool = (
-            antithetic_variate
-            if antithetic_variate_calibration is None
-            else antithetic_variate_calibration
-        )
-        self._seed_calibration: int = (
-            _NULL_SIZE_AS_CALIBRATION_SEED
-            if seed_calibration is None
-            else seed_calibration
-        )
-        self._cached_lsm_pricer: (
-            LongstaffSchwartzPathPricer[MultiPath, Array] | None
-        ) = None
-        processes.register_with(self)
-
-    # --- engine entry-point -------------------------------------------------
-
-    def calculate(self) -> None:
-        """Calibrate, then price.
-
-        # C++ parity: ``MCLongstaffSchwartzEngine::calculate``
-        # (mclongstaffschwartzengine.hpp:178-210).
-        """
-        self._results.reset()
-
-        self._cached_lsm_pricer = self.lsm_path_pricer()
-
-        grid = self.time_grid()
-        cal_generator = self._build_path_generator(
-            self._seed_calibration, grid, self._brownian_bridge_calibration
-        )
-        cal_model = MonteCarloModel[MultiPath](
-            path_generator=cal_generator,
-            path_pricer=self._cached_lsm_pricer,
-            sample_accumulator=GeneralStatistics(),
-            antithetic_variate=self._antithetic_variate_calibration,
-        )
-        cal_model.add_samples(self._calibration_samples)
-        self._cached_lsm_pricer.calibrate()
-
-        self.run_mc(
-            required_tolerance=self._required_tolerance,
-            required_samples=self._required_samples,
-            max_samples=self._max_samples,
-        )
-
-        assert self._mc_model is not None
-        self._results.value = self._mc_model.sample_accumulator().mean()
-        self._results.additional_results["exerciseProbability"] = (
-            self._cached_lsm_pricer.exercise_probability()
-        )
-        if self._rng_traits.allows_error_estimate:
-            self._results.error_estimate = (
-                self._mc_model.sample_accumulator().error_estimate()
-            )
-
-    # --- McSimulation hooks -------------------------------------------------
-
-    def time_grid(self) -> TimeGrid:
-        """# C++ parity: ``timeGrid`` (mclongstaffschwartzengine.hpp:214-240)."""
-        exercise = self._arguments.exercise
-        qassert.require(exercise is not None, "no exercise given")
-        assert exercise is not None
-
-        required_times: list[float] = []
-        if exercise.type().name == "American":
-            required_times.append(self._processes.time(exercise.last_date()))
-        else:
-            for i in range(len(exercise.dates())):
-                t = self._processes.time(exercise.date(i))
-                if t > 0.0:
-                    required_times.append(t)
-
-        if self._time_steps is not None:
-            return TimeGrid.with_mandatory_and_steps(required_times, self._time_steps)
-        assert self._time_steps_per_year is not None
-        steps = int(self._time_steps_per_year * required_times[-1])
-        return TimeGrid.with_mandatory_and_steps(required_times, max(steps, 1))
-
-    def path_generator(self) -> PathGeneratorTypeProtocol[MultiPath]:
-        """# C++ parity: ``pathGenerator`` (mclongstaffschwartzengine.hpp:247-256)."""
-        return self._build_path_generator(
-            self._seed, self.time_grid(), self._brownian_bridge
-        )
-
-    def path_pricer(self) -> PathPricer[MultiPath]:
-        """# C++ parity: ``pathPricer`` (mclongstaffschwartzengine.hpp:170-174)."""
-        qassert.require(self._cached_lsm_pricer is not None, "path pricer unknown")
-        assert self._cached_lsm_pricer is not None
-        return self._cached_lsm_pricer
 
     # --- LSM contract -------------------------------------------------------
 
@@ -398,29 +230,6 @@ class MCAmericanBasketEngine(
         return LongstaffSchwartzPathPricer[MultiPath, Array](
             self.time_grid(), early_pricer, process.risk_free_rate()
         )
-
-    def exercise_probability(self) -> float:
-        """Post-pricing exercise probability tracked by the LSM pricer."""
-        qassert.require(
-            self._cached_lsm_pricer is not None,
-            "exercise probability not available — call calculate() first",
-        )
-        assert self._cached_lsm_pricer is not None
-        return self._cached_lsm_pricer.exercise_probability()
-
-    # --- helpers -------------------------------------------------------------
-
-    def _build_path_generator(
-        self, seed: int, grid: TimeGrid, brownian_bridge: bool
-    ) -> MultiPathGenerator:
-        dimensions = self._processes.factors()
-        gsg = self._rng_traits.make_sequence_generator(dimensions * (len(grid) - 1), seed)
-        return MultiPathGenerator(
-            self._processes, grid, gsg, brownian_bridge=brownian_bridge
-        )
-
-    def update(self) -> None:
-        self.notify_observers()
 
 
 class MakeMCAmericanBasketEngine:
