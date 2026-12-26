@@ -137,6 +137,7 @@ def test_caplet_pricing(at_par: bool) -> None:
     assert abs(cap.npv() - 0.015853935178) <= (1e-12 if at_par else 1e-5)
 
 
+@pytest.mark.slow
 def test_calibration() -> None:
     size = 14
     cap_vols = [
