@@ -58,7 +58,6 @@ from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.patterns.lazy_object import LazyObject
-from pquantlib.termstructures.yield_.bond_helper import BondPriceType as HelperPriceType
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -274,7 +273,7 @@ class FittingMethod(ABC):
         """
         # Local import: termstructures/ must not depend on pricingengines/ at
         # module-load time (bond_helper.py carves the same hole).
-        from pquantlib.instruments.bond import BondPrice, BondPriceType  # noqa: PLC0415
+        from pquantlib.instruments.bond import BondPrice  # noqa: PLC0415
         from pquantlib.pricingengines.bond.bond_functions import (  # noqa: PLC0415
             BondFunctions,
         )
@@ -304,21 +303,7 @@ class FittingMethod(ABC):
                 bond = helper.bond()
 
                 amount = helper.quote().value()
-                # C++ passes the helper's price type straight into Bond::Price
-                # (cpp:210-211) because there is only ONE enum over there.
-                # pquantlib has two and they DISAGREE on the integer values:
-                # instruments/bond.py:64 follows C++ (Dirty = 0, Clean = 1,
-                # bond.hpp:64) while termstructures/yield_/bond_helper.py:43
-                # declares Clean = 0, Dirty = 1. Each is internally consistent,
-                # so nothing breaks until a value crosses between them — which
-                # is precisely what this line does. Mapping BY NAME is correct
-                # under either resolution.
-                price_type = (
-                    BondPriceType.Clean
-                    if helper.price_type() == HelperPriceType.Clean
-                    else BondPriceType.Dirty
-                )
-                price = BondPrice(amount, price_type)
+                price = BondPrice(amount, helper.price_type())
 
                 bond_settlement = bond.settlement_date()
                 ytm = BondFunctions.bond_yield(

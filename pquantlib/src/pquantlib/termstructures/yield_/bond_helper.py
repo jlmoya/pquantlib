@@ -18,8 +18,7 @@ from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.bond import Bond
-from pquantlib.instruments.bond import BondPriceType as _BondPriceType
+from pquantlib.instruments.bond import Bond, BondPriceType
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
@@ -32,18 +31,6 @@ from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
-
-
-# C++ parity: ``Bond::Price::Type`` (ql/instruments/bond.hpp:64) is
-# ``enum Type { Dirty, Clean }``, i.e. Dirty == 0. This module used to declare
-# a SECOND enum of the same name with the values the other way round. Each was
-# internally consistent, so nothing broke until a value crossed between them --
-# which is exactly what ``FittingMethod::init()`` does
-# (fittedbonddiscountcurve.cpp:211: ``Bond::Price price(amount,
-# bondHelpers_[i]->priceType())``). Both call sites that needed it had to map
-# by NAME to stay correct. The duplicate is gone; this is a re-export of the
-# one definition, whose integers match C++.
-BondPriceType = _BondPriceType
 
 
 class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
