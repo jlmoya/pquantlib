@@ -104,7 +104,7 @@ class HouseholderReflection:
         a1 = a_dot_e * self._e
         a2 = a_arr - a1
 
-        eps = dot_product(a2, a2) / (a_dot_e * a_dot_e)
+        eps = ieee.divide(dot_product(a2, a2), a_dot_e * a_dot_e)  # infinite if a is at a right angle to e
         if eps < _QL_EPSILON * _QL_EPSILON:
             return np.zeros(int(a_arr.shape[0]), dtype=np.float64)
         if eps < 1e-4:
