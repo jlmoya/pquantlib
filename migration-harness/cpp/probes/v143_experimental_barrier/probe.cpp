@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/v143_experimental_barrier/probe.cpp
 //
-// Reference values for ql/experimental/barrieroption @ v1.43, covering the
+// Reference values for ql/experimental/barrieroption @ v1.44.1, covering the
 // eight classes PQuantLib was missing:
 //
 //   DiscretizedDoubleBarrierOption            discretizeddoublebarrieroption.hpp
@@ -37,10 +37,8 @@
 //    probe therefore #includes the translation unit itself: that makes PHID,
 //    ND2, tvtl, BVTL, STUDNT, ff, v, llold, dvv/dff/dll, ddvv/ddff/ddll,
 //    derivn3 and BarrierUPD directly callable, and every one of them is pinned
-//    at hand-chosen arguments. That matters because order-2 pricing is
-//    "Too slow, skip" even in the C++ test suite (test-suite/barrieroption.cpp
-//    testPerturbative), so the second-order helper functions can only be
-//    cross-validated one at a time.
+//    at hand-chosen arguments. The prices of order 2 are recorded with few
+//    points, and once with the default ones.
 //
 // Emits JSON on stdout; redirect to
 // references/v143/experimental/barrier.json.
@@ -1111,12 +1109,71 @@ struct PerturbCase {
     QuantLib::Natural days;
     QuantLib::Natural order;
     bool zeroGamma;
+    Size npoint = 1000, npoint2 = 100;
 };
+
+QuantLib::ext::shared_ptr<QuantLib::GeneralizedBlackScholesProcess>
+perturbative_process(const PerturbCase& c) {
+    const QuantLib::DayCounter dc = QuantLib::Actual360();
+    auto underlying = QuantLib::ext::make_shared<QuantLib::SimpleQuote>(c.spot);
+    QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure> qTS(
+        new QuantLib::FlatForward(TODAY, c.q, dc));
+    QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure> rTS(
+        new QuantLib::FlatForward(TODAY, c.r, dc));
+
+    std::vector<QuantLib::Date> dates(2);
+    std::vector<QuantLib::Volatility> vols(2);
+    dates[0] = TODAY + 90;  vols[0] = c.v0;
+    dates[1] = TODAY + 180; vols[1] = c.v1;
+    QuantLib::ext::shared_ptr<QuantLib::BlackVolTermStructure> volTS(
+        new QuantLib::BlackVarianceCurve(TODAY, dates, vols, dc));
+
+    return QuantLib::ext::make_shared<QuantLib::BlackScholesMertonProcess>(
+        QuantLib::Handle<QuantLib::Quote>(underlying),
+        QuantLib::Handle<QuantLib::YieldTermStructure>(qTS),
+        QuantLib::Handle<QuantLib::YieldTermStructure>(rTS),
+        QuantLib::Handle<QuantLib::BlackVolTermStructure>(volTS));
+}
+
+Real perturbative_price(const PerturbCase& c) {
+    auto exercise = QuantLib::ext::make_shared<QuantLib::EuropeanExercise>(TODAY + c.days);
+    auto payoff = QuantLib::ext::make_shared<QuantLib::PlainVanillaPayoff>(
+        QuantLib::Option::Put, c.strike);
+    QuantLib::BarrierOption option(QuantLib::Barrier::UpOut, c.barrier, 0.0, payoff, exercise);
+    option.setPricingEngine(
+        QuantLib::ext::make_shared<QuantLib::PerturbativeBarrierOptionEngine>(
+            perturbative_process(c), c.order, c.zeroGamma, c.npoint, c.npoint2));
+    return option.NPV();
+}
+
+// How far a price moves with the noise of the forward rates. The engine takes the rate of a point in time as a
+// difference quotient over 1e-4 years, so that the last digit of a discount factor is 1e-12 of a rate. The noise is
+// measured against the flat rates of the case; over 1000 points it averages out, over a few of them it does not.
+Real perturbative_change(const PerturbCase& c) {
+    auto process = perturbative_process(c);
+    const QuantLib::Time tauMax = process->time(TODAY + c.days);
+    Real noiseR = 0.0, noiseQ = 0.0;
+    for (Size i = 1; i <= 1000; ++i) {
+        const QuantLib::Time t = tauMax * i / 1000.0;
+        noiseR = std::max(noiseR, std::fabs(process->riskFreeRate()->forwardRate(
+                                                t, t, QuantLib::Continuous).rate() - c.r));
+        noiseQ = std::max(noiseQ, std::fabs(process->dividendYield()->forwardRate(
+                                                t, t, QuantLib::Continuous).rate() - c.q));
+    }
+    const auto price = [&](Real shift) {
+        const QuantLib::alpha_adapter alpha(process);
+        return QuantLib::BarrierUPD(c.strike, c.spot, c.barrier, 0.0, tauMax, c.order, c.zeroGamma ? 0 : 1,
+                                    c.npoint, c.npoint2, QuantLib::integr_adapter(process),
+                                    QuantLib::integalpha_adapter(process), QuantLib::integs_adapter(process),
+                                    [&](Real t) { return alpha(t) + shift; }, QuantLib::sigmaq_adapter(process));
+    };
+    return std::fabs(price(noiseR + noiseQ) - price(-noiseR - noiseQ));
+}
 
 void run_perturbative() {
     const QuantLib::DayCounter dc = QuantLib::Actual360();
 
-    const PerturbCase cases[12] = {
+    const std::vector<PerturbCase> cases = {
         // the C++ test-suite configuration (testPerturbative), both orders
         {"ref_o0", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 0, false},
         {"ref_o1", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, false},
@@ -1134,44 +1191,28 @@ void run_perturbative() {
         {"near_barrier_o1_zg", 100.0, 105.0, 100.5, 0.02, 0.03, 0.105, 0.11, 180, 1, true},
         // short maturity
         {"short_o1", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 90, 1, false},
+        // number of points of the two integrals
+        {"ref_o1_one_point", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, false, 1, 1},
+        {"ref_o1_coarse", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, false, 37, 1},
+        // second order; the first one is testPerturbativeOrder2Fast
+        {"ref_o2_fast", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 2, false, 100, 10},
+        // the default number of points, testPerturbativeOrder2FullResolution
+        {"ref_o2_full", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 2, false},
     };
 
     for (const auto& c : cases) {
-        auto underlying = QuantLib::ext::make_shared<QuantLib::SimpleQuote>(c.spot);
-        QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure> qTS(
-            new QuantLib::FlatForward(TODAY, c.q, dc));
-        QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure> rTS(
-            new QuantLib::FlatForward(TODAY, c.r, dc));
-
-        std::vector<QuantLib::Date> dates(2);
-        std::vector<QuantLib::Volatility> vols(2);
-        dates[0] = TODAY + 90;  vols[0] = c.v0;
-        dates[1] = TODAY + 180; vols[1] = c.v1;
-        QuantLib::ext::shared_ptr<QuantLib::BlackVolTermStructure> volTS(
-            new QuantLib::BlackVarianceCurve(TODAY, dates, vols, dc));
-
-        auto process = QuantLib::ext::make_shared<QuantLib::BlackScholesMertonProcess>(
-            QuantLib::Handle<QuantLib::Quote>(underlying),
-            QuantLib::Handle<QuantLib::YieldTermStructure>(qTS),
-            QuantLib::Handle<QuantLib::YieldTermStructure>(rTS),
-            QuantLib::Handle<QuantLib::BlackVolTermStructure>(volTS));
-
+        auto process = perturbative_process(c);
         QuantLib::Date exDate = TODAY + c.days;
-        auto exercise = QuantLib::ext::make_shared<QuantLib::EuropeanExercise>(exDate);
-        auto payoff = QuantLib::ext::make_shared<QuantLib::PlainVanillaPayoff>(
-            QuantLib::Option::Put, c.strike);
-
-        QuantLib::BarrierOption option(QuantLib::Barrier::UpOut, c.barrier, 0.0, payoff, exercise);
-        option.setPricingEngine(
-            QuantLib::ext::make_shared<QuantLib::PerturbativeBarrierOptionEngine>(
-                process, c.order, c.zeroGamma));
 
         const std::string p = std::string("pert_") + c.tag;
+        emit_int(p + "_npoint", static_cast<long long>(c.npoint));
+        emit_int(p + "_npoint2", static_cast<long long>(c.npoint2));
         emit_int(p + "_ex_date_serial", static_cast<long long>(exDate.serialNumber()));
         emit_int(p + "_order", static_cast<long long>(c.order));
         emit_bool(p + "_zero_gamma", c.zeroGamma);
         emit(p + "_tau_max", process->time(exDate));
-        emit(p + "_npv", option.NPV());
+        emit(p + "_npv", perturbative_price(c));
+        if (c.npoint < 1000) emit(p + "_change", perturbative_change(c));
     }
 
     // engine requirement checks
@@ -1186,27 +1227,36 @@ void run_perturbative() {
 
         struct { const char* key; QuantLib::Barrier::Type bt; Real rebate;
                  QuantLib::ext::shared_ptr<QuantLib::PlainVanillaPayoff> po;
-                 QuantLib::Natural order; } bad[4] = {
+                 QuantLib::Natural order; Size npoint = 1000; Size npoint2 = 100; } bad[7] = {
             {"pert_down_out_throws",  QuantLib::Barrier::DownOut, 0.0, put,  1},
             {"pert_rebate_throws",    QuantLib::Barrier::UpOut,   1.0, put,  1},
             {"pert_call_throws",      QuantLib::Barrier::UpOut,   0.0, call, 1},
-            {"pert_order_3_throws",   QuantLib::Barrier::UpOut,   0.0, put,  3},
+            {"pert_order_3_throws",   QuantLib::Barrier::UpOut,   0.0, put,  3, 0},
+            {"pert_no_points_throws",  QuantLib::Barrier::UpOut,  0.0, put,  0, 0},
+            {"pert_no_points2_throws", QuantLib::Barrier::UpOut,  0.0, put,  0, 1000, 0},
+            {"pert_no_points_rebate_throws", QuantLib::Barrier::UpOut, 1.0, put, 1, 0},
         };
         for (const auto& b : bad) {
             QuantLib::BarrierOption option(b.bt, 101.0, b.rebate, b.po, exercise);
             option.setPricingEngine(
                 QuantLib::ext::make_shared<QuantLib::PerturbativeBarrierOptionEngine>(
-                    process, b.order, false));
+                    process, b.order, false, b.npoint, b.npoint2));
             bool threw = false;
-            try { (void)option.NPV(); } catch (const std::exception&) { threw = true; }
+            std::string message;
+            try {
+                (void)option.NPV();
+            } catch (const std::exception& e) {
+                threw = true;
+                message = e.what();
+            }
             emit_bool(b.key, threw);
+            emit_str(std::string(b.key) + "_message", message);
         }
     }
 }
 
 // The anonymous-namespace numerics, reachable because this TU #includes the
-// engine's .cpp. Every helper the second-order term composes is pinned here,
-// because the order-2 price itself is "Too slow, skip" even in C++.
+// engine's .cpp. Every helper the second-order term composes is pinned here.
 void run_perturbative_internals() {
     // PHID: the Hart/Miller normal CDF the engine uses instead of QuantLib's.
     const Real zs[13] = {-40.0, -8.0, -7.071067811865475, -7.0710678118654,
@@ -1341,6 +1391,40 @@ void run_perturbative_internals() {
         emit("int_barrierupd_o1_kbelow", QuantLib::BarrierUPD(95.0, 100.0, 110.0, 0.0, 0.5,
                                                               1, 1, 1000, 100, integr, integalpha, integs,
                                                               alpha, sigmaq));
+    }
+
+    // The same with curves that depend on time, whose integrals are in closed form: r = 0.03 + 0.02 t,
+    // q = 0.02 - 0.01 t, sigma^2 = 0.01 + 0.01 t.
+    {
+        auto integr = [](Real t1, Real t2) { return 0.03 * (t2 - t1) + 0.01 * (t2 * t2 - t1 * t1); };
+        auto integalpha = [](Real t1, Real t2) { return 0.01 * (t2 - t1) + 0.015 * (t2 * t2 - t1 * t1); };
+        auto integs = [](Real t1, Real t2) { return 0.01 * (t2 - t1) + 0.005 * (t2 * t2 - t1 * t1); };
+        auto alpha = [](Real t) { return 0.01 + 0.03 * t; };
+        auto sigmaq = [](Real t) { return 0.01 + 0.01 * t; };
+
+        struct Case { const char* tag; Real strike, spot, barrier, taumax; int order, igm; Size npoint, npoint2; };
+        const Case cases[] = {
+            {"o0", 101.0, 100.0, 101.0, 0.5, 0, 1, 1, 1},
+            {"o0_gm0", 101.0, 100.0, 101.0, 0.5, 0, 0, 1, 1},
+            {"o1_one_point", 101.0, 100.0, 101.0, 0.5, 1, 0, 1, 1},
+            {"o1", 101.0, 100.0, 101.0, 0.5, 1, 1, 37, 1},
+            {"o1_gm0", 101.0, 100.0, 101.0, 0.5, 1, 0, 37, 1},
+            {"o2_one_point", 101.0, 100.0, 101.0, 0.5, 2, 0, 1, 1},
+            {"o2", 101.0, 100.0, 101.0, 0.5, 2, 1, 11, 4},
+            {"o2_gm0", 101.0, 100.0, 101.0, 0.5, 2, 0, 11, 4},
+            {"o2_strike_below", 95.0, 100.0, 110.0, 0.5, 2, 1, 11, 4},
+            {"o2_strike_below_gm0", 95.0, 100.0, 110.0, 0.5, 2, 0, 4, 11},
+            {"o2_strike_above", 120.0, 100.0, 105.0, 0.5, 2, 1, 11, 4},
+            {"o2_near_barrier", 105.0, 100.0, 100.5, 0.5, 2, 1, 11, 4},
+            {"o2_short", 101.0, 100.0, 101.0, 0.1, 2, 1, 11, 4},
+        };
+        for (const Case& c : cases) {
+            const std::string p = std::string("int_moving_") + c.tag;
+            emit_arr(p + "_inputs", {c.strike, c.spot, c.barrier, c.taumax, Real(c.order), Real(c.igm),
+                                     Real(c.npoint), Real(c.npoint2)});
+            emit(p, QuantLib::BarrierUPD(c.strike, c.spot, c.barrier, 0.0, c.taumax, c.order, c.igm, c.npoint,
+                                         c.npoint2, integr, integalpha, integs, alpha, sigmaq));
+        }
     }
 }
 
