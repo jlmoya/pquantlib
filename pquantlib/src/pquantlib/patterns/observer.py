@@ -105,14 +105,19 @@ class Observable:
     def observers(self) -> list[Observer]:
         return list(self._observers.values())
 
-    def register_with(self, observer: Observer) -> None:
+    def register_with(self, observer: Observer) -> bool:
+        """Notify the observer from now on. Returns whether it was not registered before."""
+        is_new = id(observer) not in self._observers
         self._observers[id(observer)] = observer
         _watched_by(observer)[id(self)] = self
+        return is_new
 
-    def unregister_with(self, observer: Observer) -> None:
-        self._observers.pop(id(observer), None)
+    def unregister_with(self, observer: Observer) -> int:
+        """Notify the observer no more. Returns the number of registrations that this ended: 0 or 1."""
+        was_registered = self._observers.pop(id(observer), None) is not None
         _watched_by(observer).pop(id(self), None)
         Updates.waiting.pop(id(observer), None)
+        return int(was_registered)
 
     def notify_observers(self) -> None:
         if Updates.enabled:

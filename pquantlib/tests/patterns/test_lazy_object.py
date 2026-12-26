@@ -1,6 +1,6 @@
 """Tests for pquantlib.patterns.lazy_object.
 
-# C++ parity: test-suite/lazyobject.cpp (v1.43) for the tests with a stock.
+# C++ parity: test-suite/lazyobject.cpp (v1.44.1) for the tests with a stock.
 """
 
 from __future__ import annotations
@@ -104,6 +104,7 @@ def _check_all(quote: SimpleQuote, stock: Stock, flag: _Flag) -> None:
 
 
 def test_discarding_notifications(defaults: LazyObjectDefaults) -> None:
+    """# C++ parity: test-suite/lazyobject.cpp, testDiscardingNotifications."""
     defaults.always_forward_notifications()
     quote, stock, flag = _observed_stock()
     stock.forward_first_notification_only()
@@ -111,16 +112,19 @@ def test_discarding_notifications(defaults: LazyObjectDefaults) -> None:
 
 
 def test_discarding_notifications_by_default(defaults: LazyObjectDefaults) -> None:
+    """# C++ parity: test-suite/lazyobject.cpp, testDiscardingNotificationsByDefault."""
     defaults.forward_first_notification_only()
     _check_first_only(*_observed_stock())
 
 
 def test_forwarding_notifications_by_default(defaults: LazyObjectDefaults) -> None:
+    """# C++ parity: test-suite/lazyobject.cpp, testForwardingNotificationsByDefault."""
     defaults.always_forward_notifications()
     _check_all(*_observed_stock())
 
 
 def test_forwarding_notifications(defaults: LazyObjectDefaults) -> None:
+    """# C++ parity: test-suite/lazyobject.cpp, testForwardingNotifications."""
     defaults.forward_first_notification_only()
     quote, stock, flag = _observed_stock()
     stock.always_forward_notifications()
@@ -128,6 +132,7 @@ def test_forwarding_notifications(defaults: LazyObjectDefaults) -> None:
 
 
 def test_notification_loop(defaults: LazyObjectDefaults) -> None:
+    """# C++ parity: test-suite/lazyobject.cpp, testNotificationLoop."""
     defaults.always_forward_notifications()
     quote = SimpleQuote(0.0)
     s1, s2, s3 = Stock(quote), Stock(None), Stock(None)
