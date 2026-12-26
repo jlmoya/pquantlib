@@ -19,7 +19,9 @@ _REF: dict[str, Any] = reference_reader.load("v143/math/errorfunction")
 
 @pytest.mark.parametrize("case", _REF["values"], ids=lambda c: f"{c[0]}")
 def test_every_digit(case: list[float]) -> None:
-    x, plus, minus = case
+    point, plus, minus = case
+    # The probe negates a Real. Negating the JSON integer 0 would lose the sign.
+    x = float(point)
     tolerance.exact(ErrorFunction()(x), plus)
     tolerance.exact(ErrorFunction()(-x), minus)
 
