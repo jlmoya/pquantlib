@@ -9,8 +9,8 @@ of the source, or interpolated between the grid points.
 
 C++ throws and catches while it looks for the first interval it can
 extrapolate. Its ``catch (...)`` is ``_FAILURES`` here: the solver and the
-checks raise a ``LibraryException``, the quantile outside of (0, 1) a
-``ValueError`` and an overflow an ``ArithmeticError``.
+checks raise a ``LibraryException``, as the quantile outside of (0, 1), and an
+overflow an ``ArithmeticError``.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ from __future__ import annotations
 import bisect
 import math
 from collections.abc import Callable, Sequence
-from statistics import NormalDist
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.math import ieee
-from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.constants import M_SQRT2, QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.distributions.boost_erf import erfc, erfc_inv
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula_implied_std_dev
@@ -39,11 +39,18 @@ if TYPE_CHECKING:
 _S_MAX = 5.0
 _ACCURACY = 1.0e-12
 _FAILURES = (LibraryException, ValueError, ArithmeticError)
-_quantile = NormalDist().inv_cdf
 
 
 def _cdf(x: float) -> float:
-    return 0.5 * math.erfc(-x / ieee.sqrt(2.0))
+    """``boost::math::cdf`` of the standard normal distribution."""
+    if math.isinf(x):
+        return 0.0 if x < 0.0 else 1.0
+    return erfc(-(x / M_SQRT2)) / 2.0
+
+
+def _quantile(p: float) -> float:
+    """``boost::math::quantile`` of the standard normal distribution."""
+    return -erfc_inv(2.0 * p) * M_SQRT2
 
 
 class _CFunction:
