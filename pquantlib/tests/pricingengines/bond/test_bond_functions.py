@@ -18,6 +18,7 @@ Everything is rebuilt here from the same market the probe describes in the
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from functools import partial
 from typing import Any
 
 import pytest
@@ -476,6 +477,34 @@ def test_pricing_surface(case: str, bonds: dict[str, Bond]) -> None:
             bond, BondPrice(quote, BondPriceType.Dirty), curve, comp, freq, settle
         ),
     )
+
+
+@pytest.mark.parametrize("case", _PRICING_CASES)
+def test_the_names_of_cpp_take_a_rate_in_both_forms(case: str, bonds: dict[str, Bond]) -> None:
+    inputs = CPP[case]["inputs"]
+    expected = CPP[case]["expected"]
+    bond = bonds[inputs["bond"]]
+    settle = _date(inputs["settlement_date"])
+    comp = Compounding(inputs["yield_compounding"])
+    freq = Frequency(inputs["yield_frequency"])
+    rate = float(inputs["yield"])
+    y = InterestRate(rate, DC_365, comp, freq)
+    for kind in Duration:
+        key = f"duration_{kind.name.lower()}_ir"
+        _check(expected, key, partial(BondFunctions.duration, bond, y, kind, settle))
+    _check(
+        expected,
+        "duration_modified_rate",
+        lambda: BondFunctions.duration(bond, rate, DC_365, comp, freq, settlement_date=settle),
+    )
+    names = {
+        "convexity": BondFunctions.convexity,
+        "basis_point_value": BondFunctions.basis_point_value,
+        "yield_value_basis_point": BondFunctions.yield_value_basis_point,
+    }
+    for name, function in names.items():
+        _check(expected, f"{name}_ir", partial(function, bond, y, settle))
+        _check(expected, f"{name}_rate", partial(function, bond, rate, DC_365, comp, freq, settle))
 
 
 def test_rate_overloads_agree_with_interest_rate_overloads(bonds: dict[str, Bond]) -> None:

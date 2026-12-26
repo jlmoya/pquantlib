@@ -85,6 +85,9 @@ and forward, so the Python versions are one-liners with the same contract::
     Real basisPointValue(...)                                     -> basis_point_value_from_rate
     Real yieldValueBasisPoint(...)                        -> yield_value_basis_point_from_rate
 
+``duration``, ``convexity``, ``basis_point_value`` and ``yield_value_basis_point``
+take the arguments of either group.
+
 Yield (IRR). ``yield`` is a Python keyword, so the two C++ overloads become::
 
     Rate yield(const Bond&, Bond::Price, const DayCounter&, Compounding, Frequency,
@@ -120,7 +123,7 @@ behaviour, cross-validated in
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, overload
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flows import CashFlows
@@ -572,6 +575,110 @@ class BondFunctions:
         """C++ parity: bondfunctions.cpp:478-486."""
         y = InterestRate(yield_rate, day_counter, compounding, frequency)
         return BondFunctions.yield_value_basis_point_from_yield(bond, y, settlement_date)
+
+    # ------------------------------------------------------------------
+    # The names of C++, for the arguments of either group
+    # ------------------------------------------------------------------
+
+    @overload
+    @staticmethod
+    def duration(
+        bond: Bond,
+        yield_rate: InterestRate,
+        duration_type: Duration = Duration.Modified,
+        settlement_date: Date | None = None,
+    ) -> float: ...
+
+    @overload
+    @staticmethod
+    def duration(
+        bond: Bond,
+        yield_rate: float,
+        day_counter: DayCounter,
+        compounding: Compounding,
+        frequency: Frequency,
+        duration_type: Duration = Duration.Modified,
+        settlement_date: Date | None = None,
+    ) -> float: ...
+
+    @staticmethod
+    def duration(bond: Bond, yield_rate: InterestRate | float, *args: Any, **kwargs: Any) -> float:
+        """:meth:`duration_from_yield` or :meth:`duration_from_rate`."""
+        if isinstance(yield_rate, InterestRate):
+            return BondFunctions.duration_from_yield(bond, yield_rate, *args, **kwargs)
+        return BondFunctions.duration_from_rate(bond, yield_rate, *args, **kwargs)
+
+    @overload
+    @staticmethod
+    def convexity(
+        bond: Bond, yield_rate: InterestRate, settlement_date: Date | None = None
+    ) -> float: ...
+
+    @overload
+    @staticmethod
+    def convexity(
+        bond: Bond,
+        yield_rate: float,
+        day_counter: DayCounter,
+        compounding: Compounding,
+        frequency: Frequency,
+        settlement_date: Date | None = None,
+    ) -> float: ...
+
+    @staticmethod
+    def convexity(bond: Bond, yield_rate: InterestRate | float, *args: Any, **kwargs: Any) -> float:
+        """:meth:`convexity_from_yield` or :meth:`convexity_from_rate`."""
+        if isinstance(yield_rate, InterestRate):
+            return BondFunctions.convexity_from_yield(bond, yield_rate, *args, **kwargs)
+        return BondFunctions.convexity_from_rate(bond, yield_rate, *args, **kwargs)
+
+    @overload
+    @staticmethod
+    def basis_point_value(
+        bond: Bond, yield_rate: InterestRate, settlement_date: Date | None = None
+    ) -> float: ...
+
+    @overload
+    @staticmethod
+    def basis_point_value(
+        bond: Bond,
+        yield_rate: float,
+        day_counter: DayCounter,
+        compounding: Compounding,
+        frequency: Frequency,
+        settlement_date: Date | None = None,
+    ) -> float: ...
+
+    @staticmethod
+    def basis_point_value(bond: Bond, yield_rate: InterestRate | float, *args: Any, **kwargs: Any) -> float:
+        """:meth:`basis_point_value_from_yield` or :meth:`basis_point_value_from_rate`."""
+        if isinstance(yield_rate, InterestRate):
+            return BondFunctions.basis_point_value_from_yield(bond, yield_rate, *args, **kwargs)
+        return BondFunctions.basis_point_value_from_rate(bond, yield_rate, *args, **kwargs)
+
+    @overload
+    @staticmethod
+    def yield_value_basis_point(
+        bond: Bond, yield_rate: InterestRate, settlement_date: Date | None = None
+    ) -> float: ...
+
+    @overload
+    @staticmethod
+    def yield_value_basis_point(
+        bond: Bond,
+        yield_rate: float,
+        day_counter: DayCounter,
+        compounding: Compounding,
+        frequency: Frequency,
+        settlement_date: Date | None = None,
+    ) -> float: ...
+
+    @staticmethod
+    def yield_value_basis_point(bond: Bond, yield_rate: InterestRate | float, *args: Any, **kwargs: Any) -> float:
+        """:meth:`yield_value_basis_point_from_yield` or :meth:`yield_value_basis_point_from_rate`."""
+        if isinstance(yield_rate, InterestRate):
+            return BondFunctions.yield_value_basis_point_from_yield(bond, yield_rate, *args, **kwargs)
+        return BondFunctions.yield_value_basis_point_from_rate(bond, yield_rate, *args, **kwargs)
 
     # ------------------------------------------------------------------
     # Yield (IRR)
