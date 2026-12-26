@@ -135,6 +135,9 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         """
         return self._discount_curve
 
+    def volatility(self) -> OptionletVolatilityStructure:
+        return self._vol
+
     @property
     def displacement(self) -> float:
         return self._displacement

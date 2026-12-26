@@ -1,4 +1,5 @@
-"""The shorter constructors: no curve, an option type and a strike in place of a payoff, a number in place of a quote.
+"""The shorter constructors: no curve, an option type and a strike in place of a payoff, a number in place of a quote;
+and the inspectors.
 
 Reference: ``migration-harness/cpp/probes/java/pricingengines/constructors_probe.cpp``.
 """
@@ -15,15 +16,27 @@ from pquantlib.math import ieee
 from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
 from pquantlib.models.calibration_helper import CalibrationErrorType
 from pquantlib.models.equity.heston_model_helper import HestonModelHelper
+from pquantlib.models.shortrate.onefactor.gsr import Gsr
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import AssetOrNothingPayoff, OptionType
 from pquantlib.pricingengines.black_scholes_calculator import BlackScholesCalculator
 from pquantlib.pricingengines.bond.discounting_bond_engine import DiscountingBondEngine
+from pquantlib.pricingengines.capfloor.black_capfloor_engine import (
+    BachelierCapFloorEngine,
+    BlackCapFloorEngine,
+)
+from pquantlib.pricingengines.credit.black_cds_option_engine import BlackCdsOptionEngine
 from pquantlib.pricingengines.monte_carlo_cat_bond_engine import MonteCarloCatBondEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
+from pquantlib.pricingengines.swaption.gaussian1d_floatfloat_swaption_engine import (
+    Gaussian1dFloatFloatSwaptionEngine,
+)
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
+from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import ConstantOptionletVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load
+from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -104,3 +117,29 @@ def test_heston_helper_with_a_number_as_spot(case: dict[str, Any]) -> None:
 def test_adaptive_integral_without_a_limit() -> None:
     integral = GaussKronrodAdaptive(1e-10)(lambda x: ieee.exp(-x * x) * ieee.cos(3.0 * x), -2.0, 5.0)
     check(integral, _with("adaptive integral")[0]["expected"])
+
+
+def test_engines_give_back_what_they_were_made_of() -> None:
+    """The inspectors of the engines for caps, options on a credit default swap and swaptions on two floating legs."""
+    ObservableSettings().evaluation_date = _TODAY
+    curve = FlatForward(_TODAY, 0.03, Actual365Fixed())
+    other = FlatForward(_TODAY, 0.02, Actual365Fixed())
+    volatility = SimpleQuote(0.2)
+
+    cds = BlackCdsOptionEngine(FlatHazardRate(_TODAY, 0.01, Actual365Fixed()), 0.4, curve, volatility)
+    assert cds.term_structure() is curve
+    assert cds.volatility() is volatility
+
+    for engine_class in (BlackCapFloorEngine, BachelierCapFloorEngine):
+        structure = engine_class(curve, volatility, Actual365Fixed()).volatility()
+        assert structure.reference_date() == _TODAY
+        assert structure.volatility(1.0, 0.03) == 0.2
+    structure = ConstantOptionletVolatility(
+        business_day_convention=BusinessDayConvention.Following, volatility=0.3, calendar=TARGET(),
+        day_counter=Actual365Fixed(), reference_date=_TODAY,
+    )
+    assert BlackCapFloorEngine(curve, structure).volatility() is structure
+
+    model = Gsr(curve, volstepdates=[], volatilities=[0.01], reversion=0.05, T=60.0)
+    assert Gaussian1dFloatFloatSwaptionEngine(model).discounting_curve() is curve
+    assert Gaussian1dFloatFloatSwaptionEngine(model, discount_curve=other).discounting_curve() is other
