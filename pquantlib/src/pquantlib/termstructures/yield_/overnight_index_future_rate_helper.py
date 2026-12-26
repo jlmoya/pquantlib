@@ -100,7 +100,7 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             self._pillar_date = maturity_date
         elif pillar == PillarChoice.CustomDate:
             qassert.require(
-                custom_pillar_date is not None, "custom pillar date must be provided"
+                custom_pillar_date is not None and custom_pillar_date != Date(), "custom pillar date must be provided"
             )
             assert custom_pillar_date is not None
             qassert.require(

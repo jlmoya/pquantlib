@@ -3,6 +3,7 @@
 // 2026, as serial numbers, and what these helpers and the overnight future helper refuse.
 
 #include <ql/version.hpp>
+#include <ql/experimental/termstructures/overnightindexedfundingratehelper.hpp>
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/ibor/corra.hpp>
 #include <ql/indexes/ibor/estr.hpp>
@@ -10,8 +11,10 @@
 #include <ql/indexes/ibor/sofr.hpp>
 #include <ql/indexes/ibor/sonia.hpp>
 #include <ql/indexes/ibor/usdlibor.hpp>
+#include <ql/indexes/inflation/euhicp.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
+#include <ql/termstructures/inflation/inflationhelpers.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/termstructures/yield/multipleresetsswaphelper.hpp>
 #include <ql/termstructures/yield/oisratehelper.hpp>
@@ -133,6 +136,37 @@ int main() {
     refused("overnight future: pillar too late", [&] { future(Pillar::CustomDate, end + 1); });
     refused("ois: pillar too early", [&] { oisPillar(today); });
     refused("ois: pillar too late", [&] { oisPillar(today + 2 * Years); });
+
+    // a custom pillar date is asked for, but not given
+    const Date none;
+    const Calendar target = euribor3m->fixingCalendar();
+    refused("fra: no pillar date", [&] {
+        FraRateHelper(quote, 3, euribor3m, Pillar::CustomDate, none);
+    });
+    refused("swap: no pillar date", [&] {
+        SwapRateHelper(quote, 2 * Years, target, Annual, Following, Actual360(), euribor3m, Handle<Quote>(), 0 * Days,
+                       Handle<YieldTermStructure>(), Null<Natural>(), Pillar::CustomDate, none);
+    });
+    refused("ois: no pillar date", [&] { oisPillar(none); });
+    refused("overnight future: no pillar date", [&] { future(Pillar::CustomDate, none); });
+    refused("funding: no pillar date", [&] {
+        OvernightIndexedFundingRateHelper(0.003, 1 * Years, 2, target, Following, false,
+                                          ext::make_shared<Estr>(forwarding), 3 * Months, Actual360(), 0, false,
+                                          DateGeneration::Backward, Pillar::CustomDate, none);
+    });
+    for (const auto& [name, interpolation] : {std::pair<std::string, CPI::InterpolationType>{"flat", CPI::Flat},
+                                              std::pair<std::string, CPI::InterpolationType>{"linear", CPI::Linear}}) {
+        const auto type = interpolation;
+        refused("zero inflation, " + name + ": no pillar date", [&] {
+            ZeroCouponInflationSwapHelper(quote, 3 * Months, today + 2 * Years, target, Following, Actual360(),
+                                          ext::make_shared<EUHICP>(), type, Pillar::CustomDate, none);
+        });
+        refused("yoy inflation, " + name + ": no pillar date", [&] {
+            YearOnYearInflationSwapHelper(quote, 3 * Months, today + 2 * Years, target, Following, Actual360(),
+                                          ext::make_shared<YoYInflationIndex>(ext::make_shared<EUHICP>()), type,
+                                          forwarding, Pillar::CustomDate, none);
+        });
+    }
     refused("multiple resets: odd number", [&] { resets(euribor3m, 9 * Months, 2); });
     out.write();
     return 0;

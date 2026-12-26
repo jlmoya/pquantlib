@@ -26,6 +26,7 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
@@ -37,7 +38,6 @@ if TYPE_CHECKING:
     from pquantlib.indexes.overnight_index import OvernightIndex
     from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
     from pquantlib.time.calendar import Calendar
-    from pquantlib.time.date import Date
 
 _ZERO_PERIOD = Period(0, TimeUnit.Days)
 _BASIS_POINT = 1.0e-4
@@ -284,9 +284,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             self._pillar_date = latest_relevant_date
         elif self._pillar_choice == PillarChoice.CustomDate:
             # The pillar date was assigned at construction.
-            pillar_date = self._pillar_date
-            qassert.require(pillar_date is not None, "a custom pillar date is needed for this pillar choice")
-            assert pillar_date is not None
+            pillar_date = self._pillar_date or Date()
             qassert.require(
                 pillar_date >= self._earliest_date,
                 f"pillar date ({pillar_date}) must be later than or equal to the instrument's "

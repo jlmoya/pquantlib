@@ -199,9 +199,7 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
             self._pillar_date = self._latest_relevant_date
         elif choice == PillarChoice.CustomDate:
             # The pillar date was assigned at construction.
-            pillar, earliest, latest = self._pillar_date, self._earliest_date, self._latest_relevant_date
-            qassert.require(pillar is not None, "a custom pillar date is needed for this pillar choice")
-            assert pillar is not None
+            pillar, earliest, latest = self._pillar_date or Date(), self._earliest_date, self._latest_relevant_date
             assert earliest is not None
             assert latest is not None
             qassert.require(
