@@ -46,6 +46,7 @@ from pquantlib.math import ieee
 from pquantlib.math.matrix import matrix_product
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process import StochasticProcess
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
@@ -106,7 +107,7 @@ class G2Process(StochasticProcess):
     def x0(self) -> float:
         # C++ parity: g2process.cpp:98-100 (v1.43) — with a curve the state's
         # first component starts at phi(0), not at the OU factor's own x0.
-        return self._x0 if self._term_structure is None else self.phi(0.0)
+        return self._x0 if linked(self._term_structure) is None else self.phi(0.0)
 
     def term_structure(self) -> YieldTermStructure | None:
         """The curve the process is fitted to, or ``None`` for the empty case.
@@ -121,7 +122,7 @@ class G2Process(StochasticProcess):
         # C++ parity: ``G2Process::phi`` (g2process.cpp:106-113).
         """
         qassert.require(
-            self._term_structure is not None, "no term structure given to G2Process"
+            linked(self._term_structure) is not None, "no term structure given to G2Process"
         )
         assert self._term_structure is not None
         forward = self._term_structure.forward_rate(
@@ -150,7 +151,7 @@ class G2Process(StochasticProcess):
 
         Zero when no term structure is attached.
         """
-        if self._term_structure is None:
+        if linked(self._term_structure) is None:
             return 0.0
         phi_t = self.phi(t)
         phi_th = self.phi(t + _PHI_DERIVATIVE_STEP)
@@ -158,7 +159,7 @@ class G2Process(StochasticProcess):
 
     def _shift_expectation(self, t0: float, dt: float) -> float:
         """``phi(t0+dt) - phi(t0)*exp(-a*dt)`` — the shift's contribution."""
-        if self._term_structure is None:
+        if linked(self._term_structure) is None:
             return 0.0
         return self.phi(t0 + dt) - self.phi(t0) * ieee.exp(-self._a * dt)
 
@@ -189,7 +190,7 @@ class G2Process(StochasticProcess):
     def initial_values(self) -> npt.NDArray[np.float64]:
         # C++ parity: g2process.cpp:35-38 (v1.43) — the first component starts
         # at phi(0) once a curve is attached.
-        z1_0 = self._x0 if self._term_structure is None else self.phi(0.0)
+        z1_0 = self._x0 if linked(self._term_structure) is None else self.phi(0.0)
         return np.array([z1_0, self._y0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:

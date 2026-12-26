@@ -14,6 +14,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import CapFloorTermVolCurve
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_surface import CapFloorTermVolSurface
 from pquantlib.termstructures.volatility.optionlet.caplet_variance_curve import CapletVarianceCurve
@@ -178,6 +179,23 @@ def test_container_and_adapter_follow_their_inputs(name: str, subtests: pytest.S
         change()
         with subtests.test(state):
             _state(s, adapter, _REF["containers"][name][state])
+
+
+def test_a_stripper_discounts_on_the_curve_of_its_index_if_the_link_has_none() -> None:
+    ObservableSettings().evaluation_date = _TODAY
+    surface = CapFloorTermVolSurface(
+        settlement_days=0,
+        option_tenors=[Period(i, TimeUnit.Years) for i in (1, 2, 3)],
+        strikes=[0.01, 0.02, 0.03, 0.04],
+        volatilities=_quotes(3, 4, slope=0.2),
+        **_ANCHOR,
+    )
+    index = Euribor(Period(6, TimeUnit.Months), FlatForward(reference_date=_TODAY, forward=0.028, day_counter=_DC))
+    plain = OptionletStripper1(surface, index)
+    linked = OptionletStripper1(surface, index, discount_curve=RelinkableYieldTermStructure())
+    assert [linked.optionlet_volatilities(i) for i in range(linked.optionlet_maturities())] == [
+        plain.optionlet_volatilities(i) for i in range(plain.optionlet_maturities())
+    ]
 
 
 @pytest.mark.parametrize("name", ["first", "second"])

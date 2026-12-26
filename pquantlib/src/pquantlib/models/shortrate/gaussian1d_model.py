@@ -44,6 +44,7 @@ from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.payoffs import OptionType
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
@@ -207,7 +208,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         yts: YieldTermStructureProtocol | None = None,
     ) -> float:
         # C++ parity: gaussian1dmodel.hpp:239-244 (inline).
-        return self.numeraire_impl(t, y, yts)
+        return self.numeraire_impl(t, y, linked(yts))
 
     def zerobond(
         self,
@@ -217,7 +218,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         yts: YieldTermStructureProtocol | None = None,
     ) -> float:
         # C++ parity: gaussian1dmodel.hpp:246-250 (inline).
-        return self.zerobond_impl(T, t, y, yts)
+        return self.zerobond_impl(T, t, y, linked(yts))
 
     def numeraire_date(
         self,
@@ -254,7 +255,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         self, t: float, states: npt.NDArray[np.float64], yts: YieldTermStructureProtocol | None = None
     ) -> npt.NDArray[np.float64]:
         """``numeraire`` for each of ``states``."""
-        return self.numeraires_impl(t, states, yts)
+        return self.numeraires_impl(t, states, linked(yts))
 
     def zerobonds_date(
         self,
@@ -267,7 +268,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         ts = self.term_structure
         maturity_time = ts.time_from_reference(maturity)
         reference_time = ts.time_from_reference(reference_date) if reference_date is not None else 0.0
-        return self.zerobonds_impl(maturity_time, reference_time, states, yts)
+        return self.zerobonds_impl(maturity_time, reference_time, states, linked(yts))
 
     def zerobond_option(
         self,
@@ -432,7 +433,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         start, end = dates[0], dates[-1]
         accrual_time = coupon.overnight_index().day_counter().year_fraction(start, end)
         if reference_date is not None and start < reference_date:
-            curve = self.term_structure if yts is None else yts
+            curve = linked(yts) or self.term_structure
             compounding = curve.discount(start, True) / curve.discount(reference_date, True)
         else:
             compounding = self.zerobond_date(start, reference_date, y, yts)
@@ -488,8 +489,8 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
             if fixing <= cutoff:
                 return swap_index.fixing(fixing)
 
-        ytsf = swap_index.ibor_index().forecast_term_structure()
-        ytsd = swap_index.discounting_term_structure()
+        ytsf = linked(swap_index.ibor_index().forecast_term_structure())
+        ytsd = linked(swap_index.discounting_term_structure())
 
         # Untyped sub-API at module boundary — VanillaSwap lives in
         # ``instruments/`` which is below this layer in the dependency

@@ -37,6 +37,7 @@ from pquantlib.instruments.yoy_inflation_capfloor import (
     YoYInflationCapFloorType,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
@@ -155,7 +156,7 @@ class MakeYoYInflationCapFloor:
 
     def with_strike(self, strike: float) -> MakeYoYInflationCapFloor:
         """# C++ parity: ``withStrike`` (makeyoyinflationcapfloor.cpp:132-137)."""
-        qassert.require(self._nominal_term_structure is None, "ATM strike already given")
+        qassert.require(linked(self._nominal_term_structure) is None, "ATM strike already given")
         self._strike = strike
         return self
 
