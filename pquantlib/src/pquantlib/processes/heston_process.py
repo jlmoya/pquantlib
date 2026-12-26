@@ -267,11 +267,12 @@ def _evolve_quadratic_exponential(
     psi = s2 / (m * m)
 
     if psi < 1.5:
-        b2 = 2 / psi - 1 + ieee.sqrt(2 / psi * (2 / psi - 1))
+        two_over_psi = ieee.divide(2.0, psi)
+        b2 = two_over_psi - 1 + ieee.sqrt(two_over_psi * (two_over_psi - 1))
         b = ieee.sqrt(b2)
         a = m / (1 + b2)
         if martingale:
-            if not a_coef < 1 / (2 * a):
+            if not a_coef < ieee.divide(1.0, 2 * a):
                 qassert.fail("illegal value")
             k0 = (
                 -a_coef * b2 * a / (1 - 2 * a_coef * a)
@@ -287,7 +288,7 @@ def _evolve_quadratic_exponential(
             if not a_coef < beta:
                 qassert.fail("illegal value")
             k0 = -ieee.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
-        v1 = 0.0 if u <= p else ieee.log((1 - p) / (1 - u)) / beta
+        v1 = 0.0 if u <= p else ieee.log(ieee.divide(1 - p, 1 - u)) / beta
 
     return s0 * ieee.exp(drift + k0 + k1 * v0 + k2 * v1 + ieee.sqrt(k3 * v0 + k4 * v1) * dw0), v1
 
