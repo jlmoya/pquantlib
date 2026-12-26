@@ -122,6 +122,38 @@ def test_compounding_effective_spread_and_fixing(sofr_with_history: Sofr) -> Non
     tolerance.tight(coupon.rate(), swaplet)
 
 
+@pytest.mark.parametrize(
+    ("flat_rate", "expected"), [(50_000.0, math.inf), (55_000.0, math.inf), (70_000.0, math.nan)]
+)
+def test_compounding_zero_end_discount(flat_rate: float, expected: float) -> None:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, flat_rate, Actual365Fixed())
+    start, end = today + 4, today + 6
+    coupon = OvernightIndexedCoupon(end, 100.0, start, end, Sofr(curve))
+    tolerance.exact(curve.discount(end), 0.0)
+    for value in (coupon.rate(), coupon.amount(), coupon.effective_index_fixing()):
+        if math.isnan(expected):
+            assert math.isnan(value)
+        else:
+            tolerance.exact(value, expected)
+
+
+def test_compounding_zero_discount_with_daily_spread() -> None:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, 55_000.0, Actual365Fixed())
+    start, end = today + 4, today + 6
+    coupon = OvernightIndexedCoupon(
+        end, 100.0, start, end, Sofr(curve), spread=0.0025, compound_spread_daily=True
+    )
+    tolerance.exact(coupon.accrued_amount(start + 1), math.inf)
+    tolerance.exact(coupon.rate(), math.inf)
+    # Both growth factors are infinite, so their difference is indeterminate.
+    assert math.isnan(coupon.effective_spread())
+    assert math.isnan(coupon.effective_index_fixing())
+
+
 # --- Arithmetic average ----------------------------------------------------
 
 
