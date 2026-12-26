@@ -39,7 +39,7 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
 
 if TYPE_CHECKING:
     from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
@@ -249,7 +249,7 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         )
         return ret
 
-    def evolve(  # noqa: PLR0915 — verbatim transcription of the C++ formula
+    def evolve(
         self,
         t0: float,
         x0: npt.NDArray[np.float64],
@@ -260,16 +260,29 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
 
         # C++ parity: ``evolve`` (hybridhestonhullwhiteprocess.cpp:111-196).
         """
+        with np.errstate(all="ignore"):
+            return self.evolve_paths(t0, np.reshape(x0, (3, 1)), dt, np.reshape(dw, (3, 1)))[:, 0]
+
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(
+        self,
+        t0: float,
+        x0: npt.NDArray[np.float64],
+        dt: float,
+        dw: npt.NDArray[np.float64],
+    ) -> npt.NDArray[np.float64]:
         heston = self._heston_process
         hw = self._hull_white_process
 
-        r = float(x0[2])
+        s0, v0, r = x0
+        dw0, dw1, dw2 = dw
         a = hw.a()
         sigma = hw.sigma()
         rho = self._corr_equity_short_rate
         xi = heston.rho
-        v0 = float(x0[1])
-        eta = ieee.sqrt(v0) if v0 > 0.0 else 0.0
+        eta = np.sqrt(np.where(v0 > 0.0, v0, 0.0))
         s = t0
         t = t0 + dt
         t_fwd = self._t_forward
@@ -308,18 +321,9 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
         )
         mu = m1 + m2 + m3 + m4 + m5
 
-        ret = np.empty(3, dtype=np.float64)
         eta2 = heston.sigma * eta
         nu = heston.kappa * (heston.theta - eta * eta)
-        dw0 = float(dw[0])
-        dw1 = float(dw[1])
-        dw2_raw = float(dw[2])
-
-        ret[1] = (
-            v0
-            + nu * dt
-            + eta2 * ieee.sqrt(dt) * (xi * dw0 + ieee.sqrt(1 - xi * xi) * dw1)
-        )
+        v = v0 + nu * dt + eta2 * ieee.sqrt(dt) * (xi * dw0 + ieee.sqrt(1 - xi * xi) * dw1)
 
         if self._disc_scheme == Discretization.BSMHullWhite:
             v1 = (
@@ -334,44 +338,41 @@ class HybridHestonHullWhiteProcess(StochasticProcess):
                 )
                 + 2 * sigma * eta / a * rho * (dt - 1 / a * (1 - eat * ias))
             )
-            v2 = hw.variance_1d(t0, r, dt)
+            v2 = hw.variance_1d(t0, 0.0, dt)
             v12 = (1 - eat * ias) * (
                 sigma * eta / a * rho + sigma * sigma / (a * a)
             ) - sigma * sigma / (2 * a * a) * (1 - eat * eat * ias * ias)
 
-            qassert.require(v1 > 0.0 and v2 > 0.0, "zero or negative variance given")
+            qassert.require(bool(np.all(v1 > 0.0)) and v2 > 0.0, "zero or negative variance given")
 
             # terminal rho must be between -maxRho and +maxRho
-            rho_t = min(self._max_rho, max(-self._max_rho, v12 / ieee.sqrt(v1 * v2)))
+            rho_t = v12 / np.sqrt(v1 * v2)
+            rho_t = np.where(rho_t > -self._max_rho, rho_t, -self._max_rho)
+            rho_t = np.where(rho_t < self._max_rho, rho_t, self._max_rho)
             qassert.require(
-                rho_t <= 1.0
-                and rho_t >= -1.0
-                and 1 - rho_t * rho_t / (1 - xi * xi) >= 0.0,
+                bool(np.all((rho_t <= 1.0) & (rho_t >= -1.0) & (1 - rho_t * rho_t / (1 - xi * xi) >= 0.0))),
                 "invalid terminal correlation",
             )
 
             dw_2 = (
                 rho_t * dw0
                 - rho_t * xi / ieee.sqrt(1 - xi * xi) * dw1
-                + ieee.sqrt(1 - rho_t * rho_t / (1 - xi * xi)) * dw2_raw
+                + np.sqrt(1 - rho_t * rho_t / (1 - xi * xi)) * dw2
             )
-            ret[2] = hw.evolve_1d(t0, r, dt, dw_2)
-            vol = ieee.sqrt(v1) * dw0
-            ret[0] = float(x0[0]) * ieee.exp(mu + vol)
+            vol = np.sqrt(v1) * dw0
         elif self._disc_scheme == Discretization.Euler:
             dw_2 = (
                 rho * dw0
                 - rho * xi / ieee.sqrt(1 - xi * xi) * dw1
-                + ieee.sqrt(1 - rho * rho / (1 - xi * xi)) * dw2_raw
+                + ieee.sqrt(1 - rho * rho / (1 - xi * xi)) * dw2
             )
-            ret[2] = hw.evolve_1d(t0, r, dt, dw_2)
             vol = eta * ieee.sqrt(dt) * dw0
-            ret[0] = float(x0[0]) * ieee.exp(mu + vol)
         else:
             # C++ parity: ``QL_FAIL("unknown discretization scheme")``.
             raise LibraryException("unknown discretization scheme")
 
-        return ret
+        rate = hw.evolve_paths(t0, r[np.newaxis], dt, dw_2[np.newaxis])[0]
+        return np.array([s0 * elementwise.exp(mu + vol), v, rate])
 
     def numeraire(self, t: float, x: npt.NDArray[np.float64]) -> float:
         """Forward-measure numeraire ``P(t, T, r) / P(0, T)``.
