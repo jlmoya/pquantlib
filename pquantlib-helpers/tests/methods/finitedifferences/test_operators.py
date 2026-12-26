@@ -4,7 +4,7 @@
 
 The BSMOperator coefficient bands + applyTo are cross-validated TIGHT against
 ``cluster/ws3fd1.json`` (``bsm_operator`` block). The D-operators (DPlus /
-DMinus / DZero / DPlusMinus) have no C++ v1.44.1 class, so their matrix
+DMinus / DZero / DPlusDMinus) have no C++ v1.44.1 class, so their matrix
 structure is checked against hand-derived first-/second-order stencils with an
 inline derivation comment.
 """
@@ -19,7 +19,7 @@ from pquantlib.testing import reference_reader, tolerance
 from pquantlib_helpers.methods.finitedifferences.bsm_operator import BSMOperator
 from pquantlib_helpers.methods.finitedifferences.d_minus import DMinus
 from pquantlib_helpers.methods.finitedifferences.d_plus import DPlus
-from pquantlib_helpers.methods.finitedifferences.d_plus_minus import DPlusMinus
+from pquantlib_helpers.methods.finitedifferences.d_plus_d_minus import DPlusDMinus
 from pquantlib_helpers.methods.finitedifferences.d_zero import DZero
 
 _REF: dict[str, Any] = reference_reader.load("cluster/ws3fd1")
@@ -62,7 +62,7 @@ def test_bsm_first_and_last_diagonal_are_zero() -> None:
 #   DPlus     (forward  D+):  lower= 0,        diag= -1/h,        upper= +1/h
 #   DMinus    (backward D-):  lower= -1/h,     diag= +1/h,        upper= 0
 #   DZero     (central  D0):  lower= -1/(2h),  diag= 0,           upper= +1/(2h)
-#   DPlusMinus(second   D+D-):lower= +1/h^2,   diag= -2/h^2,      upper= +1/h^2
+#   DPlusDMinus(second   D+D-):lower= +1/h^2,   diag= -2/h^2,      upper= +1/h^2
 # All four set first/last rows to the linear-extrapolation stencil (or zero).
 
 
@@ -100,30 +100,30 @@ def test_d_zero_interior_stencil() -> None:
     tolerance.tight(float(op.upper_diagonal()[2]), 1.0 / (2.0 * h))
 
 
-def test_d_plus_minus_interior_stencil() -> None:
+def test_d_plus_d_minus_interior_stencil() -> None:
     h = 0.5
-    op = DPlusMinus(5, h)
+    op = DPlusDMinus(5, h)
     tolerance.tight(float(op.lower_diagonal()[1]), 1.0 / (h * h))
     tolerance.tight(float(op.diagonal()[2]), -2.0 / (h * h))
     tolerance.tight(float(op.upper_diagonal()[2]), 1.0 / (h * h))
 
 
-def test_d_plus_minus_boundary_rows_are_zero() -> None:
-    op = DPlusMinus(5, 0.5)
+def test_d_plus_d_minus_boundary_rows_are_zero() -> None:
+    op = DPlusDMinus(5, 0.5)
     assert op.diagonal()[0] == 0.0
     assert op.upper_diagonal()[0] == 0.0
     assert op.lower_diagonal()[-1] == 0.0
     assert op.diagonal()[-1] == 0.0
 
 
-def test_d_plus_minus_applied_to_quadratic_recovers_second_derivative() -> None:
+def test_d_plus_d_minus_applied_to_quadratic_recovers_second_derivative() -> None:
     # u(x)=x^2 on a uniform grid has constant second derivative 2; the central
     # second-difference operator recovers 2 on every interior node.
     h = 0.25
     n = 7
     x = np.arange(n, dtype=np.float64) * h
     u = x * x
-    op = DPlusMinus(n, h)
+    op = DPlusDMinus(n, h)
     result = op.apply_to(u)
     for i in range(1, n - 1):
         tolerance.tight(float(result[i]), 2.0)

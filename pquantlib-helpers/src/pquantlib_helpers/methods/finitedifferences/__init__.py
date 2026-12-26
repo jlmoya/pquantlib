@@ -22,7 +22,7 @@ from pquantlib_helpers.methods.finitedifferences.bsm_operator import BSMOperator
 from pquantlib_helpers.methods.finitedifferences.crank_nicolson import CrankNicolson
 from pquantlib_helpers.methods.finitedifferences.d_minus import DMinus
 from pquantlib_helpers.methods.finitedifferences.d_plus import DPlus
-from pquantlib_helpers.methods.finitedifferences.d_plus_minus import DPlusMinus
+from pquantlib_helpers.methods.finitedifferences.d_plus_d_minus import DPlusDMinus
 from pquantlib_helpers.methods.finitedifferences.d_zero import DZero
 from pquantlib_helpers.methods.finitedifferences.explicit_euler import ExplicitEuler
 from pquantlib_helpers.methods.finitedifferences.finite_difference_model import (
@@ -30,6 +30,7 @@ from pquantlib_helpers.methods.finitedifferences.finite_difference_model import 
     StandardFiniteDifferenceModel,
     StepCondition,
 )
+from pquantlib_helpers.methods.finitedifferences.implicit_euler import ImplicitEuler
 from pquantlib_helpers.methods.finitedifferences.mixed_scheme import (
     BoundaryCondition,
     MixedScheme,
@@ -72,12 +73,13 @@ __all__ = [
     "CurveDependentStepCondition",
     "DMinus",
     "DPlus",
-    "DPlusMinus",
+    "DPlusDMinus",
     "DZero",
     "DirichletBC",
     "ExplicitEuler",
     "FiniteDifferenceModel",
     "GenericTimeSetter",
+    "ImplicitEuler",
     "LogGrid",
     "MixedScheme",
     "NeumannBC",

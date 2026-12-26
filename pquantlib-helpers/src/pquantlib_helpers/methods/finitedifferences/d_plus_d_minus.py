@@ -1,4 +1,4 @@
-r"""DPlusMinus — second-derivative operator :math:`D_{+}D_{-}`.
+r"""DPlusDMinus — second-derivative operator :math:`D_{+}D_{-}`.
 
 # Retired-API compat layer — see package docstring.
 
@@ -7,7 +7,8 @@ Discretises the second derivative with the second-order central formula
 \frac{u_{i+1}-2u_i+u_{i-1}}{h^2} = D_{+}D_{-} u_i`.
 
 Java parity: ``org.jquantlib.methods.finitedifferences.DPlusMinus``.
-C++ parity: ``ql/methods/finitedifferences/dplusdminus.hpp`` (old QuantLib).
+C++ parity: ``ql/methods/finitedifferences/dplusdminus.hpp`` (v1.44.1,
+``[[deprecated]]``).
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pquantlib_helpers.methods.finitedifferences.tridiagonal_operator import (
 )
 
 
-class DPlusMinus(TridiagonalOperator):
+class DPlusDMinus(TridiagonalOperator):
     r""":math:`D_{+}D_{-}` matricial representation (central second difference)."""
 
     def __init__(self, grid_points: int, h: float) -> None:
@@ -30,4 +31,4 @@ class DPlusMinus(TridiagonalOperator):
         self.set_last_row(0.0, 0.0)
 
 
-__all__ = ["DPlusMinus"]
+__all__ = ["DPlusDMinus"]
