@@ -1,58 +1,24 @@
 """Gaussian1dModel — abstract base for one-factor Gaussian short-rate models.
 
-# C++ parity: ql/models/shortrate/onefactormodels/gaussian1dmodel.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/models/shortrate/onefactormodels/gaussian1dmodel.{hpp,cpp} (v1.44.1).
 
-The Gaussian1d framework decomposes the short rate as
+The state ``y`` of a model is the standardized form (zero mean, unit variance)
+of the variable that its process moves. A subclass gives the price of a zero
+bond and the numeraire for a time and a state: ``zerobond_impl`` and
+``numeraire_impl``. From these the base class has the forward rate of an Ibor
+index, the compounded rate of an overnight coupon, the rate and the annuity of a
+swap, an option on a zero bond, and the grid of states and the integrals that the
+pricing engines are made of.
 
-    r_t = phi(t) + x_t
-
-where ``phi(t)`` is the term-structure-fitting function (held by the
-curve) and ``x_t`` is the standardized state variable
-(zero-mean / unit-variance form of the model's native state ``y``).
-Subclasses implement the closed-form ``zerobond_impl(T, t, y, yts)`` and
-``numeraire_impl(t, y, yts)`` and supply a ``StochasticProcess1D``
-state process via ``_state_process``.
-
-Concrete subclasses in this codebase:
-- ``Gsr`` — piecewise-vol + piecewise-reversion Gaussian short rate
-  (forward measure formulation).
-
-Deferred (carve-out per Phase 10 design):
-- ``MarkovFunctional`` — Markov-functional model.
-
-This module also exposes:
-- ``Gaussian1dModel.zerobond(T, t, y, yts)`` / ``zerobond_date(maturity,
-  reference_date, y, yts)`` — public entry points dispatching through
-  ``zerobond_impl``.
-- ``forward_rate(fixing, reference_date, y, ibor_index)`` —
-  Ibor-coupon forward rate under the model.
-- ``swap_rate``, ``swap_annuity`` — par-swap rate and annuity for a
-  given swap index.
-- ``y_grid(stdDevs, gridPoints, T, t, y)`` — the AMC integration grid.
-
-Divergences from C++ noted inline.
+Subclasses: ``Gsr`` and ``MarkovFunctional``.
 
 Python notes:
 
-- The C++ class is a multiple-inheritance crossover
-  ``Gaussian1dModel : public TermStructureConsistentModel, public
-  LazyObject``. PQuantLib mirrors that.
-- The C++ ``swapCache_`` is an ``unordered_map`` of recently-built
-  ``VanillaSwap`` from swap indexes; PQuantLib uses a plain ``dict``
-  keyed by ``(swap_index.name(), fixing_serial, tenor_repr)``.
-- C++ ``zerobondOption(...)`` (option on a zero-bond) uses cubic
-  interpolation over a 1-D state grid + a closed-form polynomial
-  integral (``gaussianShiftedPolynomialIntegral``). The polynomial
-  integral helpers were ported in Phase 11 W1-B (used by the
-  Gaussian1d cap/floor + float-float-swaption + non-standard-swaption
-  engines that landed there). The ``zerobondOption`` method itself
-  remains deferred — none of the W1-B engines call it; they call the
-  polynomial-integral helpers directly with payoff-replication
-  coefficients from a per-state cubic spline.
-- C++ ``gaussianPolynomialIntegral`` / ``gaussianShiftedPolynomialIntegral``
-  are static utilities — ported as static methods on
-  :class:`Gaussian1dModel` in Phase 11 W1-B.
+- C++ overloads ``numeraire`` and ``zerobond`` for times and dates; here the
+  versions for dates are ``numeraire_date`` and ``zerobond_date``.
+- The underlying swaps of the swap indexes are kept by the name of the index, the
+  fixing date and the tenor.
+- C++'s branch for arbitrary precision (``GAUSS1D_ENABLE_NTL``) is not here.
 """
 
 from __future__ import annotations
@@ -80,6 +46,7 @@ from pquantlib.patterns.observer import Observable
 from pquantlib.payoffs import OptionType
 
 if TYPE_CHECKING:
+    from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
     from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.indexes.swap_index import SwapIndex
     from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -89,7 +56,7 @@ if TYPE_CHECKING:
     from pquantlib.time.period import Period
 
 EXTRAPOLATION_BOUND: float = 100.0
-"""# C++ parity: gaussian1dmodel.cpp:187-200 and every Gaussian1d engine use
+"""# C++ parity: gaussian1dmodel.cpp:213-231 and every Gaussian1d engine use
 the literal +/-100.0 as the effective infinite bound; beyond ~7 standard
 deviations the normal density is numerically zero."""
 
@@ -122,7 +89,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
 
     # C++ parity: ``class Gaussian1dModel : public
     # TermStructureConsistentModel, public LazyObject`` in
-    # gaussian1dmodel.hpp (v1.42.1).
+    # gaussian1dmodel.hpp:75-231.
 
     Subclasses must implement:
     - ``zerobond_impl(T, t, y, yts)`` — zero-coupon-bond price under
@@ -140,7 +107,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     # as regular class members instead.
 
     def __init__(self, term_structure: YieldTermStructure) -> None:
-        # C++ parity: gaussian1dmodel.hpp:181-184.
+        # C++ parity: gaussian1dmodel.hpp:190-193.
         #
         # Diamond-inheritance note: subclasses (e.g. Gsr) also inherit
         # from ``CalibratedModel`` whose ctor signature takes
@@ -164,14 +131,14 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         # Mutable cached fields populated by `_perform_calculations`.
         self._evaluation_date: Date | None = None
         self._enforces_todays_historic_fixings: bool = False
-        # C++ parity: gaussian1dmodel.hpp:177 — VanillaSwap cache keyed
+        # C++ parity: gaussian1dmodel.hpp:186 — VanillaSwap cache keyed
         # by (swap_index_name, fixing_serial, tenor_repr).
         self._swap_cache: dict[tuple[str, int, str], object] = {}
 
     # --- LazyObject: refresh evaluation-date snapshot --------------------
 
     def _perform_calculations(self) -> None:
-        # C++ parity: gaussian1dmodel.hpp:191-195.
+        # C++ parity: gaussian1dmodel.hpp:200-204.
         settings = ObservableSettings()
         self._evaluation_date = settings.evaluation_date_or_today()
         self._enforces_todays_historic_fixings = settings.enforces_todays_historic_fixings
@@ -188,7 +155,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         """Numeraire ``N(t, y)`` under the model's measure.
 
         # C++ parity: ``numeraireImpl`` pure virtual in
-        # gaussian1dmodel.hpp:186.
+        # gaussian1dmodel.hpp:195.
         """
 
     @abstractmethod
@@ -202,13 +169,13 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         """Discount-bond price ``P(t, T | y)`` under the model.
 
         # C++ parity: ``zerobondImpl`` pure virtual in
-        # gaussian1dmodel.hpp:188-189.
+        # gaussian1dmodel.hpp:197-198.
         """
 
     def state_process(self) -> StochasticProcess1D:
         """Underlying 1-D state process.
 
-        # C++ parity: gaussian1dmodel.hpp:74 + 224-228 (inline).
+        # C++ parity: gaussian1dmodel.hpp:233-237 (inline).
         """
         qassert.require(self._state_process is not None, "state process not set")
         # Pyright requires the explicit narrowing.
@@ -223,7 +190,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         y: float = 0.0,
         yts: YieldTermStructureProtocol | None = None,
     ) -> float:
-        # C++ parity: gaussian1dmodel.hpp:230-235 (inline).
+        # C++ parity: gaussian1dmodel.hpp:239-244 (inline).
         return self.numeraire_impl(t, y, yts)
 
     def zerobond(
@@ -233,7 +200,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         y: float = 0.0,
         yts: YieldTermStructureProtocol | None = None,
     ) -> float:
-        # C++ parity: gaussian1dmodel.hpp:237-241 (inline).
+        # C++ parity: gaussian1dmodel.hpp:246-250 (inline).
         return self.zerobond_impl(T, t, y, yts)
 
     def numeraire_date(
@@ -244,7 +211,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> float:
         """Numeraire at a ``Date`` reference (overload of ``numeraire``).
 
-        # C++ parity: gaussian1dmodel.hpp:243-248 (inline).
+        # C++ parity: gaussian1dmodel.hpp:252-257 (inline).
         """
         t = self.term_structure.time_from_reference(reference_date)
         return self.numeraire(t, y, yts)
@@ -258,7 +225,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> float:
         """Discount-bond price at a ``Date`` reference + ``Date`` maturity.
 
-        # C++ parity: gaussian1dmodel.hpp:250-259 (inline).
+        # C++ parity: gaussian1dmodel.hpp:259-268 (inline).
         """
         ts = self.term_structure
         t_T = ts.time_from_reference(maturity)  # noqa: N806 — math symbol
@@ -283,7 +250,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         """Price of an option on the discount bond ``P(valueDate, maturity)``.
 
         # C++ parity: ``Gaussian1dModel::zerobondOption`` in
-        # gaussian1dmodel.cpp:143-207 (v1.43).
+        # gaussian1dmodel.cpp:172-234.
 
         Payoff replication on the model's y-grid: build the conditional
         payoff at every grid node, fit the SAME cubic interpolant C++
@@ -365,7 +332,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> float:
         """Forward rate of an Ibor coupon at ``fixing`` under the model.
 
-        # C++ parity: gaussian1dmodel.cpp:27-51.
+        # C++ parity: gaussian1dmodel.cpp:29-53.
         """
         qassert.require(ibor_index is not None, "no ibor index given")
         # Help pyright narrow the type.
@@ -394,6 +361,37 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         p_end = self.zerobond_date(end_date, reference_date, y, yts)
         return (p_val - p_end) / (dcf * p_end)
 
+    def compounded_rate(
+        self,
+        coupon: OvernightIndexedCoupon,
+        reference_date: Date | None = None,
+        y: float = 0.0,
+        yts: YieldTermStructureProtocol | None = None,
+    ) -> float:
+        """The rate that ``coupon`` compounds, without its gearing and spread, seen from ``reference_date``.
+
+        # C++ parity: gaussian1dmodel.cpp:55-80.
+
+        The fixings are worth the ratio of two zero bonds over the whole period. That is exact for plain
+        compounding and for a lookback with an observation shift. A lookback without the shift and a lockout
+        are treated as if the coupon had none, and averaged fixings as if they were compounded. Of a period
+        that starts before ``reference_date`` the first part comes from the curve as it is today.
+        """
+        self.calculate()
+
+        shifted = coupon.apply_observation_shift() and coupon.fixing_days() > 0
+        dates = coupon.value_dates() if shifted else coupon.interest_dates()
+        start, end = dates[0], dates[-1]
+        accrual_time = coupon.overnight_index().day_counter().year_fraction(start, end)
+        if reference_date is not None and start < reference_date:
+            curve = self.term_structure if yts is None else yts
+            compounding = curve.discount(start, True) / curve.discount(reference_date, True)
+        else:
+            compounding = self.zerobond_date(start, reference_date, y, yts)
+        return ieee.divide(
+            compounding / self.zerobond_date(end, reference_date, y, yts) - 1.0, accrual_time
+        )
+
     def _cached_underlying_swap(
         self,
         swap_index: SwapIndex,
@@ -402,7 +400,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> object:
         """Cache + return the underlying VanillaSwap for ``(swap_index, fixing, tenor)``.
 
-        # C++ parity: gaussian1dmodel.hpp:202-217 inline private member.
+        # C++ parity: gaussian1dmodel.hpp:213-226 inline private member.
         """
         key = (
             swap_index.name(),
@@ -425,7 +423,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> float:
         """Par-swap rate under the model.
 
-        # C++ parity: gaussian1dmodel.cpp:53-111.
+        # C++ parity: gaussian1dmodel.cpp:82-140.
 
         With separate curves for forwarding and discounting the floating leg
         is summed up over its own dates, or over those of the fixed leg for an
@@ -491,7 +489,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> float:
         """Discounted fixed-leg annuity for the given swap.
 
-        # C++ parity: gaussian1dmodel.cpp:113-141.
+        # C++ parity: gaussian1dmodel.cpp:142-170.
         """
         qassert.require(swap_index is not None, "no swap index given")
         assert swap_index is not None
@@ -529,7 +527,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         r"""Integral over [y0, y1] of (a*y^4 + b*y^3 + c*y^2 + d*y + e)*phi(y)/2 dy.
 
         # C++ parity: ``Gaussian1dModel::gaussianPolynomialIntegral`` in
-        # gaussian1dmodel.cpp:207-238.
+        # gaussian1dmodel.cpp:236-267.
 
         Used by the cubic-interpolated payoff replication in the
         Gaussian1d engines (cap/floor + swaption variants). Substitutes
@@ -540,7 +538,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         not ported — the standard-precision branch is what every
         downstream test uses.
         """
-        # # C++ parity: substitutions (gaussian1dmodel.cpp:226-228).
+        # # C++ parity: substitutions (gaussian1dmodel.cpp:255-257).
         aa = 4.0 * a
         ba = 2.0 * M_SQRT2 * b
         ca = 2.0 * c
@@ -587,7 +585,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         r"""Integral of the *shifted* polynomial under standard normal density.
 
         # C++ parity: ``Gaussian1dModel::gaussianShiftedPolynomialIntegral``
-        # in gaussian1dmodel.cpp:240-247.
+        # in gaussian1dmodel.cpp:269-276.
 
         Computes ``∫_{x0}^{x1} P(y - h) * phi(y) dy`` where
         ``P(t) = a t^4 + b t^3 + c t^2 + d t + e``. Expanding the
@@ -617,7 +615,7 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
     ) -> npt.NDArray[np.float64]:
         """Standardized state-variable grid for AMC integration.
 
-        # C++ parity: gaussian1dmodel.cpp:249-284.
+        # C++ parity: gaussian1dmodel.cpp:278-313.
 
         Builds a ``2 * grid_points + 1`` grid of standardized state
         values at time ``T`` conditional on ``y(t) = y``, covering
