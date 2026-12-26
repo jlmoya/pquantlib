@@ -76,10 +76,8 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
             start = swap_tenor
             qassert.require(end is not None, "swap end date must be given")
             assert end is not None
-            qassert.require(
-                end > start,
-                f"swap end date ({end}) must be greater than start ({start})",
-            )
+            if end <= start:
+                qassert.fail(f"swap end date ({end}) must be greater than start ({start})")
             months = (end - start) / 365.25 * float(_MONTHS_PER_YEAR)
             return _CLOSEST_ROUNDING(months) / float(_MONTHS_PER_YEAR)
 
@@ -132,29 +130,17 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
 
     def check_swap_tenor(self, swap_tenor: Period | float, extrapolate: bool) -> None:
         if isinstance(swap_tenor, Period):
-            qassert.require(
-                swap_tenor.length > 0,
-                f"non-positive swap tenor ({swap_tenor}) given",
-            )
-            qassert.require(
-                extrapolate
-                or self.allows_extrapolation()
-                or swap_tenor <= self.max_swap_tenor(),
-                f"swap tenor ({swap_tenor}) is past max tenor "
-                f"({self.max_swap_tenor()})",
-            )
+            if swap_tenor.length <= 0:
+                qassert.fail(f"non-positive swap tenor ({swap_tenor}) given")
+            if not (extrapolate or self.allows_extrapolation() or swap_tenor <= self.max_swap_tenor()):
+                qassert.fail(f"swap tenor ({swap_tenor}) is past max tenor ({self.max_swap_tenor()})")
         else:
-            qassert.require(
-                swap_tenor > 0.0,
-                f"non-positive swap length ({swap_tenor:g}) given",
-            )
-            qassert.require(
-                extrapolate
-                or self.allows_extrapolation()
-                or swap_tenor <= self.max_swap_length(),
-                f"swap tenor ({swap_tenor:g}) is past max tenor "
-                f"({self.max_swap_length():g})",
-            )
+            if not swap_tenor > 0.0:
+                qassert.fail(f"non-positive swap length ({swap_tenor:g}) given")
+            if not (extrapolate or self.allows_extrapolation() or swap_tenor <= self.max_swap_length()):
+                qassert.fail(
+                    f"swap tenor ({swap_tenor:g}) is past max tenor ({self.max_swap_length():g})"
+                )
 
     # --- answers for an option date and a swap tenor ---------------------
 
