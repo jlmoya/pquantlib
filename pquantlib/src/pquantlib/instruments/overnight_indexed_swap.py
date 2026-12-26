@@ -178,13 +178,6 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
     def overnight_leg(self):  # type: ignore[no-untyped-def]
         return self.floating_leg()
 
-    def payment_lag(self) -> int:
-        return self._payment_lag
-
-    def payment_calendar(self) -> Calendar | None:
-        """The calendar given to the constructor, or ``None``."""
-        return self._payment_calendar
-
     def telescopic_value_dates(self) -> bool:
         return self._telescopic_value_dates
 

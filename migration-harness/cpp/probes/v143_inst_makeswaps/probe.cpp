@@ -182,7 +182,10 @@ void emitSwap(const std::string& key, const ext::shared_ptr<FixedVsFloatingSwap>
         << "    \"maturity\": " << s->maturityDate().serialNumber() << ",\n"
         << "    \"fixed_rate\": " << s->fixedRate() << ",\n"
         << "    \"spread\": " << s->spread() << ",\n"
-        << "    \"payment_convention\": " << static_cast<int>(s->paymentConvention()) << ",\n";
+        << "    \"payment_convention\": " << static_cast<int>(s->paymentConvention()) << ",\n"
+        << "    \"payment_lag\": " << s->paymentLag() << ",\n"
+        << "    \"payment_calendar\": \""
+        << (s->paymentCalendar().empty() ? std::string() : s->paymentCalendar().name()) << "\",\n";
     emitMaybe("fair_rate", [&] { return s->fairRate(); });
     emitMaybe("fair_spread", [&] { return s->fairSpread(); });
     out << "    \"fixed_leg_bps\": " << s->fixedLegBPS() << ",\n"

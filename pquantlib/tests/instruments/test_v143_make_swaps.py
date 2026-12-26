@@ -195,6 +195,9 @@ def _check_swap(swap: FixedVsFloatingSwap, ref: dict[str, Any]) -> None:
     assert swap.start_date().serial_number() == ref["start"]
     assert swap.maturity_date().serial_number() == ref["maturity"]
     assert int(swap.payment_convention()) == ref["payment_convention"]
+    assert swap.payment_lag() == ref["payment_lag"]
+    calendar = swap.payment_calendar()
+    assert ("" if calendar is None else calendar.name()) == ref["payment_calendar"]
     tight(swap.fixed_rate(), ref["fixed_rate"])
     tight(swap.spread(), ref["spread"])
     tight(swap.fair_rate(), ref["fair_rate"])

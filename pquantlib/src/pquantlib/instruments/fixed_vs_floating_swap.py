@@ -343,6 +343,13 @@ class FixedVsFloatingSwap(Swap):
     def payment_convention(self) -> BusinessDayConvention:
         return self._payment_convention
 
+    def payment_lag(self) -> int:
+        return self._payment_lag
+
+    def payment_calendar(self) -> Calendar | None:
+        """The calendar given to the constructor, or ``None``."""
+        return self._payment_calendar
+
     def fixed_leg(self):  # type: ignore[no-untyped-def]
         return self._legs[0]
 
