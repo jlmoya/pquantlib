@@ -42,7 +42,6 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
         dfs: Sequence[float],
         interpolator: InterpolationFactory = LogLinearInterpolation,
     ) -> None:
-        super().__init__(base_curve)
         self._dates: list[Date] = list(dates)
         self._data: list[float] = list(dfs)
         self._interpolator: InterpolationFactory = interpolator
@@ -56,11 +55,17 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
         )
         for i in range(1, len(self._dates)):
             qassert.require(self._data[i] > 0.0, "negative discount")
-        if linked(base_curve) is not None:
-            self._update_interpolation()
-        else:
-            # C++ parity: times_.resize before the first link (spreaddiscountcurve.hpp:99-103, v1.44.1).
-            self._times = [0.0] * len(self._dates)
+        try:
+            super().__init__(base_curve)
+            if linked(base_curve) is not None:
+                self._update_interpolation()
+            else:
+                # C++ parity: times_.resize before the first link (spreaddiscountcurve.hpp:99-103, v1.44.1).
+                self._times = [0.0] * len(self._dates)
+        except BaseException:
+            # A traceback can keep this partially constructed observer alive.
+            base_curve.unregister_with(self)
+            raise
 
     def _update_interpolation(self) -> None:
         # C++ parity: ``updateInterpolation``. We rebuild on every update

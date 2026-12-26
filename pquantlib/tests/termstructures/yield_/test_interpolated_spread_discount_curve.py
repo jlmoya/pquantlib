@@ -87,3 +87,21 @@ def test_spread_times_before_first_link_and_after_reset() -> None:
         tolerance.tight(spread.discount(today + 180), discount)
         base.reset()
         assert spread.times() == [0.0, 1.0]
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_rejected_spread_does_not_observe_later_links(linked: bool) -> None:
+    today = Date.from_ymd(29, Month.January, 2025)
+    base = RelinkableYieldTermStructure()
+    if linked:
+        base.link_to(FlatForward(today + 1, 0.03, Actual365Fixed()))
+    discounts = [1.0, 0.97 if linked else -0.97]
+    reason = "the first date should be the same as in the original curve" if linked else "negative discount"
+    with pytest.raises(LibraryException, match=reason) as rejected:
+        InterpolatedSpreadDiscountCurve(base, [today, today + 365], discounts)
+
+    # Retain the traceback, so garbage collection cannot hide a leaked subscription.
+    assert rejected.value is not None
+    assert base.observers() == []
+    base.link_to(FlatForward(today + 2, 0.04, Actual365Fixed()))
+    assert base.reference_date() == today + 2
