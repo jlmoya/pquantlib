@@ -732,6 +732,9 @@ def main() -> int:
         for name in CPP_DECL.findall(CPP_BLOCK_COMMENT.sub("", hpp.read_text(errors="ignore"))):
             cpp.setdefault(name, sub)
 
+    if not cpp:
+        sys.exit(f"no C++ headers in {CPP}: run git submodule update --init migration-harness/cpp/quantlib")
+
     py: set[str] = set()
     for root in PY_ROOTS:
         if not root.exists():
