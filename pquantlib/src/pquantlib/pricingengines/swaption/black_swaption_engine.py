@@ -300,11 +300,11 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
         from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon  # noqa: PLC0415
 
         assert isinstance(first_coupon, FixedRateCoupon)
-        qassert.require(
-            first_coupon.accrual_start_date() >= exercise_date,
-            f"swap start ({first_coupon.accrual_start_date()}) before exercise date "
-            f"({exercise_date}) not supported in Black swaption engine",
-        )
+        if first_coupon.accrual_start_date() < exercise_date:
+            qassert.fail(
+                f"swap start ({first_coupon.accrual_start_date()}) before exercise date "
+                f"({exercise_date}) not supported in Black swaption engine"
+            )
 
         strike = swap.fixed_rate()
 

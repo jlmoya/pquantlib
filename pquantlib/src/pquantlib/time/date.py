@@ -223,11 +223,11 @@ class Date:
 
     @classmethod
     def min_date(cls) -> Date:
-        return cls(_MIN_SERIAL)
+        return _MIN_DATE
 
     @classmethod
     def max_date(cls) -> Date:
-        return cls(_MAX_SERIAL)
+        return _MAX_DATE
 
     # --- inspectors --------------------------------------------------------
 
@@ -365,6 +365,10 @@ class Date:
         t = int(target)
         skip = n - (1 if t >= first else 0)
         return cls.from_ymd((1 + t + skip * 7) - first, month, year)
+
+
+_MIN_DATE: Final[Date] = Date(_MIN_SERIAL)
+_MAX_DATE: Final[Date] = Date(_MAX_SERIAL)
 
 
 # --- internal: Period advance helper ---------------------------------------

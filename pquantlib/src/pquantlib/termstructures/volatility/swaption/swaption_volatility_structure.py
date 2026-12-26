@@ -76,10 +76,8 @@ class SwaptionVolatilityStructure(VolatilityTermStructure):
             start = swap_tenor
             qassert.require(end is not None, "swap end date must be given")
             assert end is not None
-            qassert.require(
-                end > start,
-                f"swap end date ({end}) must be greater than start ({start})",
-            )
+            if end <= start:
+                qassert.fail(f"swap end date ({end}) must be greater than start ({start})")
             months = (end - start) / 365.25 * float(_MONTHS_PER_YEAR)
             return _CLOSEST_ROUNDING(months) / float(_MONTHS_PER_YEAR)
 
