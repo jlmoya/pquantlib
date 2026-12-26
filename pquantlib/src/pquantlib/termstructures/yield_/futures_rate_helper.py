@@ -44,6 +44,9 @@ class FuturesType(IntEnum):
     ASX = 1
     Custom = 2
 
+    def __str__(self) -> str:
+        return self.name
+
 
 class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
     """Bootstrap helper for a futures contract price quote (100 - implied rate)."""

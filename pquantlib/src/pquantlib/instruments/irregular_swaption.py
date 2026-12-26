@@ -55,14 +55,9 @@ class IrregularSettlement:
         Physical = 0
         Cash = 1
 
-    @staticmethod
-    def to_string(t: IrregularSettlement.Type) -> str:
-        """C++ parity: ``operator<<`` (irregularswaption.cpp:87-97)."""
-        if t == IrregularSettlement.Type.Physical:
-            return "Delivery"
-        if t == IrregularSettlement.Type.Cash:
-            return "Cash"
-        qassert.fail(f"unknown IrregularSettlement::Type({int(t)})")
+        def __str__(self) -> str:
+            """C++ parity: ``operator<<`` (irregularswaption.cpp:87-97)."""
+            return "Delivery" if self is IrregularSettlement.Type.Physical else "Cash"
 
 
 class IrregularSwaptionArguments(IrregularSwapArguments, OptionArguments):
