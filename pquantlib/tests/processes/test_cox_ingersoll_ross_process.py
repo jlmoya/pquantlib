@@ -63,10 +63,12 @@ def test_cir_variance(reference_data: dict[str, Any]) -> None:
     tight(p.variance_1d(0.0, 0.05, 5.0), ref["variance_dt_5"])
 
 
-def test_cir_negative_volatility_rejected() -> None:
+@pytest.mark.parametrize("speed", [0.5, 1.0])
+def test_cir_negative_volatility_rejected(speed: float) -> None:
     """Negative volatility is rejected at construction."""
-    with pytest.raises(LibraryException, match="negative volatility"):
-        CoxIngersollRossProcess(speed=0.5, vol=-0.1)
+    with pytest.raises(LibraryException) as error:
+        CoxIngersollRossProcess(speed=speed, vol=-0.1)
+    assert str(error.value) == "negative volatility given"
 
 
 def test_cir_evolve_returns_finite_nonnegative() -> None:

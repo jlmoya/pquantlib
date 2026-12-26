@@ -58,13 +58,13 @@ class CoxIngersollRossProcess(StochasticProcess1D):
     ) -> None:
         """Construct a CIR process.
 
-        # C++ parity: coxingersollrossprocess.cpp ctor —
+        # C++ parity: v1.44.1 coxingersollrossprocess.cpp:24-30 —
         # ``x0_(x0), speed_(speed), level_(level), volatility_(vol)``.
 
         Raises if ``vol`` is negative.
         """
         super().__init__(discretization=None)
-        qassert.require(vol >= 0.0, f"negative volatility given: {vol:g}")
+        qassert.require(vol >= 0.0, "negative volatility given")
         self._x0: float = float(x0)
         self._speed: float = float(speed)
         self._level: float = float(level)
