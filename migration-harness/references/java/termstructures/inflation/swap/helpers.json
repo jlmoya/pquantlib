@@ -1,0 +1,248 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "implied": 0.027528834993916007,
+    "start": 42263,
+    "told": false,
+    "values": [
+     0.0,
+     -0.1454340535539287,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 0,
+    "start": 0
+   },
+   "name": "zero/0"
+  },
+  {
+   "expected": {
+    "implied": 0.025033350466533374,
+    "start": 42263,
+    "told": false,
+    "values": [
+     -0.0,
+     0.11116872499974745,
+     -0.0004440824856759261
+    ]
+   },
+   "inputs": {
+    "move": 0,
+    "start": 0
+   },
+   "name": "yoy/0"
+  },
+  {
+   "expected": {
+    "implied": 0.027544346130108366,
+    "start": 42264,
+    "told": true,
+    "values": [
+     0.0,
+     -0.1454340535539287,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 1,
+    "start": 0
+   },
+   "name": "zero/1"
+  },
+  {
+   "expected": {
+    "implied": 0.025038373857166354,
+    "start": 42264,
+    "told": true,
+    "values": [
+     -0.0,
+     0.1111242164172365,
+     -0.00044381562896677934
+    ]
+   },
+   "inputs": {
+    "move": 1,
+    "start": 0
+   },
+   "name": "yoy/1"
+  },
+  {
+   "expected": {
+    "implied": 0.026190395254219512,
+    "start": 42303,
+    "told": true,
+    "values": [
+     0.0,
+     -0.134729062399219,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 40,
+    "start": 0
+   },
+   "name": "zero/40"
+  },
+  {
+   "expected": {
+    "implied": 0.025239111149813084,
+    "start": 42303,
+    "told": true,
+    "values": [
+     -0.0,
+     0.10938838169930873,
+     -0.0004334082173100571
+    ]
+   },
+   "inputs": {
+    "move": 40,
+    "start": 0
+   },
+   "name": "yoy/40"
+  },
+  {
+   "expected": {
+    "implied": 0.027528834993916007,
+    "start": 42263,
+    "told": false,
+    "values": [
+     0.0,
+     -0.1454340535539287,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 0,
+    "start": 42263
+   },
+   "name": "zero/started/0"
+  },
+  {
+   "expected": {
+    "implied": 0.025033350466533374,
+    "start": 42263,
+    "told": false,
+    "values": [
+     -0.0,
+     0.11116872499974745,
+     -0.0004440824856759261
+    ]
+   },
+   "inputs": {
+    "move": 0,
+    "start": 42263
+   },
+   "name": "yoy/started/0"
+  },
+  {
+   "expected": {
+    "implied": 0.027528834993916007,
+    "start": 42263,
+    "told": true,
+    "values": [
+     0.0,
+     -0.1454340535539287,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 1,
+    "start": 42263
+   },
+   "name": "zero/started/1"
+  },
+  {
+   "expected": {
+    "implied": 0.025033350466533374,
+    "start": 42263,
+    "told": true,
+    "values": [
+     -0.0,
+     0.11116872499974745,
+     -0.0004440824856759261
+    ]
+   },
+   "inputs": {
+    "move": 1,
+    "start": 42263
+   },
+   "name": "yoy/started/1"
+  },
+  {
+   "expected": {
+    "implied": 0.027528834993916007,
+    "start": 42263,
+    "told": true,
+    "values": [
+     0.0,
+     -0.1454340535539287,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 40,
+    "start": 42263
+   },
+   "name": "zero/started/40"
+  },
+  {
+   "expected": {
+    "implied": 0.025033350466533374,
+    "start": 42263,
+    "told": true,
+    "values": [
+     -0.0,
+     0.11116872499974745,
+     -0.0004440824856759261
+    ]
+   },
+   "inputs": {
+    "move": 40,
+    "start": 42263
+   },
+   "name": "yoy/started/40"
+  },
+  {
+   "expected": {
+    "implied": {
+     "error": "Missing EU HICP fixing for June 1st, 2020"
+    },
+    "start": 42263,
+    "told": true,
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 2000,
+    "start": 42263
+   },
+   "name": "zero/started/2000"
+  },
+  {
+   "expected": {
+    "implied": {
+     "error": "result not available"
+    },
+    "start": 42263,
+    "told": true,
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "inputs": {
+    "move": 2000,
+    "start": 42263
+   },
+   "name": "yoy/started/2000"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/inflation/swap_helpers"
+}

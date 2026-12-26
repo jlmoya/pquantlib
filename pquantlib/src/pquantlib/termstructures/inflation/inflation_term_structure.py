@@ -1,32 +1,15 @@
 """InflationTermStructure — abstract base for inflation curves.
 
-# C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.44.1).
 
-C++ supports three constructor modes (delegated, fixed, moving) inherited
-from ``TermStructure``. We keep the same three modes via the existing
-TermStructure base. C++ also carries a base-rate, a frequency, a base
-date (set in the constructor), and an optional seasonality.
+The curve has a fixed or moving reference date like any ``TermStructure``, and
+in addition a base date, a frequency, an optional base rate and an optional
+seasonality.
 
-L7-A spec divergences (documented):
-
-- C++ ``observationLag()`` is ``[[deprecated]]`` in v1.42.1. The L7-A
-  spec re-instates ``observation_lag`` as an explicit, non-deprecated
-  constructor argument because:
-  * older C++ versions kept the field active,
-  * downstream YoY cap/floor engines (L7-D) and inflation cashflows
-    (L7-C) still need a lag for `index.fixing(d - observation_lag)`-style
-    plumbing.
-- C++ v1.42.1 dropped the ``nominal_term_structure`` accessor. The L7-A
-  spec re-adds it as a typed Protocol slot because Black-style YoY
-  cap/floor engines must discount on a nominal curve that is decoupled
-  from the inflation curve itself; storing it on the abstract is the
-  cleanest Pythonic seam.
-- We treat both as opt-in: if a caller doesn't supply them, the accessor
-  returns ``None`` (Pythonic optional). Concrete L7-D engines may
-  ``qassert.require`` they are present before pricing.
-
-The C++ ``hasExplicitBaseDate()`` is also ``[[deprecated]]`` — modern
-curves always carry one, so we don't expose it.
+C++ v1.44.1 has neither an observation lag nor a nominal curve here. The port
+has both, ``None`` unless they are given, because
+``pquantlib.indexes.inflation.protocols.InflationTermStructureProtocol`` lists
+them. No curve of the port uses them.
 """
 
 from __future__ import annotations
@@ -50,7 +33,7 @@ class InflationTermStructure(TermStructure):
     """Abstract base for inflation term structures.
 
     # C++ parity: ``InflationTermStructure`` in inflationtermstructure.hpp.
-    # See module docstring for divergences from v1.42.1.
+    # See module docstring for divergences from v1.44.1.
     """
 
     def __init__(
