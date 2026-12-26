@@ -20,12 +20,28 @@ from pquantlib.time.time_series import TimeSeries
 _NULL_REAL = float.fromhex("0x1.fffffep+127")
 
 
+def _fold(name: str) -> str:
+    # C++ compares uppercased bytes, leaving non-ASCII bytes alone.
+    return name.upper() if name.isascii() else name.encode().upper().decode()
+
+
+class _HistoryKey(str):
+    """The folded lookup key keeps the spelling of the first insertion."""
+
+    spelling: str
+
+    def __new__(cls, name: str) -> _HistoryKey:
+        key = super().__new__(cls, _fold(name))
+        key.spelling = name
+        return key
+
+
 class _HistoryView(TimeSeries[float]):
     """Read the live const series, detaching on a local edit (v1.44.1 index.hpp:70-75)."""
 
-    def __init__(self, source: TimeSeries[float]) -> None:
-        self._values = source._values
-        self._shared = True
+    def __init__(self, source: TimeSeries[float] | None = None) -> None:
+        self._values = source._values if source is not None else {}
+        self._shared = source is not None
 
     def _detach(self) -> None:
         if self._shared:
@@ -50,24 +66,22 @@ class IndexManager(Singleton):
         self._data: dict[str, TimeSeries[float]] = {}
         self._notifiers: dict[str, Observable] = {}
 
-    def _history_key(self, name: str) -> str:
-        """Keep the first spelling, with a direct lookup for the index's own name."""
-        if name in self._data:
-            return name
-        folded = name.encode().upper()
-        return next((key for key in self._data if key.encode().upper() == folded), name)
-
     def has_history(self, name: str) -> bool:
-        return self._history_key(name) in self._data
+        return _fold(name) in self._data
 
     def get_history(self, name: str) -> TimeSeries[float]:
         return _HistoryView(self._history(name))
 
+    def get_fixing(self, name: str, date: Date) -> float | None:
+        """Read a single entry without allocating a writable series view."""
+        return self._history(name)[date]
+
     def _history(self, name: str) -> TimeSeries[float]:
-        key = self._history_key(name)
-        if key not in self._data:
-            self._data[key] = TimeSeries[float]()
-        return self._data[key]
+        history = self._data.get(_fold(name))
+        if history is None:
+            history = TimeSeries[float]()
+            self._data[_HistoryKey(name)] = history
+        return history
 
     def notifier(self, name: str) -> Observable:
         """Who is notified when the fixings of ``name`` change.
@@ -82,11 +96,11 @@ class IndexManager(Singleton):
         for day, value in history.items():
             replacement[day] = cast("float", None) if value == _NULL_REAL else value
         self.notifier(name).notify_observers()
-        self._data[self._history_key(name)] = replacement
+        self._data[_HistoryKey(name)] = replacement
 
     def clear_history(self, name: str) -> None:
         self.notifier(name).notify_observers()
-        self._data.pop(self._history_key(name), None)
+        self._data.pop(_fold(name), None)
 
     def clear_histories(self) -> None:
         for name in self.histories():
@@ -94,11 +108,11 @@ class IndexManager(Singleton):
         self._data.clear()
 
     def histories(self) -> list[str]:
-        return sorted(self._data, key=lambda key: key.encode().upper())
+        return [cast("_HistoryKey", key).spelling for key in sorted(self._data)]
 
     def has_historical_fixing(self, name: str, fixing_date: Date) -> bool:
-        key = self._history_key(name)
-        return key in self._data and self._data[key][fixing_date] is not None
+        history = self._data.get(_fold(name))
+        return history is not None and history[fixing_date] is not None
 
     def add_fixing(
         self,
