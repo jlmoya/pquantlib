@@ -145,6 +145,16 @@ def observe(observer: Observer, subject: object) -> None:
         subject.register_with(observer)
 
 
+def register_with_observables(observer: Observer, other: object) -> None:
+    """Register ``observer`` with everything that ``other`` observes, but not with ``other`` itself.
+
+    # C++ parity: ``Observer::registerWithObservables`` (ql/patterns/observable.hpp:247-252, v1.44.1).
+    """
+    if isinstance(other, Observer):
+        for observable in list(_watched_by(other).values()):
+            observable.register_with(observer)
+
+
 def stop_observing(observer: Observer, subject: object) -> None:
     """Undo :func:`observe`."""
     if isinstance(subject, Observable):
