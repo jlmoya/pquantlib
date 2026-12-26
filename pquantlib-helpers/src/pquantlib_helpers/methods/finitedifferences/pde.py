@@ -17,8 +17,7 @@ into a :class:`TridiagonalOperator`, using the non-uniform-grid stencil:
     pu =  -(sigma^2 / dxp + nu) / dx
     pm =   sigma^2 / (dxm * dxp) + r
 
-This is the machinery FD-alpha1 deferred for the log-grid
-``BSMOperator(grid, process, residualTime)`` path.
+``BSMOperator.from_grid`` uses it.
 """
 
 from __future__ import annotations

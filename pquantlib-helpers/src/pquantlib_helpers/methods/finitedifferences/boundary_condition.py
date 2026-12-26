@@ -11,10 +11,8 @@ Java parity: ``org.jquantlib.methods.finitedifferences`` —
 ``BoundaryCondition`` (interface + ``Side`` enum), ``DirichletBC``,
 ``NeumannBC``, ``BoundaryConditionSet``.
 
-FD-alpha1 already declared a structural :class:`BoundaryCondition` *Protocol*
-(the hook surface consumed by :class:`MixedScheme`); the concrete classes here
-implement exactly that surface, so they are accepted anywhere the Protocol is
-expected.
+The concrete classes here satisfy the *Protocol* :class:`BoundaryCondition` of
+:mod:`~pquantlib_helpers.methods.finitedifferences.mixed_scheme`.
 """
 
 from __future__ import annotations
@@ -161,9 +159,6 @@ class BoundaryConditionSet:
 
     C++ parity: ``BoundaryConditionSet`` (a ``std::vector`` of bc-lists used by
     the system FD model). Java parity: ``BoundaryConditionSet<T>``.
-
-    Only consumed by the system/parallel FD path (deferred to FD-beta); kept
-    here for completeness of the conditions layer.
     """
 
     def __init__(self) -> None:

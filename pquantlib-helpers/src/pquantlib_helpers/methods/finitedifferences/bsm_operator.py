@@ -21,9 +21,8 @@ The interior coefficients are cross-validated TIGHT against the C++ probe
 stencil from genuine C++ ``TridiagonalOperator`` arithmetic.
 
 The second Java constructor ``BSMOperator(Array grid,
-GeneralizedBlackScholesProcess process, double residualTime)`` — the log-grid
-path FD-alpha1 deferred — is now provided as the :meth:`BSMOperator.from_grid`
-classmethod (FD-alpha2). It builds the operator on a non-uniform log-grid via a
+GeneralizedBlackScholesProcess process, double residualTime)`` is the classmethod
+:meth:`BSMOperator.from_grid`. It builds the operator on a non-uniform log-grid via a
 :class:`~pquantlib_helpers.methods.finitedifferences.pde.PdeConstantCoeff` over
 :class:`~pquantlib_helpers.methods.finitedifferences.pde.PdeBSM` and the
 non-uniform-grid stencil in

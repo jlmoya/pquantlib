@@ -28,11 +28,7 @@ For European options this converges (as ``steps -> infinity``) to the C++
 American options it is the consistent escrowed approximation (no closed-form
 oracle exists).
 
-This corrects the previous implementation, which (a) dropped the dividend cash
-amount from the escrow accumulator and (b) subtracted a node-``index``-keyed
-escrow rather than a uniform spot shift — neither of which converged to the
-analytic escrowed-dividend value. The fix is mirrored in JQuantLib's
-``BlackScholesDividendLattice``.
+JQuantLib's ``BlackScholesDividendLattice`` does the same.
 """
 
 from __future__ import annotations

@@ -17,10 +17,9 @@ The differential operator must be linear for this evolver to work.
 
 # Boundary conditions: the C++/Java ``step`` consults a ``bc_set`` and calls
 # ``applyBeforeApplying`` / ``applyAfterApplying`` / ``applyBeforeSolving`` /
-# ``applyAfterSolving`` hooks. Concrete boundary conditions (Dirichlet/Neumann)
-# are part of the next cluster (FD-alpha2). We model the hook surface as a
-# :class:`BoundaryCondition` Protocol so the full step algorithm is faithful,
-# and default ``bcs`` to an empty list (the dividend FD path applies none).
+# ``applyAfterSolving`` hooks. ``bcs`` takes such conditions, for instance those
+# of :mod:`~pquantlib_helpers.methods.finitedifferences.boundary_condition`; there
+# are none by default.
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ class BoundaryCondition(Protocol):
     """Hook surface a finite-difference boundary condition must satisfy.
 
     C++ parity: ``BoundaryCondition<Operator>`` (the four ``apply*`` hooks plus
-    ``setTime``). Concrete implementations land in FD-alpha2.
+    ``setTime``).
     """
 
     def set_time(self, t: float) -> None:
@@ -67,7 +66,7 @@ class MixedScheme:
     """Mixed explicit/implicit (theta-weighted) finite-difference scheme.
 
     Java parity: ``MixedScheme<T extends Operator>``. Parametrised here over
-    :class:`TridiagonalOperator` (the only concrete operator in this cluster).
+    :class:`TridiagonalOperator`.
     """
 
     def __init__(

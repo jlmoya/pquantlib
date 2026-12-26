@@ -7,8 +7,8 @@ C++ parity: there is no standalone ``Operator`` interface in C++; the modern
 v1.42.1 ``MixedScheme`` is a template over a duck-typed ``Operator`` concept
 (see ``mixedscheme.hpp`` doc comment listing the required member functions).
 We model that concept as a :class:`typing.Protocol` so :class:`MixedScheme`
-can be parametrized over any conforming operator (the only concrete one in
-this cluster being :class:`TridiagonalOperator`).
+can be parametrized over any conforming operator, such as
+:class:`TridiagonalOperator`.
 """
 
 from __future__ import annotations

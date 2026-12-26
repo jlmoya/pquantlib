@@ -251,10 +251,10 @@ class FDDividendOptionHelper(DividendVanillaOption, ABC):
         delegates to ``impliedVolatility(price, stochProcess, 1e-4, 100, 1e-7, 4.0)``.
 
         # Java parity note: JQuantLib's DividendVanillaOption.impliedVolatility
-        # uses ImpliedVolatilityHelper.clone to wire a FRESH FD engine —
-        # unavailable here.  The parent VanillaOption.implied_volatility path is
-        # also unavailable (incompatible OptionArguments).  This override solves
-        # through the already-wired FD engine by bumping _vol_quote directly.
+        # uses ImpliedVolatilityHelper.clone to wire a FRESH FD engine. This one
+        # solves with the FD engine of the helper by bumping _vol_quote:
+        # VanillaOption.implied_volatility builds engines whose OptionArguments
+        # are incompatible with DividendVanillaOptionArguments.
         """
         saved_vol = self._vol_quote.value()
 
