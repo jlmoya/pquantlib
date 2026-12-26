@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 
 import pytest
 
@@ -18,7 +19,7 @@ from pquantlib.math.integrals.fourier_integration import FourierIntegration
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff
+from pquantlib.payoffs import CashOrNothingPayoff, GapPayoff, OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtExpiry
 from pquantlib.pricingengines.asian.continuous_arithmetic_asian_levy_engine import (
     ContinuousArithmeticAsianLevyEngine,
@@ -234,6 +235,59 @@ def test_black_theta_maturity_precedes_spot_check() -> None:
         calculator.theta(0.0, -1.0)
     exact(calculator.theta(0.0, 1e-30), 0.0)
     tight(calculator.theta(100.0, 1.0), -3.9695254747701196)
+
+
+def test_black_subnormal_spot(subtests: pytest.Subtests) -> None:
+    spot = math.ulp(0.0)
+    calculator = BlackCalculator.from_type_strike(_CALL, 100.0, 100.0, 0.2)
+    for greek in (calculator.delta, calculator.gamma, calculator.elasticity):
+        with subtests.test(greek.__name__):
+            assert math.isnan(greek(spot))
+    for theta in (calculator.theta, calculator.theta_per_day):
+        with subtests.test(theta.__name__):
+            assert math.isnan(theta(spot, 1.0))
+    with subtests.test("gap delta"):
+        gap = BlackCalculator(GapPayoff(_CALL, 100.0, -1.0), 100.0, 0.2)
+        exact(gap.delta(spot), math.inf)
+
+
+def test_black_subnormal_spot_vanna(subtests: pytest.Subtests) -> None:
+    spot = math.ulp(0.0)
+    for forward, expected in ((100.0, math.inf), (110.0, -math.inf)):
+        with subtests.test(forward=forward):
+            calculator = BlackCalculator.from_type_strike(_CALL, 100.0, forward, 0.2)
+            exact(calculator.vanna(spot, 1.0), expected)
+    with subtests.test("expiry"):
+        calculator = BlackCalculator.from_type_strike(_CALL, 100.0, 100.0, 0.2)
+        assert math.isnan(calculator.vanna(spot, 0.0))
+
+
+def test_black_subnormal_forward(subtests: pytest.Subtests) -> None:
+    forward = math.ulp(0.0)
+    calculator = BlackCalculator.from_type_strike(_CALL, 100.0, forward, 0.2)
+    with subtests.test("delta"):
+        assert math.isnan(calculator.delta_forward())
+    with subtests.test("gamma"):
+        assert math.isnan(calculator.gamma_forward())
+    with subtests.test("elasticity"):
+        exact(calculator.elasticity_forward(), -sys.float_info.max)
+    # At three times the minimum, stdDev * forward still rounds to a positive value.
+    nearby = BlackCalculator.from_type_strike(_CALL, 100.0, 3.0 * forward, 0.2)
+    exact(nearby.delta_forward(), 0.0)
+    exact(nearby.elasticity_forward(), 0.0)
+
+
+def test_black_spot_and_forward_refusals() -> None:
+    calculator = BlackCalculator.from_type_strike(_CALL, 100.0, 100.0, 0.2)
+    for greek in (calculator.delta, calculator.gamma, calculator.elasticity):
+        with pytest.raises(LibraryException, match=r"^positive spot value required: 0 not allowed$"):
+            greek(0.0)
+    with pytest.raises(LibraryException, match=r"^positive spot value required: 0 not allowed$"):
+        calculator.vanna(0.0, -1.0)
+    with pytest.raises(LibraryException, match=r"^negative maturity not allowed$"):
+        calculator.vanna(math.ulp(0.0), -1.0)
+    with pytest.raises(LibraryException, match=r"^forward \(0\) must be positive$"):
+        BlackCalculator.from_type_strike(_CALL, 100.0, 0.0, 0.2)
 
 
 def test_black_second_derivative_underflow() -> None:

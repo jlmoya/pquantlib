@@ -230,6 +230,11 @@ class BlackCalculator:
         """
         return self._discount * (self._forward * self._alpha + self._x * self._beta)
 
+    def _underflowed_derivatives(self, temp: float) -> tuple[float, float]:
+        # In v1.44.1 blackcalculator.cpp:238-240,278-280,326-328,347-349,
+        # stdDev times a positive spot or forward can round to zero.
+        return divide(self._dalpha_dd1, temp), divide(self._dbeta_dd2, temp)
+
     def delta(self, spot: float) -> float:
         """Spot delta.
 
@@ -253,8 +258,11 @@ class BlackCalculator:
 
         dforward_ds = self._forward / spot
         temp = self._std_dev * spot
-        dalpha_ds = self._dalpha_dd1 / temp
-        dbeta_ds = self._dbeta_dd2 / temp
+        try:
+            dalpha_ds = self._dalpha_dd1 / temp
+            dbeta_ds = self._dbeta_dd2 / temp
+        except ZeroDivisionError:
+            dalpha_ds, dbeta_ds = self._underflowed_derivatives(temp)
         return self._discount * (
             dalpha_ds * self._forward
             + self._alpha * dforward_ds
@@ -281,8 +289,11 @@ class BlackCalculator:
             return self._discount * -1.0
 
         temp = self._std_dev * self._forward
-        dalpha_dforward = self._dalpha_dd1 / temp
-        dbeta_dforward = self._dbeta_dd2 / temp
+        try:
+            dalpha_dforward = self._dalpha_dd1 / temp
+            dbeta_dforward = self._dbeta_dd2 / temp
+        except ZeroDivisionError:
+            dalpha_dforward, dbeta_dforward = self._underflowed_derivatives(temp)
         return self._discount * (
             dalpha_dforward * self._forward
             + self._alpha
@@ -327,8 +338,11 @@ class BlackCalculator:
 
         dforward_ds = self._forward / spot
         temp = self._std_dev * spot
-        dalpha_ds = self._dalpha_dd1 / temp
-        dbeta_ds = self._dbeta_dd2 / temp
+        try:
+            dalpha_ds = self._dalpha_dd1 / temp
+            dbeta_ds = self._dbeta_dd2 / temp
+        except ZeroDivisionError:
+            dalpha_ds, dbeta_ds = self._underflowed_derivatives(temp)
         d2alpha_ds2 = -dalpha_ds / spot * (1.0 + self._d1 / self._std_dev)
         d2beta_ds2 = -dbeta_ds / spot * (1.0 + self._d2 / self._std_dev)
         return self._discount * (
@@ -343,8 +357,11 @@ class BlackCalculator:
             return 0.0
 
         temp = self._std_dev * self._forward
-        dalpha_dforward = self._dalpha_dd1 / temp
-        dbeta_dforward = self._dbeta_dd2 / temp
+        try:
+            dalpha_dforward = self._dalpha_dd1 / temp
+            dbeta_dforward = self._dbeta_dd2 / temp
+        except ZeroDivisionError:
+            dalpha_dforward, dbeta_dforward = self._underflowed_derivatives(temp)
         d2alpha_df2 = -dalpha_dforward / self._forward * (1.0 + self._d1 / self._std_dev)
         d2beta_df2 = -dbeta_dforward / self._forward * (1.0 + self._d2 / self._std_dev)
         return self._discount * (
@@ -474,14 +491,19 @@ class BlackCalculator:
     def vanna(self, spot: float, maturity: float) -> float:
         """Sensitivity of vega to spot.
 
-        # C++ parity: ``BlackCalculator::vanna``.
+        # C++ parity: v1.44.1 blackcalculator.cpp:494-507.
         """
         qassert.require(spot > 0.0, f"positive spot value required: {spot:g} not allowed")
         qassert.require(maturity >= 0.0, "negative maturity not allowed")
         if self._std_dev <= QL_EPSILON:
             return 0.0
         v = self.vega(maturity)
-        return -self._d2 / (spot * self._std_dev) * v
+        temp = spot * self._std_dev
+        try:
+            scale = -self._d2 / temp
+        except ZeroDivisionError:
+            scale = divide(-self._d2, temp)
+        return scale * v
 
     def volga(self, maturity: float) -> float:
         """Sensitivity of vega to volatility.
