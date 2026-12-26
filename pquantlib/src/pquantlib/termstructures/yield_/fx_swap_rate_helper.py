@@ -24,6 +24,8 @@ from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure, linked
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar, JointCalendarRule
@@ -63,6 +65,8 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._convention: BusinessDayConvention = convention
         self._eom: bool = end_of_month
         self._is_base_collateral: bool = is_fx_base_currency_collateral_currency
+        self._discount = RelinkableYieldTermStructure()
+        self._collateral_target: YieldTermStructureProtocol | None = None
         self._collateral: YieldTermStructureProtocol = collateral_curve
         self._trading_calendar: Calendar | None = trading_calendar
         if trading_calendar is not None:
@@ -103,9 +107,21 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             end_date=end_date,
         )
 
+    def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
+        # C++ parity: ratehelpers.cpp:823-834 (v1.44.1). The discount link changes
+        # before collateral is dereferenced, but only success sets the base helper.
+        link_curves(ts, self._discount)
+        collateral = linked(self._collateral)
+        qassert.require(collateral is not None, "empty Handle cannot be dereferenced")
+        # Keep this target until the next successful assignment. Pricing uses the live handle.
+        self._collateral_target = (
+            collateral.current_link() if isinstance(collateral, RelinkableYieldTermStructure) else collateral
+        )
+        super().set_term_structure(ts)
+
     def implied_quote(self) -> float:
         qassert.require(self._term_structure is not None, "term structure not set")
-        assert self._term_structure is not None
+        qassert.require(linked(self._collateral) is not None, "collateral term structure not set")
         qassert.require(self._earliest_date is not None, "dates not initialized")
         qassert.require(self._latest_date is not None, "dates not initialized")
         assert self._earliest_date is not None
@@ -113,8 +129,8 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         d1c = self._collateral.discount(self._earliest_date)
         d2c = self._collateral.discount(self._latest_date)
         coll_ratio = d1c / d2c
-        d1 = self._term_structure.discount(self._earliest_date)
-        d2 = self._term_structure.discount(self._latest_date)
+        d1 = self._discount.discount(self._earliest_date)
+        d2 = self._discount.discount(self._latest_date)
         ratio = d1 / d2
         spot = self._spot.value()
         if self._is_base_collateral:
