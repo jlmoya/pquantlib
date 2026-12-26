@@ -123,6 +123,16 @@ def test_zero_weight_sample_still_counts(cpp: dict[str, Any]) -> None:
     tolerance.exact(stats.max(), float(block["zero_weight_max"]))
 
 
+def test_variance_after_zero_initial_weight() -> None:
+    stats = IncrementalStatistics()
+    stats.add(1.0, 0.0)
+    stats.add(2.0, 1.0)
+    assert stats.samples() == 2
+    tolerance.exact(stats.weight_sum(), 1.0)
+    tolerance.exact(stats.mean(), 2.0)
+    assert math.isnan(stats.variance())
+
+
 @pytest.mark.parametrize("moment", ["skewness", "kurtosis"])
 def test_zero_total_weight_moments(moment: str) -> None:
     stats = IncrementalStatistics()

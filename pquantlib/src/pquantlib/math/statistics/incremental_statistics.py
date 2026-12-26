@@ -54,19 +54,6 @@ from pquantlib import qassert
 from pquantlib.math import ieee
 
 
-def _fdiv(numerator: float, denominator: float) -> float:
-    """IEEE-754 division, matching boost's ``numeric::fdiv`` on doubles.
-
-    The accumulator recurrences divide by a running weight sum that is
-    legitimately zero while every weight seen so far is zero. C++ yields
-    NaN or an infinity there; Python raises ``ZeroDivisionError``, so the
-    C++ result is reproduced explicitly.
-    """
-    if denominator == 0.0:
-        return math.nan if numerator == 0.0 else math.copysign(math.inf, numerator)
-    return numerator / denominator
-
-
 class IncrementalStatistics:
     """Online aggregator for weighted samples.
 
@@ -138,7 +125,7 @@ class IncrementalStatistics:
 
         # tag::immediate_weighted_mean
         mean = self._immediate_mean * w_sum_prev + value * weight
-        mean = mean / w_sum if w_sum != 0.0 else _fdiv(mean, w_sum)
+        mean = mean / w_sum if w_sum != 0.0 else ieee.divide(mean, w_sum)
         self._immediate_mean = mean
 
         # tag::weighted_variance — only from the second sample on.
@@ -147,7 +134,9 @@ class IncrementalStatistics:
             if w_sum_prev != 0.0:
                 self._variance = self._variance * w_sum_prev / w_sum + tmp * tmp * weight / w_sum_prev
             else:
-                self._variance = _fdiv(self._variance * w_sum_prev, w_sum) + _fdiv(tmp * tmp * weight, w_sum_prev)
+                self._variance = ieee.divide(self._variance * w_sum_prev, w_sum) + ieee.divide(
+                    tmp * tmp * weight, w_sum_prev
+                )
 
         self._min = min(self._min, value)
         self._max = max(self._max, value)
