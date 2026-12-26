@@ -1,6 +1,6 @@
 """OISRateHelper — bootstrap from an OIS rate quote.
 
-# C++ parity: ql/termstructures/yield/oisratehelper.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/yield/oisratehelper.{hpp,cpp} (v1.44.1).
 
 The second C++ constructor, with a start and an end date instead of settlement
 days and a tenor, is :meth:`OISRateHelper.from_dates`.
@@ -18,6 +18,7 @@ from pquantlib.cashflows.coupon_pricer import set_coupon_pricer
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -31,6 +32,7 @@ from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.coupon_pricer import FloatingRateCouponPricer
+    from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.overnight_index import OvernightIndex
     from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
     from pquantlib.time.calendar import Calendar
@@ -79,6 +81,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         rule: DateGeneration = DateGeneration.Backward,
         overnight_calendar: Calendar | None = None,
         convention: BusinessDayConvention = BusinessDayConvention.ModifiedFollowing,
+        fixed_day_count: DayCounter | None = None,
         *,
         start_date: Date | None = None,
         end_date: Date | None = None,
@@ -109,6 +112,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._fixed_calendar: Calendar | None = fixed_calendar
         self._overnight_calendar: Calendar | None = overnight_calendar
         self._convention: BusinessDayConvention = convention
+        self._fixed_day_count: DayCounter | None = fixed_day_count
         self._lookback_days: int | None = lookback_days
         self._lockout_days: int = lockout_days
         self._apply_observation_shift: bool = apply_observation_shift
@@ -159,13 +163,14 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         rule: DateGeneration = DateGeneration.Backward,
         overnight_calendar: Calendar | None = None,
         convention: BusinessDayConvention = BusinessDayConvention.ModifiedFollowing,
+        fixed_day_count: DayCounter | None = None,
     ) -> OISRateHelper:
         """Helper for a swap between two given dates.
 
         Its dates do not move with the evaluation date.
 
         # C++ parity: the constructor taking ``startDate`` and ``endDate``
-        # (oisratehelper.cpp:68-108).
+        # (oisratehelper.cpp:73-109).
         """
         return cls(
             None,
@@ -193,6 +198,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             rule,
             overnight_calendar,
             convention,
+            fixed_day_count,
             start_date=start_date,
             end_date=end_date,
         )
@@ -202,7 +208,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     def _make_swap(self) -> OvernightIndexedSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
 
-        # C++ parity: first half of ``initializeDates`` (oisratehelper.cpp:131-172).
+        # C++ parity: first half of ``initializeDates`` (oisratehelper.cpp:134-173).
         """
         # Local import: termstructures/ should not depend on instruments/ at
         # module-load time.
@@ -235,6 +241,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             builder.with_fixed_leg_payment_frequency(self._fixed_payment_frequency)
         if self._fixed_calendar is not None:
             builder.with_fixed_leg_calendar(self._fixed_calendar)
+        if self._fixed_day_count is not None:
+            builder.with_fixed_leg_day_count(self._fixed_day_count)
         if self._overnight_calendar is not None:
             builder.with_overnight_leg_calendar(self._overnight_calendar)
         if self._end_date is not None:
@@ -251,7 +259,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         return swap
 
     def _initialize_dates(self) -> None:
-        """# C++ parity: ``initializeDates`` (oisratehelper.cpp:131-207)."""
+        """# C++ parity: ``initializeDates`` (oisratehelper.cpp:128-209)."""
         self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
@@ -290,7 +298,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     # --- BootstrapHelper interface ----------------------------------------------
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        """# C++ parity: ``setTermStructure`` (oisratehelper.cpp:209-224)."""
+        """# C++ parity: ``setTermStructure`` (oisratehelper.cpp:211-225)."""
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
@@ -299,14 +307,14 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.
 
-        # C++ parity: ``impliedQuote`` (oisratehelper.cpp:226-239).
+        # C++ parity: ``impliedQuote`` (oisratehelper.cpp:227-239).
         """
         qassert.require(self._term_structure is not None, "term structure not set")
         # The curve may have changed without a notification.
         self._swap.deep_update()
         floating_leg_npv = self._swap.overnight_leg_npv()
         spread_npv = self._swap.overnight_leg_bps() / _BASIS_POINT * self._overnight_spread.value()
-        return -(floating_leg_npv + spread_npv) / (self._swap.fixed_leg_bps() / _BASIS_POINT)
+        return divide(-(floating_leg_npv + spread_npv), self._swap.fixed_leg_bps() / _BASIS_POINT)
 
     # --- inspectors ---------------------------------------------------------------
 
