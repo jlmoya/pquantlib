@@ -1,4 +1,4 @@
-"""The Gaussian engines for swaptions on swaps with an overnight leg.
+"""The Gaussian engines for swaptions on swaps with an overnight leg, or with payments after the end of a period.
 
 Reference: ``migration-harness/cpp/probes/java/pricingengines/swaption/gaussian1d_overnight_probe.cpp``.
 """
@@ -13,15 +13,22 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import BermudanExercise, EuropeanExercise
+from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.sofr import Sofr
+from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
 from pquantlib.instruments.nonstandard_swap import NonstandardSwap
 from pquantlib.instruments.nonstandard_swaption import NonstandardSwaption
 from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption
+from pquantlib.instruments.vanilla_swap import VanillaSwap
 from pquantlib.models.shortrate.onefactor.gsr import Gsr
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.swaption.gaussian1d_jamshidian_swaption_engine import (
+    Gaussian1dJamshidianSwaptionEngine,
+)
 from pquantlib.pricingengines.swaption.gaussian1d_nonstandard_swaption_engine import (
     Gaussian1dNonstandardSwaptionEngine,
 )
@@ -35,6 +42,8 @@ from pquantlib.termstructures.yield_.interpolated_zero_curve import Interpolated
 from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendar import Calendar
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.month import Month
@@ -101,14 +110,16 @@ def _model() -> Gsr:
     return Gsr(_CURVE, [Date.from_ymd(16, Month.September, 2017)], [0.012, 0.009], 0.02, 9.0)
 
 
-def _schedule(months: int) -> Schedule:
+def _schedule(
+    months: int, day: int = 20, calendar: Calendar = _CALENDAR, convention: BusinessDayConvention = _MODIFIED
+) -> Schedule:
     return Schedule.from_rule(
-        Date.from_ymd(20, Month.September, 2016),
-        Date.from_ymd(20, Month.September, 2019),
+        Date.from_ymd(day, Month.September, 2016),
+        Date.from_ymd(day, Month.September, 2019),
         Period(months, TimeUnit.Months),
-        _CALENDAR,
-        _MODIFIED,
-        _MODIFIED,
+        calendar,
+        convention,
+        convention,
         DateGeneration.Forward,
         False,
     )
@@ -231,3 +242,74 @@ def test_what_is_exercised_into(swap_type: str, exchange: bool) -> None:
     expected = _CASES[f"underlying/{swap_type}/{'exchanges' if exchange else 'simple'}"]
     for (d, y), e in zip([(d, y) for d in _DATES for y in (-1.5, 0.0, 2.0)], expected, strict=True):
         tolerance.tight(engine.underlying_npv(d, y), e, reason=f"{d}, {y}")
+
+
+# --- the decomposition of Jamshidian ------------------------------------------
+
+
+def _check_jamshidian(name: str, swap: FixedVsFloatingSwap, expiry: Date) -> None:
+    option = Swaption(swap, EuropeanExercise(expiry))
+    option.set_pricing_engine(Gaussian1dJamshidianSwaptionEngine(_model()))
+    expected = _CASES[f"jamshidian/{name}"]
+    if "error" in expected:
+        with pytest.raises(LibraryException) as e:
+            option.npv()
+        assert str(e.value) == expected["error"]
+    else:
+        tolerance.tight(option.npv(), expected["npv"], reason=name)
+
+
+@pytest.mark.parametrize("terms", list(_TERMS))
+@pytest.mark.parametrize("swap_type", list(_TYPES))
+def test_jamshidian(swap_type: str, terms: str) -> None:
+    _check_jamshidian(f"{swap_type}/{terms}", _overnight(terms, _TYPES[swap_type]), _DATES[0])
+
+
+@pytest.mark.parametrize("swap_type", list(_TYPES))
+def test_jamshidian_with_a_part_of_the_periods(swap_type: str) -> None:
+    for name, expiry in (
+        ("on a start", Date.from_ymd(20, Month.September, 2016)),
+        ("in the first period", Date.from_ymd(21, Month.September, 2016)),
+        ("in the second period", _DATES[2]),
+    ):
+        _check_jamshidian(f"{swap_type}/{name}", _overnight("lag", _TYPES[swap_type]), expiry)
+
+
+@pytest.mark.parametrize("lag", [0, 3])
+@pytest.mark.parametrize("swap_type", list(_TYPES))
+def test_jamshidian_with_a_quarterly_overnight_leg(swap_type: str, lag: int) -> None:
+    swap = OvernightIndexedSwap(
+        _TYPES[swap_type],
+        100.0,
+        _schedule(6),
+        0.032,
+        Actual360(),
+        _SOFR,
+        0.0,
+        lag,
+        _FOLLOWING,
+        _CALENDAR,
+        overnight_schedule=_schedule(3),
+    )
+    _check_jamshidian(f"{swap_type}/quarterly/{lag}", swap, _DATES[1])
+
+
+@pytest.mark.parametrize("convention", [BusinessDayConvention.Unadjusted, _FOLLOWING])
+@pytest.mark.parametrize("swap_type", list(_TYPES))
+def test_jamshidian_with_periods_that_end_on_a_weekend(
+    swap_type: str, convention: BusinessDayConvention
+) -> None:
+    swap = VanillaSwap(
+        _TYPES[swap_type],
+        100.0,
+        _schedule(12, 18, TARGET(), convention),
+        0.032,
+        Thirty360(Convention.BondBasis),
+        _schedule(6, 18, TARGET(), convention),
+        Euribor(Period(6, TimeUnit.Months), _CURVE),
+        0.0,
+        Actual360(),
+        _FOLLOWING,
+    )
+    name = "following" if convention == _FOLLOWING else "unadjusted"
+    _check_jamshidian(f"{swap_type}/ibor/{name}", swap, _DATES[0])
