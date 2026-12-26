@@ -59,15 +59,6 @@ DC_365 = Actual365Fixed()
 DC_360 = Actual360()
 DC_30_360 = Thirty360(Convention.BondBasis)
 
-# LOOSE, not TIGHT: the adjusted NPV is a difference of same-magnitude terms —
-# a riskless NPV of ~76 minus 0.6 * a swaption strip whose accumulated value is
-# ~550, so the result loses about one decimal digit of the ~1e-16 double
-# resolution per term. Measured agreement with C++ is <= 2.5e-15 relative.
-_CVA_REASON = (
-    "CVA NPV is riskless-NPV (~76) minus 0.6 * a ~550 swaption strip; the "
-    "cancellation makes the last two bits of the strip visible in the result"
-)
-
 
 @pytest.fixture(autouse=True)
 def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
@@ -147,9 +138,7 @@ def test_cva_adjusted_npv(case: str) -> None:
         )
     )
 
-    tolerance.custom(
-        swap.npv(), expected["npv"], abs_tol=1e-9, rel_tol=1e-13, reason=_CVA_REASON
-    )
+    tolerance.tight(swap.npv(), expected["npv"])
     tolerance.tight(swap.fair_rate(), expected["fair_rate"])
 
 
@@ -217,13 +206,7 @@ def test_fair_rate_is_the_documented_approximation() -> None:
     adjustment = (
         CPP["cva_payer_vol_ctor"]["expected"]["npv"] - CPP["cva_riskless_reference"]["expected"]["npv"]
     )
-    tolerance.custom(
-        -0.03 * (float_npv + adjustment) / fixed_npv,
-        adjusted,
-        abs_tol=1e-12,
-        rel_tol=1e-12,
-        reason="re-derivation from pinned leg NPVs re-associates the same sum",
-    )
+    tolerance.tight(-0.03 * (float_npv + adjustment) / fixed_npv, adjusted)
 
 
 def test_swaplet_strip_matches() -> None:

@@ -178,4 +178,4 @@ def test_analytic_cap_engine_under_hw_matches_probe(
     cap = Cap(leg, [0.04])
     hw = _MinimalHullWhite4Arg(curve, expected["hw_a"], expected["hw_sigma"])
     cap.set_pricing_engine(AnalyticCapFloorEngine(hw))
-    tolerance.loose(cap.npv(), expected["npv"])
+    tolerance.tight(cap.npv(), expected["npv"])

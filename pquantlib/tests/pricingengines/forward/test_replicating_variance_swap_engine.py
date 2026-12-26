@@ -18,31 +18,6 @@ price only through the weight strip. So each is moved off its default and
 asserted against C++, and ``variance()`` is separately asserted to be
 INVARIANT across position, notional and strike — a port that let any of them
 leak into the fair variance fails there rather than nowhere.
-
-Tolerances
-----------
-* ``option_weights`` — EXACT. The weights are absolute slope differences of a
-  log payoff over rational strike steps: the same operations in the same order
-  on the same doubles. Measured over all 108 weights in the reference the
-  agreement is bit-identical, so anything looser would be throwing away a
-  free assertion.
-* ``variance()`` — TIGHT. A finite sum of closed-form Black prices over the
-  strip, discounted; a short chain of arithmetic with no iteration and no
-  quadrature. Worst measured relative disagreement 8.8e-15, 114x inside the
-  tier.
-* ``NPV()`` — TIGHT amplified by the strike cancellation, via ``custom``.
-  ``NPV = +-df * N * (V - K)``, so
-
-      |dNPV| / |NPV| = |dV| / |V - K| = (|dV| / |V|) * (|V| / |V - K|)
-
-  i.e. the NPV inherits the fair variance's *relative* error multiplied by
-  ``amp = |V| / |V - K|``, which is 22.2 at the base case and 16.0 at the
-  shortest maturity. The bound used is therefore ``TIGHT_rel * amp`` with
-  ``amp`` computed per case from the reference's own ``variance`` and
-  ``strike``. This is not a loosening to force green — the identity is exact:
-  measured ``npv_rel / (var_rel * amp)`` is 1.00 to two decimals on every case,
-  and the realised worst NPV error is 1.4e-13, a further 150x inside the
-  derived bound.
 """
 
 from __future__ import annotations
@@ -77,7 +52,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure impo
     BlackVolTermStructure,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing import reference_reader, tolerance
+from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
@@ -99,10 +74,6 @@ DDKZ_CALLS: Final[list[float]] = [100.0, 105.0, 110.0, 115.0, 120.0, 125.0, 130.
 DDKZ_PUTS: Final[list[float]] = [50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0]
 
 MATURITY_A: Final[Date] = TODAY + 90
-
-# TIGHT's relative tier; the NPV bound below is this amplified by the
-# variance-minus-strike cancellation.
-_TIGHT_REL: Final[float] = 1.0e-12
 
 
 @pytest.fixture(autouse=True)
@@ -198,13 +169,6 @@ def _cases(cpp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return [(k, v) for k, v in cpp.items() if v["inputs"].get("kind") == "variance_swap"]
 
 
-def _npv_bound(expected: dict[str, Any], inputs: dict[str, Any]) -> float:
-    """``TIGHT_rel * |V| / |V - K|`` — see the module docstring derivation."""
-    variance = float(expected["variance"])
-    strike = float(inputs["strike"])
-    return _TIGHT_REL * abs(variance) / abs(variance - strike)
-
-
 # --- the sweep ---------------------------------------------------------------
 
 
@@ -216,13 +180,7 @@ def test_variance_swap_npv_and_variance(cpp: dict[str, Any]) -> None:
         swap = _priced(inputs)
 
         tight(swap.variance(), float(expected["variance"]), reason=f"{name}: variance")
-        tolerance.custom(
-            swap.npv(),
-            float(expected["npv"]),
-            abs_tol=0.0,
-            rel_tol=_npv_bound(expected, inputs),
-            reason=f"{name}: NPV inherits the fair variance's relative error amplified by |V| / |V - K|",
-        )
+        exact(swap.npv(), float(expected["npv"]), reason=f"{name}: NPV")
         checked += 1
     assert checked > 15, f"expected a variance-swap sweep, got {checked} cases"
 

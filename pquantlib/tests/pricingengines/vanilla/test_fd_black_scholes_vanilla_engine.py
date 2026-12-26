@@ -37,7 +37,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -67,14 +67,7 @@ def _build_process_and_expiry() -> tuple[GeneralizedBlackScholesProcess, Date]:
 
 def test_european_call_fd_converges_to_analytic(reference_data: dict[str, Any]) -> None:
     """FD European Call at (xGrid=200, tGrid=200, CN) converges to
-    the analytic European price within FD-discretization tolerance.
-
-    Tolerance: ``abs_tol=5e-3`` — Python's uniform 1-D mesh
-    (Concentrating1dMesher carve-out) yields a coarser approximation
-    near the strike than C++'s concentrating mesh; the discretization
-    error at xGrid=200 is ~3e-3. Increasing xGrid converges further;
-    the test verifies the algorithm is correct, not the asymptotic
-    convergence rate.
+    the analytic European price within the error of the discretization.
     """
 
     process, expiry = _build_process_and_expiry()
@@ -96,8 +89,7 @@ def test_european_call_fd_converges_to_analytic(reference_data: dict[str, Any]) 
         analytic_npv,
         abs_tol=5e-3,
         rel_tol=5e-3,
-        reason="FD on uniform log-spot mesh (Concentrating1dMesher deferred); "
-        "discretization error at xGrid=200 ~3e-3.",
+        reason="error of the discretization on 200 points",
     )
 
 
@@ -122,18 +114,13 @@ def test_european_put_fd_converges_to_analytic(reference_data: dict[str, Any]) -
         analytic_npv,
         abs_tol=5e-3,
         rel_tol=5e-3,
-        reason="FD on uniform log-spot mesh; same rationale as the Call test.",
+        reason="error of the discretization on 200 points",
     )
 
 
 def test_european_call_fd_matches_analytic_engine_directly() -> None:
-    """Closes the loop: Python FD matches Python analytic (both
-    converging to the textbook BSM Call value).
-
-    LOOSE (1e-3 reason): the analytic-vs-FD discrepancy is the
-    discretisation error of the FD method (no C++ involvement here).
-    Increased to 5e-3 because the Python uniform mesher (vs C++'s
-    concentrating fallback) gives slightly less accuracy near the strike.
+    """The FD engine matches the analytic engine of the port, within the
+    error of the discretization.
     """
 
     process, expiry = _build_process_and_expiry()
@@ -159,8 +146,7 @@ def test_european_call_fd_matches_analytic_engine_directly() -> None:
         analytic.npv(),
         abs_tol=5e-3,
         rel_tol=5e-3,
-        reason="FD on a uniform log-spot mesh (Concentrating1dMesher carve-out) — "
-        "discretisation error at xGrid=200 is ~1e-3.",
+        reason="error of the discretization on 200 points",
     )
 
 
@@ -171,10 +157,6 @@ def test_american_put_exceeds_european_put(reference_data: dict[str, Any]) -> No
     """American put has early-exercise premium → its NPV exceeds the
     European put NPV by at least 0.4 (per the C++ reference's
     ``fd_american`` section).
-
-    LOOSE: convergence + interpolation introduce errors at the 1e-3
-    level; the early-exercise *premium* (≈0.5) is large enough to
-    survive LOOSE comfortably.
     """
     process, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Put, 100.0)
@@ -208,20 +190,12 @@ def test_american_put_exceeds_european_put(reference_data: dict[str, Any]) -> No
     amer_npv = amer.npv()
     # Early-exercise premium > 0.
     assert amer_npv > eur_npv, f"American put ({amer_npv}) must exceed European put ({eur_npv})"
-    # The C++ reference shows premium ≈ 0.51 (6.087 - 5.574). Allow
-    # LOOSE tolerance — uniform-mesh Python may differ by ~0.05 from
-    # the C++ concentrating-mesh number.
+    # The C++ reference shows premium ≈ 0.51 (6.087 - 5.574).
     premium = amer_npv - eur_npv
     assert premium > 0.4, f"early-exercise premium ({premium}) seems too small"
 
 
-def test_american_put_npv_approximates_cpp_reference(reference_data: dict[str, Any]) -> None:
-    """Python American Put with uniform mesh approximates C++'s value.
-
-    LOOSE (5e-2): the Python port uses the uniform 1-D mesh instead
-    of the C++ concentrating mesh; that costs accuracy near the strike.
-    At xGrid=200, the difference is ~0.05 in the absolute price.
-    """
+def test_american_put_npv_matches_cpp(reference_data: dict[str, Any]) -> None:
 
     process, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Put, 100.0)
@@ -238,15 +212,7 @@ def test_american_put_npv_approximates_cpp_reference(reference_data: dict[str, A
         )
     )
     target = float(reference_data["fd_american"]["american_put_npv"])
-    custom(
-        amer.npv(),
-        target,
-        abs_tol=5e-2,
-        rel_tol=5e-2,
-        reason="Python uses Uniform1dMesher (Concentrating1dMesher deferred to Phase 6); "
-        "C++ uses Concentrating1dMesher anchored at the strike — these differ by "
-        "~0.05 in the early-exercise-premium region.",
-    )
+    tight(amer.npv(), target)
 
 
 # --- Edge cases -----------------------------------------------------------

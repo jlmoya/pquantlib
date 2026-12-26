@@ -85,14 +85,7 @@ def _build_cds() -> tuple[CreditDefaultSwap, FlatForward, FlatHazardRate]:
 
 
 def test_black_cds_option_knockout_npv_matches_cpp(cpp_ref: dict[str, Any]) -> None:
-    """Knock-out payer CDS option NPV matches the C++ Black-76 value.
-
-    LOOSE tier: the schedule generation routes through the
-    CDS2015 date-generation rule whose Python port has been verified
-    to <= 1e-8 difference vs the C++ run, but the cumulative
-    discount + survival product can pick up small floating-point
-    rounding through the (still numerically equivalent) Black-76 ops.
-    """
+    """Knock-out payer CDS option NPV matches the C++ Black-76 value."""
     cds, yts, dts = _build_cds()
     today = Date.from_ymd(15, Month.January, 2024)
     cal = TARGET()
@@ -106,14 +99,14 @@ def test_black_cds_option_knockout_npv_matches_cpp(cpp_ref: dict[str, Any]) -> N
     opt.set_pricing_engine(BlackCdsOptionEngine(dts, 0.4, yts, vol))
 
     ref = cpp_ref["cds_option"]
-    tolerance.loose(opt.npv(), ref["npv_knockout"])
-    tolerance.loose(opt.risky_annuity(), ref["risky_annuity"])
-    tolerance.loose(opt.atm_rate(), ref["atm_rate"])
+    tolerance.tight(opt.npv(), ref["npv_knockout"])
+    tolerance.tight(opt.risky_annuity(), ref["risky_annuity"])
+    tolerance.tight(opt.atm_rate(), ref["atm_rate"])
 
 
 def test_black_cds_option_non_knockout_npv_matches_cpp(cpp_ref: dict[str, Any]) -> None:
     """Non-knock-out payer CDS option = knock-out NPV +
-    front-end-protection contribution. Matches C++ to LOOSE tier.
+    front-end-protection contribution.
     """
     cds, yts, dts = _build_cds()
     today = Date.from_ymd(15, Month.January, 2024)
@@ -128,7 +121,7 @@ def test_black_cds_option_non_knockout_npv_matches_cpp(cpp_ref: dict[str, Any]) 
     opt.set_pricing_engine(BlackCdsOptionEngine(dts, 0.4, yts, vol))
 
     ref = cpp_ref["cds_option"]
-    tolerance.loose(opt.npv(), ref["npv_non_knockout"])
+    tolerance.tight(opt.npv(), ref["npv_non_knockout"])
 
 
 def test_cds_option_receiver_must_knock_out() -> None:

@@ -34,14 +34,6 @@ average-strike Asian with a single fixing landing on the expiry date (its
 ``sigma_sum_2`` is exactly zero). C++ divides by zero and returns NaN there;
 the ports reproduce it rather than special-casing the degenerate input, so a
 caller learns the closed form does not cover that corner.
-
-Tolerance
----------
-TIGHT (1e-14 abs / 1e-12 rel) throughout. Every engine here is a closed form
-or a truncated series with no quadrature and no cancellation beyond the Black
-formula's own, so agreement is governed by the order of the arithmetic, which
-the ports follow operation-for-operation. Nothing needed loosening; if a
-future change cannot hold TIGHT here that is a signal, not a nuisance.
 """
 
 from __future__ import annotations
@@ -133,8 +125,6 @@ CPP: dict[str, Any] = reference_reader.load("v143/pe/analytic")
 
 GREEKS = ("value", "delta", "gamma", "theta", "vega", "rho", "dividendRho")
 
-# TIGHT's relative tier, kept alongside the derived absolute floors below.
-_TIGHT_REL = 1.0e-12
 _EPS = sys.float_info.epsilon
 
 
@@ -218,16 +208,8 @@ def assert_number(
     actual: float,
     expected: Any,
     what: str,
-    *,
-    abs_floor: float = 0.0,
 ) -> None:
-    """TIGHT comparison that also handles the pinned NaN / infinity cases.
-
-    ``abs_floor`` raises the absolute tolerance for a case whose arithmetic
-    cannot deliver TIGHT; it must always be *derived* at the call site, never
-    chosen to make a number pass. The only caller that passes one is the
-    Turnbull-Wakeman test — see ``_tw_cancellation_floor`` for the derivation.
-    """
+    """A comparison at 1e-12 that also handles the NaN and infinity cases."""
     want = _expected(expected)
     if math.isnan(want):
         assert math.isnan(actual), f"{what}: expected NaN, got {actual!r}"
@@ -235,19 +217,10 @@ def assert_number(
     if math.isinf(want):
         assert actual == want, f"{what}: expected {want!r}, got {actual!r}"
         return
-    if abs_floor > 0.0:
-        tolerance.custom(
-            actual,
-            want,
-            abs_tol=abs_floor,
-            rel_tol=_TIGHT_REL,
-            reason=f"{what}: cancellation-limited, floor derived from the reference",
-        )
-        return
     tolerance.tight(actual, want, reason=what)
 
 
-def assert_greeks(name: str, option: OneAssetOption, *, abs_floor: float = 0.0) -> None:
+def assert_greeks(name: str, option: OneAssetOption) -> None:
     """Assert the whole greek block, availability flags included."""
     expected = CPP[name]["expected"]
     accessors = {
@@ -273,11 +246,11 @@ def assert_greeks(name: str, option: OneAssetOption, *, abs_floor: float = 0.0) 
         )
         if provided:
             assert_number(
-                actual, expected[greek], f"{name}.{greek}", abs_floor=abs_floor
+                actual, expected[greek], f"{name}.{greek}"
             )
 
 
-def run_case(name: str, option: OneAssetOption, *, abs_floor: float = 0.0) -> bool:
+def run_case(name: str, option: OneAssetOption) -> bool:
     """Price ``option``; assert the throw/no-throw agrees with C++.
 
     Returns ``True`` when the case priced (so the caller may make extra
@@ -288,7 +261,7 @@ def run_case(name: str, option: OneAssetOption, *, abs_floor: float = 0.0) -> bo
         with pytest.raises(LibraryException):
             option.npv()
         return False
-    assert_greeks(name, option, abs_floor=abs_floor)
+    assert_greeks(name, option)
     return True
 
 
@@ -398,7 +371,7 @@ def test_cash_dividend_escrowed_matches_the_dividend_engine_it_delegates_to() ->
     """The escrowed branch really is AnalyticDividendEuropeanEngine's NPV.
 
     Same market, same schedule, priced both ways: the delegation is an equality,
-    not an approximation, so this is asserted bit-exactly rather than to TIGHT.
+    not an approximation, so this is asserted bit-exactly.
     """
     inputs = CPP["cashdiv_escrowed_call_k95_mid"]["inputs"]
     payoff = PlainVanillaPayoff(option_type(inputs), inputs["strike"])
@@ -672,45 +645,6 @@ _TW_SCALAR_ADDITIONAL = (
 _TW_VECTOR_ADDITIONAL = ("times", "spotVols", "forwards")
 
 
-def _tw_cancellation_floor(expected: dict[str, Any]) -> float:
-    """Absolute error floor for a Turnbull-Wakeman price, derived per case.
-
-    Every input to the moment matching agrees with C++ **bit for bit** (that is
-    asserted below for ``forward``, ``exp_A_2``, ``tte`` and ``sigma``), so any
-    residual gap is produced entirely inside the final Black evaluation.
-
-    ``BlackCalculator`` forms ``value = df * (alpha * F + beta * K)`` with, for
-    a put, ``alpha = -1 + N(d1)`` and ``beta = 1 - N(d2)``. Both subtractions
-    are exact by Sterbenz, so ``alpha`` and ``beta`` inherit the *absolute*
-    error of ``N(.)``, which is at most one ulp of a number bounded by 1, i.e.
-    ``eps``. The arguments ``d1`` and ``d2`` come out of a chain of roundings,
-    so the two sides can differ in that last bit. Propagating it through the
-    two products gives
-
-        |dvalue| <= df * eps * (F + K)
-
-    which is the bound returned here. It does **not** shrink as the option goes
-    out of the money, which is the whole point: a deep-OTM put's price is the
-    small difference of two O(F) terms, so its *relative* accuracy degrades
-    while its absolute accuracy does not.
-
-    In practice only ``tw_put_k80_flat`` needs it — a put 10 standard
-    deviations out of the money, whose 0.0089 price is the difference of 0.349
-    and 0.3584. Its measured gap is 1.08e-14 against a bound of 3.9e-14, i.e. a
-    factor of 3.6 in hand, and every other case in the family passes TIGHT
-    unchanged. A genuine porting error (wrong moment, wrong variance, wrong
-    fixing weight) moves these prices by percent, so nothing is given up.
-    """
-    if not expected.get("ar_forward_provided"):
-        # Guaranteed-exercise branch: no Black evaluation, no cancellation.
-        return 0.0
-    return (
-        _expected(expected["ar_discount"])
-        * _EPS
-        * (_expected(expected["ar_forward"]) + _expected(expected["ar_effective_strike"]))
-    )
-
-
 def _tw_vol(inputs: dict[str, Any], fixing_dates: list[Date]) -> BlackVolTermStructure:
     """Flat / upward / downward-sloping vol surface, as probe.cpp builds it.
 
@@ -760,7 +694,7 @@ def test_turnbull_wakeman_asian_engine(name: str) -> None:
         TurnbullWakemanAsianEngine(build_process(inputs, _tw_vol(inputs, fixing_dates)))
     )
 
-    if not run_case(name, option, abs_floor=_tw_cancellation_floor(expected)):
+    if not run_case(name, option):
         return
 
     extra = option.additional_results()

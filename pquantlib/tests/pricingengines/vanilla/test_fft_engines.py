@@ -4,8 +4,7 @@
 # fftvariancegammaengine}.hpp.
 
 Cross-validates against ``migration-harness/references/cluster/w7a.json``:
-FFTVanillaEngine reproduces AnalyticEuropeanEngine and FFTVarianceGammaEngine
-reproduces the analytic VG engine, both to LOOSE (FFT-grid discretization).
+the values of FFTVanillaEngine and FFTVarianceGammaEngine in C++.
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -68,10 +67,7 @@ def _build_bs() -> tuple[BlackScholesMertonProcess, Date]:
 
 
 def test_fft_vanilla_calls_match_analytic(reference_data: dict[str, Any]) -> None:
-    """Precalculated FFT call NPVs reproduce the analytic European engine.
-
-    LOOSE: Carr-Madan FFT grid discretization.
-    """
+    """Precalculated FFT call NPVs reproduce the analytic European engine."""
     process, expiry = _build_bs()
     exercise = EuropeanExercise(expiry)
     strikes = [90.0, 100.0, 110.0]
@@ -84,35 +80,29 @@ def test_fft_vanilla_calls_match_analytic(reference_data: dict[str, Any]) -> Non
         opt.set_pricing_engine(engine)
     engine.precalculate(list(options))
     for opt, name in zip(options, names, strict=True):
-        loose(opt.npv(), float(reference_data[name]))
+        tight(opt.npv(), float(reference_data[name]))
 
 
 def test_fft_vanilla_put_matches_analytic(reference_data: dict[str, Any]) -> None:
-    """Precalculated FFT put NPV (put-call parity) reproduces the analytic value.
-
-    LOOSE: Carr-Madan FFT grid discretization.
-    """
+    """Precalculated FFT put NPV (put-call parity) reproduces the analytic value."""
     process, expiry = _build_bs()
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(PlainVanillaPayoff(OptionType.Put, 100.0), exercise)
     engine = FFTVanillaEngine(process)
     opt.set_pricing_engine(engine)
     engine.precalculate([opt])
-    loose(opt.npv(), float(reference_data["fft_vanilla_put_100"]))
+    tight(opt.npv(), float(reference_data["fft_vanilla_put_100"]))
 
 
 def test_fft_vanilla_uncached_single_option(reference_data: dict[str, Any]) -> None:
-    """A single option priced WITHOUT precalculate triggers calculateUncached.
-
-    LOOSE: the engine clones itself, precalculates a 1-option list, reprices.
-    """
+    """A single option priced WITHOUT precalculate triggers calculateUncached."""
     process, expiry = _build_bs()
     exercise = EuropeanExercise(expiry)
     opt = VanillaOption(PlainVanillaPayoff(OptionType.Call, 100.0), exercise)
     engine = FFTVanillaEngine(process)
     opt.set_pricing_engine(engine)
     # No precalculate — calculate() must fall back to the uncached path.
-    loose(opt.npv(), float(reference_data["fft_vanilla_call_100"]))
+    tight(opt.npv(), float(reference_data["fft_vanilla_call_100"]))
 
 
 # --- FFT variance-gamma ------------------------------------------------------
@@ -128,10 +118,7 @@ def _build_vg() -> tuple[VarianceGammaProcess, Date]:
 
 
 def test_fft_vg_calls_match_analytic(reference_data: dict[str, Any]) -> None:
-    """Precalculated FFT VG call NPVs reproduce the analytic VG engine.
-
-    LOOSE: FFT discretization + VG characteristic function.
-    """
+    """Precalculated FFT VG call NPVs reproduce the analytic VG engine."""
     process, expiry = _build_vg()
     exercise = EuropeanExercise(expiry)
     strikes = [5550.0, 6000.0, 6500.0]
@@ -144,34 +131,27 @@ def test_fft_vg_calls_match_analytic(reference_data: dict[str, Any]) -> None:
         opt.set_pricing_engine(engine)
     engine.precalculate(list(options))
     for opt, name in zip(options, names, strict=True):
-        loose(opt.npv(), float(reference_data[name]))
+        tight(opt.npv(), float(reference_data[name]))
 
 
 def test_fft_vg_put_matches_analytic(reference_data: dict[str, Any]) -> None:
-    """Precalculated FFT VG put NPV reproduces the analytic VG value.
-
-    LOOSE: FFT discretization + put-call parity.
-    """
+    """Precalculated FFT VG put NPV reproduces the analytic VG value."""
     process, expiry = _build_vg()
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(PlainVanillaPayoff(OptionType.Put, 5550.0), exercise)
     engine = FFTVarianceGammaEngine(process)
     opt.set_pricing_engine(engine)
     engine.precalculate([opt])
-    loose(opt.npv(), float(reference_data["vg_fft_put_5550"]))
+    tight(opt.npv(), float(reference_data["vg_fft_put_5550"]))
 
 
 def test_fft_vg_matches_analytic_vg_directly() -> None:
     """FFT VG call agrees with the analytic VG engine on the same option.
 
-    Tolerance exception (NOT LOOSE): this compares two *different*
-    numerical methods on the same price — the Carr-Madan FFT grid vs the
-    Madan-Carr-Chang exact quadrature. The C++ test-suite (variancegamma.cpp
-    line 127) uses an absolute tolerance of 0.01 for exactly this
-    cross-engine check; the FFT-grid discretization error (~1.2e-3 here)
-    exceeds the LOOSE rel_tol=1e-8 but is well inside the C++ 0.01 bound.
-    The tight FFT-Python-vs-FFT-C++ agreement is covered separately by the
-    probe-based LOOSE tests above.
+    These are two *different* numerical methods for the same price — the
+    Carr-Madan FFT grid and the Madan-Carr-Chang exact quadrature. The
+    error of the FFT grid is ~1.2e-3 here; the C++ test-suite
+    (variancegamma.cpp line 127) allows 0.01 for the same check.
     """
     process, expiry = _build_vg()
     exercise = EuropeanExercise(expiry)

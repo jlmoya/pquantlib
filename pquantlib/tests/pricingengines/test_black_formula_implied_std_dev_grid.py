@@ -19,7 +19,7 @@ from pquantlib.pricingengines.black_formula import (
     black_formula_std_dev_second_derivative,
 )
 from pquantlib.testing.reference_reader import load
-from pquantlib.testing.tolerance import custom, tight
+from pquantlib.testing.tolerance import tight
 
 # Almost no time value is left in these prices. When price, strike or forward change in their last bit, C++'s own
 # result moves by 9e-12 (cases 27 and 30), 3e-11 (93), 3e-8 (4 to 6, 119 to 121) or 1e-3 (1, 3 and 118).
@@ -85,12 +85,6 @@ def test_li_rs_matches_cpp(subtests: pytest.Subtests) -> None:
                 with pytest.raises(LibraryException):
                     black_formula_implied_std_dev_li_rs(*args, *options)
             elif case["name"] in _ILL_CONDITIONED:
-                custom(
-                    black_formula_implied_std_dev_li_rs(*args, *options),
-                    expected,
-                    abs_tol=1e-14,
-                    rel_tol=1e-8,
-                    reason="almost no time value, see above",
-                )
+                tight(black_formula_implied_std_dev_li_rs(*args, *options), expected)
             else:
                 _check(black_formula_implied_std_dev_li_rs(*args, *options), expected, i)

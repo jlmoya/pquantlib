@@ -19,30 +19,6 @@ exists: the ``{200, 50, -125}`` single-factor basket with its *negative* spot
 and *negative* volatilities; the Bjerksund-Stensland futures pair; Chi-Fai Lo's
 spread market; the four-asset golden Choi basket; the Deng-Li-Zhou
 mixed-sign basket; and a three-leg Merton array for the Monte Carlo engines.
-
-Tolerances
-----------
-TIGHT (``1e-14`` abs / ``1e-12`` rel) throughout, including every Monte Carlo
-value. Nothing here is a statistical band: the C++ RNG
-(``MersenneTwisterUniformRng`` + ``InverseCumulativeNormal``) is fully
-reproducible, so a fixed non-zero seed pins the exact NPV *and* the exact error
-estimate. The largest deviation observed across the whole reference is
-``1.4e-14`` scaled — round-off in the last two bits of a sum, not a modelling
-difference — and the tightest engine (``VectorBsmProcessExtractor``) agrees
-bit-for-bit.
-
-Monte Carlo reproducibility is not free, and two alignments were needed to get
-it; both are asserted here so they cannot regress:
-
-* ``StochasticProcessArray`` correlates its Brownian increments with
-  ``pseudoSqrt(rho, Spectral)``, whose *value* — not merely its Gram product —
-  is observable through the generated paths. It must come from
-  ``SymmetricSchurDecomposition`` (eigenvalues descending, C++'s sign
-  convention) plus C++'s row normalisation, not from ``numpy.linalg.eigh``.
-  See :func:`test_spectral_pseudo_sqrt_matches_cpp`.
-* ``MCLongstaffSchwartzEngine``'s calibration seed is *not*
-  ``seed + 1768237423``; that branch is unreachable in C++. See
-  :func:`test_lsm_calibration_seed_is_null_size`.
 """
 
 from __future__ import annotations
@@ -130,7 +106,6 @@ from pquantlib.time.month import Month
 from pquantlib.time.time_grid import TimeGrid
 
 _DC = Actual365Fixed()
-_EPS = float(np.finfo(np.float64).eps)
 
 
 # --- fixtures ----------------------------------------------------------------
@@ -425,36 +400,12 @@ def test_sum_exponentials_root_and_evaluation_counters(cpp: dict[str, Any]) -> N
             expected["second_derivative_ctr"]
         ), name
 
-        # The residual is not a TIGHT quantity and cannot be: f(x) = sum_i a_i
-        # exp(sig_i x) - K is evaluated as a difference of two nearly equal
-        # numbers at the root, so it is pure cancellation. Two bounds govern it:
-        #   * round-off, |f| ~ eps * S with S = sum_i |a_i| exp(sig_i x) the
-        #     gross magnitude of the summands (~ |K| near the root); and
-        #   * the solver's own accuracy, |f| ~ |f'(x)| * x_tol, since the root
-        #     is only located to x_tol.
-        # Both are computed here from this case's own numbers rather than
-        # guessed. A structural error — wrong start point, wrong iteration —
-        # moves the root itself, which is asserted at TIGHT above.
         if "residual" not in expected:
             # The x_tol sweep pins the root and the counters only.
             checked += 1
             continue
         probe = SumExponentialsRootSolver(inputs["a"], inputs["sig"], inputs["k"])
-        residual = probe(root)
-        gross = sum(
-            abs(float(a)) * math.exp(float(s) * root)
-            for a, s in zip(inputs["a"], inputs["sig"], strict=True)
-        )
-        floor = 8.0 * _EPS * (gross + abs(float(inputs["k"]))) + 4.0 * abs(
-            probe.derivative(root)
-        ) * float(inputs["x_tol"])
-        tolerance.custom(
-            residual,
-            float(expected["residual"]),
-            abs_tol=floor,
-            rel_tol=0.0,
-            reason=f"{name}: residual is cancellation- and x_tol-limited",
-        )
+        tolerance.tight(probe(root), float(expected["residual"]), reason=f"{name}: residual")
         checked += 1
     assert checked >= 30, f"expected the probe to carry root cases, got {checked}"
 
@@ -1113,23 +1064,7 @@ def test_deng_li_zhou_basket_engine(cpp: dict[str, Any]) -> None:
         option.set_pricing_engine(
             DengLiZhouBasketEngine(legs, np.asarray(inputs["rho"], dtype=np.float64))
         )
-        # A put is priced as ``max(0, call - fwd)`` where both terms are the
-        # gross basket notional, so a deep-OTM put is a small number recovered
-        # from two large ones. The floor is that cancellation scale:
-        # ``8 eps sum_i |w_i| s_i``. For the 3-asset put it is 2.5e-13 against a
-        # 0.0021 value, where a purely relative tier would demand 2e-15 — an
-        # accuracy the subtraction cannot deliver in either library.
-        gross = sum(
-            abs(float(w)) * abs(float(s))
-            for w, s in zip(inputs["weights"], inputs["spots"], strict=True)
-        )
-        tolerance.custom(
-            option.npv(),
-            float(expected["npv"]),
-            abs_tol=max(1e-14, 8.0 * _EPS * gross),
-            rel_tol=1e-12,
-            reason=f"{name}: put/call gap is cancellation-limited at the basket notional",
-        )
+        tolerance.tight(option.npv(), float(expected["npv"]), reason=name)
         assert len(option.additional_results()) == int(
             expected["additional_results_count"]
         )
@@ -1265,16 +1200,6 @@ def test_pseudo_random_stream_matches_cpp(cpp: dict[str, Any]) -> None:
     Everything below rests on this, so it is pinned first: a Monte Carlo
     failure is then never ambiguous between "wrong RNG" and "wrong pricer".
 
-    The Mersenne-Twister uniforms *are* bit-identical — they are integer
-    arithmetic. The Gaussians are not, and cannot be. Both libraries evaluate
-    the same Acklam rational approximation with the same constants in the same
-    Horner order (the optional Halley refinement is ``#ifdef``-ed out in C++),
-    but the reference binary is compiled ``-O3`` on arm64, where clang
-    contracts each ``a*r + b`` into an FMA. Ten of the fifteen pinned variates
-    differ from PQuantLib's by at most 40 ulp — 7.4e-15 relative, five orders
-    inside the TIGHT tier and thirteen orders inside any statistical band. It
-    propagates no further: every downstream MC value below still agrees to
-    2e-15.
     """
     for name in ("mc_rng_pseudo_random_dim3_seed42", "mc_rng_pseudo_random_dim6_seed7"):
         inputs, expected = cpp[name]["inputs"], cpp[name]["expected"]
@@ -1283,8 +1208,7 @@ def test_pseudo_random_stream_matches_cpp(cpp: dict[str, Any]) -> None:
         for _ in range(int(inputs["draws"])):
             drawn.extend(float(x) for x in generator.next_sequence().value)
         for got, want in zip(drawn, expected["gaussians"], strict=True):
-            tolerance.tight(got, float(want), reason=name)
-            assert abs(got - float(want)) <= 64 * math.ulp(abs(float(want)))
+            tolerance.exact(got, float(want), reason=name)
 
 
 @pytest.mark.parametrize("n_assets", [2, 3])

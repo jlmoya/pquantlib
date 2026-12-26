@@ -32,7 +32,7 @@ from pquantlib.pricingengines.credit.isda_cds_engine import (
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.compounding import Compounding
@@ -98,10 +98,10 @@ def test_isda_cds_engine_npv_matches_cpp(
     cds_setup: tuple[Date, CreditDefaultSwap, FlatForward, FlatHazardRate],
     ref: dict[str, Any],
 ) -> None:
-    """NPV of a 5y CDS under ISDA matches the C++ probe to LOOSE."""
+    """NPV of a 5y CDS under ISDA matches the C++ probe."""
     _, cds, discount, probability = cds_setup
     cds.set_pricing_engine(IsdaCdsEngine(probability, 0.4, discount))
-    loose(cds.npv(), ref["isda_engine"]["npv"])
+    tight(cds.npv(), ref["isda_engine"]["npv"])
 
 
 def test_isda_cds_engine_fair_spread_matches_cpp(
@@ -110,7 +110,7 @@ def test_isda_cds_engine_fair_spread_matches_cpp(
 ) -> None:
     _, cds, discount, probability = cds_setup
     cds.set_pricing_engine(IsdaCdsEngine(probability, 0.4, discount))
-    loose(cds.fair_spread(), ref["isda_engine"]["fair_spread"])
+    tight(cds.fair_spread(), ref["isda_engine"]["fair_spread"])
 
 
 def test_isda_cds_engine_coupon_leg_matches_cpp(
@@ -119,7 +119,7 @@ def test_isda_cds_engine_coupon_leg_matches_cpp(
 ) -> None:
     _, cds, discount, probability = cds_setup
     cds.set_pricing_engine(IsdaCdsEngine(probability, 0.4, discount))
-    loose(cds.coupon_leg_npv(), ref["isda_engine"]["coupon_leg_npv"])
+    tight(cds.coupon_leg_npv(), ref["isda_engine"]["coupon_leg_npv"])
 
 
 def test_isda_cds_engine_default_leg_matches_cpp(
@@ -128,7 +128,7 @@ def test_isda_cds_engine_default_leg_matches_cpp(
 ) -> None:
     _, cds, discount, probability = cds_setup
     cds.set_pricing_engine(IsdaCdsEngine(probability, 0.4, discount))
-    loose(cds.default_leg_npv(), ref["isda_engine"]["default_leg_npv"])
+    tight(cds.default_leg_npv(), ref["isda_engine"]["default_leg_npv"])
 
 
 def test_isda_cds_engine_validates_day_counter(
@@ -172,7 +172,7 @@ def test_implied_hazard_rate_recovers_input_lambda(
     cds.set_pricing_engine(MidPointCdsEngine(probability, 0.4, discount))
     target_npv = cds.npv()
     # The C++ reference's target_npv is just the MidPoint NPV.
-    loose(target_npv, ref["implied_hazard_rate"]["target_npv"])
+    tight(target_npv, ref["implied_hazard_rate"]["target_npv"])
     # Run the Brent solver.
     implied = cds.implied_hazard_rate(
         target_npv=target_npv,
@@ -182,9 +182,8 @@ def test_implied_hazard_rate_recovers_input_lambda(
         accuracy=1e-8,
         model=PricingModel.Midpoint,
     )
-    # C++ reference: 0.020000000000976726 — Brent residual at 1e-8
-    # accuracy. We match C++ to LOOSE (1e-8).
-    loose(implied, ref["implied_hazard_rate"]["hazard"])
+    # Brent stops at 0.020000000000976726 with an accuracy of 1e-8, and so must the port.
+    tight(implied, ref["implied_hazard_rate"]["hazard"])
 
 
 def test_conventional_spread_returns_the_fair_spread(

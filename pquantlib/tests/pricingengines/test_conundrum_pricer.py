@@ -40,7 +40,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -93,14 +93,14 @@ def _const_log_vol(v: float = 0.16) -> ConstantSwaptionVolatility:
 
 
 # ---------------------------------------------------------------------------
-# GFunctionStandard — closed form (TIGHT)
+# GFunctionStandard — closed form
 # ---------------------------------------------------------------------------
 
 
 def test_gfunction_standard_value(reference_data: dict[str, Any]) -> None:
     """GFunctionStandard value/derivatives at known x.
 
-    TIGHT: closed-form rational function (no replication / quadrature).
+    A closed-form rational function (no replication / quadrature).
     """
     g = GFunctionFactory.new_g_function_standard(1, 0.5, 10)
     x = 0.05
@@ -119,14 +119,14 @@ def test_gfunction_standard_value_2(reference_data: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# ConundrumIntegrand — value at a strike (TIGHT)
+# ConundrumIntegrand — value at a strike
 # ---------------------------------------------------------------------------
 
 
 def test_conundrum_integrand_value(reference_data: dict[str, Any]) -> None:
     """ConundrumIntegrand(x) = option(x) * F''(x).
 
-    TIGHT: deterministic — Black option price * closed-form second derivative
+    Black option price * closed-form second derivative
     of F, all from the same constant-vol smile + GFunctionStandard.
     """
     curve = _curve()
@@ -152,7 +152,7 @@ def test_conundrum_integrand_value(reference_data: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# AnalyticHaganPricer — convexity-adjusted CMS coupon rate (LOOSE)
+# AnalyticHaganPricer — convexity-adjusted CMS coupon rate
 # ---------------------------------------------------------------------------
 
 
@@ -179,16 +179,12 @@ def _hagan_coupon(curve: FlatForward) -> tuple[CmsCoupon, ConstantSwaptionVolati
 def test_analytic_hagan_coupon_rate(
     reference_data: dict[str, Any], model: YieldCurveModel, key: str
 ) -> None:
-    """AnalyticHaganPricer convexity-adjusted CMS coupon rate vs C++.
-
-    LOOSE: static-replication closed form (Hagan 3.4c) — the rate sits above
-    the par forward by the convexity adjustment.
-    """
+    """AnalyticHaganPricer convexity-adjusted CMS coupon rate vs C++."""
     coupon, vol = _hagan_coupon(_curve())
     mean_rev = SimpleQuote(0.0)
     pricer = AnalyticHaganPricer(vol, model, mean_rev)
     coupon.set_pricer(pricer)
-    loose(coupon.rate(), reference_data[key])
+    tight(coupon.rate(), reference_data[key])
 
 
 @pytest.mark.parametrize(
@@ -207,27 +203,16 @@ def test_analytic_hagan_coupon_rate(
 def test_numeric_hagan_coupon_rate(
     reference_data: dict[str, Any], model: YieldCurveModel, an_key: str, num_key: str
 ) -> None:
-    """NumericHaganPricer coupon rate vs C++, and the Numeric-vs-Analytic gap.
-
-    LOOSE: numeric integration of the static replication. The canonical
-    cms.cpp testFairRate asserts Numeric ≈ Analytic within 2e-4 *using the
-    market ATM-vol matrix + SABR cube*; this probe instead uses a flat 16%
-    lognormal vol for determinism, which for the shift-based G-functions
-    (ParallelShifts / NonParallelShifts) exaggerates the convexity gap to
-    ~2.3e-4 — and the **C++ reference shows exactly the same gap**. So we
-    cross-validate the gap itself against C++ (LOOSE), confirming the Python
-    static replication reproduces the C++ Numeric-vs-Analytic spread, rather
-    than re-asserting the market-vol 2e-4 bound on a flat-vol setup.
-    """
+    """NumericHaganPricer coupon rate vs C++, and the Numeric-vs-Analytic gap."""
     coupon, vol = _hagan_coupon(_curve())
     mean_rev = SimpleQuote(0.0)
     num = NumericHaganPricer(vol, model, mean_rev)
     coupon.set_pricer(num)
     rate_num = coupon.rate()
-    loose(rate_num, reference_data[num_key])
+    tight(rate_num, reference_data[num_key])
 
     an = AnalyticHaganPricer(vol, model, SimpleQuote(0.0))
     coupon.set_pricer(an)
     rate_an = coupon.rate()
     cpp_gap = abs(reference_data[num_key] - reference_data[an_key])
-    loose(abs(rate_num - rate_an), cpp_gap)
+    tight(abs(rate_num - rate_an), cpp_gap)

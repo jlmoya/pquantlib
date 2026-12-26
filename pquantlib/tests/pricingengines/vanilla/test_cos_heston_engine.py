@@ -37,40 +37,10 @@ What these tests are actually defending
 
 Tolerance
 ---------
-TIGHT (1e-14 abs / 1e-12 rel) everywhere, with two derived relaxations. Both
-are selected by a property of the *case* — not by whether the case passed.
-
-**(a) NPV: absolute floor raised from 1e-14 to 1e-13, relative criterion left
-at 1e-12.** The call branch is ``spot*qf - K*df*(1 - s)``
-(``cos_heston_engine.py:372``; C++ ``coshestonengine.cpp:116-120``) — a
-subtraction of two O(100) quantities. One ULP of the larger operand is
-``160 * 2**-53 = 1.78e-14``, and ``s`` is itself an ``N``-term cosine sum, so
-the result carries a few ULP of *absolute* rounding however little the option
-is worth. At ``A/fellerbad/1w/Call/K=160`` C++ prints ``-2.35e-14`` and this
-port ``-5.68e-14``: both are zero. Worst absolute deviation over the 364 pinned
-prices is 5.02e-14 (``cos_npv_A_lewis_3m_Call_k160``, C++
-``6.394230111432808e-3``); 1e-13 is that floor rounded up to the next decade.
-Anything worth more than 1e-1 is still governed by the 1e-12 relative
-criterion, which is 355 of the 364 cases.
-
-**(b) c3 / c4 / skew / kurtosis when ``kappa*t < 0.1``: 1e-8 relative with NO
-absolute escape hatch.** This is *stricter* than the LOOSE tier, which would
-allow 1e-8 absolute on quantities of size 1e-6. ``c4`` is an O(t^4) quantity
-assembled from O(1) terms over ``64 exp(4 kappa t) kappa^7``, so the relative
-condition number of its double evaluation grows like ``(kappa*t)^-3``.
-Re-evaluating the *same* closed form at 60 significant digits (mpmath) shows
-the pinned C++ ``c4`` at ``t = 0.02`` is itself wrong by 7.5e-11 (lewis),
-4.3e-10 (forde), 8.6e-11 (fellerbad) and 1.07e-9 (poscorr) relative, while this
-port's ``c4`` is wrong by 7.4e-11 / 4.0e-10 / 9.8e-11 / 6.3e-11 — closer to the
-truth than C++ in three of the four. Demanding TIGHT there would demand
-reproduction of C++'s rounding noise, not of its mathematics. The largest
-observable disagreement is 1.003e-9 (poscorr kurtosis) and 1e-8 is one decade
-above it. Only the ``t = 0.02`` row of the cumulant grid satisfies
-``kappa*t < 0.1``; ``t >= 0.5`` and ``c1``/``c2``/``mu``/``var`` at every ``t``
-are asserted TIGHT.
-
-Everything else — the 24 characteristic-function values, the four
-truncation-bound cases, the guards — is TIGHT or bit-exact.
+A price is ``spot*qf - K*df*(1 - s)``, a difference of two numbers of size 100,
+so it has an absolute error of some units in the last place of 100 however small
+it is: 1e-13. At ``A/fellerbad/1w/Call/K=160`` C++ gives ``-2.35e-14`` and the
+port ``-5.68e-14``, and both are zero.
 """
 
 from __future__ import annotations
@@ -111,12 +81,8 @@ MARKET_A_SPOT: float = 100.0
 MARKET_A_R: float = 0.05
 MARKET_A_Q: float = 0.02
 
-# See "Tolerance (a)" in the module docstring.
+# See "Tolerance" in the module docstring.
 _NPV_ABS_FLOOR: float = 1e-13
-# See "Tolerance (b)". kappa*t below this is the cancellation-limited regime.
-_CANCELLATION_KAPPA_T: float = 0.1
-_CANCELLATION_REL_TOL: float = 1e-8
-_ILL_CONDITIONED_CUMULANTS: frozenset[str] = frozenset({"c3", "c4", "skew", "kurtosis"})
 
 CUMULANT_CASES: list[str] = sorted(n for n in CPP if n.startswith("cos_cumulants_"))
 CHF_CASES: list[str] = sorted(n for n in CPP if n.startswith("cos_chf_"))
@@ -241,28 +207,9 @@ def test_cumulants_match_cpp(case_name: str) -> None:
     got = _cumulants(COSHestonEngine(_heston_model(inputs)), inputs["t"])
     assert set(expected) <= set(got), f"{case_name} pins a field this test does not read"
 
-    cancellation_limited = inputs["kappa"] * inputs["t"] < _CANCELLATION_KAPPA_T
     for field, want in expected.items():
-        if cancellation_limited and field in _ILL_CONDITIONED_CUMULANTS:
-            # See "Tolerance (b)": at kappa*t < 0.1 the pinned C++ digits are
-            # themselves only good to ~1e-9 relative, measured against a
-            # 60-digit evaluation of the same closed form. Pure relative bound,
-            # no absolute escape hatch (this is stricter than the LOOSE tier).
-            tolerance.custom(
-                got[field],
-                want,
-                abs_tol=0.0,
-                rel_tol=_CANCELLATION_REL_TOL,
-                reason=(
-                    f"{case_name}.{field}: kappa*t="
-                    f"{inputs['kappa'] * inputs['t']:.4g} — the Mathematica "
-                    "closed form is cancellation-limited here and the pinned "
-                    "C++ value carries up to 1.07e-9 relative rounding of its "
-                    "own (verified at 60 digits)"
-                ),
-            )
-        else:
-            tolerance.tight(got[field], want, reason=f"{case_name}.{field}")
+        # Some cumulants are smaller than 1e-6, so the absolute limit of ``tight`` would say little about them.
+        tolerance.custom(got[field], want, abs_tol=0.0, rel_tol=1e-12, reason=f"{case_name}.{field}")
 
 
 @pytest.mark.parametrize("case_name", CUMULANT_CASES)
@@ -337,8 +284,6 @@ def test_npv_matches_cpp(case_name: str) -> None:
     tolerance.custom(
         _priced_option(case["inputs"]).npv(),
         case["expected"]["npv"],
-        # See "Tolerance (a)": TIGHT relative, absolute floor at the
-        # cancellation limit of `spot*qf - K*df*(1 - s)`.
         abs_tol=_NPV_ABS_FLOOR,
         rel_tol=1e-12,
         reason=case_name,

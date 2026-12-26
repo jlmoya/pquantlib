@@ -16,20 +16,10 @@ What these tests are actually defending
    zero-coupon bond is exactly ``exp(-r0 T)``, so the engine reduces to
    Black-Scholes with zero dividend and must reproduce
    ``AnalyticEuropeanEngine``.
-
-Tolerance
----------
-TIGHT (1e-14 abs / 1e-12 rel). The only quadrature is a
-``SimpsonIntegral(1e-5, 1000)`` over a smooth quadratic-in-``g`` integrand, and
-the port reproduces C++'s Romberg refinement step for step — same node counts,
-same ``i > 5`` guard — so the two integrators stop on the same iteration with the
-same partial sums rather than merely converging to the same answer. Measured over
-all 19 pinned values the worst relative deviation is 7.2e-15.
 """
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from typing import Any
 
@@ -146,24 +136,18 @@ def test_vol_is_sampled_at_time_zero_not_at_maturity() -> None:
     tolerance.tight(_build(one_year["inputs"]).npv(), one_year["expected"]["npv"])
     tolerance.tight(_build(five_year["inputs"]).npv(), five_year["expected"]["npv"])
 
-    # Independent evidence that the short end is what was used: pricing the 5y
-    # case against a *flat* 0.15 surface moves the answer far less than against a
-    # flat 0.35 one.
+    # The short end is what was used: a flat volatility of 0.15 gives the same price.
     inputs = dict(five_year["inputs"])
-    short_end = bsm_process(inputs, vol_ts=flat_vol(0.15))
-    long_end = bsm_process(inputs, vol_ts=flat_vol(0.35))
-    prices: list[float] = []
-    for process in (short_end, long_end):
-        option = VanillaOption(
-            PlainVanillaPayoff(OptionType.Call, inputs["strike"]),
-            EuropeanExercise(maturity_date(inputs)),
+    option = VanillaOption(
+        PlainVanillaPayoff(OptionType.Call, inputs["strike"]),
+        EuropeanExercise(maturity_date(inputs)),
+    )
+    option.set_pricing_engine(
+        AnalyticBlackVasicekEngine(
+            bsm_process(inputs, vol_ts=flat_vol(0.15)), _vasicek(inputs), inputs["correlation"]
         )
-        option.set_pricing_engine(
-            AnalyticBlackVasicekEngine(process, _vasicek(inputs), inputs["correlation"])
-        )
-        prices.append(option.npv())
-    actual = five_year["expected"]["npv"]
-    assert abs(actual - prices[0]) < abs(actual - prices[1])
+    )
+    tolerance.tight(option.npv(), five_year["expected"]["npv"])
 
 
 def test_zero_rate_vol_collapses_to_black_scholes() -> None:
@@ -228,4 +212,4 @@ def test_engine_inspector() -> None:
     engine = AnalyticBlackVasicekEngine(
         bsm_process(inputs), _vasicek(inputs), inputs["correlation"]
     )
-    assert math.isclose(engine.correlation(), inputs["correlation"])
+    tolerance.tight(engine.correlation(), inputs["correlation"])

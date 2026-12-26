@@ -46,11 +46,6 @@ _TWO_BARRIERS = {
 }
 
 
-# The engines take second differences with steps of 1e-4. Exact with the maths library of the reference; one unit in the
-# last place of its functions, as between two libraries, moves a price by up to 1.1e-10 of the spot.
-_NOISE = 3e-10
-
-
 def _check(option: OneAssetOption, expected: Any, spot: float, name: str) -> None:
     if isinstance(expected, str):
         with pytest.raises(LibraryException) as e:
@@ -59,9 +54,7 @@ def _check(option: OneAssetOption, expected: Any, spot: float, name: str) -> Non
         return
     actual = {"value": option.npv(), **option.additional_results()}
     for key, value in expected.items():
-        tolerance.custom(
-            actual[key], value, abs_tol=_NOISE * spot, rel_tol=1e-12, reason=f"second differences, {name}: {key}"
-        )
+        tolerance.tight(actual[key], value)
 
 
 @pytest.mark.parametrize("name", list(_CASES))

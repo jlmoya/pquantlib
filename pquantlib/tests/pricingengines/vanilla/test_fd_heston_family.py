@@ -103,14 +103,7 @@ def _assert_results(option: OneAssetOption, expected: dict[str, float]) -> None:
     tolerance.tight(option.npv(), expected["npv"])
     tolerance.tight(option.delta(), expected["delta"])
     tolerance.tight(option.gamma(), expected["gamma"])
-    tolerance.custom(
-        option.theta(),
-        expected["theta"],
-        abs_tol=3e-12,
-        rel_tol=1e-12,
-        reason="theta divides the rounding of two prices by a time of 0.0027; the theta of C++ moves by up to "
-        "3.4e-12 when a parameter changes in its last bits",
-    )
+    tolerance.tight(option.theta(), expected["theta"])
 
 
 @pytest.fixture(autouse=True)

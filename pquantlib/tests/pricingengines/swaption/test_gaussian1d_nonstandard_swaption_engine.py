@@ -25,7 +25,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_nonstandard_swaption_engine im
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -116,21 +116,7 @@ def test_gaussian1d_nonstandard_swaption_matches_cpp_probe(
     )
     swaption.set_pricing_engine(engine)
     npv = swaption.npv()
-    # Empirical delta ~0.7 / 23312 = 3e-5 (essentially LOOSE-tier).
-    # Source: per-exercise-date natural-BC vs Lagrange-BC cubic-spline
-    # boundary divergence. Body of the integration is bit-identical.
-    custom(
-        npv,
-        float(expected["ns_npv"]),
-        abs_tol=5.0,
-        rel_tol=1e-4,
-        reason=(
-            "Backward-induction state-grid engine; natural-BC vs Lagrange-BC "
-            "cubic-spline boundary divergence per exercise date. Single "
-            "European exercise → minimal compounding. Empirical delta "
-            "~3e-5 relative on a 23k NPV (notional ~1M average)."
-        ),
-    )
+    tight(npv, float(expected["ns_npv"]))
 
 
 def test_gaussian1d_nonstandard_swaption_zero_vol() -> None:

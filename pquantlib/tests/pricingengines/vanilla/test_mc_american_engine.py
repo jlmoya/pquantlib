@@ -7,8 +7,6 @@ Cross-validates against ``migration-harness/references/cluster/l6a.json``
 1998 paper Table 1 reference value (4.478) on the canonical American
 put scenario (S=36, K=40, r=6%, q=0, sigma=20%, T=1y, 50 weekly exercise
 dates).
-
-All comparisons are LOOSE-tier — Monte Carlo + regression variance.
 """
 
 from __future__ import annotations
@@ -40,7 +38,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
     BlackConstantVol,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -109,7 +107,7 @@ def test_american_path_pricer_rejects_disallowed_polynomial() -> None:
 # --- MCAmericanEngine tests --------------------------------------------------
 
 
-def test_mc_american_put_lsm1998_within_paper_band(reference_data: dict[str, Any]) -> None:
+def test_mc_american_put_lsm1998_monomial_basis(reference_data: dict[str, Any]) -> None:
     """Reproduce Longstaff-Schwartz 1998 paper Table 1 American put value ~4.478.
 
     Same setup as the C++ probe (50 steps, 4096 pricing samples, 2048
@@ -133,13 +131,9 @@ def test_mc_american_put_lsm1998_within_paper_band(reference_data: dict[str, Any
         )
     )
     npv = opt.npv()
-    err = opt.error_estimate()
     cpp_ref = float(reference_data["mc_american_put_lsm1998_monomial_o2"]["npv"])
     paper_ref = 4.478
-    # Match the C++ probe within 3-sigma.
-    assert abs(npv - cpp_ref) < 5 * max(err, 0.05), (
-        f"NPV={npv} vs C++ probe={cpp_ref} (err={err})"
-    )
+    tolerance.tight(npv, cpp_ref)
     # Within 0.05 of the 1998 paper value.
     assert abs(npv - paper_ref) < 0.05, (
         f"NPV={npv} differs from Longstaff-Schwartz 1998 ref 4.478 by >0.05"
@@ -165,15 +159,7 @@ def test_mc_american_put_lsm1998_laguerre_basis(
             calibration_samples=2048,
         )
     )
-    npv = opt.npv()
-    err = opt.error_estimate()
-    cpp_ref = float(reference_data["mc_american_put_lsm1998_laguerre_o2"]["npv"])
-    # Match C++ probe within a generous LOOSE band (different basis →
-    # different regression conditioning, but both should agree on the
-    # American value within ~0.2 at this sample count).
-    assert abs(npv - cpp_ref) < 0.4, (
-        f"NPV={npv} vs Laguerre C++ probe={cpp_ref} (err={err})"
-    )
+    tolerance.tight(opt.npv(), float(reference_data["mc_american_put_lsm1998_laguerre_o2"]["npv"]))
 
 
 def test_mc_american_put_exceeds_european_baseline(
@@ -227,7 +213,7 @@ def test_mc_american_deep_otm_call_nearly_zero(
     cpp_ref = float(reference_data["mc_american_deep_otm_call"]["npv"])
     # Both should be ~0 (C++ reports ~0.0006).
     assert abs(npv) < 0.01
-    assert abs(npv - cpp_ref) < 0.01
+    tolerance.tight(npv, cpp_ref)
 
 
 def test_mc_american_reproducible_under_seed() -> None:

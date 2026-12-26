@@ -34,10 +34,6 @@ a 50-step grid, none of which land on a grid point.  The constructor's
 pins ``mandatory_times`` as ``[0.26, 0.56, 1.0]`` rather than the raw
 ``[0.2658, 0.5507, 1.0]``, so a port that skipped the snap fails on the
 mandatory times *and* on the values.
-
-Tolerance is TIGHT.  A 50-step binomial rollback is ~1300 fused
-multiply-adds evaluated in the same order on both sides; the whole table
-comes out to <= 4e-16 relative, which is round-off and nothing else.
 """
 
 from __future__ import annotations
