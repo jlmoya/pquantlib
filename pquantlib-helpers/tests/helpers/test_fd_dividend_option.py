@@ -1,32 +1,14 @@
-"""Cross-validation tests for FDDividendOptionHelper / European / American.
+"""Cross-check the European and American FD dividend helpers.
 
-# Retired-API compat layer — W-S3c.
+The C++ measurements use QuantLib v1.44.1 Crank-Nicolson rollback
+(finitedifferencemodel.hpp:79-87) with 100 grid points, 100 steps per
+interval and a final single step. The legacy price and payoff grids
+share the first dividend rescaling. As in FDDividendOptionTest, the
+vega and rho bumps are 0.01% of volatility and rate respectively.
 
-Java parity: ``org.jquantlib.testsuite.helpers.FDDividendOptionTest`` —
-ported 1:1 from the JQuantLib test class.
-
-PRIMARY gate (correctness) — same-algorithm vs JQuantLib Java
--------------------------------------------------------------
-``migration-harness/references/cluster/ws2_java.json`` holds the NPV +
-greeks produced by the JQuantLib ``FD{European,American}DividendOptionHelper``
-on the canonical scenario (Put, K=40, S=36, r=6%, q=0%, vol=20%,
-settlement=1998-05-17, maturity=1999-05-17, 3x quarterly dividends of 2.06,
-calendar=Target, dc=Actual365Fixed).
-
-The Python helpers are built on the same
-:class:`~pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_dividend_european_engine.FDDividendEuropeanEngine`
-and
-:class:`~pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_dividend_american_engine.FDDividendAmericanEngine`
-that the FD-β engine test proved bit-faithful to Java, so:
-
-* NPV / delta / gamma — ``tight`` (abs 1e-14 / rel 1e-12).
-* theta — not cross-validated (the Java FDDividendOptionTest does not assert
-  theta; the ws2_java.json records theta=0.0 for fd_european/fd_american because
-  the Java emitter captures the raw engine value, not the helper's
-  date-perturbation override). We run theta through economic-sanity checks only.
-* vega / rho — sanity gates (economic sign and order of magnitude); the Java test
-  class has ``//TODO`` on them (prints but does not assert).
-* implied_vol — round-trip sanity (impliedVolatility(NPV) ≈ original vol).
+The Java emitter (cluster/ws2_java.json) supplies the separate NPV,
+delta and gamma comparisons. Its American implied volatility uses NPV
+as the target, while FDDividendOptionTest uses 110% of NPV.
 """
 
 from __future__ import annotations
@@ -126,12 +108,32 @@ def _make_american() -> FDAmericanDividendOptionHelper:
 
 
 # ---------------------------------------------------------------------------
-# PRIMARY gate — exact same-algorithm reproduction vs JQuantLib Java
+# Price and Greeks against C++ and the Java emitter
 # ---------------------------------------------------------------------------
 
 
 class TestFDEuropeanDividendOption:
-    """European FD dividend-option helper — Java same-algorithm gate."""
+    def test_price_and_greeks_against_cpp(self) -> None:
+        option = _make_european()
+        tolerance.tight(option.npv(), 8.084115674976765)
+        tolerance.tight(option.delta(), -0.6649699798141108)
+        tolerance.tight(option.gamma(), 0.023780048621289365)
+        tolerance.exact(option.theta(), 0.0)
+        # Raising spot by one ulp in C++ moves vega by 1.46e-9 and rho by 3.99e-9.
+        tolerance.custom(
+            option.vega(),
+            7.129247696591178,
+            abs_tol=1.46e-9,
+            rel_tol=0.0,
+            reason="C++ central difference sensitivity to a one-ulp spot increase",
+        )
+        tolerance.custom(
+            option.rho(),
+            -36.29319941704049,
+            abs_tol=3.99e-9,
+            rel_tol=0.0,
+            reason="C++ central difference sensitivity to a one-ulp spot increase",
+        )
 
     def test_npv(self) -> None:
         option = _make_european()
@@ -156,7 +158,27 @@ class TestFDEuropeanDividendOption:
 
 
 class TestFDAmericanDividendOption:
-    """American FD dividend-option helper — Java same-algorithm gate."""
+    def test_price_and_greeks_against_cpp(self) -> None:
+        option = _make_american()
+        tolerance.tight(option.npv(), 8.459969009854959)
+        tolerance.tight(option.delta(), -0.6835669939472446)
+        tolerance.tight(option.gamma(), 0.02217725055735776)
+        tolerance.exact(option.theta(), 0.0)
+        # Raising spot by one ulp in C++ moves vega by 1.42e-9 and rho by 3.40e-9.
+        tolerance.custom(
+            option.vega(),
+            6.169119243049081,
+            abs_tol=1.42e-9,
+            rel_tol=0.0,
+            reason="C++ central difference sensitivity to a one-ulp spot increase",
+        )
+        tolerance.custom(
+            option.rho(),
+            -30.70478880025836,
+            abs_tol=3.40e-9,
+            rel_tol=0.0,
+            reason="C++ central difference sensitivity to a one-ulp spot increase",
+        )
 
     def test_npv(self) -> None:
         option = _make_american()
@@ -186,18 +208,10 @@ class TestFDAmericanDividendOption:
 
 
 class TestFDEuropeanTheta:
-    """Theta sanity for the European FD helper's date-perturbation override.
+    """The helper reprices one day either side of the evaluation date.
 
-    The Java emitter records the raw engine theta (0.0) not the helper's
-    override, so we cannot assert TIGHT vs ws2_java.json.  Instead we verify:
-    - theta is finite (not NaN)
-    - theta's magnitude is reasonable (|theta| < 1000)
-
-    Note: the scenario is an ITM put (S=36 < K=40, intrinsic=4.0). Theta
-    returns 0.0 because the helper's evaluation-date perturbation does not
-    propagate through the FlatForward curves (anchored at reference_date);
-    the observable chain thus decouples, matching Java behavior. Tests assert
-    finiteness and magnitude, not a sign claim.
+    The curves stay anchored at settlement, so the C++ date difference is
+    zero. The emitter also calls the helper's theta() and records zero.
     """
 
     def test_theta_finite(self) -> None:
@@ -233,12 +247,7 @@ class TestFDAmericanTheta:
 
 
 class TestFDEuropeanGreeksSanity:
-    """Sanity checks for bump-and-revalue greeks (European).
-
-    vega / rho are not in the Java reference (the test class prints them but
-    does not assert them — ``//TODO`` comments in the Java source). We verify
-    economic sign and order of magnitude.
-    """
+    """Additional sign and magnitude checks for vega and rho."""
 
     def test_vega_positive(self) -> None:
         """Higher vol → higher put price → vega > 0."""
