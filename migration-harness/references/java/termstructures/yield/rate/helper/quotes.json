@@ -205,6 +205,42 @@
   },
   {
    "expected": {
+    "earliestDate": 42263,
+    "impliedQuote": 98.00049853644364,
+    "latestDate": 42354,
+    "latestRelevantDate": 42354,
+    "maturityDate": 42354,
+    "pillarDate": 42354
+   },
+   "inputs": {},
+   "name": "futures_canadian_months"
+  },
+  {
+   "expected": {
+    "earliestDate": 42263,
+    "impliedQuote": 97.90049853644364,
+    "latestDate": 42354,
+    "latestRelevantDate": 42354,
+    "maturityDate": 42354,
+    "pillarDate": 42354
+   },
+   "inputs": {},
+   "name": "futures_canadian_dates"
+  },
+  {
+   "expected": {
+    "earliestDate": 42263,
+    "impliedQuote": 98.00049853644364,
+    "latestDate": 42354,
+    "latestRelevantDate": 42354,
+    "maturityDate": 42354,
+    "pillarDate": 42354
+   },
+   "inputs": {},
+   "name": "futures_canadian_index"
+  },
+  {
+   "expected": {
     "earliestDate": 42185,
     "impliedQuote": 0.02022957101974501,
     "latestDate": 42916,

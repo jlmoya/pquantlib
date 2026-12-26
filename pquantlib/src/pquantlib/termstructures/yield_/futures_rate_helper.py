@@ -81,9 +81,7 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
                 ibor_start_date, ibor_index.tenor().length, ibor_index.tenor().units,
                 ibor_index.business_day_convention(),
             )
-            self._year_fraction = ibor_index.day_counter().year_fraction(
-                self._earliest_date, self._maturity_date,
-            )
+            day_counter = ibor_index.day_counter()
         elif length_in_months is not None:
             qassert.require(
                 calendar is not None and convention is not None
@@ -99,16 +97,13 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
                 ibor_start_date, length_in_months, TimeUnit.Months,
                 convention, end_of_month,
             )
-            self._year_fraction = day_counter.year_fraction(
-                self._earliest_date, self._maturity_date,
-            )
         else:
             qassert.require(day_counter is not None, "FuturesRateHelper: day_counter required")
             assert day_counter is not None
             self._maturity_date = _end_date(ibor_start_date, ibor_end_date or Date(), futures_type)
-            self._year_fraction = day_counter.year_fraction(
-                self._earliest_date, self._maturity_date,
-            )
+        self._year_fraction = day_counter.year_fraction(
+            self._earliest_date, self._maturity_date, self._earliest_date, self._maturity_date
+        )
         self._pillar_date = self._maturity_date
         self._latest_date = self._maturity_date
         self._latest_relevant_date = self._maturity_date
