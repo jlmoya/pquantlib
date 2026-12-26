@@ -1,20 +1,11 @@
 """CommodityType — commodity-type flyweight (Heating Oil, WTI, ...).
 
 # C++ parity: ql/experimental/commodities/commoditytype.hpp +
-#             commoditytype.cpp (v1.42.1).
+#             commoditytype.cpp (v1.44.1).
 
 Flyweight: a static ``commodityTypes_`` map (keyed on ``code``) shares one
 ``Data`` instance across all ``CommodityType`` objects with the same code.
 PQuantLib reproduces this with a module-level ``_commodity_types`` dict.
-
-# C++ parity quirk: in v1.42.1 the *header* declares the constructor
-# ``CommodityType(code, name)`` but the *.cpp* defines it as
-# ``CommodityType(name, code)`` and keys the registry on ``code`` (the 2nd
-# positional arg). Because C++ binds arguments by position, the first
-# positional becomes ``name`` and the second becomes ``code`` at runtime
-# (verified by the W7-B probe: ``CommodityType("HO", "Heating Oil")`` yields
-# ``name()=="HO"``, ``code()=="Heating Oil"``). We replicate the *runtime*
-# behavior: ``CommodityType(name, code)`` with the registry keyed on ``code``.
 """
 
 from __future__ import annotations
@@ -28,8 +19,8 @@ class CommodityType:
     Default construction yields an "empty" placeholder (parity with C++
     ``CommodityType() = default``).
 
-    See the module docstring for the C++ ``(name, code)`` argument-order
-    quirk that this class faithfully reproduces.
+    # C++ parity: ``CommodityType(name, code)``; up to v1.43 the header
+    # named the two arguments the other way round.
     """
 
     @dataclass

@@ -22,10 +22,15 @@ def cpp_ref() -> dict[str, Any]:
     return reference_reader.load("cluster/w7b")
 
 
+def test_commodity_type() -> None:
+    # C++ parity: testCommodityType (commodityunitofmeasure.cpp, v1.44.1).
+    commodity_type = CommodityType("Heating Oil", "HO")
+    assert commodity_type.name == "Heating Oil"
+    assert commodity_type.code == "HO"
+
+
 def test_commodity_type_inspectors(cpp_ref: dict[str, Any]) -> None:
-    # C++ parity quirk: first positional becomes `name`, second becomes `code`
-    # (see commodity_type module docstring). The probe confirms this:
-    # CommodityType("HO", "Heating Oil") -> name=="HO", code=="Heating Oil".
+    # The probe passes the code first, so C++ takes it for the name.
     ho = CommodityType("HO", "Heating Oil")
     assert ho.name == cpp_ref["commodity_ho_name"]
     assert ho.code == cpp_ref["commodity_ho_code"]
