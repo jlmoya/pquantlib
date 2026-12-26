@@ -8,8 +8,8 @@ this file pins that the port transcribed each of them rather than picking
 one online scheme:
 
 * ``mean()`` is boost's **lazy** mean, ``weighted_sum / sum_of_weights``;
-* ``variance()`` is boost's **immediate** (iterative) variance, which runs
-  off a separately maintained ``immediate_weighted_mean`` — the
+* ``variance()`` is boost's **immediate** (iterative) variance, which uses
+  the same weighted mean at each step — the
   ``shifted`` data set (samples ~1e8 with a variance of ~0.01) is where a
   naive ``m2 - m1^2`` loses every digit and this recurrence does not;
 * ``skewness()``/``kurtosis()`` are boost's **lazy** estimators in raw
@@ -121,6 +121,27 @@ def test_zero_weight_sample_still_counts(cpp: dict[str, Any]) -> None:
     tolerance.exact(stats.weight_sum(), float(block["zero_weight_weight_sum"]))
     tolerance.tight(stats.mean(), float(block["zero_weight_mean"]))
     tolerance.exact(stats.max(), float(block["zero_weight_max"]))
+
+
+@pytest.mark.parametrize("initial_weight", [0.0, 1e-20])
+def test_variance_when_first_weight_vanishes_from_sum(initial_weight: float) -> None:
+    stats = IncrementalStatistics()
+    stats.add(1.0, initial_weight)
+    stats.add(2.0, 1.0)
+    assert stats.samples() == 2
+    tolerance.exact(stats.weight_sum(), 1.0)
+    tolerance.exact(stats.mean(), 2.0)
+    assert math.isnan(stats.variance())
+
+
+@pytest.mark.parametrize("initial_weight", [0.0, 1e-20])
+def test_variance_with_nonzero_residual_over_zero_weight(initial_weight: float) -> None:
+    stats = IncrementalStatistics()
+    stats.add(1.0, initial_weight)
+    stats.add(0.1, 3.0)
+    # The weighted mean rounds one ULP above the second value.
+    assert stats.mean() == 0.10000000000000002
+    assert stats.variance() == math.inf
 
 
 @pytest.mark.parametrize("moment", ["skewness", "kurtosis"])

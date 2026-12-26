@@ -15,21 +15,16 @@ picking a single online scheme:
   ``sum += w*x`` (boost/accumulators/statistics/weighted_mean.hpp,
   ``weighted_mean_impl::result``). This is what ``mean()`` returns.
 
-* ``tag::weighted_variance`` is boost's **immediate** (iterative) variance,
-  which depends on a *second*, separately maintained mean accumulator,
-  ``immediate_weighted_mean``
-  (boost/accumulators/statistics/weighted_variance.hpp:70-115 +
-  weighted_mean.hpp ``immediate_weighted_mean_impl::operator()``)::
+* ``tag::weighted_variance`` is boost's **immediate** (iterative) variance.
+  In v1.44.1 incrementalstatistics.hpp:152-162, ``weighted_mean`` is listed
+  explicitly. It also supplies the variance's ``immediate_weighted_mean``
+  dependency because Boost maps both tags to the same feature
+  (mean.hpp:212-215,242-257 and weighted_variance.hpp:93-97,133-139)::
 
-      mean_n = (mean_{n-1}*(W_n - w_n) + x_n*w_n) / W_n
+      mean_n = weighted_sum_n / W_n
       var_n  = var_{n-1}*(W_n - w_n)/W_n + (x_n - mean_n)^2 * w_n/(W_n - w_n)
 
-  with ``var`` left untouched for the first sample. So the port keeps both
-  means: the lazy one is what ``mean()`` reports, the immediate one is what
-  the variance recurrence consumes. Algebraically the two agree; in
-  floating point they do not, and the C++ test-suite's numerical-stability
-  case (samples ~1e8 with variance 1e-2) depends on the recurrence being
-  the immediate one.
+  The first sample leaves the variance untouched.
 
 * ``tag::weighted_skewness`` / ``tag::weighted_kurtosis`` are boost's
   **lazy** estimators, written in raw weighted moments
@@ -54,19 +49,6 @@ from pquantlib import qassert
 from pquantlib.math import ieee
 
 
-def _fdiv(numerator: float, denominator: float) -> float:
-    """IEEE-754 division, matching boost's ``numeric::fdiv`` on doubles.
-
-    The accumulator recurrences divide by a running weight sum that is
-    legitimately zero while every weight seen so far is zero. C++ yields
-    NaN or an infinity there; Python raises ``ZeroDivisionError``, so the
-    C++ result is reproduced explicitly.
-    """
-    if denominator == 0.0:
-        return math.nan if numerator == 0.0 else math.copysign(math.inf, numerator)
-    return numerator / denominator
-
-
 class IncrementalStatistics:
     """Online aggregator for weighted samples.
 
@@ -77,7 +59,6 @@ class IncrementalStatistics:
     _count: int
     _weight_sum: float
     _weighted_sum: float
-    _immediate_mean: float
     _variance: float
     _moment2_sum: float
     _moment3_sum: float
@@ -93,7 +74,6 @@ class IncrementalStatistics:
         "_down_count",
         "_down_moment2_sum",
         "_down_weight_sum",
-        "_immediate_mean",
         "_max",
         "_min",
         "_moment2_sum",
@@ -112,17 +92,14 @@ class IncrementalStatistics:
     def add(self, value: float, weight: float = 1.0) -> None:
         """Add a datum, optionally weighted.
 
-        # C++ parity: incrementalstatistics.cpp:126-132, expanded into the
-        # individual boost accumulator updates (which run in dependency
-        # order: count, sum_of_weights, weighted_sum, immediate mean, raw
-        # moments, then the variance recurrence).
+        # C++ parity: v1.44.1 incrementalstatistics.cpp:126-132, expanded
+        # into the individual Boost accumulator updates.
         """
         if not weight >= 0.0:
             qassert.fail(f"negative weight ({weight:g}) not allowed")
 
         self._count += 1
-        w_sum_prev = self._weight_sum
-        w_sum = w_sum_prev + weight
+        w_sum = self._weight_sum + weight
         self._weight_sum = w_sum
 
         # tag::weighted_sum — plain running sum.
@@ -136,18 +113,18 @@ class IncrementalStatistics:
         self._moment3_sum += weight * x3
         self._moment4_sum += weight * x4
 
-        # tag::immediate_weighted_mean
-        mean = self._immediate_mean * w_sum_prev + value * weight
-        mean = mean / w_sum if w_sum != 0.0 else _fdiv(mean, w_sum)
-        self._immediate_mean = mean
-
         # tag::weighted_variance — only from the second sample on.
         if self._count > 1:
-            tmp = value - mean
+            # Subtracting from the rounded total can erase a tiny prior weight.
+            w_sum_prev = w_sum - weight
             if w_sum_prev != 0.0:
+                tmp = value - self._weighted_sum / w_sum
                 self._variance = self._variance * w_sum_prev / w_sum + tmp * tmp * weight / w_sum_prev
             else:
-                self._variance = _fdiv(self._variance * w_sum_prev, w_sum) + _fdiv(tmp * tmp * weight, w_sum_prev)
+                tmp = value - ieee.divide(self._weighted_sum, w_sum)
+                self._variance = ieee.divide(self._variance * w_sum_prev, w_sum) + ieee.divide(
+                    tmp * tmp * weight, w_sum_prev
+                )
 
         self._min = min(self._min, value)
         self._max = max(self._max, value)
@@ -165,7 +142,6 @@ class IncrementalStatistics:
         self._count = 0
         self._weight_sum = 0.0
         self._weighted_sum = 0.0
-        self._immediate_mean = 0.0
         self._variance = 0.0
         self._moment2_sum = 0.0
         self._moment3_sum = 0.0
