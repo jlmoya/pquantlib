@@ -15,6 +15,8 @@ Warning: do not use with a low-discrepancy sequence generator.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
@@ -37,7 +39,9 @@ class PolarStudentTRng:
             deg_freedom > 0, "Invalid degrees of freedom parameter."
         )
         self._deg_freedom = deg_freedom
-        self._uniform_generator: RandomNumberGenerator = uniform_generator or MersenneTwisterUniformRng(seed)
+        self._uniform_generator: RandomNumberGenerator = (
+            MersenneTwisterUniformRng(seed) if uniform_generator is None else copy.deepcopy(uniform_generator)
+        )
 
     def next(self) -> Sample:
         """Draw a single Student-t variate."""

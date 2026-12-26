@@ -10,6 +10,8 @@ untouched.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib.math.distributions.inverse_cumulative_normal import (
     InverseCumulativeNormal,
 )
@@ -41,7 +43,7 @@ class InverseCumulativeRng[
 
     def __init__(self, uniform_generator: Rng, inverse_cumulative: Ic | None = None) -> None:
         # C++ parity: inversecumulativerng.hpp:67-69.
-        self._uniform_generator: Rng = uniform_generator
+        self._uniform_generator: Rng = copy.deepcopy(uniform_generator)
         self._icnd: InverseCumulative = (
             InverseCumulativeNormal() if inverse_cumulative is None else inverse_cumulative
         )

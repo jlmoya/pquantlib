@@ -11,6 +11,8 @@ class that turns ``SobolRsg`` into the Gaussian sequence generator behind
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
 from pquantlib.math.array import Array
@@ -46,7 +48,7 @@ class InverseCumulativeRsg[
         inverse_cumulative: Ic | None = None,
     ) -> None:
         # C++ parity: inversecumulativersg.hpp:75-83.
-        self._usg: Usg = uniform_sequence_generator
+        self._usg: Usg = copy.deepcopy(uniform_sequence_generator)
         self._dimension: int = uniform_sequence_generator.dimension()
         self._x: Array = np.zeros(self._dimension, dtype=np.float64)
         self._x_weight: float = 1.0

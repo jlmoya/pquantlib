@@ -16,6 +16,7 @@ preserves that behavior.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 
 import numpy as np
@@ -70,7 +71,7 @@ class MultiPathGenerator:
         """
         self._brownian_bridge: bool = brownian_bridge
         self._process: StochasticProcess = process
-        self._generator: GaussianSequenceGeneratorProtocol = generator
+        self._generator: GaussianSequenceGeneratorProtocol = copy.deepcopy(generator)
         self._time_grid: TimeGrid = time_grid
         self._n_assets: int = process.size()
         self._n_factors: int = process.factors()
