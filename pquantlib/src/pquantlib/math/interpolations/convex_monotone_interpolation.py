@@ -140,7 +140,7 @@ class ConstantGradHelper(SectionHelper):
         self._f_prev: float = f_prev
         self._prev_primitive: float = prev_primitive
         self._x_prev: float = x_prev
-        self._f_grad: float = (f_next - f_prev) / (x_next - x_prev)
+        self._f_grad: float = ieee.divide(f_next - f_prev, x_next - x_prev)
         self._f_next: float = f_next
 
     def value(self, x: float) -> float:
@@ -197,11 +197,11 @@ class QuadraticHelper(SectionHelper):
         self._x_scaling: float = x_next - x_prev
 
     def value(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         return self._a * xv * xv + self._b * xv + self._c
 
     def primitive(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         return (
             self._prev_primitive
             + self._x_scaling
@@ -282,13 +282,13 @@ class QuadraticMinHelper(SectionHelper):
             d_av = b_av * b_av - 4.0 * a_av * c_av
             if d_av >= 0.0:
                 self._split_region = True
-                av_root = (-b_av - ieee.sqrt(d_av)) / (2 * a_av)
-                self._x_ratio = self._f_average / av_root
+                av_root = ieee.divide(-b_av - ieee.sqrt(d_av), 2 * a_av)
+                self._x_ratio = ieee.divide(self._f_average, av_root)
                 self._x_scaling *= self._x_ratio
                 self._a = 3 * self._f_prev + 3 * self._f_next - 6 * av_root
                 self._b = -(4 * self._f_prev + 2 * self._f_next - 6 * av_root)
                 self._c = self._f_prev
-                x_root = -self._b / (2 * self._a)
+                x_root = ieee.divide(-self._b, 2 * self._a)
                 self._x2 = self._x1 + self._x_ratio * (self._x4 - self._x1) * x_root
                 self._x3 = self._x4 - self._x_ratio * (self._x4 - self._x1) * (1 - x_root)
                 self._primitive2 = (
@@ -299,18 +299,18 @@ class QuadraticMinHelper(SectionHelper):
                 )
 
     def value(self, x: float) -> float:
-        xv = (x - self._x1) / (self._x4 - self._x1)
+        xv = ieee.divide(x - self._x1, self._x4 - self._x1)
         if self._split_region:
             if x <= self._x2:
                 xv /= self._x_ratio
             elif x < self._x3:
                 return 0.0
             else:
-                xv = 1.0 - (1.0 - xv) / self._x_ratio
+                xv = 1.0 - ieee.divide(1.0 - xv, self._x_ratio)
         return self._c + self._b * xv + self._a * xv * xv
 
     def primitive(self, x: float) -> float:
-        xv = (x - self._x1) / (self._x4 - self._x1)
+        xv = ieee.divide(x - self._x1, self._x4 - self._x1)
         if self._split_region:
             # NOTE the strict `<` here against the `<=` in value(): the two
             # boundaries genuinely differ in C++ and are transcribed as-is.
@@ -319,7 +319,7 @@ class QuadraticMinHelper(SectionHelper):
             elif x < self._x3:
                 return self._primitive2
             else:
-                xv = 1.0 - (1.0 - xv) / self._x_ratio
+                xv = 1.0 - ieee.divide(1.0 - xv, self._x_ratio)
         return (
             self._primitive1
             + self._x_scaling
@@ -368,20 +368,19 @@ class ConvexMonotone2Helper(SectionHelper):
         self._prev_primitive: float = prev_primitive
 
     def value(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta2:
             return self._f_average + self._g_prev
         return (
             self._f_average
             + self._g_prev
-            + (self._g_next - self._g_prev)
-            / ((1 - self._eta2) * (1 - self._eta2))
+            + ieee.divide(self._g_next - self._g_prev, (1 - self._eta2) * (1 - self._eta2))
             * (xv - self._eta2)
             * (xv - self._eta2)
         )
 
     def primitive(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta2:
             return self._prev_primitive + self._x_scaling * (
                 self._f_average * xv + self._g_prev * xv
@@ -389,8 +388,7 @@ class ConvexMonotone2Helper(SectionHelper):
         return self._prev_primitive + self._x_scaling * (
             self._f_average * xv
             + self._g_prev * xv
-            + (self._g_next - self._g_prev)
-            / ((1 - self._eta2) * (1 - self._eta2))
+            + ieee.divide(self._g_next - self._g_prev, (1 - self._eta2) * (1 - self._eta2))
             * (
                 1.0 / 3.0 * (xv * xv * xv - self._eta2 * self._eta2 * self._eta2)
                 - self._eta2 * xv * xv
@@ -439,26 +437,24 @@ class ConvexMonotone3Helper(SectionHelper):
         self._prev_primitive: float = prev_primitive
 
     def value(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta3:
             return (
                 self._f_average
                 + self._g_next
-                + (self._g_prev - self._g_next)
-                / (self._eta3 * self._eta3)
+                + ieee.divide(self._g_prev - self._g_next, self._eta3 * self._eta3)
                 * (self._eta3 - xv)
                 * (self._eta3 - xv)
             )
         return self._f_average + self._g_next
 
     def primitive(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta3:
             return self._prev_primitive + self._x_scaling * (
                 self._f_average * xv
                 + self._g_next * xv
-                + (self._g_prev - self._g_next)
-                / (self._eta3 * self._eta3)
+                + ieee.divide(self._g_prev - self._g_next, self._eta3 * self._eta3)
                 * (
                     1.0 / 3.0 * xv * xv * xv
                     - self._eta3 * xv * xv
@@ -468,8 +464,7 @@ class ConvexMonotone3Helper(SectionHelper):
         return self._prev_primitive + self._x_scaling * (
             self._f_average * xv
             + self._g_next * xv
-            + (self._g_prev - self._g_next)
-            / (self._eta3 * self._eta3)
+            + ieee.divide(self._g_prev - self._g_next, self._eta3 * self._eta3)
             * (1.0 / 3.0 * self._eta3 * self._eta3 * self._eta3)
         )
 
@@ -517,27 +512,27 @@ class ConvexMonotone4Helper(SectionHelper):
         self._a: float = -0.5 * (eta4 * g_prev + (1 - eta4) * g_next)
 
     def value(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta4:
             return (
                 self._f_average
                 + self._a
-                + (self._g_prev - self._a)
-                * (self._eta4 - xv)
-                * (self._eta4 - xv)
-                / (self._eta4 * self._eta4)
+                + ieee.divide(
+                    (self._g_prev - self._a) * (self._eta4 - xv) * (self._eta4 - xv),
+                    self._eta4 * self._eta4,
+                )
             )
         return (
             self._f_average
             + self._a
-            + (self._g_next - self._a)
-            * (xv - self._eta4)
-            * (xv - self._eta4)
-            / ((1 - self._eta4) * (1 - self._eta4))
+            + ieee.divide(
+                (self._g_next - self._a) * (xv - self._eta4) * (xv - self._eta4),
+                (1 - self._eta4) * (1 - self._eta4),
+            )
         )
 
     def primitive(self, x: float) -> float:
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if xv <= self._eta4:
             return (
                 self._prev_primitive
@@ -545,8 +540,7 @@ class ConvexMonotone4Helper(SectionHelper):
                 * (
                     self._f_average
                     + self._a
-                    + (self._g_prev - self._a)
-                    / (self._eta4 * self._eta4)
+                    + ieee.divide(self._g_prev - self._a, self._eta4 * self._eta4)
                     * (self._eta4 * self._eta4 - self._eta4 * xv + 1.0 / 3.0 * xv * xv)
                 )
                 * xv
@@ -555,8 +549,7 @@ class ConvexMonotone4Helper(SectionHelper):
             self._f_average * xv
             + self._a * xv
             + (self._g_prev - self._a) * (1.0 / 3.0 * self._eta4)
-            + (self._g_next - self._a)
-            / ((1 - self._eta4) * (1 - self._eta4))
+            + ieee.divide(self._g_next - self._a, (1 - self._eta4) * (1 - self._eta4))
             * (
                 1.0 / 3.0 * xv * xv * xv
                 - self._eta4 * xv * xv
@@ -608,9 +601,9 @@ class ConvexMonotone4MinHelper(ConvexMonotone4Helper):
             reqd_shift = (
                 self._eta4 * f_prev + (1 - self._eta4) * f_next
             ) / 3.0 - self._f_average
-            reqd_period = reqd_shift * self._x_scaling / (self._f_average + reqd_shift)
+            reqd_period = ieee.divide(reqd_shift * self._x_scaling, self._f_average + reqd_shift)
             x_adjust = self._x_scaling - reqd_period
-            self._x_ratio = x_adjust / self._x_scaling
+            self._x_ratio = ieee.divide(x_adjust, self._x_scaling)
             self._f_average += reqd_shift
             self._g_next = f_next - self._f_average
             self._g_prev = f_prev - self._f_average
@@ -621,33 +614,33 @@ class ConvexMonotone4MinHelper(ConvexMonotone4Helper):
     def value(self, x: float) -> float:
         if not self._split_region:
             return super().value(x)
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if x <= self._x2:
             xv /= self._x_ratio
             return (
                 self._f_average
                 + self._a
-                + (self._g_prev - self._a)
-                * (self._eta4 - xv)
-                * (self._eta4 - xv)
-                / (self._eta4 * self._eta4)
+                + ieee.divide(
+                    (self._g_prev - self._a) * (self._eta4 - xv) * (self._eta4 - xv),
+                    self._eta4 * self._eta4,
+                )
             )
         if x < self._x3:
             return 0.0
-        xv = 1.0 - (1.0 - xv) / self._x_ratio
+        xv = 1.0 - ieee.divide(1.0 - xv, self._x_ratio)
         return (
             self._f_average
             + self._a
-            + (self._g_next - self._a)
-            * (xv - self._eta4)
-            * (xv - self._eta4)
-            / ((1 - self._eta4) * (1 - self._eta4))
+            + ieee.divide(
+                (self._g_next - self._a) * (xv - self._eta4) * (xv - self._eta4),
+                (1 - self._eta4) * (1 - self._eta4),
+            )
         )
 
     def primitive(self, x: float) -> float:
         if not self._split_region:
             return super().primitive(x)
-        xv = (x - self._x_prev) / self._x_scaling
+        xv = ieee.divide(x - self._x_prev, self._x_scaling)
         if x <= self._x2:
             xv /= self._x_ratio
             return (
@@ -657,8 +650,7 @@ class ConvexMonotone4MinHelper(ConvexMonotone4Helper):
                 * (
                     self._f_average
                     + self._a
-                    + (self._g_prev - self._a)
-                    / (self._eta4 * self._eta4)
+                    + ieee.divide(self._g_prev - self._a, self._eta4 * self._eta4)
                     * (self._eta4 * self._eta4 - self._eta4 * xv + 1.0 / 3.0 * xv * xv)
                 )
                 * xv
@@ -668,17 +660,15 @@ class ConvexMonotone4MinHelper(ConvexMonotone4Helper):
             return self._prev_primitive + self._x_scaling * self._x_ratio * (
                 self._f_average * self._eta4
                 + self._a * self._eta4
-                + (self._g_prev - self._a)
-                / (self._eta4 * self._eta4)
+                + ieee.divide(self._g_prev - self._a, self._eta4 * self._eta4)
                 * (1.0 / 3.0 * self._eta4 * self._eta4 * self._eta4)
             )
-        xv = 1.0 - (1.0 - xv) / self._x_ratio
+        xv = 1.0 - ieee.divide(1.0 - xv, self._x_ratio)
         return self._prev_primitive + self._x_scaling * self._x_ratio * (
             self._f_average * xv
             + self._a * xv
             + (self._g_prev - self._a) * (1.0 / 3.0 * self._eta4)
-            + (self._g_next - self._a)
-            / ((1.0 - self._eta4) * (1.0 - self._eta4))
+            + ieee.divide(self._g_next - self._a, (1.0 - self._eta4) * (1.0 - self._eta4))
             * (
                 1.0 / 3.0 * xv * xv * xv
                 - self._eta4 * xv * xv
@@ -840,7 +830,7 @@ class ConvexMonotoneInterpolation(Interpolation):
         for i in range(start_point, length - 1):
             dx_prev = float(xs[i]) - float(xs[i - 1])
             dx = float(xs[i + 1]) - float(xs[i])
-            f[i] = dx / (dx + dx_prev) * float(ys[i]) + dx_prev / (dx + dx_prev) * float(
+            f[i] = ieee.divide(dx, dx + dx_prev) * float(ys[i]) + ieee.divide(dx_prev, dx + dx_prev) * float(
                 ys[i + 1]
             )
 
@@ -914,7 +904,7 @@ class ConvexMonotoneInterpolation(Interpolation):
                     elif (g_prev < 0.0 and g_next > -2.0 * g_prev) or (
                         g_prev > 0.0 and g_next < -2.0 * g_prev
                     ):
-                        eta = (g_next + 2.0 * g_prev) / (g_next - g_prev)
+                        eta = ieee.divide(g_next + 2.0 * g_prev, g_next - g_prev)
                         if eta < b2:
                             conv_monotone_helper = ConvexMonotone2Helper(
                                 x_prev, x_next, g_prev, g_next, y_avg, eta, primitive
@@ -930,7 +920,7 @@ class ConvexMonotoneInterpolation(Interpolation):
                     elif (g_prev > 0.0 and g_next < 0.0 and g_next > -0.5 * g_prev) or (
                         g_prev < 0.0 and g_next > 0.0 and g_next < -0.5 * g_prev
                     ):
-                        eta = g_next / (g_next - g_prev) * 3.0
+                        eta = ieee.divide(g_next, g_next - g_prev) * 3.0
                         if eta > b3:
                             conv_monotone_helper = ConvexMonotone3Helper(
                                 x_prev, x_next, g_prev, g_next, y_avg, eta, primitive
@@ -944,13 +934,7 @@ class ConvexMonotoneInterpolation(Interpolation):
                                 x_prev, x_next, g_prev, g_next, y_avg, b3, primitive
                             )
                     else:
-                        # `g_prev + g_next` cannot be zero here: g_next ==
-                        # -g_prev with either sign lands in the first branch
-                        # above, and g_prev == 0 forces g_next != 0 (the
-                        # zero-gradient case was handled earlier). So the
-                        # division is safe without C++'s implicit IEEE
-                        # inf/nan fallback.
-                        eta = g_next / (g_prev + g_next)
+                        eta = ieee.divide(g_next, g_prev + g_next)
                         b2 = (1.0 + self._monotonicity) / 2.0
                         b3 = (1.0 - self._monotonicity) / 2.0
                         if eta > b2:  # noqa: PLR1730 — C++ clamps with two ifs
@@ -1050,10 +1034,10 @@ class ConvexMonotoneInterpolation(Interpolation):
         # C++ ``sectionHelpers_.upper_bound(x)`` — the first segment whose
         # upper x is strictly greater than ``x``. The helper keys are
         # ``xs[1..n-1]``, so that index is ``bisect_right(xs, x)`` clamped
-        # into ``[1, n-1]``.
-        i = bisect.bisect_right(xs.tolist(), x)
-        i = max(i, 1)
-        i = min(i, int(xs.shape[0]) - 1)
+        # into ``[1, n-1]``. Of segments with the same key the map keeps the last.
+        keys = xs.tolist()
+        i = min(max(bisect.bisect_right(keys, x), 1), len(keys) - 1)
+        i = bisect.bisect_right(keys, keys[i]) - 1
         helper = self._section_helpers[i]
         if helper is None:
             assert self._extrapolation_helper is not None

@@ -18,6 +18,7 @@ from typing import final
 
 import numpy as np
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 
@@ -46,7 +47,7 @@ class LinearInterpolation(Interpolation):
         prim[0] = 0.0
         for i in range(1, n):
             dx = float(xs[i] - xs[i - 1])
-            slopes[i - 1] = float(ys[i] - ys[i - 1]) / dx
+            slopes[i - 1] = ieee.divide(float(ys[i] - ys[i - 1]), dx)
             prim[i] = prim[i - 1] + dx * (float(ys[i - 1]) + 0.5 * dx * float(slopes[i - 1]))
 
     def _value(self, x: float) -> float:
