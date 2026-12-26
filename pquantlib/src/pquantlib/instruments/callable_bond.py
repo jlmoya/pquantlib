@@ -274,12 +274,12 @@ class CallableBond(Bond):
     ) -> float:
         """Option-adjusted spread reproducing ``clean_price``.
 
-        # C++ parity: callablebond.cpp:279-310.
+        # C++ parity: callablebond.cpp:279-310 (v1.44.1).
         """
         settle = settlement_date if settlement_date not in (None, _NULL_DATE) else self.settlement_date()
         assert settle is not None
         dirty_price = clean_price + self.accrued_amount(settle)
-        dirty_price /= 100.0 / self.notional(settle)
+        dirty_price /= ieee.divide(100.0, self.notional(settle))
 
         npv_helper = self._npv_spread_helper()
 
