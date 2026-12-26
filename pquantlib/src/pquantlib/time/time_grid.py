@@ -117,6 +117,8 @@ class TimeGrid:
         return self._times[i]
 
     def at(self, i: int) -> float:
+        if i < 0:
+            raise IndexError("tuple index out of range")
         return self._times[i]
 
     def __iter__(self):

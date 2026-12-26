@@ -366,3 +366,12 @@ def test_termination_before_effective_raises() -> None:
             DateGeneration.Backward,
             end_of_month=False,
         )
+
+
+@pytest.mark.parametrize("index", [-1, -2, 2])
+@pytest.mark.parametrize("method", ["at", "date"])
+def test_checked_schedule_positions(index: int, method: str) -> None:
+    schedule = Schedule([Date(45660), Date(45661)])
+    assert schedule[-1] == schedule.at(1) == schedule.date(1) == Date(45661)
+    with pytest.raises(IndexError):
+        getattr(schedule, method)(index)

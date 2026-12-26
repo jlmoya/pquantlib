@@ -522,10 +522,12 @@ class Schedule:
         return self._dates[i]
 
     def at(self, i: int) -> Date:
+        if i < 0:
+            raise IndexError("tuple index out of range")
         return self._dates[i]
 
     def date(self, i: int) -> Date:
-        return self._dates[i]
+        return self.at(i)
 
     @property
     def dates(self) -> tuple[Date, ...]:
