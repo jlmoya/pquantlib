@@ -136,7 +136,7 @@ class CmsLeg:
         self._payment_adjustment = convention
         return self
 
-    def with_fixing_days(self, fixing_days: int | Sequence[int]) -> CmsLeg:
+    def with_fixing_days(self, fixing_days: int | Sequence[int] | None) -> CmsLeg:
         """# C++ parity: ``withFixingDays`` (.cpp:84-92)."""
         self._fixing_days = cfv.as_int_list(fixing_days)
         return self

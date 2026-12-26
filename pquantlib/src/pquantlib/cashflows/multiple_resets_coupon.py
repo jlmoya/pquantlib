@@ -337,7 +337,7 @@ class MultipleResetsLeg:
         self._payment_lag = lag
         return self
 
-    def with_fixing_days(self, fixing_days: int | Sequence[int]) -> MultipleResetsLeg:
+    def with_fixing_days(self, fixing_days: int | Sequence[int] | None) -> MultipleResetsLeg:
         self._fixing_days = cfv.as_int_list(fixing_days)
         return self
 

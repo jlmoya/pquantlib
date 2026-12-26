@@ -305,7 +305,7 @@ class IborLeg:
         self._payment_calendar = calendar
         return self
 
-    def with_fixing_days(self, fixing_days: int | Sequence[int]) -> IborLeg:
+    def with_fixing_days(self, fixing_days: int | Sequence[int] | None) -> IborLeg:
         """# C++ parity: ``withFixingDays`` (.cpp:197-205)."""
         self._fixing_days = cfv.as_int_list(fixing_days)
         return self

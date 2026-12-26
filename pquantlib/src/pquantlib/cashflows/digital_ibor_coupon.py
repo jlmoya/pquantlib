@@ -125,7 +125,7 @@ class DigitalIborLeg:
         self._payment_adjustment = convention
         return self
 
-    def with_fixing_days(self, fixing_days: int | Sequence[int]) -> DigitalIborLeg:
+    def with_fixing_days(self, fixing_days: int | Sequence[int] | None) -> DigitalIborLeg:
         """# C++ parity: ``withFixingDays`` (.cpp:80-89)."""
         self._fixing_days = cfv.as_int_list(fixing_days)
         return self
