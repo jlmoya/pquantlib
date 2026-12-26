@@ -76,8 +76,12 @@ def _update_all(observers: weakref.WeakSet[Observer]) -> None:
 def _watched_by(observer: Observer) -> dict[int, Observable]:
     """What the observer keeps alive, by identity: observables may compare equal without being the same.
 
+    An observer with ``__slots__`` and no ``__dict__`` has no room for them: it must refer to what it watches itself.
+
     # C++ parity: ``Observer::observables_`` (ql/patterns/observable.hpp:158).
     """
+    if not hasattr(observer, "__dict__"):
+        return {}
     return vars(observer).setdefault("_watched_observables", {})
 
 

@@ -279,3 +279,22 @@ def test_an_observer_and_what_it_watches_are_freed_together() -> None:
     del quote, counter
     gc.collect()
     assert [a() for a in alive] == [None, None]
+
+
+def test_an_observer_without_room_for_attributes_is_notified_and_removed() -> None:
+    class Slotted:
+        __slots__ = ("__weakref__", "count")
+
+        def __init__(self) -> None:
+            self.count = 0
+
+        def update(self) -> None:
+            self.count += 1
+
+    quote = SimpleQuote(1.0)
+    observer = Slotted()
+    quote.register_with(observer)
+    quote.set_value(2.0)
+    quote.unregister_with(observer)
+    quote.set_value(3.0)
+    assert observer.count == 1

@@ -86,11 +86,6 @@ class VolatilityObserver:
     # because one class cannot implement ``Observer::update()`` twice.
     """
 
-    # Observable stores observers in a weakref.WeakSet (observer.py:27), so a
-    # __slots__ class must opt back in to weak referenceability. The model holds
-    # the only strong reference, which is what keeps it alive.
-    __slots__ = ("__weakref__", "_model")
-
     def __init__(self, model: Gsr) -> None:
         self._model = model
 
@@ -104,8 +99,6 @@ class ReversionObserver:
     # C++ parity: private nested ``Gsr::ReversionObserver : public Observer``
     # (gsr.hpp:181-185).
     """
-
-    __slots__ = ("__weakref__", "_model")
 
     def __init__(self, model: Gsr) -> None:
         self._model = model

@@ -553,8 +553,6 @@ class PrivateObserver:
     uncollectable cycle.
     """
 
-    __slots__ = ("__weakref__", "_v")
-
     def __init__(self, v: XabrSwaptionVolatilityCube) -> None:
         self._v: weakref.ReferenceType[XabrSwaptionVolatilityCube] = weakref.ref(v)
 
