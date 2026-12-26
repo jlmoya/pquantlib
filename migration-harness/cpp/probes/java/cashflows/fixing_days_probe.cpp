@@ -58,6 +58,9 @@ int main() {
     });
     add("CMS spread coupon",
         [&](Natural n) { return ext::make_shared<CmsSpreadCoupon>(end, 100.0, start, end, n, swapSpread); });
+    add("capped CMS spread coupon", [&](Natural n) {
+        return ext::make_shared<CappedFlooredCmsSpreadCoupon>(end, 100.0, start, end, n, swapSpread, 1.0, 0.0, 0.03);
+    });
     add("multiple resets coupon",
         [&](Natural n) { return ext::make_shared<MultipleResetsCoupon>(end, 100.0, schedule, n, euribor); });
     add("range accrual coupon", [&](Natural n) {

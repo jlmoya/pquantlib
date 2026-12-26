@@ -18,6 +18,7 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.range_accrual import RangeAccrualFloatersCoupon
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.experimental.coupons.cms_spread_coupon import CappedFlooredCmsSpreadCoupon
 from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.indexes.ibor.gbp_libor import GBPLibor
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
@@ -51,6 +52,9 @@ def _makers() -> dict[str, Callable[[int | None], FloatingRateCoupon]]:
         "CMS coupon": lambda n: CmsCoupon(_END, 100.0, _START, _END, n, swap10),
         "capped CMS coupon": lambda n: CappedFlooredCmsCoupon(_END, 100.0, _START, _END, n, swap10, 1.0, 0.0, 0.03),
         "CMS spread coupon": lambda n: CmsSpreadCoupon(_END, 100.0, _START, _END, n, swap_spread),
+        "capped CMS spread coupon": lambda n: CappedFlooredCmsSpreadCoupon(
+            _END, 100.0, _START, _END, n, swap_spread, 1.0, 0.0, 0.03
+        ),
         "multiple resets coupon": lambda n: MultipleResetsCoupon(_END, 100.0, _SCHEDULE, n, euribor),
         "range accrual coupon": lambda n: RangeAccrualFloatersCoupon(
             _END, 100.0, euribor, _START, _END, n, Actual365Fixed(), 1.0, 0.0, _START, _END, _SCHEDULE, 0.01, 0.05

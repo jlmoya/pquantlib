@@ -111,6 +111,24 @@
   {
    "expected": {
     "none": {
+     "fixingDate": 42264,
+     "fixingDays": 2
+    },
+    "three": {
+     "fixingDate": 42263,
+     "fixingDays": 3
+    },
+    "zero": {
+     "fixingDate": 42268,
+     "fixingDays": 0
+    }
+   },
+   "inputs": {},
+   "name": "capped CMS spread coupon"
+  },
+  {
+   "expected": {
+    "none": {
      "fixingDate": 42355,
      "fixingDays": 2
     },

@@ -92,7 +92,7 @@ class YoYOptionletHelper(BootstrapHelper[YoYOptionletVolatilitySurface]):
 
     def implied_quote(self) -> float:
         # # C++ parity: yoyCapFloor_->deepUpdate(); return NPV.
-        self._yoy_cap_floor.update()
+        self._yoy_cap_floor.deep_update()
         return self._yoy_cap_floor.npv()
 
     def set_term_structure(self, ts: YoYOptionletVolatilitySurface) -> None:
