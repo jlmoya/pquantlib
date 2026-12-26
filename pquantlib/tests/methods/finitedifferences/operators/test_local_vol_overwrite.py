@@ -18,6 +18,7 @@ from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import F
 from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
+from pquantlib.termstructures.volatility.equity_fx.fixed_local_vol_surface import FixedLocalVolSurface
 from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import LocalConstantVol
 from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import LocalVolTermStructure
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -88,3 +89,25 @@ def test_non_library_error_propagates(kind: str, overwrite: float) -> None:
     surface = _FailingConstant(reference_date=_REF, volatility=0.20, day_counter=_DC)
     with pytest.raises(RuntimeError, match=r"^vol$"):
         _centre(kind, surface, overwrite)
+
+
+class _OverrideFixed(FixedLocalVolSurface):
+    def _local_vol_impl(self, t: float, underlying_level: float) -> float:
+        return 0.35
+
+
+def _fixed_surface(cls: type[FixedLocalVolSurface]) -> FixedLocalVolSurface:
+    return cls(
+        reference_date=_REF,
+        times=[0.0, 1.0],
+        strikes=[80.0, 100.0, 120.0],
+        local_vol_matrix=np.full((3, 2), 0.20),
+        day_counter=_DC,
+    )
+
+
+@_OPERATORS
+@pytest.mark.parametrize("overwrite", [-1.0, 0.30])
+def test_fixed_scalar_override(kind: str, overwrite: float) -> None:
+    surface = _fixed_surface(_OverrideFixed)
+    tight(_centre(kind, surface, overwrite), _AT_35[kind], reason="virtual localVolImpl on a regular grid")
