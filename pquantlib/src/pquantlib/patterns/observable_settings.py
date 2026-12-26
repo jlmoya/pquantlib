@@ -3,8 +3,8 @@
 # C++ parity: ql/settings.{hpp,cpp} @ v1.44.1 — class Settings + SavedSettings.
 
 The C++ ``Settings`` singleton carries a handful of boolean flags that
-affect library-wide behavior (e.g. enforcement of business-day conventions
-during schedule generation, payment-date inclusion semantics) AND a
+affect library-wide behavior (e.g. whether cash flows of the reference
+date count) AND a
 mutable ``evaluationDate`` whose changes propagate through the Observer
 network to every term structure, index fixing, etc. registered with it.
 
@@ -46,16 +46,9 @@ class ObservableSettings(Singleton, Observable):
     #
     # ``include_todays_cash_flows`` is ``bool | None`` because the C++ field is
     # a ``std::optional<bool>``: unset means "no override", which is NOT the
-    # same as ``False``. (It was previously spelled ``include_today_in_payments:
-    # bool = False`` — wrong name and wrong type, and never read by anything.)
-    #
-    # ``enforces_business_day_convention`` has no C++ counterpart; it
-    # is a jquantlib-era carry-over kept only because an existing test asserts
-    # its presence. It is deliberately NOT part of the SavedSettings snapshot,
-    # which mirrors the C++ four fields.
+    # same as ``False``.
     """
 
-    enforces_business_day_convention: bool = True
     include_reference_date_events: bool = False
     include_todays_cash_flows: bool | None = None
     enforces_todays_historic_fixings: bool = False
