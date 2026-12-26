@@ -51,7 +51,6 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     ObservableSettings().evaluation_date = None
 
 
-
 _REF_PATH = Path(__file__).resolve().parents[4] / "migration-harness/references/cluster/l3c.json"
 
 
@@ -91,7 +90,7 @@ def test_swap_rate_helper_implied_quote_roundtrip() -> None:
     """SwapRateHelper.implied_quote — closed L2-C carry-over.
 
     Build a FlatForward(5%) curve, register a 5y SwapRateHelper at quote 5%,
-    assert implied_quote ≈ probe value. LOOSE — the par-swap rate from a
+    assert implied_quote ≈ probe value. The par-swap rate from a
     flat forward 5% (Continuous/Annual) is not exactly 5% (it's ~5.21%).
     """
     refs = json.loads(_REF_PATH.read_text())
@@ -116,7 +115,7 @@ def test_swap_rate_helper_implied_quote_roundtrip() -> None:
         evaluation_date=eval_date,
     )
     helper.set_term_structure(curve)
-    tolerance.loose(helper.implied_quote(), expected_implied)
+    tolerance.tight(helper.implied_quote(), expected_implied)
 
 
 def test_swap_rate_helper_with_spread() -> None:

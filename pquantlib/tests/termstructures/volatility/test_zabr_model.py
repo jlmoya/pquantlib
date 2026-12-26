@@ -123,7 +123,7 @@ def test_fd_price_scalar_uses_its_own_grid(cpp: dict[str, Any], key: str) -> Non
     are functions of the strike vector, so the 0.12 strike in
     ``fd_strikes`` stretches the vector call's grid to 0.18 while each
     scalar call keeps its own. The reference values differ by up to 6e-4
-    relative at 0.06, well outside any tolerance tier.
+    relative at 0.06.
     """
     block = cpp[key]
     m = _model(key)
@@ -135,16 +135,8 @@ def test_fd_price_scalar_uses_its_own_grid(cpp: dict[str, Any], key: str) -> Non
 @pytest.mark.slow
 @pytest.mark.parametrize("key", _FD_KEYS)
 def test_full_fd_price_matches_cpp(cpp: dict[str, Any], key: str) -> None:
-    """2-D Hundsdorfer PDE, priced below / at / above the forward.
-
-    LOOSE tier rather than TIGHT: the five implicit-Euler damping steps
-    that precede the Hundsdorfer sweep solve the full 2-D operator with
-    BiCGstab at ``rel_tol = 1e-8`` (the C++ ``ImplicitEulerScheme``
-    default), so the two runs' rolled-back grids can only agree to that
-    order. Measured agreement is ~6e-10 relative, i.e. two orders inside
-    the tier.
-    """
+    """2-D Hundsdorfer PDE, priced below / at / above the forward."""
     block = cpp[key]
     m = _model(key)
     for i, strike in enumerate(block["full_fd_strikes"]):
-        tolerance.loose(m.full_fd_price(strike), float(block["full_fd_price"][i]))
+        tolerance.tight(m.full_fd_price(strike), float(block["full_fd_price"][i]))

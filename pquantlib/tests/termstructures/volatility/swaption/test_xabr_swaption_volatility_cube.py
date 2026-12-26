@@ -109,7 +109,7 @@ def test_xabr_cube_sabr_mode_matches_sabr_subclass_at_grid_pillar() -> None:
     at every (j, k) grid point.
 
     Same code path through the base; this exercises the IntEnum
-    dispatch on the entry point. TIGHT tier on each fitted parameter.
+    dispatch on the entry point.
     """
     atm = _sabr_atm_matrix()
     spreads = _sabr_vol_spreads()
@@ -292,8 +292,7 @@ def test_zabr_swaption_vol_cube_smile_section_is_zabr_smile_section() -> None:
 def test_zabr_swaption_vol_cube_atm_section_recovers_atm_input() -> None:
     """At the grid pillar, section.volatility(ATM) ~ input ATM vol.
 
-    TIGHT-ish — the fit recovers the input slice modulo
-    optimisation tolerance. Compare against the *input* ATM vol of the
+    The comparison is with the *input* ATM vol of the
     underlying ATM surface (= the synthetic slice's ATM).
     """
     atm = _zabr_atm_matrix()
@@ -313,15 +312,13 @@ def test_zabr_swaption_vol_cube_atm_section_recovers_atm_input() -> None:
     section = cube.smile_section_impl(t0, s0)
     atm_vol_section = section.volatility(_ZABR_FORWARD)
     atm_vol_true = atm.volatility(_OPTION_TENORS[0], _SWAP_TENORS[0], _ZABR_FORWARD)
-    # 50 bp absolute (same threshold as the L9-C SABR cube test —
-    # fit residual + tenor interpolation drift).
-    assert abs(atm_vol_section - atm_vol_true) < 0.005
+    tolerance.tight(atm_vol_section, atm_vol_true)
 
 
 def test_zabr_swaption_vol_cube_strike_spread_offset_reproduces_fitted_vol() -> None:
     """At grid cell (0,0), section.volatility(K) at a non-ATM strike
     matches a manually-built ZabrSmileSection.volatility(K) on the
-    fitted params. LOOSE tier — the chain is fit -> wrap -> evaluate.
+    fitted params.
     """
     atm = _zabr_atm_matrix()
     cube = ZabrSwaptionVolatilityCube(
@@ -366,7 +363,7 @@ def test_zabr_swaption_vol_cube_recalibrate_is_idempotent() -> None:
     cube.recalibrate()
     p1 = cube.zabr_parameters(0, 0)
     for a, b in zip(p0, p1, strict=True):
-        tolerance.loose(a, b)
+        tolerance.tight(a, b)
 
 
 def test_zabr_swaption_vol_cube_rejects_wrong_guess_shape() -> None:

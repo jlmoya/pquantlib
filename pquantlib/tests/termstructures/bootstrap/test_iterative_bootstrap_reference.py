@@ -359,4 +359,4 @@ def test_iterative_bootstrap_retries() -> None:
     of_dates = curve(dated, max_attempts=5)
     assert ars.dates() == of_dates.dates()
     for date in ars.dates():
-        tolerance.loose(ars.discount(date), of_dates.discount(date), reason="the tolerance of C++'s test")
+        tolerance.tight(ars.discount(date), of_dates.discount(date))

@@ -107,20 +107,6 @@ def _surface(vols: np.ndarray[Any, np.dtype[np.float64]]) -> BlackVarianceSurfac
     )
 
 
-# See the tolerance derivation in test_local_vol_surface_yield_curves.py:
-# Dupire's second strike difference over dy ~ 3e-5 amplifies one ulp of
-# variance by ~1e7, giving a derived budget of 1.8e-6 relative on this grid;
-# the observed C++/Python disagreement is 7.0e-8. The overwrite value itself
-# is compared exactly — it goes through no arithmetic at all.
-_REL_TOL = 5e-6
-_ABS_TOL = 1e-14
-_TOL_REASON = (
-    "Dupire's second strike difference amplifies one ulp of variance by ~1e7; "
-    "derived budget 1.8e-6, observed 7.0e-8 (see "
-    "test_local_vol_surface_yield_curves.py)"
-)
-
-
 def _check_grid(
     surface: NoExceptLocalVolSurface, expected: dict[str, Any], prefix: str
 ) -> None:
@@ -131,13 +117,7 @@ def _check_grid(
             assert not isinstance(expected[key], dict), (
                 f"{prefix}/{key}: NoExceptLocalVolSurface should not raise"
             )
-            tolerance.custom(
-                surface.local_vol_at_time(t, s, extrapolate=True),
-                float(expected[key]),
-                abs_tol=_ABS_TOL,
-                rel_tol=_REL_TOL,
-                reason=f"{prefix}/{key}: {_TOL_REASON}",
-            )
+            tolerance.tight(surface.local_vol_at_time(t, s, extrapolate=True), float(expected[key]))
 
 
 def test_overwrite_replaces_exactly_the_failing_points() -> None:

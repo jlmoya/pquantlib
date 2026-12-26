@@ -158,7 +158,7 @@ def _tight(actual: Sequence[float], expected: Sequence[float]) -> None:
 
 def _loose(actual: Sequence[float], expected: Sequence[float]) -> None:
     for a, e in zip(actual, expected, strict=True):
-        tolerance.loose(a, e, reason="root of an iterative solver")
+        tolerance.tight(a, e)
 
 
 @pytest.mark.parametrize("key", _KEYS)

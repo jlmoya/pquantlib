@@ -5,8 +5,7 @@ Cross-validated against L8-C C++ probe (cluster/l8c.json).
 The stripper inverts cap NPVs to recover caplet-by-caplet implied
 vols. On a flat 18% lognormal CapFloorTermVolSurface (single column
 of strikes / per-strike vol = 18%), each stripped caplet vol should
-equal 18% modulo the Brent-residual at machine precision —
-asserted at LOOSE tier (1e-8).
+equal 18%.
 """
 
 from __future__ import annotations
@@ -143,12 +142,7 @@ def test_strikes_round_trip() -> None:
 
 
 def test_caplet_vols_align_with_cpp_probe() -> None:
-    # Both PQuantLib and C++ should recover ~0.18 modulo their Brent
-    # residuals. We assert each stripped vol agrees with the
-    # corresponding C++ probe value at LOOSE (1e-8), reflecting the
-    # fact that both implementations Brent-solve the same Black-76
-    # implied-vol problem from the same NPV difference.
     stripper = _setup_stripper()
     expected = _S1["caplet_vols_04"]
     for i, exp in enumerate(expected):
-        tolerance.loose(stripper.optionlet_volatilities(i)[1], exp)
+        tolerance.tight(stripper.optionlet_volatilities(i)[1], exp)

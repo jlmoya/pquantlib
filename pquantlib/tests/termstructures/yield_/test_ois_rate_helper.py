@@ -74,7 +74,7 @@ def test_ois_rate_helper_implied_quote_roundtrip() -> None:
     """OISRateHelper.implied_quote — closed L2-C carry-over.
 
     Build a FlatForward(4%) curve, register a 2y OISRateHelper at quote 4%,
-    assert implied_quote ≈ probe value. LOOSE tier.
+    assert implied_quote ≈ probe value.
     """
     refs = json.loads(_REF_PATH.read_text())
     expected_implied = refs["ois_rate_helper"]["implied_quote"]
@@ -95,4 +95,4 @@ def test_ois_rate_helper_implied_quote_roundtrip() -> None:
         evaluation_date=eval_date,
     )
     helper.set_term_structure(curve)
-    tolerance.loose(helper.implied_quote(), expected_implied)
+    tolerance.tight(helper.implied_quote(), expected_implied)

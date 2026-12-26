@@ -36,7 +36,7 @@ def test_beta_transform_roundtrip() -> None:
     for b in [0.01, 0.1, 0.3, 0.5, 0.7, 0.9, 0.99]:
         y = CmsMarketCalibration.beta_transform_inverse(b)
         b2 = CmsMarketCalibration.beta_transform_direct(y)
-        assert abs(b - b2) < 1e-10, f"roundtrip mismatch: {b} → {y} → {b2}"
+        tolerance.tight(b, b2)
 
 
 def test_beta_transform_direct_clamps_to_bounds() -> None:

@@ -265,11 +265,7 @@ def test_zero_rate_matches_cpp(refs: _Refs, key: str) -> None:
         rate = curve.zero_rate(
             t, Compounding.Continuous, Frequency.NoFrequency, extrapolate=True
         ).rate()
-        # t == 0 is finite-differenced over dt = 1e-4 by both C++ and the port
-        # (yieldtermstructure.cpp), which multiplies double rounding by 1e4;
-        # see test_interpolated_discount_curve_extrapolation for the derivation.
-        check = tolerance.loose if t == 0.0 else tolerance.tight
-        check(rate, expected, reason=f"{key}@t={t}")
+        tolerance.tight(rate, expected, reason=f"{key}@t={t}")
 
 
 @pytest.mark.parametrize("key", sorted(_builders()))

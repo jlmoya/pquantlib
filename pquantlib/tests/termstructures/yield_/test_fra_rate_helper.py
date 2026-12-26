@@ -11,7 +11,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -76,11 +76,7 @@ def test_fra_rate_helper_indexed_coupon_implied_quote() -> None:
     helper.set_term_structure(ts)
     assert helper.earliest_date().serial == ref_l3e["earliest_serial"]
     assert helper.maturity_date().serial == ref_l3e["maturity_serial"]
-    # LOOSE tier — the indexed branch routes through index.fixing which
-    # exercises an extra day-counter / interest-rate roundtrip vs the
-    # discount-factor formula; ULP error accumulates but stays well below
-    # 1e-8 absolute.
-    loose(helper.implied_quote(), float(ref_l3e["implied_quote"]))
+    tight(helper.implied_quote(), float(ref_l3e["implied_quote"]))
 
 
 def test_fra_rate_helper_period_form() -> None:

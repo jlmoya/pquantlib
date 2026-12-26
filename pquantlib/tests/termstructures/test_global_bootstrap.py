@@ -13,7 +13,6 @@ where the mistake is. So every layer below the optimizer is pinned on its own at
 a FIXED input — ``initialize``, ``setup_cost_function``,
 ``set_cost_function_argument`` + ``evaluate_cost_function``, and the
 ``MultiCurveBootstrap`` concatenation layout — and the converged curve comes last.
-Everything is TIGHT.
 """
 
 from __future__ import annotations
@@ -177,7 +176,7 @@ def test_simple_quote_variables_no_bounds() -> None:
     """Empty bounds -> ``detail::get`` yields Null -> both transforms identity.
 
     # C++ parity: globalbootstrapvars.cpp:40-48; probe section
-    # ``simple_quote_variables.no_bounds``. Tier: EXACT — every value is
+    # ``simple_quote_variables.no_bounds``. Every value is
     # either copied through or written unchanged.
     """
     ref = REF["simple_quote_variables"]["no_bounds"]
@@ -207,8 +206,7 @@ def test_simple_quote_variables_short_vectors() -> None:
     # C++ parity: ql/utilities/vectors.hpp:33-42 — ``detail::get`` returns
     # ``v.back()`` past the end of a non-empty vector. Quote 2 therefore
     # inherits quote 1's guess (0.5) AND its lower bound (-1.0); probe
-    # section ``simple_quote_variables.short_vectors``. Tier: TIGHT (exp/log
-    # round trips).
+    # section ``simple_quote_variables.short_vectors``.
     """
     ref = REF["simple_quote_variables"]["short_vectors"]
     quotes = [SimpleQuote(), SimpleQuote(), SimpleQuote()]
@@ -234,7 +232,7 @@ def test_simple_quote_variables_guesses_without_bounds() -> None:
     """Guesses with an EMPTY bounds vector: identity transform, guess broadcast.
 
     # C++ parity: globalbootstrapvars.cpp:26-29; probe section
-    # ``simple_quote_variables.guesses_no_bounds``. Tier: EXACT.
+    # ``simple_quote_variables.guesses_no_bounds``.
     """
     ref = REF["simple_quote_variables"]["guesses_no_bounds"]
     quotes = [SimpleQuote(), SimpleQuote()]
@@ -268,8 +266,8 @@ def test_setup_builds_default_optimizer_and_end_criteria() -> None:
 
     The accuracy falls back to the CURVE's accuracy (1e-12) when the
     bootstrap was given none, and both the optimizer and the end criteria
-    are built from it. Tier: EXACT on the end-criteria fields, which the
-    probe reads back off a C++ ``EndCriteria(1000, 10, a, a, a)``.
+    are built from it. The probe reads the
+    end-criteria fields back off a C++ ``EndCriteria(1000, 10, a, a, a)``.
     """
     ref = REF["setup_defaults"]
     curve = _make_curve(_make_instruments())
@@ -329,7 +327,7 @@ def test_helper_pillar_dates_match_cpp() -> None:
     """Precondition for everything below: identical helper sets.
 
     # C++ parity: probe section ``single_curve.instrument_pillar_dates`` /
-    # ``additional_helper_pillar_dates``. Tier: EXACT (dates).
+    # ``additional_helper_pillar_dates``.
     """
     ref = REF["single_curve"]
     assert _serials([h.pillar_date() for h in _make_instruments()]) == (
@@ -349,7 +347,7 @@ def test_initialize_grid_and_alive_selection() -> None:
     # ``{firstDate} + alive pillars + surviving additional dates``, sorted
     # and uniqued: the three additional dates at or before the reference
     # date are dropped (hpp:271) and the one that duplicates the 1M pillar
-    # is collapsed (hpp:288). Tier: EXACT on dates, TIGHT on times.
+    # is collapsed (hpp:288).
     """
     ref = REF["single_curve"]
     instruments = _make_instruments()
@@ -382,7 +380,7 @@ def test_initialize_installs_initial_value_and_bare_grid() -> None:
     """A bootstrap with no additional machinery: grid = first date + alive pillars.
 
     # C++ parity: globalbootstrap.hpp:313 — ``data_ = vector(n, initialValue)``;
-    # probe section ``bare_curve``. Tier: EXACT on dates, TIGHT on times/guess.
+    # probe section ``bare_curve``.
     """
     ref = REF["bare_curve"]
     curve = _make_curve(_make_instruments())
@@ -423,7 +421,6 @@ def test_setup_cost_function_guess() -> None:
 
     # C++ parity: globalbootstrap.hpp:404-436. The nodes of the curve keep
     # their initial value until the optimizer asks for its first residuals.
-    # Tier: TIGHT.
     """
     ref = REF["single_curve"]
     curve = _make_curve(_make_instruments())
@@ -448,7 +445,7 @@ def test_evaluate_cost_function_at_fixed_x() -> None:
 
     # C++ parity: globalbootstrap.hpp:378-403. The reference ``x`` is used
     # verbatim rather than recomputed from the guess, so this layer is
-    # pinned independently of ``setup_cost_function``. Tier: TIGHT.
+    # pinned independently of ``setup_cost_function``.
     """
     ref = REF["single_curve"]
     curve = _make_curve(_make_instruments())
@@ -472,7 +469,7 @@ def test_evaluate_cost_function_at_fixed_x() -> None:
 def test_evaluate_cost_function_applies_instrument_weights() -> None:
     """Each residual is ``quoteError() * weight`` — globalbootstrap.hpp:399.
 
-    Tier: TIGHT. Checked against the helper's own quote error so a port that
+    Checked against the helper's own quote error so a port that
     forgot the weight (or used the unfiltered weight vector) is caught even
     if the reference happened to agree.
     """
@@ -494,7 +491,7 @@ def test_zero_argument_penalties_are_wrapped() -> None:
     """The third C++ constructor discards ``times``/``data`` and calls ``f()``.
 
     # C++ parity: globalbootstrap.hpp:196-206; probe section
-    # ``constant_penalties``. Tier: TIGHT.
+    # ``constant_penalties``.
     """
     ref = REF["constant_penalties"]
     curve = _make_curve(_make_instruments())
@@ -552,7 +549,6 @@ def test_multi_curve_bootstrap_concatenation_layout() -> None:
     # C++ parity: globalbootstrap.cpp:50-116. Curve B carries penalties, so
     # its RESIDUAL count (4) differs from its GUESS count (2): a port that
     # slices the results with the guess sizes gets a different answer.
-    # Tier: TIGHT.
     """
     ref = REF["multi_curve_layout"]
     instruments_a = _make_instruments()
@@ -605,7 +601,7 @@ def test_multi_curve_bootstrap_concatenation_layout() -> None:
 def test_calculate_leaves_the_curve_at_the_last_evaluation() -> None:
     """``calculate`` runs the cost function only through the optimizer.
 
-    # C++ parity: globalbootstrap.hpp:417-428. Tier: TIGHT.
+    # C++ parity: globalbootstrap.hpp:417-428.
     """
     ref = REF["single_curve"]
     curve = _make_curve(_make_instruments())
@@ -679,7 +675,7 @@ def test_converged_single_curve_reproduces_cpp() -> None:
     """The converged curve.
 
     # C++ parity: globalbootstrap.hpp:405-429; probe section
-    # ``converged_single_curve``. Tier: TIGHT.
+    # ``converged_single_curve``.
     """
     ref = REF["converged_single_curve"]
     instruments = _make_instruments()
@@ -853,5 +849,5 @@ def test_global_bootstrap_initial_guess_fn() -> None:
     nodes = curve.nodes()
     assert [d for d, _ in nodes] == [Date.from_ymd(d, Month(m), y) for (d, m, y), _ in expected]
     for (d, discount), (_, want) in zip(nodes, expected, strict=True):
-        assert abs(discount - want) < 1e-10, d
+        tight(discount, want, reason=str(d))
     assert calls == 1

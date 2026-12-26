@@ -6,8 +6,7 @@ L9-B closes the L2-B carve-out: PiecewiseYieldCurve runs the full
 ``IterativeBootstrap[YieldTermStructure, Traits]`` loop from L8-A.
 
 Tests cover the three traits (Discount / ZeroYield / ForwardRate) and
-the roundtrip property: bootstrapped curve reproduces input quotes to
-LOOSE tolerance.
+the roundtrip property: bootstrapped curve reproduces input quotes.
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ from pquantlib.termstructures.yield_.yield_traits import (
     ForwardRate,
     ZeroYield,
 )
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import loose, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -87,7 +86,7 @@ def test_piecewise_yield_curve_discount_traits_roundtrip(
     expected_rates = [0.02, 0.025, 0.03]
     for h, expected in zip(helpers, expected_rates, strict=True):
         implied = h.implied_quote()
-        loose(implied, expected)
+        tight(implied, expected)
 
 
 def test_piecewise_yield_curve_zero_yield_traits_roundtrip(

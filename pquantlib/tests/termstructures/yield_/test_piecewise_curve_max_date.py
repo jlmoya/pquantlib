@@ -27,7 +27,7 @@ from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelpe
 from pquantlib.termstructures.yield_.ois_rate_helper import OISRateHelper
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.yield_traits import Discount
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -100,7 +100,7 @@ def test_curve_extends_past_its_last_pillar(pinned_evaluation_date: Date) -> Non
     assert 0.0 < curve.discount(curve.max_date()) < 1.0
 
     for h, expected in zip(helpers, [0.04, 0.042, 0.045], strict=True):
-        loose(h.implied_quote(), expected)
+        tight(h.implied_quote(), expected)
 
 
 def test_unlagged_helpers_leave_the_max_date_at_the_last_pillar(

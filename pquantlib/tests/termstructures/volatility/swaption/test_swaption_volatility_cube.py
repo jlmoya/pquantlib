@@ -218,10 +218,10 @@ def test_sabr_swaption_vol_cube_recalibrate_idempotent_for_static_quotes() -> No
     alpha0, beta0, nu0, rho0 = cube.sabr_parameters(0, 0)
     cube.recalibrate()
     alpha1, beta1, nu1, rho1 = cube.sabr_parameters(0, 0)
-    tolerance.loose(alpha0, alpha1)
+    tolerance.tight(alpha0, alpha1)
     tolerance.exact(beta0, beta1)
-    tolerance.loose(nu0, nu1)
-    tolerance.loose(rho0, rho1)
+    tolerance.tight(nu0, nu1)
+    tolerance.tight(rho0, rho1)
 
 
 # --- SwaptionVolatilityCube base sanity checks ------------------------

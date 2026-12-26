@@ -78,9 +78,7 @@ def test_volatility_at_intermediate_matches_probe_loose() -> None:
     # The C++ probe and PQuantLib both use bilinear here — agree.
     m = _new_matrix()
     d3y = Date(_SVM["d3y_serial"])
-    tolerance.loose(
-        m.volatility(d3y, Period(5, TimeUnit.Years), 0.04, True), _SVM["v_3y_5y"]
-    )
+    tolerance.tight(m.volatility(d3y, Period(5, TimeUnit.Years), 0.04, True), _SVM["v_3y_5y"])
 
 
 def test_max_swap_tenor_is_last_pillar() -> None:

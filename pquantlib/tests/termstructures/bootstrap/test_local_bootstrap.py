@@ -232,14 +232,7 @@ def test_local_bootstrap_matches_iterative_bootstrap_at_pillars() -> None:
     ).calculate()
 
     for i in range(1, len(pillars) + 1):
-        assert math.isclose(
-            curve_local.data_live()[i],
-            curve_iter.data_live()[i],
-            abs_tol=1e-12,  # the accuracy of both
-        ), (
-            f"pillar {i}: local={curve_local.data_live()[i]} "
-            f"vs iter={curve_iter.data_live()[i]}"
-        )
+        tolerance.tight(curve_local.data_live()[i], curve_iter.data_live()[i])
 
 
 # --- validation ---------------------------------------------------------------

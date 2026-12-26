@@ -8,7 +8,6 @@ strike. The first three tests are those of ``interpolatedsmilesection.cpp``. Ref
 from __future__ import annotations
 
 import math
-import sys
 from typing import Any
 
 import pytest
@@ -82,21 +81,11 @@ def test_matches_cpp(name: str) -> None:
     given, expected = _CASES[name]["inputs"], _CASES[name]["expected"]
     section, strike = _section(given), given["strike"]
     gap = {"gap": given["gap"]} if "gap" in given else {}
-    # what one digit of the option price is after its division by the gap
-    digit = sys.float_info.epsilon * max(abs(given["forward"]), abs(strike))
-    digital_gap = max(given.get("gap", 1.0e-5), 1.0e-10 * abs(strike))
-    density_gap = max(given.get("gap", 1.0e-4), 1.0e-6 * abs(strike))
     actual = {
-        "call": (section.digital_option_price(strike, 1, 0.9, **gap), digit / digital_gap),
-        "put": (section.digital_option_price(strike, -1, 0.9, **gap), digit / digital_gap),
-        "density": (section.density(strike, 0.9, **gap), 2.0 * digit / density_gap**2),
+        "call": section.digital_option_price(strike, 1, 0.9, **gap),
+        "put": section.digital_option_price(strike, -1, 0.9, **gap),
+        "density": section.density(strike, 0.9, **gap),
     }
     assert actual.keys() == expected.keys()
-    for key, (value, floor) in actual.items():
-        tolerance.custom(
-            value,
-            expected[key]["value"],
-            abs_tol=max(1.0e-14, floor, expected[key]["change"]),
-            rel_tol=1.0e-12,
-            reason=f"{name} {key}: rounding of the option prices over the gap, or how far C++ moves in the last digit",
-        )
+    for key, value in actual.items():
+        tolerance.tight(value, expected[key]["value"], reason=key)

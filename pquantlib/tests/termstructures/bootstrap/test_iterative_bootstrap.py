@@ -9,14 +9,13 @@ roundtrip tests live alongside the piecewise curves.
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import pytest
 
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import IterativeBootstrap
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
+from pquantlib.testing import tolerance
 from pquantlib.time.date import Date
 
 
@@ -172,9 +171,9 @@ def test_iterative_bootstrap_pins_quotes_for_linear_curve() -> None:
     )
     bootstrapper.calculate()
     # Each helper's pillar data should equal its quote.
-    assert math.isclose(curve.data_live()[1], 0.02, abs_tol=1e-10)
-    assert math.isclose(curve.data_live()[2], 0.025, abs_tol=1e-10)
-    assert math.isclose(curve.data_live()[3], 0.03, abs_tol=1e-10)
+    tolerance.tight(curve.data_live()[1], 0.02)
+    tolerance.tight(curve.data_live()[2], 0.025)
+    tolerance.tight(curve.data_live()[3], 0.03)
 
 
 def test_iterative_bootstrap_rejects_duplicate_pillars() -> None:
@@ -218,8 +217,8 @@ def test_iterative_bootstrap_skips_expired_helpers() -> None:
     bootstrapper.calculate()
     # 2 alive helpers ⇒ 3 grid nodes, not 4.
     assert len(curve.data_live()) == 3
-    assert math.isclose(curve.data_live()[1], 0.02, abs_tol=1e-10)
-    assert math.isclose(curve.data_live()[2], 0.025, abs_tol=1e-10)
+    tolerance.tight(curve.data_live()[1], 0.02)
+    tolerance.tight(curve.data_live()[2], 0.025)
 
 
 def test_iterative_bootstrap_rejects_all_expired_helpers() -> None:
@@ -259,6 +258,6 @@ def test_iterative_bootstrap_sorts_helpers_by_pillar() -> None:
     bootstrapper.calculate()
     # After sort, dates are in [today, 1Y, 2Y, 4Y] order with quotes
     # [_, 0.02, 0.025, 0.03].
-    assert math.isclose(curve.data_live()[1], 0.02, abs_tol=1e-10)
-    assert math.isclose(curve.data_live()[2], 0.025, abs_tol=1e-10)
-    assert math.isclose(curve.data_live()[3], 0.03, abs_tol=1e-10)
+    tolerance.tight(curve.data_live()[1], 0.02)
+    tolerance.tight(curve.data_live()[2], 0.025)
+    tolerance.tight(curve.data_live()[3], 0.03)
