@@ -46,5 +46,7 @@ M_INVLN2: Final[float] = 1.4426950408889633870
 # QL-specific machine-precision constants.
 QL_EPSILON: Final[float] = sys.float_info.epsilon
 QL_MAX_REAL: Final[float] = sys.float_info.max
+QL_MIN_REAL: Final[float] = -QL_MAX_REAL
 QL_MIN_POSITIVE_REAL: Final[float] = sys.float_info.min
-QL_MAX_INTEGER: Final[int] = sys.maxsize
+QL_MAX_INTEGER: Final[int] = 2**31 - 1
+QL_MIN_INTEGER: Final[int] = -(2**31)
