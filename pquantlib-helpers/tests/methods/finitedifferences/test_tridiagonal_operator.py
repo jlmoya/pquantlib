@@ -3,7 +3,7 @@
 # Retired-API compat layer — see package docstring.
 
 PRIMARY gate: ``migration-harness/references/cluster/ws3fd1.json`` holds
-applyTo / solveFor / SOR / identity-algebra results from genuine C++ v1.42.1
+applyTo / solveFor / SOR / identity-algebra results from genuine C++ v1.44.1
 ``TridiagonalOperator`` arithmetic. Python must reproduce them TIGHT.
 """
 

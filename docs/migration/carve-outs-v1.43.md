@@ -315,54 +315,6 @@ The **complete** vanilla + American + analytic-exotic + calibration surface, plu
 
 **Remaining backlog (none blocking; all documented):** EquityCashFlow batch; CMS/overnight cap-floor pricing; PathwiseVegasAccountingEngine (Giles-Glasserman); MarkovFunctional caplet-calibration + Gaussian1d-engine edge cases; the W8-B `cluster_w8b/probe.cpp` reconstruction (reference JSON committed, tests pass). These are small follow-ups against a functionally-complete library.
 
-## Sample programs (`pquantlib-samples`) — PENDING samples
-
-The sibling-migration W-S5 wave ports the JQuantLib `org.jquantlib.samples`
-programs into `pquantlib-samples/src/pquantlib_samples/`. Most run to completion
-(COMPLETE) or run with a documented minor gap (INCOMPLETE: `equity_options` — the
-American analytic approximations Barone-Adesi/Whaley, Bjerksund/Stensland, Ju
-Quadratic, IntegralEngine are not ported, so those rows print `N/A`). Three are
-genuinely blocked by a core class that does not exist in pquantlib (verified by
-re-inspection); their modules exist with a `run()` that raises
-`NotImplementedError`, and they sit in `all_samples.PENDING` (skipped by the
-smoke suite):
-
-- ~~**`bonds`** — QuantLib `Examples/Bonds`. Bootstraps a depo-bond discounting
-  curve from fixed-rate bond helpers. Blocked: pquantlib ships `BondHelper` but
-  its `implied_quote()` is an explicit deferred stub (`"requires L3 Bond +
-  DiscountingBondEngine (deferred to L3)"`, never closed) and there is no
-  functional `FixedRateBondHelper`. The deposit/swap helper legs bootstrap, but
-  the depo-bond curve — the spine of the sample — does not. (Java AllSamples also
-  kept Bonds in its `pending` bucket.)~~ **UNBLOCKED by the v1.43
-  termstructures/yield sweep.** The stub's premise had expired: `Bond` and
-  `DiscountingBondEngine` were both already present, so `BondHelper.implied_quote`
-  is now implemented against v1.43 and `FixedRateBondHelper` exists. The sample
-  itself has not been rewritten — that is a `pquantlib-samples` follow-up, no
-  longer a core gap.
-- **`replication`** — QuantLib `Examples/Replication` (static replication of a
-  down-and-out barrier via `CompositeInstrument`). Blocked: `CompositeInstrument`
-  is not ported to pquantlib (no class of that name in any module). The Java
-  original was itself an incomplete stub.
-- **`cox_ross_with_hull_white`** — prices options with a
-  `BinomialVanillaEngine<ExtendedCoxRossRubinstein>` over a `HullWhiteProcess`.
-  Blocked: The extended binomial-tree family (`ExtendedCoxRossRubinstein` etc.)
-  IS ported at `pquantlib.experimental.lattices.extended_binomial_tree`. However,
-  no engine wires the extended binomial trees to a diffusion process (the ported
-  `BinomialVanillaEngine` only accepts a constant-coefficient
-  `GeneralizedBlackScholesProcess`, not the extended trees or a short-rate
-  process), and there is no equity-style `HullWhiteProcess` (only
-  `HullWhiteForwardProcess` + the short-rate `HullWhite` model exist). The Java
-  original threw `UnsupportedOperationException` for the same reason.
-
-Note also: `bermudan_swaption` (COMPLETE) calibrates Hull-White with
-`TreeSwaptionEngine` rather than the analytic Jamshidian engine, because
-pquantlib's `JamshidianSwaptionEngine` → `OneFactorAffineModel.discount_bond`
-path has a multi-factor signature issue (`'float' object is not subscriptable`)
-that surfaces during calibration; the tree-engine calibration path is exercised
-instead (matching the C++ HW2 / Black-Karasinski legs). Small core follow-up.
-
----
-
 ## v1.43 coverage wave 5 — `instruments` + `cashflows`
 
 Closed against the `migration-harness/check_coverage.py` gap list for those two

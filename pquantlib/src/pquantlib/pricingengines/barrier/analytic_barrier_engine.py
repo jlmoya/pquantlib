@@ -285,6 +285,8 @@ class AnalyticBarrierEngine(
                     if strike >= barrier
                     else a(1) - b(1) + c(-1, 1) - d(-1, 1) + f(-1)
                 )
+        elif payoff.option_type() != OptionType.Put:
+            qassert.fail("unknown type")
         elif bt == BarrierType.DownIn:  # Put
             value = (
                 b(-1) - c(1, -1) + d(1, -1) + e(1)

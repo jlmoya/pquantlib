@@ -36,6 +36,7 @@ from pquantlib.instruments.basket_option import (
     AverageBasketPayoff,
     BasketOption,
     BasketPayoff,
+    MaxBasketPayoff,
     MinBasketPayoff,
     SpreadBasketPayoff,
 )
@@ -282,6 +283,11 @@ _CASH: Final = CashOrNothingPayoff(_CALL, 100.0, 10.0)
 _ASSET: Final = AssetOrNothingPayoff(_CALL, 100.0)
 _PERCENTAGE: Final = PercentageStrikePayoff(_CALL, 1.1)
 _FLOATING: Final = FloatingTypePayoff(_CALL)
+_NOTHING: Final[Any] = None  # Barrier::Type(-1), PartialBarrier::Range(-1) and ComplexLogFormula(-1) of C++
+_NO_OPTION_TYPE: Final[Any] = 0  # Option::Type(0) of C++
+_NO_TYPE: Final = PlainVanillaPayoff(_NO_OPTION_TYPE, 100.0)
+_CASH_OF_NO_TYPE: Final = CashOrNothingPayoff(_NO_OPTION_TYPE, 100.0, 10.0)
+_FLOATING_OF_NO_TYPE: Final = FloatingTypePayoff(_NO_OPTION_TYPE)
 _EUROPEAN: Final = EuropeanExercise(_EXPIRY)
 _AMERICAN: Final = AmericanExercise(_TODAY, _EXPIRY)
 _AT_EXPIRY: Final = AmericanExercise(_TODAY, _EXPIRY, True)
@@ -329,6 +335,9 @@ def _terms(make: Callable[[StrikedTypePayoff, Exercise], Instrument]) -> dict[st
         "asset, european": lambda: make(_ASSET, _EUROPEAN), "asset, american": lambda: make(_ASSET, _AMERICAN),
         "percentage, european": lambda: make(_PERCENTAGE, _EUROPEAN),
         "percentage, american": lambda: make(_PERCENTAGE, _AMERICAN),
+        "no type, european": lambda: make(_NO_TYPE, _EUROPEAN), "no type, american": lambda: make(_NO_TYPE, _AMERICAN),
+        "cash of no type, european": lambda: make(_CASH_OF_NO_TYPE, _EUROPEAN),
+        "cash of no type, american": lambda: make(_CASH_OF_NO_TYPE, _AMERICAN),
     }
 
 
@@ -337,6 +346,7 @@ def _floating_terms(make: Callable[[Any, Exercise], Instrument]) -> dict[str, _O
         "floating, european": lambda: make(_FLOATING, _EUROPEAN),
         "floating, american": lambda: make(_FLOATING, _AMERICAN),
         "plain, european": lambda: make(_PLAIN, _EUROPEAN), "cash, european": lambda: make(_CASH, _EUROPEAN),
+        "no type, european": lambda: make(_FLOATING_OF_NO_TYPE, _EUROPEAN),
     }
 
 
@@ -348,6 +358,12 @@ def _double(
     kind: DoubleBarrierType, payoff: StrikedTypePayoff, exercise: Exercise, low: float = 80.0, high: float = 120.0
 ) -> _Option:
     return lambda: DoubleBarrierOption(kind, low, high, 0.0, payoff, exercise)
+
+
+def _partial(
+    kind: BarrierType, barrier_range: PartialBarrierRange, payoff: StrikedTypePayoff, exercise: Exercise
+) -> _Option:
+    return lambda: PartialTimeBarrierOption(kind, barrier_range, 80.0, 0.0, _SOON, payoff, exercise)
 
 
 def _asian(kind: AverageType) -> dict[str, _Option]:
@@ -365,6 +381,10 @@ def _baskets() -> dict[str, _Option]:
         options[f"spread of {name}"] = option(SpreadBasketPayoff(payoff), _EUROPEAN)
         options[f"minimum of {name}"] = option(MinBasketPayoff(payoff), _EUROPEAN)
         options[f"average of {name}"] = option(AverageBasketPayoff(payoff, n=2), _EUROPEAN)
+    options["spread of no type"] = option(SpreadBasketPayoff(_NO_TYPE), _EUROPEAN)
+    options["minimum of no type"] = option(MinBasketPayoff(_NO_TYPE), _EUROPEAN)
+    options["maximum of no type"] = option(MaxBasketPayoff(_NO_TYPE), _EUROPEAN)
+    options["average of no type"] = option(AverageBasketPayoff(_NO_TYPE, n=2), _EUROPEAN)
     options["spread, american"] = option(SpreadBasketPayoff(_PLAIN), _AMERICAN)
     options["minimum, american"] = option(MinBasketPayoff(_PLAIN), _AMERICAN)
     options["average, american"] = option(AverageBasketPayoff(_PLAIN, n=2), _AMERICAN)
@@ -403,6 +423,7 @@ def _options(m: _Market) -> dict[str, dict[str, _Option]]:
             **_terms(lambda p, e: _barrier(80.0, p, e)),
             "knocked in": lambda: _barrier(120.0, _PLAIN, _EUROPEAN),
             "knocked in, cash": lambda: _barrier(120.0, _CASH, _AMERICAN),
+            "no barrier type": lambda: BarrierOption(_NOTHING, 80.0, 0.0, _PLAIN, _EUROPEAN),
             "touched": lambda: BarrierOption(BarrierType.DownOut, 105.0, 0.0, _PLAIN, _EUROPEAN),
         },
         "double barrier": {
@@ -411,12 +432,18 @@ def _options(m: _Market) -> dict[str, dict[str, _Option]]:
             "KIKO, cash at expiry": _double(both, _CASH, _EUROPEAN), "KOKI": _double(reverse, _PLAIN, _EUROPEAN),
             "touched": _double(out, _PLAIN, _EUROPEAN, 101.0), "touched, cash": _double(out, _CASH, _EUROPEAN, 101.0),
             "crossed": _double(out, _PLAIN, _EUROPEAN, 120.0, 80.0),
+            "no barrier type": _double(_NOTHING, _PLAIN, _EUROPEAN),
             "crossed, cash": _double(out, _CASH, _EUROPEAN, 120.0, 80.0),
         },
         "soft barrier": _terms(lambda p, e: SoftBarrierOption(BarrierType.DownOut, 70.0, 80.0, p, e)),
-        "partial-time barrier": _terms(
-            lambda p, e: PartialTimeBarrierOption(BarrierType.DownOut, PartialBarrierRange.Start, 80.0, 0.0, _SOON, p, e)
-        ),
+        "partial-time barrier": {
+            **_terms(lambda p, e: _partial(BarrierType.DownOut, PartialBarrierRange.Start, p, e)()),
+            "down-in, no range": _partial(BarrierType.DownIn, _NOTHING, _PLAIN, _EUROPEAN),
+            "up-in, no range": _partial(BarrierType.UpIn, _NOTHING, _PLAIN, _EUROPEAN),
+            "down-out, no range": _partial(BarrierType.DownOut, _NOTHING, _PLAIN, _EUROPEAN),
+            "up-out, no range": _partial(BarrierType.UpOut, _NOTHING, _PLAIN, _EUROPEAN),
+            "no barrier type": _partial(_NOTHING, PartialBarrierRange.Start, _PLAIN, _EUROPEAN),
+        },
         "two-asset barrier": _terms(lambda p, e: TwoAssetBarrierOption(BarrierType.DownOut, 80.0, p, e)),
         "geometric asian": _asian(AverageType.Geometric),
         "arithmetic asian": _asian(AverageType.Arithmetic),
@@ -439,6 +466,7 @@ def _options(m: _Market) -> dict[str, dict[str, _Option]]:
         "two-asset correlation": {
             "european": lambda: TwoAssetCorrelationOption(_CALL, 100.0, 90.0, _EUROPEAN),
             "american": lambda: TwoAssetCorrelationOption(_CALL, 100.0, 90.0, _AMERICAN),
+            "no type": lambda: TwoAssetCorrelationOption(_NO_OPTION_TYPE, 100.0, 90.0, _EUROPEAN),
         },
         "margrabe": {
             "european": lambda: MargrabeOption(1, 1, _EUROPEAN), "american": lambda: MargrabeOption(1, 1, _AMERICAN)
@@ -448,11 +476,14 @@ def _options(m: _Market) -> dict[str, dict[str, _Option]]:
             "american": _compound(small, soon_american, _PLAIN, _EUROPEAN),
             "on american": _compound(small, soon, _PLAIN, _AMERICAN),
             "on cash": _compound(small, soon, _CASH, _EUROPEAN),
+            "no type": _compound(_NO_TYPE, soon, _PLAIN, _EUROPEAN),
+            "on no type": _compound(small, soon, _NO_TYPE, _EUROPEAN),
         },
         "holder extensible": {
             "plain": lambda: HolderExtensibleOption(_CALL, 1.0, _EXPIRY, 105.0, _PLAIN, soon),
             "cash": lambda: HolderExtensibleOption(_CALL, 1.0, _EXPIRY, 105.0, _CASH, soon),
             "american": lambda: HolderExtensibleOption(_CALL, 1.0, _EXPIRY, 105.0, _PLAIN, soon_american),
+            "no type": lambda: HolderExtensibleOption(_NO_OPTION_TYPE, 1.0, _EXPIRY, 105.0, _NO_TYPE, soon),
         },
         "writer extensible": {
             "plain": lambda: WriterExtensibleOption(_PLAIN, soon, _PLAIN, _EUROPEAN),
@@ -503,6 +534,9 @@ def _vanilla_engines(m: _Market) -> dict[str, Callable[[], PricingEngine]]:
         "mc american, control variate": lambda: MCAmericanEngine(p, control_variate=True, **american),
         "mc digital": lambda: MCDigitalEngine(p, **mc),
         "heston": lambda: AnalyticHestonEngine(h),
+        "heston without a formula": lambda: AnalyticHestonEngine.with_integration(
+            h, _NOTHING, AnalyticHestonEngine.Integration.gauss_laguerre()
+        ),
         "cos heston": lambda: COSHestonEngine(h),
         "exponential fitting heston": lambda: ExponentialFittingHestonEngine(h),
         "heston expansion": lambda: HestonExpansionEngine(h, HestonExpansionFormula.LPP2),

@@ -39,7 +39,11 @@ from pquantlib.instruments.credit_default_swap import (
     CreditDefaultSwapResults,
     ProtectionSide,
 )
-from pquantlib.instruments.double_barrier_option import DoubleBarrierOption, DoubleBarrierType
+from pquantlib.instruments.double_barrier_option import (
+    DoubleBarrierOption,
+    DoubleBarrierOptionArguments,
+    DoubleBarrierType,
+)
 from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
 from pquantlib.instruments.fx_forward import FxForward, FxForwardArguments
 from pquantlib.instruments.instrument import InstrumentResults
@@ -48,7 +52,9 @@ from pquantlib.instruments.perpetual_futures import PerpetualFutures, PerpetualF
 from pquantlib.instruments.simple_chooser_option import SimpleChooserOption
 from pquantlib.instruments.swap import SwapArguments, SwapResults
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff
+from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtExpiry
+from pquantlib.pricingengines.american_payoff_at_hit import AmericanPayoffAtHit
 from pquantlib.pricingengines.asian.analytic_continuous_geometric_average_price_engine import (
     AnalyticContinuousGeometricAveragePriceAsianEngine,
 )
@@ -581,6 +587,36 @@ def test_double_barrier(kind: DoubleBarrierType, side: OptionType) -> None:
     )
     option.set_pricing_engine(AnalyticDoubleBarrierEngine(_process()))
     _check(f"double barrier: {kind.name} {side.name.lower()}", option.npv)
+
+
+@pytest.mark.parametrize("side", list(OptionType))
+def test_double_barrier_arguments_without_a_type(side: OptionType) -> None:
+    """The option never lets such arguments through: only who fills them by hand reaches the engine."""
+    engine = AnalyticDoubleBarrierEngine(_process())
+    arguments = engine.get_arguments()
+    assert isinstance(arguments, DoubleBarrierOptionArguments)
+    arguments.payoff = PlainVanillaPayoff(side, 100.0)
+    arguments.exercise = _european()
+    arguments.barrier_lo, arguments.barrier_hi = 80.0, 120.0
+    _check(f"double barrier: no type {side.name.lower()}", engine.calculate)
+
+
+def _american_digital(
+    paid: str, discount: float, dividend_discount: float, side: OptionType = OptionType.Call
+) -> AmericanPayoffAtHit | AmericanPayoffAtExpiry:
+    payoff = CashOrNothingPayoff(side, 110.0, 10.0)
+    if paid == "hit":
+        return AmericanPayoffAtHit(100.0, discount, dividend_discount, 0.04, payoff)
+    return AmericanPayoffAtExpiry(100.0, discount, dividend_discount, 0.04, payoff, True)
+
+
+@pytest.mark.parametrize("paid", ["hit", "expiry"])
+def test_american_digital(paid: str) -> None:
+    """A discount of zero is refused before the constructor could say 'null discount not handled yet'."""
+    _check(f"at {paid}: no discount", lambda: _american_digital(paid, 0.0, 0.9))
+    _check(f"at {paid}: no discounts", lambda: _american_digital(paid, 0.0, 0.0))
+    _check(f"at {paid}: no dividend discount", lambda: _american_digital(paid, 0.9, 0.0))
+    _check(f"at {paid}: no type", lambda: _american_digital(paid, 0.9, 0.95, cast(Any, 0)))
 
 
 def test_chooser() -> None:

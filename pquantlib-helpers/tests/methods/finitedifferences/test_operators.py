@@ -4,7 +4,7 @@
 
 The BSMOperator coefficient bands + applyTo are cross-validated TIGHT against
 ``cluster/ws3fd1.json`` (``bsm_operator`` block). The D-operators (DPlus /
-DMinus / DZero / DPlusMinus) have no C++ v1.42.1 class, so their matrix
+DMinus / DZero / DPlusMinus) have no C++ v1.44.1 class, so their matrix
 structure is checked against hand-derived first-/second-order stencils with an
 inline derivation comment.
 """

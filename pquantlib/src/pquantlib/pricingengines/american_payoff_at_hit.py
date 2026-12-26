@@ -158,7 +158,7 @@ class AmericanPayoffAtHit:
                 self._dalpha_dd1 = 0.0
                 self._beta = 0.5
                 self._dbeta_dd2 = 0.0
-        else:  # noqa: PLR5501 - mirrors the C++ ``switch (type)`` arm boundary
+        elif option_type == OptionType.Put:
             # down-and-in cash-(at-hit)-or-nothing option
             if self._strike < spot:
                 self._alpha = self._cum_d1  # N(d1)
@@ -170,6 +170,8 @@ class AmericanPayoffAtHit:
                 self._dalpha_dd1 = 0.0
                 self._beta = 0.5
                 self._dbeta_dd2 = 0.0
+        else:
+            qassert.fail("invalid option type")
 
         self._mu_plus_lambda: float = self._mu + self._lambda
         self._mu_minus_lambda: float = self._mu - self._lambda

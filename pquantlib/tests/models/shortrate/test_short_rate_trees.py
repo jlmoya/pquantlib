@@ -30,6 +30,8 @@ from pquantlib.models.parameter import TermStructureFittingParameter, TermStruct
 from pquantlib.models.shortrate.onefactor.black_karasinski import BlackKarasinski
 from pquantlib.models.shortrate.onefactor.one_factor_model import ShortRateDynamics
 from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
+from pquantlib.models.shortrate.two_factor_model import ShortRateDynamics as TwoFactorDynamics
+from pquantlib.models.shortrate.two_factor_model import ShortRateTree as TwoFactorTree
 from pquantlib.models.shortrate.twofactor.g2 import G2
 from pquantlib.pricingengines.capfloor.tree_capfloor_engine import TreeCapFloorEngine
 from pquantlib.pricingengines.swap.tree_swap_engine import TreeVanillaSwapEngine
@@ -206,3 +208,27 @@ def test_prices(name: str) -> None:
     cap = Cap(leg, [0.032])
     cap.set_pricing_engine(TreeCapFloorEngine(model, 20))
     _compare(name + "cap", cap.npv)
+
+
+@pytest.mark.parametrize("rho", [-0.75, 0.4])
+def test_g2_tree_rolls_back_as_node_by_node(rho: float) -> None:
+    """The rollback of all nodes at once gives every digit of the one that goes from node to node as in C++."""
+    tree = _g2(rho).tree(_GRID)
+    assert isinstance(tree, TreeLattice)
+    for i in range(len(_GRID) - 1):
+        values = np.sin(np.arange(tree.size(i + 1), dtype=np.float64))
+        assert np.array_equal(tree.stepback(i, values), TreeLattice.stepback(tree, i, values))
+
+
+def test_dynamics_without_arrays_serves_a_tree() -> None:
+    """A dynamics needs only the short rate of one node, as in C++."""
+
+    class Dynamics(TwoFactorDynamics):
+        def short_rate(self, t: float, x: float, y: float) -> float:
+            return 0.02 if t < 1.0 else max(x + y, 0.0)
+
+    x, y = OrnsteinUhlenbeckProcess(0.1, 0.01), OrnsteinUhlenbeckProcess(0.25, 0.013)
+    tree = TwoFactorTree(TrinomialTree(x, _GRID), TrinomialTree(y, _GRID), Dynamics(x, y, 0.3))
+    for i in range(len(_GRID) - 1):
+        values = np.cos(np.arange(tree.size(i + 1), dtype=np.float64))
+        assert np.array_equal(tree.stepback(i, values), TreeLattice.stepback(tree, i, values))
