@@ -52,6 +52,8 @@ def targets(build: Path) -> set[str]:
 
 def run_probe(binary: Path, runs: int, timeout: int) -> tuple[str, str | None]:
     """Return (output, problem or None)."""
+    if runs < 1:
+        return "", "runs must be positive"
     first = ""
     for i in range(runs):
         try:
@@ -178,6 +180,8 @@ def main() -> None:
     parser.add_argument("--references", type=Path, default=HARNESS / "references")
     parser.add_argument("--platform-report", type=Path, help="raw differences before choosing platform overrides")
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be positive")
 
     declared = targets(args.probes)
     binaries = {p.name: p for p in args.probes.glob("*_probe") if os.access(p, os.X_OK)}
