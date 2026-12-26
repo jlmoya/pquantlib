@@ -46,6 +46,28 @@ def test_greens_zero_leverage() -> None:
     assert math.isnan(values[0])
 
 
+@pytest.mark.parametrize("transform", [TransformationType.Plain, TransformationType.Power, TransformationType.Log])
+@pytest.mark.parametrize(
+    ("sigma", "t", "diagnostic"),
+    [
+        (0.0, 1.0, "Degrees of freedom argument is inf, but must be > 0 !"),
+        (0.3, 0.0, "Non centrality parameter is inf, but must be > 0, and a countable value such that x+1 != x"),
+    ],
+    ids=["zero-sigma", "zero-time"],
+)
+def test_greens_zero_correlation_rejects_infinite_parameters(
+    transform: TransformationType, sigma: float, t: float, diagnostic: str
+) -> None:
+    # QuantLib v1.44.1 squarerootprocessrndcalculator.cpp:34-42 constructs the distribution before the PDF.
+    greens = _greens(1.0, sigma=sigma, transform=transform)
+    with pytest.raises(LibraryException) as error:
+        greens.get(t, FdmHestonGreensFct.Algorithm.ZeroCorrelation)
+    assert str(error.value) == (
+        "Error in function boost::math::non_central_chi_squared_distribution<double>::"
+        "non_central_chi_squared_distribution(double,double): " + diagnostic
+    )
+
+
 def test_greens_gaussian_one_year() -> None:
     values = _greens(1.0).get(1.0, FdmHestonGreensFct.Algorithm.Gaussian)
     tight(float(values[0]), 0.0084771836045628383)
